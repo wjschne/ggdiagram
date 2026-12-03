@@ -21,3 +21,14 @@ ob_point
 \description{
 It is possible to get more than one midpoint by specifying a position vector with a length greater than 1. Position values outside 0 and 1 will usually work, but will be outside the object.
 }
+\examples{
+p1 <- ob_point(0, 0)
+p2 <- ob_point(4, 2)
+midpoint(p1, p2)
+# A quarter of the way from p1 to p2
+midpoint(p1, p2, position = 0.25)
+# Between the edges of two circles
+c1 <- ob_circle(x = 0)
+c2 <- ob_circle(x = 5)
+ggdiagram() + c1 + c2 + midpoint(c1, c2)
+}

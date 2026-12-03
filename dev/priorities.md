@@ -10,7 +10,8 @@ Last reviewed: 2026-12-03
 - [x] (Done 2026-12-03, with tests.) Fix `==` for `ob_circle`, which compares `e1@radius` with itself (`R/circles.R`), so circles with the same center and different radii are reported as equal. Add a test.
 - [x] (Done 2026-12-03, with tests.) Fix the consistency checks in `ob_line()` (`R/lines.R`): they compare `slope` with `-b / a` and `intercept` with `-c / a`, but `@slope` is `-a / b` and `@intercept` is `-c / b`, so consistent values are rejected (e.g., `ob_line(a = 1, b = 2, c = 0, slope = -0.5)`) and inconsistent ones can pass. They also use `all()`, so they flag only when every value is inconsistent. Add tests.
 - [x] (Done 2026-12-03, with clearer arguments and an example.) Fix the `@returns` of `circle_from_3_points()`, which says "ob_point object" but returns an `ob_circle`.
-- [ ] Add examples to the exported help pages that have none (DOC-3): `connect`, `place`, `ob_array`, `ob_segment`, `ob_line`, `ob_polygon`, `ob_label`, `ob_latex`, `ob_intercept`, `ob_style`, `ob_shape_list`, `inside`, `intersection`, `intersection_angle`, `midpoint`, `projection`, `rescale`, `resect`, `rotate`, `unbind`, `map_ob`, `map2_ob`, `label_object`, `get_tibble`, `signs_centered`.
+- [x] Add examples to the exported help pages that have none (DOC-3). Done 2026-12-03: 25 pages; `R CMD check --as-cran` runs all examples, including the `\donttest{}` LaTeX one, in about 15 s, none over 3 s.
+- [ ] `vertex_radius` given as a plain number makes polygons (and probably rectangles) disappear; only `grid::unit()` values work. Decide what a number means (e.g., millimeters, or units of the plot), make it work, document it in the `vertex_radius` help text, and test it.
 - [ ] Run `R CMD check --as-cran` and the reverse-dependency checks in `revdep/`.
 
 ## 1. SEM node presets

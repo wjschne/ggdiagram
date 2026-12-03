@@ -110,6 +110,18 @@ ob_segment object
 \description{
 ob_segment class
 }
+\examples{
+s <- ob_segment(ob_point(0, 0), ob_point(3, 2))
+ggdiagram() + s + s@midpoint(c(0.25, 0.5, 0.75))
+# Several segments with arrowheads
+s2 <- ob_segment(
+  ob_point(0, c(0, 1)),
+  ob_point(3, c(0, 1)),
+  color = c("firebrick", "steelblue"),
+  arrow_head = ggarrow::arrow_head_wings()
+)
+ggdiagram() + s2
+}
 \section{Additional properties}{
 
 \describe{

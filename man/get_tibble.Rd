@@ -22,3 +22,8 @@ Get object data with styles in a tibble
 
 Get object data in a tibble, filling in any missing styles with defaults
 }
+\examples{
+get_tibble(ob_circle(x = 1:3, radius = 1))
+# With the geom's defaults where some shapes have no style
+get_tibble_defaults(bind(c(ob_circle(color = "red"), ob_circle(x = 3))))
+}

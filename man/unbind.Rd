@@ -17,3 +17,10 @@ a list of objects, each of length 1
 \description{
 Converts an object with k elements into a list of k objects
 }
+\examples{
+p <- ob_point(1:3, 0)
+# A list of 3 points
+unbind(p)
+# bind() puts them back together
+bind(unbind(p))
+}

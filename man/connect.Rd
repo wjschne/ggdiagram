@@ -101,3 +101,15 @@ By default, will create an \code{\link{ob_segment}} with an arrowhead on the end
 \details{
 If \code{color} and \code{gradient} are not specified, the connector is drawn with a color gradient from the color of the \code{from} object to the color of the \code{to} object. The color of an object is its \code{color}, or its \code{fill} if \code{color} is \code{NA}, or black if both are \code{NA}. If the two colors are identical, no gradient is used and the connector has that color.
 }
+\examples{
+c1 <- ob_circle(x = 0, label = "A")
+c2 <- ob_circle(x = 4, label = "B")
+# A segment between the edges of two circles
+ggdiagram() + c1 + c2 + connect(c1, c2)
+# An arc, and a Bezier curve that leaves c1 upward
+ggdiagram() +
+  c1 +
+  c2 +
+  connect(c1, c2, arc_bend = 0.5, color = "steelblue") +
+  connect(c1, c2, from_offset = ob_polar(degree(90), 2), color = "firebrick")
+}

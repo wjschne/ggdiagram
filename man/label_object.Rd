@@ -17,3 +17,12 @@ string
 \description{
 Automatic label for objects
 }
+\examples{
+label_object(ob_point(1.234, 5))
+label_object(ob_point(1.234, 5), accuracy = 0.01)
+# Label points with their coordinates
+p <- ob_point(c(1, 3), c(2, 1))
+ggdiagram() +
+  p +
+  ob_label(label_object(p), center = p + ob_point(0, 0.3))
+}

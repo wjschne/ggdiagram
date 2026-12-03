@@ -31,6 +31,7 @@
 
 ## Documentation and internal changes
 
+* Every exported help page now has examples, including `connect()`, `place()`, `ob_array()`, `ob_segment()`, `ob_line()`, `ob_polygon()`, `ob_label()`, `ob_style()`, `intersection()`, `projection()`, `rotate()`, and `rescale()` (25 pages in all).
 * The help page of `circle_from_3_points()` says it returns an `ob_circle` (it said `ob_point`), explains how `p1`, `p2`, and `p3` work together, and has an example with the 3 points in one `ob_point`.
 * The `connect()` methods are now in `R/connect.R`, and each is written with only the work it does (finding where the connector starts and ends), so that they no longer repeat all of the generic's arguments. Connectors are unchanged.
 * The `centerpoint` class (the parent of shapes with a center) and its methods moved from `R/labels.R` and `R/ellipses.R` to `R/centerpoint.R`.

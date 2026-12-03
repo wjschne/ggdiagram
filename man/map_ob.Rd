@@ -21,3 +21,9 @@ a ggdiagram object
 \description{
 A wrapper for \link[purrr:map]{purrr::map}. It takes a ggdiagram object with multiple elements, applies a function to each element within the object, and returns a ggdiagram object
 }
+\examples{
+p <- ob_point(1:3, 0)
+# A circle, labeled with its coordinates, at each point
+ggdiagram() +
+  map_ob(p, \(pp) ob_circle(pp, radius = 0.4, label = label_object(pp)))
+}

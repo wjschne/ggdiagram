@@ -59,6 +59,14 @@ ob_line object
 \description{
 Creates a line
 }
+\examples{
+l1 <- ob_line(slope = 0.5, intercept = 1)
+# A vertical line
+l2 <- ob_line(xintercept = 2)
+ggdiagram() + l1 + l2 + intersection(l1, l2)
+# In general form, a * x + b * y + c = 0
+ob_line(a = 1, b = 2, c = -4)@slope
+}
 \section{Additional properties}{
 
 \describe{

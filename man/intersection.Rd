@@ -19,3 +19,10 @@ shape object
 \description{
 intersection of 2 objects (e.g., lines)
 }
+\examples{
+l1 <- ob_line(slope = 1, intercept = 0)
+c1 <- ob_circle(radius = 2)
+p <- intersection(l1, c1)
+p
+ggdiagram() + c1 + l1 + p
+}

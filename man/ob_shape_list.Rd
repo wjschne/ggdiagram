@@ -15,3 +15,7 @@ An object of \code{\link{ob_shape_list}} class. List of objects that can be conv
 \description{
 makes a heterogeneous list of different ggdiagram objects
 }
+\examples{
+s <- ob_shape_list(list(ob_circle(), ob_rectangle(x = 3), ob_point(1.5, 2)))
+ggdiagram() + s
+}

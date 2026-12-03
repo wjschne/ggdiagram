@@ -221,6 +221,14 @@ lb_props <- list(
 #' @prop xy Gets a 2-column matrix of the x and y coordinates of the label's `center`
 #' @export
 #' @returns ob_label object
+#' @examples
+#' ggdiagram() + ob_label("Hello", size = 20, color = "steelblue")
+#' # Several labels, with markdown
+#' ggdiagram() +
+#'   ob_label(
+#'     c("*x*<sub>1</sub>", "*x*<sub>2</sub>", "**bold**"),
+#'     center = ob_point(0:2, 0)
+#'   )
 ob_label <- S7::new_class(
   name = "ob_label",
   parent = has_style,

@@ -201,8 +201,13 @@ marked *Settable.*
 **DOC-2: Style arguments are inherited** with `@inherit ob_style params`,
 not written again in each class.
 
-**DOC-3: Examples run without `library()` calls** and use `pkg::fun()`
-for other packages.
+**DOC-3: Every exported help page has examples, and they run without
+`library()` calls** and use `pkg::fun()` for other packages. They draw
+realistic diagrams, each in a few seconds at most. R CMD check draws them
+with `pdf()`, which cannot show some Unicode characters (e.g., the minus
+sign and figure space of `signs_centered()`), so examples do not plot such
+text. Examples that need software outside R (e.g., LaTeX for `ob_latex()`)
+check for it, write files only to `tempdir()`, and go in `\donttest{}`.
 
 **DOC-4: Non-ASCII characters are written as `\u` escapes in R code**
 (e.g., `"−"` for the minus sign). Roxygen comments may contain UTF-8.
@@ -308,13 +313,13 @@ are recorded under CODE-2), and 3 and 4 (arrow properties and the
 arrowhead default, recorded as ARG-3a), and 11 (arguments, style, and
 defaults, recorded as ARG-2a), and 8 (`get_tibble_defaults()` and
 `ob_array()` methods for every shape but `ob_intercept`, which cannot be
-bound yet; see `dev/priorities.md`).
+bound yet; see `dev/priorities.md`), and 7 (examples on every exported help
+page, recorded under DOC-3).
 
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
 | 2 | CODE-1 | `%>%` appears 16 times next to 333 uses of `|>`. | Replace with `|>`. |
 | 5 | ARG-1 | `x` and `y` default to `numeric(0)` in most shapes and to `S7::class_missing` in `ob_segment` and `ob_label`; `label_sloped` defaults to `TRUE` for segments, paths, and Béziers and to `FALSE` for arcs, and comes last in `connect()`. | Record the arc default as an exception if it is deliberate; align the rest. |
 | 6 | DOC-1 | Only `ob_ellipse` and `ob_rectangle` mark *Settable.* properties. | Mark them in every class, or drop the marker. |
-| 7 | DOC-3 | 25 exported help pages have no examples (listed in `dev/priorities.md`). | Add examples. |
 | 9 | CODE-4 | `R/helpers.R` uses the heading `# helpers ----`. (The `connect()` methods moved to `R/connect.R`, and the `centerpoint` class and its methods to `R/centerpoint.R`, on 2026-12-03.) | Give helper sections headings for what they do. |
 | 10 | TEST-1 | Many tests check only `expect_no_error()` (e.g., most of `test-circle.R`), so wrong values pass (`==` for `ob_circle` compared a radius with itself until 2026-12-03). | Test values. |

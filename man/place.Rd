@@ -23,3 +23,9 @@ object of same class as \code{x}
 \description{
 Place an object a specified distance from another object
 }
+\examples{
+a <- ob_circle(radius = 1, label = "A")
+b <- place(ob_circle(radius = 0.5, label = "B"), a, where = "east", sep = 1)
+c3 <- place(ob_rectangle(width = 1, height = 0.5, label = "C"), a, where = "south")
+ggdiagram() + a + b + c3 + connect(a, b) + connect(a, c3)
+}

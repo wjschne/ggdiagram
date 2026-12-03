@@ -8,6 +8,12 @@
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> properties passed to style
 #' @export
 #' @returns shape object
+#' @examples
+#' r <- ob_rectangle(x = 2, width = 2, height = 1)
+#' ggdiagram() +
+#'   r +
+#'   rotate(r, degree(45), fill = "steelblue") +
+#'   rotate(r, degree(90), origin = r@center, fill = "firebrick")
 rotate <- S7::new_generic(
   name = "rotate",
   dispatch_args = c("x", "theta"),

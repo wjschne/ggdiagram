@@ -21,3 +21,11 @@ object of same class as x
 \description{
 Shorten segments
 }
+\examples{
+s <- ob_segment(ob_point(0, 0), ob_point(4, 0))
+# Shortened by 1 at each end
+s_short <- resect(s, 1)
+s_short@p1@x
+s_short@p2@x
+ggdiagram() + s + s_short@nudge(y = 0.5)
+}

@@ -17,3 +17,8 @@ intersection_angle(x, y)
 \description{
 Compute the angle of the intersection of two objects
 }
+\examples{
+l1 <- ob_line(slope = 1, intercept = 0)
+l2 <- ob_line(slope = -1, intercept = 2)
+intersection_angle(l1, l2)
+}

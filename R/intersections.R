@@ -5,6 +5,10 @@
 #' @param y an object (e.g., [ob_point], [ob_segment], [ob_line])
 #' @export
 #' @returns [ob_angle] object
+#' @examples
+#' l1 <- ob_line(slope = 1, intercept = 0)
+#' l2 <- ob_line(slope = -1, intercept = 2)
+#' intersection_angle(l1, l2)
 intersection_angle <- S7::new_generic(
   "intersection_angle",
   c("x", 'y'),
@@ -255,6 +259,12 @@ find_theta_on_object <- function(x, y, theta1, theta2, i1, i2, iteration = 1) {
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> properties passed to style
 #' @export
 #' @returns shape object
+#' @examples
+#' l1 <- ob_line(slope = 1, intercept = 0)
+#' c1 <- ob_circle(radius = 2)
+#' p <- intersection(l1, c1)
+#' p
+#' ggdiagram() + c1 + l1 + p
 intersection <- S7::new_generic("intersection", c("x", "y"))
 
 ## point by x ----

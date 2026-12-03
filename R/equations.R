@@ -23,6 +23,17 @@
 #' @inherit ob_style params
 #' @export
 #' @returns ob_latex object
+#' @examples
+#' \donttest{
+#' # Needs LaTeX (e.g., from tinytex::install_tinytex()). ob_latex() writes
+#' # files to the working directory, so use a temporary one.
+#' if (tinytex::is_tinytex() || nzchar(Sys.which("xelatex"))) {
+#'   old <- setwd(tempdir())
+#'   eq <- ob_latex("x^2 + y^2 = r^2", width = 2)
+#'   setwd(old)
+#'   ggdiagram() + ob_circle(radius = 2) + eq
+#' }
+#' }
 ob_latex <- S7::new_class(
   name = "ob_latex",
   package = "ggdiagram",

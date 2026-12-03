@@ -50,6 +50,13 @@ A polygon is specified with an \code{\link{ob_point}} that contains at least 3 p
 \details{
 If you wish to specify multiple polygons, you must supply a list of \code{\link{ob_point}} objects. When plotted, the ob_polygon function uses the \code{\link[ggforce:geom_shape]{ggforce::geom_shape}} function to create the geom.
 }
+\examples{
+tri <- ob_polygon(ob_point(c(0, 2, 1), c(0, 0, 2)), fill = "gold", label = "T")
+ggdiagram() + tri
+# With rounded corners
+ggdiagram() +
+  ob_polygon(tri@p, fill = "gold", vertex_radius = grid::unit(3, "mm"))
+}
 \section{Additional properties}{
 
 \describe{

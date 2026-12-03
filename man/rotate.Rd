@@ -21,3 +21,10 @@ shape object
 \description{
 Rotate an object in 2 dimensions
 }
+\examples{
+r <- ob_rectangle(x = 2, width = 2, height = 1)
+ggdiagram() +
+  r +
+  rotate(r, degree(45), fill = "steelblue") +
+  rotate(r, degree(90), origin = r@center, fill = "firebrick")
+}

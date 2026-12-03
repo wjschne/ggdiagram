@@ -56,6 +56,12 @@ ob_polygon object
 \description{
 Triangle polygons used in path diagrams.
 }
+\examples{
+x <- ob_circle(y = 2, label = "X")
+i <- ob_intercept(label = 1)
+# An intercept in a path diagram
+ggdiagram() + x + i + connect(i, x)
+}
 \section{Additional properties}{
 
 \describe{

@@ -7,6 +7,12 @@
 #' @param origin length 2 vector or point from which scaling occurs
 #' @export
 #' @returns shape object
+#' @examples
+#' r <- ob_rectangle(width = 2, height = 1, fill = NA, color = "black")
+#' # Twice as large, scaled from the origin
+#' r2 <- rescale(r, scale = 2)
+#' r2@color <- "red"
+#' ggdiagram() + r + r2
 rescale <- S7::new_generic(
   name = "rescale",
   dispatch_args = "x",

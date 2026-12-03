@@ -210,6 +210,12 @@ ob_polygon_props <- list(
 #' @prop tibble Gets a tibble (data.frame) containing parameters and styles used by [`ggforce::geom_shape`].
 #' @prop center Points at the centroids of each polygon
 #' @inherit ob_style params
+#' @examples
+#' tri <- ob_polygon(ob_point(c(0, 2, 1), c(0, 0, 2)), fill = "gold", label = "T")
+#' ggdiagram() + tri
+#' # With rounded corners
+#' ggdiagram() +
+#'   ob_polygon(tri@p, fill = "gold", vertex_radius = grid::unit(3, "mm"))
 ob_polygon <- S7::new_class(
   name = "ob_polygon",
   parent = has_style,
@@ -921,6 +927,11 @@ S7::method(`[`, ob_ngon) <- function(x, i) {
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> properties passed to style
 #' @export
 #' @returns ob_polygon object
+#' @examples
+#' x <- ob_circle(y = 2, label = "X")
+#' i <- ob_intercept(label = 1)
+#' # An intercept in a path diagram
+#' ggdiagram() + x + i + connect(i, x)
 ob_intercept <- S7::new_class(
   name = "ob_intercept",
   parent = ob_ngon,

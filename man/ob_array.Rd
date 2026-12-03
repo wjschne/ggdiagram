@@ -40,3 +40,7 @@ Make an array of shapes along a line
 }
 }
 
+\examples{
+ggdiagram() + ob_array(ob_circle(radius = 0.5, label = "X"), k = 4, sep = 0.25)
+ggdiagram() + ob_array(ob_rectangle(width = 1, height = 0.5), k = 3, where = "north")
+}

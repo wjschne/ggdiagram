@@ -5,6 +5,12 @@
 #' @param y object
 #' @export
 #' @returns numeric vector where 1 = inside, 0 = on, -1 = outside
+#' @examples
+#' e <- ob_ellipse(a = 2, b = 1)
+#' p <- ob_point(c(0, 2, 3), c(0, 0, 0))
+#' # 1 = inside, 0 = on the edge, -1 = outside
+#' inside(p, e)
+#' ggdiagram() + e + p
 inside <- S7::new_generic("inside", c("x", "y"), fun = function(x, y) {
   S7::S7_dispatch()
 })

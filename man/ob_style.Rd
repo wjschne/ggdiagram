@@ -158,3 +158,11 @@ ob_style object
 \description{
 ob_style class
 }
+\examples{
+my_style <- ob_style(color = "steelblue", linewidth = 1.5, fill = "lightblue")
+ggdiagram() +
+  ob_circle(style = my_style) +
+  ob_rectangle(x = 3, style = my_style) +
+  # Arguments win over the style
+  ob_circle(x = 6, style = my_style, fill = "white")
+}

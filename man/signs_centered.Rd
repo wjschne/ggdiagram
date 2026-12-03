@@ -21,3 +21,10 @@ a vector of numbers converted to characters
 \description{
 A wrapper function for the signs::signs function. It adds a space to the right side of negative numbers so that it appear as if the minus sign does not affect the number's centering.
 }
+\examples{
+signs_centered(c(-2, -1, 0, 1, 2))
+# In a ggplot axis, the numbers stay centered on their tick marks:
+#   scale_x_continuous(labels = signs_centered)
+# The minus sign and figure space need a graphics device that supports
+# Unicode (e.g., ragg::agg_png() or svg()); pdf() does not.
+}

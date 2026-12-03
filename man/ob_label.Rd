@@ -104,6 +104,15 @@ ob_label object
 \description{
 ob_label class
 }
+\examples{
+ggdiagram() + ob_label("Hello", size = 20, color = "steelblue")
+# Several labels, with markdown
+ggdiagram() +
+  ob_label(
+    c("*x*<sub>1</sub>", "*x*<sub>2</sub>", "**bold**"),
+    center = ob_point(0:2, 0)
+  )
+}
 \section{Additional properties}{
 
 \describe{

@@ -183,6 +183,13 @@ abline_aesthetics <-
 #' @prop tibble Returns a tibble (data frame) with object parameters, one row for each line in the line object
 #' @export
 #' @returns ob_line object
+#' @examples
+#' l1 <- ob_line(slope = 0.5, intercept = 1)
+#' # A vertical line
+#' l2 <- ob_line(xintercept = 2)
+#' ggdiagram() + l1 + l2 + intersection(l1, l2)
+#' # In general form, a * x + b * y + c = 0
+#' ob_line(a = 1, b = 2, c = -4)@slope
 ob_line <- S7::new_class(
   "ob_line",
   parent = shape,

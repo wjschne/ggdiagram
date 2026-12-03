@@ -112,6 +112,9 @@ ob_covariance <- S7::new_generic(
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> properties passed to shape
 #' @returns An array of shapes of the same class as object passed to x
 #' @export
+#' @examples
+#' ggdiagram() + ob_array(ob_circle(radius = 0.5, label = "X"), k = 4, sep = 0.25)
+#' ggdiagram() + ob_array(ob_rectangle(width = 1, height = 0.5), k = 3, where = "north")
 ob_array <- S7::new_generic(
   name = "ob_array",
   dispatch_args = "x",
@@ -254,6 +257,12 @@ S7::method(bind, ob_shape_list) <- function(x, ...) {
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> additional arguments (not used at this time)
 #' @export
 #' @returns a list of objects, each of length 1
+#' @examples
+#' p <- ob_point(1:3, 0)
+#' # A list of 3 points
+#' unbind(p)
+#' # bind() puts them back together
+#' bind(unbind(p))
 unbind <- S7::new_generic("unbind", dispatch_args = "x")
 
 S7::method(unbind, has_style) <- function(x) {
@@ -278,6 +287,11 @@ S7::method(unbind, ob_shape_list) <- function(x) {
 #'
 #' @returns a ggdiagram object
 #' @export
+#' @examples
+#' p <- ob_point(1:3, 0)
+#' # A circle, labeled with its coordinates, at each point
+#' ggdiagram() +
+#'   map_ob(p, \(pp) ob_circle(pp, radius = 0.4, label = label_object(pp)))
 map_ob <- function(.x, .f, ..., .progress = FALSE) {
   if (S7::S7_inherits(.x, has_style) || S7::S7_inherits(.x, ob_angle)) {
     .x <- unbind(.x)
@@ -300,6 +314,11 @@ map_ob <- function(.x, .f, ..., .progress = FALSE) {
 #'
 #' @returns a ggdiagram object
 #' @export
+#' @examples
+#' top <- ob_circle(ob_point(1:3, 2), radius = 0.4)
+#' bottom <- ob_circle(ob_point(1:3, 0), radius = 0.4)
+#' # Connect each circle on top with the circle below it
+#' ggdiagram() + top + bottom + map2_ob(top, bottom, \(a, b) connect(a, b))
 map2_ob <- function(.x, .y, .f, ..., .progress = FALSE) {
   if (S7::S7_inherits(.x, has_style) || S7::S7_inherits(.x, ob_angle)) {
     .x <- unbind(.x)
@@ -358,6 +377,10 @@ S7::method(`+`, list(S7::class_character, S7::class_numeric)) <- function(
 #' @param x object
 #' @export
 #' @returns a [tibble::tibble]
+#' @examples
+#' get_tibble(ob_circle(x = 1:3, radius = 1))
+#' # With the geom's defaults where some shapes have no style
+#' get_tibble_defaults(bind(c(ob_circle(color = "red"), ob_circle(x = 3))))
 get_tibble <- S7::new_generic("get_tibble", "x", fun = function(x) {
   S7::S7_dispatch()
 })
@@ -380,6 +403,13 @@ S7::method(get_tibble, ob_shape_list) <- function(x) {
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> properties passed to style
 #' @export
 #' @returns object of same class as x
+#' @examples
+#' s <- ob_segment(ob_point(0, 0), ob_point(4, 0))
+#' # Shortened by 1 at each end
+#' s_short <- resect(s, 1)
+#' s_short@p1@x
+#' s_short@p2@x
+#' ggdiagram() + s + s_short@nudge(y = 0.5)
 resect <- S7::new_generic("resect", c("x", "distance"))
 
 
@@ -686,6 +716,16 @@ equation <- S7::new_generic(
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> properties passed to style object
 #' @export
 #' @returns ob_point
+#' @examples
+#' l1 <- ob_line(slope = 0.5, intercept = 1)
+#' p <- ob_point(c(0, 2, 4), c(3, 4, 1))
+#' # The nearest point on the line to each point
+#' p_proj <- projection(p, l1)
+#' ggdiagram() +
+#'   l1 +
+#'   ob_segment(p, p_proj, linetype = "dashed") +
+#'   p +
+#'   p_proj
 projection <- S7::new_generic("projection", c("p", "object"))
 
 
@@ -699,6 +739,16 @@ projection <- S7::new_generic("projection", c("p", "object"))
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> properties passed to style
 #' @export
 #' @returns ob_point
+#' @examples
+#' p1 <- ob_point(0, 0)
+#' p2 <- ob_point(4, 2)
+#' midpoint(p1, p2)
+#' # A quarter of the way from p1 to p2
+#' midpoint(p1, p2, position = 0.25)
+#' # Between the edges of two circles
+#' c1 <- ob_circle(x = 0)
+#' c2 <- ob_circle(x = 5)
+#' ggdiagram() + c1 + c2 + midpoint(c1, c2)
 midpoint <- S7::new_generic(
   "midpoint",
   c("x", "y"),
@@ -731,6 +781,14 @@ rotate2columnmatrix <- function(x, theta) {
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> additional arguments
 #' @returns string
 #' @export
+#' @examples
+#' label_object(ob_point(1.234, 5))
+#' label_object(ob_point(1.234, 5), accuracy = 0.01)
+#' # Label points with their coordinates
+#' p <- ob_point(c(1, 3), c(2, 1))
+#' ggdiagram() +
+#'   p +
+#'   ob_label(label_object(p), center = p + ob_point(0, 0.3))
 label_object <- S7::new_generic("label_object", "object")
 
 # connect ----
@@ -749,6 +807,17 @@ label_object <- S7::new_generic("label_object", "object")
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> Arguments passed to [ob_style] (e.g., `distort`, `force_arrow`, or `gradient`), which apply whether the connector is a segment, an arc, or a Bezier curve.
 #' @export
 #' @returns ob_segment
+#' @examples
+#' c1 <- ob_circle(x = 0, label = "A")
+#' c2 <- ob_circle(x = 4, label = "B")
+#' # A segment between the edges of two circles
+#' ggdiagram() + c1 + c2 + connect(c1, c2)
+#' # An arc, and a Bezier curve that leaves c1 upward
+#' ggdiagram() +
+#'   c1 +
+#'   c2 +
+#'   connect(c1, c2, arc_bend = 0.5, color = "steelblue") +
+#'   connect(c1, c2, from_offset = ob_polar(degree(90), 2), color = "firebrick")
 connect <- S7::new_generic(
   "connect",
   c("from", "to"),
@@ -807,6 +876,11 @@ connect <- S7::new_generic(
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> Arguments passed to [ob_style]
 #' @export
 #' @returns object of same class as `x`
+#' @examples
+#' a <- ob_circle(radius = 1, label = "A")
+#' b <- place(ob_circle(radius = 0.5, label = "B"), a, where = "east", sep = 1)
+#' c3 <- place(ob_rectangle(width = 1, height = 0.5, label = "C"), a, where = "south")
+#' ggdiagram() + a + b + c3 + connect(a, b) + connect(a, c3)
 place <- S7::new_generic(
   name = "place",
   c("x", "from"),

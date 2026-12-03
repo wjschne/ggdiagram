@@ -209,6 +209,13 @@ columns_compatible <- function(l) {
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> unused
 #' @export
 #' @returns ob_style object
+#' @examples
+#' my_style <- ob_style(color = "steelblue", linewidth = 1.5, fill = "lightblue")
+#' ggdiagram() +
+#'   ob_circle(style = my_style) +
+#'   ob_rectangle(x = 3, style = my_style) +
+#'   # Arguments win over the style
+#'   ob_circle(x = 6, style = my_style, fill = "white")
 ob_style <- S7::new_class(
   name = "ob_style",
   package = "ggdiagram",
