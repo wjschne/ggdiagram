@@ -543,7 +543,7 @@ ob_arc <- S7::new_class(
     alpha = numeric(0),
     arrow_head = list(),
     arrow_fins = list(),
-    arrowhead_length = numeric(0),
+    arrowhead_length = 7,
     distort = character(0),
     force_arrow = logical(0),
     gradient = list(),
@@ -568,6 +568,7 @@ ob_arc <- S7::new_class(
     id = character(0),
     ...
   ) {
+    style <- style_with_defaults(style, arc_styles)
     id <- as.character(id)
 
     if (!S7::S7_inherits(start, ob_angle)) {
@@ -627,7 +628,6 @@ ob_arc <- S7::new_class(
         id = id
       ) +
       ob_style(...)
-    arc_style <- default_arrowhead_length(arc_style)
 
     if (length(label) > 0) {
       if (is.character(label) || S7::S7_inherits(label, ob_angle)) {

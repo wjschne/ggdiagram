@@ -190,6 +190,7 @@ ob_point <- S7::new_class(
     id = character(0),
     ...
   ) {
+    style <- style_with_defaults(style, pt_styles)
     id <- as.character(id)
 
     if (inherits(x, "data.frame")) {
@@ -325,6 +326,7 @@ ob_polar <- S7::new_class(
     style = S7::class_missing,
     id = character(0)
   ) {
+    style <- style_with_defaults(style, pt_styles)
     id <- as.character(id)
 
     if (length(r) == 0) {
@@ -881,6 +883,7 @@ S7::method(ob_covariance, list(ob_point, ob_point)) <- function(
   arrow_head = the$arrow_head,
   arrowhead_length = 7,
   resect = 2,
+  style = S7::class_missing,
   ...
 ) {
   if (!S7::S7_inherits(where, ob_angle) && !is.null(where)) {
@@ -934,6 +937,8 @@ S7::method(ob_covariance, list(ob_point, ob_point)) <- function(
     dots$label <- NULL
   }
 
+  # The generic has put the defaults of unsupplied arguments (and fins that
+  # match the default head) beneath `style` (ARG-2a)
   rlang::inject(ob_bezier(
     p = p,
     label = l,
@@ -942,6 +947,7 @@ S7::method(ob_covariance, list(ob_point, ob_point)) <- function(
     arrow_fins = arrow_head,
     arrowhead_length = arrowhead_length,
     resect = resect,
+    style = style,
     !!!dots
   ))
 }

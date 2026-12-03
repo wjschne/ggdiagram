@@ -123,6 +123,25 @@ defaults (`get_tibble_defaults()`). Geometry arguments have real defaults
 (e.g., `center = ob_point(0, 0)`, `radius = 1`). Arguments that must be
 given and have no default use `S7::class_missing`.
 
+**ARG-2a: Supplied arguments win over `style`, and `style` wins over
+defaults.** A value is taken from the first of: `...`, the arguments the
+caller supplied, `style`, the defaults of unsupplied arguments (including
+defaults set with `redefault()`), and the styles of the points or center the
+object is made from. Each constructor calls
+`style <- style_with_defaults(style, <prefix>_styles)` first, which puts the
+defaults of unsupplied style arguments beneath `style` and empties those
+arguments, and then combines `<inherited styles> + style +
+ob_style(<arguments>) + ob_style(...)`. Pass the class's style list, so that
+geometry arguments named like style properties (`n` and `angle` in
+`ob_ngon`) are left alone. An S7 generic with style arguments (`connect()`,
+`ob_variance()`, `ob_covariance()`) calls it before `S7::S7_dispatch()`,
+because S7 passes every argument to the method as supplied. Exception:
+`ob_segment` falls back to black when no color is set, and only the `color`
+argument, its default, or `...` can set it to `NA` (a style's `NA` does not
+count), as in 0.3.0. *Why:* until 2026-12, `ob_segment` let styles win while
+other objects let arguments win, and defaults such as `n = 360` and
+`arrowhead_length = 7` could not be changed with a style.
+
 **ARG-3: The same idea has the same name, and the same default, everywhere.**
 
 | Idea | Name | Default |
@@ -148,9 +167,8 @@ given and have no default use `S7::class_missing`.
 `resect_head`, `resect_fins`, `linewidth_head`, `linewidth_fins`,
 `stroke_color`, `stroke_width`), and functions that make arrows
 (`connect()`, `ob_variance()`, `ob_covariance()`) pass them on through
-`...`. The default `arrowhead_length` of 7 is applied with
-`default_arrowhead_length()` after a constructor has combined its
-arguments, `style`, and `...`, so that a length from any of them wins.
+`...`. Their default `arrowhead_length` is 7, a formal default that yields
+to a style (ARG-2a).
 `fill` is kept on paths and Bezier curves, where it is not drawn, and
 is used by arcs for wedges and circular segments.
 *Why:* until 2026-12, `distort` and `force_arrow` were silently dropped by
@@ -274,7 +292,8 @@ Found while drafting this document on 2026-12-03.
 
 Resolved on 2026-12-03: 1 (errors moved from `stop()` to cli; the details
 are recorded under CODE-2), and 3 and 4 (arrow properties and the
-arrowhead default, recorded as ARG-3a).
+arrowhead default, recorded as ARG-3a), and 11 (arguments, style, and
+defaults, recorded as ARG-2a).
 
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
@@ -285,4 +304,3 @@ arrowhead default, recorded as ARG-3a).
 | 8 | CLASS-6 | `ob_array()` has methods only for points, circles, ellipses, and rectangles; `get_tibble_defaults()` has no methods for `ob_ngon`, `ob_reuleaux`, `ob_polygon`, or `ob_path`. | Add the methods. |
 | 9 | CODE-4 | The `connect()`, `place()`, `ob_variance()`, and `ob_covariance()` methods for `centerpoint` are in `R/ellipses.R`, and `R/helpers.R` uses the heading `# helpers ----`. | Move the `centerpoint` methods to a file of their own, and give helper sections headings for what they do. |
 | 10 | TEST-1 | Many tests check only `expect_no_error()` (e.g., most of `test-circle.R`), so `==` for `ob_circle`, which compares a radius with itself, passes. | Test values; fix the `==` method. |
-| 11 | ARG-2 | Segments combine their arguments, then `style`, then `...`, so a style overrides an explicit argument (e.g., `ob_segment(color = "red", style = ob_style(color = "blue"))` is blue). Arcs, paths, and Bezier curves combine `style`, then their arguments, so an argument overrides a style. And `connect()`, `ob_variance()`, and `ob_covariance()` pass `arrowhead_length = 7` as an argument, so a style's `arrowhead_length` is ignored when they make an arc or Bezier curve. | Decide one order (arguments over style is the usual R expectation), and apply it in every constructor. |

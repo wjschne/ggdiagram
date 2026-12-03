@@ -17,6 +17,7 @@
 #' @param looseness distance of control points as a ratio of the distance to the object's center (e.g., in a circle of radius 1, looseness = 1.5 means that that the control points will be 1.5 units from the start and end points.)
 #' @param bend Angle by which the control points are rotated. Can be numeric (degrees), [degree], [radian], [turn], or named direction (e.g., "northwest", "east", "below", "left"). Defaults to 0.
 #' @inherit ob_style params
+#' @param style an [ob_style] object. Supplied arguments and `...` override it, and it overrides the defaults.
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> properties passed to style
 #' @returns Returns an object of type [`ob_bezier`]
 #' @export
@@ -32,8 +33,12 @@ ob_variance <- S7::new_generic(
     arrow_head = the$arrow_head,
     arrow_fins = the$arrow_head,
     resect = 2,
+    style = S7::class_missing,
     ...
   ) {
+    # S7 passes every argument to the method as supplied, so the defaults of
+    # unsupplied style arguments are put beneath `style` here (ARG-2a)
+    style <- style_with_defaults(style)
     S7::S7_dispatch()
   }
 )
@@ -57,6 +62,7 @@ ob_variance <- S7::new_generic(
 #' @param looseness distance of control points as a ratio of the distance to the object's center (e.g., in a circle of radius 1, looseness = 1.5 means that that the control points will be 1.5 units from the start and end points.)
 #' @param bend Angle by which the control points are rotated. Can be numeric (degrees), [degree], [radian], [turn], or named direction (e.g., "northwest", "east", "below", "left"). Defaults to 0
 #' @inherit ob_style params
+#' @param style an [ob_style] object. Supplied arguments and `...` override it, and it overrides the defaults.
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> properties passed to style
 #' @returns An [`ob_bezier`] object
 #' @export
@@ -72,8 +78,18 @@ ob_covariance <- S7::new_generic(
     arrow_head = the$arrow_head,
     arrowhead_length = 7,
     resect = 2,
+    style = S7::class_missing,
     ...
   ) {
+    # S7 passes every argument to the method as supplied, so the defaults of
+    # unsupplied style arguments are put beneath `style` here (ARG-2a). The
+    # fins match the head.
+    head_supplied <- !missing(arrow_head)
+    fins <- arrow_head
+    style <- style_with_defaults(style)
+    if (!head_supplied) {
+      style <- ob_style(arrow_fins = fins) + style
+    }
     S7::S7_dispatch()
   }
 )
@@ -765,6 +781,9 @@ connect <- S7::new_generic(
     label_sloped = TRUE,
     id = character(0)
   ) {
+    # S7 passes every argument to the method as supplied, so the defaults of
+    # unsupplied style arguments are put beneath `style` here (ARG-2a)
+    style <- style_with_defaults(style)
     s <- S7::S7_dispatch()
     connect_default_gradient(
       s,

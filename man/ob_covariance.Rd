@@ -13,6 +13,7 @@ ob_covariance(
   arrow_head = the$arrow_head,
   arrowhead_length = 7,
   resect = 2,
+  style = S7::class_missing,
   ...
 )
 
@@ -26,6 +27,7 @@ ob_covariance(
   arrow_head = the$arrow_head,
   arrowhead_length = 7,
   resect = 2,
+  style = S7::class_missing,
   ...
 )}
 }
@@ -45,6 +47,8 @@ ob_covariance(
 \item{arrowhead_length}{Determines the size of the arrow ornaments. This parameter becomes the \code{length} parameter in ggarrow functions. Numeric values set the ornament size relative to the linewidth. A \link[grid:unit]{grid::unit} value sets the ornament size in an absolute manner. Segments, paths, Bezier curves, arcs, and connectors default to 7.}
 
 \item{resect}{A numeric(1) denoting millimeters or \link[grid:unit]{grid::unit} to shorten the arrow head and fins.}
+
+\item{style}{an \link{ob_style} object. Supplied arguments and \code{...} override it, and it overrides the defaults.}
 
 \item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> properties passed to style}
 }

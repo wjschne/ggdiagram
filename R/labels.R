@@ -265,6 +265,7 @@ ob_label <- S7::new_class(
     id = character(0),
     ...
   ) {
+    style <- style_with_defaults(style, lb_styles)
     id <- as.character(id)
 
     # If center is missing, assign x and y

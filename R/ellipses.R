@@ -381,6 +381,7 @@ ob_ellipse <- S7::new_class(
     id = character(0),
     ...
   ) {
+    style <- style_with_defaults(style, el_styles)
     id <- as.character(id)
     if (!S7::S7_inherits(angle, ob_angle)) {
       angle <- degree(angle)
@@ -1048,6 +1049,7 @@ S7::method(ob_variance, centerpoint) <- function(
   arrow_head = the$arrow_head,
   arrow_fins = the$arrow_head,
   resect = 2,
+  style = S7::class_missing,
   ...
 ) {
   if (!S7::S7_inherits(where, ob_angle)) {
@@ -1110,28 +1112,15 @@ S7::method(ob_variance, centerpoint) <- function(
 
   l <- character(0)
 
-  # if (length(x@length) > 0) {
-  #   l <- x@label
-  # }
-
   if (!is.null(dots$label)) {
     l <- dots$label
     dots$label <- NULL
   }
 
-  if (is.null(dots$linewidth)) {
-    lw <- 0.5
-  } else {
-    lw <- dots$linewidth
-    dots$linewidth <- NULL
-  }
-
-  if (is.null(dots$arrowhead_length)) {
-    ahl <- 7
-  } else {
-    ahl <- dots$arrowhead_length
-    dots$arrowhead_length <- NULL
-  }
+  # The generic has put the defaults of unsupplied arguments beneath
+  # `style`; the variance's own linewidth and arrowhead length go there too,
+  # so that supplied arguments, `style`, and `...` override them (ARG-2a)
+  style <- ob_style(linewidth = 0.5, arrowhead_length = 7) + style
 
   rlang::inject(ob_bezier(
     p = p,
@@ -1140,8 +1129,7 @@ S7::method(ob_variance, centerpoint) <- function(
     arrow_head = arrow_head,
     arrow_fins = arrow_fins,
     resect = resect,
-    linewidth = lw,
-    arrowhead_length = ahl,
+    style = style,
     !!!dots
   ))
 }
@@ -1164,6 +1152,7 @@ S7::method(ob_covariance, list(centerpoint, centerpoint)) <- function(
   arrow_head = the$arrow_head,
   arrowhead_length = 7,
   resect = 2,
+  style = S7::class_missing,
   ...
 ) {
   if (!S7::S7_inherits(where, ob_angle) && !is.null(where)) {
@@ -1220,6 +1209,8 @@ S7::method(ob_covariance, list(centerpoint, centerpoint)) <- function(
     dots$label <- NULL
   }
 
+  # The generic has put the defaults of unsupplied arguments (and fins that
+  # match the default head) beneath `style` (ARG-2a)
   rlang::inject(ob_bezier(
     p = p,
     label = l,
@@ -1228,6 +1219,7 @@ S7::method(ob_covariance, list(centerpoint, centerpoint)) <- function(
     arrow_fins = arrow_head,
     arrowhead_length = arrowhead_length,
     resect = resect,
+    style = style,
     !!!dots
   ))
 }

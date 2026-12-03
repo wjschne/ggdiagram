@@ -315,6 +315,7 @@ ob_segment <- S7::new_class(
     id = character(0),
     ...
   ) {
+    style <- style_with_defaults(style, sg_styles)
     id <- as.character(id)
 
     if ((length(x) > 0) || (length(y) > 0)) {
@@ -376,8 +377,11 @@ ob_segment <- S7::new_class(
 
 
 
+    # Points' styles, then `style` (with the defaults of unsupplied
+    # arguments beneath it), then supplied arguments, then `...` (ARG-2a)
     s_style <- p1@style +
       p2@style +
+      style +
       ob_style(
         id = id,
         alpha = alpha,
@@ -402,16 +406,19 @@ ob_segment <- S7::new_class(
         stroke_color = stroke_color,
         stroke_width = stroke_width
       ) +
-      style +
       rlang::inject(ob_style(!!!user_overrides))
 
     # It is confusing the points have no color to inherit no color
-    # So unless the color is explicitly set to NA, the default color is black
+    # So unless the color is explicitly set to NA (by the `color` argument,
+    # its default set with redefault(), or `...`), the default color is black.
+    # A color in `style` does not count, as before.
+    default_color <- eval(formals(sys.function())$color)
+    color_set <- length(color) > 0 ||
+      length(default_color) > 0 ||
+      length(user_overrides[["color"]]) > 0
 
-    if (all(is.na(s_style@color))) {
-      if (!(length(color) > 0 && all(is.na(color)))) {
-        s_style@color <- "black"
-      }
+    if (all(is.na(s_style@color)) && !color_set) {
+      s_style@color <- "black"
     }
 
     d <- get_non_empty_tibble(list(

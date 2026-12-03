@@ -257,7 +257,7 @@ ob_path <- S7::new_class(
     alpha = numeric(0),
     arrow_head = S7::class_missing,
     arrow_fins = S7::class_missing,
-    arrowhead_length = numeric(0),
+    arrowhead_length = 7,
     distort = character(0),
     force_arrow = logical(0),
     gradient = list(),
@@ -280,6 +280,7 @@ ob_path <- S7::new_class(
     id = character(0),
     ...
   ) {
+    style <- style_with_defaults(style, path_styles)
     id <- as.character(id)
 
     if (length(p) == 0) {
@@ -333,7 +334,6 @@ ob_path <- S7::new_class(
         id = id
       ) +
       ob_style(...)
-    path_style <- default_arrowhead_length(path_style)
 
     non_empty_list <- get_non_empty_props(path_style)
 
