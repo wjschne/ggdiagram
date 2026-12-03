@@ -46,13 +46,37 @@ S7::method(rotate, list(ob_point, ob_angle_or_numeric)) <- function(
     theta <- degree(theta)
   }
 
-  d <- tibble::tibble(
-    x0 = x@x - origin@x,
-    y0 = x@y - origin@y,
-    th = theta@turn,
-    xr = x0 * cospi(th * 2) - y0 * sinpi(th * 2) + origin@x,
-    yr = x0 * sinpi(th * 2) + y0 * cospi(th * 2) + origin@y
-  )
+  x0 <- x@x - origin@x
+  y0 <- x@y - origin@y
+  th <- theta@turn
+  ox <- origin@x
+  oy <- origin@y
+  v <- list(x0, y0, th)
+  sizes <- lengths(v)
+  n <- if (any(sizes != 1L)) sizes[sizes != 1L][1] else 1L
+  if (
+    sizes_compatible(sizes) &&
+      length(ox) %in% c(1L, n) &&
+      length(oy) %in% c(1L, n) &&
+      all(vapply(c(v, list(ox, oy)), \(vv) is.null(attributes(vv)), TRUE))
+  ) {
+    # Same as the tibble below, without its overhead
+    x0 <- rep_len(x0, n)
+    y0 <- rep_len(y0, n)
+    th <- rep_len(th, n)
+    d <- list(
+      xr = x0 * cospi(th * 2) - y0 * sinpi(th * 2) + ox,
+      yr = x0 * sinpi(th * 2) + y0 * cospi(th * 2) + oy
+    )
+  } else {
+    d <- tibble::tibble(
+      x0 = x@x - origin@x,
+      y0 = x@y - origin@y,
+      th = theta@turn,
+      xr = x0 * cospi(th * 2) - y0 * sinpi(th * 2) + origin@x,
+      yr = x0 * sinpi(th * 2) + y0 * cospi(th * 2) + origin@y
+    )
+  }
 
   ob_point(x = d$xr, y = d$yr, style = x@style, ...)
 }

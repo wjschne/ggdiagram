@@ -581,7 +581,7 @@ ob_arc <- S7::new_class(
       if (length(y) == 0) {
         y <- 0
       }
-      center <- ob_point(tibble::tibble(x = x, y = y))
+      center <- ob_point(fast_tibble(x = x, y = y))
     }
 
     if (S7::S7_inherits(start_point, ob_point)) {
@@ -629,7 +629,7 @@ ob_arc <- S7::new_class(
     }
 
     non_empty_list <- get_non_empty_props(arc_style)
-    d <- tibble::tibble(
+    d <- fast_tibble(
       x = center@x,
       y = center@y,
       radius = radius,
@@ -637,7 +637,7 @@ ob_arc <- S7::new_class(
       end = c(end)
     )
     if (length(non_empty_list) > 0) {
-      d <- dplyr::bind_cols(d, tibble::tibble(!!!non_empty_list))
+      d <- fast_bind_cols(d, non_empty_list)
     }
 
     label <- centerpoint_label(
@@ -889,7 +889,7 @@ S7::method(midpoint, list(ob_arc, S7::class_missing)) <- function(
 
 S7::method(`[`, ob_arc) <- function(x, i) {
   i <- character_index(i, x@id)
-  z <- data2shape(x@tibble[i, ], ob_arc)
+  z <- data2shape(fast_slice(x@tibble, i), ob_arc)
   z@start <- x@start[i]
   z@end <- x@end[i]
   z@label <- na2zero(x@label[i])

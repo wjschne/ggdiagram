@@ -206,6 +206,29 @@ ob_point <- S7::new_class(
       }
     }
 
+    args <- list(
+      alpha = alpha,
+      color = color,
+      fill = fill,
+      shape = shape,
+      size = size,
+      stroke = stroke,
+      id = id
+    )
+
+    if (identical(style, S7::class_missing) && ...length() == 0L) {
+      # Fast path: equivalent to the style handling below without building
+      # ob_style objects. ob_style() converts colors to character.
+      non_empty_list <- get_non_empty_list(args)
+      for (cl in intersect(c("color", "fill"), names(non_empty_list))) {
+        non_empty_list[[cl]] <- as.character(non_empty_list[[cl]])
+      }
+      fast <- fast_ob_point(x, y, non_empty_list, args)
+      if (!is.null(fast)) {
+        return(fast)
+      }
+    }
+
     p_style <- style +
       ob_style(
         alpha = alpha,
@@ -219,15 +242,18 @@ ob_point <- S7::new_class(
       ob_style(...)
 
     non_empty_list <- get_non_empty_props(p_style)
-    d <- tibble::tibble(x = x, y = y)
-    if (length(non_empty_list) > 0) {
-      d <- dplyr::bind_cols(
-        d,
-        tibble::tibble(!!!non_empty_list)
-      )
+
+    fast <- fast_ob_point(x, y, non_empty_list, args)
+    if (!is.null(fast)) {
+      return(fast)
     }
 
-    S7::new_object(
+    d <- tibble::tibble(x = x, y = y)
+    if (length(non_empty_list) > 0) {
+      d <- fast_bind_cols(d, non_empty_list)
+    }
+
+    o <- S7::new_object(
       S7::S7_object(),
       x = d$x,
       y = d$y,
@@ -239,8 +265,42 @@ ob_point <- S7::new_class(
       stroke = d[["stroke"]] %||% stroke,
       id = d[["id"]] %||% id
     )
+    fast_set_template(ob_point, o)
   }
 )
+
+# Builds an ob_point from a template, mirroring the tibble recycling in the
+# ob_point constructor: x, y, and the non-empty style values are recycled
+# to a common size, and empty point styles are stored as given (`args`).
+# Returns NULL when the inputs need the regular constructor.
+#' @keywords internal
+#' @noRd
+fast_ob_point <- function(x, y, non_empty_list, args) {
+  v <- c(list(x = x, y = y), non_empty_list)
+  for (i in seq_along(v)) {
+    if (!is.null(attributes(v[[i]])) || is.object(v[[i]])) {
+      return(NULL)
+    }
+  }
+  sizes <- lengths(v)
+  if (!sizes_compatible(sizes)) {
+    return(NULL)
+  }
+  n <- if (any(sizes != 1L)) sizes[sizes != 1L][1] else 1L
+  for (i in seq_along(v)) {
+    if (sizes[i] != n) {
+      v[[i]] <- rep_len(v[[i]], n)
+    }
+  }
+  vals <- list(x = v[["x"]], y = v[["y"]])
+  for (nm in names(args)) {
+    vals[[nm]] <- v[[nm]] %||% args[[nm]]
+    if (is.null(vals[[nm]])) {
+      return(NULL)
+    }
+  }
+  fast_new(ob_point, vals)
+}
 
 
 # ob_polar point class ----
@@ -531,12 +591,12 @@ S7::method(label_object, ob_point) <- function(object, accuracy = 0.1) {
 
 S7::method(`[`, ob_point) <- function(x, i) {
   i <- character_index(i, x@id)
-  d <- x@tibble[i, ]
+  d <- fast_slice(x@tibble, i)
 
   if (nrow(d) == 0) {
     ob_point(double(0), double(0))
   } else {
-    data2shape(x@tibble[i, ], ob_point)
+    data2shape(fast_slice(x@tibble, i), ob_point)
   }
 }
 

@@ -413,11 +413,11 @@ ob_ellipse <- S7::new_class(
       if (length(y) == 0) {
         y <- 0
       }
-      center <- ob_point(tibble::tibble(x = x, y = y))
+      center <- ob_point(fast_tibble(x = x, y = y))
     }
 
     non_empty_list <- get_non_empty_props(el_style)
-    d <- tibble::tibble(
+    d <- fast_tibble(
       x = center@x,
       y = center@y,
       a = a,
@@ -427,10 +427,7 @@ ob_ellipse <- S7::new_class(
       m2 = m2
     )
     if (length(non_empty_list) > 0) {
-      d <- dplyr::bind_cols(
-        d,
-        tibble::tibble(!!!non_empty_list)
-      )
+      d <- fast_bind_cols(d, non_empty_list)
     }
 
     center = set_props(center, x = d$x, y = d$y)
@@ -526,7 +523,7 @@ S7::method(get_tibble_defaults, ob_ellipse) <- function(x) {
 
 S7::method(`[`, ob_ellipse) <- function(x, i) {
   i <- character_index(i, x@id)
-  d <- x@tibble[i, ]
+  d <- fast_slice(x@tibble, i)
 
   z <- data2shape(d, ob_ellipse)
   z@label <- na2zero(x@label[i])

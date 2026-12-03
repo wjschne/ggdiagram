@@ -19,6 +19,7 @@ Imports:
     arrowheadr,
     bezier,
     cli,
+    compiler,
     dplyr,
     farver (>= 2.1.0),
     geomtextpath,
