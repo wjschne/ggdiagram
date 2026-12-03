@@ -31,6 +31,7 @@
 ## Documentation and internal changes
 
 * The `connect()` methods are now in `R/connect.R`, and each is written with only the work it does (finding where the connector starts and ends), so that they no longer repeat all of the generic's arguments. Connectors are unchanged.
+* The `centerpoint` class (the parent of shapes with a center) and its methods moved from `R/labels.R` and `R/ellipses.R` to `R/centerpoint.R`.
 * The help pages of `ob_path()` and `ob_bezier()` say that `fill` is stored but not drawn (ggarrow arrows have no fill); in `ob_arc()`, `fill` colors wedges and circular segments.
 
 ## Dependency changes

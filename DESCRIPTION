@@ -80,6 +80,7 @@ Collate:
     'style.R'
     'points.R'
     'labels.R'
+    'centerpoint.R'
     'lines.R'
     'segments.R'
     'paths.R'

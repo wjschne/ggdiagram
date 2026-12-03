@@ -267,7 +267,8 @@ written as RStudio sections (`# Heading ----`). A shape's file has its
 `# functions ----`, and `# info ----` subheadings), then the class, then
 its methods. Methods of a generic between two classes go in the file of the
 class they are mostly about, or in the generic's own file (e.g.,
-`R/intersections.R`). Because R runs top-level code in file order at build
+`R/intersections.R`). The `centerpoint` class and its methods are in
+`R/centerpoint.R`, and `connect()` methods in `R/connect.R` (CODE-4a). Because R runs top-level code in file order at build
 time, files are listed in `Collate` in `DESCRIPTION`, and a class comes
 after the classes it uses.
 
@@ -315,5 +316,5 @@ bound yet; see `dev/priorities.md`).
 | 5 | ARG-1 | `x` and `y` default to `numeric(0)` in most shapes and to `S7::class_missing` in `ob_segment` and `ob_label`; `label_sloped` defaults to `TRUE` for segments, paths, and Béziers and to `FALSE` for arcs, and comes last in `connect()`. | Record the arc default as an exception if it is deliberate; align the rest. |
 | 6 | DOC-1 | Only `ob_ellipse` and `ob_rectangle` mark *Settable.* properties. | Mark them in every class, or drop the marker. |
 | 7 | DOC-3 | 25 exported help pages have no examples (listed in `dev/priorities.md`). | Add examples. |
-| 9 | CODE-4 | The `place()`, `ob_variance()`, and `ob_covariance()` methods for `centerpoint` are in `R/ellipses.R`, and `R/helpers.R` uses the heading `# helpers ----`. (The `connect()` methods moved to `R/connect.R` on 2026-12-03.) | Move the `centerpoint` methods to a file of their own, and give helper sections headings for what they do. |
+| 9 | CODE-4 | `R/helpers.R` uses the heading `# helpers ----`. (The `connect()` methods moved to `R/connect.R`, and the `centerpoint` class and its methods to `R/centerpoint.R`, on 2026-12-03.) | Give helper sections headings for what they do. |
 | 10 | TEST-1 | Many tests check only `expect_no_error()` (e.g., most of `test-circle.R`), so `==` for `ob_circle`, which compares a radius with itself, passes. | Test values; fix the `==` method. |
