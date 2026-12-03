@@ -14,13 +14,13 @@ Last reviewed: 2026-12-03
 
 ## 1. SEM node presets
 
-The articles rebuild the same structural equation model shapes with `redefault()` in nearly every example (`_lavaan.qmd`, `gallery.qmd`, `causalpaths.qmd`), with different settings each time (e.g., `m1 = 10` in one and `m1 = 15` in another). Built-in presets would give one default and shorten every SEM example. Build them as `redefault()` wrappers (CLASS-7), the way `ob_wedge` and `ob_circular_segment` are built from `ob_arc`.
+The articles rebuild the same structural equation model shapes with `redefault()` in nearly every example (`gallery.qmd`, `causalpaths.qmd`, `automation.qmd`), with different settings each time (observed variables use `m1` values from 8 to 15). Built-in presets would give one default and shorten every SEM example. Build them as `redefault()` wrappers (CLASS-7), the way `ob_wedge` and `ob_circular_segment` are built from `ob_arc`.
 
 - [ ] `ob_observed()`: a superellipse (`ob_ellipse` with a large `m1`) for observed variables. Decide the default `m1`, `a`, and `b` from the articles.
 - [ ] `ob_latent()`: a circle for latent variables.
 - [ ] `ob_error()`: a small circle (e.g., `radius = 0.5`) for error and disturbance terms.
 - [ ] Check that `ob_variance()`, `ob_covariance()`, `ob_intercept()`, and `connect()` work with each preset (they dispatch on `centerpoint`, so they should).
-- [ ] Rename the local `ob_observed` in `vignettes/articles/_lavaan.qmd` before exporting a function with that name, and rewrite the SEM examples in the articles to use the presets.
+- [ ] Rewrite the SEM examples in the published articles to use the presets.
 - [ ] Decide whether a default label style (e.g., italic latent names) belongs in the presets or stays in the user's `redefault()` calls.
 
 ## 2. New shapes

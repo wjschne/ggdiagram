@@ -21,5 +21,8 @@ documentation, tests, code, NEWS) and a checklist for new objects.
 ## Other project files
 
 - `dev/priorities.md`: roadmap, release checklist, and backlog.
+- `vignettes/articles/_*.qmd` (e.g., `_elements.qmd`, `_euclid.qmd`,
+  `_lavaan.qmd`): the maintainer's scratch articles. Do not edit them,
+  report on them, or treat them as evidence of how the package is used.
 - `DESCRIPTION` `Collate`: R files load in this order, so a class must come
   after the classes it uses. Add new files to it.
