@@ -70,8 +70,7 @@ ob_covariance <- S7::new_generic(
     bend = 0,
     looseness = 1,
     arrow_head = the$arrow_head,
-    length_head = 7,
-    length_fins = 7,
+    arrowhead_length = 7,
     resect = 2,
     ...
   ) {
@@ -730,7 +729,7 @@ label_object <- S7::new_generic("label_object", "object")
 #' @details If `color` and `gradient` are not specified, the connector is drawn with a color gradient from the color of the `from` object to the color of the `to` object. The color of an object is its `color`, or its `fill` if `color` is `NA`, or black if both are `NA`. If the two colors are identical, no gradient is used and the connector has that color.
 #'
 #' @inheritParams ob_bezier
-#' @param ... <[`dynamic-dots`][rlang::dyn-dots]> Arguments passed to [ob_style]
+#' @param ... <[`dynamic-dots`][rlang::dyn-dots]> Arguments passed to [ob_style] (e.g., `distort`, `force_arrow`, or `gradient`), which apply whether the connector is a segment, an arc, or a Bezier curve.
 #' @export
 #' @returns ob_segment
 connect <- S7::new_generic(

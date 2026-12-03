@@ -3,8 +3,9 @@ path_styles <- c(
   "arrow_head",
   "arrow_fins",
   "arrowhead_length",
-  "gradient",
+  "distort",
   "force_arrow",
+  "gradient",
   "length_head",
   "length_fins",
   "color",
@@ -100,6 +101,8 @@ path_props <- list(
         arrow_head = self@arrow_head,
         arrow_fins = self@arrow_fins,
         arrowhead_length = self@arrowhead_length,
+        distort = self@distort,
+        force_arrow = self@force_arrow,
         gradient = self@gradient,
         length_head = self@length_head,
         length_fins = self@length_fins,
@@ -177,6 +180,7 @@ path_props <- list(
             "linejoin",
             "arrow_head",
             "arrow_fins",
+            "distort",
             "force_arrow",
             "length",
             "length_head",
@@ -218,6 +222,7 @@ path_props <- list(
 #' @param p [`ob_point`] or list of [`ob_point`] objects
 #' @param label A character, angle, or [`ob_label`] object
 #' @param style Gets and sets the styles associated with paths
+#' @param fill Stored with the path but not drawn: ggarrow arrows have no fill. (In [ob_arc], `fill` colors wedges and circular segments.)
 #' @inherit ob_style params
 #' @inherit ob_bezier params
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> properties passed to style
@@ -253,8 +258,9 @@ ob_path <- S7::new_class(
     arrow_head = S7::class_missing,
     arrow_fins = S7::class_missing,
     arrowhead_length = numeric(0),
-    gradient = list(),
+    distort = character(0),
     force_arrow = logical(0),
+    gradient = list(),
     length_head = numeric(0),
     length_fins = numeric(0),
     color = character(0),
@@ -306,12 +312,13 @@ ob_path <- S7::new_class(
         arrow_head = arrow_head,
         arrow_fins = arrow_fins,
         arrowhead_length = arrowhead_length,
+        distort = distort,
+        force_arrow = force_arrow,
         gradient = gradient,
         length_head = length_head,
         length_fins = length_fins,
         color = color,
         fill = fill,
-        force_arrow = force_arrow,
         lineend = lineend,
         linejoin = linejoin,
         linewidth = linewidth,
@@ -326,6 +333,7 @@ ob_path <- S7::new_class(
         id = id
       ) +
       ob_style(...)
+    path_style <- default_arrowhead_length(path_style)
 
     non_empty_list <- get_non_empty_props(path_style)
 
@@ -368,8 +376,9 @@ ob_path <- S7::new_class(
       arrow_head = d[["arrow_head"]] %||% arrow_head,
       arrow_fins = d[["arrow_fins"]] %||% arrow_fins,
       arrowhead_length = d[["arrowhead_length"]] %||% arrowhead_length,
+      distort = d[["distort"]] %||% distort,
+      force_arrow = d[["force_arrow"]] %||% force_arrow,
       gradient = d[["gradient"]] %||% gradient,
-      force_arrow = force_arrow,
       length_head = d[["length_head"]] %||% length_head,
       length_fins = d[["length_fins"]] %||% length_fins,
       color = d[["color"]] %||% color,

@@ -252,3 +252,38 @@ test_that("as.geom", {
 })
 
 
+
+test_that("ob_bezier arrow properties reach the geom", {
+  pts <- ob_point(c(0, 1, 2), c(0, 1, 0))
+  expect_equal(ob_bezier(pts)@arrowhead_length, 7)
+  expect_equal(arrow_geom_params(ob_bezier(pts))$length$head, 7)
+  expect_equal(
+    ob_bezier(pts, style = ob_style(arrowhead_length = 12))@arrowhead_length,
+    12
+  )
+  bz <- ob_bezier(pts, distort = "sinewave", force_arrow = TRUE)
+  expect_equal(bz@distort, "sinewave")
+  expect_true(bz@force_arrow)
+  expect_equal(arrow_geom_params(bz)$distort, "sinewave")
+  expect_true(arrow_geom_params(bz)$force_arrow)
+  expect_no_error(ggplot2::ggplot_build(ggplot2::ggplot() + bz))
+  # converting to a path keeps them
+  expect_equal(bz@path@distort, "sinewave")
+})
+
+test_that("ob_covariance uses arrowhead_length", {
+  cv <- ob_covariance(ob_circle(), ob_circle(x = 3))
+  expect_equal(cv@arrowhead_length, 7)
+  expect_equal(
+    ob_covariance(ob_circle(), ob_circle(x = 3), arrowhead_length = 4)@arrowhead_length,
+    4
+  )
+  # length_head and length_fins still work through the dots
+  expect_equal(
+    ob_covariance(ob_circle(), ob_circle(x = 3), length_head = 3)@length_head,
+    3
+  )
+  expect_equal(ob_covariance(ob_point(), ob_point(3, 0))@arrowhead_length, 7)
+  cv_d <- ob_covariance(ob_circle(), ob_circle(x = 3), distort = "sinewave")
+  expect_equal(arrow_geom_params(cv_d)$distort, "sinewave")
+})

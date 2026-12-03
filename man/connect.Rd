@@ -40,7 +40,7 @@ connect(
 
 \item{to}{second shape object}
 
-\item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> Arguments passed to \link{ob_style}}
+\item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> Arguments passed to \link{ob_style} (e.g., \code{distort}, \code{force_arrow}, or \code{gradient}), which apply whether the connector is a segment, an arc, or a Bezier curve.}
 
 \item{label}{A character, angle, or label object}
 
@@ -56,7 +56,7 @@ connect(
 
 \item{arrow_fins}{A 2-column matrix of polygon points}
 
-\item{arrowhead_length}{Determines the size of the arrow ornaments. This parameter becomes the \code{length} parameter in ggarrow functions. Numeric values set the ornament size relative to the linewidth. A \link[grid:unit]{grid::unit} value sets the ornament size in an absolute manner.}
+\item{arrowhead_length}{Determines the size of the arrow ornaments. This parameter becomes the \code{length} parameter in ggarrow functions. Numeric values set the ornament size relative to the linewidth. A \link[grid:unit]{grid::unit} value sets the ornament size in an absolute manner. Segments, paths, Bezier curves, arcs, and connectors default to 7.}
 
 \item{length_head}{Determines the size of the arrow head. Numeric values set the ornament size relative to the linewidth. A \link[grid:unit]{grid::unit} value sets the ornament size in an absolute manner. From ggarrow.}
 

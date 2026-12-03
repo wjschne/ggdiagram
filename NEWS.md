@@ -3,12 +3,27 @@
 * ggdiagram objects and plots serialize much faster and smaller (e.g., in knitr/Quarto chunks with `cache: true`). When the package is installed with source references kept, S7 classes no longer embed the whole package source, and plot layers no longer capture the internal calling frames. A labeled shape plot dropped from about 250 MB to about 2 MB.
 * Error messages now use cli. They name the function you called (e.g., `inside()` or `ob_array()`) rather than an internal helper or method, and they show the values that were wrong (e.g., the unknown position name, the `id` that matched no object, or the lengths that differ). Code that matches error text with `expect_error()` or `grepl()` may need updating, because the wording changed.
 
+## Breaking changes
+
+* Arrowheads on `ob_path()`, `ob_bezier()`, and `ob_arc()` now default to `arrowhead_length = 7`, the default of `ob_segment()` and `connect()`. They used ggarrow's default of 4, so the same arrow drawn with `ob_arc()` and with `connect(arc_bend = ...)` had different heads. Plots with these arrows have larger heads; set `arrowhead_length = 4` (or put it in a style) for the old size.
+* `ob_covariance()` takes `arrowhead_length = 7` instead of `length_head = 7` and `length_fins = 7`, like `ob_variance()` and `connect()`. The arrows look the same. `length_head` and `length_fins` still work when named, and override `arrowhead_length` for each end.
+
+## New features
+
+* `ob_path()`, `ob_bezier()`, and `ob_arc()` gain `distort` (a ggarrow distortion, e.g., `"sinewave"`), and `ob_bezier()` and `ob_arc()` gain `force_arrow`, which `ob_segment()` already had. They were silently ignored before. Because `connect()`, `ob_variance()`, and `ob_covariance()` pass their dots on, `connect(arc_bend = ..., distort = "sinewave")` and connectors with `from_offset` or `to_offset` now draw the distortion too.
+
 ## Bug fixes
+
+* `force_arrow` in `ob_path()` was stored but never reached the geom, and a value set in a `style` was ignored. Both work now.
 
 * `ob_line()` checked a `slope` or `intercept` given with `a`, `b`, and `c` against `-b / a` and `-c / a` instead of `-a / b` and `-c / b`, so consistent values were rejected (e.g., `ob_line(a = 1, b = 2, c = -4, slope = -0.5)`) and inconsistent ones were accepted. It also raised an error only when every value was inconsistent. It now checks each line, with a small tolerance for rounding.
 * `get_depth()` ignored `max_depth` and always stopped at a depth of 20. It now uses the value given.
 * The error for a path group with fewer than 2 points gave the wrong number of points (always 1).
 * Errors from `ob_bezier()` label functions said "ob_segment", and errors from `inside()` with an `ob_reuleaux` said "ob_ngon".
+
+## Documentation and internal changes
+
+* The help pages of `ob_path()` and `ob_bezier()` say that `fill` is stored but not drawn (ggarrow arrows have no fill); in `ob_arc()`, `fill` colors wedges and circular segments.
 
 ## Dependency changes
 

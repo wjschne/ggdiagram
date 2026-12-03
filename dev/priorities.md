@@ -35,7 +35,8 @@ The articles rebuild the same structural equation model shapes with `redefault()
 
 - [ ] Give `ob_array()` methods for `ob_ngon`, `ob_reuleaux`, `ob_polygon`, and `ob_label` (it has methods only for points, circles, ellipses, and rectangles).
 - [ ] Give `ob_ngon`, `ob_reuleaux`, `ob_polygon`, and `ob_path` their own `get_tibble_defaults()` methods (they fall back to the `class_any` method).
-- [ ] Decide which arrow properties every arrow-like object takes (`distort`, `force_arrow`, `fill`): `ob_segment` has `distort` and `force_arrow`, `ob_path` has `force_arrow` only, and `ob_arc` and `ob_bezier` have neither (CONVENTIONS open inconsistency 3).
+- [x] Decide which arrow properties every arrow-like object takes (`distort`, `force_arrow`, `fill`) and one arrowhead default (CONVENTIONS open inconsistencies 3 and 4). Done 2026-12-03: `distort` and `force_arrow` everywhere, `fill` kept and documented, `arrowhead_length = 7` everywhere (ARG-3a).
+- [ ] Decide one order for combining arguments and `style` in constructors (CONVENTIONS open inconsistency 11); then `connect()`, `ob_variance()`, and `ob_covariance()` can honor a style's `arrowhead_length` for arcs and Bezier curves.
 - [x] Move error messages to cli (CODE-2, open inconsistency 1). Done 2026-12-03: all 58 `stop()` calls converted; property validators return strings; errors name the function the user called.
 - [ ] Reduce the repetition in `connect()` methods (e.g., `centerpoint`, `ob_polygon`, and `ob_ngon` each repeat the same body against `ob_point`), and move the `centerpoint` methods out of `R/ellipses.R` into a file named for what they do (CODE-4).
 

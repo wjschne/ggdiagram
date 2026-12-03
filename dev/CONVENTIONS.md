@@ -134,9 +134,28 @@ given and have no default use `S7::class_missing`.
 | Number of points used to draw a curve | `n` | per shape (360 for circles and ellipses, 101 for Béziers) |
 | Distance cut from the ends of an arrow | `resect`, `resect_head`, `resect_fins` | empty |
 | Arrowheads | `arrow_head`, `arrow_fins`, `arrow_mid` | per shape |
+| Size of the arrowheads | `arrowhead_length` (`length_head` and `length_fins` for one end) | `7` |
+| Distortion of an arrow (ggarrow) | `distort` | empty |
+| Draw the arrowhead on an arrow that is too short | `force_arrow` | empty (`FALSE`) |
 | Control-point distance of a curve | `looseness` | `1` |
 | Rotation of control points | `bend` | `0` |
 | Identifier of each shape | `id` | `character(0)` |
+
+**ARG-3a: Arrows take the same arrow properties.** `ob_segment`, `ob_path`,
+`ob_bezier`, and `ob_arc` take every arrow property ggarrow draws
+(`arrow_head`, `arrow_fins`, `arrowhead_length`, `length_head`,
+`length_fins`, `distort`, `force_arrow`, `gradient`, `resect`,
+`resect_head`, `resect_fins`, `linewidth_head`, `linewidth_fins`,
+`stroke_color`, `stroke_width`), and functions that make arrows
+(`connect()`, `ob_variance()`, `ob_covariance()`) pass them on through
+`...`. The default `arrowhead_length` of 7 is applied with
+`default_arrowhead_length()` after a constructor has combined its
+arguments, `style`, and `...`, so that a length from any of them wins.
+`fill` is kept on paths and Bezier curves, where it is not drawn, and
+is used by arcs for wedges and circular segments.
+*Why:* until 2026-12, `distort` and `force_arrow` were silently dropped by
+most arrows, and `ob_arc()` and `connect(arc_bend = )` drew different
+arrowheads.
 
 **ARG-4: Directions accept several forms.**
 A `where` or angle argument accepts a number (degrees), an `ob_angle`
@@ -254,16 +273,16 @@ Each needs a decision: fix it, or record it as an exception to the rule.
 Found while drafting this document on 2026-12-03.
 
 Resolved on 2026-12-03: 1 (errors moved from `stop()` to cli; the details
-are recorded under CODE-2).
+are recorded under CODE-2), and 3 and 4 (arrow properties and the
+arrowhead default, recorded as ARG-3a).
 
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
 | 2 | CODE-1 | `%>%` appears 16 times next to 333 uses of `|>`. | Replace with `|>`. |
-| 3 | ARG-3 | Arrow-like objects take different arrow properties: `ob_segment` has `distort` and `force_arrow`, `ob_path` has `force_arrow` only, and `ob_arc`, `ob_bezier`, and `connect()` have neither as formal arguments. `ob_segment` has no `fill`. | Decide which properties all arrow-like objects take, and add them. |
-| 4 | ARG-3 | `arrowhead_length` defaults to `7` in `ob_segment` and `connect()` and to empty elsewhere; `ob_covariance()` sets `length_head = 7` and `length_fins = 7` instead. | Pick one default and one argument. |
 | 5 | ARG-1 | `x` and `y` default to `numeric(0)` in most shapes and to `S7::class_missing` in `ob_segment` and `ob_label`; `label_sloped` defaults to `TRUE` for segments, paths, and Béziers and to `FALSE` for arcs, and comes last in `connect()`. | Record the arc default as an exception if it is deliberate; align the rest. |
 | 6 | DOC-1 | Only `ob_ellipse` and `ob_rectangle` mark *Settable.* properties. | Mark them in every class, or drop the marker. |
 | 7 | DOC-3 | 25 exported help pages have no examples (listed in `dev/priorities.md`). | Add examples. |
 | 8 | CLASS-6 | `ob_array()` has methods only for points, circles, ellipses, and rectangles; `get_tibble_defaults()` has no methods for `ob_ngon`, `ob_reuleaux`, `ob_polygon`, or `ob_path`. | Add the methods. |
 | 9 | CODE-4 | The `connect()`, `place()`, `ob_variance()`, and `ob_covariance()` methods for `centerpoint` are in `R/ellipses.R`, and `R/helpers.R` uses the heading `# helpers ----`. | Move the `centerpoint` methods to a file of their own, and give helper sections headings for what they do. |
 | 10 | TEST-1 | Many tests check only `expect_no_error()` (e.g., most of `test-circle.R`), so `==` for `ob_circle`, which compares a radius with itself, passes. | Test values; fix the `==` method. |
+| 11 | ARG-2 | Segments combine their arguments, then `style`, then `...`, so a style overrides an explicit argument (e.g., `ob_segment(color = "red", style = ob_style(color = "blue"))` is blue). Arcs, paths, and Bezier curves combine `style`, then their arguments, so an argument overrides a style. And `connect()`, `ob_variance()`, and `ob_covariance()` pass `arrowhead_length = 7` as an argument, so a style's `arrowhead_length` is ignored when they make an arc or Bezier curve. | Decide one order (arguments over style is the usual R expectation), and apply it in every constructor. |
