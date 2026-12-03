@@ -29,13 +29,17 @@ the <- new.env(parent = emptyenv())
 
 #' @keywords internal
 #' @noRd
-character_index <- function(i, id) {
+character_index <- function(i, id, call = rlang::caller_env()) {
   if (is.character(i) || is.factor(i)) {
+    requested <- as.character(i)
     i <- vctrs::vec_locate_matches(i, id)$haystack |>
       stats::na.omit() |>
       unclass()
     if (length(i) == 0) {
-      stop("There are no objects with an id equal to the value specified.")
+      cli::cli_abort(
+        "There are no objects with an {.arg id} equal to {.val {requested}}.",
+        call = call
+      )
     }
   }
   i
@@ -86,7 +90,7 @@ class_unit <- S7::new_S3_class(
   },
   validator = function(self) {
     if (!is.numeric(self)) {
-      stop("Underlying data for units must be numeric.")
+      "Underlying data for units must be numeric."
     }
   }
 )
@@ -140,12 +144,15 @@ class_margin <- S7::new_class(
         } else if (length(x) == 4) {
           x <- ggplot2::margin(x[1], x[2], x[3], x[4], unit = units)
         } else {
-          stop(
-            "Margins can have 1 (all sides), 2 (horizontal vs vertical), or 4 (top right bottom left) elements."
-          )
+          cli::cli_abort(c(
+            "Margins must have 1, 2, or 4 elements, not {length(x)}.",
+            i = "Use 1 for all sides, 2 for vertical and horizontal, or 4 for top, right, bottom, and left."
+          ))
         }
       } else {
-        stop("Margins can be of class margin, unit, or numeric")
+        cli::cli_abort(
+          "Margins must be a {.cls margin}, {.cls unit}, or {.cls numeric} object, not {.obj_type_friendly {x}}."
+        )
       }
     }
     S7::new_object(list(x))
@@ -170,7 +177,7 @@ class_arrowhead <- S7::new_class(
         is.matrix(x) &&
         ncol(x) == 2)
     ) {
-      stop("Arrowheads must be a 2-column matrix of numbers.")
+      cli::cli_abort("Arrowheads must be a 2-column numeric matrix.")
     }
 
     S7::new_object(list(x))

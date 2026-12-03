@@ -322,7 +322,7 @@ test_that("ob_ellipse connect", {
   expect_no_error(connect(ob_shape_list(c(e1, e2)), ob_circle()))
   expect_error(
     connect(list(e1, 2), ob_circle()),
-    "List must contain shape objects."
+    "Every item in `from` must be a ggdiagram shape, not a number\\."
   )
 
   expect_no_error(connect(c(ob_line(slope = 3)), e1))
@@ -364,7 +364,7 @@ test_that("ob_ellipse connect", {
   expect_no_error(place(ob_circle(label = "a"), ob_point()))
   expect_error(
     e1[1] <- ob_circle(),
-    "Replacement value must be of the same type."
+    "The replacement value must be a <ob_ellipse> object"
   )
   expect_no_error({
     e1[1] <- ob_ellipse(label = "e")

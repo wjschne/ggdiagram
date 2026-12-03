@@ -226,7 +226,7 @@ class_color <- S7::new_class(
       if (max_length == 1 || max_length == length(hue) || length(hue) == 1) {
         d$h <- hue
       } else {
-        stop("Hue must be of same length as color.")
+        cli::cli_abort("{.arg hue} must have length 1 or the same length as {.arg color} ({max_length}), not {length(hue)}.")
       }
     }
 
@@ -242,7 +242,7 @@ class_color <- S7::new_class(
       ) {
         d$s <- saturation
       } else {
-        stop("Saturation must be of same length as color.")
+        cli::cli_abort("{.arg saturation} must have length 1 or the same length as {.arg color} ({max_length}), not {length(saturation)}.")
       }
     }
 
@@ -258,7 +258,7 @@ class_color <- S7::new_class(
       ) {
         d$v <- brightness
       } else {
-        stop("Brightness must be of same length as color.")
+        cli::cli_abort("{.arg brightness} must have length 1 or the same length as {.arg color} ({max_length}), not {length(brightness)}.")
       }
     }
 
@@ -272,7 +272,7 @@ class_color <- S7::new_class(
       ) {
         d$alpha <- alpha
       } else {
-        stop("Alpha must be of same length as color.")
+        cli::cli_abort("{.arg alpha} must have length 1 or the same length as {.arg color} ({max_length}), not {length(alpha)}.")
       }
     }
 

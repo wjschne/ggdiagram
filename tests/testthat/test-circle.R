@@ -40,7 +40,7 @@ test_that(desc = "circle", {
                "Points on the same line cannot lie on a circle\\.")
 
   expect_error(circle_from_3_points(bind(c(ob_point(1, 1:2), p2, p3))),
-               "p1 must be of length 3 or p1, p2, and p2 must be of length 1\\.")
+               "Either `p1` must have 3 points, or `p1`, `p2`, and `p3` must each have 1 point\\.")
   expect_no_error(as.geom(ob_circle(color = "red")))
 
   c1 <- ob_circle(label = ob_label("A"))

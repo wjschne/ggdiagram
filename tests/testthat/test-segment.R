@@ -27,11 +27,11 @@ test_that("ob_segment construction", {
   # error cases
   expect_error(
     ob_segment(),
-    "p1 must be an ob_point object with one or more points\\."
+    "`p1` must be an <ob_point> object with one or more points\\."
   )
   expect_error(
     ob_segment(p1),
-    "If p2 is missing, p1 must be an ob_point object with multiple points\\."
+    "If `p2` is missing, `p1` must be an <ob_point> object with 2 or more points\\."
   )
 
   # x/xend/y/yend build correct endpoints
@@ -302,8 +302,8 @@ test_that("ob_segment set_label_x and set_label_y", {
 
   # errors when no label
   s_no_label <- ob_segment(ob_point(0, 0), ob_point(4, 4))
-  expect_error(s_no_label@set_label_x(), "The ob_segment does not have a label\\.")
-  expect_error(s_no_label@set_label_y(), "The ob_segment does not have a label\\.")
+  expect_error(s_no_label@set_label_x(), "The <ob_segment> object does not have a label\\.")
+  expect_error(s_no_label@set_label_y(), "The <ob_segment> object does not have a label\\.")
 })
 
 # equation ----

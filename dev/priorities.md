@@ -8,6 +8,7 @@ Last reviewed: 2026-12-03
 
 - [ ] Review `dev/CONVENTIONS.md` against the code, and decide or fix its open inconsistencies (every release).
 - [ ] Fix `==` for `ob_circle`, which compares `e1@radius` with itself (`R/circles.R`), so circles with the same center and different radii are reported as equal. Add a test.
+- [x] (Done 2026-12-03, with tests.) Fix the consistency checks in `ob_line()` (`R/lines.R`): they compare `slope` with `-b / a` and `intercept` with `-c / a`, but `@slope` is `-a / b` and `@intercept` is `-c / b`, so consistent values are rejected (e.g., `ob_line(a = 1, b = 2, c = 0, slope = -0.5)`) and inconsistent ones can pass. They also use `all()`, so they flag only when every value is inconsistent. Add tests.
 - [ ] Fix the `@returns` of `circle_from_3_points()`, which says "ob_point object" but returns an `ob_circle`.
 - [ ] Add examples to the exported help pages that have none (DOC-3): `connect`, `place`, `ob_array`, `ob_segment`, `ob_line`, `ob_polygon`, `ob_label`, `ob_latex`, `ob_intercept`, `ob_style`, `ob_shape_list`, `inside`, `intersection`, `intersection_angle`, `midpoint`, `projection`, `rescale`, `resect`, `rotate`, `unbind`, `map_ob`, `map2_ob`, `label_object`, `get_tibble`, `signs_centered`.
 - [ ] Run `R CMD check --as-cran` and the reverse-dependency checks in `revdep/`.
@@ -35,7 +36,7 @@ The articles rebuild the same structural equation model shapes with `redefault()
 - [ ] Give `ob_array()` methods for `ob_ngon`, `ob_reuleaux`, `ob_polygon`, and `ob_label` (it has methods only for points, circles, ellipses, and rectangles).
 - [ ] Give `ob_ngon`, `ob_reuleaux`, `ob_polygon`, and `ob_path` their own `get_tibble_defaults()` methods (they fall back to the `class_any` method).
 - [ ] Decide which arrow properties every arrow-like object takes (`distort`, `force_arrow`, `fill`): `ob_segment` has `distort` and `force_arrow`, `ob_path` has `force_arrow` only, and `ob_arc` and `ob_bezier` have neither (CONVENTIONS open inconsistency 3).
-- [ ] Move error messages to cli (CODE-2, open inconsistency 1).
+- [x] Move error messages to cli (CODE-2, open inconsistency 1). Done 2026-12-03: all 58 `stop()` calls converted; property validators return strings; errors name the function the user called.
 - [ ] Reduce the repetition in `connect()` methods (e.g., `centerpoint`, `ob_polygon`, and `ob_ngon` each repeat the same body against `ob_point`), and move the `centerpoint` methods out of `R/ellipses.R` into a file named for what they do (CODE-4).
 
 ## 4. Testing

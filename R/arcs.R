@@ -166,18 +166,16 @@ arc_props <- list(
           ) {
             self@center <- self@center + value - self@end_point
           } else {
-            stop(paste0(
-              "The number of points in end_point (",
-              value@length,
-              ") differs from the number of ",
-              self@type,
-              "s (",
-              self@length,
-              ")."
-            ))
+            cli::cli_abort(
+              "The number of points in {.arg end_point} ({value@length}) differs from the number of arcs ({self@length}).",
+              call = NULL
+            )
           }
         } else {
-          stop("end_point must be of class ob_point or ob_polar")
+          cli::cli_abort(
+            "{.arg end_point} must be an {.cls ob_point} or {.cls ob_polar} object, not {.obj_type_friendly {value}}.",
+            call = NULL
+          )
         }
         self
       }
@@ -223,18 +221,16 @@ arc_props <- list(
           ) {
             self@center <- self@center + value - self@start_point
           } else {
-            stop(paste0(
-              "The number of points in start_point (",
-              value@length,
-              ") differs from the number of ",
-              self@type,
-              "s (",
-              self@length,
-              ")."
-            ))
+            cli::cli_abort(
+              "The number of points in {.arg start_point} ({value@length}) differs from the number of arcs ({self@length}).",
+              call = NULL
+            )
           }
         } else {
-          stop("start_point must be of class ob_point or ob_polar")
+          cli::cli_abort(
+            "{.arg start_point} must be an {.cls ob_point} or {.cls ob_polar} object, not {.obj_type_friendly {value}}.",
+            call = NULL
+          )
         }
         self
       }
@@ -378,7 +374,7 @@ arc_props <- list(
       getter = function(self) {
         \(position = NULL, x = NULL) {
           if (!S7::S7_inherits(self@label, ob_label)) {
-            stop("The ob_arc does not have a label.")
+            cli::cli_abort("The {.cls ob_arc} object does not have a label.")
           }
           if (is.null(x)) {
             if (is.null(position)) {
@@ -398,7 +394,7 @@ arc_props <- list(
       getter = function(self) {
         \(position = NULL, y = NULL) {
           if (!S7::S7_inherits(self@label, ob_label)) {
-            stop("The ob_arc does not have a label.")
+            cli::cli_abort("The {.cls ob_arc} object does not have a label.")
           }
           if (is.null(y)) {
             if (is.null(position)) {

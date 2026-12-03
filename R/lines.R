@@ -112,7 +112,7 @@ abline_aesthetics <-
         getter = function(self) {
           \(x = 0, ...) {
             if (any(self@b == 0)) {
-              stop("Not possible with vertical lines")
+              cli::cli_abort("{.fn point_at_x} is not possible with vertical lines.")
             }
             ob_point(
               x = x,
@@ -128,7 +128,7 @@ abline_aesthetics <-
         getter = function(self) {
           \(y = 0, ...) {
             if (any(self@a == 0)) {
-              stop("Not possible with horizontal lines")
+              cli::cli_abort("{.fn point_at_y} is not possible with horizontal lines.")
             }
             ob_point(
               x = -1 * y * self@b / self@a - self@c / self@a,
@@ -242,14 +242,28 @@ ob_line <- S7::new_class(
         dplyr::pull("ab0") |>
         any()
       if (check_ab0) {
-        stop("If a and b are 0, c must be 0.")
+        cli::cli_abort("If {.arg a} and {.arg b} are 0, {.arg c} must be 0.")
       }
 
-      if (length(slope) > 0 && all(slope != -b / a)) {
-        stop("Some slopes are inconsistent with a and b parameters.")
+      # slope = -a / b and intercept = -c / b, as in the @slope and
+      # @intercept getters. Columns of d are recycled to the same length.
+      if (
+        "slope" %in% d_names &&
+          any(!near_equal(d$slope, -d$a / d$b), na.rm = TRUE)
+      ) {
+        cli::cli_abort(c(
+          "Some values of {.arg slope} are inconsistent with {.arg a} and {.arg b}.",
+          i = "The slope of a line is {.code -a / b}."
+        ))
       }
-      if (length(intercept) > 0 && all(intercept != -c / a)) {
-        stop("Some intercepts are inconsistent with b and c parameters.")
+      if (
+        "intercept" %in% d_names &&
+          any(!near_equal(d$intercept, -d$c / d$b), na.rm = TRUE)
+      ) {
+        cli::cli_abort(c(
+          "Some values of {.arg intercept} are inconsistent with {.arg b} and {.arg c}.",
+          i = "The intercept of a line is {.code -c / b}."
+        ))
       }
 
       # Prevent a and b from being both negative
@@ -263,9 +277,10 @@ ob_line <- S7::new_class(
       }
 
       if (any(is.infinite(d$slope)) || any(is.infinite(d$intercept))) {
-        stop(
-          "There is not enough information to make a line. Specify the x-intercept or the a,b,c parameters."
-        )
+        cli::cli_abort(c(
+          "There is not enough information to make a line.",
+          i = "Specify {.arg xintercept}, or {.arg a}, {.arg b}, and {.arg c}."
+        ))
       }
 
       d$a <- d$slope * -1

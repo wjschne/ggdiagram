@@ -34,14 +34,35 @@
 
 #' @keywords internal
 #' @noRd
-cardinalpoint <- function(x) {
+cardinalpoint <- function(x, call = rlang::caller_env()) {
   if (!all(x %in% names(.namedpositions))) {
-    stop(paste0(
-      "Position must be an angle, numeric, or one of these named positions:\n",
-      stringr::str_wrap(paste0(names(.namedpositions), collapse = ", "))
-    ))
+    unknown <- unique(x[!(x %in% names(.namedpositions))])
+    position_names <- cli::cli_vec(
+      names(.namedpositions),
+      list("vec-trunc" = Inf)
+    )
+    cli::cli_abort(
+      c(
+        "{.val {unknown}} {?is/are} not {?a/} named position{?s}.",
+        i = "A position must be an angle, a number (degrees), or one of these names: {.val {position_names}}."
+      ),
+      call = call
+    )
   }
   unname(.namedpositions[x])
+}
+
+#' Are two numeric vectors equal within a relative tolerance?
+#'
+#' Equal infinities are equal; a finite and an infinite value are not. `NaN`
+#' gives `NA`.
+#' @keywords internal
+#' @noRd
+near_equal <- function(x, y, tolerance = sqrt(.Machine$double.eps)) {
+  (x == y) |
+    (is.finite(x) &
+      is.finite(y) &
+      abs(x - y) <= tolerance * pmax(1, abs(y)))
 }
 
 #' @keywords internal
@@ -291,10 +312,14 @@ ob_array_helper <- function(
   sep = 1,
   where = "east",
   anchor = "center",
-  ...
+  ...,
+  call = rlang::caller_env()
 ) {
   if (x@length > 1) {
-    stop("The shape must start with an object of length 1.")
+    cli::cli_abort(
+      "{.fn ob_array} needs a shape of length 1, not {x@length}.",
+      call = call
+    )
   }
 
   dots <- rlang::list2(...)
@@ -570,7 +595,9 @@ lead_cycle <- function(x, n = 1L) {
   ni <- as.integer(n)
 
   if (!((ni == n) && ni > 0L && ni < k)) {
-    stop("n must be a positive integer less than length of x.")
+    cli::cli_abort(
+      "{.arg n} must be a positive integer less than the length of {.arg x} ({k})."
+    )
   }
 
   x[c(seq(ni + 1, k), seq(1, ni))]
@@ -587,7 +614,9 @@ lag_cycle <- function(x, n = 1L) {
   ni <- as.integer(n)
 
   if (!((ni == n) && ni > 0 && ni < k)) {
-    stop("n must be a positive integer less than length of x.")
+    cli::cli_abort(
+      "{.arg n} must be a positive integer less than the length of {.arg x} ({k})."
+    )
   }
   x[c(seq(k - ni + 1, k), seq(1, k - ni))]
 }
@@ -641,22 +670,30 @@ get_depth <- function(x, model, depth = 0L, max_depth = 20) {
   }
 
   if (!all(c("op", "lhs", "rhs") %in% colnames(model))) {
-    stop(
-      "model must be a lavaan fit object, a lavaan parameter table, or a character vector specifying a lavaan model."
+    cli::cli_abort(
+      "{.arg model} must be a lavaan fit object, a lavaan parameter table, or a character string with lavaan model syntax."
     )
   }
 
-  purrr::map_int(
+  # vapply() rather than purrr::map_int(), which would wrap errors from
+  # get_depth_helper() in an "In index" error
+  call <- rlang::current_env()
+  depths <- vapply(
     x,
     \(xx) {
-      get_depth_helper(
+      as.integer(get_depth_helper(
         xx,
         model = model,
         depth = depth,
-        max_depth = 20
-      )
-    }
+        max_depth = max_depth,
+        call = call
+      ))
+    },
+    integer(1),
+    USE.NAMES = FALSE
   )
+  names(depths) <- names(x)
+  depths
 }
 
 #' Function to calculate hierarchy depth in lavaan models
@@ -668,7 +705,13 @@ get_depth <- function(x, model, depth = 0L, max_depth = 20) {
 #' @param max_depth max depth at which to stop (prevents infinite loops for non-recursive models)
 #' @keywords internal
 #' @noRd
-get_depth_helper <- function(x, model, depth = 0L, max_depth = 20) {
+get_depth_helper <- function(
+  x,
+  model,
+  depth = 0L,
+  max_depth = 20,
+  call = rlang::caller_env()
+) {
   # Does it have children?
   children <- model %>%
     dplyr::filter(.data$op == "=~", .data$lhs %in% x) %>%
@@ -677,12 +720,24 @@ get_depth_helper <- function(x, model, depth = 0L, max_depth = 20) {
 
   # Detect infinite loops
   if (depth >= max_depth) {
-    stop("Maximum depth reached. May be nonrecursive. ")
+    cli::cli_abort(
+      c(
+        "Reached the maximum depth ({max_depth}) of the model hierarchy.",
+        i = "The model may be nonrecursive. Increase {.arg max_depth} if it is not."
+      ),
+      call = call
+    )
   }
 
   # Do children have children?
   if (length(children) > 0) {
-    get_depth_helper(children, model, depth = depth + 1)
+    get_depth_helper(
+      children,
+      model,
+      depth = depth + 1,
+      max_depth = max_depth,
+      call = call
+    )
   } else {
     # No children, return depth
     return(depth + 1)

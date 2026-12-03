@@ -202,7 +202,7 @@ ob_point <- S7::new_class(
         x <- x[, 1]
         # return(ob_point(x[,1], x[,2]))
       } else {
-        stop(paste0("The input matrix must have 2 columns, not ", ncol(x), "."))
+        cli::cli_abort("The input matrix must have 2 columns, not {ncol(x)}.")
       }
     }
 
@@ -675,7 +675,10 @@ S7::method(connect, list(ob_point, ob_point)) <- function(
     )
   } else if (!is.null(arc_bend)) {
     if (any(arc_bend == 0)) {
-      stop(paste0("An arc cannot have an arc_bend of 0."))
+      cli::cli_abort(
+        "An arc cannot have an {.arg arc_bend} of 0.",
+        call = rlang::caller_env()
+      )
     }
     m <- midpoint(from, to)
     chord_distance <- distance(from, to)

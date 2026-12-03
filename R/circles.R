@@ -429,7 +429,8 @@ S7::method(ob_array, ob_circle) <- function(
     sep = sep,
     where = where,
     anchor = anchor,
-    ...
+    ...,
+    call = rlang::caller_env()
   )
 
   rlang::inject(ob_circle(
@@ -543,13 +544,15 @@ circle_from_3_points <- function(p1, p2 = NULL, p3 = NULL, ...) {
   } else if (p1@length == 1 && p2@length == 1 && p3@length == 1) {
     p <- bind(c(p1, p2, p3))
   } else {
-    stop("p1 must be of length 3 or p1, p2, and p2 must be of length 1.")
+    cli::cli_abort(
+      "Either {.arg p1} must have 3 points, or {.arg p1}, {.arg p2}, and {.arg p3} must each have 1 point."
+    )
   }
 
   # Minor M11
   m11 <- det(cbind(p@x, p@y, rep(1, 3)))
   if (m11 == 0) {
-    stop("Points on the same line cannot lie on a circle.")
+    cli::cli_abort("Points on the same line cannot lie on a circle.")
   }
 
   # Minor m12

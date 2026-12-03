@@ -44,10 +44,10 @@ S7::method(inside, list(ob_point, ob_ellipse)) <- function(x, y) {
 
 point_in_polygon <- function(x, y, vertices) {
   if (!is.matrix(vertices) && !is.data.frame(vertices)) {
-    stop("vertices must be a matrix or data.frame")
+    cli::cli_abort("{.arg vertices} must be a matrix or data frame.")
   }
   if (!all(c("x", "y") %in% colnames(vertices))) {
-    stop("vertices must have two columns for x and y coordinates")
+    cli::cli_abort("{.arg vertices} must have columns {.var x} and {.var y}.")
   }
 
   n <- nrow(vertices)
@@ -85,9 +85,10 @@ point_in_polygon <- function(x, y, vertices) {
 
 S7::method(inside, list(ob_point, ob_polygon)) <- function(x, y) {
   if (!(x@length == 1 || y@length == 1 || x@length == y@length)) {
-    stop(paste0(
-      "ob_point and ob_polygon with length > 1 need to be of the same size."
-    ))
+    cli::cli_abort(
+      "{.arg x} ({x@length} points) and {.arg y} ({y@length} polygons) must have the same length, or one of them must have length 1.",
+      call = rlang::caller_env()
+    )
   }
   tibble::tibble(
     xx = x@x,
@@ -102,9 +103,10 @@ S7::method(inside, list(ob_point, ob_polygon)) <- function(x, y) {
 
 S7::method(inside, list(ob_point, ob_ngon)) <- function(x, y) {
   if (!(x@length == 1 || y@length == 1 || x@length == y@length)) {
-    stop(paste0(
-      "ob_point and ob_ngon with length > 1 need to be of the same size."
-    ))
+    cli::cli_abort(
+      "{.arg x} ({x@length} points) and {.arg y} ({y@length} polygons) must have the same length, or one of them must have length 1.",
+      call = rlang::caller_env()
+    )
   }
 
   tibble::tibble(
@@ -123,9 +125,10 @@ S7::method(inside, list(ob_point, ob_ngon)) <- function(x, y) {
 
 S7::method(inside, list(ob_point, ob_reuleaux)) <- function(x, y) {
   if (!(x@length == 1 || y@length == 1 || x@length == y@length)) {
-    stop(paste0(
-      "ob_point and ob_ngon with length > 1 need to be of the same size."
-    ))
+    cli::cli_abort(
+      "{.arg x} ({x@length} points) and {.arg y} ({y@length} Reuleaux polygons) must have the same length, or one of them must have length 1.",
+      call = rlang::caller_env()
+    )
   }
 
   tibble::tibble(p = unbind(x), pg = unbind(y)) |>
