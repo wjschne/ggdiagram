@@ -812,3 +812,74 @@ test_that("bound shapes without a style get the geom's defaults", {
     fixed = TRUE
   )
 })
+
+test_that("ob_array makes arrays of regular polygons", {
+  a <- ob_array(ob_ngon(n = 5, color = "red", label = "N"), k = 3, sep = 0.5)
+  expect_true(S7::S7_inherits(a, ob_ngon))
+  expect_equal(a@length, 3)
+  expect_equal(unique(a@n), 5)
+  expect_equal(unique(a@color), "red")
+  expect_equal(a@label@label, subscript("N", 1:3))
+  # neighbors are `sep` apart, edge to edge
+  bb <- purrr::map(unbind(a), \(s) s@bounding_box)
+  expect_equal(bb[[2]]@west@x - bb[[1]]@east@x, 0.5)
+  expect_equal(bb[[3]]@west@x - bb[[2]]@east@x, 0.5)
+  expect_no_error(ggplot2::ggplot_build(ggplot2::ggplot() + a))
+  expect_error(
+    ob_array(ob_ngon(x = 1:2)),
+    "needs a shape of length 1, not 2",
+    fixed = TRUE
+  )
+  expect_error(
+    ob_array(ob_intercept()),
+    "does not support <ob_intercept> objects yet",
+    fixed = TRUE
+  )
+})
+
+test_that("ob_array makes arrays of Reuleaux polygons", {
+  a <- ob_array(ob_reuleaux(n = 3, fill = "gold"), k = 3, sep = 0.5, where = "north")
+  expect_true(S7::S7_inherits(a, ob_reuleaux))
+  expect_equal(a@length, 3)
+  expect_equal(unique(a@fill), "gold")
+  # the copies are spread out (before, bind() put them all at the origin)
+  expect_equal(length(unique(round(a@center@y, 6))), 3)
+  expect_equal(unique(round(a@center@x, 6)), 0)
+  expect_no_error(ggplot2::ggplot_build(ggplot2::ggplot() + a))
+})
+
+test_that("ob_reuleaux takes x and y, so bind() keeps positions", {
+  expect_equal(ob_reuleaux(x = 2, y = 3)@center@xy, ob_point(2, 3)@xy)
+  r <- ob_reuleaux()
+  b <- bind(c(r, place(r, r, where = "north", sep = 0.5)))
+  expect_equal(b@center@x, c(0, 0))
+  expect_equal(b@center@y[1], 0)
+  expect_gt(b@center@y[2], 2)
+})
+
+test_that("ob_array makes arrays of polygons", {
+  tri <- ob_polygon(
+    ob_point(c(0, 2, 1), c(0, 0, 2)),
+    fill = "steelblue",
+    label = "T"
+  )
+  a <- ob_array(tri, k = 3, sep = 0.5)
+  expect_true(S7::S7_inherits(a, ob_polygon))
+  expect_equal(a@length, 3)
+  expect_equal(unique(a@fill), "steelblue")
+  # the bounding boxes of neighbors are `sep` apart
+  bb <- purrr::map(unbind(a), \(s) s@bounding_box)
+  expect_equal(bb[[2]]@west@x - bb[[1]]@east@x, 0.5)
+  expect_equal(bb[[3]]@west@x - bb[[2]]@east@x, 0.5)
+  # each copy is the same shape, moved
+  expect_equal(diff(a@p[[2]]@x), diff(tri@p[[1]]@x))
+  # labels are numbered and move with their polygons
+  expect_equal(a@label@label, subscript("T", 1:3))
+  expect_equal(diff(a@label@center@x), c(2.5, 2.5))
+  expect_no_error(ggplot2::ggplot_build(ggplot2::ggplot() + a))
+  expect_error(
+    ob_array(bind(c(tri, tri))),
+    "needs a shape of length 1, not 2",
+    fixed = TRUE
+  )
+})

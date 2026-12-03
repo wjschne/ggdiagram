@@ -106,7 +106,7 @@ ob_covariance <- S7::new_generic(
 #' `r doclisting::methods_list("ob_array", "ggdiagram")`
 #' @param x shape
 #' @param k number of duplicate shapes to make
-#' @param sep separation distance between shapes
+#' @param sep separation distance between shapes: between the edges of neighboring shapes (for polygons, between their bounding boxes), or between the centers of neighboring points and labels
 #' @param where angle or named direction (e.g.,northwest, east, below, left)
 #' @param anchor bounding box anchor
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> properties passed to shape

@@ -158,8 +158,6 @@ aes_injection <- function(bare_mapping, identity_mapping, omit_mapping = NULL) {
 }
 
 
-#' @keywords internal
-#' @noRd
 #' Default styles of the geoms that draw shapes
 #'
 #' Used by `get_tibble_defaults()` methods to fill in values that are missing
@@ -205,6 +203,8 @@ default_style_geom_arrow <- function() {
   )
 }
 
+#' @keywords internal
+#' @noRd
 get_tibble_defaults_helper <- function(
   x,
   default_style,

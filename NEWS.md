@@ -12,10 +12,13 @@
 
 ## New features
 
+* `ob_array()` works with `ob_ngon()`, `ob_reuleaux()`, `ob_polygon()`, and `ob_label()`. Polygons are spaced by their bounding boxes and moved with their labels; labels are spaced by `sep` between their centers, and take new text with `label`.
+* `ob_reuleaux()` gains `x` and `y`, which override the coordinates of `center`, as in the other shapes.
 * `ob_path()`, `ob_bezier()`, and `ob_arc()` gain `distort` (a ggarrow distortion, e.g., `"sinewave"`), and `ob_bezier()` and `ob_arc()` gain `force_arrow`, which `ob_segment()` already had. They were silently ignored before. Because `connect()`, `ob_variance()`, and `ob_covariance()` pass their dots on, `connect(arc_bend = ..., distort = "sinewave")` and connectors with `from_offset` or `to_offset` now draw the distortion too.
 
 ## Bug fixes
 
+* `bind()` put every Reuleaux polygon at the origin, because `ob_reuleaux()` did not take `x` and `y`.
 * When shapes with and without a style were bound into one object (e.g., `bind(c(ob_path(p1, color = "red"), ob_path(p2)))`), the shapes without a style got no color or linewidth from `ob_path()`, `ob_polygon()`, `ob_ngon()`, `ob_reuleaux()`, and `ob_intercept()`, so outlines were not drawn and paths disappeared. They now get the geom's defaults, as circles, rectangles, and the other shapes already did.
 * `bind()` on a class it does not support gave the error "could not find function `.fn`". It now names the class (e.g., `ob_intercept`, whose binding is not yet supported).
 * `force_arrow` in `ob_path()` was stored but never reached the geom, and a value set in a `style` was ignored. Both work now.

@@ -370,6 +370,55 @@ S7::method(`[`, ob_polygon) <- function(x, i) {
 }
 
 
+# Arrays of polygons ----
+
+S7::method(ob_array, ob_polygon) <- function(
+  x,
+  k = 2,
+  sep = 1,
+  where = "east",
+  anchor = "center",
+  ...
+) {
+  if (x@length > 1) {
+    cli::cli_abort(
+      "{.fn ob_array} needs a shape of length 1, not {x@length}.",
+      call = rlang::caller_env()
+    )
+  }
+  # A polygon has no place() method, so its bounding box is spaced instead,
+  # and the vertices (and label) are moved by the same offsets.
+  bb <- x@bounding_box
+  sa <- ob_array_helper(
+    x = bb,
+    k = k,
+    sep = sep,
+    where = where,
+    anchor = anchor,
+    call = rlang::caller_env()
+  )
+  offsets <- unbind(sa$p_center - bb@center)
+  p <- purrr::map(offsets, \(o) x@p[[1]] + o)
+
+  dots <- rlang::list2(...)
+  if (is.null(dots$label) && S7::S7_inherits(x@label, ob_label)) {
+    if (x@label@length == 1) {
+      dots$label <- ob_label(
+        subscript(x@label@label, seq(k)),
+        center = bind(purrr::map(offsets, \(o) x@label@center + o)),
+        style = x@label@style
+      )
+    }
+  }
+
+  rlang::inject(ob_polygon(
+    p = p,
+    vertex_radius = x@vertex_radius,
+    style = x@style,
+    !!!dots
+  ))
+}
+
 S7::method(get_tibble_defaults, ob_polygon) <- function(x) {
   get_tibble_defaults_helper(
     x = x,
@@ -1099,6 +1148,43 @@ S7::method(get_tibble, ob_ngon) <- function(x) {
 }
 
 
+# Arrays of regular polygons ----
+
+S7::method(ob_array, ob_ngon) <- function(
+  x,
+  k = 2,
+  sep = 1,
+  where = "east",
+  anchor = "center",
+  ...
+) {
+  if (S7::S7_inherits(x, ob_intercept)) {
+    cli::cli_abort(
+      "{.fn ob_array} does not support {.cls ob_intercept} objects yet.",
+      call = rlang::caller_env()
+    )
+  }
+  sa <- ob_array_helper(
+    x = x,
+    k = k,
+    sep = sep,
+    where = where,
+    anchor = anchor,
+    ...,
+    call = rlang::caller_env()
+  )
+
+  rlang::inject(ob_ngon(
+    center = sa$p_center,
+    n = x@n,
+    radius = x@radius,
+    angle = x@angle,
+    vertex_radius = x@vertex_radius,
+    style = x@style,
+    !!!sa$dots
+  ))
+}
+
 S7::method(get_tibble_defaults, ob_ngon) <- function(x) {
   get_tibble_defaults_helper(
     x = x,
@@ -1751,6 +1837,8 @@ ob_reuleaux <- S7::new_class(
     linewidth = numeric(0),
     linetype = numeric(0),
     style = S7::class_missing,
+    x = numeric(0),
+    y = numeric(0),
     id = character(0),
     ...
   ) {
@@ -1761,6 +1849,16 @@ ob_reuleaux <- S7::new_class(
       angle <- degree(angle)
     }
     n <- as.integer(n)
+
+    if ((length(x) > 0) || (length(y) > 0)) {
+      if (length(x) == 0) {
+        x <- 0
+      }
+      if (length(y) == 0) {
+        y <- 0
+      }
+      center <- ob_point(x = x, y = y)
+    }
 
     ob_polygon_style <- ob_style() +
       center@style +
@@ -1883,6 +1981,37 @@ S7::method(str, ob_reuleaux) <- function(
   omit = omit_props(object, include = c("center", "radius", "n", "angle"))
 ) {
   str_properties(object, omit = omit, nest.lev = nest.lev)
+}
+
+# Arrays of Reuleaux polygons ----
+
+S7::method(ob_array, ob_reuleaux) <- function(
+  x,
+  k = 2,
+  sep = 1,
+  where = "east",
+  anchor = "center",
+  ...
+) {
+  sa <- ob_array_helper(
+    x = x,
+    k = k,
+    sep = sep,
+    where = where,
+    anchor = anchor,
+    ...,
+    call = rlang::caller_env()
+  )
+
+  rlang::inject(ob_reuleaux(
+    center = sa$p_center,
+    n = x@n,
+    radius = x@radius,
+    angle = x@angle,
+    vertex_radius = x@vertex_radius,
+    style = x@style,
+    !!!sa$dots
+  ))
 }
 
 S7::method(get_tibble_defaults, ob_reuleaux) <- function(x) {

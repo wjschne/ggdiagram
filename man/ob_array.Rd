@@ -11,7 +11,7 @@ ob_array(x, k = 2, sep = 1, where = "east", anchor = "center", ...)
 
 \item{k}{number of duplicate shapes to make}
 
-\item{sep}{separation distance between shapes}
+\item{sep}{separation distance between shapes: between the edges of neighboring shapes (for polygons, between their bounding boxes), or between the centers of neighboring points and labels}
 
 \item{where}{angle or named direction (e.g.,northwest, east, below, left)}
 
@@ -31,8 +31,12 @@ Make an array of shapes along a line
 \itemize{
 \item \code{ggdiagram::ob_circle}
 \item \code{ggdiagram::ob_ellipse}
+\item \code{ggdiagram::ob_label}
+\item \code{ggdiagram::ob_ngon}
 \item \code{ggdiagram::ob_point}
+\item \code{ggdiagram::ob_polygon}
 \item \code{ggdiagram::ob_rectangle}
+\item \code{ggdiagram::ob_reuleaux}
 }
 }
 
