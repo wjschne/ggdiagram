@@ -614,24 +614,7 @@ S7::method(get_tibble, ob_bezier) <- function(x) {
 
 
 S7::method(get_tibble_defaults, ob_bezier) <- function(x) {
-  sp <- ob_style(
-    alpha = replace_na(as.double(ggarrow::GeomArrow$default_aes$alpha), 1),
-    arrow_head = ggarrow::arrow_head_minimal(90),
-    arrow_fins = ggarrow::arrow_fins_minimal(90),
-    color = replace_na(ggarrow::GeomArrow$default_aes$colour, "black"),
-    stroke_color = replace_na(ggarrow::GeomArrow$default_aes$colour, "black"),
-    stroke_width = replace_na(
-      ggarrow::GeomArrow$default_aes$stroke_width,
-      0.25
-    ),
-    lineend = "butt",
-    linejoin = "round",
-    linewidth = replace_na(ggarrow::GeomArrow$default_aes$linewidth, 0.5),
-    linewidth_head = replace_na(ggarrow::GeomArrow$default_aes$linewidth, 1),
-    linewidth_fins = replace_na(ggarrow::GeomArrow$default_aes$linewidth, 1),
-    linetype = replace_na(ggarrow::GeomArrow$default_aes$linetype, 1),
-    n = 360
-  )
+  sp <- default_style_geom_arrow() + ob_style(n = 360)
   get_tibble_defaults_helper(x, sp, required_aes = c("group", "p_unnest"))
 }
 

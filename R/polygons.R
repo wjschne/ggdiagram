@@ -370,6 +370,14 @@ S7::method(`[`, ob_polygon) <- function(x, i) {
 }
 
 
+S7::method(get_tibble_defaults, ob_polygon) <- function(x) {
+  get_tibble_defaults_helper(
+    x = x,
+    default_style = default_style_geom_shape(),
+    required_aes = c("x", "y", "group")
+  )
+}
+
 S7::method(as.geom, ob_polygon) <- function(x, ...) {
   gp <- as.geom(S7::super(x, has_style), ...)
   if (S7::S7_inherits(x@label, ob_label)) {
@@ -1090,6 +1098,14 @@ S7::method(get_tibble, ob_ngon) <- function(x) {
     dplyr::select(-x0, -y0, -r, -theta)
 }
 
+
+S7::method(get_tibble_defaults, ob_ngon) <- function(x) {
+  get_tibble_defaults_helper(
+    x = x,
+    default_style = default_style_geom_shape(),
+    required_aes = c("x", "y", "group")
+  )
+}
 
 S7::method(as.geom, ob_ngon) <- function(x, ...) {
   gp <- as.geom(S7::super(x, has_style), ...)
@@ -1867,6 +1883,14 @@ S7::method(str, ob_reuleaux) <- function(
   omit = omit_props(object, include = c("center", "radius", "n", "angle"))
 ) {
   str_properties(object, omit = omit, nest.lev = nest.lev)
+}
+
+S7::method(get_tibble_defaults, ob_reuleaux) <- function(x) {
+  get_tibble_defaults_helper(
+    x = x,
+    default_style = default_style_geom_shape(),
+    required_aes = c("x", "y", "group")
+  )
 }
 
 S7::method(as.geom, ob_reuleaux) <- function(x, ...) {

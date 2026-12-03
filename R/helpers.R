@@ -160,6 +160,51 @@ aes_injection <- function(bare_mapping, identity_mapping, omit_mapping = NULL) {
 
 #' @keywords internal
 #' @noRd
+#' Default styles of the geoms that draw shapes
+#'
+#' Used by `get_tibble_defaults()` methods to fill in values that are missing
+#' for some shapes in a bound object (e.g., the color of the second of two
+#' bound polygons when only the first has a color).
+#' `default_style_geom_shape()` is for shapes drawn with
+#' `ggforce::geom_shape()` (rectangles, polygons, regular polygons, Reuleaux
+#' polygons, and intercepts); `default_style_geom_arrow()` is for shapes drawn
+#' with `ggarrow::geom_arrow()` (paths and Bezier curves).
+#' @keywords internal
+#' @noRd
+default_style_geom_shape <- function() {
+  ob_style(
+    alpha = replace_na(as.double(ggforce::GeomShape$default_aes$alpha), 1),
+    color = replace_na(ggforce::GeomShape$default_aes$colour, "black"),
+    fill = replace_na(ggforce::GeomShape$default_aes$fill, "black"),
+    lineend = "butt",
+    linewidth = replace_na(ggforce::GeomShape$default_aes$linewidth, 0.5),
+    linetype = replace_na(ggforce::GeomShape$default_aes$linetype, 1)
+  )
+}
+
+#' @rdname default_style_geom_shape
+#' @keywords internal
+#' @noRd
+default_style_geom_arrow <- function() {
+  ob_style(
+    alpha = replace_na(as.double(ggarrow::GeomArrow$default_aes$alpha), 1),
+    arrow_head = ggarrow::arrow_head_minimal(90),
+    arrow_fins = ggarrow::arrow_fins_minimal(90),
+    color = replace_na(ggarrow::GeomArrow$default_aes$colour, "black"),
+    stroke_color = replace_na(ggarrow::GeomArrow$default_aes$colour, "black"),
+    stroke_width = replace_na(
+      ggarrow::GeomArrow$default_aes$stroke_width,
+      0.25
+    ),
+    lineend = "butt",
+    linejoin = "round",
+    linewidth = replace_na(ggarrow::GeomArrow$default_aes$linewidth, 0.5),
+    linewidth_head = replace_na(ggarrow::GeomArrow$default_aes$linewidth, 1),
+    linewidth_fins = replace_na(ggarrow::GeomArrow$default_aes$linewidth, 1),
+    linetype = replace_na(ggarrow::GeomArrow$default_aes$linetype, 1)
+  )
+}
+
 get_tibble_defaults_helper <- function(
   x,
   default_style,

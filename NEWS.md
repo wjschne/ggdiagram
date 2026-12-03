@@ -16,6 +16,8 @@
 
 ## Bug fixes
 
+* When shapes with and without a style were bound into one object (e.g., `bind(c(ob_path(p1, color = "red"), ob_path(p2)))`), the shapes without a style got no color or linewidth from `ob_path()`, `ob_polygon()`, `ob_ngon()`, `ob_reuleaux()`, and `ob_intercept()`, so outlines were not drawn and paths disappeared. They now get the geom's defaults, as circles, rectangles, and the other shapes already did.
+* `bind()` on a class it does not support gave the error "could not find function `.fn`". It now names the class (e.g., `ob_intercept`, whose binding is not yet supported).
 * `force_arrow` in `ob_path()` was stored but never reached the geom, and a value set in a `style` was ignored. Both work now.
 
 * `ob_line()` checked a `slope` or `intercept` given with `a`, `b`, and `c` against `-b / a` and `-c / a` instead of `-a / b` and `-c / b`, so consistent values were rejected (e.g., `ob_line(a = 1, b = 2, c = -4, slope = -0.5)`) and inconsistent ones were accepted. It also raised an error only when every value was inconsistent. It now checks each line, with a small tolerance for rounding.

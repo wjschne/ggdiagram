@@ -785,3 +785,30 @@ test_that("ob_reuleaux geom via as.geom", {
   expect_no_error(as.geom(ob_reuleaux(label = ob_label("hello"))))
   expect_no_error(ob_reuleaux()@geom())
 })
+
+test_that("bound shapes without a style get the geom's defaults", {
+  pts1 <- ob_point(c(0, 1, 1), c(0, 0, 1))
+  pts2 <- ob_point(c(2, 3, 3), c(0, 0, 1))
+  check_defaults <- function(x) {
+    # one row per vertex, so compare the values used
+    d <- get_tibble_defaults(x)
+    expect_equal(unique(d$color), c("red", "black"))
+    expect_equal(unique(d$linewidth), c(2, 0.5))
+    built <- ggplot2::ggplot_build(ggplot2::ggplot() + x)$data[[1]]
+    expect_false(anyNA(built$colour))
+    expect_false(anyNA(built$linewidth))
+  }
+  # before, the second shape's color and linewidth were NA, so its outline
+  # was not drawn
+  check_defaults(bind(c(ob_polygon(pts1, color = "red", linewidth = 2), ob_polygon(pts2))))
+  check_defaults(bind(c(ob_ngon(n = 5, color = "red", linewidth = 2), ob_ngon(n = 5, x = 3))))
+  check_defaults(bind(c(ob_reuleaux(color = "red", linewidth = 2), ob_reuleaux(x = 3))))
+  # ob_intercept uses the ob_ngon method
+  expect_no_error(get_tibble_defaults(ob_intercept()))
+  # bind() names the class it does not support
+  expect_error(
+    bind(c(ob_intercept(), ob_intercept(x = 3))),
+    "does not support <ob_intercept> objects",
+    fixed = TRUE
+  )
+})

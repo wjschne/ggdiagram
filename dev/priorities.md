@@ -34,7 +34,8 @@ The articles rebuild the same structural equation model shapes with `redefault()
 ## 3. Consistency of existing objects
 
 - [ ] Give `ob_array()` methods for `ob_ngon`, `ob_reuleaux`, `ob_polygon`, and `ob_label` (it has methods only for points, circles, ellipses, and rectangles).
-- [ ] Give `ob_ngon`, `ob_reuleaux`, `ob_polygon`, and `ob_path` their own `get_tibble_defaults()` methods (they fall back to the `class_any` method).
+- [x] Give `ob_ngon`, `ob_reuleaux`, `ob_polygon`, and `ob_path` their own `get_tibble_defaults()` methods (they fall back to the `class_any` method). Done 2026-12-03: bound shapes without a style now get the geom's defaults instead of `NA`.
+- [ ] Make `bind()` work for `ob_intercept`: rebuilding an intercept from its `@tibble` fails (the tibble has no `angle` column), so `bind()` now says it does not support the class. Check `data2shape()` and `[` for intercepts too.
 - [x] Decide which arrow properties every arrow-like object takes (`distort`, `force_arrow`, `fill`) and one arrowhead default (CONVENTIONS open inconsistencies 3 and 4). Done 2026-12-03: `distort` and `force_arrow` everywhere, `fill` kept and documented, `arrowhead_length = 7` everywhere (ARG-3a).
 - [x] Decide one order for combining arguments and `style` in constructors (CONVENTIONS open inconsistency 11). Done 2026-12-03: supplied arguments win over `style`, and `style` wins over defaults, in every constructor and in `connect()`, `ob_variance()`, and `ob_covariance()` (ARG-2a).
 - [x] Move error messages to cli (CODE-2, open inconsistency 1). Done 2026-12-03: all 58 `stop()` calls converted; property validators return strings; errors name the function the user called.
