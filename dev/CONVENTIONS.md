@@ -199,8 +199,24 @@ for each part of the shape.
 **CODE-2: Errors, warnings, and messages use cli**
 (`cli::cli_abort()`, `cli::cli_warn()`, and `cli::cli_inform()`), not
 `stop()`, `warning()`, or `message()`. Name arguments with `{.arg}`,
-functions with `{.fn}`, classes with `{.cls}`, and values with `{.val}`.
-Validators of S7 classes return a character string, as S7 requires.
+functions with `{.fn}`, classes with `{.cls}`, and values with `{.val}`;
+describe a wrong input with `{.obj_type_friendly}`; put hints in `i =`
+bullets. The error names the function the user called:
+
+* An internal helper that raises a condition takes
+  `call = rlang::caller_env()` and passes it on (e.g., `character_index()`,
+  `cardinalpoint()`, `ob_array_helper()`).
+* An S7 method passes `call = rlang::caller_env()`, which names the
+  generic (e.g., "Error in `inside()`") rather than the method.
+* A property setter passes `call = NULL`, because its own call is an S7
+  internal.
+* Validators of S7 classes and properties return a character string, as S7
+  requires, rather than raising an error.
+* Inputs are checked before a `purrr::map()` loop, not inside it, because
+  purrr wraps errors raised in the loop in an "In index" error.
+
+*Why:* 0.3.0 used `stop()` throughout, so errors named internal helpers
+and S7 methods, and messages did not show the values that were wrong.
 
 **CODE-3: Other packages are called with `pkg::fun()`.** Packages used
 unconditionally are in Imports; packages used only in articles or tests are
@@ -237,9 +253,11 @@ get the old behavior if it changed. Each breaking change is listed under
 Each needs a decision: fix it, or record it as an exception to the rule.
 Found while drafting this document on 2026-12-03.
 
+Resolved on 2026-12-03: 1 (errors moved from `stop()` to cli; the details
+are recorded under CODE-2).
+
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
-| 1 | CODE-2 | Conditions use `stop()`, `warning()`, or `message()` (59 calls in 17 files), and cli is imported but used only for `str()` output. | Move them to `cli::cli_abort()` with `call = rlang::caller_env()` in helpers. |
 | 2 | CODE-1 | `%>%` appears 16 times next to 333 uses of `|>`. | Replace with `|>`. |
 | 3 | ARG-3 | Arrow-like objects take different arrow properties: `ob_segment` has `distort` and `force_arrow`, `ob_path` has `force_arrow` only, and `ob_arc`, `ob_bezier`, and `connect()` have neither as formal arguments. `ob_segment` has no `fill`. | Decide which properties all arrow-like objects take, and add them. |
 | 4 | ARG-3 | `arrowhead_length` defaults to `7` in `ob_segment` and `connect()` and to empty elsewhere; `ob_covariance()` sets `length_head = 7` and `length_fins = 7` instead. | Pick one default and one argument. |

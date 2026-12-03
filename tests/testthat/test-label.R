@@ -173,7 +173,7 @@ test_that("subsetting assignment", {
 
 test_that("subsetting assignment error for non-ob_label", {
   lb <- ob_label(c("A", "B"), center = ob_point(c(1, 2), c(3, 4)))
-  expect_error(lb[1] <- "not a label", "value must be of class ob_label")
+  expect_error(lb[1] <- "not a label", "The replacement value must be an <ob_label> object, not a string\\.")
 })
 
 test_that("geom no error", {

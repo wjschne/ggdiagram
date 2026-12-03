@@ -18,9 +18,14 @@ test_that("ob_path construction", {
 
   # Assignment errors
   p <- ob_path(pts)
-  expect_error(p@p <- ob_circle(), "Control points must be an ob_point object or a list of ob_point objects.")
+  expect_error(p@p <- ob_circle(), "Control points must be an <ob_point> object or a list of <ob_point> objects")
   expect_error(p@p <- list(1), "All items must be ggdiagram::ob_point.")
   expect_error(ob_path(ob_point(integer(0))), "A path cannot have 0 points.")
+  # the message gives the number of points in the short group (it gave 1)
+  expect_error(
+    ob_path(list(ob_point(1:2, 1), ob_point(1:3, 1), ob_point(numeric(0)))),
+    "Path group 3 has 0 points\\."
+  )
   expect_identical(p@midpoint(), ob_point(1,1, color = "black"))
 
   expect_true(is.na(p@midpoint(2)@x))

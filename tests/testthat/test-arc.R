@@ -363,8 +363,8 @@ test_that("ob_arc set_label_x and set_label_y", {
   a_no  <- ob_arc(start = 0, end = 90, radius = 1)
 
   # error when no label
-  expect_error(a_no@set_label_x(), "The ob_arc does not have a label\\.")
-  expect_error(a_no@set_label_y(), "The ob_arc does not have a label\\.")
+  expect_error(a_no@set_label_x(), "The <ob_arc> object does not have a label\\.")
+  expect_error(a_no@set_label_y(), "The <ob_arc> object does not have a label\\.")
 
   # set_label_x by explicit x: intersection of unit arc with vertical x=0.5
   lx <- a_lbl@set_label_x(x = 0.5)
@@ -391,7 +391,7 @@ test_that("ob_arc set_label_x and set_label_y", {
 
 
 test_that("No arc bends of 0.", {
-  expect_error(connect(ob_point(), ob_point(1,1:2), arc_bend = c(0,1)), "An arc cannot have an arc_bend of 0.")
+  expect_error(connect(ob_point(), ob_point(1,1:2), arc_bend = c(0,1)), "An arc cannot have an `arc_bend` of 0\\.")
 })
 
 test_that("Arc type length == 1", {
@@ -416,11 +416,11 @@ test_that("set end_point start_point", {
   expect_equal(a3@start_point@x, 1)
   a@start_point <- ob_point(1,2:3)
   expect_equal(a@length, 2)
-  expect_error(a@start_point <- ob_circle(), "start_point must be of class ob_point or ob_polar")
-  expect_error(a@end_point <- ob_circle(), "end_point must be of class ob_point or ob_polar")
+  expect_error(a@start_point <- ob_circle(), "`start_point` must be an <ob_point> or <ob_polar> object")
+  expect_error(a@end_point <- ob_circle(), "`end_point` must be an <ob_point> or <ob_polar> object")
   a4 <- ob_arc(ob_point(1:4,0), end = 90)
-  expect_error(a4@start_point <- ob_point(2,1:5), "The number of points in start_point")
+  expect_error(a4@start_point <- ob_point(2,1:5), "The number of points in `start_point` \\(5\\) differs from the number of arcs")
   a5 <- ob_arc(ob_point(1:4,0), end = 90)
-  expect_error(a5@end_point <- ob_point(2,1:5), "The number of points in end_point")
+  expect_error(a5@end_point <- ob_point(2,1:5), "The number of points in `end_point` \\(5\\) differs from the number of arcs")
 
 })

@@ -975,41 +975,45 @@ S7::method(connect, list(S7::class_list, centerpoint)) <- function(
   id = character(0),
   ...
 ) {
+  is_shape <- purrr::map_lgl(from, \(xx) S7::S7_inherits(xx, shape))
+  if (!all(is_shape)) {
+    first_bad <- from[[which(!is_shape)[1]]]
+    cli::cli_abort(
+      "Every item in {.arg from} must be a ggdiagram shape, not {.obj_type_friendly {first_bad}}.",
+      call = rlang::caller_env()
+    )
+  }
   purrr::map(from, \(xx) {
-    if (S7::S7_inherits(xx, shape)) {
-      connect(
-        xx,
-        to,
-        label = label,
-        arc_bend = arc_bend,
-        from_offset = from_offset,
-        to_offset = to_offset,
-        alpha = alpha,
-        arrow_head = arrow_head,
-        arrow_fins = arrow_fins,
-        arrowhead_length = arrowhead_length,
-        length_head = length_head,
-        length_fins = length_fins,
-        color = color,
-        lineend = lineend,
-        linejoin = linejoin,
-        linewidth = linewidth,
-        linewidth_fins = linewidth_fins,
-        linewidth_head = linewidth_head,
-        linetype = linetype,
-        resect = resect,
-        resect_fins = resect_fins,
-        resect_head = resect_head,
-        stroke_color = stroke_color,
-        stroke_width = stroke_width,
-        style = style,
-        label_sloped = label_sloped,
-        id = id,
-        ...
-      )
-    } else {
-      stop("List must contain shape objects.")
-    }
+    connect(
+      xx,
+      to,
+      label = label,
+      arc_bend = arc_bend,
+      from_offset = from_offset,
+      to_offset = to_offset,
+      alpha = alpha,
+      arrow_head = arrow_head,
+      arrow_fins = arrow_fins,
+      arrowhead_length = arrowhead_length,
+      length_head = length_head,
+      length_fins = length_fins,
+      color = color,
+      lineend = lineend,
+      linejoin = linejoin,
+      linewidth = linewidth,
+      linewidth_fins = linewidth_fins,
+      linewidth_head = linewidth_head,
+      linetype = linetype,
+      resect = resect,
+      resect_fins = resect_fins,
+      resect_head = resect_head,
+      stroke_color = stroke_color,
+      stroke_width = stroke_width,
+      style = style,
+      label_sloped = label_sloped,
+      id = id,
+      ...
+    )
   }) |>
     bind()
 }
@@ -1309,7 +1313,8 @@ S7::method(ob_array, ob_ellipse) <- function(
     sep = sep,
     where = where,
     anchor = anchor,
-    ...
+    ...,
+    call = rlang::caller_env()
   )
 
   rlang::inject(ob_ellipse(
@@ -1328,7 +1333,9 @@ S7::method(ob_array, ob_ellipse) <- function(
 `[<-.ggdiagram::shape` <- function(x, i, value) {
   .fn <- S7::S7_class(x)
   if (!S7::S7_inherits(value, .fn)) {
-    stop("Replacement value must be of the same type.")
+    cli::cli_abort(
+      "The replacement value must be a {.cls {(.fn)@name}} object, not {.obj_type_friendly {value}}."
+    )
   }
 
   i <- character_index(i, x@id)

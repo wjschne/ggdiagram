@@ -32,9 +32,9 @@ test_that("constructor defaults: n = 100 and label_sloped = TRUE", {
 })
 
 test_that("constructor error when p is missing", {
-  expect_error(ob_bezier(), "Must specify 2 or more control points")
-  expect_error(ob_bezier(list(NA, ob_point(1,1))), "Each item in list p must be an ob_point object of length 2 or more.")
-  expect_error(ob_bezier(ob_point(1,1)), "Each item in list p must be an ob_point object of length 2 or more.")
+  expect_error(ob_bezier(), "Must specify 2 or more control points in `p`\\.")
+  expect_error(ob_bezier(list(NA, ob_point(1,1))), "Each item in list `p` must be an <ob_point> object of length 2 or more\\.")
+  expect_error(ob_bezier(ob_point(1,1)), "Each item in list `p` must be an <ob_point> object of length 2 or more\\.")
 })
 
 

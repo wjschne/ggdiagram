@@ -74,7 +74,7 @@ test_that("point_at_x returns correct point", {
 })
 
 test_that("point_at_x errors on vertical line", {
-  expect_error(ob_line(xintercept = 1)@point_at_x(0), "Not possible with vertical lines")
+  expect_error(ob_line(xintercept = 1)@point_at_x(0), "`point_at_x\\(\\)` is not possible with vertical lines\\.")
 })
 
 test_that("point_at_y returns correct point", {
@@ -85,7 +85,7 @@ test_that("point_at_y returns correct point", {
 })
 
 test_that("point_at_y errors on horizontal line", {
-  expect_error(ob_line(intercept = 1)@point_at_y(0), "Not possible with horizontal lines")
+  expect_error(ob_line(intercept = 1)@point_at_y(0), "`point_at_y\\(\\)` is not possible with horizontal lines\\.")
 })
 
 test_that("projection of point onto line", {
@@ -144,17 +144,47 @@ test_that(desc = "lines", {
     c = 1,
     slope = 3
   ),
-  "Some slopes are inconsistent with a and b parameters\\.")
+  "Some values of `slope` are inconsistent with `a` and `b`\\.")
   expect_error(
     ob_line(slope = Inf, intercept = Inf),
-    "There is not enough information to make a line\\. Specify the x-intercept or the a,b,c parameters\\."
+    "There is not enough information to make a line\\."
   )
   expect_error(
     ob_line(intercept = Inf),
-    "There is not enough information to make a line\\. Specify the x-intercept or the a,b,c parameters\\."
+    "There is not enough information to make a line\\."
   )
-  expect_error(ob_line(a = 0, b = 0, c = 3), regexp = "If a and b are 0, c must be 0\\.")
-  expect_error(ob_line(intercept = 1, a = 2, b = 3, c = -1), regexp = "Some intercepts are inconsistent with b and c parameters\\.")
+  expect_error(ob_line(a = 0, b = 0, c = 3), regexp = "If `a` and `b` are 0, `c` must be 0\\.")
+  expect_error(ob_line(intercept = 1, a = 2, b = 3, c = -1), regexp = "Some values of `intercept` are inconsistent with `b` and `c`\\.")
+
+  # slope and intercept given with a, b, and c are checked against
+  # slope = -a / b and intercept = -c / b (they were checked against -b / a
+  # and -c / a, and only when every value was inconsistent)
+  l_abc <- ob_line(a = 1, b = 2, c = -4)
+  expect_equal(l_abc@slope, -0.5)
+  expect_equal(l_abc@intercept, 2)
+  expect_no_error(ob_line(a = 1, b = 2, c = -4, slope = -0.5))
+  expect_no_error(ob_line(a = 1, b = 2, c = -4, intercept = 2))
+  expect_no_error(ob_line(a = 1, b = 2, c = -4, slope = -0.5, intercept = 2))
+  expect_no_error(ob_line(a = 1, b = 3, c = 1, slope = -1 / 3, intercept = -1 / 3))
+  expect_error(
+    ob_line(a = 1, b = 2, c = -4, slope = -2),
+    "Some values of `slope` are inconsistent"
+  )
+  expect_error(
+    ob_line(a = 1, b = 2, c = -4, intercept = 4),
+    "Some values of `intercept` are inconsistent"
+  )
+  # one inconsistent line among several is enough
+  expect_error(
+    ob_line(a = c(1, 1), b = c(2, 2), c = c(-4, -4), slope = c(-0.5, 3)),
+    "Some values of `slope` are inconsistent"
+  )
+  expect_no_error(ob_line(a = c(1, 2), b = c(2, 2), c = 0, slope = c(-0.5, -1)))
+  # a vertical line has no finite slope
+  expect_error(
+    ob_line(a = 1, b = 0, c = -2, slope = 1),
+    "Some values of `slope` are inconsistent"
+  )
 
 
 })

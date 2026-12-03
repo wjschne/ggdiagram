@@ -265,7 +265,7 @@ bz_props <- list(
       getter = function(self) {
         \(position = NULL, x = NULL) {
           if (!S7::S7_inherits(self@label, ob_label)) {
-            stop("The ob_segment does not have a label.")
+            cli::cli_abort("The {.cls ob_bezier} object does not have a label.")
           }
           if (is.null(x)) {
             if (is.null(position)) {
@@ -295,7 +295,7 @@ bz_props <- list(
       getter = function(self) {
         \(position = NULL, y = NULL) {
           if (!S7::S7_inherits(self@label, ob_label)) {
-            stop("The ob_segment does not have a label.")
+            cli::cli_abort("The {.cls ob_bezier} object does not have a label.")
           }
           if (is.null(y)) {
             if (is.null(position)) {
@@ -448,20 +448,16 @@ ob_bezier <- S7::new_class(
       p <- list(p)
     }
     if (missing(p)) {
-      stop("Must specify 2 or more control points.")
+      cli::cli_abort("Must specify 2 or more control points in {.arg p}.")
     }
-    purrr::walk(p, \(pp) {
-      if (!S7::S7_inherits(pp, ob_point)) {
-        stop(
-          "Each item in list p must be an ob_point object of length 2 or more."
-        )
-      }
-      if (pp@length < 2) {
-        stop(
-          "Each item in list p must be an ob_point object of length 2 or more."
-        )
-      }
+    valid_p <- purrr::map_lgl(p, \(pp) {
+      S7::S7_inherits(pp, ob_point) && pp@length >= 2
     })
+    if (!all(valid_p)) {
+      cli::cli_abort(
+        "Each item in list {.arg p} must be an {.cls ob_point} object of length 2 or more."
+      )
+    }
 
     p_style <- purrr::map(p, \(x) {
       purrr::map(unbind(x), \(xx) xx@style) |>

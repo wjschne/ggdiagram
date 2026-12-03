@@ -73,7 +73,7 @@ ob_polygon_props <- list(
       class = class_numeric_or_unit,
       validator = function(value) {
         if (length(value) > 1) {
-          stop("The vertex_radius property must be of length 1.")
+          "The vertex_radius property must be of length 1."
         }
       }
     )
@@ -705,7 +705,7 @@ ob_ngon_props <- list(
   primary = list(
     n = S7::new_property(S7::class_numeric, validator = \(value) {
       if (!all(value >= 3)) {
-        stop("There must be at least three sides to a regular polygon.")
+        "There must be at least three sides to a regular polygon."
       }
     }),
     radius = S7::class_numeric,
@@ -1557,7 +1557,7 @@ ob_reuleaux <- S7::new_class(
       class = class_numeric_or_unit,
       validator = function(value) {
         if (length(value) > 1) {
-          stop("The vertex_radius property must be of length 1.")
+          "The vertex_radius property must be of length 1."
         }
       }
     ),

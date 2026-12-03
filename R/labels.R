@@ -153,9 +153,7 @@ lb_props <- list(
       S7::class_logical,
       validator = function(value) {
         if (length(value) != 1) {
-          stop(
-            "The plot_point property must be a TRUE/FALSE value of length 1."
-          )
+          "The plot_point property must be a TRUE/FALSE value of length 1."
         }
       }
     ),
@@ -645,7 +643,9 @@ S7::method(`[`, ob_label) <- function(x, i) {
 #' @export
 `[<-.ggdiagram::ob_label` <- function(x, i, value) {
   if (!S7::S7_inherits(value, ob_label)) {
-    stop("value must be of class ob_label.")
+    cli::cli_abort(
+      "The replacement value must be an {.cls ob_label} object, not {.obj_type_friendly {value}}."
+    )
   }
   i <- character_index(i, x@id)
   d <- x@tibble |>

@@ -53,8 +53,9 @@ ob_latex <- S7::new_class(
       },
       setter = function(self, value) {
         if (!S7::S7_inherits(value, ob_rectangle)) {
-          stop(
-            "The `rectangle` must be the output of the function `ob_rectangle`."
+          cli::cli_abort(
+            "{.arg rectangle} must be an {.cls ob_rectangle} object, not {.obj_type_friendly {value}}.",
+            call = NULL
           )
         }
         self@center <- value@center

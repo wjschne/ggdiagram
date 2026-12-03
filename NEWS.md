@@ -1,6 +1,18 @@
 # ggdiagram (development version)
 
 * ggdiagram objects and plots serialize much faster and smaller (e.g., in knitr/Quarto chunks with `cache: true`). When the package is installed with source references kept, S7 classes no longer embed the whole package source, and plot layers no longer capture the internal calling frames. A labeled shape plot dropped from about 250 MB to about 2 MB.
+* Error messages now use cli. They name the function you called (e.g., `inside()` or `ob_array()`) rather than an internal helper or method, and they show the values that were wrong (e.g., the unknown position name, the `id` that matched no object, or the lengths that differ). Code that matches error text with `expect_error()` or `grepl()` may need updating, because the wording changed.
+
+## Bug fixes
+
+* `ob_line()` checked a `slope` or `intercept` given with `a`, `b`, and `c` against `-b / a` and `-c / a` instead of `-a / b` and `-c / b`, so consistent values were rejected (e.g., `ob_line(a = 1, b = 2, c = -4, slope = -0.5)`) and inconsistent ones were accepted. It also raised an error only when every value was inconsistent. It now checks each line, with a small tolerance for rounding.
+* `get_depth()` ignored `max_depth` and always stopped at a depth of 20. It now uses the value given.
+* The error for a path group with fewer than 2 points gave the wrong number of points (always 1).
+* Errors from `ob_bezier()` label functions said "ob_segment", and errors from `inside()` with an `ob_reuleaux` said "ob_ngon".
+
+## Dependency changes
+
+* Now requires cli >= 3.6.0.
 
 # ggdiagram 0.3.0 _2026-11-16_
 

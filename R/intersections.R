@@ -837,10 +837,9 @@ S7::method(intersection, list(ob_arc_or_bezier, centerpoint)) <- function(
   }
 
   if (nrow(d_x) != nrow(d_y)) {
-    stop(
-      paste0(
-        "Objects have incompatible lengths."
-      )
+    cli::cli_abort(
+      "Objects have incompatible lengths ({nrow(d_x)} and {nrow(d_y)}).",
+      call = rlang::caller_env()
     )
   }
 

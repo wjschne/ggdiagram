@@ -18,7 +18,7 @@ Depends:
 Imports: 
     arrowheadr,
     bezier,
-    cli,
+    cli (>= 3.6.0),
     compiler,
     dplyr,
     farver (>= 2.1.0),

@@ -38,8 +38,9 @@ path_props <- list(
         } else if (inherits(value, "list")) {
           self@p <- value
         } else {
-          stop(
-            "Control points must be an ob_point object or a list of ob_point objects."
+          cli::cli_abort(
+            "Control points must be an {.cls ob_point} object or a list of {.cls ob_point} objects, not {.obj_type_friendly {value}}.",
+            call = NULL
           )
         }
         return(self)
@@ -276,28 +277,22 @@ ob_path <- S7::new_class(
     id <- as.character(id)
 
     if (length(p) == 0) {
-      stop("A path cannot have 0 points.")
+      cli::cli_abort("A path cannot have 0 points.")
     }
 
     if (S7::S7_inherits(p, ob_point)) {
       p <- list(p)
     }
 
-    p_style <- purrr::imap(p, \(x, idx) {
-      if (x@length < 2) {
-        stop(
-          paste0(
-            "A path object must have at least 2 points. Path group ",
-            idx,
-            " has ",
-            length(x@length),
-            " point",
-            ifelse(x@length == 1, "", "s"),
-            "."
-          )
-        )
-      }
+    n_points <- purrr::map_int(p, \(x) x@length)
+    if (any(n_points < 2)) {
+      short <- which(n_points < 2)[1]
+      cli::cli_abort(
+        "A path must have at least 2 points. Path group {short} has {n_points[short]} point{?s}."
+      )
+    }
 
+    p_style <- purrr::map(p, \(x) {
       purrr::map(unbind(x), \(xx) xx@style) |>
         purrr::reduce(`+`)
     })

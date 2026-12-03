@@ -81,7 +81,7 @@ rc_props <- list(
       class = class_numeric_or_unit,
       validator = function(value) {
         if (length(value) > 1) {
-          stop("The vertex_radius property must be of length 1.")
+          "The vertex_radius property must be of length 1."
         }
       }
     )
@@ -840,7 +840,8 @@ S7::method(ob_array, ob_rectangle) <- function(
     sep = sep,
     where = where,
     anchor = anchor,
-    ...
+    ...,
+    call = rlang::caller_env()
   )
 
   rlang::inject(ob_rectangle(

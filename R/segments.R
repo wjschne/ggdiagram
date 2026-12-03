@@ -156,7 +156,7 @@ sg_props <- list(
       getter = function(self) {
         \(position = NULL, x = NULL) {
           if (!S7::S7_inherits(self@label, ob_label)) {
-            stop("The ob_segment does not have a label.")
+            cli::cli_abort("The {.cls ob_segment} object does not have a label.")
           }
           if (is.null(x)) {
             if (is.null(position)) {
@@ -175,7 +175,7 @@ sg_props <- list(
       getter = function(self) {
         \(position = NULL, y = NULL) {
           if (!S7::S7_inherits(self@label, ob_label)) {
-            stop("The ob_segment does not have a label.")
+            cli::cli_abort("The {.cls ob_segment} object does not have a label.")
           }
           if (is.null(y)) {
             if (is.null(position)) {
@@ -338,12 +338,12 @@ ob_segment <- S7::new_class(
     }
 
     if (length(p1) == 0) {
-      stop("p1 must be an ob_point object with one or more points.")
+      cli::cli_abort("{.arg p1} must be an {.cls ob_point} object with one or more points.")
     } else {
       if (length(p2) == 0) {
         if (p1@length < 2) {
-          stop(
-            "If p2 is missing, p1 must be an ob_point object with multiple points."
+          cli::cli_abort(
+            "If {.arg p2} is missing, {.arg p1} must be an {.cls ob_point} object with 2 or more points."
           )
         } else {
           p2 <- p1

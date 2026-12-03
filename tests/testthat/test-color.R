@@ -48,10 +48,10 @@ test_that("class_color: alpha override in constructor", {
 })
 
 test_that("class_color: constructor errors on wrong-length HSV arguments", {
-  expect_error(class_color(c("red", "blue"), hue        = c(0, 120, 240)), "Hue must be of same length")
-  expect_error(class_color(c("red", "blue"), saturation = c(0, 0.5, 1)),   "Saturation must be of same length")
-  expect_error(class_color(c("red", "blue"), brightness = c(0, 0.5, 1)),   "Brightness must be of same length")
-  expect_error(class_color(c("red", "blue"), alpha      = c(0, 0.5, 1)),   "Alpha must be of same length")
+  expect_error(class_color(c("red", "blue"), hue        = c(0, 120, 240)), "`hue` must have length 1 or the same length as `color` \\(2\\), not 3\\.")
+  expect_error(class_color(c("red", "blue"), saturation = c(0, 0.5, 1)),   "`saturation` must have length 1 or the same length as `color` \\(2\\), not 3\\.")
+  expect_error(class_color(c("red", "blue"), brightness = c(0, 0.5, 1)),   "`brightness` must have length 1 or the same length as `color` \\(2\\), not 3\\.")
+  expect_error(class_color(c("red", "blue"), alpha      = c(0, 0.5, 1)),   "`alpha` must have length 1 or the same length as `color` \\(2\\), not 3\\.")
 })
 
 # HSV properties ----

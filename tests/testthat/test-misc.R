@@ -29,11 +29,11 @@ test_that(desc = "class_margin", {
   )
   expect_error(
     ggdiagram:::class_margin(grid::unit(1:5, "pt")),
-    "Margins can have 1 \\(all sides\\), 2 \\(horizontal vs vertical)\\, or 4 \\(top right bottom left\\) elements\\."
+    "Margins must have 1, 2, or 4 elements, not 5\\."
   )
   expect_error(
     ggdiagram:::class_margin("3"),
-    "Margins can be of class margin, unit, or numeric"
+    "Margins must be a <margin>, <unit>, or <numeric> object"
   )
   expect_length(
     ggdiagram:::class_margin(list(
@@ -57,11 +57,11 @@ test_that(desc = "class_arrowhead", {
   )
   expect_error(
     ggdiagram:::class_arrowhead(1),
-    "Arrowheads must be a 2-column matrix of numbers\\."
+    "Arrowheads must be a 2-column numeric matrix\\."
   )
   expect_error(
     ggdiagram:::class_arrowhead(matrix(1)),
-    "Arrowheads must be a 2-column matrix of numbers\\."
+    "Arrowheads must be a 2-column numeric matrix\\."
   )
   expect_no_error(set_default_arrowhead())
   expect_no_error(set_default_arrowhead(matrix(
@@ -186,7 +186,7 @@ test_that("ob_shape_list", {
 test_that("ob_array", {
   expect_error(
     ob_array(ob_circle(x = 0, y = 1:2), k = 3),
-    "The shape must start with an object of length 1."
+    "`ob_array\\(\\)` needs a shape of length 1, not 2\\."
   )
   expect_no_error(ob_array(
     ob_circle(x = 0, y = 1, label = "a"),
@@ -212,7 +212,7 @@ test_that("cardinalpoint", {
   expect_identical(ggdiagram:::cardinalpoint("south"), 270)
   expect_error(
     ggdiagram:::cardinalpoint("a"),
-    "Position must be an angle, numeric, or one of these named positions:\neast, right, east-northeast, northeast, top right, above right, north-northeast,\nnorth, top, above, north-northwest, northwest, top left, above left,\nwest-northwest, west, left, west-southwest, southwest, bottom left, below left,\nsouth-southwest, south, bottom, below, south-southeast, southeast, bottom right,\nbelow right, east-southeast"
+    "\"a\" is not a named position\\."
   )
 })
 
@@ -253,11 +253,21 @@ test_that("helpers", {
   expect_identical(get_depth("X", lavaan::cfa("X =~ X1 + X2")), 2L)
   expect_error(
     get_depth("X", data.frame(x = 2)),
-    "model must be a lavaan fit object, a lavaan parameter table, or a character vector specifying a lavaan model."
+    "`model` must be a lavaan fit object"
   )
   expect_error(
     get_depth("X", "X =~ X1 + X2\nX1 =~ X"),
-    "Maximum depth reached. May be nonrecursive."
+    "Reached the maximum depth \\(20\\)"
+  )
+  # max_depth is passed on to the recursion (it was fixed at 20)
+  expect_error(
+    get_depth("X", "X =~ X1 + X2\nX1 =~ X", max_depth = 5),
+    "Reached the maximum depth \\(5\\)",
+    class = "rlang_error"
+  )
+  expect_identical(
+    get_depth(c("X", "X1"), "X =~ X1 + X2\nX1 =~ Y"),
+    c(3L, 2L)
   )
 })
 
@@ -284,30 +294,30 @@ test_that("lead and lag cycle", {
   # n too high
   expect_error(
     lead_cycle(1:2, n = 2),
-    "n must be a positive integer less than length of x."
+    "`n` must be a positive integer less than the length of `x` \\(2\\)\\."
   )
   expect_error(
     lag_cycle(1:2, n = 2),
-    "n must be a positive integer less than length of x."
+    "`n` must be a positive integer less than the length of `x` \\(2\\)\\."
   )
 
   # n non-integer
   expect_error(
     lead_cycle(1:2, n = 2.1),
-    "n must be a positive integer less than length of x."
+    "`n` must be a positive integer less than the length of `x` \\(2\\)\\."
   )
   expect_error(
     lag_cycle(1:2, n = 2.1),
-    "n must be a positive integer less than length of x."
+    "`n` must be a positive integer less than the length of `x` \\(2\\)\\."
   )
 
   # n negative
   expect_error(
     lead_cycle(1:2, n = -1),
-    "n must be a positive integer less than length of x."
+    "`n` must be a positive integer less than the length of `x` \\(2\\)\\."
   )
   expect_error(
     lag_cycle(1:2, n = -1),
-    "n must be a positive integer less than length of x."
+    "`n` must be a positive integer less than the length of `x` \\(2\\)\\."
   )
 })

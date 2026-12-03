@@ -71,7 +71,7 @@ test_that("inside: ob_point in ob_polygon", {
 
   expect_error(
     inside(ob_point(1:3,0), sq[c(1,1)]),
-    "ob_point and ob_polygon with length > 1 need to be of the same size.")
+    "`x` \\(3 points\\) and `y` \\(2 polygons\\) must have the same length")
 
 })
 
@@ -117,9 +117,9 @@ test_that("inside: ob_reuleaux length mismatch raises error", {
 test_that("inside helpers", {
   d <- matrix(c(1,1,1,1), ncol = 2, dimnames = list(NULL,c("x", "y")))
   expect_identical(ggdiagram:::point_in_polygon(x = 0, y = 0, d), -1)
-  expect_error(ggdiagram:::point_in_polygon(x = 0, y = 0, c(2,2)), "vertices must be a matrix or data.frame")
+  expect_error(ggdiagram:::point_in_polygon(x = 0, y = 0, c(2,2)), "`vertices` must be a matrix or data frame\\.")
   d <- matrix(c(1,1,1,1), ncol = 2)
-  expect_error(ggdiagram:::point_in_polygon(x = 0, y = 0, d), "vertices must have two columns for x and y coordinates")
+  expect_error(ggdiagram:::point_in_polygon(x = 0, y = 0, d), "`vertices` must have columns `x` and `y`\\.")
 
 
 

@@ -102,7 +102,7 @@ test_that("ob_latex: basic construction produces correct S7 class", {
   expect_equal(lx@angle@degree, 30)
   lx <- lx_base
   expect_error(lx@rectangle <- ob_point(1, 1),
-               "must be the output of the function `ob_rectangle`") # @rectangle setter errors on non-ob_rectangle input
+               "`rectangle` must be an <ob_rectangle> object") # @rectangle setter errors on non-ob_rectangle input
   g <- as.geom(lx_base) # as.geom returns a list
   expect_type(g, "list")
   expect_length(g, 1)
