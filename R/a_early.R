@@ -314,12 +314,12 @@ S7::method(unique, shape) <- function(x, incomparables = FALSE, ...) {
       if (S7::S7_inherits(x@label, ob_label)) {
         l <- unbind(x@label)
 
-        d <- d %>%
+        d <- d |>
           dplyr::mutate(label = l)
       }
     }
   }
-  ud <- d %>%
+  ud <- d |>
     unique()
 
   u <- ud

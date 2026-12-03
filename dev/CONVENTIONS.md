@@ -118,6 +118,12 @@ the parent reach it.
 7. `id`.
 8. `...`, passed to `ob_style()`.
 
+`x` and `y` (and `xend` and `yend`) default to `numeric(0)` and are used
+only when they have values. `label_sloped` follows `label`, also in
+`connect()`. Exception: `label_sloped` defaults to `TRUE` for segments,
+paths, Bezier curves, and connectors, but to `FALSE` for arcs, because
+labels along a curve read better upright.
+
 **ARG-2: Style arguments default to empty.**
 `numeric(0)`, `character(0)`, `logical(0)`, or `list()` mean "not set":
 the value comes from `style`, then from `...`, then from the geom's
@@ -195,8 +201,17 @@ Exceptions: ggplot2 and ggtext names kept as those packages spell them
 
 **DOC-1: Every argument and every property is documented.**
 Arguments with `@param`; properties with `@prop`, saying what the property
-gives (and, for functions, what they take). A property the user can set is
-marked *Settable.*
+gives (and, for functions, what they take). Each class page includes
+`@template properties` (`man-roxygen/properties.R`), which states the rule:
+arguments are properties that can be read and set with `@`, and the
+properties under `@prop` are computed and can only be read. Only the
+exceptions are marked: an argument that cannot be changed after the object
+is made is marked *Read-only after creation.* (e.g., the compass points of
+`ob_rectangle`), and a computed property that can be set is marked
+*Settable.* (e.g., `@rectangle` of `ob_latex`). *Why:* of about 265
+non-style values, the arguments are nearly all settable and the computed
+properties nearly all read-only, so marking every property would repeat
+one marker on almost every line.
 
 **DOC-2: Style arguments are inherited** with `@inherit ob_style params`,
 not written again in each class.
@@ -238,7 +253,8 @@ for each part of the shape.
 ## Code
 
 **CODE-1:** tidyverse style, roxygen2 with markdown, and the native pipe
-(`|>`).
+(`|>`). The package re-exports magrittr's `%>%` for users, but its code
+does not use it.
 
 **CODE-2: Errors, warnings, and messages use cli**
 (`cli::cli_abort()`, `cli::cli_warn()`, and `cli::cli_inform()`), not
@@ -316,10 +332,12 @@ defaults, recorded as ARG-2a), and 8 (`get_tibble_defaults()` and
 bound yet; see `dev/priorities.md`), and 7 (examples on every exported help
 page, recorded under DOC-3).
 
+Resolved on 2026-12-03, later: 2 (`%>%` replaced with `|>`, recorded
+under CODE-1), 5 (`x` and `y` default to `numeric(0)`, `label_sloped`
+follows `label`, and the arc default is an exception, recorded under
+ARG-1), and 9 (section headings in `R/helpers.R`). Also 6 (which properties can be
+set, recorded under DOC-1).
+
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
-| 2 | CODE-1 | `%>%` appears 16 times next to 333 uses of `|>`. | Replace with `|>`. |
-| 5 | ARG-1 | `x` and `y` default to `numeric(0)` in most shapes and to `S7::class_missing` in `ob_segment` and `ob_label`; `label_sloped` defaults to `TRUE` for segments, paths, and Béziers and to `FALSE` for arcs, and comes last in `connect()`. | Record the arc default as an exception if it is deliberate; align the rest. |
-| 6 | DOC-1 | Only `ob_ellipse` and `ob_rectangle` mark *Settable.* properties. | Mark them in every class, or drop the marker. |
-| 9 | CODE-4 | `R/helpers.R` uses the heading `# helpers ----`. (The `connect()` methods moved to `R/connect.R`, and the `centerpoint` class and its methods to `R/centerpoint.R`, on 2026-12-03.) | Give helper sections headings for what they do. |
 | 10 | TEST-1 | Many tests check only `expect_no_error()` (e.g., most of `test-circle.R`), so wrong values pass (`==` for `ob_circle` compared a radius with itself until 2026-12-03). | Test values. |

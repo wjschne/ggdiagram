@@ -29,3 +29,4 @@ logo.png
 ^AGENTS\.md
 ^\.panache\.toml
 ^CLAUDE\.md$
+^man-roxygen$

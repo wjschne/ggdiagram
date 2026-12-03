@@ -26,17 +26,17 @@ ob_ellipse(
 )
 }
 \arguments{
-\item{center}{point at center of ellipse. \emph{Settable.}}
+\item{center}{point at center of ellipse.}
 
-\item{a}{distance of semi-major axis. \emph{Settable.}}
+\item{a}{distance of semi-major axis.}
 
-\item{b}{distance of semi-minor axis. \emph{Settable.}}
+\item{b}{distance of semi-minor axis.}
 
-\item{angle}{ellipse rotation. \emph{Settable.}}
+\item{angle}{ellipse rotation.}
 
-\item{m1}{exponent of semi-major axis. \emph{Settable.} Controls roundedness of superellipse}
+\item{m1}{exponent of semi-major axis. Controls roundedness of superellipse}
 
-\item{m2}{exponent of semi-minor axis. \emph{Settable.} By default equal to \code{m1}. If different, some functions may not work as expected (e.g., \code{point_at}).}
+\item{m2}{exponent of semi-minor axis. By default equal to \code{m1}. If different, some functions may not work as expected (e.g., \code{point_at}).}
 
 \item{label}{A character, angle, or label object}
 
@@ -50,7 +50,7 @@ ob_ellipse(
 
 \item{linetype}{type of lines}
 
-\item{n}{number of points in ellipse (default = 360). \emph{Settable.}}
+\item{n}{number of points in ellipse (default = 360).}
 
 \item{style}{gets and sets style parameters}
 
@@ -68,6 +68,16 @@ ob_ellipse object
 \description{
 Makes ellipses and superellipses
 }
+\section{Getting and setting properties}{
+
+The arguments are also properties of the object: get them with \code{@} (e.g.,
+\code{obj@color}) and set them the same way (e.g., \code{obj@color <- "red"}), except
+those marked \emph{Read-only after creation.} (\code{x}, \code{y}, \code{xend}, and \code{yend}
+only set the coordinates of the object's points, and are not properties.)
+The additional properties are computed from the others and can only be
+read, except those marked \emph{Settable.}
+}
+
 \examples{
 # specify center point and semi-major axes
 ob_ellipse(center = ob_point(0,0), a = 2, b = 3)

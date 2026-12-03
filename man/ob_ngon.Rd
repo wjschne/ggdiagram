@@ -36,9 +36,9 @@ ob_ngon(
 
 \item{label}{A character, angle, or label object}
 
-\item{side_length}{Distance of each side (can be used instead of radius to set size of ngon)}
+\item{side_length}{Distance of each side (can be used instead of radius to set size of ngon) \emph{Read-only after creation.}}
 
-\item{apothem}{Distance from center to a side's midpoint (can be used instead of the radius to set size of ngon)}
+\item{apothem}{Distance from center to a side's midpoint (can be used instead of the radius to set size of ngon) \emph{Read-only after creation.}}
 
 \item{vertex_radius}{A numeric or unit vector of length one, specifying the corner radius}
 
@@ -68,6 +68,16 @@ ob_ngon(
 \description{
 An ngon is a regular polygon, meaning that each side is of equal length. The \code{\link{ob_ngon}} object can be specified with a center, n (number of sides), radius, and angle. Instead of specifying a radius, one can specify either the \code{side_length} or the length of the \code{apothem} (i.e., the distance from the center to a side's midpoint.
 }
+\section{Getting and setting properties}{
+
+The arguments are also properties of the object: get them with \code{@} (e.g.,
+\code{obj@color}) and set them the same way (e.g., \code{obj@color <- "red"}), except
+those marked \emph{Read-only after creation.} (\code{x}, \code{y}, \code{xend}, and \code{yend}
+only set the coordinates of the object's points, and are not properties.)
+The additional properties are computed from the others and can only be
+read, except those marked \emph{Settable.}
+}
+
 \examples{
 ob_ngon(center = ob_point(x = 3:8, y = 0),
         n = 3:8,

@@ -316,14 +316,14 @@ el_props <- list(
 #' ob_ellipse class
 #'
 #' Makes ellipses and superellipses
-#' @param center point at center of ellipse. *Settable.*
-#' @param a distance of semi-major axis. *Settable.*
-#' @param b distance of semi-minor axis. *Settable.*
-#' @param m1 exponent of semi-major axis. *Settable.* Controls roundedness of superellipse
-#' @param m2 exponent of semi-minor axis. *Settable.* By default equal to `m1`. If different, some functions may not work as expected (e.g., `point_at`).
-#' @param angle ellipse rotation. *Settable.*
+#' @param center point at center of ellipse.
+#' @param a distance of semi-major axis.
+#' @param b distance of semi-minor axis.
+#' @param m1 exponent of semi-major axis. Controls roundedness of superellipse
+#' @param m2 exponent of semi-minor axis. By default equal to `m1`. If different, some functions may not work as expected (e.g., `point_at`).
+#' @param angle ellipse rotation.
 #' @param label A character, angle, or label object
-#' @param n number of points in ellipse (default = 360). *Settable.*
+#' @param n number of points in ellipse (default = 360).
 #' @param x x-coordinate of center point. If specified, overrides x-coordinate of `@center`.
 #' @param y x-coordinate of center point. If specified, overrides y-coordinate of `@center`.
 #' @prop aesthetics A list of information about the object's aesthetic properties
@@ -349,6 +349,7 @@ el_props <- list(
 #' ob_ellipse(center = ob_point(0,0), a = 2, b = 3)
 #' @export
 #' @returns ob_ellipse object
+#' @template properties
 ob_ellipse <- S7::new_class(
   name = "ob_ellipse",
   package = "ggdiagram",

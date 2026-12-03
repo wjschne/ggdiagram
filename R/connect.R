@@ -53,6 +53,7 @@ S7::method(connect, list(ob_point, ob_point)) <- function(
   from,
   to,
   label = character(0),
+  label_sloped = TRUE,
   arc_bend = NULL,
   from_offset = NULL,
   to_offset = NULL,
@@ -75,7 +76,6 @@ S7::method(connect, list(ob_point, ob_point)) <- function(
   stroke_color = character(0),
   stroke_width = numeric(0),
   style = S7::class_missing,
-  label_sloped = TRUE,
   id = character(0),
   ...
 ) {

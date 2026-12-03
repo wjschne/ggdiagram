@@ -31,6 +31,8 @@
 
 ## Documentation and internal changes
 
+* Every class help page has a section on getting and setting properties: the arguments can be read and set with `@`, and the additional (computed) properties can only be read. The exceptions are marked: arguments that cannot be changed after the object is made (e.g., the compass points of `ob_rectangle()`, or the `slope` of `ob_line()`) and computed properties that can be set (e.g., `@radius` of `ob_intercept()`).
+* `ob_segment()` and `ob_label()` default `x` and `y` to `numeric(0)`, as the other shapes do, and `label_sloped` follows `label` in `connect()`. Results do not change.
 * Every exported help page now has examples, including `connect()`, `place()`, `ob_array()`, `ob_segment()`, `ob_line()`, `ob_polygon()`, `ob_label()`, `ob_style()`, `intersection()`, `projection()`, `rotate()`, and `rescale()` (25 pages in all).
 * The help page of `circle_from_3_points()` says it returns an `ob_circle` (it said `ob_point`), explains how `p1`, `p2`, and `p3` work together, and has an example with the 3 points in one `ob_point`.
 * The `connect()` methods are now in `R/connect.R`, and each is written with only the work it does (finding where the connector starts and ends), so that they no longer repeat all of the generic's arguments. Connectors are unchanged.

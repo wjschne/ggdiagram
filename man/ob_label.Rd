@@ -31,8 +31,8 @@ ob_label(
   plot_point = FALSE,
   position = 0.5,
   spacing = numeric(0),
-  x = S7::class_missing,
-  y = S7::class_missing,
+  x = numeric(0),
+  y = numeric(0),
   id = character(0),
   ...
 )
@@ -104,6 +104,16 @@ ob_label object
 \description{
 ob_label class
 }
+\section{Getting and setting properties}{
+
+The arguments are also properties of the object: get them with \code{@} (e.g.,
+\code{obj@color}) and set them the same way (e.g., \code{obj@color <- "red"}), except
+those marked \emph{Read-only after creation.} (\code{x}, \code{y}, \code{xend}, and \code{yend}
+only set the coordinates of the object's points, and are not properties.)
+The additional properties are computed from the others and can only be
+read, except those marked \emph{Settable.}
+}
+
 \examples{
 ggdiagram() + ob_label("Hello", size = 20, color = "steelblue")
 # Several labels, with markdown

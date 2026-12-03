@@ -24,7 +24,7 @@ ob_intercept(
 \arguments{
 \item{center}{\code{\link{ob_point}} at center}
 
-\item{width}{length of side}
+\item{width}{length of side \emph{Read-only after creation.}}
 
 \item{label}{A character, angle, or \code{\link{ob_label}} object}
 
@@ -56,6 +56,16 @@ ob_polygon object
 \description{
 Triangle polygons used in path diagrams.
 }
+\section{Getting and setting properties}{
+
+The arguments are also properties of the object: get them with \code{@} (e.g.,
+\code{obj@color}) and set them the same way (e.g., \code{obj@color <- "red"}), except
+those marked \emph{Read-only after creation.} (\code{x}, \code{y}, \code{xend}, and \code{yend}
+only set the coordinates of the object's points, and are not properties.)
+The additional properties are computed from the others and can only be
+read, except those marked \emph{Settable.}
+}
+
 \examples{
 x <- ob_circle(y = 2, label = "X")
 i <- ob_intercept(label = 1)
@@ -65,6 +75,8 @@ ggdiagram() + x + i + connect(i, x)
 \section{Additional properties}{
 
 \describe{
+\item{\code{@radius}}{Distance from the center to each vertex. \emph{Settable.}}
+
 \item{\code{@top}}{Top vertex of triangle}
 
 \item{\code{@left}}{Left vertex of triangle}

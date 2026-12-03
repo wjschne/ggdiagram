@@ -278,6 +278,7 @@ sg_props <- list(
 #'   arrow_head = ggarrow::arrow_head_wings()
 #' )
 #' ggdiagram() + s2
+#' @template properties
 ob_segment <- S7::new_class(
   name = "ob_segment",
   parent = shape,
@@ -319,10 +320,10 @@ ob_segment <- S7::new_class(
     stroke_color = character(0),
     stroke_width = numeric(0),
     style = S7::class_missing,
-    x = S7::class_missing,
-    xend = S7::class_missing,
-    y = S7::class_missing,
-    yend = S7::class_missing,
+    x = numeric(0),
+    y = numeric(0),
+    xend = numeric(0),
+    yend = numeric(0),
     id = character(0),
     ...
   ) {

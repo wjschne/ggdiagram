@@ -104,6 +104,16 @@ The ob_bezier is specified with an ob_point object that contains at least 2 poin
 \details{
 If you wish to specify multiple bezier curves, you must supply a list of ob_point objects. When plotted, the ob_bezier function uses the bezier::bezier function to create the point coordinates of the curve and the ggarrow::geom_arrow function to create the geom.
 }
+\section{Getting and setting properties}{
+
+The arguments are also properties of the object: get them with \code{@} (e.g.,
+\code{obj@color}) and set them the same way (e.g., \code{obj@color <- "red"}), except
+those marked \emph{Read-only after creation.} (\code{x}, \code{y}, \code{xend}, and \code{yend}
+only set the coordinates of the object's points, and are not properties.)
+The additional properties are computed from the others and can only be
+read, except those marked \emph{Settable.}
+}
+
 \examples{
 control_points <- ob_point(c(0,1,2,4), c(0,4,0,1))
 ob_bezier(control_points, color = "blue")

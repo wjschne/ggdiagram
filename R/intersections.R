@@ -247,7 +247,7 @@ find_theta_on_object <- function(x, y, theta1, theta2, i1, i2, iteration = 1) {
       dplyr::filter(i1 == 0 | i1 == -i2) |>
       dplyr::rename(theta1 = "th1", theta2 = "th2") |>
       dplyr::slice(1)
-  }) %>%
+  }) |>
     purrr::pmap_dbl(find_theta_on_object)
 }
 
@@ -432,7 +432,7 @@ S7::method(intersection, list(ob_line, ob_rectangle)) <- function(x, y, ...) {
     intersection(x, ob_segment(p1 = y@northwest, p2 = y@southwest), ...),
     intersection(x, ob_segment(p1 = y@southwest, p2 = y@southeast), ...),
     intersection(x, ob_segment(p1 = y@southeast, p2 = y@northeast), ...)
-  )) %>%
+  )) |>
     bind()
 }
 
@@ -483,7 +483,7 @@ S7::method(intersection, list(ob_segment, ob_segment)) <- function(x, y, ...) {
     denom = -s2_x * s1_y + s1_x * s2_y
   )
 
-  d1 <- d %>%
+  d1 <- d |>
     dplyr::filter(abs(denom) > tol) |>
     dplyr::mutate(
       s = (-s1_y * s12_x + s1_x * s12_y) / denom,
@@ -805,7 +805,7 @@ S7::method(intersection, list(centerpoint, centerpoint)) <- function(
       i2 = lead_cycle(i1),
       iteration = 0
     ) |>
-      dplyr::filter(i1 == 0 | i1 == -i2) %>%
+      dplyr::filter(i1 == 0 | i1 == -i2) |>
       purrr::pmap_dbl(find_theta_on_object)
 
     if (length(th) == 0) {
@@ -813,7 +813,7 @@ S7::method(intersection, list(centerpoint, centerpoint)) <- function(
     } else {
       xx@point_at(th)
     }
-  }) %>%
+  }) |>
     bind()
 }
 
@@ -882,7 +882,7 @@ S7::method(intersection, list(segmented, ob_line)) <- function(
   p <- map2_ob(x, y, \(xx, yy) {
     map_ob(xx@segment, \(s) {
       intersection(s, yy)
-    }) %>%
+    }) |>
       bind()
   }) |>
     unique()
@@ -893,7 +893,7 @@ S7::method(intersection, list(segmented, ob_segment)) <- function(x, y, ...) {
   p <- map2_ob(x, y, \(xx, yy) {
     map_ob(xx@segment, \(s) {
       intersection(s, yy)
-    }) %>%
+    }) |>
       bind()
   }) |>
     unique()

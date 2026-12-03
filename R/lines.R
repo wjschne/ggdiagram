@@ -166,9 +166,9 @@ abline_aesthetics <-
 #' @param a coefficient in general form: a * x + b * y + c = 0
 #' @param b coefficient in general form: a * x + b * y + c = 0
 #' @param c constant in general form: a * x + b * y + c = 0
-#' @param slope coefficient in y = slope * x + intercept
-#' @param intercept value of y when x is 0
-#' @param xintercept value of x when y is 0
+#' @param slope coefficient in y = slope * x + intercept *Read-only after creation.*
+#' @param intercept value of y when x is 0 *Read-only after creation.*
+#' @param xintercept value of x when y is 0 *Read-only after creation.*
 #' @inheritParams ob_style
 #' @param style an [ob_style] object
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> properties passed to style
@@ -190,6 +190,7 @@ abline_aesthetics <-
 #' ggdiagram() + l1 + l2 + intersection(l1, l2)
 #' # In general form, a * x + b * y + c = 0
 #' ob_line(a = 1, b = 2, c = -4)@slope
+#' @template properties
 ob_line <- S7::new_class(
   "ob_line",
   parent = shape,

@@ -517,6 +517,7 @@ arc_props <- list(
 #' ob_arc(start = degree(0), end = degree(60))
 #' ob_circular_segment(start = degree(120), end = degree(180))
 #' ob_wedge(start = degree(240), end = degree(300))
+#' @template properties
 ob_arc <- S7::new_class(
   name = "ob_arc",
   package = "ggdiagram",

@@ -166,6 +166,7 @@ pt_props <- list(
 #' ggdiagram(theme = ggplot2::theme_minimal) +
 #'   ob_point(x = -1:1, y = -1:1, color = "red") +
 #'   ob_polar(theta = degree(seq(0, 330, 30)), r = 2, color = "blue")
+#' @template properties
 ob_point <- S7::new_class(
   name = "ob_point",
   package = "ggdiagram",
@@ -750,7 +751,7 @@ S7::method(ob_covariance, list(ob_point, ob_point)) <- function(
 }
 
 S7::method(unique, ob_point) <- function(x, incomparables = FALSE, ...) {
-  d <- x@tibble %>%
+  d <- x@tibble |>
     unique()
   if (nrow(d) == 0L) {
     ob_point(double(0), double(0))

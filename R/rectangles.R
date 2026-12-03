@@ -396,16 +396,16 @@ rc_props <- list(
 #' @param center [`ob_point`] at center of the rectangle
 #' @param width width
 #' @param height height
-#' @param east right middle point ([`ob_point`])
-#' @param north top middle point ([`ob_point`])
-#' @param west left middle point ([`ob_point`])
-#' @param south top middle point ([`ob_point`])
-#' @param northeast upper right point ([`ob_point`])
-#' @param northwest upper left point ([`ob_point`])
-#' @param southwest lower left point ([`ob_point`])
-#' @param southeast lower right point ([`ob_point`])
+#' @param east right middle point ([`ob_point`]) *Read-only after creation.*
+#' @param north top middle point ([`ob_point`]) *Read-only after creation.*
+#' @param west left middle point ([`ob_point`]) *Read-only after creation.*
+#' @param south bottom middle point ([`ob_point`]) *Read-only after creation.*
+#' @param northeast upper right point ([`ob_point`]) *Read-only after creation.*
+#' @param northwest upper left point ([`ob_point`]) *Read-only after creation.*
+#' @param southwest lower left point ([`ob_point`]) *Read-only after creation.*
+#' @param southeast lower right point ([`ob_point`]) *Read-only after creation.*
 #' @param label A character, angle, or [`ob_label`] object
-#' @param angle Rectangle rotation. *Settable.*
+#' @param angle Rectangle rotation.
 #' @param x overrides x-coordinate in `center@x`
 #' @param y overrides y-coordinate in `center@x`
 #' @param vertex_radius A numeric or unit vector of length one, specifying the corner radius for rounded corners
@@ -429,6 +429,7 @@ rc_props <- list(
 #'
 #' @examples
 #' ob_rectangle(center = ob_point(0,0), width = 3, height = 2)
+#' @template properties
 ob_rectangle <- S7::new_class(
   name = "ob_rectangle",
   parent = centerpoint,

@@ -23,11 +23,11 @@ ob_line(
 )
 }
 \arguments{
-\item{slope}{coefficient in y = slope * x + intercept}
+\item{slope}{coefficient in y = slope * x + intercept \emph{Read-only after creation.}}
 
-\item{intercept}{value of y when x is 0}
+\item{intercept}{value of y when x is 0 \emph{Read-only after creation.}}
 
-\item{xintercept}{value of x when y is 0}
+\item{xintercept}{value of x when y is 0 \emph{Read-only after creation.}}
 
 \item{a}{coefficient in general form: a * x + b * y + c = 0}
 
@@ -59,6 +59,16 @@ ob_line object
 \description{
 Creates a line
 }
+\section{Getting and setting properties}{
+
+The arguments are also properties of the object: get them with \code{@} (e.g.,
+\code{obj@color}) and set them the same way (e.g., \code{obj@color <- "red"}), except
+those marked \emph{Read-only after creation.} (\code{x}, \code{y}, \code{xend}, and \code{yend}
+only set the coordinates of the object's points, and are not properties.)
+The additional properties are computed from the others and can only be
+read, except those marked \emph{Settable.}
+}
+
 \examples{
 l1 <- ob_line(slope = 0.5, intercept = 1)
 # A vertical line

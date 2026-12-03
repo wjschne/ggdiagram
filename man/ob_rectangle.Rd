@@ -38,23 +38,23 @@ ob_rectangle(
 
 \item{height}{height}
 
-\item{east}{right middle point (\code{\link{ob_point}})}
+\item{east}{right middle point (\code{\link{ob_point}}) \emph{Read-only after creation.}}
 
-\item{north}{top middle point (\code{\link{ob_point}})}
+\item{north}{top middle point (\code{\link{ob_point}}) \emph{Read-only after creation.}}
 
-\item{west}{left middle point (\code{\link{ob_point}})}
+\item{west}{left middle point (\code{\link{ob_point}}) \emph{Read-only after creation.}}
 
-\item{south}{top middle point (\code{\link{ob_point}})}
+\item{south}{bottom middle point (\code{\link{ob_point}}) \emph{Read-only after creation.}}
 
-\item{northeast}{upper right point (\code{\link{ob_point}})}
+\item{northeast}{upper right point (\code{\link{ob_point}}) \emph{Read-only after creation.}}
 
-\item{northwest}{upper left point (\code{\link{ob_point}})}
+\item{northwest}{upper left point (\code{\link{ob_point}}) \emph{Read-only after creation.}}
 
-\item{southwest}{lower left point (\code{\link{ob_point}})}
+\item{southwest}{lower left point (\code{\link{ob_point}}) \emph{Read-only after creation.}}
 
-\item{southeast}{lower right point (\code{\link{ob_point}})}
+\item{southeast}{lower right point (\code{\link{ob_point}}) \emph{Read-only after creation.}}
 
-\item{angle}{Rectangle rotation. \emph{Settable.}}
+\item{angle}{Rectangle rotation.}
 
 \item{vertex_radius}{A numeric or unit vector of length one, specifying the corner radius for rounded corners}
 
@@ -86,6 +86,16 @@ ob_rectangle(
 \description{
 ob_rectangle class
 }
+\section{Getting and setting properties}{
+
+The arguments are also properties of the object: get them with \code{@} (e.g.,
+\code{obj@color}) and set them the same way (e.g., \code{obj@color <- "red"}), except
+those marked \emph{Read-only after creation.} (\code{x}, \code{y}, \code{xend}, and \code{yend}
+only set the coordinates of the object's points, and are not properties.)
+The additional properties are computed from the others and can only be
+read, except those marked \emph{Settable.}
+}
+
 \examples{
 ob_rectangle(center = ob_point(0,0), width = 3, height = 2)
 }

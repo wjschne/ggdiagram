@@ -132,7 +132,7 @@ path_props <- list(
             a2 <- (pp[i + 1] - pp[i])@theta
             a21 <- a1 - a2
             a21@positive
-          }) %>%
+          }) |>
             bind()
 
           if (pp[1] == pp[pp@length]) {
@@ -238,6 +238,7 @@ path_props <- list(
 #' ggdiagram() +
 #'  ob_path(list(ob_point(c(0, 0, 4), c(0, 1, 4)),
 #'               ob_point(c(1, 2, 5, 6), c(0, 1, 2, 0))), color = c("red", "blue"))
+#' @template properties
 ob_path <- S7::new_class(
   name = "ob_path",
   parent = has_style,

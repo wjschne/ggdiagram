@@ -408,6 +408,7 @@ bz_props <- list(
 #' @examples
 #' control_points <- ob_point(c(0,1,2,4), c(0,4,0,1))
 #' ob_bezier(control_points, color = "blue")
+#' @template properties
 ob_bezier <- S7::new_class(
   name = "ob_bezier",
   parent = has_style,

@@ -9,6 +9,7 @@ connect(
   to,
   ...,
   label = character(0),
+  label_sloped = TRUE,
   arc_bend = NULL,
   from_offset = NULL,
   to_offset = NULL,
@@ -31,7 +32,6 @@ connect(
   stroke_color = character(0),
   stroke_width = numeric(0),
   style = S7::class_missing,
-  label_sloped = TRUE,
   id = character(0)
 )
 }
@@ -43,6 +43,8 @@ connect(
 \item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> Arguments passed to \link{ob_style} (e.g., \code{distort}, \code{force_arrow}, or \code{gradient}), which apply whether the connector is a segment, an arc, or a Bezier curve.}
 
 \item{label}{A character, angle, or label object}
+
+\item{label_sloped}{A logical value indicating whether the label should be sloped with the curve}
 
 \item{arc_bend}{If specified, the arrow will be an arc with a sagitta sized in proportion to the distance between points. The sagitta is is the largest distance from the arc's chord to the arc itself. Negative values bend left. Positive values bend right. 1 and -1 create semi-circles. 0 is a straight segment. If specified, will override \code{from_offset} and \code{to_offset}.}
 
@@ -87,8 +89,6 @@ connect(
 \item{stroke_width}{Stroke width in arrows}
 
 \item{style}{Gets and sets the styles associated with ob_beziers}
-
-\item{label_sloped}{A logical value indicating whether the label should be sloped with the curve}
 
 \item{id}{character string to identify object}
 }

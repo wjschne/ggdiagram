@@ -267,6 +267,7 @@ cr_props <- list(
 #' @examples
 #' # specify center point and radius
 #' ob_circle(center = ob_point(0,0), radius = 6)
+#' @template properties
 ob_circle <- S7::new_class(
   name = "ob_circle",
   parent = centerpoint,

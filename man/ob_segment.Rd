@@ -31,10 +31,10 @@ ob_segment(
   stroke_color = character(0),
   stroke_width = numeric(0),
   style = S7::class_missing,
-  x = S7::class_missing,
-  xend = S7::class_missing,
-  y = S7::class_missing,
-  yend = S7::class_missing,
+  x = numeric(0),
+  y = numeric(0),
+  xend = numeric(0),
+  yend = numeric(0),
   id = character(0),
   ...
 )
@@ -94,9 +94,9 @@ ob_segment(
 
 \item{x}{overrides the x-coordinate of p1}
 
-\item{xend}{overrides the x-coordinate of p2}
-
 \item{y}{overrides the y-coordinate of p1}
+
+\item{xend}{overrides the x-coordinate of p2}
 
 \item{yend}{overrides the y-coordinate of p2}
 
@@ -110,6 +110,16 @@ ob_segment object
 \description{
 ob_segment class
 }
+\section{Getting and setting properties}{
+
+The arguments are also properties of the object: get them with \code{@} (e.g.,
+\code{obj@color}) and set them the same way (e.g., \code{obj@color <- "red"}), except
+those marked \emph{Read-only after creation.} (\code{x}, \code{y}, \code{xend}, and \code{yend}
+only set the coordinates of the object's points, and are not properties.)
+The additional properties are computed from the others and can only be
+read, except those marked \emph{Settable.}
+}
+
 \examples{
 s <- ob_segment(ob_point(0, 0), ob_point(3, 2))
 ggdiagram() + s + s@midpoint(c(0.25, 0.5, 0.75))

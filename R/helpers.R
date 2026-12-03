@@ -1,4 +1,4 @@
-# helpers ----
+# Named positions ----
 .namedpositions <- c(
   east = 0,
   right = 0,
@@ -51,6 +51,8 @@ cardinalpoint <- function(x, call = rlang::caller_env()) {
   }
   unname(.namedpositions[x])
 }
+
+# Arguments, styles, and defaults ----
 
 #' Put the defaults of unsupplied style arguments beneath `style`
 #'
@@ -114,6 +116,8 @@ empty_like <- function(x) {
   }
 }
 
+# Comparing values and classes ----
+
 #' Are two numeric vectors equal within a relative tolerance?
 #'
 #' Equal infinities are equal; a finite and an infinite value are not. `NaN`
@@ -139,6 +143,8 @@ allsameclass <- function(l, classname) {
     paste0("All items must be ", classname, ".")
   }
 }
+
+# Aesthetics and geom defaults ----
 
 #' @keywords internal
 #' @noRd
@@ -236,6 +242,8 @@ get_tibble_defaults_helper <- function(
   d
 }
 
+
+# Non-empty properties ----
 
 #' @keywords internal
 #' @noRd
@@ -391,6 +399,8 @@ fast_bind_cols <- function(d, l) {
   out %||% dplyr::bind_cols(d, tibble::tibble(!!!l))
 }
 
+# Missing values ----
+
 #' @keywords internal
 #' @noRd
 replace_na <- function(x, y) {
@@ -410,6 +420,8 @@ na2zero <- function(x) {
   }
   x
 }
+
+# Arrays of shapes ----
 
 #' @keywords internal
 #' @noRd
@@ -484,6 +496,8 @@ ob_array_helper <- function(
   )
 }
 
+
+# Formatting text and numbers ----
 
 #' Create subscripts
 #'
@@ -676,6 +690,8 @@ round_probability <- function(
 }
 
 
+# Ranges and cycles of values ----
+
 #' @keywords internal
 #' @noRd
 .between <- function(x, lb, ub) {
@@ -735,7 +751,7 @@ lag_cycle <- function(x, n = 1L) {
 }
 
 
-# data2shape ----
+# Making shapes from data ----
 
 #' Make shapes from data
 #'
@@ -758,6 +774,8 @@ data2shape <- function(data, shape) {
   rlang::inject(shape(!!!l))
 }
 
+
+# Depth of variables in lavaan models ----
 
 #' Function to calculate hierarchy depth in lavaan models
 #'
@@ -826,9 +844,9 @@ get_depth_helper <- function(
   call = rlang::caller_env()
 ) {
   # Does it have children?
-  children <- model %>%
-    dplyr::filter(.data$op == "=~", .data$lhs %in% x) %>%
-    dplyr::pull(.data$rhs) %>%
+  children <- model |>
+    dplyr::filter(.data$op == "=~", .data$lhs %in% x) |>
+    dplyr::pull(.data$rhs) |>
     unique()
 
   # Detect infinite loops
@@ -858,7 +876,7 @@ get_depth_helper <- function(
 }
 
 
-# arrow gradients ----
+# Arrow gradients ----
 
 #' Arrow segments with a color gradient
 #'
@@ -1428,7 +1446,7 @@ geom_arrow_maybe_gradient <- function(..., gradient = NULL) {
   }
 }
 
-# connect colors ----
+# Connector colors ----
 
 #' Color used for one end of a connector: color, else fill, else black
 #' @keywords internal

@@ -216,6 +216,7 @@ ob_polygon_props <- list(
 #' # With rounded corners
 #' ggdiagram() +
 #'   ob_polygon(tri@p, fill = "gold", vertex_radius = grid::unit(3, "mm"))
+#' @template properties
 ob_polygon <- S7::new_class(
   name = "ob_polygon",
   parent = has_style,
@@ -637,8 +638,8 @@ ob_ngon_props <- list(
 #' @param center point at center of the ngon
 #' @param n Number of sides
 #' @param radius Distance from center to a vertex
-#' @param side_length Distance of each side (can be used instead of radius to set size of ngon)
-#' @param apothem Distance from center to a side's midpoint (can be used instead of the radius to set size of ngon)
+#' @param side_length Distance of each side (can be used instead of radius to set size of ngon) *Read-only after creation.*
+#' @param apothem Distance from center to a side's midpoint (can be used instead of the radius to set size of ngon) *Read-only after creation.*
 #' @param angle Angle of rotation for ngon
 #' @param label A character, angle, or label object
 #' @param vertex_radius A numeric or unit vector of length one, specifying the corner radius
@@ -672,6 +673,7 @@ ob_ngon_props <- list(
 #' ob_ngon(center = ob_point(x = 3:8, y = 0),
 #'         n = 3:8,
 #'         radius = 0.4)
+#' @template properties
 ob_ngon <- S7::new_class(
   name = "ob_ngon",
   parent = centerpoint,
@@ -911,9 +913,10 @@ S7::method(`[`, ob_ngon) <- function(x, i) {
 #'
 #' Triangle polygons used in path diagrams.
 #' @param center [`ob_point`] at center
-#' @param width length of side
+#' @param width length of side *Read-only after creation.*
 #' @param label A character, angle, or [`ob_label`] object
 #' @param vertex_radius A numeric or unit vector of length one, specifying the vertex radius
+#' @prop radius Distance from the center to each vertex. *Settable.*
 #' @prop top Top vertex of triangle
 #' @prop left Left vertex of triangle
 #' @prop right Right vertex of triangle
@@ -932,6 +935,7 @@ S7::method(`[`, ob_ngon) <- function(x, i) {
 #' i <- ob_intercept(label = 1)
 #' # An intercept in a path diagram
 #' ggdiagram() + x + i + connect(i, x)
+#' @template properties
 ob_intercept <- S7::new_class(
   name = "ob_intercept",
   parent = ob_ngon,
@@ -1086,6 +1090,7 @@ ob_intercept <- S7::new_class(
 #' @returns ob_reuleaux object
 #' @examples
 #' ob_reuleaux(n = 3, fill = "royalblue", color = NA)
+#' @template properties
 ob_reuleaux <- S7::new_class(
   name = "ob_reuleaux",
   parent = centerpoint,

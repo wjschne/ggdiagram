@@ -229,6 +229,7 @@ lb_props <- list(
 #'     c("*x*<sub>1</sub>", "*x*<sub>2</sub>", "**bold**"),
 #'     center = ob_point(0:2, 0)
 #'   )
+#' @template properties
 ob_label <- S7::new_class(
   name = "ob_label",
   parent = has_style,
@@ -268,8 +269,8 @@ ob_label <- S7::new_class(
     plot_point = FALSE,
     position = 0.5,
     spacing = numeric(0),
-    x = S7::class_missing,
-    y = S7::class_missing,
+    x = numeric(0),
+    y = numeric(0),
     id = character(0),
     ...
   ) {
@@ -278,18 +279,18 @@ ob_label <- S7::new_class(
 
     # If center is missing, assign x and y
     if (missing(center)) {
-      if (missing(x)) {
+      if (length(x) == 0) {
         x <- 0
       }
-      if (missing(y)) {
+      if (length(y) == 0) {
         y <- 0
       }
       center <- ob_point(x, y)
     } else {
-      if (!missing(x)) {
+      if (length(x) > 0) {
         center@x <- x
       }
-      if (!missing(y)) {
+      if (length(y) > 0) {
         center@y <- y
       }
     }

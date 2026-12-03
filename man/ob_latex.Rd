@@ -74,6 +74,16 @@ ob_latex object
 \description{
 make a latex equation
 }
+\section{Getting and setting properties}{
+
+The arguments are also properties of the object: get them with \code{@} (e.g.,
+\code{obj@color}) and set them the same way (e.g., \code{obj@color <- "red"}), except
+those marked \emph{Read-only after creation.} (\code{x}, \code{y}, \code{xend}, and \code{yend}
+only set the coordinates of the object's points, and are not properties.)
+The additional properties are computed from the others and can only be
+read, except those marked \emph{Settable.}
+}
+
 \examples{
 \donttest{
 # Needs LaTeX (e.g., from tinytex::install_tinytex()). ob_latex() writes
@@ -89,8 +99,8 @@ if (tinytex::is_tinytex() || nzchar(Sys.which("xelatex"))) {
 \section{Additional properties}{
 
 \describe{
-\item{\code{@rectangle}}{gets or sets rectangle that contains the image}
+\item{\code{@rectangle}}{gets or sets rectangle that contains the image. \emph{Settable.}}
 
-\item{\code{@image}}{raster bitmap}
+\item{\code{@image}}{raster bitmap. \emph{Settable.}}
 }}
 
