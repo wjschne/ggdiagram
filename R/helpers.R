@@ -67,7 +67,11 @@ aes_injection <- function(bare_mapping, identity_mapping, omit_mapping = NULL) {
   b_styles <- rlang::syms(bare_mapping)
   names(b_styles) <- bare_mapping
 
-  ggplot2::aes(!!!b_styles, !!!i_styles)
+  # Evaluate aes() in the base environment so the quosures do not capture
+  # this function's frame. The aesthetics refer only to data columns, and a
+  # captured frame (through its promises) can drag along caller frames,
+  # making cached ggplot objects very large.
+  rlang::inject(ggplot2::aes(!!!b_styles, !!!i_styles), env = baseenv())
 }
 
 

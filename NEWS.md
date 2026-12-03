@@ -1,5 +1,7 @@
 # ggdiagram (development version)
 
+* ggdiagram objects and plots serialize much faster and smaller (e.g., in knitr/Quarto chunks with `cache: true`). When the package is installed with source references kept, S7 classes no longer embed the whole package source, and plot layers no longer capture the internal calling frames. A labeled shape plot dropped from about 250 MB to about 2 MB.
+
 # ggdiagram 0.3.0 _2026-11-16_
 
 * Updates for compatibility with S7 > 0.2.2 (@t-kalinowski, #9).

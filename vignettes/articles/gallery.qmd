@@ -188,14 +188,23 @@ ggdiagram(font_family = my_font) +
             id = c("RD", "LC", "RC"))
   } +
   map_ob(o, \(oo) {
-    a <- ob_array(node(ob_polar(oo@center@theta, r = 4.6), 
-                     a = .5, 
-                     angle = oo@center@theta,
-                     fill = oo@fill),
-                  k = 3, 
-                  sep = .2, 
-                  where = oo@center@theta + turn(.25),
-                  label = node_lb(subscript(oo@id, 1:3), angle = (oo@center@theta + turn(.25))@upright, nudge_y = -.05, nudge_x = .01))
+    a <- ob_array(
+      node(
+        ob_polar(oo@center@theta, r = 4.6),
+        a = .5,
+        angle = oo@center@theta
+      ),
+      k = 3,
+      sep = .2,
+      where = oo@center@theta + turn(.25),
+      fill = oo@fill,
+      label = node_lb(
+        subscript(oo@id, 1:3),
+        angle = (oo@center@theta + turn(.25))@upright,
+        nudge_y = -.06,
+        nudge_x = .01
+      )
+    )
     list(a, connect(oo, a, resect = 2))
   }) + covariance(o[c(1, 2, 3)], o[c(2, 3, 1)]) 
 ```

@@ -1,9 +1,91 @@
-.onLoad <- function(...) {
+.onLoad <- function(libname, pkgname) {
   if ("S7_on_load" %in% getNamespaceExports("S7")) {
     suppressMessages(getExportedValue("S7", "S7_on_load")()) # nocov
   } else {
     suppressMessages(S7::methods_register()) # nocov
   }
+  strip_class_srcrefs(topenv(environment()))
+}
+
+# Remove source references from the S7 classes in the namespace.
+#
+# Every S7 object stores a copy of its class (a function) in its
+# `_S7_class` attribute. When the package is installed with source kept
+# (e.g., `R CMD INSTALL --with-keep.source` or `R_KEEP_PKG_SOURCE=yes`),
+# each class and its constructor, getters, and setters carry srcrefs that
+# point to the entire package source. Serializing a single object (e.g., in
+# a knitr/Quarto cache) can then exceed 60 MB. Stripping the srcrefs makes
+# objects small again. Installs without source references are left alone.
+strip_class_srcrefs <- function(ns) {
+  is_class <- function(x) inherits(x, "S7_class")
+  nms <- ls(ns, all.names = TRUE)
+  classes <- Filter(function(nm) {
+    is_class(get0(nm, envir = ns, inherits = FALSE))
+  }, nms)
+  has_srcref <- any(vapply(classes, function(nm) {
+    !is.null(attr(get(nm, envir = ns), "srcref"))
+  }, logical(1)))
+  if (!has_srcref) return(invisible(FALSE))
+  for (nm in classes) {
+    obj <- get(nm, envir = ns)
+    if (bindingIsLocked(nm, ns)) next # nocov
+    stripped <- strip_srcref(obj)
+    assign(nm, stripped, envir = ns)
+    # S7 (>= 1.0) constructors find their class through a reference stored
+    # in the constructor's enclosing environment; new objects copy that
+    # class, so it must be replaced as well.
+    ctor_env <- environment(attr(stripped, "constructor"))
+    if (is.environment(ctor_env) &&
+        exists(".S7_class_ref", envir = ctor_env, inherits = FALSE) &&
+        !bindingIsLocked(".S7_class_ref", ctor_env)) {
+      assign(".S7_class_ref", stripped, envir = ctor_env)
+    }
+  }
+  invisible(TRUE)
+}
+
+strip_srcref_lang <- function(x) {
+  if (is.call(x) || is.expression(x)) {
+    attr(x, "srcref") <- NULL
+    attr(x, "srcfile") <- NULL
+    attr(x, "wholeSrcref") <- NULL
+    # A `function(...)` literal inside a body stores its srcref as the
+    # call's 4th element. Set it to NULL rather than dropping it.
+    if (is.call(x) && identical(x[[1]], as.name("function")) &&
+        length(x) >= 4) {
+      x[4] <- list(NULL)
+    }
+    for (i in seq_along(x)) {
+      el <- x[[i]]
+      if (!missing(el) && !is.null(el)) x[[i]] <- strip_srcref_lang(el)
+    }
+  }
+  x
+}
+
+strip_srcref <- function(x) {
+  if (is.environment(x) || is.null(x)) return(x)
+  if (is.function(x)) {
+    if (!is.primitive(x)) {
+      att <- attributes(x)
+      att$srcref <- NULL
+      body(x) <- strip_srcref_lang(body(x))
+      attributes(x) <- lapply(att, strip_srcref)
+    }
+    return(x)
+  }
+  if (is.list(x)) {
+    att <- attributes(x)
+    for (i in seq_along(x)) {
+      if (!is.null(x[[i]])) x[[i]] <- strip_srcref(x[[i]])
+    }
+    att$srcref <- NULL
+    att_names <- setdiff(names(att), "names")
+    att[att_names] <- lapply(att[att_names], strip_srcref)
+    attributes(x) <- att
+    return(x)
+  }
+  x
 }
 
 # enable usage of <S7_object>@name in package code

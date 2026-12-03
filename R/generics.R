@@ -470,6 +470,7 @@ S7::method(update_ggplot, list(has_style, class_ggplot)) <-
 #' @noRd
 #' @keywords internal
 make_geom_helper <- function(d = NULL, aesthetics, user_overrides, ...) {
+  dots <- list(...)
   omit_names <- unique(
     c(
       aesthetics@omit_names,
@@ -560,13 +561,20 @@ make_geom_helper <- function(d = NULL, aesthetics, user_overrides, ...) {
       omit_mapping = omit_mapping
     )
 
-    rlang::inject(aesthetics@geom(
+    # Call the geom from the global environment with fully evaluated
+    # arguments. ggplot2 layers record the environment they were called
+    # from; if that were this frame, its unevaluated promises would chain
+    # back through every calling frame, and saving the plot (e.g., in a
+    # knitr/Quarto cache) would serialize all of them.
+    rlang::exec(
+      aesthetics@geom,
       mapping = myaes,
       data = data,
       !!!user_overrides,
       !!!not_mapped,
-      ...
-    ))
+      !!!dots,
+      .env = globalenv()
+    )
   })
 }
 
