@@ -271,6 +271,16 @@ class they are mostly about, or in the generic's own file (e.g.,
 time, files are listed in `Collate` in `DESCRIPTION`, and a class comes
 after the classes it uses.
 
+**CODE-4a: `connect()` methods are in `R/connect.R`, made with
+`connect_method()`.** A method that only finds where the connector starts
+and ends is written as `connect_method(\(from, to, args, call) ...)`, which
+gives it the generic's arguments; it passes the rest on with
+`connect_points(p_from, p_to, args)` and cuts arcs and Bezier curves with
+`trim_connector()`. Only the `ob_point`-to-`ob_point` method, which makes the
+segment, arc, or Bezier curve, lists the arguments itself. A new argument of
+`connect()` reaches every method without changes to them. *Why:* each of the
+16 methods repeated the generic's 28 arguments twice.
+
 **CODE-5: Shared state lives in `the`**, the package environment in
 `R/a_early.R` (e.g., `the$arrow_head`), and options are named
 `ggdiagram.<name>` (e.g., `ggdiagram.gradient_space`).
@@ -305,5 +315,5 @@ bound yet; see `dev/priorities.md`).
 | 5 | ARG-1 | `x` and `y` default to `numeric(0)` in most shapes and to `S7::class_missing` in `ob_segment` and `ob_label`; `label_sloped` defaults to `TRUE` for segments, paths, and Béziers and to `FALSE` for arcs, and comes last in `connect()`. | Record the arc default as an exception if it is deliberate; align the rest. |
 | 6 | DOC-1 | Only `ob_ellipse` and `ob_rectangle` mark *Settable.* properties. | Mark them in every class, or drop the marker. |
 | 7 | DOC-3 | 25 exported help pages have no examples (listed in `dev/priorities.md`). | Add examples. |
-| 9 | CODE-4 | The `connect()`, `place()`, `ob_variance()`, and `ob_covariance()` methods for `centerpoint` are in `R/ellipses.R`, and `R/helpers.R` uses the heading `# helpers ----`. | Move the `centerpoint` methods to a file of their own, and give helper sections headings for what they do. |
+| 9 | CODE-4 | The `place()`, `ob_variance()`, and `ob_covariance()` methods for `centerpoint` are in `R/ellipses.R`, and `R/helpers.R` uses the heading `# helpers ----`. (The `connect()` methods moved to `R/connect.R` on 2026-12-03.) | Move the `centerpoint` methods to a file of their own, and give helper sections headings for what they do. |
 | 10 | TEST-1 | Many tests check only `expect_no_error()` (e.g., most of `test-circle.R`), so `==` for `ob_circle`, which compares a radius with itself, passes. | Test values; fix the `==` method. |
