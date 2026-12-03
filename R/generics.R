@@ -146,7 +146,7 @@ S7::method(bind, S7::class_list) <- function(x, ...) {
   }
 
   d <- get_non_empty_list(
-    dplyr::bind_rows(
+    fast_bind_rows(
       purrr::map(
         x,
         \(o) {
@@ -179,7 +179,9 @@ S7::method(bind, S7::class_list) <- function(x, ...) {
   )
   o <- rlang::inject(.fn(!!!d))
   dots <- rlang::list2(...)
-  o <- rlang::inject(S7::set_props(o, !!!dots))
+  if (length(dots) > 0) {
+    o <- rlang::inject(S7::set_props(o, !!!dots))
+  }
   if (
     S7::prop_exists(x[[1]], "label") &&
     !S7::S7_inherits(x[[1]], ob_label)

@@ -339,7 +339,7 @@ ob_path <- S7::new_class(
     )
 
     if (length(non_empty_list) > 0) {
-      d <- dplyr::bind_cols(d, tibble::tibble(!!!non_empty_list))
+      d <- fast_bind_cols(d, non_empty_list)
     }
 
     if (
@@ -462,7 +462,7 @@ S7::method(as.geom, ob_path) <- function(x, ...) {
 
 S7::method(`[`, ob_path) <- function(x, i) {
   i <- character_index(i, x@id)
-  z <- data2shape(x@tibble[i, ], ob_path)
+  z <- data2shape(fast_slice(x@tibble, i), ob_path)
   z@label <- na2zero(x@label[i])
   z
 }

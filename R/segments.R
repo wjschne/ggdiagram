@@ -324,7 +324,7 @@ ob_segment <- S7::new_class(
       if (length(y) == 0) {
         y <- 0
       }
-      p1 <- ob_point(tibble::tibble(x = x, y = y))
+      p1 <- ob_point(fast_tibble(x = x, y = y))
     }
 
     if ((length(xend) > 0) || (length(yend) > 0)) {
@@ -426,7 +426,7 @@ ob_segment <- S7::new_class(
     non_empty_list <- get_non_empty_props(s_style)
 
     if (length(non_empty_list) > 0) {
-      d <- dplyr::bind_cols(d, tibble::tibble(!!!non_empty_list))
+      d <- fast_bind_cols(d, non_empty_list)
       if ("arrow_head" %in% colnames(d)) {
         d <- dplyr::mutate(
           d,
@@ -704,7 +704,7 @@ S7::method(nudge, list(ob_segment, ob_segment, S7::class_missing)) <- function(
 
 S7::method(`[`, ob_segment) <- function(x, i) {
   i <- character_index(i, x@id)
-  d <- as.list(x@tibble[i, ])
+  d <- as.list(fast_slice(x@tibble, i))
   l <- na2zero(x@label[i])
 
   rlang::inject(ob_segment(label = l, !!!d))

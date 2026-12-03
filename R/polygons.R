@@ -260,7 +260,7 @@ ob_polygon <- S7::new_class(
     )
 
     if (length(non_empty_list) > 0) {
-      d <- dplyr::bind_cols(d, tibble::tibble(!!!non_empty_list))
+      d <- fast_bind_cols(d, non_empty_list)
     }
 
     if (length(label) == 0) {
@@ -363,7 +363,7 @@ S7::method(get_tibble, ob_polygon) <- function(x) {
 
 S7::method(`[`, ob_polygon) <- function(x, i) {
   i <- character_index(i, x@id)
-  z <- data2shape(x@tibble[i, ], ob_polygon)
+  z <- data2shape(fast_slice(x@tibble, i), ob_polygon)
   z@label <- na2zero(x@label[i])
   z
 }
@@ -1003,7 +1003,7 @@ ob_ngon <- S7::new_class(
       ob_style(...)
 
     non_empty_list <- get_non_empty_props(ob_polygon_style)
-    d <- tibble::tibble(
+    d <- fast_tibble(
       x = center@x,
       y = center@y,
       n = n,
@@ -1011,10 +1011,7 @@ ob_ngon <- S7::new_class(
       angle = c(angle)
     )
     if (length(non_empty_list) > 0) {
-      d <- dplyr::bind_cols(
-        d,
-        tibble::tibble(!!!non_empty_list)
-      )
+      d <- fast_bind_cols(d, non_empty_list)
     }
 
     center <- set_props(center, x = d$x, y = d$y)
@@ -1112,7 +1109,7 @@ S7::method(str, ob_ngon) <- function(
 
 S7::method(`[`, ob_ngon) <- function(x, i) {
   i <- character_index(i, x@id)
-  z <- x@tibble[i, ] |>
+  z <- fast_slice(x@tibble, i) |>
     data2shape(ob_ngon)
   z@label <- na2zero(x@label[i])
   z
@@ -1459,7 +1456,7 @@ ob_intercept <- S7::new_class(
       ob_style(...)
 
     non_empty_list <- get_non_empty_props(ob_polygon_style)
-    d <- tibble::tibble(
+    d <- fast_tibble(
       x = center@x,
       y = center@y,
       n = n,
@@ -1467,10 +1464,7 @@ ob_intercept <- S7::new_class(
       angle = c(angle)
     )
     if (length(non_empty_list) > 0) {
-      d <- dplyr::bind_cols(
-        d,
-        tibble::tibble(!!!non_empty_list)
-      )
+      d <- fast_bind_cols(d, non_empty_list)
     }
 
     center <- set_props(center, x = d$x, y = d$y)
@@ -1762,7 +1756,7 @@ ob_reuleaux <- S7::new_class(
       ob_style(...)
 
     non_empty_list <- get_non_empty_props(ob_polygon_style)
-    d <- tibble::tibble(
+    d <- fast_tibble(
       x = center@x,
       y = center@y,
       n = n,
@@ -1770,10 +1764,7 @@ ob_reuleaux <- S7::new_class(
       angle = c(angle)
     )
     if (length(non_empty_list) > 0) {
-      d <- dplyr::bind_cols(
-        d,
-        tibble::tibble(!!!non_empty_list)
-      )
+      d <- fast_bind_cols(d, non_empty_list)
     }
 
     center = set_props(center, x = d$x, y = d$y)

@@ -344,7 +344,7 @@ ob_label <- S7::new_class(
       }
     }
 
-    d <- tibble::tibble(x = center@x, y = center@y, label = as.character(label))
+    d <- fast_tibble(x = center@x, y = center@y, label = as.character(label))
 
     if (length(angle) > 0) {
       if (nrow(d) > 1 && length(angle) == 1) {
@@ -427,10 +427,7 @@ ob_label <- S7::new_class(
     }
 
     if (length(non_empty_list) > 0) {
-      d <- dplyr::bind_cols(
-        d,
-        tibble::tibble(!!!non_empty_list)
-      )
+      d <- fast_bind_cols(d, non_empty_list)
     }
 
     center@x <- d$x
@@ -634,7 +631,7 @@ S7::method(label_object, ob_label) <- function(object, accuracy = 0.1) {
 
 S7::method(`[`, ob_label) <- function(x, i) {
   i <- character_index(i, x@id)
-  d <- x@tibble[i, ]
+  d <- fast_slice(x@tibble, i)
 
   if (all(is.na(d$label))) {
     return(character(0))

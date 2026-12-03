@@ -6,6 +6,155 @@ prop_vjust <- S7::new_property(
   class_numeric_or_character
 )
 
+# Fast construction ----
+#
+# Building S7 objects validates every property, which makes the constructors
+# of classes with many properties (e.g., ob_style has 47) slow. The helpers
+# below build objects by copying a previously constructed (and therefore
+# valid) template and overwriting its stored property values. They only do
+# so when each new value has a base type that the property's class accepts
+# (the same check S7 makes for base-type classes). Otherwise they return
+# NULL, and the caller falls back to the regular (validating) constructor,
+# which produces the same object or the same error as before.
+
+.ggd_cache <- new.env(parent = emptyenv())
+
+#' @keywords internal
+#' @noRd
+s7_base_types <- function(cls) {
+  if (inherits(cls, "S7_base_class")) {
+    return(cls$class)
+  }
+  if (inherits(cls, "S7_union")) {
+    return(unique(unlist(lapply(cls$classes, s7_base_types))))
+  }
+  character(0)
+}
+
+#' @keywords internal
+#' @noRd
+s7_has_validator <- function(cls) {
+  # S7_object's own validator only checks that the object is not corrupt
+  while (inherits(cls, "S7_class") && !identical(cls@name, "S7_object")) {
+    if (!is.null(cls@validator)) {
+      return(TRUE)
+    }
+    cls <- cls@parent
+  }
+  FALSE
+}
+
+# Base types accepted by each property that is stored directly as an
+# attribute (no getter, setter, or validator); NULL for other properties.
+#' @keywords internal
+#' @noRd
+fast_prop_types <- function(cls) {
+  key <- paste0("types_", cls@name)
+  types <- .ggd_cache[[key]]
+  if (is.null(types)) {
+    types <- lapply(cls@properties, \(p) {
+      if (is.null(p$getter) && is.null(p$setter) && is.null(p$validator)) {
+        s7_base_types(p$class)
+      }
+    })
+    .ggd_cache[[key]] <- types
+  }
+  types
+}
+
+# Stores a valid object of class `cls` to use as a template
+#' @keywords internal
+#' @noRd
+fast_set_template <- function(cls, object) {
+  key <- paste0("template_", cls@name)
+  if (
+    is.null(.ggd_cache[[key]]) &&
+      identical(class(object), class_dispatch_names(cls)) &&
+      !s7_has_validator(cls)
+  ) {
+    .ggd_cache[[key]] <- object
+  }
+  invisible(object)
+}
+
+#' @keywords internal
+#' @noRd
+class_dispatch_names <- function(cls) {
+  cl <- character(0)
+  while (inherits(cls, "S7_class") && !identical(cls@name, "S7_object")) {
+    cl <- c(cl, paste0(cls@package, "::", cls@name))
+    cls <- cls@parent
+  }
+  c(cl, "S7_object")
+}
+
+#' @keywords internal
+#' @noRd
+value_base_type <- function(x) {
+  switch(
+    typeof(x),
+    closure = ,
+    special = ,
+    builtin = "function",
+    typeof(x)
+  )
+}
+
+# Returns a copy of the template with `values` (a named list of property
+# values) stored, or NULL if any value cannot be stored without validation.
+#' @keywords internal
+#' @noRd
+fast_new <- function(cls, values) {
+  template <- .ggd_cache[[paste0("template_", cls@name)]]
+  if (is.null(template)) {
+    return(NULL)
+  }
+  types <- fast_prop_types(cls)
+  nms <- names(values)
+  for (i in seq_along(values)) {
+    v <- values[[i]]
+    nm <- nms[[i]]
+    if (identical(v, attr(template, nm, exact = TRUE))) {
+      next
+    }
+    # Same check S7 makes for base-type classes (and base-type members of
+    # unions), which ignores attributes
+    if (is.null(v) || !(value_base_type(v) %in% types[[nm]])) {
+      return(NULL)
+    }
+    attr(template, nm) <- v
+  }
+  template
+}
+
+# TRUE if vectors of these sizes can be combined in a tibble
+#' @keywords internal
+#' @noRd
+sizes_compatible <- function(sizes) {
+  length(unique(sizes[sizes != 1L])) <= 1L
+}
+
+# TRUE if the list's elements can be combined in a tibble without error
+#' @keywords internal
+#' @noRd
+columns_compatible <- function(l) {
+  plain <- vapply(
+    l,
+    \(v) (is.atomic(v) || is.list(v)) && is.null(attributes(v)),
+    logical(1)
+  )
+  if (all(plain)) {
+    return(sizes_compatible(lengths(l)))
+  }
+  tryCatch(
+    {
+      do.call(vctrs::vec_size_common, unname(l))
+      TRUE
+    },
+    error = function(e) FALSE
+  )
+}
+
 # ob_style----
 #' ob_style class
 #'
@@ -287,11 +436,19 @@ ob_style <- S7::new_class(
     )
     non_empty_list <- get_non_empty_list(initial_list)
 
+    # Fast path: copy a template instead of validating all 47 properties
+    if (columns_compatible(non_empty_list)) {
+      fast <- fast_new(ob_style, initial_list[names(initial_list) != "polar_just"])
+      if (!is.null(fast)) {
+        return(fast)
+      }
+    }
+
     if (length(non_empty_list) > 0) {
       d <- tibble::tibble(!!!non_empty_list)
     }
 
-    S7::new_object(
+    o <- S7::new_object(
       S7::S7_object(),
       id = id,
       alpha = alpha,
@@ -341,8 +498,13 @@ ob_style <- S7::new_class(
       text.color = as.character(text.color),
       vjust = vjust
     )
+    fast_set_template(ob_style, o)
   }
 )
+
+style_all_prop_names <- names(ob_style@properties)
+style_prop_names <- setdiff(style_all_prop_names, "polar_just")
+style_class_attr <- c("ggdiagram::ob_style", "S7_object")
 
 S7::method(str, ob_style) <- function(
   object,
@@ -369,6 +531,22 @@ S7::method(print, ob_style) <- function(x, ...) {
 
 S7::method(`+`, list(ob_style, ob_style)) <- function(e1, e2) {
   # nocov start
+  a2 <- attributes(e2)
+  if (
+    identical(class(e1), style_class_attr) &&
+      identical(class(e2), style_class_attr) &&
+      length(a2[["polar_just"]]) == 0
+  ) {
+    # Fast path: a property value of a valid ob_style is valid for any
+    # ob_style, so it can be stored without re-validating the object.
+    for (p in style_prop_names) {
+      v <- a2[[p]]
+      if (length(v) > 0) {
+        attr(e1, p) <- v
+      }
+    }
+    return(e1)
+  }
   pn <- S7::prop_names(e1)
   pnames <- pn[pn != "tibble"]
   for (p in pnames) {

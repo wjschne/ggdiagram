@@ -280,10 +280,7 @@ ob_line <- S7::new_class(
     }
     non_empty_list <- get_non_empty_props(l_style)
     if (length(non_empty_list) > 0) {
-      d <- dplyr::bind_cols(
-        d,
-        tibble::tibble(!!!non_empty_list)
-      )
+      d <- fast_bind_cols(d, non_empty_list)
     }
     S7::new_object(
       S7::S7_object(),
@@ -447,7 +444,7 @@ S7::method(projection, list(ob_point, ob_line)) <- function(p, object, ...) {
 
 S7::method(`[`, ob_line) <- function(x, i) {
   i <- character_index(i, x@id)
-  x@tibble[i, ] |>
+  fast_slice(x@tibble, i) |>
     dplyr::select(-c(slope, intercept, xintercept)) |>
     data2shape(ob_line)
 }

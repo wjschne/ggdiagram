@@ -112,19 +112,25 @@ get_tibble_defaults_helper <- function(
 #' @keywords internal
 #' @noRd
 get_non_empty_props <- function(x) {
+  if (identical(class(x), style_class_attr)) {
+    # ob_style properties are stored as attributes (none has a getter)
+    p <- attributes(x)[style_all_prop_names]
+  } else {
+    p <- props(x)
+  }
   Filter(
     function(s) {
-      ifelse(
-        length(s) > 0,
-        ifelse(
-          S7::S7_inherits(s),
-          length(S7::S7_data(s)) > 0,
+      if (length(s) > 0) {
+        if (S7::S7_inherits(s)) {
+          length(S7::S7_data(s)) > 0
+        } else {
           !rlang::is_function(s)
-        ),
+        }
+      } else {
         FALSE
-      )
+      }
     },
-    props(x)
+    p
   )
 }
 
@@ -139,7 +145,122 @@ get_non_empty_list <- function(l) {
 get_non_empty_tibble <- function(d) {
   d <- Filter(\(x) length(x) > 0, d)
   d <- Filter(\(x) !is.null(x), d)
-  tibble::as_tibble(d)
+  fast_tibble_list(d) %||% tibble::as_tibble(d)
+}
+
+# Fast tibbles ----
+#
+# tibble::tibble() and dplyr::bind_cols() check and recycle their inputs
+# with vctrs, which costs about 0.5 ms per call. For named columns that are
+# plain vectors or lists (no attributes), the same tibble can be made by
+# recycling with rep_len() and calling tibble::new_tibble(). Other inputs
+# (or incompatible sizes) go through the original functions, so results
+# and errors are unchanged.
+
+# Returns a tibble from a named list of plain columns, or NULL
+#' @keywords internal
+#' @noRd
+fast_tibble_list <- function(cols) {
+  nms <- names(cols)
+  if (
+    length(cols) == 0L ||
+      is.null(nms) ||
+      any(nms == "") ||
+      anyDuplicated(nms) > 0L
+  ) {
+    return(NULL)
+  }
+  for (v in cols) {
+    if (!(is.atomic(v) || is.list(v)) || !is.null(attributes(v))) {
+      return(NULL)
+    }
+  }
+  sizes <- lengths(cols)
+  if (!sizes_compatible(sizes)) {
+    return(NULL)
+  }
+  n <- if (any(sizes != 1L)) sizes[sizes != 1L][1] else 1L
+  for (i in which(sizes != n)) {
+    cols[[i]] <- rep_len(cols[[i]], n)
+  }
+  tibble::new_tibble(cols, nrow = n)
+}
+
+# Same as tibble::tibble(...) when no argument refers to an earlier column
+#' @keywords internal
+#' @noRd
+fast_tibble <- function(...) {
+  fast_tibble_list(list(...)) %||% tibble::tibble(...)
+}
+
+# TRUE if d is a tibble whose columns are plain vectors or lists
+#' @keywords internal
+#' @noRd
+is_plain_tibble <- function(d) {
+  identical(class(d), c("tbl_df", "tbl", "data.frame")) &&
+    all(vapply(
+      d,
+      \(v) (is.atomic(v) || is.list(v)) && is.null(attributes(v)),
+      logical(1)
+    ))
+}
+
+# Same as d[i, ] for a tibble d and a valid row index i
+#' @keywords internal
+#' @noRd
+fast_slice <- function(d, i) {
+  n <- nrow(d)
+  if (is.logical(i) && length(i) == n && !anyNA(i)) {
+    i <- which(i)
+  }
+  if (
+    is.numeric(i) &&
+      is.null(attributes(i)) &&
+      !anyNA(i) &&
+      all(i >= 1 & i <= n & i == trunc(i)) &&
+      is_plain_tibble(d)
+  ) {
+    i <- as.integer(i)
+    return(tibble::new_tibble(lapply(unclass(d), `[`, i), nrow = length(i)))
+  }
+  d[i, ]
+}
+
+# Same as dplyr::bind_rows(dl) for a list of tibbles with the same columns
+# of the same types
+#' @keywords internal
+#' @noRd
+fast_bind_rows <- function(dl) {
+  if (length(dl) == 0L || !all(vapply(dl, is_plain_tibble, logical(1)))) {
+    return(dplyr::bind_rows(dl))
+  }
+  nms <- names(dl[[1]])
+  types <- vapply(dl[[1]], typeof, character(1))
+  same <- vapply(
+    dl,
+    \(d) {
+      identical(names(d), nms) &&
+        identical(vapply(d, typeof, character(1)), types)
+    },
+    logical(1)
+  )
+  if (!all(same) || length(nms) == 0L || anyDuplicated(nms) > 0L) {
+    return(dplyr::bind_rows(dl))
+  }
+  cols <- lapply(nms, \(nm) do.call(c, lapply(dl, `[[`, nm)))
+  names(cols) <- nms
+  tibble::new_tibble(cols, nrow = sum(vapply(dl, nrow, integer(1))))
+}
+
+# Same as dplyr::bind_cols(d, tibble::tibble(!!!l)) for a tibble d
+#' @keywords internal
+#' @noRd
+fast_bind_cols <- function(d, l) {
+  out <- NULL
+  if (identical(class(d), c("tbl_df", "tbl", "data.frame"))) {
+    out <- fast_tibble_list(c(unclass(d), l))
+  }
+  out %||% dplyr::bind_cols(d, tibble::tibble(!!!l))
 }
 
 #' @keywords internal

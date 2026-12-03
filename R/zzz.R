@@ -101,3 +101,38 @@ NULL
 if ("S7_on_build" %in% getNamespaceExports("S7")) {
   getExportedValue("S7", "S7_on_build")()
 }
+
+# Byte-compile the methods of the package's S7 generics.
+#
+# R CMD INSTALL byte-compiles the functions bound in the namespace, but S7
+# stores methods inside each generic's method table, so they are left
+# uncompiled and R's JIT compiles each one the first time it is called in a
+# session (noticeable when a document first draws a complex diagram).
+# Compiling them at install time does not change what they do. This runs
+# only during installation, not with pkgload::load_all().
+compile_s7_methods <- function(ns) {
+  compile_env <- function(env) {
+    for (nm in ls(env, all.names = TRUE)) {
+      obj <- get(nm, envir = env, inherits = FALSE)
+      if (is.environment(obj)) {
+        compile_env(obj)
+      } else if (is.function(obj) && !is.primitive(obj)) {
+        assign(nm, compiler::cmpfun(obj), envir = env)
+      }
+    }
+  }
+  for (nm in ls(ns, all.names = TRUE)) {
+    obj <- get(nm, envir = ns, inherits = FALSE)
+    if (inherits(obj, "S7_generic")) {
+      methods <- attr(obj, "methods", exact = TRUE)
+      if (is.environment(methods)) {
+        compile_env(methods)
+      }
+    }
+  }
+  invisible(NULL)
+}
+
+if (nzchar(Sys.getenv("R_INSTALL_PKG"))) {
+  compile_s7_methods(environment())
+}

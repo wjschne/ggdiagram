@@ -484,7 +484,7 @@ ob_rectangle <- S7::new_class(
       if (length(y) == 0) {
         y <- 0
       }
-      center <- ob_point(tibble::tibble(x = x, y = y))
+      center <- ob_point(fast_tibble(x = x, y = y))
     }
 
     hasnorth <- FALSE
@@ -656,7 +656,7 @@ ob_rectangle <- S7::new_class(
       ob_style(...)
 
     non_empty_list <- get_non_empty_props(rc_style)
-    d <- tibble::tibble(
+    d <- fast_tibble(
       x = center@x,
       y = center@y,
       width = width,
@@ -664,7 +664,7 @@ ob_rectangle <- S7::new_class(
       angle = angle@radian
     )
     if (length(non_empty_list) > 0) {
-      d <- dplyr::bind_cols(d, tibble::tibble(!!!non_empty_list))
+      d <- fast_bind_cols(d, non_empty_list)
     }
 
     center <- set_props(center, x = d$x, y = d$y)

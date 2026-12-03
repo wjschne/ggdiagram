@@ -502,7 +502,7 @@ ob_bezier <- S7::new_class(
       p = p
     )
     if (length(non_empty_list) > 0) {
-      d <- dplyr::bind_cols(d, tibble::tibble(!!!non_empty_list))
+      d <- fast_bind_cols(d, non_empty_list)
     }
 
     if (
@@ -720,7 +720,7 @@ S7::method(as.geom, ob_bezier) <- function(x, ...) {
 
 S7::method(`[`, ob_bezier) <- function(x, i) {
   i <- character_index(i, x@id)
-  z <- data2shape(x@tibble[i, ], ob_bezier)
+  z <- data2shape(fast_slice(x@tibble, i), ob_bezier)
   z@label <- na2zero(x@label[i])
   z
 }
