@@ -31,6 +31,7 @@
 
 ## Documentation and internal changes
 
+* The help page of `circle_from_3_points()` says it returns an `ob_circle` (it said `ob_point`), explains how `p1`, `p2`, and `p3` work together, and has an example with the 3 points in one `ob_point`.
 * The `connect()` methods are now in `R/connect.R`, and each is written with only the work it does (finding where the connector starts and ends), so that they no longer repeat all of the generic's arguments. Connectors are unchanged.
 * The `centerpoint` class (the parent of shapes with a center) and its methods moved from `R/labels.R` and `R/ellipses.R` to `R/centerpoint.R`.
 * The help pages of `ob_path()` and `ob_bezier()` say that `fill` is stored but not drawn (ggarrow arrows have no fill); in `ob_arc()`, `fill` colors wedges and circular segments.

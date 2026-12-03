@@ -526,17 +526,30 @@ S7::method(equation, ob_circle) <- function(
 
 #' Get a circle from 3 points
 #'
-#' @param p1 an ob_point of length 1 or length 3
-#' @param p2 an ob_point of length 1 or NULL
-#' @param p3 an ob_point of length 1 or NULL
-#' @param ... <[`dynamic-dots`][rlang::dyn-dots]> Pass arguments to ob_circle
-#' @returns ob_point object
+#' Makes the circle that passes through three points. The points must not lie
+#' on one line.
+#'
+#' @param p1 an [`ob_point`] with 3 points, or an [`ob_point`] with 1 point
+#'   (with `p2` and `p3`)
+#' @param p2 an [`ob_point`] with 1 point, or `NULL` (the default) when `p1`
+#'   has 3 points
+#' @param p3 an [`ob_point`] with 1 point, or `NULL` (the default) when `p1`
+#'   has 3 points
+#' @param ... <[`dynamic-dots`][rlang::dyn-dots]> arguments passed to
+#'   [`ob_circle`] (e.g., `color` or `label`)
+#' @returns an [`ob_circle`] object
 #' @export
 #'
 #' @examples
 #' circle_from_3_points(ob_point(1,1),
 #'                      ob_point(2,4),
 #'                      ob_point(5,3))
+#'
+#' # The 3 points in one ob_point
+#' p <- ob_point(c(1, 2, 5), c(1, 4, 3))
+#' ggdiagram() +
+#'   circle_from_3_points(p, color = "dodgerblue") +
+#'   p
 circle_from_3_points <- function(p1, p2 = NULL, p3 = NULL, ...) {
   # from https://math.stackexchange.com/a/1460096
 

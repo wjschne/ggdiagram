@@ -7,22 +7,33 @@
 circle_from_3_points(p1, p2 = NULL, p3 = NULL, ...)
 }
 \arguments{
-\item{p1}{an ob_point of length 1 or length 3}
+\item{p1}{an \code{\link{ob_point}} with 3 points, or an \code{\link{ob_point}} with 1 point
+(with \code{p2} and \code{p3})}
 
-\item{p2}{an ob_point of length 1 or NULL}
+\item{p2}{an \code{\link{ob_point}} with 1 point, or \code{NULL} (the default) when \code{p1}
+has 3 points}
 
-\item{p3}{an ob_point of length 1 or NULL}
+\item{p3}{an \code{\link{ob_point}} with 1 point, or \code{NULL} (the default) when \code{p1}
+has 3 points}
 
-\item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> Pass arguments to ob_circle}
+\item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> arguments passed to
+\code{\link{ob_circle}} (e.g., \code{color} or \code{label})}
 }
 \value{
-ob_point object
+an \code{\link{ob_circle}} object
 }
 \description{
-Get a circle from 3 points
+Makes the circle that passes through three points. The points must not lie
+on one line.
 }
 \examples{
 circle_from_3_points(ob_point(1,1),
                      ob_point(2,4),
                      ob_point(5,3))
+
+# The 3 points in one ob_point
+p <- ob_point(c(1, 2, 5), c(1, 4, 3))
+ggdiagram() +
+  circle_from_3_points(p, color = "dodgerblue") +
+  p
 }
