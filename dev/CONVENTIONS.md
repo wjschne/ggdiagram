@@ -1,0 +1,251 @@
+# ggdiagram Conventions
+
+The rules ggdiagram follows, so that new objects look and behave like the
+existing ones. Each rule has an ID (e.g., ARG-3) that commits, NEWS
+entries, and reviews can refer to.
+
+**Keeping this document current**
+
+* A change that sets or changes a convention updates this file in the same
+  commit.
+* Rules marked *Checked* are enforced by `tests/testthat/test-conventions.R`.
+  Others rely on review. Prefer adding a check over adding prose. (No rule is
+  checked yet; see `dev/priorities.md`.)
+* Before each CRAN release, review this file against the code (see
+  `dev/priorities.md`).
+* Known departures from a rule are listed under [Open
+  inconsistencies](#open-inconsistencies) until they are fixed or accepted
+  as exceptions.
+
+## New-object checklist
+
+For a new shape (or a new preset of an existing one):
+
+- [ ] If only defaults differ from an existing shape, make it with `redefault()` instead of a new class ([CLASS-7](#classes))
+- [ ] S7 class named `ob_<noun>`, `package = "ggdiagram"`, parent from the hierarchy ([CLASS-1](#classes))
+- [ ] Properties built from a `<prefix>_props` list with primary, styles, derived, funs, and info parts ([CLASS-2](#classes))
+- [ ] Constructor arguments in the standard order, with empty style defaults ([ARG](#arguments))
+- [ ] Vectorized: one object holds many shapes ([CLASS-5](#classes))
+- [ ] Methods: `str`, `get_tibble`, `get_tibble_defaults`, `[`, `as.geom` (or a `@geom` that calls it), and `place`, `connect`, `ob_array`, `rotate`, and `rescale` where they make sense ([CLASS-6](#classes))
+- [ ] Help page: every argument and every property documented, examples that run ([DOC](#documentation))
+- [ ] Listed in `_pkgdown.yml` and, if it is a new kind of shape, in an article ([DOC-5](#documentation))
+- [ ] Placed under a descriptive heading in its file ([CODE-4](#code))
+- [ ] Tests of each property and method ([TEST](#tests))
+- [ ] NEWS entry under the right heading ([NEWS](#news))
+
+---
+
+## Classes
+
+**CLASS-1: Shapes are S7 classes named `ob_<noun>`.**
+Each class sets `name` and `package = "ggdiagram"`, and inherits from the
+abstract classes in `R/a_early.R`: `has_style` (anything with a style and an
+`id`), `shape` (anything that can be subset and made unique), `xy` (shapes
+defined by points), and `centerpoint` (shapes defined by a center: circles,
+ellipses, rectangles, regular polygons, Reuleaux polygons, labels). A shape
+with a center inherits from `centerpoint`, so that it gets `connect()`,
+`place()`, `rotate()`, `ob_variance()`, and `ob_covariance()` without
+methods of its own. Other classes are named `class_<noun>` (e.g.,
+`class_color`, `class_margin`, `class_arrowhead`).
+
+**CLASS-2: Properties are assembled from a `<prefix>_props` list.**
+Each shape file defines a list (e.g., `cr_props` for circles) with these
+parts, in this order, spliced into `properties` with `rlang::list2(!!!...)`:
+
+| Part | Holds |
+|---|---|
+| `primary` | The geometry the user sets (e.g., `radius`) |
+| `styles` | `ob_style@properties[<prefix>_styles]` (CLASS-3) |
+| `derived` | Computed values with getters (e.g., `area`, `bounding_box`, `length`, `polygon`, `style`, `tibble`) |
+| `funs` | Functions of the object (CLASS-4) |
+| `info` | `aesthetics`, a `class_aesthetics_list` that maps properties to the geom |
+
+Shared parts are separate lists (e.g., `compass_props` for `@east`,
+`@north`, and the other compass points).
+
+**CLASS-3: Style properties come from `ob_style`.**
+Each shape lists the style properties it takes in a `<prefix>_styles`
+character vector and copies their definitions from `ob_style@properties`, so
+that a style property has one definition. Its `@style` getter collects those
+properties into an `ob_style`, and its setter adds a style to them
+(`self@style + value`).
+
+**CLASS-4: Functions of an object are properties that return closures.**
+They are called with `@` (e.g., `c1@point_at(45)`). Functions that find
+something at a location are named `<thing>_at` (`point_at`, `normal_at`,
+`tangent_at`, `angle_at`); functions that make a related shape are named for
+the shape (`arc`). Angles are accepted as numbers (degrees) or `ob_angle`
+objects and converted with `degree()`.
+
+**CLASS-5: Objects are vectorized.**
+One object holds any number of shapes, one row each in `@tibble`.
+`@length` gives the number, `[` subsets by position or by `id`, `bind()`
+combines objects of one class, and `unbind()` splits them. A constructor
+recycles its arguments and, when it gets one shape and several labels, makes
+one shape per label.
+
+**CLASS-6: Every shape has the standard methods.**
+`str()` (through `str_properties()`), `get_tibble()`, `get_tibble_defaults()`
+(the geom's defaults, for `@tibble` columns the user left empty), `[`, and
+`as.geom()` (or the `has_style` method), with `@geom()` calling `as.geom()`.
+It also has `place()`, `connect()`, `ob_array()`, `rotate()`, and `rescale()`
+methods where they make sense, either its own or inherited (CLASS-1).
+
+**CLASS-7: A shape that differs only in its defaults is a `redefault()`
+preset, not a new class.** `ob_wedge` and `ob_circular_segment` are
+`ob_arc` with other `type`, `color`, and `fill` defaults. A preset shares its
+parent's help page (`@rdname`) or has a short page of its own that names
+the parent.
+*Why:* a preset gets every property and method of its parent, and fixes to
+the parent reach it.
+
+## Arguments
+
+**ARG-1: Constructor arguments come in a standard order.**
+
+1. The geometry, starting with what defines the shape (`center`, `p`, `p1`
+   and `p2`, `x` and `y` for points), then its size and orientation
+   (`radius`, `a`, `b`, `width`, `height`, `angle`).
+2. `label`, then label options (`label_sloped`).
+3. Options of the geometry (`n`, `type`, `vertex_radius`).
+4. Style properties, in alphabetical order except where related properties
+   are grouped (`arrow_head`, `arrow_fins`, `arrowhead_length`, ...).
+5. `style`.
+6. `x`, `y` (and `xend`, `yend`), which override the coordinates of the
+   center or end points.
+7. `id`.
+8. `...`, passed to `ob_style()`.
+
+**ARG-2: Style arguments default to empty.**
+`numeric(0)`, `character(0)`, `logical(0)`, or `list()` mean "not set":
+the value comes from `style`, then from `...`, then from the geom's
+defaults (`get_tibble_defaults()`). Geometry arguments have real defaults
+(e.g., `center = ob_point(0, 0)`, `radius = 1`). Arguments that must be
+given and have no default use `S7::class_missing`.
+
+**ARG-3: The same idea has the same name, and the same default, everywhere.**
+
+| Idea | Name | Default |
+|---|---|---|
+| Direction from an object | `where` | depends on the function (`"right"` in `place()`, `"east"` in `ob_array()`, `"north"` in `ob_variance()`) |
+| Distance between objects | `sep` | `1` |
+| Number of copies | `k` | `2` |
+| Anchor point of a bounding box | `anchor` | `"center"` |
+| Number of points used to draw a curve | `n` | per shape (360 for circles and ellipses, 101 for Béziers) |
+| Distance cut from the ends of an arrow | `resect`, `resect_head`, `resect_fins` | empty |
+| Arrowheads | `arrow_head`, `arrow_fins`, `arrow_mid` | per shape |
+| Control-point distance of a curve | `looseness` | `1` |
+| Rotation of control points | `bend` | `0` |
+| Identifier of each shape | `id` | `character(0)` |
+
+**ARG-4: Directions accept several forms.**
+A `where` or angle argument accepts a number (degrees), an `ob_angle`
+(`degree()`, `radian()`, `turn()`), a compass name (`"east"`,
+`"northwest"`), or a relative name (`"right"`, `"above"`, `"below"`,
+`"left"`).
+
+**ARG-5: Choices are character vectors resolved with `match.arg()`.**
+The first element is the default (e.g., `output = c("markdown", "latex")`).
+
+**ARG-6: Argument and property names are snake_case.**
+Exceptions: ggplot2 and ggtext names kept as those packages spell them
+(`label.color`, `label.margin`, `label.padding`, `label.r`, `label.size`,
+`text.color`, `size.unit`), and `as.geom`.
+
+## Documentation
+
+**DOC-1: Every argument and every property is documented.**
+Arguments with `@param`; properties with `@prop`, saying what the property
+gives (and, for functions, what they take). A property the user can set is
+marked *Settable.*
+
+**DOC-2: Style arguments are inherited** with `@inherit ob_style params`,
+not written again in each class.
+
+**DOC-3: Examples run without `library()` calls** and use `pkg::fun()`
+for other packages.
+
+**DOC-4: Non-ASCII characters are written as `\u` escapes in R code**
+(e.g., `"−"` for the minus sign). Roxygen comments may contain UTF-8.
+
+**DOC-5: Every exported function is listed in `_pkgdown.yml`** under the
+section for what it does (Shapes, Alter shapes, Get information about
+shapes, Automation, Angles, Color, Labels).
+
+**DOC-6: Generics list their methods** with `doclisting::methods_list()` in
+a "Methods" section and `doclisting::methods_inline()` in the `x` argument.
+
+## Tests
+
+**TEST-1: Each property, function property, and method has a test.**
+Tests check values (`expect_equal()`) where the value is known, not only
+that the call runs (`expect_no_error()`).
+
+**TEST-2: Suggested packages are skipped when missing**
+(`skip_if_not_installed()`), and tests that need LaTeX are skipped when it
+is not installed.
+
+**TEST-3: One test file per shape**, named `test-<shape>.R`, with sections
+for each part of the shape.
+
+**TEST-4: Check cadence.** Targeted tests after each change; the full
+`R CMD check --as-cran` before a push or a CRAN submission.
+
+## Code
+
+**CODE-1:** tidyverse style, roxygen2 with markdown, and the native pipe
+(`|>`).
+
+**CODE-2: Errors, warnings, and messages use cli**
+(`cli::cli_abort()`, `cli::cli_warn()`, and `cli::cli_inform()`), not
+`stop()`, `warning()`, or `message()`. Name arguments with `{.arg}`,
+functions with `{.fn}`, classes with `{.cls}`, and values with `{.val}`.
+Validators of S7 classes return a character string, as S7 requires.
+
+**CODE-3: Other packages are called with `pkg::fun()`.** Packages used
+unconditionally are in Imports; packages used only in articles or tests are
+in Suggests.
+
+**CODE-4: Each file in `R/` is organized under descriptive headings**,
+written as RStudio sections (`# Heading ----`). A shape's file has its
+`<prefix>_props` list (with `# primary ----`, `# derived ----`,
+`# functions ----`, and `# info ----` subheadings), then the class, then
+its methods. Methods of a generic between two classes go in the file of the
+class they are mostly about, or in the generic's own file (e.g.,
+`R/intersections.R`). Because R runs top-level code in file order at build
+time, files are listed in `Collate` in `DESCRIPTION`, and a class comes
+after the classes it uses.
+
+**CODE-5: Shared state lives in `the`**, the package environment in
+`R/a_early.R` (e.g., `the$arrow_head`), and options are named
+`ggdiagram.<name>` (e.g., `ggdiagram.gradient_space`).
+
+## NEWS
+
+**NEWS-1:** Entries go under these headings, in this order: "Breaking
+changes", "New features", "Bug fixes", "Documentation and internal
+changes", "Dependency changes".
+
+**NEWS-2:** An entry says what changed, what happened before, and how to
+get the old behavior if it changed. Each breaking change is listed under
+"Breaking changes".
+
+---
+
+## Open inconsistencies
+
+Each needs a decision: fix it, or record it as an exception to the rule.
+Found while drafting this document on 2026-12-03.
+
+| # | Rule | Departure | Suggested resolution |
+|---|---|---|---|
+| 1 | CODE-2 | Conditions use `stop()`, `warning()`, or `message()` (59 calls in 17 files), and cli is imported but used only for `str()` output. | Move them to `cli::cli_abort()` with `call = rlang::caller_env()` in helpers. |
+| 2 | CODE-1 | `%>%` appears 16 times next to 333 uses of `|>`. | Replace with `|>`. |
+| 3 | ARG-3 | Arrow-like objects take different arrow properties: `ob_segment` has `distort` and `force_arrow`, `ob_path` has `force_arrow` only, and `ob_arc`, `ob_bezier`, and `connect()` have neither as formal arguments. `ob_segment` has no `fill`. | Decide which properties all arrow-like objects take, and add them. |
+| 4 | ARG-3 | `arrowhead_length` defaults to `7` in `ob_segment` and `connect()` and to empty elsewhere; `ob_covariance()` sets `length_head = 7` and `length_fins = 7` instead. | Pick one default and one argument. |
+| 5 | ARG-1 | `x` and `y` default to `numeric(0)` in most shapes and to `S7::class_missing` in `ob_segment` and `ob_label`; `label_sloped` defaults to `TRUE` for segments, paths, and Béziers and to `FALSE` for arcs, and comes last in `connect()`. | Record the arc default as an exception if it is deliberate; align the rest. |
+| 6 | DOC-1 | Only `ob_ellipse` and `ob_rectangle` mark *Settable.* properties. | Mark them in every class, or drop the marker. |
+| 7 | DOC-3 | 25 exported help pages have no examples (listed in `dev/priorities.md`). | Add examples. |
+| 8 | CLASS-6 | `ob_array()` has methods only for points, circles, ellipses, and rectangles; `get_tibble_defaults()` has no methods for `ob_ngon`, `ob_reuleaux`, `ob_polygon`, or `ob_path`. | Add the methods. |
+| 9 | CODE-4 | The `connect()`, `place()`, `ob_variance()`, and `ob_covariance()` methods for `centerpoint` are in `R/ellipses.R`, and `R/helpers.R` uses the heading `# helpers ----`. | Move the `centerpoint` methods to a file of their own, and give helper sections headings for what they do. |
+| 10 | TEST-1 | Many tests check only `expect_no_error()` (e.g., most of `test-circle.R`), so `==` for `ob_circle`, which compares a radius with itself, passes. | Test values; fix the `==` method. |

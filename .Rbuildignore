@@ -28,3 +28,4 @@ logo.png
 ^revdep$
 ^AGENTS\.md
 ^\.panache\.toml
+^CLAUDE\.md$
