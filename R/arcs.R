@@ -3,6 +3,8 @@ arc_styles <- c(
   "arrow_head",
   "arrow_fins",
   "arrowhead_length",
+  "distort",
+  "force_arrow",
   "gradient",
   "length_head",
   "length_fins",
@@ -280,6 +282,8 @@ arc_props <- list(
           arrow_head = self@arrow_head,
           arrow_fins = self@arrow_fins,
           arrowhead_length = self@arrowhead_length,
+          distort = self@distort,
+          force_arrow = self@force_arrow,
           gradient = self@gradient,
           length_head = self@length_head,
           length_fins = self@length_fins,
@@ -430,6 +434,8 @@ arc_props <- list(
             "linejoin",
             "arrow_head",
             "arrow_fins",
+            "distort",
+            "force_arrow",
             "length",
             "length_head",
             "length_fins",
@@ -538,6 +544,8 @@ ob_arc <- S7::new_class(
     arrow_head = list(),
     arrow_fins = list(),
     arrowhead_length = numeric(0),
+    distort = character(0),
+    force_arrow = logical(0),
     gradient = list(),
     length_head = numeric(0),
     length_fins = numeric(0),
@@ -597,6 +605,8 @@ ob_arc <- S7::new_class(
         arrow_head = arrow_head,
         arrow_fins = arrow_fins,
         arrowhead_length = arrowhead_length,
+        distort = distort,
+        force_arrow = force_arrow,
         gradient = gradient,
         length_head = length_head,
         length_fins = length_fins,
@@ -617,6 +627,7 @@ ob_arc <- S7::new_class(
         id = id
       ) +
       ob_style(...)
+    arc_style <- default_arrowhead_length(arc_style)
 
     if (length(label) > 0) {
       if (is.character(label) || S7::S7_inherits(label, ob_angle)) {
@@ -711,6 +722,8 @@ ob_arc <- S7::new_class(
       arrow_head = d[["arrow_head"]] %||% arrow_head,
       arrow_fins = d[["arrow_fins"]] %||% arrow_fins,
       arrowhead_length = d[["arrowhead_length"]] %||% arrowhead_length,
+      distort = d[["distort"]] %||% distort,
+      force_arrow = d[["force_arrow"]] %||% force_arrow,
       gradient = d[["gradient"]] %||% gradient,
       length_head = d[["length_head"]] %||% length_head,
       length_fins = d[["length_fins"]] %||% length_fins,

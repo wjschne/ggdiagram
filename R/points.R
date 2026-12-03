@@ -879,8 +879,7 @@ S7::method(ob_covariance, list(ob_point, ob_point)) <- function(
   bend = 0,
   looseness = 1,
   arrow_head = the$arrow_head,
-  length_head = 7,
-  length_fins = 7,
+  arrowhead_length = 7,
   resect = 2,
   ...
 ) {
@@ -941,8 +940,7 @@ S7::method(ob_covariance, list(ob_point, ob_point)) <- function(
     label_sloped = FALSE,
     arrow_head = arrow_head,
     arrow_fins = arrow_head,
-    length_head = length_head,
-    length_fins = length_fins,
+    arrowhead_length = arrowhead_length,
     resect = resect,
     !!!dots
   ))

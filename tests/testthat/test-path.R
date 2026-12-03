@@ -363,3 +363,23 @@ test_that("ob_path vectorised construction", {
   expect_equal(path_v@length, 3)
   expect_equal(path_v@color,  c("red", "blue", "green"))
 })
+
+test_that("ob_path arrow properties reach the geom", {
+  pts <- ob_point(c(0, 2), c(0, 1))
+  # arrowheads default to 7, like segments and connectors
+  expect_equal(ob_path(pts)@arrowhead_length, 7)
+  expect_equal(arrow_geom_params(ob_path(pts))$length$head, 7)
+  expect_equal(ob_path(pts, arrowhead_length = 3)@arrowhead_length, 3)
+  expect_equal(
+    ob_path(pts, style = ob_style(arrowhead_length = 12))@arrowhead_length,
+    12
+  )
+  # distort is new; force_arrow was stored but never drawn
+  p <- ob_path(pts, distort = "sinewave", force_arrow = TRUE)
+  expect_equal(p@distort, "sinewave")
+  expect_true(p@force_arrow)
+  expect_equal(arrow_geom_params(p)$distort, "sinewave")
+  expect_true(arrow_geom_params(p)$force_arrow)
+  expect_true(ob_path(pts, style = ob_style(force_arrow = TRUE))@force_arrow)
+  expect_no_error(ggplot2::ggplot_build(ggplot2::ggplot() + p))
+})

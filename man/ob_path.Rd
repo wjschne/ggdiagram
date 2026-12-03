@@ -12,8 +12,9 @@ ob_path(
   arrow_head = S7::class_missing,
   arrow_fins = S7::class_missing,
   arrowhead_length = numeric(0),
-  gradient = list(),
+  distort = character(0),
   force_arrow = logical(0),
+  gradient = list(),
   length_head = numeric(0),
   length_fins = numeric(0),
   color = character(0),
@@ -47,11 +48,13 @@ ob_path(
 
 \item{arrow_fins}{A 2-column matrix of polygon points}
 
-\item{arrowhead_length}{Determines the size of the arrow ornaments. This parameter becomes the \code{length} parameter in ggarrow functions. Numeric values set the ornament size relative to the linewidth. A \link[grid:unit]{grid::unit} value sets the ornament size in an absolute manner.}
+\item{arrowhead_length}{Determines the size of the arrow ornaments. This parameter becomes the \code{length} parameter in ggarrow functions. Numeric values set the ornament size relative to the linewidth. A \link[grid:unit]{grid::unit} value sets the ornament size in an absolute manner. Segments, paths, Bezier curves, arcs, and connectors default to 7.}
+
+\item{distort}{a character string associated with a ggarrow distort function (or a custom distort function with a distort prefix). If the custom function is \code{distort_mydistortion}, then the \code{distort} slot here should be \code{"mydistortion"}.}
+
+\item{force_arrow}{Force arrow to be drawn even if the segment, path, curve, or arc is too short.}
 
 \item{gradient}{A character vector of 2 or more colors (or a list of such vectors, one per object) that make a smooth color gradient from the arrow's fins to its head. Used by \link{ob_segment}. Requires a graphics device that supports gradients (e.g., ragg, svg, pdf).}
-
-\item{force_arrow}{Force arrow to be drawn even if the segment is too short.}
 
 \item{length_head}{Determines the size of the arrow head. Numeric values set the ornament size relative to the linewidth. A \link[grid:unit]{grid::unit} value sets the ornament size in an absolute manner. From ggarrow.}
 
@@ -59,7 +62,7 @@ ob_path(
 
 \item{color}{character string for color}
 
-\item{fill}{character string for fill color}
+\item{fill}{Stored with the path but not drawn: ggarrow arrows have no fill. (In \link{ob_arc}, \code{fill} colors wedges and circular segments.)}
 
 \item{lineend}{Line end style (round, butt, square).}
 

@@ -3,6 +3,8 @@ bz_styles <- c(
   "arrow_head",
   "arrow_fins",
   "arrowhead_length",
+  "distort",
+  "force_arrow",
   "gradient",
   "length_head",
   "length_fins",
@@ -84,6 +86,8 @@ bz_props <- list(
         arrow_head = self@arrow_head,
         arrow_fins = self@arrow_fins,
         arrowhead_length = self@arrowhead_length,
+        distort = self@distort,
+        force_arrow = self@force_arrow,
         gradient = self@gradient,
         length_head = self@length_head,
         length_fins = self@length_fins,
@@ -342,6 +346,8 @@ bz_props <- list(
             "linejoin",
             "arrow_head",
             "arrow_fins",
+            "distort",
+            "force_arrow",
             "length",
             "length_head",
             "length_fins",
@@ -384,6 +390,7 @@ bz_props <- list(
 #' @param p [`ob_point`] or list of [`ob_point`] objects
 #' @param label A character, angle, or label object
 #' @param label_sloped A logical value indicating whether the label should be sloped with the curve
+#' @param fill Stored with the curve but not drawn: ggarrow arrows have no fill. (In [ob_arc], `fill` colors wedges and circular segments.)
 #' @inherit ob_style params
 #' @param style Gets and sets the styles associated with ob_beziers
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]>  properties passed to style
@@ -422,6 +429,8 @@ ob_bezier <- S7::new_class(
     arrow_head = S7::class_missing,
     arrow_fins = S7::class_missing,
     arrowhead_length = numeric(0),
+    distort = character(0),
+    force_arrow = logical(0),
     gradient = list(),
     length_head = numeric(0),
     length_fins = numeric(0),
@@ -472,6 +481,8 @@ ob_bezier <- S7::new_class(
         arrow_head = arrow_head,
         arrow_fins = arrow_fins,
         arrowhead_length = arrowhead_length,
+        distort = distort,
+        force_arrow = force_arrow,
         gradient = gradient,
         length_head = length_head,
         length_fins = length_fins,
@@ -491,6 +502,7 @@ ob_bezier <- S7::new_class(
         stroke_width = stroke_width
       ) +
       ob_style(...)
+    bz_style <- default_arrowhead_length(bz_style)
 
     non_empty_list <- get_non_empty_props(bz_style)
 
@@ -532,6 +544,8 @@ ob_bezier <- S7::new_class(
       arrow_head = d[["arrow_head"]] %||% arrow_head,
       arrow_fins = d[["arrow_fins"]] %||% arrow_fins,
       arrowhead_length = d[["arrowhead_length"]] %||% arrowhead_length,
+      distort = d[["distort"]] %||% distort,
+      force_arrow = d[["force_arrow"]] %||% force_arrow,
       gradient = d[["gradient"]] %||% gradient,
       length_head = d[["length_head"]] %||% length_head,
       length_fins = d[["length_fins"]] %||% length_fins,

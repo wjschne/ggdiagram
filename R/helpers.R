@@ -52,6 +52,20 @@ cardinalpoint <- function(x, call = rlang::caller_env()) {
   unname(.namedpositions[x])
 }
 
+#' Give an arrow style the default arrowhead length
+#'
+#' Arrows (segments, paths, Bezier curves, arcs, and connectors) default to an
+#' arrowhead length of 7. Applied after a constructor has combined its
+#' arguments, `style`, and `...`, so that a length from any of them wins.
+#' @keywords internal
+#' @noRd
+default_arrowhead_length <- function(style, length = 7) {
+  if (length(style@arrowhead_length) == 0) {
+    style@arrowhead_length <- length
+  }
+  style
+}
+
 #' Are two numeric vectors equal within a relative tolerance?
 #'
 #' Equal infinities are equal; a finite and an infinite value are not. `NaN`

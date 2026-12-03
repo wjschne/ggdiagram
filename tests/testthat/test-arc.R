@@ -424,3 +424,42 @@ test_that("set end_point start_point", {
   expect_error(a5@end_point <- ob_point(2,1:5), "The number of points in `end_point` \\(5\\) differs from the number of arcs")
 
 })
+
+test_that("ob_arc arrow properties reach the geom", {
+  expect_equal(ob_arc(end = 90)@arrowhead_length, 7)
+  expect_equal(arrow_geom_params(ob_arc(end = 90))$length$head, 7)
+  expect_equal(
+    ob_arc(end = 90, style = ob_style(arrowhead_length = 12))@arrowhead_length,
+    12
+  )
+  a <- ob_arc(end = 90, distort = "sinewave", force_arrow = TRUE)
+  expect_equal(a@distort, "sinewave")
+  expect_true(a@force_arrow)
+  expect_equal(arrow_geom_params(a)$distort, "sinewave")
+  expect_true(arrow_geom_params(a)$force_arrow)
+  expect_no_error(ggplot2::ggplot_build(ggplot2::ggplot() + a))
+  # wedges are polygons, so they get no arrow parameters
+  w <- ob_wedge(end = 90, distort = "sinewave")
+  expect_false(any(c("distort", "arrowhead_length") %in% names(w@tibble)))
+  expect_no_error(ggplot2::ggplot_build(ggplot2::ggplot() + w))
+})
+
+test_that("connect passes distort and force_arrow to arcs and Bezier curves", {
+  p1 <- ob_point(0, 0)
+  p2 <- ob_point(2, 1)
+  ca <- connect(p1, p2, arc_bend = 0.5, distort = "sinewave", force_arrow = TRUE)
+  expect_true(S7::S7_inherits(ca, ob_arc))
+  expect_equal(ca@distort, "sinewave")
+  expect_true(ca@force_arrow)
+  cb <- connect(
+    p1,
+    p2,
+    from_offset = ob_polar(degree(90), 1),
+    distort = "sinewave",
+    force_arrow = TRUE
+  )
+  expect_true(S7::S7_inherits(cb, ob_bezier))
+  expect_equal(cb@distort, "sinewave")
+  expect_true(cb@force_arrow)
+  expect_equal(arrow_geom_params(cb)$distort, "sinewave")
+})

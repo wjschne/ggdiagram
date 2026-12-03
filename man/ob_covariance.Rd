@@ -11,8 +11,7 @@ ob_covariance(
   bend = 0,
   looseness = 1,
   arrow_head = the$arrow_head,
-  length_head = 7,
-  length_fins = 7,
+  arrowhead_length = 7,
   resect = 2,
   ...
 )
@@ -25,8 +24,7 @@ ob_covariance(
   bend = 0,
   looseness = 1,
   arrow_head = the$arrow_head,
-  length_head = 7,
-  length_fins = 7,
+  arrowhead_length = 7,
   resect = 2,
   ...
 )}
@@ -44,9 +42,7 @@ ob_covariance(
 
 \item{arrow_head}{A 2-column matrix of polygon points}
 
-\item{length_head}{Determines the size of the arrow head. Numeric values set the ornament size relative to the linewidth. A \link[grid:unit]{grid::unit} value sets the ornament size in an absolute manner. From ggarrow.}
-
-\item{length_fins}{Determines the size of the arrow fins. Numeric values set the ornament size relative to the linewidth. A \link[grid:unit]{grid::unit} value sets the ornament size in an absolute manner. From ggarrow.}
+\item{arrowhead_length}{Determines the size of the arrow ornaments. This parameter becomes the \code{length} parameter in ggarrow functions. Numeric values set the ornament size relative to the linewidth. A \link[grid:unit]{grid::unit} value sets the ornament size in an absolute manner. Segments, paths, Bezier curves, arcs, and connectors default to 7.}
 
 \item{resect}{A numeric(1) denoting millimeters or \link[grid:unit]{grid::unit} to shorten the arrow head and fins.}
 
