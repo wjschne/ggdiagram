@@ -470,97 +470,6 @@ label_or_character_or_angle <- S7::new_union(
   ob_angle
 )
 
-# Centerpoint----
-centerpoint <- S7::new_class(
-  name = "centerpoint",
-  package = "ggdiagram",
-  parent = xy,
-  properties = list(
-    center = S7::new_property(
-      class = ob_point,
-      default = quote(ob_point(0, 0))
-    ),
-    label = S7::new_property(label_or_character_or_angle),
-    xy = S7::new_property(getter = function(self) {
-      self@center@xy
-    })
-  )
-)
-
-S7::method(as.geom, centerpoint) <- function(x, ...) {
-  gc <- as.geom(S7::super(x, has_style), ...)
-
-  if (S7::S7_inherits(x@label, ob_label)) {
-    gl <- as.geom(x@label)
-    gc <- list(gc, gl)
-  }
-  gc
-}
-
-S7::method(`+`, list(centerpoint, ob_point)) <- function(e1, e2) {
-  # nocov start
-  e1@center <- e1@center + e2
-  if (S7::S7_inherits(e1@label, ob_label)) {
-    e1@label@center <- e1@label@center + e2
-  }
-  e1
-  # nocov end
-}
-
-S7::method(`-`, list(centerpoint, ob_point)) <- function(e1, e2) {
-  # nocov start
-  e1@center <- e1@center - e2
-  if (S7::S7_inherits(e1@label, ob_label)) {
-    e1@label@center <- e1@label@center - e2
-  }
-  e1
-  # nocov end
-}
-
-S7::method(`+`, list(ob_point, centerpoint)) <- function(e1, e2) {
-  # nocov start
-  e2@center <- e1 + e2@center
-  if (S7::S7_inherits(e2@label, ob_label)) {
-    e2@label@center <- e2@label@center + e1
-  }
-  e2
-  # nocov end
-}
-
-S7::method(`-`, list(ob_point, centerpoint)) <- function(e1, e2) {
-  # nocov start
-  e2@center <- e1 - e2@center
-  if (S7::S7_inherits(e2@label, ob_label)) {
-    e2@label@center <- e2@label@center - e1
-  }
-  e2
-  # nocov end
-}
-
-S7::method(`%|-%`, list(centerpoint, ob_point)) <- function(e1, e2) {
-  `%|-%`(e1@center, e2)
-}
-
-S7::method(`%|-%`, list(ob_point, centerpoint)) <- function(e1, e2) {
-  `%|-%`(e1, e2@center)
-}
-
-S7::method(`%|-%`, list(centerpoint, centerpoint)) <- function(e1, e2) {
-  `%|-%`(e1@center, e2@center)
-}
-
-S7::method(`%-|%`, list(centerpoint, ob_point)) <- function(e1, e2) {
-  `%-|%`(e1@center, e2)
-}
-
-S7::method(`%-|%`, list(ob_point, centerpoint)) <- function(e1, e2) {
-  `%-|%`(e1, e2@center)
-}
-
-S7::method(`%-|%`, list(centerpoint, centerpoint)) <- function(e1, e2) {
-  `%-|%`(e1@center, e2@center)
-}
-
 S7::method(str, ob_label) <- function(
   object,
   nest.lev = 0,
@@ -672,25 +581,6 @@ S7::method(unbind, ob_label) <- function(x) {
   purrr::map(seq(1, x@length), \(i) x[i])
 }
 
-centerpoint_label <- function(label, center, d, shape_name = "shape", ...) {
-  if (S7::S7_inherits(label, ob_label)) {
-    label@center <- center
-  }
-
-  if (
-    (is.character(label) && length(label) > 0) ||
-      S7::S7_inherits(label, ob_angle) ||
-      is.numeric(label)
-  ) {
-    label <- ob_label(label = label, center = center, fill = NA, ...)
-  }
-
-  if (length(label) == 0) {
-    label <- character(0)
-  }
-  label
-}
-
 S7::method(
   nudge,
   list(ob_label, S7::class_numeric, S7::class_numeric)
@@ -710,31 +600,6 @@ S7::method(
 S7::method(
   nudge,
   list(ob_label, S7::class_missing, S7::class_numeric)
-) <- function(object, x, y) {
-  object@center <- object@center + ob_point(0, y)
-  object
-}
-
-
-S7::method(
-  nudge,
-  list(centerpoint, S7::class_numeric, S7::class_numeric)
-) <- function(object, x, y) {
-  object@center <- object@center + ob_point(x, y)
-  object
-}
-
-S7::method(
-  nudge,
-  list(centerpoint, S7::class_numeric, S7::class_missing)
-) <- function(object, x, y) {
-  object@center <- object@center + ob_point(x, 0)
-  object
-}
-
-S7::method(
-  nudge,
-  list(centerpoint, S7::class_missing, S7::class_numeric)
 ) <- function(object, x, y) {
   object@center <- object@center + ob_point(0, y)
   object
