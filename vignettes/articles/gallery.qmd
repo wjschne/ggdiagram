@@ -1,5 +1,7 @@
 ---
 title: "Gallery"
+execute:
+  cache: true
 knitr:
   opts_chunk: 
     collapse: true
@@ -13,10 +15,6 @@ format:
     fig-height: 7.5
     out-width: 100%
     code-fold: true
-vignette: >
-  %\VignetteIndexEntry{gallery}
-  %\VignetteEngine{quarto::html}
-  %\VignetteEncoding{UTF-8}
 ---
 
 ```{r}

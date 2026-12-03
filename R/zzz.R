@@ -17,15 +17,16 @@
 # a knitr/Quarto cache) can then exceed 60 MB. Stripping the srcrefs makes
 # objects small again. Installs without source references are left alone.
 strip_class_srcrefs <- function(ns) {
+  # Check one class first: every object in the namespace is lazy-loaded, and
+  # scanning them all forces each one to load, which takes seconds. Installs
+  # without source references (the usual case) stop here.
+  probe <- get0("ob_point", envir = ns, inherits = FALSE)
+  if (is.null(attr(probe, "srcref"))) return(invisible(FALSE))
   is_class <- function(x) inherits(x, "S7_class")
   nms <- ls(ns, all.names = TRUE)
   classes <- Filter(function(nm) {
     is_class(get0(nm, envir = ns, inherits = FALSE))
   }, nms)
-  has_srcref <- any(vapply(classes, function(nm) {
-    !is.null(attr(get(nm, envir = ns), "srcref"))
-  }, logical(1)))
-  if (!has_srcref) return(invisible(FALSE))
   for (nm in classes) {
     obj <- get(nm, envir = ns)
     if (bindingIsLocked(nm, ns)) next # nocov
