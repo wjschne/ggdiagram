@@ -86,7 +86,9 @@ one shape per label.
 
 **CLASS-6: Every shape has the standard methods.**
 `str()` (through `str_properties()`), `get_tibble()`, `get_tibble_defaults()`
-(the geom's defaults, for `@tibble` columns the user left empty), `[`, and
+(the geom's defaults, for `@tibble` columns the user left empty, taken
+from `default_style_geom_shape()` or `default_style_geom_arrow()` where the
+shape uses those geoms), `[`, and
 `as.geom()` (or the `has_style` method), with `@geom()` calling `as.geom()`.
 It also has `place()`, `connect()`, `ob_array()`, `rotate()`, and `rescale()`
 methods where they make sense, either its own or inherited (CLASS-1).
@@ -301,6 +303,6 @@ defaults, recorded as ARG-2a).
 | 5 | ARG-1 | `x` and `y` default to `numeric(0)` in most shapes and to `S7::class_missing` in `ob_segment` and `ob_label`; `label_sloped` defaults to `TRUE` for segments, paths, and Béziers and to `FALSE` for arcs, and comes last in `connect()`. | Record the arc default as an exception if it is deliberate; align the rest. |
 | 6 | DOC-1 | Only `ob_ellipse` and `ob_rectangle` mark *Settable.* properties. | Mark them in every class, or drop the marker. |
 | 7 | DOC-3 | 25 exported help pages have no examples (listed in `dev/priorities.md`). | Add examples. |
-| 8 | CLASS-6 | `ob_array()` has methods only for points, circles, ellipses, and rectangles; `get_tibble_defaults()` has no methods for `ob_ngon`, `ob_reuleaux`, `ob_polygon`, or `ob_path`. | Add the methods. |
+| 8 | CLASS-6 | `ob_array()` has methods only for points, circles, ellipses, and rectangles. (The missing `get_tibble_defaults()` methods were added on 2026-12-03.) | Add the methods. |
 | 9 | CODE-4 | The `connect()`, `place()`, `ob_variance()`, and `ob_covariance()` methods for `centerpoint` are in `R/ellipses.R`, and `R/helpers.R` uses the heading `# helpers ----`. | Move the `centerpoint` methods to a file of their own, and give helper sections headings for what they do. |
 | 10 | TEST-1 | Many tests check only `expect_no_error()` (e.g., most of `test-circle.R`), so `==` for `ob_circle`, which compares a radius with itself, passes. | Test values; fix the `==` method. |

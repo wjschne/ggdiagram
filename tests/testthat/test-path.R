@@ -383,3 +383,16 @@ test_that("ob_path arrow properties reach the geom", {
   expect_true(ob_path(pts, style = ob_style(force_arrow = TRUE))@force_arrow)
   expect_no_error(ggplot2::ggplot_build(ggplot2::ggplot() + p))
 })
+
+test_that("bound paths without a style get the geom's defaults", {
+  pts1 <- ob_point(c(0, 1, 1), c(0, 0, 1))
+  pts2 <- ob_point(c(2, 3, 3), c(0, 0, 1))
+  p <- bind(c(ob_path(pts1, color = "red", linewidth = 2), ob_path(pts2)))
+  d <- get_tibble_defaults(p)
+  # before, the second path's color and linewidth were NA, so it was not
+  # drawn (one row per vertex, so compare the values used)
+  expect_equal(unique(d$color), c("red", "black"))
+  expect_equal(unique(d$linewidth), c(2, 0.5))
+  built <- ggplot2::ggplot_build(ggplot2::ggplot() + p)$data[[1]]
+  expect_false(anyNA(built$colour))
+})

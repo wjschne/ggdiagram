@@ -409,6 +409,14 @@ S7::method(get_tibble, ob_path) <- function(x) {
     tidyr::unnest(p)
 }
 
+S7::method(get_tibble_defaults, ob_path) <- function(x) {
+  get_tibble_defaults_helper(
+    x = x,
+    default_style = default_style_geom_arrow(),
+    required_aes = c("p", "group")
+  )
+}
+
 S7::method(as.geom, ob_path) <- function(x, ...) {
   d <- get_tibble_defaults(x)
   if ("arrowhead_length" %in% colnames(d)) {

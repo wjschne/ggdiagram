@@ -744,17 +744,9 @@ S7::method(get_tibble, ob_rectangle) <- function(x) {
 
 
 S7::method(get_tibble_defaults, ob_rectangle) <- function(x) {
-  sp <- ob_style(
-    alpha = replace_na(as.double(ggforce::GeomShape$default_aes$alpha), 1),
-    color = replace_na(ggforce::GeomShape$default_aes$colour, "black"),
-    fill = replace_na(ggforce::GeomShape$default_aes$fill, "black"),
-    lineend = "butt",
-    linewidth = replace_na(ggforce::GeomShape$default_aes$linewidth, 0.5),
-    linetype = replace_na(ggforce::GeomShape$default_aes$linetype, 1)
-  )
   get_tibble_defaults_helper(
     x = x,
-    default_style = sp,
+    default_style = default_style_geom_shape(),
     required_aes = c(rc_aesthetics_list@required_aes, "radius")
   )
 }
