@@ -467,6 +467,7 @@ ob_rectangle <- S7::new_class(
     id = character(0),
     ...
   ) {
+    style <- style_with_defaults(style, rc_styles)
     id <- as.character(id)
 
     if (length(angle) == 0) {

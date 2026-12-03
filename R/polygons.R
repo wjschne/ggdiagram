@@ -236,6 +236,7 @@ ob_polygon <- S7::new_class(
     id = character(0),
     ...
   ) {
+    style <- style_with_defaults(style, ob_polygon_styles)
     id <- as.character(id)
 
     ob_polygon_style <- style +
@@ -962,6 +963,7 @@ ob_ngon <- S7::new_class(
     id = character(0),
     ...
   ) {
+    style <- style_with_defaults(style, ob_polygon_styles)
     id <- as.character(id)
     if (!S7::S7_inherits(angle, ob_angle)) {
       angle <- degree(angle)
@@ -1427,6 +1429,7 @@ ob_intercept <- S7::new_class(
     id = character(0),
     ...
   ) {
+    style <- style_with_defaults(style, ob_polygon_styles)
     n <- 3L
     angle <- degree(90)
     id <- as.character(id)
@@ -1735,6 +1738,7 @@ ob_reuleaux <- S7::new_class(
     id = character(0),
     ...
   ) {
+    style <- style_with_defaults(style, ob_polygon_styles)
     id <- as.character(id)
 
     if (!S7::S7_inherits(angle, ob_angle)) {

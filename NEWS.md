@@ -5,6 +5,8 @@
 
 ## Breaking changes
 
+* Arguments now win over `style` in every object. `ob_segment()` let a style override its arguments (e.g., `ob_segment(color = "red", style = ob_style(color = "blue"))` was blue), while other objects let arguments win. And in all of them, defaults (e.g., `n = 360` in `ob_arc()`, `arrowhead_length = 7` in `connect()`, or values set with `redefault()`, such as the `color = NA` of `ob_wedge()`) counted as arguments, so a style could not change them. Now a value is chosen from, in order: `...`, the arguments you supply, `style`, the defaults, and the styles of the points an object is made from. So `connect(arc_bend = 0.5, style = ob_style(arrowhead_length = 12))`, `ob_arc(style = ob_style(n = 50))`, and `ob_wedge(style = ob_style(color = "red"))` now use the style. To keep a value whatever the style, supply it as an argument.
+* `ob_variance()` and `ob_covariance()` gain a `style` argument (a style passed in `...` was used before, but their defaults overrode it).
 * Arrowheads on `ob_path()`, `ob_bezier()`, and `ob_arc()` now default to `arrowhead_length = 7`, the default of `ob_segment()` and `connect()`. They used ggarrow's default of 4, so the same arrow drawn with `ob_arc()` and with `connect(arc_bend = ...)` had different heads. Plots with these arrows have larger heads; set `arrowhead_length = 4` (or put it in a style) for the old size.
 * `ob_covariance()` takes `arrowhead_length = 7` instead of `length_head = 7` and `length_fins = 7`, like `ob_variance()` and `connect()`. The arrows look the same. `length_head` and `length_fins` still work when named, and override `arrowhead_length` for each end.
 

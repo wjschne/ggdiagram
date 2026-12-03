@@ -52,18 +52,66 @@ cardinalpoint <- function(x, call = rlang::caller_env()) {
   unname(.namedpositions[x])
 }
 
-#' Give an arrow style the default arrowhead length
+#' Put the defaults of unsupplied style arguments beneath `style`
 #'
-#' Arrows (segments, paths, Bezier curves, arcs, and connectors) default to an
-#' arrowhead length of 7. Applied after a constructor has combined its
-#' arguments, `style`, and `...`, so that a length from any of them wins.
+#' Arguments win over `style` (ARG-2a), but a default is not an argument:
+#' `ob_arc(n = 360)` should not override `ob_style(n = 5)` unless the caller
+#' wrote `n`. Called first in a constructor or method, this finds the
+#' caller's formal arguments that are style properties, were not supplied
+#' (`missing()`), and have a non-empty default (including defaults set with
+#' `redefault()`). It returns those defaults as an `ob_style` with `style`
+#' added on top, and sets the arguments to empty in the caller, so that the
+#' caller's own combination (`... + style + ob_style(<arguments>) + ...`)
+#' lets only supplied arguments override the style.
+#' @param style the caller's `style` argument (an `ob_style` or
+#'   `S7::class_missing`)
+#' @param props the style properties of the caller's class (e.g.,
+#'   `arc_styles`), so that geometry arguments that share a name with a style
+#'   property (e.g., `angle` and `n` in `ob_ngon`) are left alone
+#' @param env,fn the caller's frame and function
+#' @returns an `ob_style`
 #' @keywords internal
 #' @noRd
-default_arrowhead_length <- function(style, length = 7) {
-  if (length(style@arrowhead_length) == 0) {
-    style@arrowhead_length <- length
+style_with_defaults <- function(
+  style,
+  props = style_prop_names,
+  env = rlang::caller_env(),
+  fn = rlang::caller_fn()
+) {
+  arg_names <- intersect(
+    names(formals(fn)),
+    intersect(props, style_prop_names)
+  )
+  defaults <- list()
+  for (nm in arg_names) {
+    if (eval(call("missing", as.name(nm)), env)) {
+      value <- get(nm, envir = env)
+      if (length(value) > 0) {
+        defaults[[nm]] <- value
+        assign(nm, empty_like(value), envir = env)
+      }
+    }
   }
-  style
+  s <- rlang::inject(ob_style(!!!defaults))
+  if (S7::S7_inherits(style, ob_style)) {
+    s <- s + style
+  }
+  s
+}
+
+#' A zero-length value of the same basic type
+#' @keywords internal
+#' @noRd
+empty_like <- function(x) {
+  if (is.list(x)) {
+    list()
+  } else if (is.character(x)) {
+    character(0)
+  } else if (is.logical(x)) {
+    logical(0)
+  } else {
+    numeric(0)
+  }
 }
 
 #' Are two numeric vectors equal within a relative tolerance?

@@ -428,7 +428,7 @@ ob_bezier <- S7::new_class(
     alpha = numeric(0),
     arrow_head = S7::class_missing,
     arrow_fins = S7::class_missing,
-    arrowhead_length = numeric(0),
+    arrowhead_length = 7,
     distort = character(0),
     force_arrow = logical(0),
     gradient = list(),
@@ -451,6 +451,7 @@ ob_bezier <- S7::new_class(
     id = character(0),
     ...
   ) {
+    style <- style_with_defaults(style, bz_styles)
     id <- as.character(id)
 
     if (S7::S7_inherits(p, ob_point)) {
@@ -502,7 +503,6 @@ ob_bezier <- S7::new_class(
         stroke_width = stroke_width
       ) +
       ob_style(...)
-    bz_style <- default_arrowhead_length(bz_style)
 
     non_empty_list <- get_non_empty_props(bz_style)
 

@@ -211,6 +211,7 @@ ob_line <- S7::new_class(
     id = character(0),
     ...
   ) {
+    style <- style_with_defaults(style, ln_styles)
     id <- as.character(id)
 
     l_style <- style +

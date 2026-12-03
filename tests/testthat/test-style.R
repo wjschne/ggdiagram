@@ -283,3 +283,74 @@ test_that("ob_style @style setter on shapes", {
   expect_equal(c2@fill,  "blue")
   expect_equal(c2@color, "red")
 })
+
+test_that("supplied arguments win over style, and style wins over defaults", {
+  s <- ob_style(color = "blue", arrowhead_length = 12, n = 5)
+  p0 <- ob_point(0, 0)
+  p1 <- ob_point(1, 1)
+  # a supplied argument beats the style in every kind of object
+  expect_equal(ob_segment(p0, p1, color = "red", style = s)@color, "red")
+  expect_equal(ob_arc(end = 90, color = "red", style = s)@color, "red")
+  expect_equal(ob_circle(color = "red", style = s)@color, "red")
+  expect_equal(ob_label("a", color = "red", style = s)@color, "red")
+  expect_equal(ob_path(ob_point(0:1, 0:1), color = "red", style = s)@color, "red")
+  expect_equal(ob_rectangle(color = "red", style = s)@color, "red")
+  # without the argument, the style is used
+  expect_equal(ob_segment(p0, p1, style = s)@color, "blue")
+  # a default is not a supplied argument: the style beats it
+  expect_equal(ob_arc(end = 90, style = s)@n, 5)
+  expect_equal(ob_bezier(ob_point(c(0, 1, 2), c(0, 1, 0)), style = s)@n, 5)
+  expect_equal(ob_segment(p0, p1, style = s)@arrowhead_length, 12)
+  expect_equal(ob_arc(end = 90)@n, 360)
+  expect_equal(ob_segment(p0, p1)@arrowhead_length, 7)
+  # defaults set with redefault() also yield to the style
+  expect_equal(ob_wedge(end = 90, style = ob_style(color = "red"))@color, "red")
+  expect_true(is.na(ob_wedge(end = 90)@color))
+  # geometry arguments named like style properties are not moved
+  expect_equal(ob_ngon(n = 5)@n, 5)
+  expect_equal(ob_ellipse(angle = 30)@angle@degree, 30)
+})
+
+test_that("connect, ob_variance, and ob_covariance let style beat their defaults", {
+  s <- ob_style(arrowhead_length = 12, resect = 1)
+  p0 <- ob_point(0, 0)
+  p1 <- ob_point(2, 1)
+  expect_equal(connect(p0, p1, style = s)@arrowhead_length, 12)
+  expect_equal(connect(p0, p1, arc_bend = 0.5, style = s)@arrowhead_length, 12)
+  expect_equal(
+    connect(p0, p1, from_offset = ob_polar(degree(90), 1), style = s)@arrowhead_length,
+    12
+  )
+  expect_equal(
+    connect(p0, p1, arc_bend = 0.5, arrowhead_length = 3, style = s)@arrowhead_length,
+    3
+  )
+  expect_equal(connect(p0, p1)@arrowhead_length, 7)
+  expect_equal(connect(ob_circle(), ob_circle(x = 3), style = s)@arrowhead_length, 12)
+
+  v <- ob_variance(ob_circle(), style = ob_style(arrowhead_length = 12, linewidth = 2))
+  expect_equal(v@arrowhead_length, 12)
+  expect_equal(v@linewidth, 2)
+  v0 <- ob_variance(ob_circle())
+  expect_equal(v0@arrowhead_length, 7)
+  expect_equal(v0@linewidth, 0.5)
+  expect_equal(v0@resect, 2)
+  expect_equal(ob_variance(ob_circle(), resect = 1, style = s)@resect, 1)
+
+  cv <- ob_covariance(ob_circle(), ob_circle(x = 3), style = s)
+  expect_equal(cv@arrowhead_length, 12)
+  expect_equal(cv@resect, 1)
+  cv0 <- ob_covariance(ob_circle(), ob_circle(x = 3))
+  expect_equal(cv0@arrowhead_length, 7)
+  expect_identical(cv0@arrow_fins, cv0@arrow_head)
+  expect_equal(ob_covariance(ob_point(), ob_point(3, 0), style = s)@resect, 1)
+})
+
+test_that("segments default to black unless color is set to NA", {
+  p0 <- ob_point(0, 0)
+  p1 <- ob_point(1, 1)
+  expect_equal(ob_segment(ob_point(0, 0, color = NA), p1)@color, "black")
+  expect_equal(ob_segment(p0, p1, style = ob_style(color = NA))@color, "black")
+  expect_true(is.na(ob_segment(p0, p1, color = NA)@color))
+  expect_true(is.na(redefault(ob_segment, color = NA)(p0, p1)@color))
+})

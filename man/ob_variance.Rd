@@ -13,6 +13,7 @@ ob_variance(
   arrow_head = the$arrow_head,
   arrow_fins = the$arrow_head,
   resect = 2,
+  style = S7::class_missing,
   ...
 )
 
@@ -26,6 +27,7 @@ ob_variance(
   arrow_head = the$arrow_head,
   arrow_fins = the$arrow_head,
   resect = 2,
+  style = S7::class_missing,
   ...
 )}
 }
@@ -45,6 +47,8 @@ ob_variance(
 \item{arrow_fins}{A 2-column matrix of polygon points}
 
 \item{resect}{A numeric(1) denoting millimeters or \link[grid:unit]{grid::unit} to shorten the arrow head and fins.}
+
+\item{style}{an \link{ob_style} object. Supplied arguments and \code{...} override it, and it overrides the defaults.}
 
 \item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> properties passed to style}
 }

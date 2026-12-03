@@ -295,6 +295,7 @@ ob_circle <- S7::new_class(
     id = character(0),
     ...
   ) {
+    style <- style_with_defaults(style, cr_styles)
     id <- as.character(id)
     c_style <- style +
       ob_style(
