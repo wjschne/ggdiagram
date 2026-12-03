@@ -1,0 +1,55 @@
+# ggdiagram Development Priorities
+
+Working checklist for ggdiagram development. Check items off (`- [x]`) as they are finished, and add new items under the right section. Keep finished items in place until the next release, then move them to the **Done** section (and to NEWS.md).
+
+Last reviewed: 2026-12-03
+
+## Before the next CRAN release
+
+- [ ] Review `dev/CONVENTIONS.md` against the code, and decide or fix its open inconsistencies (every release).
+- [ ] Fix `==` for `ob_circle`, which compares `e1@radius` with itself (`R/circles.R`), so circles with the same center and different radii are reported as equal. Add a test.
+- [ ] Fix the `@returns` of `circle_from_3_points()`, which says "ob_point object" but returns an `ob_circle`.
+- [ ] Add examples to the exported help pages that have none (DOC-3): `connect`, `place`, `ob_array`, `ob_segment`, `ob_line`, `ob_polygon`, `ob_label`, `ob_latex`, `ob_intercept`, `ob_style`, `ob_shape_list`, `inside`, `intersection`, `intersection_angle`, `midpoint`, `projection`, `rescale`, `resect`, `rotate`, `unbind`, `map_ob`, `map2_ob`, `label_object`, `get_tibble`, `signs_centered`.
+- [ ] Run `R CMD check --as-cran` and the reverse-dependency checks in `revdep/`.
+
+## 1. SEM node presets
+
+The articles rebuild the same structural equation model shapes with `redefault()` in nearly every example (`_lavaan.qmd`, `gallery.qmd`, `causalpaths.qmd`), with different settings each time (e.g., `m1 = 10` in one and `m1 = 15` in another). Built-in presets would give one default and shorten every SEM example. Build them as `redefault()` wrappers (CLASS-7), the way `ob_wedge` and `ob_circular_segment` are built from `ob_arc`.
+
+- [ ] `ob_observed()`: a superellipse (`ob_ellipse` with a large `m1`) for observed variables. Decide the default `m1`, `a`, and `b` from the articles.
+- [ ] `ob_latent()`: a circle for latent variables.
+- [ ] `ob_error()`: a small circle (e.g., `radius = 0.5`) for error and disturbance terms.
+- [ ] Check that `ob_variance()`, `ob_covariance()`, `ob_intercept()`, and `connect()` work with each preset (they dispatch on `centerpoint`, so they should).
+- [ ] Rename the local `ob_observed` in `vignettes/articles/_lavaan.qmd` before exporting a function with that name, and rewrite the SEM examples in the articles to use the presets.
+- [ ] Decide whether a default label style (e.g., italic latent names) belongs in the presets or stays in the user's `redefault()` calls.
+
+## 2. New shapes
+
+- [ ] `ob_brace()`: a curly brace between two points, with a `bend` (depth) and an optional label at its tip, for grouping indicators or marking a span. Build it from two `ob_bezier` halves, or as a path.
+- [ ] `ob_function()` (or `ob_curve()`): a path traced from a function `f(x)` over a range, so that curves such as normal densities (now drawn with `stat_function()` and a hand-computed rescaling ratio in `gallery.qmd`) can be placed, rotated, rescaled, connected, and labeled like other objects. Decide whether it is a class of its own or a constructor that returns an `ob_path`.
+- [ ] `ob_star()`: an n-pointed star with outer and inner radius, built on the `ob_ngon` design (`centerpoint` parent, `n`, `radius`, `angle`, `vertex_radius`).
+- [ ] `ob_grid()`: evenly spaced lines (or points) over a region, for coordinate backgrounds and geometric constructions. Lowest priority; wait for a use case.
+
+## 3. Consistency of existing objects
+
+- [ ] Give `ob_array()` methods for `ob_ngon`, `ob_reuleaux`, `ob_polygon`, and `ob_label` (it has methods only for points, circles, ellipses, and rectangles).
+- [ ] Give `ob_ngon`, `ob_reuleaux`, `ob_polygon`, and `ob_path` their own `get_tibble_defaults()` methods (they fall back to the `class_any` method).
+- [ ] Decide which arrow properties every arrow-like object takes (`distort`, `force_arrow`, `fill`): `ob_segment` has `distort` and `force_arrow`, `ob_path` has `force_arrow` only, and `ob_arc` and `ob_bezier` have neither (CONVENTIONS open inconsistency 3).
+- [ ] Move error messages to cli (CODE-2, open inconsistency 1).
+- [ ] Reduce the repetition in `connect()` methods (e.g., `centerpoint`, `ob_polygon`, and `ob_ngon` each repeat the same body against `ob_point`), and move the `centerpoint` methods out of `R/ellipses.R` into a file named for what they do (CODE-4).
+
+## 4. Testing
+
+- [ ] Add `tests/testthat/test-conventions.R` to check the rules that can be checked (constructor argument order, `package = "ggdiagram"`, `id` and `style` arguments, examples on exported help pages, no `stop()`). Mark those rules *Checked* in `dev/CONVENTIONS.md`.
+- [ ] Add visual regression tests (vdiffr) for one plot of each shape, so that changes to geoms are caught; most tests now check only `expect_no_error()`.
+
+## Ideas / backlog
+
+- Rounded corners (`vertex_radius`) for `ob_ellipse`-like shapes is not needed: superellipses (`m1`) already cover it.
+- More polygon variants and separate arrow-shape objects are not needed: `ob_ngon`, `ob_reuleaux`, `ob_polygon`, and `connect()` with ggarrow arrowheads cover them.
+
+## Done
+
+### 0.3.0 (2026-11-16)
+
+See NEWS.md.
