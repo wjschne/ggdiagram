@@ -7,7 +7,7 @@ Last reviewed: 2026-12-03
 ## Before the next CRAN release
 
 - [ ] Review `dev/CONVENTIONS.md` against the code, and decide or fix its open inconsistencies (every release).
-- [ ] Fix `==` for `ob_circle`, which compares `e1@radius` with itself (`R/circles.R`), so circles with the same center and different radii are reported as equal. Add a test.
+- [x] (Done 2026-12-03, with tests.) Fix `==` for `ob_circle`, which compares `e1@radius` with itself (`R/circles.R`), so circles with the same center and different radii are reported as equal. Add a test.
 - [x] (Done 2026-12-03, with tests.) Fix the consistency checks in `ob_line()` (`R/lines.R`): they compare `slope` with `-b / a` and `intercept` with `-c / a`, but `@slope` is `-a / b` and `@intercept` is `-c / b`, so consistent values are rejected (e.g., `ob_line(a = 1, b = 2, c = 0, slope = -0.5)`) and inconsistent ones can pass. They also use `all()`, so they flag only when every value is inconsistent. Add tests.
 - [ ] Fix the `@returns` of `circle_from_3_points()`, which says "ob_point object" but returns an `ob_circle`.
 - [ ] Add examples to the exported help pages that have none (DOC-3): `connect`, `place`, `ob_array`, `ob_segment`, `ob_line`, `ob_polygon`, `ob_label`, `ob_latex`, `ob_intercept`, `ob_style`, `ob_shape_list`, `inside`, `intersection`, `intersection_angle`, `midpoint`, `projection`, `rescale`, `resect`, `rotate`, `unbind`, `map_ob`, `map2_ob`, `label_object`, `get_tibble`, `signs_centered`.

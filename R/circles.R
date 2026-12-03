@@ -400,7 +400,7 @@ S7::method(`[`, ob_circle) <- function(x, i) {
 }
 
 S7::method(`==`, list(ob_circle, ob_circle)) <- function(e1, e2) {
-  (e1@center == e2@center) & (e1@radius == e1@radius) # nocov
+  (e1@center == e2@center) & (e1@radius == e2@radius)
 }
 
 # Place ----

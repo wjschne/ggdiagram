@@ -317,4 +317,4 @@ bound yet; see `dev/priorities.md`).
 | 6 | DOC-1 | Only `ob_ellipse` and `ob_rectangle` mark *Settable.* properties. | Mark them in every class, or drop the marker. |
 | 7 | DOC-3 | 25 exported help pages have no examples (listed in `dev/priorities.md`). | Add examples. |
 | 9 | CODE-4 | `R/helpers.R` uses the heading `# helpers ----`. (The `connect()` methods moved to `R/connect.R`, and the `centerpoint` class and its methods to `R/centerpoint.R`, on 2026-12-03.) | Give helper sections headings for what they do. |
-| 10 | TEST-1 | Many tests check only `expect_no_error()` (e.g., most of `test-circle.R`), so `==` for `ob_circle`, which compares a radius with itself, passes. | Test values; fix the `==` method. |
+| 10 | TEST-1 | Many tests check only `expect_no_error()` (e.g., most of `test-circle.R`), so wrong values pass (`==` for `ob_circle` compared a radius with itself until 2026-12-03). | Test values. |

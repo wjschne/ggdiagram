@@ -160,3 +160,15 @@ test_that("subsetting circles", {
 
 
 
+
+test_that("== compares the centers and radii of circles", {
+  expect_true(ob_circle(radius = 2) == ob_circle(radius = 2))
+  # different radii (before, == compared a circle's radius with itself)
+  expect_false(ob_circle(radius = 1) == ob_circle(radius = 2))
+  expect_false(ob_circle(x = 1) == ob_circle(x = 2))
+  # element by element
+  expect_equal(
+    ob_circle(radius = c(1, 2, 3)) == ob_circle(radius = c(1, 5, 3)),
+    c(TRUE, FALSE, TRUE)
+  )
+})

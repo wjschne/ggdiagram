@@ -18,6 +18,7 @@
 
 ## Bug fixes
 
+* `==` for circles compared each circle's radius with itself, so circles with the same center and different radii were equal. It now compares the radii of both circles.
 * `bind()` put every Reuleaux polygon at the origin, because `ob_reuleaux()` did not take `x` and `y`.
 * When shapes with and without a style were bound into one object (e.g., `bind(c(ob_path(p1, color = "red"), ob_path(p2)))`), the shapes without a style got no color or linewidth from `ob_path()`, `ob_polygon()`, `ob_ngon()`, `ob_reuleaux()`, and `ob_intercept()`, so outlines were not drawn and paths disappeared. They now get the geom's defaults, as circles, rectangles, and the other shapes already did.
 * `bind()` on a class it does not support gave the error "could not find function `.fn`". It now names the class (e.g., `ob_intercept`, whose binding is not yet supported).
