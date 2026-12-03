@@ -17,6 +17,8 @@ ob_reuleaux(
   linewidth = numeric(0),
   linetype = numeric(0),
   style = S7::class_missing,
+  x = numeric(0),
+  y = numeric(0),
   id = character(0),
   ...
 )
@@ -45,6 +47,10 @@ ob_reuleaux(
 \item{linetype}{type of lines}
 
 \item{style}{Gets and sets the styles associated with polygons}
+
+\item{x}{x-coordinate of center point. If specified, overrides x-coordinate of \verb{@center}.}
+
+\item{y}{x-coordinate of center point. If specified, overrides y-coordinate of \verb{@center}.}
 
 \item{id}{character string to identify object}
 

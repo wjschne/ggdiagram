@@ -219,3 +219,24 @@ test_that("Return empty string",{
     l[1] <- ob_label(NA)
     expect_equal(l, character(0))
   })
+
+test_that("ob_array makes arrays of labels", {
+  a <- ob_array(ob_label("A", size = 20, color = "red"), k = 3, sep = 2)
+  expect_true(S7::S7_inherits(a, ob_label))
+  expect_equal(a@length, 3)
+  expect_equal(a@label, rep("A", 3))
+  expect_equal(unique(a@size), 20)
+  expect_equal(unique(a@color), "red")
+  # `sep` is the distance between centers
+  expect_equal(a@center@x, c(-2, 0, 2))
+  # new text with `label`
+  b <- ob_array(ob_label("A"), k = 3, label = c("x", "y", "z"), where = "south")
+  expect_equal(b@label, c("x", "y", "z"))
+  expect_equal(b@center@y, c(1, 0, -1))
+  expect_no_error(ggplot2::ggplot_build(ggplot2::ggplot() + a))
+  expect_error(
+    ob_array(ob_label(c("a", "b"))),
+    "needs a shape of length 1, not 2",
+    fixed = TRUE
+  )
+})

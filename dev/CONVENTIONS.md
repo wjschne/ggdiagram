@@ -295,7 +295,9 @@ Found while drafting this document on 2026-12-03.
 Resolved on 2026-12-03: 1 (errors moved from `stop()` to cli; the details
 are recorded under CODE-2), and 3 and 4 (arrow properties and the
 arrowhead default, recorded as ARG-3a), and 11 (arguments, style, and
-defaults, recorded as ARG-2a).
+defaults, recorded as ARG-2a), and 8 (`get_tibble_defaults()` and
+`ob_array()` methods for every shape but `ob_intercept`, which cannot be
+bound yet; see `dev/priorities.md`).
 
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
@@ -303,6 +305,5 @@ defaults, recorded as ARG-2a).
 | 5 | ARG-1 | `x` and `y` default to `numeric(0)` in most shapes and to `S7::class_missing` in `ob_segment` and `ob_label`; `label_sloped` defaults to `TRUE` for segments, paths, and Béziers and to `FALSE` for arcs, and comes last in `connect()`. | Record the arc default as an exception if it is deliberate; align the rest. |
 | 6 | DOC-1 | Only `ob_ellipse` and `ob_rectangle` mark *Settable.* properties. | Mark them in every class, or drop the marker. |
 | 7 | DOC-3 | 25 exported help pages have no examples (listed in `dev/priorities.md`). | Add examples. |
-| 8 | CLASS-6 | `ob_array()` has methods only for points, circles, ellipses, and rectangles. (The missing `get_tibble_defaults()` methods were added on 2026-12-03.) | Add the methods. |
 | 9 | CODE-4 | The `connect()`, `place()`, `ob_variance()`, and `ob_covariance()` methods for `centerpoint` are in `R/ellipses.R`, and `R/helpers.R` uses the heading `# helpers ----`. | Move the `centerpoint` methods to a file of their own, and give helper sections headings for what they do. |
 | 10 | TEST-1 | Many tests check only `expect_no_error()` (e.g., most of `test-circle.R`), so `==` for `ob_circle`, which compares a radius with itself, passes. | Test values; fix the `==` method. |

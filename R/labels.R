@@ -741,6 +741,44 @@ S7::method(
 }
 
 
+# Arrays of labels ----
+
+# A label has no size in data units, so `sep` is the distance between the
+# centers of neighboring labels, as for points.
+S7::method(ob_array, ob_label) <- function(
+  x,
+  k = 2,
+  sep = 1,
+  where = "east",
+  anchor = "center",
+  ...
+) {
+  if (x@length > 1) {
+    cli::cli_abort(
+      "{.fn ob_array} needs a shape of length 1, not {x@length}.",
+      call = rlang::caller_env()
+    )
+  }
+  centers <- ob_array(
+    x@center,
+    k = k,
+    sep = sep,
+    where = where,
+    anchor = anchor
+  )
+  dots <- rlang::list2(...)
+  text <- dots$label %||% x@label
+  dots$label <- NULL
+
+  rlang::inject(ob_label(
+    label = text,
+    center = ob_point(centers@x, centers@y),
+    plot_point = x@plot_point,
+    style = x@style,
+    !!!dots
+  ))
+}
+
 S7::method(place, list(ob_label, ob_point)) <- function(
   x,
   from,
