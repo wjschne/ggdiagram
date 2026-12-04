@@ -1,38 +1,57 @@
 library(testthat)
 library(ggdiagram)
 
+# Value of the (super)ellipse equation at a point: 1 on the edge, less
+# inside, more outside
+ellipse_eq <- function(p, e) {
+  abs((p@x - e@center@x) / e@a)^e@m1 + abs((p@y - e@center@y) / e@b)^e@m2
+}
+
 # construction ----
 test_that("ob_ellipse construction", {
-  expect_no_error(ob_ellipse())
-  expect_no_error(ob_ellipse(center = ob_point(1, 2), a = 3, b = 2))
-  expect_no_error(ob_ellipse(x = 0, y = 0))
-  expect_no_error(ob_ellipse(x = 0))
-  expect_no_error(ob_ellipse(y = 0))
-  expect_no_error(ob_ellipse(a = 1, label = ob_label(c("A", "B"))))
-  expect_no_error(ob_ellipse(color = "red"))
-  expect_no_error(ob_ellipse(label = c("a", "b")))
-  expect_no_error(ob_ellipse(label = degree(45)))
-  expect_no_error(ob_ellipse(label = 45))
-  expect_no_error(ob_ellipse(label = 45, color = c("red", "blue")))
-  expect_no_error(ob_ellipse(angle = 45))
-  expect_no_error(ob_ellipse(angle = degree(45)))
-  expect_no_error(ob_ellipse(x = 0:2, y = 0, a = 3, b = 2))
+  e0 <- ob_ellipse()
+  expect_equal(e0@center@xy, ob_point(0, 0)@xy)
+  expect_equal(c(e0@a, e0@b), c(1, 1))
+  e1 <- ob_ellipse(center = ob_point(1, 2), a = 3, b = 2)
+  expect_equal(c(e1@center@x, e1@center@y, e1@a, e1@b), c(1, 2, 3, 2))
+  # x and y set the center
+  expect_equal(ob_ellipse(x = 3)@center@xy, ob_point(3, 0)@xy)
+  expect_equal(ob_ellipse(y = 3)@center@xy, ob_point(0, 3)@xy)
+  expect_equal(ob_ellipse(x = 0:2, y = 0, a = 3, b = 2)@center@x, 0:2)
+  expect_equal(ob_ellipse(x = 0:2, y = 0, a = 3, b = 2)@length, 3L)
+  expect_equal(ob_ellipse(color = "red")@color, "red")
+  # one ellipse per label
+  expect_equal(ob_ellipse(a = 1, label = ob_label(c("A", "B")))@length, 2L)
+  expect_equal(ob_ellipse(label = c("a", "b"))@label@label, c("a", "b"))
+  expect_equal(ob_ellipse(label = 45, color = c("red", "blue"))@length, 2L)
+  # numbers and angles become label text
+  expect_equal(ob_ellipse(label = 45)@label@label, "45")
+  expect_equal(ob_ellipse(label = degree(45))@label@label, "45\u00b0")
+  # angles as numbers (degrees) or ob_angle objects
+  expect_equal(ob_ellipse(angle = 45)@angle@degree, 45)
+  expect_equal(ob_ellipse(angle = degree(45))@angle@degree, 45)
   # Incompatible label length should error
   expect_error(ob_ellipse(label = ob_label(1:3), color = c("red", "blue")))
 })
 
 # superellipse ----
 test_that("ob_ellipse superellipse (m1 != 2)", {
-  expect_no_error(ob_ellipse(m1 = 4))
-  expect_no_error(ob_ellipse(m1 = 4, m2 = 6))
+  e46 <- ob_ellipse(m1 = 4, m2 = 6)
+  expect_equal(c(e46@m1, e46@m2), c(4, 6))
   e <- ob_ellipse(a = 2, b = 2, m1 = 4)
   # m2 defaults to m1 when unspecified
   expect_equal(e@m1, 4)
   expect_equal(e@m2, 4)
-  expect_no_error(e@point_at(45))
-  expect_no_error(e@normal_at(45))
-  expect_no_error(e@bounding_box)
-  expect_no_error(e@point_at(45, definitional = TRUE))
+  # the point at 45 degrees is on the superellipse, at 45 degrees
+  p45 <- e@point_at(45)
+  expect_equal(ellipse_eq(p45, e), 1)
+  expect_equal(p45@theta@degree, 45)
+  expect_equal(p45@x, 2 * 0.5^(1 / 4))
+  # parametric (definitional) points are on the curve too
+  expect_equal(ellipse_eq(e@point_at(45, definitional = TRUE), e), 1)
+  # the normal point is 1 unit from the edge
+  expect_equal(distance(e@normal_at(45), p45), 1)
+  expect_equal(c(e@bounding_box@width, e@bounding_box@height), c(4, 4))
 })
 
 # derived values ----
@@ -107,9 +126,12 @@ test_that("ob_ellipse point_at", {
   expect_equal(e@point_at(270)@x, 0, tolerance = 1e-6)
   expect_equal(e@point_at(270)@y, -2, tolerance = 1e-6)
 
-  # accepts ob_angle objects
-  expect_no_error(e@point_at(degree(45)))
-  expect_no_error(e@point_at(radian(pi / 4)))
+  # accepts ob_angle objects, and points are on the ellipse at that angle
+  p45 <- e@point_at(45)
+  expect_equal(e@point_at(degree(45))@xy, p45@xy)
+  expect_equal(e@point_at(radian(pi / 4))@xy, p45@xy)
+  expect_equal(ellipse_eq(p45, e), 1)
+  expect_equal(p45@theta@degree, 45)
 
   # offset center
   ec <- ob_ellipse(center = ob_point(1, 2), a = 3, b = 2)
@@ -133,17 +155,25 @@ test_that("ob_ellipse angle_at", {
 # normal_at and tangent_at ----
 test_that("ob_ellipse normal_at and tangent_at", {
   e <- ob_ellipse(a = 3, b = 2)
-  expect_no_error(e@normal_at(0))
-  expect_no_error(e@normal_at(45))
-  expect_no_error(e@normal_at(degree(90)))
-  expect_no_error(e@normal_at(ob_point(3, 0)))
-  expect_no_error(e@tangent_at(0))
-  expect_no_error(e@tangent_at(45))
-  expect_no_error(e@tangent_at(degree(90)))
-  expect_no_error(e@tangent_at(ob_point(3, 0)))
-  # tangent at east edge (theta = 0) should be vertical (undefined slope)
+  # normal points are 1 unit outside the edge
+  expect_equal(e@normal_at(0)@xy, ob_point(4, 0)@xy)
+  expect_equal(e@normal_at(degree(90))@xy, ob_point(0, 3)@xy)
+  expect_equal(e@normal_at(ob_point(3, 0))@xy, ob_point(4, 0)@xy)
+  p45 <- e@point_at(45)
+  n45 <- e@normal_at(45)
+  expect_equal(distance(n45, p45), 1)
+  # tangents at the vertices are vertical and horizontal
   tl <- e@tangent_at(0)
   expect_true(S7::S7_inherits(tl, ob_line))
+  expect_equal(tl@xintercept, 3)
+  expect_equal(e@tangent_at(ob_point(3, 0))@xintercept, 3)
+  expect_equal(e@tangent_at(degree(90))@slope, 0)
+  expect_equal(e@tangent_at(degree(90))@intercept, 2)
+  # the tangent at 45 degrees has slope -b^2 x / (a^2 y), and the normal
+  # point is perpendicular to it
+  t45 <- e@tangent_at(45)
+  expect_equal(t45@slope, -(2^2 * p45@x) / (3^2 * p45@y))
+  expect_equal((n45@x - p45@x) + (n45@y - p45@y) * t45@slope, 0)
 })
 
 # polar_line_at ----
@@ -164,10 +194,12 @@ test_that("ob_ellipse polar_line_at", {
 # polygon ----
 test_that("ob_ellipse polygon", {
   e <- ob_ellipse(a = 3, b = 2)
-  expect_no_error(e@polygon)
   poly <- e@polygon
   expect_true(is.data.frame(poly))
   expect_true(all(c("x", "y") %in% names(poly)))
+  # 360 points by default (and the first repeated), all on the ellipse
+  expect_equal(nrow(poly), 361L)
+  expect_equal((poly$x / 3)^2 + (poly$y / 2)^2, rep(1, 361))
   e <- ob_ellipse(a = 3, b = 2, n = 10)
   expect_identical(nrow(e@polygon), 11L)
 })
@@ -185,11 +217,14 @@ test_that("ob_ellipse compass points", {
   expect_equal(e@south@x, 0, tolerance = 1e-6)
   expect_equal(e@south@y, -2, tolerance = 1e-6)
 
-  # diagonal compass points are on the ellipse boundary
-  expect_no_error(e@northeast)
-  expect_no_error(e@northwest)
-  expect_no_error(e@southeast)
-  expect_no_error(e@southwest)
+  # diagonal compass points are on the ellipse boundary, at their angles
+  expect_equal(e@northeast@xy, e@point_at(45)@xy)
+  expect_equal(e@northwest@xy, e@point_at(135)@xy)
+  expect_equal(e@southwest@xy, e@point_at(225)@xy)
+  expect_equal(e@southeast@xy, e@point_at(315)@xy)
+  for (p in list(e@northeast, e@northwest, e@southwest, e@southeast)) {
+    expect_equal(ellipse_eq(p, e), 1)
+  }
 })
 
 # style ----
@@ -209,19 +244,26 @@ test_that("ob_ellipse style", {
 # geom and aesthetics ----
 test_that("ob_ellipse geom and aesthetics", {
   e <- ob_ellipse(a = 2, b = 1, color = "blue")
-  expect_no_error(e@geom())
-  expect_no_error(as.geom(e))
-  expect_no_error(e@aesthetics)
-  expect_no_error(get_tibble(e))
-  expect_no_error(get_tibble_defaults(e))
+  expect_identical(e@geom(), as.geom(e))
+  expect_true(S7::S7_inherits(e@aesthetics, ggdiagram:::class_aesthetics_list))
+  tb <- get_tibble(e)
+  expect_equal(c(tb$x, tb$y, tb$a, tb$b, tb$angle), c(0, 0, 2, 1, 0))
+  expect_equal(tb$color, "blue")
   td <- get_tibble_defaults(e)
   expect_true(all(c("x0", "y0", "a", "b", "angle") %in% names(td)))
+  expect_equal(c(td$x0, td$y0), c(0, 0))
+  # the ellipse is drawn with the right size and color
+  built <- ggplot2::ggplot_build(ggplot2::ggplot() + e)$data[[1]]
+  expect_equal(range(built$x), c(-2, 2), tolerance = 1e-3)
+  expect_equal(range(built$y), c(-1, 1), tolerance = 1e-3)
+  expect_equal(unique(as.character(built$colour)), "blue")
 })
 
 # print ----
 test_that("ob_ellipse print", {
   e <- ob_ellipse(a = 3, b = 2)
-  expect_no_error(suppressMessages(capture.output(print(e))))
+  expect_output(print(e), "<ob_ellipse>")
+  expect_output(print(e), "3 +2")
 })
 
 # subsetting ----
@@ -255,95 +297,128 @@ test_that("ob_ellipse ob_array", {
   e <- ob_ellipse(a = 2, b = 1)
   arr <- ob_array(e, k = 4)
   expect_equal(arr@length, 4L)
-  expect_no_error(ob_ellipse() |> ob_array(2))
+  # 2a + sep = 5 apart, centered on the original
+  expect_equal(arr@center@x, c(-7.5, -2.5, 2.5, 7.5))
+  expect_equal(arr@center@y, rep(0, 4))
+  expect_equal((ob_ellipse() |> ob_array(2))@center@x, c(-1.5, 1.5))
 })
 
 # place ----
 test_that("ob_ellipse place", {
   e1 <- ob_ellipse(a = 2, b = 1)
   e2 <- ob_ellipse(a = 1, b = 1)
-  expect_no_error(place(e2, e1, where = "right"))
-  expect_no_error(place(ob_point(0, 0), e1))
-  expect_no_error(place(e2, ob_point(0, 0)))
-  expect_no_error(place(ob_line(1, 0), e1))
+  # edges are sep = 1 apart: e1's edge at 2, plus 1, plus e2's a of 1
+  expect_equal(place(e2, e1, where = "right")@center@xy, ob_point(4, 0)@xy)
+  expect_equal(place(ob_point(0, 0), e1)@xy, ob_point(3, 0)@xy)
+  expect_equal(place(e2, ob_point(0, 0))@center@xy, ob_point(2, 0)@xy)
+  # a line placed to the right is vertical, sep from the edge
+  expect_equal(place(ob_line(1, 0), e1)@xintercept, 3)
 })
 
 # connect ----
 test_that("ob_ellipse connect", {
   e1 <- ob_ellipse(x = -2, y = 0, a = 1, b = 0.5)
   e2 <- ob_ellipse(x = 2, y = 0, a = 1, b = 0.5)
-  # centerpoint to centerpoint
-  expect_no_error(connect(e1, e2))
-  expect_no_error(connect(e1, ob_point(2, 0)))
-  expect_no_error(connect(ob_point(-2, 0), e2))
-  ## arc
-  expect_no_error(connect(e1, e2, arc_bend = 0.1))
-  expect_no_error(connect(e1, e2@center, arc_bend = 0.1))
-  expect_no_error(connect(e1@center, e2, arc_bend = 0.1))
-  ## bezier
-  expect_no_error(connect(
+  # centerpoint to centerpoint: segments from edge to edge
+  s <- connect(e1, e2)
+  expect_true(S7::S7_inherits(s, ob_segment))
+  expect_equal(c(s@p1@xy, s@p2@xy), c(-1, 0, 1, 0))
+  s <- connect(e1, ob_point(2, 0))
+  expect_equal(c(s@p1@xy, s@p2@xy), c(-1, 0, 2, 0))
+  s <- connect(ob_point(-2, 0), e2)
+  expect_equal(c(s@p1@xy, s@p2@xy), c(-2, 0, 1, 0))
+  ## arc: starts and ends at the edges (to within the spacing of the arc's
+  ## points), or at a point
+  a <- connect(e1, e2, arc_bend = 0.1)
+  expect_true(S7::S7_inherits(a, ob_arc))
+  expect_equal(ellipse_eq(a@start_point, e1), 1, tolerance = 0.05)
+  expect_equal(ellipse_eq(a@end_point, e2), 1, tolerance = 0.05)
+  a <- connect(e1, e2@center, arc_bend = 0.1)
+  expect_equal(ellipse_eq(a@start_point, e1), 1, tolerance = 0.05)
+  expect_equal(a@end_point@xy, e2@center@xy)
+  a <- connect(e1@center, e2, arc_bend = 0.1)
+  expect_equal(a@start_point@xy, e1@center@xy)
+  expect_equal(ellipse_eq(a@end_point, e2), 1, tolerance = 0.05)
+  ## bezier: a path with no points inside the ellipses it connects
+  bz <- connect(
     e1,
     e2,
     from_offset = ob_point(0, 1),
     to_offset = ob_point(0, -1)
-  ))
-  expect_no_error(connect(
+  )
+  expect_true(S7::S7_inherits(bz, ob_path))
+  expect_false(any(inside(bz@p[[1]], e1) == 1))
+  expect_false(any(inside(bz@p[[1]], e2) == 1))
+  bz <- connect(
     e1,
     e2@center,
     from_offset = ob_point(0, 1),
     to_offset = ob_point(0, -1)
-  ))
-  expect_no_error(connect(
+  )
+  expect_false(any(inside(bz@p[[1]], e1) == 1))
+  bz <- connect(
     e1@center,
     e2,
     from_offset = ob_point(0, 1),
     to_offset = ob_point(0, -1)
-  ))
+  )
+  expect_false(any(inside(bz@p[[1]], e2) == 1))
   ## 1 to many
-  expect_no_error(connect(e1, ob_ellipse(x = 2:3, y = 0, a = 1, b = 0.5)))
-  expect_no_error(connect(ob_ellipse(x = 2:3, y = 0, a = 1, b = 0.5), e1))
-  expect_no_error(connect(
-    e1,
-    ob_ellipse(x = 2:3, y = 0, a = 1, b = 0.5),
-    arc_bend = 0.5
-  ))
-  expect_no_error(connect(
-    ob_ellipse(x = 2:3, y = 0, a = 1, b = 0.5),
-    e1,
-    arc_bend = 0.5
-  ))
+  e23 <- ob_ellipse(x = 2:3, y = 0, a = 1, b = 0.5)
+  s <- connect(e1, e23)
+  expect_equal(s@length, 2L)
+  expect_equal(s@p1@x, c(-1, -1))
+  expect_equal(s@p2@x, c(1, 2))
+  s <- connect(e23, e1)
+  expect_equal(s@p1@x, c(1, 2))
+  expect_equal(s@p2@x, c(-1, -1))
+  expect_equal(connect(e1, e23, arc_bend = 0.5)@length, 2L)
+  expect_equal(connect(e23, e1, arc_bend = 0.5)@length, 2L)
 
-  # centerpoint to line
-  expect_no_error(connect(e1, ob_line(slope = 3)))
-  expect_no_error(connect(ob_line(slope = 3), e1))
+  # centerpoint to line: from the edge to the line, at the projection of
+  # the center
+  l3 <- ob_line(slope = 3)
+  s <- connect(e1, l3)
+  expect_equal(ellipse_eq(s@p1, e1), 1)
+  expect_equal(l3@a * s@p2@x + l3@b * s@p2@y + l3@c, 0)
+  s <- connect(l3, e1)
+  expect_equal(l3@a * s@p1@x + l3@b * s@p1@y + l3@c, 0)
+  expect_equal(ellipse_eq(s@p2, e1), 1)
 
   # list
-  expect_no_error(connect(c(e1, e2), ob_circle()))
-  expect_no_error(connect(ob_shape_list(c(e1, e2)), ob_circle()))
+  expect_equal(connect(c(e1, e2), ob_circle())@length, 2L)
+  expect_equal(connect(ob_shape_list(c(e1, e2)), ob_circle())@length, 2L)
   expect_error(
     connect(list(e1, 2), ob_circle()),
     "Every item in `from` must be a ggdiagram shape, not a number\\."
   )
 
-  expect_no_error(connect(c(ob_line(slope = 3)), e1))
+  expect_equal(connect(c(ob_line(slope = 3)), e1)@length, 1L)
 
   expect_equal(midpoint(e1, e2)@x, ob_point(0, 0)@x)
 
-  expect_no_error(ob_variance(
+  # variances and covariances are Bezier curves from edge to edge
+  v <- ob_variance(
     e1,
     theta = 20,
     where = 90,
     bend = 10,
     label = "hello"
-  ))
-  expect_no_error(ob_variance(
+  )
+  expect_true(S7::S7_inherits(v, ob_bezier))
+  expect_equal(v@label@label, "hello")
+  vp <- v@p[[1]]
+  expect_equal(ellipse_eq(vp[1], e1), 1)
+  expect_equal(ellipse_eq(vp[vp@length], e1), 1)
+  v <- ob_variance(
     e1,
     label = "hello",
     linewidth = 0.2,
     arrowhead_length = 2
-  ))
+  )
+  expect_equal(c(v@linewidth, v@arrowhead_length), c(0.2, 2))
 
-  expect_no_error(ob_covariance(
+  cv <- ob_covariance(
     e1,
     e2,
     where = 90,
@@ -351,24 +426,35 @@ test_that("ob_ellipse connect", {
     label = "hello",
     linewidth = 0.2,
     arrowhead_length = 2
-  ))
-  expect_no_error(ob_covariance(
+  )
+  expect_true(S7::S7_inherits(cv, ob_bezier))
+  cvp <- cv@p[[1]]
+  expect_equal(ellipse_eq(cvp[1], e1), 1)
+  expect_equal(ellipse_eq(cvp[cvp@length], e2), 1)
+  expect_equal(c(cv@linewidth, cv@arrowhead_length), c(0.2, 2))
+  cv <- ob_covariance(
     e1,
     e2,
     label = "hello",
     linewidth = 0.2,
     arrowhead_length = 2
-  ))
+  )
+  expect_equal(cv@label@label, "hello")
 
-  expect_no_error(place(ob_ellipse(label = "e"), ob_circle(label = "c")))
-  expect_no_error(place(ob_circle(label = "a"), ob_point()))
+  # placed shapes take their labels with them
+  pe <- place(ob_ellipse(label = "e"), ob_circle(label = "c"))
+  expect_equal(pe@center@xy, ob_point(3, 0)@xy)
+  expect_equal(pe@label@center@xy, ob_point(3, 0)@xy)
+  pc <- place(ob_circle(label = "a"), ob_point())
+  expect_equal(pc@center@xy, ob_point(2, 0)@xy)
+  expect_equal(pc@label@center@xy, ob_point(2, 0)@xy)
   expect_error(
     e1[1] <- ob_circle(),
     "The replacement value must be a <ob_ellipse> object"
   )
-  expect_no_error({
-    e1[1] <- ob_ellipse(label = "e")
-  })
+  e1[1] <- ob_ellipse(label = "e")
+  expect_equal(e1@label@label, "e")
+  expect_equal(e1@center@xy, ob_point(0, 0)@xy)
   e3 <- ob_ellipse(label = "e", id = "id3")
   e3["id3"] <- ob_ellipse()
   expect_equal(e3@id, "id3")

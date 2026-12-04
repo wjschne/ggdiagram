@@ -238,7 +238,14 @@ a "Methods" section and `doclisting::methods_inline()` in the `x` argument.
 
 **TEST-1: Each property, function property, and method has a test.**
 Tests check values (`expect_equal()`) where the value is known, not only
-that the call runs (`expect_no_error()`).
+that the call runs (`expect_no_error()`). Geometry gives the known value:
+a point on a shape satisfies the shape's equation, a normal point is the
+given distance from the edge, a tangent's slope follows from the shape,
+connectors start and end on edges, and placed shapes are `sep` apart. Check
+drawing with `ggplot2::ggplot_build()` (e.g., the range and color of the
+drawn points), and printing with `expect_output()`. Values computed
+approximately (e.g., where an arc crosses a shape) are checked with a
+tolerance.
 
 **TEST-2: Suggested packages are skipped when missing**
 (`skip_if_not_installed()`), and tests that need LaTeX are skipped when it
@@ -340,4 +347,4 @@ set, recorded under DOC-1).
 
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
-| 10 | TEST-1 | Many tests check only `expect_no_error()` (e.g., most of `test-circle.R`), so wrong values pass (`==` for `ob_circle` compared a radius with itself until 2026-12-03). | Test values. |
+| 10 | TEST-1 | Many tests check only `expect_no_error()`, so wrong values pass (`==` for `ob_circle` compared a radius with itself until 2026-12-03). Done for `test-ellipse.R` (2026-12-03: 71 checks replaced, 0 left). Left, by count of `expect_no_error()`: rectangle 49, arc 39, polygon 29, segment 26, misc 23, label 22, circle 21, str 19, bezier 15, point 12, line 11, style 10, path 8, angle 5, latex 4, intersections 1, color 1. | Replace them with value checks, one file at a time. |

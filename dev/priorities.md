@@ -46,7 +46,9 @@ The articles rebuild the same structural equation model shapes with `redefault()
 ## 4. Testing
 
 - [ ] Add `tests/testthat/test-conventions.R` to check the rules that can be checked (constructor argument order, `package = "ggdiagram"`, `id` and `style` arguments, examples on exported help pages, no `stop()`). Mark those rules *Checked* in `dev/CONVENTIONS.md`.
-- [ ] Add visual regression tests (vdiffr) for one plot of each shape, so that changes to geoms are caught; most tests now check only `expect_no_error()`.
+- [ ] Replace `expect_no_error()` checks with value checks (CONVENTIONS open inconsistency 10, TEST-1), one test file at a time. Done: `test-ellipse.R`.
+- [ ] `intersection()` of an arc or Bezier curve with a shape returns the first of the curve's drawn points past the edge, so connectors made with `arc_bend` start and end up to one point spacing (about 0.01 units) off the edge. Consider solving for the crossing exactly (e.g., with `uniroot()` between the two points).
+- [ ] Add visual regression tests (vdiffr) for one plot of each shape, so that changes to geoms are caught.
 
 ## Ideas / backlog
 
