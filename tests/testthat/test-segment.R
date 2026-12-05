@@ -6,23 +6,34 @@ test_that("ob_segment construction", {
   p1 <- ob_point(0, 0)
   p2 <- ob_point(3, 4)
 
-  expect_no_error(ob_segment(p1, p2))
-  expect_no_error(ob_segment(x = 1, xend = 2, y = 3, yend = 5))
-  expect_no_error(ob_segment(x = 1, y = 3, yend = 5))
-  expect_no_error(ob_segment(xend = 1, y = 3, yend = 5))
-  expect_no_error(ob_segment(x = 1, xend = 2, yend = 5))
-  expect_no_error(ob_segment(x = 1, y = 3, xend = 2))
+  # x1, y1, x2, y2 of a segment
+  ends <- function(s) c(s@p1@x, s@p1@y, s@p2@x, s@p2@y)
+
+  expect_equal(ends(ob_segment(p1, p2)), c(0, 0, 3, 4))
+  expect_equal(ends(ob_segment(x = 1, xend = 2, y = 3, yend = 5)), c(1, 3, 2, 5))
+  # coordinates not given are 0
+  expect_equal(ends(ob_segment(x = 1, y = 3, yend = 5)), c(1, 3, 0, 5))
+  expect_equal(ends(ob_segment(xend = 1, y = 3, yend = 5)), c(0, 3, 1, 5))
+  expect_equal(ends(ob_segment(x = 1, xend = 2, yend = 5)), c(1, 0, 2, 5))
+  expect_equal(ends(ob_segment(x = 1, y = 3, xend = 2)), c(1, 3, 2, 0))
 
   # p1 as multi-point chain constructs consecutive segments
-  expect_no_error(ob_segment(ob_point(1:3, 1:3)))
+  chain <- ob_segment(ob_point(1:3, 1:3))
+  expect_equal(chain@length, 2L)
+  expect_equal(chain@p1@x, c(1, 2))
+  expect_equal(chain@p2@x, c(2, 3))
 
-  # labels
-  expect_no_error(ob_segment(p1, p2, label = ob_label("A")))
-  expect_no_error(ob_segment(p1, p2, label = ob_label(c("A", "B"))))
-  expect_no_error(ob_segment(p1, p2, label = "A"))
+  # labels go at the midpoint; one segment per label
+  la <- ob_segment(p1, p2, label = ob_label("A"))
+  expect_equal(la@label@label, "A")
+  expect_equal(la@label@center@xy, ob_point(1.5, 2)@xy)
+  expect_equal(ob_segment(p1, p2, label = ob_label(c("A", "B")))@length, 2L)
+  expect_equal(ob_segment(p1, p2, label = "A")@label@center@xy, ob_point(1.5, 2)@xy)
 
   # style args
-  expect_no_error(ob_segment(p1, p2, color = "red", linewidth = 2))
+  st <- ob_segment(p1, p2, color = "red", linewidth = 2)
+  expect_equal(st@color, "red")
+  expect_equal(st@linewidth, 2)
 
   # error cases
   expect_error(
@@ -161,8 +172,12 @@ test_that("ob_segment arithmetic", {
   expect_identical(ob_point(1, 1) + s, s + ob_point(1, 1))
 
   # + between two segments
+  # adds the ends pairwise
   s2 <- ob_segment(ob_point(1, 0), ob_point(0, 1))
-  expect_no_error(s + s2)
+  s12 <- s + s2
+  expect_true(S7::S7_inherits(s12, ob_segment))
+  expect_equal(s12@p1@xy, (s@p1 + s2@p1)@xy)
+  expect_equal(s12@p2@xy, (s@p2 + s2@p2)@xy)
 })
 
 # nudge ----
@@ -213,12 +228,17 @@ test_that("ob_segment geom and aesthetics", {
   s  <- ob_segment(ob_point(0, 0), ob_point(3, 4))
   sl <- ob_segment(ob_point(0, 0), ob_point(3, 4), label = ob_label("A"))
 
-  expect_no_error(s@geom())
-  expect_no_error(as.geom(s))
-  expect_no_error(as.geom(sl))   # includes label geom
-  expect_no_error(s@aesthetics)
-  expect_no_error(get_tibble(s))
-  expect_no_error(get_tibble_defaults(s))
+  # drawn from (0, 0) to (3, 4), with geom() and with as.geom()
+  for (g in list(s@geom(), as.geom(s))) {
+    built <- ggplot2::ggplot_build(ggplot2::ggplot() + g)$data[[1]]
+    expect_equal(c(built$x, built$y, built$xend, built$yend), c(0, 0, 3, 4))
+  }
+  # a label adds a second layer
+  expect_length(as.geom(sl), 2)
+  expect_true(S7::S7_inherits(s@aesthetics, ggdiagram:::class_aesthetics_list))
+  tb <- get_tibble(s)
+  expect_equal(c(tb$x, tb$y, tb$xend, tb$yend), c(0, 0, 3, 4))
+  expect_equal(tb$color, "black")
 
   td <- get_tibble_defaults(s)
   expect_true(all(c("x", "y", "xend", "yend") %in% names(td)))
@@ -227,13 +247,16 @@ test_that("ob_segment geom and aesthetics", {
 # print ----
 test_that("ob_segment print", {
   s <- ob_segment(ob_point(0, 0), ob_point(3, 4))
-  expect_no_error(suppressMessages(capture.output(print(s))))
+  expect_output(print(s), "<ob_segment>")
+  expect_output(print(s), "0 +0 +3 +4")
 })
 
 # hatch ----
 test_that("ob_segment hatch", {
   s <- ob_segment(ob_point(0, 0), ob_point(4, 0))
-  expect_no_error(s@hatch())
+  # one mark at the midpoint, across the segment, height above and below
+  h <- s@hatch()
+  expect_equal(unname(c(h@p1@x, h@p1@y, h@p2@x, h@p2@y)), c(2, 0.05, 2, -0.05))
   h1 <- s@hatch(k = 1)
   expect_true(S7::S7_inherits(h1, ob_segment))
   expect_equal(h1@length, 1L)
@@ -241,7 +264,11 @@ test_that("ob_segment hatch", {
   h3 <- s@hatch(k = 3)
   expect_equal(h3@length, 3L)
 
-  expect_no_error(s@hatch(k = 2, sep = 0.1, height = 0.2))
+  # marks `sep` apart along the segment
+  h2 <- s@hatch(k = 2, sep = 0.1, height = 0.2)
+  expect_equal(h2@p1@x, c(1.95, 2.05))
+  expect_equal(h2@p1@y, c(0.2, 0.2))
+  expect_equal(h2@p2@y, c(-0.2, -0.2))
 })
 
 # rotate ----
@@ -255,7 +282,9 @@ test_that("ob_segment rotate", {
   expect_equal(sr@p2@x, 0, tolerance = 1e-10)
   expect_equal(sr@p2@y, 1, tolerance = 1e-10)
 
-  expect_no_error(rotate(s, theta = 45))
+  s45 <- rotate(s, theta = 45)
+  expect_equal(s45@p1@xy, ob_point(0, 0)@xy)
+  expect_equal(s45@p2@xy, ob_polar(degree(45), 1)@xy)
 })
 
 # subsetting ----
@@ -309,15 +338,21 @@ test_that("ob_segment set_label_x and set_label_y", {
 # equation ----
 test_that("ob_segment equation", {
   s <- ob_segment(ob_point(0, 0), ob_point(1, 1))
-  expect_no_error(equation(s))
-  expect_no_error(equation(s, type = "general"))
-  expect_no_error(equation(s, type = "parametric"))
+  # the equation of the segment's line, with coefficients of 1 and terms
+  # of 0 left out (before, "y = 1x - 0")
+  expect_identical(equation(s), "*y* = *x*")
+  expect_identical(equation(s, type = "general"), "\u2212*x* + *y* = 0")
+  expect_identical(equation(s, type = "parametric"), "*y* = *t*<br>*x* = *t*")
+  expect_identical(equation(s), equation(s@line))
 })
 
 # str ----
 
 test_that("str no error", {
-  expect_no_error(suppressMessages(capture.output(str(ob_segment(ob_point(c(0,0), c(0,1)))))))
+  s <- ob_segment(ob_point(c(0, 0), c(0, 1)))
+  expect_output(str(s), "ob_segment")
+  expect_output(str(s), "@ p1")
+  expect_output(str(s), "@ p2")
 })
 
 # default black ----

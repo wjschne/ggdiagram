@@ -647,9 +647,10 @@ rounder <- function(
 ) {
   output <- match.arg(output)
   minus <- ifelse(output == "markdown", "\u2212", "-")
+  # zero takes no minus sign
   if (add) {
     r <- paste0(
-      ifelse(x > 0, " + ", paste0(" ", minus, " ")),
+      ifelse(x >= 0, " + ", paste0(" ", minus, " ")),
       trimws(formatC(
         abs(x),
         digits = digits,
@@ -658,7 +659,7 @@ rounder <- function(
     )
   } else {
     r <- paste0(
-      ifelse(x > 0, "", minus),
+      ifelse(x >= 0, "", minus),
       trimws(formatC(
         abs(x),
         digits = digits,
@@ -667,6 +668,43 @@ rounder <- function(
     )
   }
   r
+}
+
+#' A sum of terms, such as "2x + 3", as an equation shows it
+#'
+#' Terms that round to 0 are left out, a coefficient that rounds to 1 is
+#' left out before a variable ("x", not "1x"), and the first term takes a
+#' sign only if negative. With no terms left, the expression is "0".
+#' @param coefs a list of numeric vectors, one per term, all the same length
+#' @param vars the variable of each term, already emphasized (e.g., "*x*"),
+#'   or "" for a constant
+#' @param digits,output passed to `rounder()`
+#' @returns a character vector, one expression per element of the vectors
+#' @keywords internal
+#' @noRd
+linear_expression <- function(coefs, vars, digits = 2, output = "markdown") {
+  n <- length(coefs[[1]])
+  vapply(
+    seq_len(n),
+    \(i) {
+      out <- ""
+      for (k in seq_along(coefs)) {
+        cf <- coefs[[k]][i]
+        size <- trimws(formatC(abs(cf), digits = digits, format = "fg"))
+        if (size == "0") {
+          next
+        }
+        first <- out == ""
+        signed <- rounder(cf, digits = digits, add = !first, output = output)
+        if (vars[k] != "" && size == "1") {
+          signed <- sub("1$", "", signed)
+        }
+        out <- paste0(out, signed, vars[k])
+      }
+      if (out == "") "0" else trimmer(out)
+    },
+    character(1)
+  )
 }
 
 #' @keywords internal

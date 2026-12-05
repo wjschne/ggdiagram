@@ -46,6 +46,31 @@ test_that("equation ob_line: digits argument controls rounding", {
   expect_true(grepl("0.6667", eq4))
 })
 
+test_that("equation ob_line: coefficients of 1 and terms of 0 are left out", {
+  # before, "y = 1x - 0", "-1x + 1y - 0 = 0", and "-0x + 1y - 4 = 0"
+  l1 <- ob_line(slope = 1, intercept = 0)
+  expect_identical(equation(l1), "*y* = *x*")
+  expect_identical(equation(l1, type = "general"), "\u2212*x* + *y* = 0")
+  expect_identical(equation(l1, type = "parametric"), "*y* = *t*<br>*x* = *t*")
+  expect_identical(equation(l1, output = "latex"), "y = x")
+  l2 <- ob_line(slope = -1, intercept = -2)
+  expect_identical(equation(l2), "*y* = \u2212*x* \u2212 2")
+  expect_identical(equation(l2, type = "general"), "*x* + *y* + 2 = 0")
+  h <- ob_line(slope = 0, intercept = 4)
+  expect_identical(equation(h, type = "general"), "*y* \u2212 4 = 0")
+  expect_identical(equation(h, type = "parametric"), "*y* = 4<br>*x* = *t*")
+  v <- ob_line(xintercept = 2)
+  expect_identical(equation(v, type = "general"), "*x* \u2212 2 = 0")
+  # zero is written "0", without a minus sign
+  expect_identical(equation(ob_line(slope = 0, intercept = 0)), "*y* = 0")
+  expect_identical(equation(ob_line(xintercept = 0)), "*x* = 0")
+  # one equation per line
+  expect_identical(
+    equation(ob_line(slope = c(1, 2), intercept = c(0, -1))),
+    c("*y* = *x*", "*y* = 2*x* \u2212 1")
+  )
+})
+
 test_that("equation ob_line: returns character vector", {
   expect_type(equation(ob_line(slope = 1, intercept = 0)), "character")
 })

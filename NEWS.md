@@ -18,6 +18,7 @@
 
 ## Bug fixes
 
+* `equation()` of lines and segments wrote coefficients of 1 and terms of 0, and could write zero as "-0": the line y = x was "y = 1x - 0" (general form "-1x + 1y - 0 = 0"), and y = 4 in general form was "-0x + 1y - 4 = 0". They are now "y = x", "-x + y = 0", and "y - 4 = 0", in all three forms and in both markdown and LaTeX. Code that compares equation text may need updating.
 * `inside()` could call a point on a polygon's edge "inside" (1) instead of "on the edge" (0), because its edge test needed two products of floating-point numbers to be exactly equal. It now allows for rounding.
 * The `point_at()` of a regular polygon (`ob_ngon()`) returned the center for an `NA` angle. It now returns an `NA` point, as circles, ellipses, and rectangles do.
 * Hatch marks on arcs (`@hatch()` with `k > 1`) were spaced 2 * pi times farther apart than `sep`, because `sep / radius` (radians) was read as turns. They are now `sep` apart along the arc.

@@ -62,7 +62,7 @@ test_that("equation y-form", {
 test_that("equation general form", {
   expect_equal(
     ob_line(slope = 2, intercept = 3)@equation(type = "general"),
-    "\u22122*x* + 1*y* \u2212 3 = 0"
+    "\u22122*x* + *y* \u2212 3 = 0"
   )
 })
 

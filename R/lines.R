@@ -381,68 +381,44 @@ S7::method(equation, ob_line) <- function(
 ) {
   type <- match.arg(type)
   output <- match.arg(output)
-  myrounder <- redefault(rounder, digits = digits, output = output)
-  myemphasis <- redefault(emphasis, output = output)
-
-  eq <- rep("", x@length)
+  ex <- emphasis("x", output)
+  ey <- emphasis("y", output)
+  et <- emphasis("t", output)
+  linebreak <- ifelse(output == "markdown", "<br>", "\\\\ ")
+  # terms with coefficients of 0 or 1 are simplified (e.g., "y = x", not
+  # "y = 1x - 0")
+  expr <- function(coefs, vars) {
+    linear_expression(coefs, vars, digits = digits, output = output)
+  }
+  vertical <- x@b == 0
 
   if (type == "y") {
-    eq[x@b == 0] <- trimmer(paste0(
-      myemphasis("x"),
+    eq <- paste0(ey, " = ", expr(list(x@slope, x@intercept), c(ex, "")))
+    eq[vertical] <- paste0(
+      ex,
       " = ",
-      myrounder(x@xintercept[x@b == 0])
-    ))
-
-    eq[x@a == 0 & x@b != 0] <- trimmer(paste0(
-      myemphasis("y"),
-      " = ",
-      myrounder(x@intercept[x@a == 0 & x@b != 0])
-    ))
-
-    eq[x@a != 0 & x@b != 0] <- trimmer(paste0(
-      myemphasis("y"),
-      " = ",
-      myrounder(
-        x@slope[x@a != 0 & x@b != 0],
-        add = FALSE
-      ),
-      myemphasis("x"),
-      myrounder(
-        x@intercept[x@a != 0 & x@b != 0],
-        add = TRUE
-      )
-    ))
+      expr(list(x@xintercept[vertical]), "")
+    )
   } else if (type == "general") {
-    eq <- trimmer(paste0(
-      myrounder(x@a),
-      myemphasis("x"),
-      myrounder(x@b, add = TRUE),
-      myemphasis("y"),
-      myrounder(x@c, add = TRUE),
-      " = 0"
-    ))
+    eq <- paste0(expr(list(x@a, x@b, x@c), c(ex, ey, "")), " = 0")
   } else if (type == "parametric") {
-    eq <- trimmer(paste0(
-      emphasis("y", output),
+    eq <- paste0(
+      ey,
       " = ",
-      rounder(x@slope, digits = digits, output = output),
-      myemphasis("t"),
-      rounder(x@intercept, digits = digits, add = TRUE, output = output),
-      ifelse(output == "markdown", "<br>", "\\\\ "),
-      myemphasis("x"),
+      expr(list(x@slope, x@intercept), c(et, "")),
+      linebreak,
+      ex,
       " = ",
-      myemphasis("t")
-    ))
-    eq[x@b == 0] <- trimmer(
-      paste0(
-        myemphasis("y"),
-        " = ",
-        myemphasis("t"),
-        ifelse(output == "markdown", "<br>", "\\\\ "),
-        myemphasis("x"),
-        " = ",
-        rounder(x@xintercept, digits = digits, output = output)
-      )
+      et
+    )
+    eq[vertical] <- paste0(
+      ey,
+      " = ",
+      et,
+      linebreak,
+      ex,
+      " = ",
+      expr(list(x@xintercept[vertical]), "")
     )
   }
   eq
