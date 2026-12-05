@@ -187,8 +187,8 @@ test_that("class_color: [ subsetting by id", {
 })
 
 # str ----
-test_that("class_color: str produces no error", {
-  expect_no_error(suppressMessages(capture.output(str(class_color("red")))))
+test_that("class_color: str shows the color", {
+  expect_output(str(class_color("red")), '@ color: chr "#FF0000FF"', fixed = TRUE)
 })
 
 # ── mean_color ────────────────────────────────────────────────────────────────

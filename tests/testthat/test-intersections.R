@@ -818,7 +818,13 @@ test_that("intersection: arc × ellipse — symmetric dispatch", {
 test_that("intersection: arc - centerpoint", {
   a <- ob_arc(end = 180)
   r <- ob_rectangle(height = 2)
-  expect_no_error(intersection(a, r))
+  # the upper half of the unit circle crosses the sides x = -0.5 and x = 0.5
+  # at y = sqrt(0.75); the crossings are found among the arc's drawn points,
+  # so they are close but not exact
+  i <- intersection(a, r)
+  expect_equal(i@length, 2)
+  expect_equal(sort(i@x), c(-0.5, 0.5), tolerance = 0.02)
+  expect_equal(i@y, rep(sqrt(0.75), 2), tolerance = 0.02)
 })
 
 # polygon-segment ----
