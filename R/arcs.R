@@ -345,7 +345,8 @@ arc_props <- list(
           m_theta <- (m - s@center)@theta
           theta_sep <- sep / s@radius
           theta_width <- c(theta_sep) * (k - 1)
-          h_theta <- turn(
+          # sep is a distance along the arc, so sep / radius is in radians
+          h_theta <- radian(
             seq(0, theta_width, length.out = k) - theta_width / 2
           ) +
             m_theta

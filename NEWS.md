@@ -18,6 +18,7 @@
 
 ## Bug fixes
 
+* Hatch marks on arcs (`@hatch()` with `k > 1`) were spaced 2 * pi times farther apart than `sep`, because `sep / radius` (radians) was read as turns. They are now `sep` apart along the arc.
 * `ob_rectangle()` ignored an edge anchor (`north`, `south`, `east`, or `west`) unless both `width` and `height` were given, making a rectangle at the origin instead. An anchor alone, or with only one of `width` and `height`, now places the rectangle there (sizes default to 1). Also, `west` and `east` with a `height` put the rectangle `height / 2` too low (e.g., `ob_rectangle(east = ob_point(4, 0), width = 4, height = 2)` was centered at y = -2, not 0).
 * The `point_at()` of a rectangle dropped points for `NA` angles, so fewer points came back than angles went in. It now returns an `NA` point, as circles and ellipses do.
 * `==` for circles compared each circle's radius with itself, so circles with the same center and different radii were equal. It now compares the radii of both circles.

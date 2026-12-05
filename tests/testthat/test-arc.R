@@ -3,11 +3,15 @@ library(ggdiagram)
 
 # construction ----
 test_that("ob_arc construction", {
-  expect_no_error(ob_arc())
-  expect_no_error(ob_arc(center = ob_point(1, 2), radius = 3, start = 0, end = 90))
-  expect_no_error(ob_arc(x = 0, y = 0))
-  expect_no_error(ob_arc(x = 0))
-  expect_no_error(ob_arc(y = 0))
+  a0 <- ob_arc()
+  expect_equal(a0@center@xy, ob_point(0, 0)@xy)
+  expect_equal(c(a0@radius, a0@start@degree, a0@end@degree), c(1, 0, 0))
+  a1 <- ob_arc(center = ob_point(1, 2), radius = 3, start = 0, end = 90)
+  expect_equal(a1@start_point@xy, ob_point(4, 2)@xy)
+  expect_equal(a1@end_point@xy, ob_point(1, 5)@xy)
+  expect_equal(ob_arc(x = 0, y = 0)@center@xy, ob_point(0, 0)@xy)
+  expect_equal(ob_arc(x = 3)@center@xy, ob_point(3, 0)@xy)
+  expect_equal(ob_arc(y = 3)@center@xy, ob_point(0, 3)@xy)
 
   # x/y coords stored correctly
   a <- ob_arc(x = 1, y = 2)
@@ -20,11 +24,15 @@ test_that("ob_arc construction", {
 
   # start_point / end_point override center
   p1 <- ob_point(1, 2)
-  expect_no_error(ob_arc(start_point = p1))
-  expect_no_error(ob_arc(end_point = p1))
+  a_s <- ob_arc(start_point = p1)
+  expect_equal(a_s@start_point@xy, p1@xy)
+  expect_equal(a_s@center@xy, ob_point(0, 2)@xy)
+  a_e <- ob_arc(end_point = p1)
+  expect_equal(a_e@end_point@xy, p1@xy)
+  expect_equal(a_e@center@xy, ob_point(0, 2)@xy)
 
   # labels
-  expect_no_error(ob_arc(label = ob_label(c("A", "B"))))
+  expect_equal(ob_arc(label = ob_label(c("A", "B")))@length, 2L)
   expect_identical(ob_arc(label = ob_label("A")), ob_arc(label = "A"))
   expect_identical(
     ob_arc(label = ob_label(degree(34))),
@@ -32,7 +40,9 @@ test_that("ob_arc construction", {
   )
 
   # style args
-  expect_no_error(ob_arc(color = "red", linewidth = 1.5))
+  a_st <- ob_arc(color = "red", linewidth = 1.5)
+  expect_equal(a_st@color, "red")
+  expect_equal(a_st@linewidth, 1.5)
 
   # empty arc
   ea <- ob_arc(center = ob_point(double(0), double(0)))
@@ -47,8 +57,8 @@ test_that("ob_arc angle input types", {
   a_start <- ob_arc(start = 180)
   expect_identical(a_start, ob_arc(start = degree(180)))
   expect_identical(a_start@start@turn, ob_arc(start = radian(pi))@start@turn)
-  expect_no_error(ob_arc(start = turn(0.5)))
-  expect_no_error(ob_arc(end   = turn(0.5)))
+  expect_equal(ob_arc(start = turn(0.5))@start@degree, 180)
+  expect_equal(ob_arc(end   = turn(0.5))@end@degree, 180)
 
   a_end <- ob_arc(end = 180)
   expect_identical(a_end, ob_arc(end = degree(180)))
@@ -58,8 +68,8 @@ test_that("ob_arc angle input types", {
 # type property ----
 test_that("ob_arc type property", {
   expect_equal(ob_arc()@type, "arc")
-  expect_no_error(ob_arc(type = "wedge"))
-  expect_no_error(ob_arc(type = "segment"))
+  expect_equal(ob_arc(type = "wedge")@type, "wedge")
+  expect_equal(ob_arc(type = "segment")@type, "segment")
   expect_error(ob_arc(type = "invalid"))
 })
 
@@ -225,17 +235,31 @@ test_that("ob_wedge", {
   w <- ob_wedge()
   expect_equal(w@type, "wedge")
   expect_equal(w@fill, "black")
-  expect_no_error(ob_wedge(end = degree(60), fill = "steelblue"))
-  expect_no_error(as.geom(ob_wedge(end = degree(90))))
-  expect_no_error(ob_wedge(end = degree(90))@geom())
+  w60 <- ob_wedge(end = degree(60), fill = "steelblue")
+  expect_equal(w60@fill, "steelblue")
+  expect_equal(w60@end@degree, 60)
+  # a wedge is drawn as a polygon that includes the center
+  for (g in list(as.geom(ob_wedge(end = degree(90))), ob_wedge(end = degree(90))@geom())) {
+    built <- ggplot2::ggplot_build(ggplot2::ggplot() + g)$data[[1]]
+    expect_equal(range(built$x), c(0, 1))
+    expect_equal(range(built$y), c(0, 1))
+    expect_true(any(abs(built$x) < 1e-9 & abs(built$y) < 1e-9))
+  }
 })
 
 # ob_circular_segment ----
 test_that("ob_circular_segment", {
   cs <- ob_circular_segment()
   expect_equal(cs@type, "segment")
-  expect_no_error(ob_circular_segment(end = degree(60)))
-  expect_no_error(as.geom(ob_circular_segment(end = degree(90))))
+  expect_equal(ob_circular_segment(end = degree(60))@end@degree, 60)
+  # a circular segment is closed by its chord, so it does not reach the
+  # center
+  built <- ggplot2::ggplot_build(
+    ggplot2::ggplot() + as.geom(ob_circular_segment(end = degree(90)))
+  )$data[[1]]
+  expect_equal(range(built$x), c(0, 1))
+  expect_equal(range(built$y), c(0, 1))
+  expect_false(any(abs(built$x) < 1e-9 & abs(built$y) < 1e-9))
 })
 
 # point_at ----
@@ -251,8 +275,8 @@ test_that("ob_arc point_at", {
   expect_equal(a@point_at(90)@y, 2, tolerance = tol)
 
   # accepts ob_angle
-  expect_no_error(a@point_at(degree(45)))
-  expect_no_error(a@point_at(radian(pi / 4)))
+  expect_equal(a@point_at(degree(45))@xy, p45@xy)
+  expect_equal(a@point_at(radian(pi / 4))@xy, p45@xy)
 })
 
 # angle_at ----
@@ -267,12 +291,15 @@ test_that("ob_arc angle_at", {
 # normal_at and tangent_at ----
 test_that("ob_arc normal_at and tangent_at", {
   a <- ob_arc(start = 0, end = 90, radius = 2)
-  expect_no_error(a@normal_at(0))
-  expect_no_error(a@normal_at(45))
-  expect_no_error(a@normal_at(degree(90)))
-  expect_no_error(a@tangent_at(0))
-  expect_no_error(a@tangent_at(45))
+  # normal points are 1 unit outside the circle, along the radius
+  expect_equal(a@normal_at(0)@xy, ob_point(3, 0)@xy)
+  expect_equal(a@normal_at(45)@xy, ob_polar(degree(45), 3)@xy)
+  expect_equal(a@normal_at(degree(90))@xy, ob_point(0, 3)@xy)
+  # tangents are perpendicular to the radius
   expect_true(S7::S7_inherits(a@tangent_at(0), ob_line))
+  expect_equal(a@tangent_at(0)@xintercept, 2)
+  expect_equal(a@tangent_at(45)@slope, -1)
+  expect_equal(a@tangent_at(45)@intercept, 2 * sqrt(2))
 })
 
 # style ----
@@ -292,19 +319,29 @@ test_that("ob_arc geom and aesthetics", {
   a  <- ob_arc(start = 0, end = 90, radius = 2)
   al <- ob_arc(start = 0, end = 90, radius = 2, label = "A")
 
-  expect_no_error(a@geom())
-  expect_no_error(as.geom(a))
-  expect_no_error(as.geom(al))          # includes label geom
-  expect_no_error(a@aesthetics)
-  expect_no_error(get_tibble(a))
-  expect_no_error(get_tibble_defaults(a))
+  # the arc is drawn on its circle, from 0 to 90 degrees, with geom() and
+  # with as.geom()
+  for (g in list(a@geom(), as.geom(a))) {
+    built <- ggplot2::ggplot_build(ggplot2::ggplot() + g)$data[[1]]
+    expect_equal(nrow(built), 360L)
+    expect_equal(sqrt(built$x^2 + built$y^2), rep(2, 360))
+    expect_equal(range(built$x), c(0, 2))
+    expect_equal(range(built$y), c(0, 2))
+  }
+  # a label adds a second layer
+  expect_true(is.list(as.geom(al)))
+  expect_length(as.geom(al), 2)
+  expect_true(S7::S7_inherits(a@aesthetics, ggdiagram:::class_aesthetics_list))
+  tb <- get_tibble(a)
+  expect_equal(c(tb$x, tb$y, tb$r, tb$start, tb$end), c(0, 0, 2, 0, pi / 2))
   td <- get_tibble_defaults(a)
   expect_true(all(c("x0", "y0", "r", "start", "end") %in% names(td)))
 })
 
 # print ----
 test_that("ob_arc print", {
-  expect_no_error(suppressMessages(capture.output(print(ob_arc(start = 0, end = 90)))))
+  expect_output(print(ob_arc(start = 0, end = 90)), "<ob_arc>")
+  expect_output(print(ob_arc(start = 0, end = 90)), "0 +90")
 })
 
 # subsetting ----
@@ -340,7 +377,18 @@ test_that("ob_arc hatch", {
   h3 <- a@hatch(k = 3)
   expect_equal(h3@length, 3L)
 
-  expect_no_error(a@hatch(k = 2, sep = 0.1, height = 0.2))
+  # marks are `height` long, across the arc (along the radius), and `sep`
+  # apart along the arc, centered on its midpoint (before, sep / radius was
+  # read as turns instead of radians, so marks were 2 * pi times too far
+  # apart)
+  h2 <- a@hatch(k = 2, sep = 0.1, height = 0.2)
+  expect_equal(h2@length, 2L)
+  expect_equal(distance(h2@p1, h2@p2), c(0.2, 0.2))
+  m2 <- h2@midpoint()
+  expect_equal(sqrt(m2@x^2 + m2@y^2), c(2, 2))
+  expect_equal(c(m2@theta@degree), 45 + c(-1, 1) * (0.05 / 2) * 180 / pi)
+  expect_equal(distance(m2[1], m2[2]), 0.1, tolerance = 1e-3)
+  expect_equal(c((h2@p2 - h2@p1)@theta@positive@degree) %% 180, c(m2@theta@degree))
 })
 
 # auto_label ----
@@ -353,8 +401,12 @@ test_that("ob_arc auto_label", {
   expect_equal(al@center@x, sqrt(2), tolerance = 1e-6)
   expect_equal(al@center@y, sqrt(2), tolerance = 1e-6)
 
+  expect_equal(al@label, "90\u00b0")
+
   # custom label text and position
-  expect_no_error(a@auto_label(label = "90°", position = 0.25))
+  al2 <- a@auto_label(label = "right", position = 0.25)
+  expect_equal(al2@label, "right")
+  expect_equal(al2@center@xy, a@point_at(22.5)@xy)
 })
 
 # set_label_x and set_label_y ----
@@ -377,15 +429,21 @@ test_that("ob_arc set_label_x and set_label_y", {
   expect_identical(a_lbl@set_label_x()@label@center@x, a_lbl@label@center@x)
   expect_identical(a_lbl@set_label_y()@label@center@y, a_lbl@label@center@y)
 
-  # set_label_x by position (x comes from midpoint along first arc)
-  expect_no_error(a_lbl@set_label_x(position = 0.25))
-  expect_no_error(a_lbl@set_label_y(position = 0.75))
+  # set_label_x by position (x comes from midpoint along first arc), and
+  # the label stays on the arc
+  lx2 <- a_lbl@set_label_x(position = 0.25)
+  expect_equal(lx2@label@center@x, a_lbl@midpoint(0.25)@x)
+  expect_equal(lx2@label@center@y, a_lbl@midpoint(0.25)@y)
+  ly2 <- a_lbl@set_label_y(position = 0.75)
+  expect_equal(ly2@label@center@y, a_lbl@midpoint(0.75)@y)
+  expect_equal(ly2@label@center@x, a_lbl@midpoint(0.75)@x)
 
   a <- ob_arc(start = 0, end = 90, radius = 1, label = ob_label("A", hjust = 0.5))
   b <- ob_arc(start = 0, end = 90, radius = 1, label = ob_label("B", vjust = 0.5))
   expect_identical(a@label@center@x, b@label@center@x)
 
-  as.geom(ob_arc(arrowhead_length = 5, arrow_head = arrowhead(), label = "A", label_sloped = TRUE))
+  g_sloped <- as.geom(ob_arc(arrowhead_length = 5, arrow_head = arrowhead(), label = "A", label_sloped = TRUE))
+  expect_length(g_sloped, 2)
 
 })
 
@@ -402,7 +460,9 @@ test_that("Arc type length == 1", {
 })
 
 test_that("wedge", {
-  expect_no_error(ob_wedge(end = 60))
+  w <- ob_wedge(end = 60)
+  expect_equal(c(w@type, w@fill), c("wedge", "black"))
+  expect_equal(w@end@degree, 60)
   expect_equal(ob_wedge(start = 10, end = 20)@bounding_box@southwest@x, 0)
 })
 
@@ -437,11 +497,12 @@ test_that("ob_arc arrow properties reach the geom", {
   expect_true(a@force_arrow)
   expect_equal(arrow_geom_params(a)$distort, "sinewave")
   expect_true(arrow_geom_params(a)$force_arrow)
-  expect_no_error(ggplot2::ggplot_build(ggplot2::ggplot() + a))
+  expect_equal(nrow(ggplot2::ggplot_build(ggplot2::ggplot() + a)$data[[1]]), 360L)
   # wedges are polygons, so they get no arrow parameters
   w <- ob_wedge(end = 90, distort = "sinewave")
   expect_false(any(c("distort", "arrowhead_length") %in% names(w@tibble)))
-  expect_no_error(ggplot2::ggplot_build(ggplot2::ggplot() + w))
+  built_w <- ggplot2::ggplot_build(ggplot2::ggplot() + w)$data[[1]]
+  expect_equal(range(built_w$x), c(0, 1))
 })
 
 test_that("connect passes distort and force_arrow to arcs and Bezier curves", {
