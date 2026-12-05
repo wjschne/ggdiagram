@@ -3,19 +3,37 @@ library(ggdiagram)
 
 # label ----
 test_that(desc = "label", {
-  expect_no_error(ob_label(x = 1, label = "a"))
-  expect_no_error(ob_label(y = 1, label = "a"))
+  expect_equal(ob_label(x = 1, label = "a")@center@xy, ob_point(1, 0)@xy)
+  expect_equal(ob_label(y = 1, label = "a")@center@xy, ob_point(0, 1)@xy)
 
-  expect_no_error(ob_label(label = "a", polar_just = degree(10)))
-  expect_no_error(ob_label(label = "a", polar_just = 4))
-  expect_no_error(ob_label(label = "a", angle = 4))
-  expect_no_error(ob_label(label = "a", angle = degree(c(0,30))))
-  expect_no_error(ob_label(label = "a", center = ob_segment(ob_point(2,3), ob_point(3,4))))
-  expect_no_error(ob_label(label = "a", center = ob_arc()))
-  expect_no_error(ob_label(center = ob_arc()))
-  expect_no_error(ob_label(label = c("a", "b"), angle = degree(1)))
-  expect_no_error(ob_label(label = c("a", "b"), angle = 1))
-  expect_no_error(ob_label(label = 1))
+  # polar_just sets hjust and vjust for a label 1.2 times its size away in
+  # that direction
+  pj <- ob_label(label = "a", polar_just = degree(10))
+  expect_equal(pj@hjust, polar2just(degree(10), 1.2, axis = "h"))
+  expect_equal(pj@vjust, polar2just(degree(10), 1.2, axis = "v"))
+  # a number is read as radians, not degrees (open inconsistency 13)
+  pj4 <- ob_label(label = "a", polar_just = 4)
+  expect_equal(pj4@hjust, polar2just(radian(4), 1.2, axis = "h"))
+  expect_equal(pj4@vjust, polar2just(radian(4), 1.2, axis = "v"))
+  # angles are stored in degrees; one label per angle
+  expect_equal(ob_label(label = "a", angle = 4)@angle, 4)
+  la2 <- ob_label(label = "a", angle = degree(c(0, 30)))
+  expect_equal(la2@length, 2L)
+  expect_equal(la2@angle, c(0, 30))
+  expect_equal(la2@label, c("a", "a"))
+  # a segment as the center: its midpoint, angled along it
+  ls <- ob_label(label = "a", center = ob_segment(ob_point(2, 3), ob_point(3, 4)))
+  expect_equal(ls@center@xy, ob_point(2.5, 3.5)@xy)
+  expect_equal(ls@angle, 45)
+  # an arc as the center: its midpoint, labeled with its angle by default
+  expect_equal(ob_label(label = "a", center = ob_arc(end = 90))@center@xy, ob_polar(degree(45), 1)@xy)
+  expect_equal(ob_label(label = "a", center = ob_arc())@center@xy, ob_point(1, 0)@xy)
+  expect_equal(ob_label(center = ob_arc())@label, "0\u00b0")
+  lab2 <- ob_label(label = c("a", "b"), angle = degree(1))
+  expect_equal(lab2@length, 2L)
+  expect_equal(lab2@angle, c(1, 1))
+  expect_equal(ob_label(label = c("a", "b"), angle = 1)@angle, c(1, 1))
+  expect_equal(ob_label(label = 1)@label, "1")
   l1 <- ob_label(center = ob_point(1,2))
   l2 <- ob_label(center = ob_point(1,0))
   l3 <- ob_label(center = ob_point(0,2))
@@ -24,28 +42,33 @@ test_that(desc = "label", {
   expect_identical(ob_label(y = 2), l3)
   expect_equal(ob_label(label = 1, center = ob_point(2,1), x = 5)@center@x, 5)
   expect_equal(ob_label(label = 1, center = ob_point(2,1), y = 5)@center@y, 5)
-  expect_no_error(l1@auto_label)
+  expect_equal(l1@auto_label, "(1,2)")
   expect_equal(l1@geom(), as.geom(l1))
-  expect_no_error(ob_label("A", angle = degree(45))@tibble)
+  expect_equal(ob_label("A", angle = degree(45))@tibble$angle, 45)
   l <- ob_label("A")
   l@angle <- degree(45)
-  expect_no_error(l@tibble)
+  expect_equal(l@tibble$angle, 45)
   expect_error(l@plot_point <- c(TRUE, TRUE), "The plot_point property must be a TRUE/FALSE value of length 1\\.")
+  # (before, the expected message was inside the ob_label() call, so any
+  # error passed)
   expect_error(
-    ob_label(
-      "A",
-      plot_point = c(TRUE, FALSE),
-      "The plot_point property must be a TRUE/FALSE value of length 1\\."
-    )
+    ob_label("A", plot_point = c(TRUE, FALSE)),
+    "The plot_point property must be a TRUE/FALSE value of length 1\\."
   )
-  expect_no_error(suppressMessages(capture.output(print(l), file = nullfile())))
+  expect_output(print(l), "<ob_label>")
+  expect_output(print(l), "A +45")
   l@label.margin <- ggdiagram:::class_margin(1)
   l@label.padding <- ggdiagram:::class_margin(1)
-  expect_no_error(get_tibble(l))
+  gt <- get_tibble(l)
+  expect_true(all(c("label.margin", "label.padding") %in% names(gt)))
+  expect_equal(as.numeric(gt$label.margin[[1]]), rep(1, 4))
 
-
-
-  expect_no_error(as.geom(ob_label("A", plot_point = TRUE), size = 12))
+  # plot_point adds a point layer; size is in points
+  g <- as.geom(ob_label("A", plot_point = TRUE), size = 12)
+  expect_length(g, 2)
+  built <- ggplot2::ggplot_build(ggplot2::ggplot() + g)$data
+  expect_equal(built[[1]]$size, 12 / ggplot2::.pt)
+  expect_false("label" %in% names(built[[2]]))
 
   expect_identical(ggdiagram::label_object(l), "(0,0)")
 
@@ -176,16 +199,27 @@ test_that("subsetting assignment error for non-ob_label", {
   expect_error(lb[1] <- "not a label", "The replacement value must be an <ob_label> object, not a string\\.")
 })
 
-test_that("geom no error", {
-  expect_no_error(ob_label("A", center = ob_point(1, 2))@geom())
+test_that("geom draws the label at its center", {
+  built <- ggplot2::ggplot_build(
+    ggplot2::ggplot() + ob_label("A", center = ob_point(1, 2))@geom()
+  )$data
+  expect_length(built, 1)
+  expect_equal(c(built[[1]]$label, built[[1]]$x, built[[1]]$y), c("A", "1", "2"))
 })
 
-test_that("geom with plot_point no error", {
-  expect_no_error(ob_label("A", center = ob_point(1, 2), plot_point = TRUE)@geom())
+test_that("geom with plot_point adds a point at the center", {
+  built <- ggplot2::ggplot_build(
+    ggplot2::ggplot() + ob_label("A", center = ob_point(1, 2), plot_point = TRUE)@geom()
+  )$data
+  expect_length(built, 2)
+  expect_equal(c(built[[2]]$x, built[[2]]$y), c(1, 2))
 })
 
-test_that("str no error", {
-  expect_no_error(suppressMessages(capture.output(str(ob_label("A", center = ob_point(1, 2))))))
+test_that("str shows the label and its center", {
+  l <- ob_label("A", center = ob_point(1, 2))
+  expect_output(str(l), "<ggdiagram::ob_label>")
+  expect_output(str(l), "@ label : chr \"A\"")
+  expect_output(str(l), "@ x: num 1")
 })
 
 test_that(desc = "does set_label_x work on arcs, segments, and bezier curves?", {
@@ -233,7 +267,9 @@ test_that("ob_array makes arrays of labels", {
   b <- ob_array(ob_label("A"), k = 3, label = c("x", "y", "z"), where = "south")
   expect_equal(b@label, c("x", "y", "z"))
   expect_equal(b@center@y, c(1, 0, -1))
-  expect_no_error(ggplot2::ggplot_build(ggplot2::ggplot() + a))
+  built <- ggplot2::ggplot_build(ggplot2::ggplot() + a)$data[[1]]
+  expect_equal(built$label, rep("A", 3))
+  expect_equal(built$x, c(-2, 0, 2))
   expect_error(
     ob_array(ob_label(c("a", "b"))),
     "needs a shape of length 1, not 2",
