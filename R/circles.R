@@ -579,6 +579,8 @@ circle_from_3_points <- function(p1, p2 = NULL, p3 = NULL, ...) {
   x <- 0.5 * m12 / m11
   y <- -0.5 * m13 / m11
   center <- ob_point(x, y)
-  ob_circle(center, radius = distance(center, p1), ...)
+  # one circle: the distance to the first of the 3 points (p1 may hold all
+  # 3, which would give 3 radii)
+  ob_circle(center, radius = distance(center, p[1]), ...)
 }
 
