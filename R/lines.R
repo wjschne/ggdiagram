@@ -163,12 +163,17 @@ abline_aesthetics <-
 #'
 #' Creates a line
 #'
-#' @param a coefficient in general form: a * x + b * y + c = 0
+#' @param a coefficient in general form: a * x + b * y + c = 0. Give `a`,
+#'   `b`, and `c` together.
 #' @param b coefficient in general form: a * x + b * y + c = 0
 #' @param c constant in general form: a * x + b * y + c = 0
-#' @param slope coefficient in y = slope * x + intercept *Read-only after creation.*
-#' @param intercept value of y when x is 0 *Read-only after creation.*
-#' @param xintercept value of x when y is 0 *Read-only after creation.*
+#' @param slope coefficient in y = slope * x + intercept. If `slope` is
+#'   given without `intercept`, the line passes through the origin, or through
+#'   (`xintercept`, 0) when `xintercept` is given. *Read-only after creation.*
+#' @param intercept value of y when x is 0. If `intercept` is given without
+#'   `slope`, the line is horizontal. *Read-only after creation.*
+#' @param xintercept value of x when y is 0. Given alone, it makes a vertical
+#'   line. *Read-only after creation.*
 #' @inheritParams ob_style
 #' @param style an [ob_style] object
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> properties passed to style
@@ -280,9 +285,27 @@ ob_line <- S7::new_class(
       d$a <- d$a * ab_both_negative
       d$b <- d$b * ab_both_negative
       d$c <- d$c * ab_both_negative
-    } else if ("intercept" %in% d_names) {
+    } else if (any(c("a", "b", "c") %in% d_names)) {
+      cli::cli_abort(c(
+        "{.arg a}, {.arg b}, and {.arg c} must be given together.",
+        i = "The general form of a line is {.code a * x + b * y + c = 0}."
+      ))
+    } else if (all(c("slope", "xintercept") %in% d_names) &&
+               !("intercept" %in% d_names)) {
+      # The line through (xintercept, 0) with the slope:
+      # -slope * x + y + slope * xintercept = 0, or x = xintercept if the
+      # slope is infinite.
+      vertical <- is.infinite(d$slope)
+      d$a <- ifelse(vertical, 1, -d$slope)
+      d$b <- ifelse(vertical, 0, 1)
+      d$c <- ifelse(vertical, -d$xintercept, d$slope * d$xintercept)
+    } else if (any(c("slope", "intercept") %in% d_names)) {
+      # A missing slope is 0, and a missing intercept is 0.
       if (!("slope" %in% d_names)) {
         d$slope <- 0
+      }
+      if (!("intercept" %in% d_names)) {
+        d$intercept <- 0
       }
 
       if (any(is.infinite(d$slope)) || any(is.infinite(d$intercept))) {
@@ -295,7 +318,7 @@ ob_line <- S7::new_class(
       d$a <- d$slope * -1
       d$b <- 1
       d$c <- d$intercept * -1
-    } else if (length(xintercept) == 1) {
+    } else if ("xintercept" %in% d_names) {
       d$a <- 1
       d$b <- 0
       d$c <- d$xintercept * -1

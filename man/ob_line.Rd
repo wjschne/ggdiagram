@@ -23,13 +23,18 @@ ob_line(
 )
 }
 \arguments{
-\item{slope}{coefficient in y = slope * x + intercept \emph{Read-only after creation.}}
+\item{slope}{coefficient in y = slope * x + intercept. If \code{slope} is
+given without \code{intercept}, the line passes through the origin, or through
+(\code{xintercept}, 0) when \code{xintercept} is given. \emph{Read-only after creation.}}
 
-\item{intercept}{value of y when x is 0 \emph{Read-only after creation.}}
+\item{intercept}{value of y when x is 0. If \code{intercept} is given without
+\code{slope}, the line is horizontal. \emph{Read-only after creation.}}
 
-\item{xintercept}{value of x when y is 0 \emph{Read-only after creation.}}
+\item{xintercept}{value of x when y is 0. Given alone, it makes a vertical
+line. \emph{Read-only after creation.}}
 
-\item{a}{coefficient in general form: a * x + b * y + c = 0}
+\item{a}{coefficient in general form: a * x + b * y + c = 0. Give \code{a},
+\code{b}, and \code{c} together.}
 
 \item{b}{coefficient in general form: a * x + b * y + c = 0}
 

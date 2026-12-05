@@ -8,7 +8,7 @@ test_that("default constructor is horizontal line y = 0", {
   expect_equal(l@a, 0)
   expect_equal(l@b, 1)
   expect_equal(l@c, 0)
-  expect_no_error(l@aesthetics)
+  expect_identical(l@aesthetics@required_aes, c("intercept", "slope"))
 
 })
 
@@ -50,7 +50,10 @@ test_that("style getter and setter", {
   l@style <- ob_style(color = "blue")
   expect_identical(l@color, "blue")
   l@color <- NA_character_
-  expect_no_error(get_tibble_defaults(l))
+  # a missing color takes the default; the linewidth stays
+  d <- get_tibble_defaults(l)
+  expect_identical(d$color, "black")
+  expect_identical(d$linewidth, 2)
 })
 
 test_that("equation y-form", {
@@ -119,13 +122,43 @@ test_that("subsetting by id", {
   expect_equal(lv["b"]@slope, 2)
 })
 
-test_that("geom no error", {
-  expect_no_error(ob_line(slope = 1, intercept = 0)@geom())
-  expect_no_error(ob_line(xintercept = 1)@geom())
+test_that("geom draws an abline or a vline", {
+  built <- ggplot2::ggplot_build(
+    ggplot2::ggplot() + ob_line(slope = 1, intercept = 0)@geom()
+  )$data[[1]]
+  expect_equal(c(built$slope, built$intercept), c(1, 0))
+  built <- ggplot2::ggplot_build(
+    ggplot2::ggplot() + ob_line(xintercept = 1)@geom()
+  )$data[[1]]
+  expect_equal(built$xintercept, 1)
 })
 
-test_that("str no error", {
-  expect_no_error(suppressMessages(capture.output(str(ob_line(slope = 1, intercept = 2)))))
+test_that("str shows slope and intercepts", {
+  out <- paste(capture.output(str(ob_line(slope = 1, intercept = 2))), collapse = "\n")
+  expect_match(out, "@ slope     : num 1", fixed = TRUE)
+  expect_match(out, "@ intercept : num 2", fixed = TRUE)
+  expect_match(out, "@ xintercept: num -2", fixed = TRUE)
+})
+
+test_that("missing arguments are filled in or rejected", {
+  # slope alone passes through the origin (before, it was ignored, giving
+  # y = 0)
+  expect_identical(ob_line(slope = 1), ob_line(slope = 1, intercept = 0))
+  expect_equal(ob_line(slope = c(0, 2))@slope, c(0, 2))
+  # with xintercept, through (xintercept, 0)
+  l <- ob_line(slope = 2, xintercept = 1)
+  expect_equal(c(l@slope, l@intercept), c(2, -2))
+  # an infinite slope is vertical
+  expect_identical(ob_line(slope = Inf, xintercept = 3), ob_line(xintercept = 3))
+  l <- ob_line(slope = c(Inf, 1), xintercept = 3)
+  expect_equal(c(l@a, l@b, l@c), c(1, -1, 0, 1, -3, 3))
+  # intercept alone is horizontal
+  expect_identical(ob_line(intercept = 2), ob_line(slope = 0, intercept = 2))
+  # several xintercepts (before, only one was used; more gave y = 0)
+  expect_equal(ob_line(xintercept = c(1, 2))@xintercept, c(1, 2))
+  # a, b, and c go together (before, a partial set gave y = 0)
+  expect_error(ob_line(a = 1, b = 2), "must be given together")
+  expect_error(ob_line(c = 1), "must be given together")
 })
 
 test_that(desc = "lines", {
@@ -136,7 +169,14 @@ test_that(desc = "lines", {
   h1 <- ob_line(a = 0, b = 1, c = -1)
   expect_identical(h1, ob_line(intercept = 1))
 
-  expect_no_error(ob_line() == ob_line())
+  expect_true(ob_line() == ob_line())
+  expect_false(ob_line() == ob_line(slope = 1))
+  # the same line written two ways
+  expect_true(ob_line(a = 2, b = 4, c = -8) == ob_line(slope = -0.5, intercept = 2))
+  expect_identical(
+    ob_line(slope = c(0, 1)) == ob_line(slope = c(0, 2)),
+    c(TRUE, FALSE)
+  )
 
   expect_error(ob_line(
     a = 1,
@@ -162,10 +202,11 @@ test_that(desc = "lines", {
   l_abc <- ob_line(a = 1, b = 2, c = -4)
   expect_equal(l_abc@slope, -0.5)
   expect_equal(l_abc@intercept, 2)
-  expect_no_error(ob_line(a = 1, b = 2, c = -4, slope = -0.5))
-  expect_no_error(ob_line(a = 1, b = 2, c = -4, intercept = 2))
-  expect_no_error(ob_line(a = 1, b = 2, c = -4, slope = -0.5, intercept = 2))
-  expect_no_error(ob_line(a = 1, b = 3, c = 1, slope = -1 / 3, intercept = -1 / 3))
+  expect_identical(ob_line(a = 1, b = 2, c = -4, slope = -0.5), l_abc)
+  expect_identical(ob_line(a = 1, b = 2, c = -4, intercept = 2), l_abc)
+  expect_identical(ob_line(a = 1, b = 2, c = -4, slope = -0.5, intercept = 2), l_abc)
+  l_133 <- ob_line(a = 1, b = 3, c = 1, slope = -1 / 3, intercept = -1 / 3)
+  expect_equal(c(l_133@a, l_133@b, l_133@c), c(1, 3, 1))
   expect_error(
     ob_line(a = 1, b = 2, c = -4, slope = -2),
     "Some values of `slope` are inconsistent"
@@ -179,7 +220,9 @@ test_that(desc = "lines", {
     ob_line(a = c(1, 1), b = c(2, 2), c = c(-4, -4), slope = c(-0.5, 3)),
     "Some values of `slope` are inconsistent"
   )
-  expect_no_error(ob_line(a = c(1, 2), b = c(2, 2), c = 0, slope = c(-0.5, -1)))
+  l2 <- ob_line(a = c(1, 2), b = c(2, 2), c = 0, slope = c(-0.5, -1))
+  expect_equal(l2@slope, c(-0.5, -1))
+  expect_equal(l2@intercept, c(0, 0))
   # a vertical line has no finite slope
   expect_error(
     ob_line(a = 1, b = 0, c = -2, slope = 1),
