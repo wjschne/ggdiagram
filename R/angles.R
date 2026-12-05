@@ -312,7 +312,8 @@ S7::method(str, ob_angle) <- function(
   omit = c(".data", "positive", "negative"),
   ...
 ) {
-  print(c(object))
+  # in the angle's own units (e.g., "45°"), as for radians and turns
+  print(as.character(object))
   invisible(object)
 }
 

@@ -46,7 +46,7 @@ The articles rebuild the same structural equation model shapes with `redefault()
 ## 4. Testing
 
 - [ ] Add `tests/testthat/test-conventions.R` to check the rules that can be checked (constructor argument order, `package = "ggdiagram"`, `id` and `style` arguments, examples on exported help pages, no `stop()`). Mark those rules *Checked* in `dev/CONVENTIONS.md`.
-- [ ] Replace `expect_no_error()` checks with value checks (CONVENTIONS open inconsistency 10, TEST-1), one test file at a time. Done: `test-ellipse.R`, `test-rectangle.R`, `test-arc.R`, `test-polygon.R`, `test-segment.R`, `test-misc.R`, `test-label.R`, `test-circle.R`.
+- [ ] Replace `expect_no_error()` checks with value checks (CONVENTIONS open inconsistency 10, TEST-1), one test file at a time. Done: `test-ellipse.R`, `test-rectangle.R`, `test-arc.R`, `test-polygon.R`, `test-segment.R`, `test-misc.R`, `test-label.R`, `test-circle.R`, `test-str.R`.
 - [ ] Decide how `ob_label()` reads a number given as `polar_just` (CONVENTIONS open inconsistency 13): as radians, as now, or as degrees, as other angles are.
 - [ ] Decide what `height` means in `@hatch()` (CONVENTIONS open inconsistency 12): the length of each mark (as for arcs) or half of it (as for segments).
 - [ ] `intersection()` of an arc or Bezier curve with a shape returns the first of the curve's drawn points past the edge, so connectors made with `arc_bend` start and end up to one point spacing (about 0.01 units) off the edge. Consider solving for the crossing exactly (e.g., with `uniroot()` between the two points).

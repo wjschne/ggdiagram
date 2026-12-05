@@ -6,8 +6,8 @@ library(testthat)
 str_out <- function(x) suppressMessages(paste(capture.output(str(x)), collapse = "\n"))
 
 # ── ob_point ──────────────────────────────────────────────────────────────────
-test_that("str ob_point: no error", {
-  expect_no_error(str_out(ob_point()))
+test_that("str ob_point: header names the class", {
+  expect_match(str_out(ob_point()), "<ggdiagram::ob_point>", fixed = TRUE)
 })
 
 
@@ -19,8 +19,8 @@ test_that("str ob_point: output shows @x and @y properties", {
 
 test_that("str ob_point: output reflects actual coordinate values", {
   out <- str_out(ob_point(3, 4))
-  expect_true(grepl("3", out))
-  expect_true(grepl("4", out))
+  expect_match(out, "@ x: num 3", fixed = TRUE)
+  expect_match(out, "@ y: num 4", fixed = TRUE)
 })
 
 test_that("str ob_point: omitted properties listed under 'Other props'", {
@@ -28,8 +28,10 @@ test_that("str ob_point: omitted properties listed under 'Other props'", {
 })
 
 # ── ob_polar ──────────────────────────────────────────────────────────────────
-test_that("str ob_polar: no error", {
-  expect_no_error(str_out(ob_polar(r = 1, theta = degree(45))))
+test_that("str ob_polar: shows x and y too", {
+  out <- str_out(ob_polar(r = 2, theta = degree(90)))
+  expect_match(out, "<ggdiagram::ob_polar>", fixed = TRUE)
+  expect_match(out, "@ y    : num 2", fixed = TRUE)
 })
 
 
@@ -40,26 +42,25 @@ test_that("str ob_polar: output shows r and theta", {
 })
 
 # ── degree / radian / turn ────────────────────────────────────────────────────
-test_that("str degree: no error", {
-  expect_no_error(str_out(degree(45)))
+test_that("str degree: shows degrees", {
+  # (before, it showed the angle in turns, e.g. 0.125, as stored)
+  expect_identical(str_out(degree(45)), '[1] "45\u00b0"')
+  expect_identical(str_out(degree(c(0, 90))), '[1] "0\u00b0"  "90\u00b0"')
+  # also inside shapes
+  out <- str_out(ob_arc(start = 0, end = 90, radius = 1))
+  expect_match(out, '@ end   :[1] "90\u00b0"', fixed = TRUE)
 })
 
-test_that("str degree: output contains a numeric value", {
-  # degree(45) stores 0.125 turns internally; c(degree(45)) gives that number
-  out <- str_out(degree(45))
-  expect_true(grepl("0.125", out))
-})
-
-test_that("str radian: no error", {
-  expect_no_error(str_out(radian(pi / 2)))
+test_that("str radian: shows multiples of pi", {
+  expect_identical(str_out(radian(pi / 2)), '[1] "0.5\u03c0"')
 })
 
 test_that("str radian: output contains pi symbol", {
   expect_true(grepl("\u03c0", str_out(radian(pi / 4))))
 })
 
-test_that("str turn: no error", {
-  expect_no_error(str_out(turn(0.5)))
+test_that("str turn: shows turns", {
+  expect_identical(str_out(turn(0.5)), '[1] ".50"')
 })
 
 test_that("str turn: output contains the turn fraction", {
@@ -67,8 +68,10 @@ test_that("str turn: output contains the turn fraction", {
 })
 
 # ── class_color ───────────────────────────────────────────────────────────────
-test_that("str class_color: no error", {
-  expect_no_error(str_out(class_color("blue")))
+test_that("str class_color: header names the class", {
+  out <- str_out(class_color("blue"))
+  expect_match(out, "<ggdiagram::class_color>", fixed = TRUE)
+  expect_match(out, '@ color: chr "#0000FFFF"', fixed = TRUE)
 })
 
 test_that("str class_color: output shows @color property", {
@@ -86,9 +89,13 @@ test_that("str class_color: computed properties listed under 'Other props'", {
 
 
 # ── ob_style ──────────────────────────────────────────────────────────────────
-test_that("str ob_style: no error", {
-  expect_no_error(str_out(ob_style()))
-  expect_no_error(str_out(ob_style(color = "red", fill = "blue")))
+test_that("str ob_style: an empty style shows only the header", {
+  out <- str_out(ob_style())
+  expect_match(out, "<ggdiagram::ob_style>", fixed = TRUE)
+  expect_false(grepl("@", out, fixed = TRUE))
+  out2 <- str_out(ob_style(color = "red", fill = "blue"))
+  expect_match(out2, '@ color: chr "red"', fixed = TRUE)
+  expect_match(out2, '@ fill : chr "blue"', fixed = TRUE)
 })
 
 
@@ -107,8 +114,8 @@ test_that("str ob_style: multiple set properties all appear", {
 
 
 # ── ob_label ──────────────────────────────────────────────────────────────────
-test_that("str ob_label: no error", {
-  expect_no_error(str_out(ob_label("Hello")))
+test_that("str ob_label: header names the class", {
+  expect_match(str_out(ob_label("Hello")), "<ggdiagram::ob_label>", fixed = TRUE)
 })
 
 
@@ -119,40 +126,49 @@ test_that("str ob_label: output shows @label and @center properties", {
 })
 
 test_that("str ob_label: output reflects label text", {
-  expect_true(grepl("Hello", str_out(ob_label("Hello"))))
+  expect_match(str_out(ob_label("Hello")), '@ label : chr "Hello"', fixed = TRUE)
 })
 
 # ── class_arrowhead ───────────────────────────────────────────────────────────
-test_that("str class_arrowhead: no error", {
+test_that("str class_arrowhead: describes and shows the matrix", {
   ah <- ggdiagram:::class_arrowhead(matrix(c(0, 1, 0, 0, 0, 1), ncol = 2))
-  expect_no_error(str_out(ah))
+  out <- str_out(ah)
+  expect_match(out, "<class_arrowhead>", fixed = TRUE)
+  expect_match(out, "A matrix with 2 columns and 3 rows.", fixed = TRUE)
 })
 
 
 
 
 # ── class_margin ──────────────────────────────────────────────────────────────
-test_that("str class_margin: no error", {
-  expect_no_error(str_out(class_margin(c(1, 2, 3, 4))))
+test_that("str class_margin: header names the class", {
+  expect_match(str_out(class_margin(c(1, 2, 3, 4))), "<class_margin>", fixed = TRUE)
 })
 
 
 test_that("str class_margin: output reflects the unit values", {
   out <- str_out(class_margin(c(1, 2, 3, 4)))
-  expect_true(grepl("1", out))
-  expect_true(grepl("points", out))
+  expect_match(out, "1points 2points 3points 4points", fixed = TRUE)
 })
 
 
 
 # ── class_aesthetics_list ─────────────────────────────────────────────────────
-test_that("str class_aesthetics_list: no error", {
-  expect_no_error(str_out(ob_circle()@aesthetics))
+test_that("str class_aesthetics_list: header names the class", {
+  expect_match(
+    str_out(ob_circle()@aesthetics),
+    "<ggdiagram::class_aesthetics_list>",
+    fixed = TRUE
+  )
 })
 
 
 test_that("str class_aesthetics_list: output shows @required_aes property", {
-  expect_true(grepl("@ required_aes", str_out(ob_circle()@aesthetics)))
+  expect_match(
+    str_out(ob_circle()@aesthetics),
+    '@ required_aes     : chr [1:4] "x0" "y0" "r" "group"',
+    fixed = TRUE
+  )
 })
 
 test_that("str class_aesthetics_list: output shows @geom property", {
@@ -160,8 +176,11 @@ test_that("str class_aesthetics_list: output shows @geom property", {
 })
 
 # ── ob_shape_list ─────────────────────────────────────────────────────────────
-test_that("str ob_shape_list: no error", {
-  expect_no_error(str_out(ob_shape_list(list(ob_point(), ob_circle()))))
+test_that("str ob_shape_list: shows each object", {
+  out <- str_out(ob_shape_list(list(ob_point(), ob_circle())))
+  expect_match(out, "<ob_shape_list>", fixed = TRUE)
+  expect_match(out, "<ob_point>", fixed = TRUE)
+  expect_match(out, "<ob_circle>", fixed = TRUE)
 })
 
 
@@ -171,9 +190,9 @@ test_that("str ob_shape_list: no error", {
 
 test_that("str ob_circle: output contains class header, center, and radius", {
   out <- str_out(ob_circle(radius = 3))
+  expect_match(out, "<ggdiagram::ob_circle>", fixed = TRUE)
   expect_true(grepl("@ center", out))
-  expect_true(grepl("@ radius", out))
-  expect_true(grepl("3", out))
+  expect_match(out, "@ radius: num 3", fixed = TRUE)
 })
 
 test_that("str ob_rectangle: output contains class header and dimensions", {
@@ -196,32 +215,32 @@ test_that("str ob_segment: output contains class header and endpoints", {
 
 test_that("str ob_arc: output contains class header", {
   out <- str_out(ob_arc(start = 0, end = 90, radius = 1))
-  expect_no_error(out)
+  expect_match(out, "<ggdiagram::ob_arc>", fixed = TRUE)
 })
 
 test_that("str ob_bezier: output contains class header", {
   out <- str_out(ob_bezier(ob_point(c(0, 1, 2), c(0, 2, 0))))
-  expect_no_error(out)
+  expect_match(out, "<ggdiagram::ob_bezier>", fixed = TRUE)
 })
 
 test_that("str ob_path: output contains class header", {
   out <- str_out(ob_path(ob_point(c(0, 1, 2), c(0, 2, 0))))
-  expect_no_error(out)
+  expect_match(out, "<ggdiagram::ob_path>", fixed = TRUE)
 })
 
 test_that("str ob_polygon: output contains class header", {
   out <- str_out(ob_polygon(ob_point(c(0, 1, 2), c(0, 2, 0))))
-  expect_no_error(out)
+  expect_match(out, "<ggdiagram::ob_polygon>", fixed = TRUE)
 })
 
 test_that("str ob_ngon: output contains class header", {
   out <- str_out(ob_ngon())
-  expect_no_error(out)
+  expect_match(out, "<ggdiagram::ob_ngon>", fixed = TRUE)
 })
 
 test_that("str ob_reuleaux: output contains class header", {
   out <- str_out(ob_reuleaux())
-  expect_no_error(out)
+  expect_match(out, "<ggdiagram::ob_reuleaux>", fixed = TRUE)
 })
 
 
