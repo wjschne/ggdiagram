@@ -347,4 +347,4 @@ set, recorded under DOC-1).
 
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
-| 10 | TEST-1 | Many tests check only `expect_no_error()`, so wrong values pass (`==` for `ob_circle` compared a radius with itself until 2026-12-03). Done for `test-ellipse.R` (2026-12-03: 71 checks replaced, 0 left). Left, by count of `expect_no_error()`: rectangle 49, arc 39, polygon 29, segment 26, misc 23, label 22, circle 21, str 19, bezier 15, point 12, line 11, style 10, path 8, angle 5, latex 4, intersections 1, color 1. | Replace them with value checks, one file at a time. |
+| 10 | TEST-1 | Many tests check only `expect_no_error()`, so wrong values pass (`==` for `ob_circle` compared a radius with itself until 2026-12-03). Done (2026-12-03): `test-ellipse.R` (71 checks replaced) and `test-rectangle.R` (49 replaced; the value checks found two bugs in rectangle anchors and one in `NA` angles). Left, by count of `expect_no_error()`: arc 39, polygon 29, segment 26, misc 23, label 22, circle 21, str 19, bezier 15, point 12, line 11, style 10, path 8, angle 5, latex 4, intersections 1, color 1. | Replace them with value checks, one file at a time. |

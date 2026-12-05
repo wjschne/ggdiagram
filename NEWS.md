@@ -18,6 +18,8 @@
 
 ## Bug fixes
 
+* `ob_rectangle()` ignored an edge anchor (`north`, `south`, `east`, or `west`) unless both `width` and `height` were given, making a rectangle at the origin instead. An anchor alone, or with only one of `width` and `height`, now places the rectangle there (sizes default to 1). Also, `west` and `east` with a `height` put the rectangle `height / 2` too low (e.g., `ob_rectangle(east = ob_point(4, 0), width = 4, height = 2)` was centered at y = -2, not 0).
+* The `point_at()` of a rectangle dropped points for `NA` angles, so fewer points came back than angles went in. It now returns an `NA` point, as circles and ellipses do.
 * `==` for circles compared each circle's radius with itself, so circles with the same center and different radii were equal. It now compares the radii of both circles.
 * `bind()` put every Reuleaux polygon at the origin, because `ob_reuleaux()` did not take `x` and `y`.
 * When shapes with and without a style were bound into one object (e.g., `bind(c(ob_path(p1, color = "red"), ob_path(p2)))`), the shapes without a style got no color or linewidth from `ob_path()`, `ob_polygon()`, `ob_ngon()`, `ob_reuleaux()`, and `ob_intercept()`, so outlines were not drawn and paths disappeared. They now get the geom's defaults, as circles, rectangles, and the other shapes already did.

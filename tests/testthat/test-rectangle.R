@@ -5,30 +5,55 @@ library(ggdiagram)
 test_that("ob_rectangle construction", {
   a <- ob_point(1, 2)
 
-  expect_no_error(ob_rectangle())
-  expect_no_error(ob_rectangle(center = ob_point(1, 2), width = 3, height = 2))
-  expect_no_error(ob_rectangle(angle = 45))
-  expect_no_error(ob_rectangle(angle = degree(45)))
-  expect_no_error(ob_rectangle(x = 3))
-  expect_no_error(ob_rectangle(y = 3))
-  expect_no_error(ob_rectangle(vertex_radius = 0.1))
-  expect_no_error(ob_rectangle(label = ob_label(c("a", "b"))))
+  # x, y, width, height of a rectangle
+  xywh <- function(r) c(r@center@x, r@center@y, r@width, r@height)
 
-  # anchor-based construction
-  expect_no_error(ob_rectangle(north = a))
-  expect_no_error(ob_rectangle(north = a, width = 3))
-  expect_no_error(ob_rectangle(north = a, height = 3))
-  expect_no_error(ob_rectangle(south = a))
-  expect_no_error(ob_rectangle(south = a, width = 3))
-  expect_no_error(ob_rectangle(south = a, height = 3))
-  expect_no_error(ob_rectangle(west = a))
-  expect_no_error(ob_rectangle(west = a, width = 3))
-  expect_no_error(ob_rectangle(west = a, height = 3))
-  expect_no_error(ob_rectangle(east = a))
-  expect_no_error(ob_rectangle(east = a, width = 3))
-  expect_no_error(ob_rectangle(east = a, height = 3))
-  expect_no_error(ob_rectangle(northeast = ob_point(2, 1), southwest = ob_point(-2, -1)))
-  expect_no_error(ob_rectangle(northwest = ob_point(-2, 1), southeast = ob_point(2, -1)))
+  expect_equal(xywh(ob_rectangle()), c(0, 0, 1, 1))
+  expect_equal(
+    xywh(ob_rectangle(center = ob_point(1, 2), width = 3, height = 2)),
+    c(1, 2, 3, 2)
+  )
+  expect_equal(ob_rectangle(angle = 45)@angle@degree, 45)
+  expect_equal(ob_rectangle(angle = degree(45))@angle@degree, 45)
+  expect_equal(ob_rectangle(x = 3)@center@xy, ob_point(3, 0)@xy)
+  expect_equal(ob_rectangle(y = 3)@center@xy, ob_point(0, 3)@xy)
+  expect_equal(ob_rectangle(vertex_radius = 0.1)@vertex_radius, 0.1)
+  expect_equal(ob_rectangle(label = ob_label(c("a", "b")))@length, 2L)
+
+  # anchor-based construction: the anchor is where it was given, with
+  # sizes of 1 unless given (before, an anchor was ignored unless both
+  # width and height were given)
+  expect_equal(xywh(ob_rectangle(north = a)), c(1, 1.5, 1, 1))
+  expect_equal(xywh(ob_rectangle(north = a, width = 3)), c(1, 1.5, 3, 1))
+  expect_equal(xywh(ob_rectangle(north = a, height = 3)), c(1, 0.5, 1, 3))
+  expect_equal(xywh(ob_rectangle(south = a)), c(1, 2.5, 1, 1))
+  expect_equal(xywh(ob_rectangle(south = a, width = 3)), c(1, 2.5, 3, 1))
+  expect_equal(xywh(ob_rectangle(south = a, height = 3)), c(1, 3.5, 1, 3))
+  expect_equal(xywh(ob_rectangle(west = a)), c(1.5, 2, 1, 1))
+  expect_equal(xywh(ob_rectangle(west = a, width = 3)), c(2.5, 2, 3, 1))
+  expect_equal(xywh(ob_rectangle(west = a, height = 3)), c(1.5, 2, 1, 3))
+  expect_equal(xywh(ob_rectangle(east = a)), c(0.5, 2, 1, 1))
+  expect_equal(xywh(ob_rectangle(east = a, width = 3)), c(-0.5, 2, 3, 1))
+  expect_equal(xywh(ob_rectangle(east = a, height = 3)), c(0.5, 2, 1, 3))
+  for (anchor in c("north", "south", "west", "east")) {
+    for (extra in list(list(), list(width = 3), list(height = 3), list(width = 3, height = 3))) {
+      r <- do.call(ob_rectangle, c(stats::setNames(list(a), anchor), extra))
+      expect_equal(S7::prop(r, anchor)@xy, a@xy)
+    }
+  }
+  expect_equal(
+    xywh(ob_rectangle(northeast = ob_point(2, 1), southwest = ob_point(-2, -1))),
+    c(0, 0, 4, 2)
+  )
+  expect_equal(
+    xywh(ob_rectangle(northwest = ob_point(-2, 1), southeast = ob_point(2, -1))),
+    c(0, 0, 4, 2)
+  )
+  # a center and a corner give the size
+  expect_equal(
+    xywh(ob_rectangle(center = ob_point(1, 1), northeast = ob_point(3, 2))),
+    c(1, 1, 4, 2)
+  )
 
   # vertex_radius length > 1 errors
   expect_error(
@@ -68,9 +93,16 @@ test_that("ob_rectangle construction from corners recovers dimensions", {
   r4 <- ob_rectangle(south = ob_point(0, -1), width = 4, height = 2)
   expect_equal(r4@center@y, 0)
 
-  # east anchor + width: center is east@x - width/2
+  # east anchor + width: center is east@x - width/2, at the anchor's height
+  # (before, west and east anchors with a height put the center height / 2
+  # below the anchor)
   r5 <- ob_rectangle(east = ob_point(4, 0), width = 4, height = 2)
   expect_equal(r5@center@x, 2)
+  expect_equal(r5@center@y, 0)
+  expect_equal(r5@east@xy, ob_point(4, 0)@xy)
+  r6 <- ob_rectangle(west = ob_point(1, 2), width = 3, height = 3)
+  expect_equal(r6@center@xy, ob_point(2.5, 2)@xy)
+  expect_equal(r6@west@xy, ob_point(1, 2)@xy)
 })
 
 # equality operator ----
@@ -159,32 +191,43 @@ test_that("ob_rectangle point_at", {
   expect_equal(r@point_at(270)@x,  0, tolerance = 1e-10)
   expect_equal(r@point_at(270)@y, -1, tolerance = 1e-10)
 
-  # accepts ob_angle and degree objects
-  expect_no_error(r@point_at(degree(45)))
-  expect_no_error(r@point_at(radian(pi / 4)))
-  expect_no_error(r@point_at(NA))
-  expect_no_error(r@point_at("east"))
-  expect_no_error(r@point_at("north"))
-  expect_no_error(r@point_at("west"))
-  expect_no_error(r@point_at("south"))
+  # accepts ob_angle objects and named directions; the ray at 45 degrees
+  # meets the top edge at (1, 1)
+  expect_equal(r@point_at(degree(45))@xy, ob_point(1, 1)@xy)
+  expect_equal(r@point_at(radian(pi / 4))@xy, ob_point(1, 1)@xy)
+  expect_equal(r@point_at("east")@xy, ob_point(2, 0)@xy)
+  expect_equal(r@point_at("north")@xy, ob_point(0, 1)@xy)
+  expect_equal(r@point_at("west")@xy, ob_point(-2, 0)@xy)
+  expect_equal(r@point_at("south")@xy, ob_point(0, -1)@xy)
 
-  # angles with NA become 0
-  r@point_at(degree(c(0,45, NA, 60)))
+  # an NA angle gives an NA point, as for circles and ellipses (before, it
+  # was dropped, so fewer points came back than angles went in)
+  p4 <- r@point_at(degree(c(0, 45, NA, 60)))
+  expect_equal(p4@length, 4L)
+  expect_equal(p4@x, c(2, 1, NA, 1 / tan(pi / 3)))
+  expect_equal(p4@y, c(0, 1, NA, 1))
+  expect_true(all(is.na(r@point_at(NA)@xy)))
 })
 
 # normal_at ----
 test_that("ob_rectangle normal_at", {
   r <- ob_rectangle(width = 4, height = 2)
-  expect_no_error(r@normal_at(0))
-  expect_no_error(r@normal_at(45))
-  expect_no_error(r@normal_at(90))
-  expect_no_error(r@normal_at(degree(45)))
-  # normal at east edge: x should be > east edge (distance = 1 by default → x = 3)
+  # normal at east edge: 1 unit out (x = 3)
   n_east <- r@normal_at(0)
   expect_equal(n_east@x, 3, tolerance = 1e-10)
   expect_equal(n_east@y, 0, tolerance = 1e-10)
-  # rotated rectangle
-  expect_no_error(ob_rectangle(width = 4, height = 2, angle = 45)@normal_at(0))
+  # normals are perpendicular to the edge they leave: straight up from the
+  # top edge
+  expect_equal(r@normal_at(45)@xy, ob_point(1, 2)@xy)
+  expect_equal(r@normal_at(degree(45))@xy, ob_point(1, 2)@xy)
+  expect_equal(r@normal_at(90)@xy, ob_point(0, 2)@xy)
+  # rotated rectangle: the ray at 0 degrees meets the bottom edge, whose
+  # outward normal points at -45 degrees
+  r45 <- ob_rectangle(width = 4, height = 2, angle = 45)
+  p0 <- r45@point_at(0)
+  n0 <- r45@normal_at(0)
+  expect_equal(distance(n0, p0), 1)
+  expect_equal((n0 - p0)@theta@degree, -45)
 })
 
 # side ----
@@ -218,26 +261,37 @@ test_that("ob_rectangle style", {
 # geom and aesthetics ----
 test_that("ob_rectangle geom and aesthetics", {
   r <- ob_rectangle(width = 3, height = 2, color = "blue")
-  expect_no_error(r@geom())
-  expect_no_error(as.geom(r))
-  expect_no_error(r@aesthetics)
-  expect_no_error(r@tibble)
-  expect_no_error(get_tibble(r))
-  expect_no_error(get_tibble_defaults(r))
+  expect_true(S7::S7_inherits(r@aesthetics, ggdiagram:::class_aesthetics_list))
+  tb <- r@tibble
+  expect_equal(c(tb$x, tb$y, tb$width, tb$height, tb$angle), c(0, 0, 3, 2, 0))
+  expect_equal(tb$color, "blue")
+  # get_tibble() gives the four corners
+  corners <- get_tibble(r)
+  expect_equal(corners$x, c(1.5, -1.5, -1.5, 1.5))
+  expect_equal(corners$y, c(1, 1, -1, -1))
   td <- get_tibble_defaults(r)
   expect_true(all(c("x", "y", "group") %in% names(td)))
+  # the rectangle is drawn with the right size and color, with geom() and
+  # with as.geom()
+  for (g in list(r@geom(), as.geom(r))) {
+    built <- ggplot2::ggplot_build(ggplot2::ggplot() + g)$data[[1]]
+    expect_equal(range(built$x), c(-1.5, 1.5))
+    expect_equal(range(built$y), c(-1, 1))
+    expect_equal(unique(as.character(built$colour)), "blue")
+  }
 })
 
 # print ----
 test_that("ob_rectangle print", {
   r <- ob_rectangle(width = 3, height = 2)
-  expect_no_error(suppressMessages(capture.output(print(r))))
+  expect_output(print(r), "<ob_rectangle>")
+  expect_output(print(r), "3 +2")
 })
 
 # rotate ----
 test_that("ob_rectangle rotate", {
-  expect_no_error(rotate(ob_rectangle(), theta = degree(45)))
-  expect_no_error(rotate(ob_rectangle(), theta = 45))
+  expect_equal(rotate(ob_rectangle(), theta = degree(45))@angle@degree, 45)
+  expect_equal(rotate(ob_rectangle(), theta = 45)@angle@degree, 45)
   r45 <- rotate(ob_rectangle(width = 2, height = 1), theta = degree(90))
   # rotation is stored in @angle
   expect_equal(r45@angle@degree, 90)
@@ -281,13 +335,16 @@ test_that("ob_rectangle place", {
   r1 <- ob_rectangle(width = 2, height = 1)
   r2 <- ob_rectangle(width = 1, height = 1)
   p  <- ob_point(3, 3)
-  expect_no_error(place(r2, r1, where = "right"))
-  expect_no_error(place(r2, r1, where = "north"))
-  expect_no_error(place(p,  r1))
-  expect_no_error(place(r1, p))
-  # label-carrying rectangle placement
-  expect_no_error(place(ob_rectangle(label = ob_label("A")), ob_point(2, 3)))
-  expect_no_error(place(ob_point(2, 3), ob_rectangle()))
+  # edges sep = 1 apart: r1's east edge at 1, plus 1, plus half of r2
+  expect_equal(place(r2, r1, where = "right")@center@xy, ob_point(2.5, 0)@xy)
+  expect_equal(place(r2, r1, where = "north")@center@xy, ob_point(0, 2)@xy)
+  expect_equal(place(p, r1)@xy, ob_point(2, 0)@xy)
+  expect_equal(place(r1, p)@center@xy, ob_point(5, 3)@xy)
+  # label-carrying rectangle placement moves the label too
+  pl <- place(ob_rectangle(label = ob_label("A")), ob_point(2, 3))
+  expect_equal(pl@center@xy, ob_point(3.5, 3)@xy)
+  expect_equal(pl@label@center@xy, ob_point(3.5, 3)@xy)
+  expect_equal(place(ob_point(2, 3), ob_rectangle())@xy, ob_point(1.5, 0)@xy)
 })
 
 # ob_array ----
@@ -298,6 +355,8 @@ test_that("ob_rectangle ob_array", {
   # dimensions preserved
   expect_equal(arr@width,  rep(2, 4))
   expect_equal(arr@height, rep(1, 4))
+  # width + sep = 3 apart, centered on the original
+  expect_equal(arr@center@x, c(-4.5, -1.5, 1.5, 4.5))
 })
 
 # bind ----

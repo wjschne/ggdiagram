@@ -376,7 +376,6 @@ rc_props <- list(
             tidyr::nest(.by = group) |>
             dplyr::bind_cols(dl) |>
             tidyr::unnest(data) |>
-            dplyr::filter(!(is.na(x) | is.na(y))) |>
             data2shape(ob_point)
         }
       }
@@ -489,160 +488,51 @@ ob_rectangle <- S7::new_class(
       center <- ob_point(fast_tibble(x = x, y = y))
     }
 
-    hasnorth <- FALSE
-    hassouth <- FALSE
-    haseast <- FALSE
-    haswest <- FALSE
-
+    # Each anchor fixes an edge, a corner, or the middle of an edge. The
+    # horizontal and vertical extents are then found separately.
+    left <- right <- top <- bottom <- numeric(0)
+    has_center <- length(center) > 0
+    cx <- if (has_center) center@x else numeric(0)
+    cy <- if (has_center) center@y else numeric(0)
     if (length(north) > 0) {
       top <- north@y
-      hasnorth <- TRUE
-      if (length(width) > 0) {
-        left <- north@x - width / 2
-        right <- north@x + width / 2
-        haswest <- TRUE
-        haseast <- TRUE
-      }
-      if (length(height) > 0) {
-        bottom <- north@y - height
-        hassouth <- TRUE
-      }
+      if (!has_center) cx <- north@x
     }
-
     if (length(south) > 0) {
       bottom <- south@y
-      hassouth <- TRUE
-
-      if (length(width) > 0) {
-        left <- south@x - width / 2
-        right <- south@x + width / 2
-        haswest <- TRUE
-        haseast <- TRUE
-      }
-      if (length(height) > 0) {
-        top <- south@y + height
-        hasnorth <- TRUE
-      }
+      if (!has_center) cx <- south@x
     }
-
     if (length(west) > 0) {
       left <- west@x
-      haswest <- TRUE
-
-      if (length(width) > 0) {
-        right <- west@x + width
-        haseast <- TRUE
-      }
-
-      if (length(height) > 0) {
-        top <- west@y - height / 2
-        bottom <- west@y + height / 2
-        hasnorth <- TRUE
-        hassouth <- TRUE
-      }
+      if (!has_center) cy <- west@y
     }
-
     if (length(east) > 0) {
       right <- east@x
-      haseast <- TRUE
-
-      if (length(width) > 0) {
-        left <- east@x + width
-        haswest <- TRUE
-      }
-
-      if (length(height) > 0) {
-        top <- east@y - height / 2
-        bottom <- east@y + height / 2
-        hasnorth <- TRUE
-        hassouth <- TRUE
-      }
+      if (!has_center) cy <- east@y
     }
-
     if (length(northeast) > 0) {
       top <- northeast@y
       right <- northeast@x
-      hasnorth <- TRUE
-      haseast <- TRUE
     }
     if (length(northwest) > 0) {
       top <- northwest@y
       left <- northwest@x
-      hasnorth <- TRUE
-      haswest <- TRUE
     }
-
     if (length(southeast) > 0) {
       bottom <- southeast@y
       right <- southeast@x
-      hassouth <- TRUE
-      haseast <- TRUE
     }
-
     if (length(southwest) > 0) {
       bottom <- southwest@y
       left <- southwest@x
-      hassouth <- TRUE
-      haswest <- TRUE
     }
 
-    if (hassouth && hasnorth) {
-      height <- abs(top - bottom)
-    }
-
-    if (haswest && haseast) {
-      width <- abs(left - right)
-    }
-
-    if (
-      length(center) > 0 &&
-        length(width) > 0 &&
-        length(height) > 0
-    ) {} else if (
-      length(center) > 0 &&
-        (hasnorth ||
-          hassouth) &&
-        (haswest || haseast)
-    ) {
-      if (haseast) {
-        width <- abs(center@x - right) * 2
-      } else {
-        width <- abs(center@x - left) * 2
-      }
-      if (hasnorth) {
-        height <- abs(center@y - top) * 2
-      } else {
-        height <- abs(center@y - bottom) * 2
-      }
-    } else if (
-      length(width) > 0 &&
-        length(height) > 0 &&
-        (hasnorth ||
-          hassouth) &&
-        (haswest || haseast)
-    ) {
-      if (haseast) {
-        c.x <- right - width / 2
-      } else {
-        c.x <- left + width / 2
-      }
-      if (hasnorth) {
-        c.y <- top - height / 2
-      } else {
-        c.y <- bottom + height / 2
-      }
-      center = ob_point(c.x, c.y)
-    } else {
-      if (length(width) == 0) {
-        width <- 1
-      }
-      if (length(height) == 0) {
-        height <- 1
-      }
-      if (length(center) == 0) {
-        center <- ob_point(0, 0)
-      }
-      # stop("There is not enough information to make a rectangle.")
+    h <- rectangle_span(left, right, cx, width)
+    v <- rectangle_span(bottom, top, cy, height)
+    width <- h$size
+    height <- v$size
+    if (!has_center) {
+      center <- ob_point(h$mid, v$mid)
     }
 
     rc_style <- ob_style(fill = NA_character_, color = "black") +
@@ -847,4 +737,55 @@ S7::method(ob_array, ob_rectangle) <- function(
     vertex_radius = x@vertex_radius,
     !!!sa$dots
   ))
+}
+
+# Sizes and centers from anchors ----
+
+#' The middle and size of a rectangle in one direction
+#'
+#' Used by `ob_rectangle()` for each direction (left to right, and bottom to
+#' top). A given middle and size are kept. Otherwise, two edges give both;
+#' one edge and the middle give the size; one edge and the size give the
+#' middle; one edge alone gives a size of 1. With no edges, the size defaults
+#' to 1 and the middle to 0.
+#' @param lo,hi the low and high edges (numeric, or `numeric(0)` if unknown)
+#' @param mid the middle (numeric, or `numeric(0)` if unknown)
+#' @param size the size (numeric, or `numeric(0)` if unknown)
+#' @returns a list with `mid` and `size`
+#' @keywords internal
+#' @noRd
+rectangle_span <- function(lo, hi, mid, size) {
+  has <- function(v) length(v) > 0
+  if (has(mid) && has(size)) {
+    # kept as given
+  } else if (has(lo) && has(hi)) {
+    size <- abs(hi - lo)
+    mid <- (lo + hi) / 2
+  } else if (has(lo)) {
+    if (has(mid)) {
+      size <- 2 * abs(mid - lo)
+    } else {
+      if (!has(size)) {
+        size <- 1
+      }
+      mid <- lo + size / 2
+    }
+  } else if (has(hi)) {
+    if (has(mid)) {
+      size <- 2 * abs(hi - mid)
+    } else {
+      if (!has(size)) {
+        size <- 1
+      }
+      mid <- hi - size / 2
+    }
+  } else {
+    if (!has(size)) {
+      size <- 1
+    }
+    if (!has(mid)) {
+      mid <- 0
+    }
+  }
+  list(mid = mid, size = size)
 }
