@@ -97,9 +97,13 @@ test_that("matrix input error message", {
   expect_error(ob_point(m), "The input matrix must have 2 columns, not 3")
 })
 
-test_that("str method no error", {
-  expect_no_error(suppressMessages(capture.output(str(ob_point(1, 2)))))
-  expect_no_error(suppressMessages(capture.output(str(ob_polar(degree(45))))))
+test_that("str method shows the coordinates", {
+  out <- paste(capture.output(str(ob_point(1, 2))), collapse = "\n")
+  expect_match(out, "@ x: num 1", fixed = TRUE)
+  expect_match(out, "@ y: num 2", fixed = TRUE)
+  out <- paste(capture.output(str(ob_polar(degree(45)))), collapse = "\n")
+  expect_match(out, "@ r    : num 1", fixed = TRUE)
+  expect_match(out, '@ theta:[1] "0.25\u03c0"', fixed = TRUE)
 })
 
 test_that("multiplication", {
@@ -125,20 +129,24 @@ test_that("dotproduct", {
 
 test_that("matrix input", {
   m <- matrix(c(1, 2, 3, 4, 5, 6), ncol = 2)
-  expect_no_error(ob_point(m))
+  # the columns are x and y
+  expect_identical(ob_point(m), ob_point(c(1, 2, 3), c(4, 5, 6)))
   expect_error(ob_point(t(m)))
 })
 
 test_that("rotate point", {
   p1 <- ob_point(0, 1)
-  expect_no_error(rotate(p1, 45))
+  # a number is read as degrees, counterclockwise about the origin
+  expect_equal(rotate(p1, 45)@xy, ob_point(-sqrt(0.5), sqrt(0.5))@xy)
+  expect_equal(rotate(p1, degree(90))@xy, ob_point(-1, 0)@xy)
 })
 
 # ob_polar
 test_that("no radius", {
-  expect_no_error(ob_polar())
-  expect_no_error(ob_polar())
-  expect_no_error(ob_polar(theta = "east"))
+  # the default is r = 1, theta = 0
+  expect_equal(ob_polar()@xy, ob_point(1, 0)@xy)
+  expect_equal(ob_polar(theta = "east")@xy, ob_point(1, 0)@xy)
+  expect_equal(ob_polar(theta = "north", r = 2)@xy, ob_point(0, 2)@xy)
 })
 
 test_that("ob_polar defaults to r=1 and theta=0", {
@@ -225,8 +233,11 @@ test_that("point misc", {
   expect_identical(p, ob_point(0, 1))
   p <- ob_point(c(1, 3), c(3, 5))
   expect_identical(p@centroid, ob_point(2, 4))
-  expect_no_error(p@geom())
-  expect_no_error(suppressMessages(capture.output(print(ob_polar()))))
+  built <- ggplot2::ggplot_build(ggplot2::ggplot() + p@geom())$data[[1]]
+  expect_equal(built$x, c(1, 3))
+  expect_equal(built$y, c(3, 5))
+  expect_output(print(ob_polar()), "<ob_polar>", fixed = TRUE)
+  expect_output(print(ob_polar()), "1     1     0", fixed = TRUE)
 
   p1 <- ob_point()
   p2 <- ob_point(1, 1)
@@ -236,21 +247,41 @@ test_that("point misc", {
   expect_equal(p1 %*% p2, matrix(0))
   expect_identical(label_object(ob_point(1.2, 1.2)), "(1.2,1.2)")
 
-  expect_no_error(connect(p1, p2))
+  cp <- connect(p1, p2)
+  expect_true(S7::S7_inherits(cp, ob_segment))
+  expect_identical(c(cp@p1, cp@p2), c(p1, p2))
   expect_identical(place(p1, p2), ob_point(2, 1))
   expect_identical(nudge(p1, x = 1, y = 1), p2)
   expect_identical(nudge(p1, x = 1), ob_point(1, 0))
   expect_identical(nudge(p1, y = 1), ob_point(0, 1))
   expect_identical(ob_array(p1, 2, anchor = "east"), ob_point(c(-1, 0), 0))
 
-  expect_no_error(ob_covariance(
+  # the control points are half the distance between the points from each
+  # end; "west" leaves p1 at 180 degrees and p2 at 0 degrees, and the bend
+  # turns them by 10 degrees in opposite directions
+  cv <- ob_covariance(
     p1,
     p2,
     where = "west",
     bend = 10,
     label = "A"
-  ))
-  expect_no_error(ob_covariance(p1, p2))
+  )
+  half <- sqrt(2) / 2
+  expect_equal(
+    cv@p[[1]]@xy,
+    ob_point(
+      c(0, half * cos(190 * pi / 180), 1 + half * cos(-10 * pi / 180), 1),
+      c(0, half * sin(190 * pi / 180), 1 + half * sin(-10 * pi / 180), 1)
+    )@xy
+  )
+  expect_identical(cv@label@label, "A")
+  # by default, the curve leaves p1 45 degrees to the left of the line to
+  # p2 and arrives at p2 from 45 degrees to the right
+  cv <- ob_covariance(p1, p2)
+  expect_equal(
+    cv@p[[1]]@xy,
+    ob_point(c(0, 0, 1 - half, 1), c(0, half, 1, 1))@xy
+  )
 
   p <- ob_point(1:3, 4:6, id = letters[1:3])
   expect_identical(p["b"], p[2])
