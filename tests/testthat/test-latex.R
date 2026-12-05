@@ -60,8 +60,16 @@ test_that("ob_latex: basic construction produces correct S7 class", {
 
   expect_false(grepl("$Hello$", lx2@tex, fixed = TRUE))
   expect_equal(lx2@height / lx_base@height, 2, tolerance = 0.01)
-  expect_no_error(as.geom(lx2)) # as.geom
-  expect_no_error(ggplot2::update_ggplot(lx2, ggdiagram())) # update
+  # as.geom draws the image over the object's extent
+  raster_extent <- function(x) {
+    gp <- as.geom(x)[[1]]$geom_params
+    c(gp$xmin, gp$xmax, gp$ymin, gp$ymax)
+  }
+  expect_equal(raster_extent(lx2), c(-1, 1, -lx2@height / 2, lx2@height / 2))
+  # update adds one image layer
+  u <- ggplot2::update_ggplot(lx2, ggdiagram())
+  expect_length(u$layers, 1)
+  expect_s3_class(u$layers[[1]]$geom, "GeomRasterAnn")
   lx3 <- ob_latex(
     "x",
     height = 2,
@@ -73,7 +81,12 @@ test_that("ob_latex: basic construction produces correct S7 class", {
     latex_packages = "bm",
     filename = fn
   )
-  expect_no_error(as.geom(lx3))
+  # a rotated image covers the bounding box of its rectangle
+  bb <- lx3@rectangle@bounding_box
+  expect_equal(
+    raster_extent(lx3),
+    c(bb@center@x + c(-1, 1) * bb@width / 2, bb@center@y + c(-1, 1) * bb@height / 2)
+  )
   expect_false(lx3@math_mode) # math_mode = FALSE omits dollar signs from tex
   expect_equal(lx3@height, 2) # height-based sizing respected when width is omitted
   expect_equal(lx3@angle@degree, 45) # angle
@@ -106,8 +119,10 @@ test_that("ob_latex: basic construction produces correct S7 class", {
   g <- as.geom(lx_base) # as.geom returns a list
   expect_type(g, "list")
   expect_length(g, 1)
-  expect_no_error(ggdiagram() + lx_base) # ob_latex: + adds image layer to a ggplot
-  expect_s3_class(ggdiagram() + lx_base, "ggplot")
+  p_lx <- ggdiagram() + lx_base # ob_latex: + adds image layer to a ggplot
+  expect_s3_class(p_lx, "ggplot")
+  expect_length(p_lx$layers, 1)
+  expect_s3_class(p_lx$layers[[1]]$geom, "GeomRasterAnn")
   placed <- place(lx_base, ob_point(0, 0), where = "right", sep = 0.5) # place(ob_latex, ob_point) returns ob_latex
   expect_s3_class(placed, "ggdiagram::ob_latex")
 
