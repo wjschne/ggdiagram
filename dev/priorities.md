@@ -11,7 +11,7 @@ Last reviewed: 2026-12-03
 - [x] (Done 2026-12-03, with tests.) Fix the consistency checks in `ob_line()` (`R/lines.R`): they compare `slope` with `-b / a` and `intercept` with `-c / a`, but `@slope` is `-a / b` and `@intercept` is `-c / b`, so consistent values are rejected (e.g., `ob_line(a = 1, b = 2, c = 0, slope = -0.5)`) and inconsistent ones can pass. They also use `all()`, so they flag only when every value is inconsistent. Add tests.
 - [x] (Done 2026-12-03, with clearer arguments and an example.) Fix the `@returns` of `circle_from_3_points()`, which says "ob_point object" but returns an `ob_circle`.
 - [x] Add examples to the exported help pages that have none (DOC-3). Done 2026-12-03: 25 pages; `R CMD check --as-cran` runs all examples, including the `\donttest{}` LaTeX one, in about 15 s, none over 3 s.
-- [ ] `vertex_radius` given as a plain number makes polygons (and probably rectangles) disappear; only `grid::unit()` values work. Decide what a number means (e.g., millimeters, or units of the plot), make it work, document it in the `vertex_radius` help text, and test it.
+- [x] (Done 2026-12-05, with tests.) `vertex_radius` given as a plain number makes polygons and rectangles disappear, because ggforce reads a number as a fraction of the panel. A number is now in plot units (scaled to the panel's x range by `GeomShapeDiagram` in `R/helpers.R`, so exact with equal axes); units work as before. Documented in the `vertex_radius` help text.
 - [ ] Run `R CMD check --as-cran` and the reverse-dependency checks in `revdep/`.
 
 ## 1. SEM node presets
@@ -46,7 +46,8 @@ The articles rebuild the same structural equation model shapes with `redefault()
 ## 4. Testing
 
 - [ ] Add `tests/testthat/test-conventions.R` to check the rules that can be checked (constructor argument order, `package = "ggdiagram"`, `id` and `style` arguments, examples on exported help pages, no `stop()`). Mark those rules *Checked* in `dev/CONVENTIONS.md`.
-- [ ] Replace `expect_no_error()` checks with value checks (CONVENTIONS open inconsistency 10, TEST-1), one test file at a time. Done: `test-ellipse.R`, `test-rectangle.R`, `test-arc.R`, `test-polygon.R`, `test-segment.R`, `test-misc.R`, `test-label.R`, `test-circle.R`, `test-str.R`.
+- [ ] Replace `expect_no_error()` checks with value checks (CONVENTIONS open inconsistency 10, TEST-1), one test file at a time. Done: `test-ellipse.R`, `test-rectangle.R`, `test-arc.R`, `test-polygon.R`, `test-segment.R`, `test-misc.R`, `test-label.R`, `test-circle.R`, `test-str.R`, `test-bezier.R`.
+- [ ] Decide what Bézier `point_at_x()` and `point_at_y()` return. Now they return `NULL` when there is no crossing, an `ob_point` when every curve crosses once, and a list of `ob_point`s (one per curve) when any curve crosses more than once. Also decide whether a labeled Bézier should store its label's real center rather than a (0, 0) placeholder.
 - [ ] Decide how `ob_label()` reads a number given as `polar_just` (CONVENTIONS open inconsistency 13): as radians, as now, or as degrees, as other angles are.
 - [ ] Decide what `height` means in `@hatch()` (CONVENTIONS open inconsistency 12): the length of each mark (as for arcs) or half of it (as for segments).
 - [ ] `intersection()` of an arc or Bezier curve with a shape returns the first of the curve's drawn points past the edge, so connectors made with `arc_bend` start and end up to one point spacing (about 0.01 units) off the edge. Consider solving for the crossing exactly (e.g., with `uniroot()` between the two points).
