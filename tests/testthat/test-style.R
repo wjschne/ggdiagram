@@ -52,13 +52,18 @@ test_that("ob_style construction: scalar properties", {
 })
 
 test_that("ob_style construction: edge cases", {
-  expect_no_error(ob_style(linetype = NA))
-  expect_no_error(ob_style(linewidth = NA))
-  expect_no_error(ob_style(angle = degree(45)))
-  expect_no_error(ob_style(label.padding = 5))
-  expect_no_error(ob_style(label.margin = 3))
-  expect_no_error(ob_style(arrow_fins = arrowheadr::arrow_head_deltoid()))
-  expect_no_error(ob_style(arrow_mid  = arrowheadr::arrow_head_deltoid()))
+  # a linetype of NA is kept (in ggplot2 it draws no line); a linewidth of
+  # NA is dropped, leaving the default
+  expect_identical(ob_style(linetype = NA)@linetype, NA_character_)
+  expect_length(ob_style(linewidth = NA)@linewidth, 0)
+  # angles are stored in degrees
+  expect_identical(ob_style(angle = degree(45))@angle, 45)
+  # one margin is used on all four sides
+  expect_identical(ob_style(label.padding = 5)@label.padding, class_margin(c(5, 5, 5, 5)))
+  expect_identical(ob_style(label.margin = 3)@label.margin, class_margin(c(3, 3, 3, 3)))
+  deltoid <- arrowheadr::arrow_head_deltoid()
+  expect_identical(ob_style(arrow_fins = deltoid)@arrow_fins, class_arrowhead(deltoid))
+  expect_identical(ob_style(arrow_mid  = deltoid)@arrow_mid, class_arrowhead(deltoid))
 })
 
 # colour aliases ----
@@ -153,7 +158,15 @@ test_that("ob_style polar_just constructor computes hjust/vjust", {
   expect_equal(s_deg_character@angle, 270)
 
   # ob_polar input (explicit multiplier)
-  expect_no_error(ob_style(polar_just = ob_polar(theta = degree(45), r = 3)))
+  # just = 0.5 + r * cos(theta + pi) / 2, and the same with sin for vjust
+  s_polar <- ob_style(polar_just = ob_polar(theta = degree(45), r = 3))
+  expect_equal(s_polar@hjust, 0.5 - 3 * sqrt(2) / 4)
+  expect_equal(s_polar@vjust, 0.5 - 3 * sqrt(2) / 4)
+  # an angle alone uses r = 1.2
+  s_angle <- ob_style(polar_just = degree(45))
+  expect_equal(s_angle@hjust, 0.5 - 1.2 * sqrt(2) / 4)
+  # polar_just itself is not stored
+  expect_length(s_polar@polar_just, 0)
 })
 
 test_that("ob_style polar_just setter computes hjust/vjust", {
@@ -237,9 +250,11 @@ test_that("ob_style [ subsetting", {
 
 # print ----
 test_that("ob_style print", {
-  expect_no_error(suppressMessages(capture.output(print(ob_style(color = "red")))))
-  # empty style also prints without error
-  expect_no_error(suppressMessages(capture.output(print(ob_style()))))
+  expect_output(print(ob_style(color = "red")), '@ color: chr "red"', fixed = TRUE)
+  # an empty style prints only its header
+  out <- paste(capture.output(print(ob_style())), collapse = "\n")
+  expect_match(out, "<ggdiagram::ob_style>", fixed = TRUE)
+  expect_false(grepl("@", out, fixed = TRUE))
 })
 
 # data2shape round-trip ----
