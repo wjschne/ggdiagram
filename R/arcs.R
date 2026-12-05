@@ -830,6 +830,7 @@ S7::method(as.geom, ob_arc) <- function(x, ...) {
         d <- dplyr::mutate(d, size = size / ggplot2::.pt)
       }
 
+      d <- textpath_label_names(d)
       if (!("boxcolour" %in% colnames(d))) {
         d <- dplyr::mutate(d, boxcolour = NA)
       }

@@ -6,15 +6,18 @@ library(ggdiagram)
 # construction ----
 test_that("ob_path construction", {
   pts <- ob_point(c(0, 1, 2), c(0, 1, 0))
-  expect_no_error(ob_path(pts))
+  expect_equal(ob_path(pts)@p[[1]]@xy, pts@xy)
+  expect_equal(ob_path(pts)@length, 1L)
   expect_s3_class(ob_path(pts), "ggdiagram::ob_path")
 
   # minimum 2 points
-  expect_no_error(ob_path(ob_point(c(0, 1), c(0, 1))))
+  expect_equal(ob_path(ob_point(c(0, 1), c(0, 1)))@p[[1]]@xy, ob_point(c(0, 1), c(0, 1))@xy)
 
   # list of ob_point
   pts2 <- ob_point(c(3, 4, 5), c(0, 1, 0))
-  expect_no_error(ob_path(list(pts, pts2)))
+  p_list <- ob_path(list(pts, pts2))
+  expect_equal(p_list@length, 2L)
+  expect_equal(p_list@p[[2]]@xy, pts2@xy)
 
   # Assignment errors
   p <- ob_path(pts)
@@ -41,7 +44,17 @@ test_that("ob_path construction", {
                      label.color = "blue"),
     arrowhead_length = 2
   )
-  expect_no_error(as.geom(p1))
+  # the label follows the path; hjust is its place along the path
+  label_layer <- function(p) {
+    g <- as.geom(p)
+    expect_length(g, 2)
+    ggplot2::ggplot_build(ggplot2::ggplot() + g)$data[[2]]
+  }
+  l1 <- label_layer(p1)
+  expect_equal(l1$x, c(0, 1, 2))
+  expect_equal(unique(l1$hjust), 0.45)
+  # label.color reaches the label (it was dropped)
+  expect_equal(unique(l1$boxcolour), "blue")
 
 
   p2 <- ob_path(
@@ -53,7 +66,8 @@ test_that("ob_path construction", {
                      label.color = "blue"),
     arrowhead_length = 2
   )
-  expect_no_error(as.geom(p2))
+  # hjust wins over a missing position
+  expect_equal(unique(label_layer(p2)$hjust), 0.45)
 
 
 
@@ -65,7 +79,8 @@ test_that("ob_path construction", {
                      label.color = "blue"),
     arrowhead_length = 2
   )
-  expect_no_error(as.geom(p3))
+  # a missing position is the middle of the path
+  expect_equal(unique(label_layer(p3)$hjust), 0.5)
 
 
 
@@ -303,7 +318,43 @@ test_that("ob_path vertex_angle: multi-path returns list", {
 # geom ----
 test_that("ob_path geom", {
   pts <- ob_point(c(0, 1, 2), c(0, 1, 0))
-  expect_no_error(ob_path(pts)@geom())
+  built <- ggplot2::ggplot_build(ggplot2::ggplot() + ob_path(pts)@geom())$data[[1]]
+  expect_equal(built$x, c(0, 1, 2))
+  expect_equal(built$y, c(0, 1, 0))
+})
+
+test_that("labels along a curve keep their box and text styles", {
+  # label.color, text.color, and label.size were dropped for labels drawn
+  # along paths, sloped Bezier curves, and sloped arcs
+  pts <- ob_point(c(0, 1, 2), c(0, 1, 0))
+  lab <- ob_label("a", label.color = "blue", text.color = "red", label.size = 2)
+  label_data <- function(x) {
+    b <- ggplot2::ggplot_build(ggplot2::ggplot() + as.geom(x))$data
+    b[[length(b)]]
+  }
+  for (x in list(
+    ob_path(pts, label = lab),
+    ob_bezier(pts, label = lab, label_sloped = TRUE),
+    ob_arc(start = 0, end = 90, label = lab, label_sloped = TRUE)
+  )) {
+    d <- label_data(x)
+    expect_equal(unique(d$boxcolour), "blue")
+    expect_equal(unique(d$textcolour), "red")
+    expect_equal(unique(d$boxlinewidth), 2)
+  }
+  # unset, there is still no box outline, and the text takes the label color
+  d <- label_data(ob_path(pts, label = ob_label("a", color = "green")))
+  expect_true(all(is.na(d$boxcolour)))
+  expect_equal(unique(d$colour), "green")
+  # a text color set for one label only: the other takes its label color
+  d <- label_data(ob_path(
+    list(pts, pts + ob_point(3, 0)),
+    label = ob_label(c("a", "b"), text.color = c("red", NA), color = "green")
+  ))
+  expect_equal(
+    as.character(unique(d[, c("group", "textcolour")])$textcolour),
+    c("red", "green")
+  )
 })
 
 # aesthetics ----
@@ -381,7 +432,11 @@ test_that("ob_path arrow properties reach the geom", {
   expect_equal(arrow_geom_params(p)$distort, "sinewave")
   expect_true(arrow_geom_params(p)$force_arrow)
   expect_true(ob_path(pts, style = ob_style(force_arrow = TRUE))@force_arrow)
-  expect_no_error(ggplot2::ggplot_build(ggplot2::ggplot() + p))
+  # the sinewave is drawn by ggarrow at draw time, so the built data holds
+  # only the two points
+  built <- ggplot2::ggplot_build(ggplot2::ggplot() + p)$data[[1]]
+  expect_equal(built$x, c(0, 2))
+  expect_equal(built$y, c(0, 1))
 })
 
 test_that("bound paths without a style get the geom's defaults", {

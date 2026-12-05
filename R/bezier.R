@@ -650,6 +650,7 @@ S7::method(as.geom, ob_bezier) <- function(x, ...) {
         d_label <- dplyr::mutate(d_label, size = size / ggplot2::.pt)
       }
 
+      d_label <- textpath_label_names(d_label)
       if (!("boxcolour" %in% colnames(d_label))) {
         d_label <- dplyr::mutate(d_label, boxcolour = NA)
       }

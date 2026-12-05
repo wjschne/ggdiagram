@@ -59,6 +59,29 @@ gtextcurve_aes <- class_aesthetics_list(
   style = lb_styles
 )
 
+# geomtextpath names the label styles differently from ggtext. Renames
+# label.color to boxcolour, text.color to textcolour, and label.size to
+# boxlinewidth, so labels along a curve (paths, sloped Bézier labels, arcs)
+# keep them. A missing text color is the label's color.
+textpath_label_names <- function(d) {
+  nms <- colnames(d)
+  if ("label.color" %in% nms && !("boxcolour" %in% nms)) {
+    d <- dplyr::rename(d, boxcolour = label.color)
+  }
+  if ("text.color" %in% nms && !("textcolour" %in% nms)) {
+    tc <- d$text.color
+    fallback <- if ("color" %in% nms) d$color else rep("black", nrow(d))
+    tc[is.na(tc)] <- fallback[is.na(tc)]
+    d$textcolour <- tc
+    d$text.color <- NULL
+  }
+  if ("label.size" %in% nms && !("boxlinewidth" %in% nms)) {
+    d <- dplyr::rename(d, boxlinewidth = label.size)
+    d$boxlinewidth[is.na(d$boxlinewidth)] <- 0.25
+  }
+  d
+}
+
 lb_props <- list(
   # primary ----
   primary = list(
