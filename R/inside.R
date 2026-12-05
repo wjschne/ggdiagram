@@ -58,19 +58,26 @@ point_in_polygon <- function(x, y, vertices) {
 
   n <- nrow(vertices)
   inside <- FALSE
+  # plain numbers, for a matrix, data frame, or tibble
+  vx <- as.numeric(vertices[, "x", drop = TRUE])
+  vy <- as.numeric(vertices[, "y", drop = TRUE])
+  tol <- sqrt(.Machine$double.eps)
 
   for (i in 1:n) {
     j <- if (i == 1) n else i - 1
 
-    xi <- vertices[i, "x"]
-    yi <- vertices[i, "y"]
-    xj <- vertices[j, "x"]
-    yj <- vertices[j, "y"]
+    xi <- vx[i]
+    yi <- vy[i]
+    xj <- vx[j]
+    yj <- vy[j]
 
-    # Check if point is on the edge
-    on_edge <- ((y - yi) * (xj - xi) == (x - xi) * (yj - yi)) &&
-      (x >= min(xi, xj) && x <= max(xi, xj)) &&
-      (y >= min(yi, yj) && y <= max(yi, yj))
+    # Check if point is on the edge: collinear with it (within a tolerance
+    # for rounding) and within its extent
+    edge_scale <- max(1, (xj - xi)^2 + (yj - yi)^2)
+    cross <- (y - yi) * (xj - xi) - (x - xi) * (yj - yi)
+    on_edge <- abs(cross) <= tol * edge_scale &&
+      (x >= min(xi, xj) - tol && x <= max(xi, xj) + tol) &&
+      (y >= min(yi, yj) - tol && y <= max(yi, yj) + tol)
     if (on_edge) {
       return(0)
     }

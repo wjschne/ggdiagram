@@ -592,6 +592,10 @@ ob_ngon_props <- list(
           }
 
           p <- purrr::map2(unbind(self), unbind(theta), \(s, th) {
+            # an NA angle gives an NA point, as for circles and ellipses
+            if (is.na(c(th))) {
+              return(ob_point(NA_real_, NA_real_))
+            }
             s_radius <- ob_segment(
               s@center,
               s@center + ob_polar(theta = th, r = s@radius + 1)

@@ -135,7 +135,7 @@ sg_props <- list(
           ob_segment(p_top, p_bottom, style = s@style)
         })
 
-        h@style <- h@style + ob_style(...)
+        h@style <- h@style + ob_style(lineend = "square", ...)
         h
       }
     }),

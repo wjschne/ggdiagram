@@ -1,24 +1,27 @@
 library(testthat)
 library(ggdiagram)
 
+# Drawn points of a shape or layer
+built_data <- function(x) {
+  ggplot2::ggplot_build(ggplot2::ggplot() + x)$data[[1]]
+}
+
 # ── ob_polygon ────────────────────────────────────────────────────────────────
 
 # construction ----
 test_that("ob_polygon construction", {
   pts <- ob_point(c(0, 1, 0.5), c(0, 0, 1))
   pg <- ob_polygon(pts)
-  expect_no_error({
-    pg@p <- pts
-  })
-  expect_no_error({
-    pg@style <- ob_style(color = "red")
-  })
-  expect_no_error(ob_polygon(pts))
+  pg@p <- ob_point(c(0, 2, 1), c(0, 0, 1))
+  expect_equal(pg@p[[1]]@x, c(0, 2, 1))
+  pg@style <- ob_style(color = "red")
+  expect_equal(pg@color, "red")
   expect_s3_class(ob_polygon(pts), "ggdiagram::ob_polygon")
+  expect_equal(ob_polygon(pts)@p[[1]]@xy, pts@xy)
 
   # list of ob_point
   pts2 <- ob_point(c(2, 3, 2.5), c(0, 0, 1))
-  expect_no_error(ob_polygon(list(pts, pts2)))
+  expect_equal(ob_polygon(list(pts, pts2))@length, 2L)
 
   # at least 3 points required
   expect_error(
@@ -192,9 +195,12 @@ test_that("ob_polygon get_tibble", {
 # geom ----
 test_that("ob_polygon geom", {
   pts <- ob_point(c(0, 1, 0.5), c(0, 0, 1))
-  expect_no_error(ob_polygon(pts)@geom())
+  built <- built_data(ob_polygon(pts)@geom())
+  expect_equal(range(built$x), c(0, 1))
+  expect_equal(range(built$y), c(0, 1))
+  # a label adds a second layer
   pg <- ob_polygon(pts, label = ob_label("a"))
-  expect_no_error(as.geom(pg))
+  expect_length(as.geom(pg), 2)
 })
 
 # polygon connect ----
@@ -203,19 +209,36 @@ test_that("ob_polygon connect", {
   pts <- ob_point(c(0, 1, 0.5), c(0, 0, 1))
   pg1 <- ob_polygon(pts)
   pg2 <- ob_polygon(pts + ob_point(3, 0))
-  expect_no_error(connect(pg1, pg2))
+  # from edge to edge, on the line between the centers (y = 1/3)
+  s <- connect(pg1, pg2)
+  expect_equal(s@p1@xy, ob_point(1 - 1 / 6, 1 / 3)@xy)
+  expect_equal(s@p2@xy, ob_point(3 + 1 / 6, 1 / 3)@xy)
+  # both ends are on the edges (before, inside() called the second
+  # "inside", because its edge test needed exact equality)
+  expect_equal(inside(s@p1, pg1), 0)
+  expect_equal(inside(s@p2, pg2), 0)
 
-  expect_no_error(connect(ob_point(3, 2), pg1))
-  expect_no_error(connect(pg1, ob_point(3, 2)))
-  expect_no_error(connect(pg1, ob_circle(ob_point(3, 2))))
-  expect_no_error(connect(ob_circle(ob_point(3, 2)), pg1))
+  # to and from a point: the polygon end is on its edge, on the line to
+  # the point
+  s <- connect(ob_point(3, 2), pg1)
+  expect_equal(s@p1@xy, ob_point(3, 2)@xy)
+  expect_equal(s@p2@xy, ob_point(0.75, 0.5)@xy)
+  expect_equal(inside(s@p2, pg1), 0)
+  s <- connect(pg1, ob_point(3, 2))
+  expect_equal(s@p1@xy, ob_point(0.75, 0.5)@xy)
+  # to and from a circle: each end is on its shape's edge
+  s <- connect(pg1, ob_circle(ob_point(3, 2)))
+  expect_equal(inside(s@p1, pg1), 0)
+  expect_equal(distance(s@p2, ob_point(3, 2)), 1)
+  s <- connect(ob_circle(ob_point(3, 2)), pg1)
+  expect_equal(distance(s@p1, ob_point(3, 2)), 1)
+  expect_equal(inside(s@p2, pg1), 0)
 })
 
 # ── ob_ngon ───────────────────────────────────────────────────────────────────
 
 # construction ----
 test_that("ob_ngon construction", {
-  expect_no_error(ob_ngon())
   expect_s3_class(ob_ngon(), "ggdiagram::ob_ngon")
 
   # default values
@@ -237,7 +260,8 @@ test_that("ob_ngon construction", {
   expect_identical(ob_ngon(y = 3)@center@y, 3)
   ng3 <- ob_ngon(label = ob_label(letters[1:2]))
   expect_length(ng3, 2)
-  expect_no_error(as.geom(ng3))
+  # the shapes and their labels
+  expect_length(as.geom(ng3), 2)
 })
 
 # x/y override ----
@@ -250,7 +274,7 @@ test_that("ob_ngon x/y override", {
 # validation ----
 test_that("ob_ngon validation: n >= 3", {
   expect_error(ob_ngon(n = 2), "at least three sides")
-  expect_no_error(ob_ngon(n = 3))
+  expect_equal(ob_ngon(n = 3)@n, 3)
 })
 
 # alternate constructors ----
@@ -385,6 +409,13 @@ test_that("ob_ngon point_at", {
   r30 <- cos(pi / 6)
   expect_equal(p30@x, r30 * cos(pi / 6), tolerance = 1e-6)
   expect_equal(p30@y, r30 * sin(pi / 6), tolerance = 1e-6)
+
+  # an NA angle gives an NA point, as for circles and ellipses (before, it
+  # gave the center)
+  p3 <- sq@point_at(degree(c(0, NA, 90)))
+  expect_equal(p3@length, 3L)
+  expect_equal(p3@x, c(1, NA, 0))
+  expect_equal(p3@y, c(0, NA, 1))
 })
 
 # angle_at ----
@@ -398,18 +429,27 @@ test_that("ob_ngon angle_at", {
 # normal_at ----
 test_that("ob_ngon normal_at", {
   sq <- ob_ngon(n = 4, radius = 1, angle = 0, color = "black", fill = NA)
-  # normal at 0 deg: point on edge + unit vector away from center
+  # the square has vertices at 0, 90, 180, and 270 degrees, so the point
+  # at 45 degrees is the middle of an edge, and its normal is 1 unit out,
+  # perpendicular to that edge
   n_pt <- sq@normal_at(degree(45))
   expect_s3_class(n_pt, "ggdiagram::ob_point")
-  # should be to the right of the polygon boundary
-  expect_gt(n_pt@x, 1 - 1e-6)
+  expect_equal(sq@point_at(45)@xy, ob_point(0.5, 0.5)@xy)
+  expect_equal(n_pt@xy, ob_point(0.5 + sqrt(0.5), 0.5 + sqrt(0.5))@xy)
+  expect_equal(distance(n_pt, sq@point_at(45)), 1)
   p <- ob_point(3, 0)
-
-  expect_s3_class(sq@normal_at(p), "ggdiagram::ob_point")
+  # at a point: the normal at that point's angle (here a vertex)
+  expect_equal(sq@normal_at(p)@xy, ob_point(2, 0)@xy)
   expect_identical(sq@normal_at(degree(45)), sq@normal_at(45))
 
-  expect_true(S7::S7_inherits(sq@tangent_at(p)), ob_line)
-  expect_true(S7::S7_inherits(sq@tangent_at(45)), ob_line)
+  # the tangent at 45 degrees is the edge, x + y = 1
+  t45 <- sq@tangent_at(45)
+  expect_true(S7::S7_inherits(t45, ob_line))
+  expect_equal(c(t45@slope, t45@intercept), c(-1, 1))
+  # at a vertex, the tangent is perpendicular to the radius
+  tp <- sq@tangent_at(p)
+  expect_true(S7::S7_inherits(tp, ob_line))
+  expect_equal(tp@xintercept, 1)
 })
 
 # tangent_at ----
@@ -417,8 +457,9 @@ test_that("ob_ngon tangent_at", {
   sq <- ob_ngon(n = 4, radius = 1, angle = 0)
   tl <- sq@tangent_at(degree(0))
   expect_s3_class(tl, "ggdiagram::ob_line")
-  # tangent at east midpoint of a square is vertical (slope undefined / infinite)
-  # i.e., the line should have near-zero x-coefficient (nearly vertical)
+  # at the east vertex, the tangent is the vertical line x = 1
+  expect_equal(tl@xintercept, 1)
+  expect_equal(tl@b, 0)
 })
 
 # style ----
@@ -488,7 +529,10 @@ test_that("ob_ngon get_tibble", {
 
 # geom ----
 test_that("ob_ngon geom", {
-  expect_no_error(ob_ngon()@geom())
+  # a triangle with vertices at 0, 120, and 240 degrees
+  built <- built_data(ob_ngon()@geom())
+  expect_equal(range(built$x), c(-0.5, 1))
+  expect_equal(range(built$y), c(-sqrt(3) / 2, sqrt(3) / 2))
 })
 
 # subsetting ----
@@ -556,7 +600,6 @@ test_that("ob_ngon connection", {
 
 # construction ----
 test_that("ob_intercept construction", {
-  expect_no_error(ob_intercept())
   expect_s3_class(ob_intercept(), "ggdiagram::ob_intercept")
 
   # defaults
@@ -642,7 +685,10 @@ test_that("ob_intercept label", {
 
 # geom ----
 test_that("ob_intercept geom", {
-  expect_no_error(ob_intercept()@geom())
+  # an equilateral triangle of side 1, centered on the origin, point up
+  built <- built_data(ob_intercept()@geom())
+  expect_equal(range(built$x), c(-0.5, 0.5))
+  expect_equal(range(built$y), c(-sqrt(3) / 6, sqrt(3) / 3))
 })
 
 
@@ -650,7 +696,6 @@ test_that("ob_intercept geom", {
 
 # construction ----
 test_that("ob_reuleaux construction", {
-  expect_no_error(ob_reuleaux())
   expect_s3_class(ob_reuleaux(), "ggdiagram::ob_reuleaux")
 
   # defaults
@@ -671,9 +716,12 @@ test_that("ob_reuleaux construction", {
     ob_reuleaux(vertex_radius = c(1, 2)),
     "The vertex_radius property must be of length 1."
   )
-  expect_no_error(get_tibble(ob_reuleaux(vertex_radius = 1)))
+  expect_equal(unique(get_tibble(ob_reuleaux(vertex_radius = 1))$radius), 1)
 
-  expect_no_error(as.geom(ob_reuleaux()))
+  # five arcs through vertices on the unit circle, the first at 90 degrees
+  built <- built_data(as.geom(ob_reuleaux()))
+  expect_equal(max(built$y), 1)
+  expect_equal(range(built$x), c(-cos(pi / 10), cos(pi / 10)))
 })
 
 # angles ----
@@ -687,9 +735,18 @@ test_that("ob_reuleaux central and inscribed angles", {
   expect_equal(rel3@inscribed_angle@degree, 60, tolerance = 1e-10)
 
   expect_equal(rel3@angle_at(ob_point(0, 3)), radian(0.5 * pi))
-  expect_no_error(rel3@normal_at(30))
-  expect_no_error(rel3@normal_at(ob_point(3, 3)))
-  expect_no_error(rel3@normal_at(degree(30)))
+  # the normal point is 1 unit out, on the line from the arc's center (the
+  # opposite vertex) through the point
+  p30 <- rel3@point_at(30)
+  n30 <- rel3@normal_at(30)
+  arc_center <- ob_polar(degree(210), 1)
+  expect_equal(distance(n30, p30), 1)
+  expect_equal(distance(p30, arc_center), rel3@arc_radius)
+  expect_equal(distance(n30, arc_center), rel3@arc_radius + 1)
+  expect_equal(rel3@arc_radius, sqrt(3))
+  expect_equal(rel3@normal_at(degree(30))@xy, n30@xy)
+  # at a point: the normal at that point's angle
+  expect_equal(rel3@normal_at(ob_point(3, 3))@xy, rel3@normal_at(45)@xy)
   expect_equal(rel3@point_at(90), ob_point(0, 1), tolerance = 1e-06)
 
   rel4 <- ob_reuleaux(
@@ -782,8 +839,9 @@ test_that("ob_reuleaux bounding_box", {
 
 # geom ----
 test_that("ob_reuleaux geom via as.geom", {
-  expect_no_error(as.geom(ob_reuleaux(label = ob_label("hello"))))
-  expect_no_error(ob_reuleaux()@geom())
+  expect_length(as.geom(ob_reuleaux(label = ob_label("hello"))), 2)
+  built <- built_data(ob_reuleaux()@geom())
+  expect_equal(range(built$x), c(-cos(pi / 10), cos(pi / 10)))
 })
 
 test_that("bound shapes without a style get the geom's defaults", {
@@ -804,7 +862,7 @@ test_that("bound shapes without a style get the geom's defaults", {
   check_defaults(bind(c(ob_ngon(n = 5, color = "red", linewidth = 2), ob_ngon(n = 5, x = 3))))
   check_defaults(bind(c(ob_reuleaux(color = "red", linewidth = 2), ob_reuleaux(x = 3))))
   # ob_intercept uses the ob_ngon method
-  expect_no_error(get_tibble_defaults(ob_intercept()))
+  expect_true(all(c("x", "y", "group") %in% names(get_tibble_defaults(ob_intercept()))))
   # bind() names the class it does not support
   expect_error(
     bind(c(ob_intercept(), ob_intercept(x = 3))),
@@ -824,7 +882,9 @@ test_that("ob_array makes arrays of regular polygons", {
   bb <- purrr::map(unbind(a), \(s) s@bounding_box)
   expect_equal(bb[[2]]@west@x - bb[[1]]@east@x, 0.5)
   expect_equal(bb[[3]]@west@x - bb[[2]]@east@x, 0.5)
-  expect_no_error(ggplot2::ggplot_build(ggplot2::ggplot() + a))
+  built <- built_data(a)
+  expect_equal(length(unique(built$group)), 3L)
+  expect_equal(unique(as.character(built$colour)), "red")
   expect_error(
     ob_array(ob_ngon(x = 1:2)),
     "needs a shape of length 1, not 2",
@@ -845,7 +905,9 @@ test_that("ob_array makes arrays of Reuleaux polygons", {
   # the copies are spread out (before, bind() put them all at the origin)
   expect_equal(length(unique(round(a@center@y, 6))), 3)
   expect_equal(unique(round(a@center@x, 6)), 0)
-  expect_no_error(ggplot2::ggplot_build(ggplot2::ggplot() + a))
+  built <- built_data(a)
+  expect_equal(length(unique(built$group)), 3L)
+  expect_equal(unique(as.character(built$fill)), "gold")
 })
 
 test_that("ob_reuleaux takes x and y, so bind() keeps positions", {
@@ -876,7 +938,9 @@ test_that("ob_array makes arrays of polygons", {
   # labels are numbered and move with their polygons
   expect_equal(a@label@label, subscript("T", 1:3))
   expect_equal(diff(a@label@center@x), c(2.5, 2.5))
-  expect_no_error(ggplot2::ggplot_build(ggplot2::ggplot() + a))
+  built <- built_data(a)
+  expect_equal(length(unique(built$group)), 3L)
+  expect_equal(range(built$x), c(-2.5, 4.5))
   expect_error(
     ob_array(bind(c(tri, tri))),
     "needs a shape of length 1, not 2",
