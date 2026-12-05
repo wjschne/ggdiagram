@@ -119,7 +119,8 @@ test_that("misc angle", {
   a@turn <- 0.5
   expect_identical(a@turn, 0.5)
 
-  expect_no_error(capture.output(print(a)))
+  # the angle prints in its own unit (degrees), after the turn was set
+  expect_output(print(a), '"180\u00b0"', fixed = TRUE)
 
 })
 
@@ -197,14 +198,20 @@ test_that("trig at specific values", {
 test_that("!= operator", {
   expect_true(degree(90) != degree(45))
   expect_false(degree(90) != degree(90))
-  bind(degree(0))
+  # binding one angle returns it; binding several keeps the first unit
+  expect_identical(bind(degree(0)), degree(0))
+  b <- bind(list(degree(10), radian(pi)))
+  expect_true(S7::S7_inherits(b, degree))
+  expect_equal(b@degree, c(10, 180))
 })
 
-test_that("str and print no error", {
-  expect_no_error(capture.output(str(degree(45))))
-  expect_no_error(capture.output(str(radian(pi))))
-  expect_no_error(capture.output(str(turn(0.5))))
-  expect_no_error(capture.output(print(degree(45))))
+test_that("str and print show the angle in its unit", {
+  expect_output(str(degree(45)), '"45\u00b0"', fixed = TRUE)
+  expect_output(str(radian(pi)), '"\u03c0"', fixed = TRUE)
+  expect_output(str(turn(0.5)), '".50"', fixed = TRUE)
+  expect_output(print(degree(45)), '"45\u00b0"', fixed = TRUE)
+  # angles are shown between 0 and 360 degrees
+  expect_output(print(degree(c(0, 45, 400))), '"0\u00b0"  "45\u00b0" "40\u00b0"', fixed = TRUE)
 })
 
 test_that("bind angles", {
