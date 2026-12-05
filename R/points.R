@@ -362,7 +362,8 @@ S7::method(str, ob_point) <- function(
   object,
   nest.lev = 0,
   additional = TRUE,
-  omit = omit_props(object, include = c("x", "y"))
+  omit = omit_props(object, include = c("x", "y")),
+  ...
 ) {
   str_properties(
     object,
@@ -376,7 +377,8 @@ S7::method(str, ob_polar) <- function(
   object,
   nest.lev = 0,
   additional = TRUE,
-  omit = omit_props(object, include = c("x", "y", "r", 'theta'))
+  omit = omit_props(object, include = c("x", "y", "r", 'theta')),
+  ...
 ) {
   str_properties(
     object,

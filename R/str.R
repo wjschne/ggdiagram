@@ -124,7 +124,8 @@ S7::method(str, class_arrowhead) <- function(
   object,
   nest.lev = 0,
   additional = TRUE,
-  omit = omit_props(object, include = c("x", "y"))
+  omit = omit_props(object, include = c("x", "y")),
+  ...
 ) {
   str_h3("<class_arrowhead>")
 
@@ -146,7 +147,8 @@ S7::method(str, class_margin) <- function(
   object,
   nest.lev = 0,
   additional = FALSE,
-  omit = ""
+  omit = "",
+  ...
 ) {
   str_h3("<class_margin>")
 
@@ -171,7 +173,8 @@ S7::method(str, class_aesthetics_list) <- function(
       "not_mappable",
       "required_aes"
     )
-  )
+  ),
+  ...
 ) {
   str_properties(object, omit = omit, nest.lev = nest.lev)
 }
@@ -180,7 +183,8 @@ S7::method(str, ob_shape_list) <- function(
   object,
   nest.lev = 0,
   additional = TRUE,
-  omit = ""
+  omit = "",
+  ...
 ) {
   str_h1("<ob_shape_list>")
   lapply(S7::S7_data(object), print)

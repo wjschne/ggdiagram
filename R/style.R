@@ -517,7 +517,8 @@ S7::method(str, ob_style) <- function(
   object,
   nest.lev = 0,
   additional = FALSE,
-  omit = NULL
+  omit = NULL,
+  ...
 ) {
   omit_names <- names(props(object))
   omit <- omit %||%

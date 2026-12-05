@@ -574,7 +574,8 @@ S7::method(str, ob_bezier) <- function(
   object,
   nest.lev = 0,
   additional = TRUE,
-  omit = omit_props(object, include = c(""))
+  omit = omit_props(object, include = c("")),
+  ...
 ) {
   str_properties(
     object,

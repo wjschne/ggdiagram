@@ -295,7 +295,8 @@ S7::method(str, class_color) <- function(
   object,
   nest.lev = 0,
   additional = FALSE,
-  omit = omit_props(object, include = c(".data", "color"))
+  omit = omit_props(object, include = c(".data", "color")),
+  ...
 ) {
   str_properties(
     object,

@@ -333,7 +333,8 @@ S7::method(str, ob_polygon) <- function(
   object,
   nest.lev = 0,
   additional = TRUE,
-  omit = omit_props(object, include = c(""))
+  omit = omit_props(object, include = c("")),
+  ...
 ) {
   str_properties(
     object,
@@ -898,7 +899,8 @@ S7::method(str, ob_ngon) <- function(
   object,
   nest.lev = 0,
   additional = FALSE,
-  omit = omit_props(object, include = c("center", "radius", "n", "angle"))
+  omit = omit_props(object, include = c("center", "radius", "n", "angle")),
+  ...
 ) {
   str_properties(object, omit = omit, nest.lev = nest.lev)
 }
@@ -1424,7 +1426,8 @@ S7::method(str, ob_reuleaux) <- function(
   object,
   nest.lev = 0,
   additional = FALSE,
-  omit = omit_props(object, include = c("center", "radius", "n", "angle"))
+  omit = omit_props(object, include = c("center", "radius", "n", "angle")),
+  ...
 ) {
   str_properties(object, omit = omit, nest.lev = nest.lev)
 }

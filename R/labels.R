@@ -483,7 +483,8 @@ S7::method(str, ob_label) <- function(
   object,
   nest.lev = 0,
   additional = TRUE,
-  omit = omit_props(object, include = c("label", "center"))
+  omit = omit_props(object, include = c("label", "center")),
+  ...
 ) {
   str_properties(object, omit = omit, nest.lev = nest.lev)
 }

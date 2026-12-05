@@ -2,7 +2,14 @@ library(testthat)
 library(ggdiagram)
 
 test_that(desc = "polarjust", {
-  expect_no_error(polar2just(degree(45), multiplier = 1))
+  # justification is (1 - cos(angle)) / 2: left (0) to the east, centered
+  # (0.5) to the north and south, right (1) to the west
+  expect_equal(polar2just(degree(0), multiplier = 1), 0)
+  expect_equal(polar2just(degree(45), multiplier = 1), (1 - cos(pi / 4)) / 2)
+  expect_equal(polar2just(degree(90), multiplier = 1), 0.5)
+  expect_equal(polar2just(degree(180), multiplier = 1), 1)
+  # the multiplier stretches it around 0.5
+  expect_equal(polar2just(degree(0), multiplier = 1.2, axis = "h"), -0.1)
 })
 
 
@@ -63,12 +70,16 @@ test_that(desc = "class_arrowhead", {
     ggdiagram:::class_arrowhead(matrix(1)),
     "Arrowheads must be a 2-column numeric matrix\\."
   )
-  expect_no_error(set_default_arrowhead())
-  expect_no_error(set_default_arrowhead(matrix(
-    c(1, 0, 0, 1),
-    nrow = 2,
-    byrow = TRUE
-  )))
+  # set_default_arrowhead() changes the arrowhead that connect() uses, and
+  # with no matrix restores the package's default
+  default_matrix <- unclass(arrowhead())[[1]]
+  m <- matrix(c(1, 0, 0, 1), nrow = 2, byrow = TRUE)
+  old <- set_default_arrowhead(m)
+  expect_equal(unclass(old)[[1]], default_matrix)
+  expect_equal(unclass(arrowhead())[[1]], m)
+  expect_equal(unclass(connect(ob_point(), ob_point(1, 0))@arrow_head[[1]])[[1]], m)
+  set_default_arrowhead()
+  expect_equal(unclass(arrowhead())[[1]], default_matrix)
 })
 
 
@@ -96,36 +107,40 @@ test_that(desc = "distances", {
 
 # str ----
 
-test_that("str no error", {
-  expect_no_error(suppressMessages(capture.output(str(ob_point()))))
-  expect_no_error(suppressMessages(capture.output(str(ob_line()))))
-  expect_no_error(suppressMessages(capture.output(str(ob_circle()))))
-  expect_no_error(suppressMessages(capture.output(str(ob_ellipse()))))
-  expect_no_error(suppressMessages(capture.output(str(ob_rectangle()))))
-  expect_no_error(suppressMessages(capture.output(str(ob_segment(ob_point(
-    0,
-    1:3
-  ))))))
-  expect_no_error(suppressMessages(capture.output(str(ob_arc(
-    start = 0,
-    end = 90,
-    radius = 1,
-    label = "A"
-  )))))
-  expect_no_error(suppressMessages(capture.output(str(ob_bezier(ob_point(
-    c(0, 1, 2),
-    c(0, 2, 0)
-  ))))))
-  expect_no_error(suppressMessages(capture.output(str(ob_path(ob_point(
-    c(0, 1, 2),
-    c(0, 2, 0)
-  ))))))
-  expect_no_error(suppressMessages(capture.output(str(ob_polygon(ob_point(
-    c(0, 1, 2),
-    c(0, 2, 0)
-  ))))))
-  expect_no_error(suppressMessages(capture.output(str(ob_ngon()))))
-  expect_no_error(suppressMessages(capture.output(str(ob_reuleaux()))))
+test_that("str names each object's class", {
+  pts3 <- ob_point(c(0, 1, 2), c(0, 2, 0))
+  objs <- list(
+    ob_point = ob_point(),
+    ob_line = ob_line(),
+    ob_circle = ob_circle(),
+    ob_ellipse = ob_ellipse(),
+    ob_rectangle = ob_rectangle(),
+    ob_segment = ob_segment(ob_point(0, 1:3)),
+    ob_arc = ob_arc(start = 0, end = 90, radius = 1, label = "A"),
+    ob_bezier = ob_bezier(pts3),
+    ob_path = ob_path(pts3),
+    ob_polygon = ob_polygon(pts3),
+    ob_ngon = ob_ngon(),
+    ob_reuleaux = ob_reuleaux()
+  )
+  for (cl in names(objs)) {
+    expect_output(str(objs[[cl]]), paste0("<ggdiagram::", cl, ">"))
+  }
+  expect_output(str(ob_circle(radius = 2)), "@ radius: num 2")
+})
+
+test_that("str works on lists that hold ggdiagram objects", {
+  # before, the str() methods did not take `...`, so str() of a list
+  # failed (e.g., the arrowheads of a connector)
+  objs <- list(
+    arrowhead(), ob_point(), ob_circle(), ob_segment(ob_point(0, 1:2)),
+    ob_label("a"), degree(45), class_color("red"), ob_style(color = "red"),
+    ob_shape_list(list(ob_point(), ob_circle()))
+  )
+  for (o in objs) {
+    expect_output(str(list(o)), "List of 1")
+  }
+  expect_output(str(connect(ob_point(), ob_point(1, 0))@arrow_head), "List of 1")
 })
 
 # bind ----
@@ -150,25 +165,33 @@ test_that("bind", {
 
 # ob_shape_list ----
 test_that("ob_shape_list", {
-  expect_no_error(ob_shape_list(list(ob_point(), ob_circle())))
+  sl0 <- ob_shape_list(list(ob_point(), ob_circle()))
+  expect_length(sl0, 2)
+  expect_true(S7::S7_inherits(sl0[[2]], ob_circle))
   expect_error(
     ob_shape_list(list(3)),
     "All objects must be ggdiagram objects that can be converted to geoms."
   )
   sl <- ob_shape_list(list(ob_point(), ob_circle()))
-  expect_no_error(get_tibble(sl))
+  # one tibble per object
+  tl <- get_tibble(sl)
+  expect_length(tl, 2)
+  expect_equal(c(tl[[2]]$x, tl[[2]]$y, tl[[2]]$r), c(0, 0, 1))
   expect_length(
     bind(ob_shape_list(list(ob_point(), ob_point(1, 1), ob_circle()))),
     2L
   )
-  expect_no_error(get_tibble(list(ob_point(), ob_circle())))
+  # a plain list of objects gives one tibble, with a row per object
+  expect_equal(nrow(get_tibble(list(ob_point(), ob_circle()))), 2L)
 
-  expect_no_error(as.geom(sl))
+  # one layer per object
+  expect_length(as.geom(sl), 2)
+  expect_length(ggplot2::ggplot_build(ggplot2::ggplot() + sl)$data, 2)
 
-  # Binding a uniform shape list is now ob_point
+  # Binding a uniform shape list is now ob_point (before, this check could
+  # not fail: the class was passed as expect_true()'s message)
   expect_true(
-    S7::S7_inherits(bind(ob_shape_list(list(ob_point(), ob_point())))),
-    ob_point
+    S7::S7_inherits(bind(ob_shape_list(list(ob_point(), ob_point()))), ob_point)
   )
 
   # map_ob with shape list
@@ -188,23 +211,33 @@ test_that("ob_array", {
     ob_array(ob_circle(x = 0, y = 1:2), k = 3),
     "`ob_array\\(\\)` needs a shape of length 1, not 2\\."
   )
-  expect_no_error(ob_array(
+  # anchor = "south": the bottom of the array is at the original center
+  a1 <- ob_array(
     ob_circle(x = 0, y = 1, label = "a"),
     k = 3,
     anchor = "south"
-  ))
-  expect_no_error(ob_array(
+  )
+  expect_equal(a1@center@x, c(-3, 0, 3))
+  expect_equal(a1@center@y, c(2, 2, 2))
+  # a label is numbered
+  expect_equal(a1@label@label, subscript("a", 1:3))
+  # labels can be given, as text or as an ob_label, and go at the centers
+  a2 <- ob_array(
     ob_circle(x = 0, y = 1),
     k = 3,
     anchor = "south",
     label = c("a", "b", "c")
-  ))
-  expect_no_error(ob_array(
+  )
+  expect_equal(a2@label@label, c("a", "b", "c"))
+  expect_equal(a2@label@center@x, c(-3, 0, 3))
+  a3 <- ob_array(
     ob_circle(x = 0, y = 1),
     k = 3,
     anchor = "south",
     label = ob_label(letters[1:3])
-  ))
+  )
+  expect_equal(a3@label@label, c("a", "b", "c"))
+  expect_equal(a3@label@center@x, c(-3, 0, 3))
 })
 
 # cardinalpoint ----
@@ -248,7 +281,10 @@ test_that("helpers", {
   expect_identical(ggdiagram:::.simpleCap("aa"), "Aa")
   expect_identical(ggdiagram:::.between(1, 0, 2), TRUE)
 
-  expect_no_error(ggdiagram())
+  g <- ggdiagram()
+  expect_true(inherits(g, "ggplot"))
+  # shapes at the edge are not clipped
+  expect_equal(g$coordinates$clip, "off")
   expect_identical(get_depth("X", "X =~ X1 + X2"), 2L)
   expect_identical(get_depth("X", lavaan::cfa("X =~ X1 + X2")), 2L)
   expect_error(

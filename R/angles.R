@@ -309,7 +309,8 @@ S7::method(str, ob_angle) <- function(
   object,
   nest.lev = 0,
   additional = FALSE,
-  omit = c(".data", "positive", "negative")
+  omit = c(".data", "positive", "negative"),
+  ...
 ) {
   print(c(object))
   invisible(object)
@@ -324,7 +325,8 @@ S7::method(str, radian) <- function(
   object,
   nest.lev = 0,
   additional = FALSE,
-  omit = c(".data", "turn", "degree", "positive", "negative")
+  omit = c(".data", "turn", "degree", "positive", "negative"),
+  ...
 ) {
   print(as.character(object))
   invisible(object)
@@ -334,7 +336,8 @@ S7::method(str, turn) <- function(
   object,
   nest.lev = 0,
   additional = FALSE,
-  omit = c(".data", "degree", "radian", "positive", "negative")
+  omit = c(".data", "degree", "radian", "positive", "negative"),
+  ...
 ) {
   print(as.character(object))
   invisible(object)

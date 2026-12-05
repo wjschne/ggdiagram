@@ -599,7 +599,8 @@ S7::method(str, ob_rectangle) <- function(
   object,
   nest.lev = 0,
   additional = FALSE,
-  omit = omit_props(object, include = c("center", "width", "height"))
+  omit = omit_props(object, include = c("center", "width", "height")),
+  ...
 ) {
   str_properties(object, omit = omit, nest.lev = nest.lev)
 }

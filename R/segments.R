@@ -576,7 +576,8 @@ S7::method(str, ob_segment) <- function(
   object,
   nest.lev = 0,
   additional = FALSE,
-  omit = omit_props(object, include = c("p1", "p2"))
+  omit = omit_props(object, include = c("p1", "p2")),
+  ...
 ) {
   str_properties(object, omit = omit, nest.lev = nest.lev, additional = FALSE)
 }

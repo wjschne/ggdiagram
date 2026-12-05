@@ -756,7 +756,8 @@ S7::method(str, ob_arc) <- function(
   omit = omit_props(
     object,
     include = c("center", "radius", "start", "end", "theta")
-  )
+  ),
+  ...
 ) {
   str_properties(object, omit = omit, nest.lev = nest.lev)
 }

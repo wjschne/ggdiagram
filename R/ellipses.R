@@ -476,7 +476,8 @@ S7::method(str, ob_ellipse) <- function(
   omit = omit_props(
     object,
     include = c("center", "a", "b", "angle", "m1", "m2")
-  )
+  ),
+  ...
 ) {
   str_properties(object, omit = omit, nest.lev = nest.lev)
 }

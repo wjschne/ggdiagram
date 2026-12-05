@@ -85,7 +85,8 @@ recycles its arguments and, when it gets one shape and several labels, makes
 one shape per label.
 
 **CLASS-6: Every shape has the standard methods.**
-`str()` (through `str_properties()`), `get_tibble()`, `get_tibble_defaults()`
+`str()` (through `str_properties()`, with `...` as its last argument, so
+that `str()` of a list that holds the object works), `get_tibble()`, `get_tibble_defaults()`
 (the geom's defaults, for `@tibble` columns the user left empty, taken
 from `default_style_geom_shape()` or `default_style_geom_arrow()` where the
 shape uses those geoms), `[`, and
@@ -347,5 +348,5 @@ set, recorded under DOC-1).
 
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
-| 10 | TEST-1 | Many tests check only `expect_no_error()`, so wrong values pass (`==` for `ob_circle` compared a radius with itself until 2026-12-03). Done: `test-ellipse.R` (71 checks replaced), `test-rectangle.R` (49; found two anchor bugs and an `NA`-angle bug), `test-arc.R` (39; found the hatch spacing bug, and inconsistency 12), `test-polygon.R` (29; found the `inside()` edge bug, the `ob_ngon` `NA`-angle bug, and two `expect_true()` checks that could not fail), and `test-segment.R` (26; found unsimplified equations, such as "y = 1x - 0"). Left, by count of `expect_no_error()`: misc 23, label 22, circle 21, str 19, bezier 15, point 12, line 11, style 10, path 8, angle 5, latex 4, intersections 1, color 1. | Replace them with value checks, one file at a time. |
+| 10 | TEST-1 | Many tests check only `expect_no_error()`, so wrong values pass (`==` for `ob_circle` compared a radius with itself until 2026-12-03). Done: `test-ellipse.R` (71 checks replaced), `test-rectangle.R` (49; found two anchor bugs and an `NA`-angle bug), `test-arc.R` (39; found the hatch spacing bug, and inconsistency 12), `test-polygon.R` (29; found the `inside()` edge bug, the `ob_ngon` `NA`-angle bug, and two `expect_true()` checks that could not fail), `test-segment.R` (26; found unsimplified equations, such as "y = 1x - 0"), and `test-misc.R` (23; found that `str()` of a list holding any ggdiagram object failed, and another `expect_true()` that could not fail). Left, by count of `expect_no_error()`: label 22, circle 21, str 19, bezier 15, point 12, line 11, style 10, path 8, angle 5, latex 4, intersections 1, color 1. | Replace them with value checks, one file at a time. |
 | 12 | ARG-3 | `height` in `@hatch()` is the length of each mark for arcs (`+/- height / 2`) but half the length for segments (`+/- height`); the defaults (0.1 and 0.05) make both 0.1 long. | Decide one meaning; changing either changes plots that set `height`. |
