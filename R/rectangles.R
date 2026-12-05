@@ -41,7 +41,7 @@ rc_styles <- c(
 #' @keywords internal
 #' @noRd
 rc_aesthetics_list <- class_aesthetics_list(
-  geom = ggforce::geom_shape,
+  geom = geom_shape_diagram,
   mappable_bare = character(0),
   mappable_identity = c(
     "color",
@@ -407,7 +407,7 @@ rc_props <- list(
 #' @param angle Rectangle rotation.
 #' @param x overrides x-coordinate in `center@x`
 #' @param y overrides y-coordinate in `center@x`
-#' @param vertex_radius A numeric or unit vector of length one, specifying the corner radius for rounded corners
+#' @param vertex_radius A numeric or unit vector of length one, specifying the corner radius for rounded corners. A number is in plot units, as for the radius of a circle (it is scaled to the panel width, so it is exact when the axes have the same scale, as with `coord_equal()`); a [grid::unit()] such as `grid::unit(3, "mm")` is used as given. Larger than the shape, it erases the shape.
 #' @param style a style object
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> properties passed to `style`
 #' @inherit ob_style params

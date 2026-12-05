@@ -1498,3 +1498,55 @@ connect_default_gradient <- function(s, from, to, color_given, style, dots) {
   }
   s
 }
+
+
+# Shapes with rounded corners ----
+
+#' The geom of shapes that can have rounded corners
+#'
+#' `ggforce::geom_shape()` reads a plain number given as `radius` as a
+#' fraction of the panel width (`"npc"`). A fraction that large first shrinks
+#' a small shape away entirely, so that polygons with `vertex_radius = 0.1`
+#' disappeared. `GeomShapeDiagram` reads a plain number in plot units (as for
+#' the radius of a circle) by converting it to a fraction of the panel's x
+#' range, which is exact when the axes have the same scale (e.g.,
+#' `coord_equal()`). A `grid::unit()` is passed on unchanged.
+#' @keywords internal
+#' @noRd
+GeomShapeDiagram <- ggplot2::ggproto(
+  "GeomShapeDiagram",
+  ggforce::GeomShape,
+  draw_panel = function(
+    self,
+    data,
+    panel_params,
+    coord,
+    expand = 0,
+    radius = 0
+  ) {
+    if (!grid::is.unit(radius) && length(radius) == 1 && !is.na(radius)) {
+      x_range <- panel_params$x.range
+      radius <- if (is.null(x_range) || diff(x_range) == 0) {
+        grid::unit(radius, "mm")
+      } else {
+        grid::unit(radius / abs(diff(x_range)), "npc")
+      }
+    }
+    ggplot2::ggproto_parent(ggforce::GeomShape, self)$draw_panel(
+      data,
+      panel_params,
+      coord,
+      expand = expand,
+      radius = radius
+    )
+  }
+)
+
+#' `ggforce::geom_shape()` with `GeomShapeDiagram` as its geom
+#' @keywords internal
+#' @noRd
+geom_shape_diagram <- function(...) {
+  layer <- ggforce::geom_shape(...)
+  layer$geom <- GeomShapeDiagram
+  layer
+}

@@ -947,3 +947,68 @@ test_that("ob_array makes arrays of polygons", {
     fixed = TRUE
   )
 })
+
+# vertex_radius as a number or a unit ----
+# ggforce reads a plain `radius` as a fraction of the panel, which was big
+# enough to erase small shapes. A number is now in plot units.
+shape_radius <- function(obj, xlim = c(0, 2)) {
+  p <- ggplot2::ggplot() +
+    obj +
+    ggplot2::coord_equal(xlim = xlim, ylim = xlim, expand = FALSE)
+  ggplot2::layer_grob(p, 1)[[1]]$radius
+}
+
+test_that("a numeric vertex_radius is in plot units", {
+  tri <- ob_point(c(0.5, 1.5, 1), c(0.5, 0.5, 1.5))
+  r <- shape_radius(ob_polygon(tri, vertex_radius = 0.1))
+  # 0.1 plot units on a panel 2 units wide is 0.05 of its width
+  expect_true(grid::is.unit(r))
+  expect_equal(grid::unitType(r), "npc")
+  expect_equal(as.numeric(r), 0.05)
+  # the same number on a panel 4 units wide is half as wide
+  expect_equal(
+    as.numeric(shape_radius(ob_polygon(tri, vertex_radius = 0.1), c(0, 4))),
+    0.025
+  )
+  # regular polygons and Reuleaux polygons work the same way
+  expect_equal(
+    as.numeric(shape_radius(
+      ob_ngon(ob_point(1, 1), n = 5, radius = 0.5, vertex_radius = 0.1)
+    )),
+    0.05
+  )
+  expect_equal(
+    as.numeric(shape_radius(
+      ob_reuleaux(ob_point(1, 1), n = 3, radius = 0.5, vertex_radius = 0.1)
+    )),
+    0.05
+  )
+})
+
+test_that("a unit vertex_radius is passed on unchanged", {
+  tri <- ob_point(c(0.5, 1.5, 1), c(0.5, 0.5, 1.5))
+  r <- shape_radius(
+    ob_polygon(tri, vertex_radius = grid::unit(3, "mm"))
+  )
+  expect_equal(grid::unitType(r), "mm")
+  expect_equal(as.numeric(r), 3)
+})
+
+test_that("a polygon with a numeric vertex_radius is still drawn", {
+  tri <- ob_point(c(0.5, 1.5, 1), c(0.5, 0.5, 1.5))
+  p <- ggplot2::ggplot() +
+    ob_polygon(tri, fill = "gold", vertex_radius = 0.1) +
+    ggplot2::coord_equal(xlim = c(0, 2), ylim = c(0, 2), expand = FALSE)
+  grob <- ggplot2::layer_grob(p, 1)[[1]]
+  # makeContent() needs a viewport to convert units to mm
+  grDevices::pdf(NULL)
+  withr::defer(grDevices::dev.off())
+  grid::pushViewport(grid::viewport(
+    width = grid::unit(80, "mm"),
+    height = grid::unit(80, "mm")
+  ))
+  content <- grid::makeContent(grob)
+  # one rounded polygon, whose corners were cut: it has more than 3 vertices
+  expect_s3_class(content, "polygon")
+  expect_gt(length(content$x), 3)
+})

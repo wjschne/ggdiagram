@@ -381,3 +381,31 @@ test_that("ob_rectangle data2shape", {
 
 
 
+
+# vertex_radius as a number or a unit ----
+test_that("a numeric vertex_radius of a rectangle is in plot units", {
+  # ggforce read a plain number as a fraction of the panel, which erased
+  # small shapes
+  draw <- function(r) {
+    p <- ggplot2::ggplot() +
+      ob_rectangle(ob_point(1, 1), width = 1, height = 1, vertex_radius = r) +
+      ggplot2::coord_equal(xlim = c(0, 2), ylim = c(0, 2), expand = FALSE)
+    ggplot2::layer_grob(p, 1)[[1]]
+  }
+  r <- draw(0.2)$radius
+  expect_equal(grid::unitType(r), "npc")
+  expect_equal(as.numeric(r), 0.1)
+  r_mm <- draw(grid::unit(2, "mm"))$radius
+  expect_equal(grid::unitType(r_mm), "mm")
+  expect_equal(as.numeric(r_mm), 2)
+  # the corners are rounded, so the drawn polygon has more than 4 vertices
+  grDevices::pdf(NULL)
+  withr::defer(grDevices::dev.off())
+  grid::pushViewport(grid::viewport(
+    width = grid::unit(80, "mm"),
+    height = grid::unit(80, "mm")
+  ))
+  content <- grid::makeContent(draw(0.2))
+  expect_s3_class(content, "polygon")
+  expect_gt(length(content$x), 4)
+})

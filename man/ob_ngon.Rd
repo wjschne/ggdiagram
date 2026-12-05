@@ -40,7 +40,7 @@ ob_ngon(
 
 \item{apothem}{Distance from center to a side's midpoint (can be used instead of the radius to set size of ngon) \emph{Read-only after creation.}}
 
-\item{vertex_radius}{A numeric or unit vector of length one, specifying the corner radius}
+\item{vertex_radius}{A numeric or unit vector of length one, specifying the corner radius. A number is in plot units, as for the radius of a circle (it is scaled to the panel width, so it is exact when the axes have the same scale, as with \code{coord_equal()}); a \code{\link[grid:unit]{grid::unit()}} such as \code{grid::unit(3, "mm")} is used as given. Larger than the shape, it erases the shape.}
 
 \item{alpha}{numeric value for alpha transparency}
 

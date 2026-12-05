@@ -7,7 +7,7 @@ ob_polygon_styles <- c(
 )
 
 ob_polygon_aesthetics <- class_aesthetics_list(
-  geom = ggforce::geom_shape,
+  geom = geom_shape_diagram,
   mappable_bare = character(0),
   mappable_identity = c(
     "color",
@@ -198,7 +198,7 @@ ob_polygon_props <- list(
 #' @returns ob_polygon object
 #' @param p [`ob_point`] or list of [`ob_point`] objects
 #' @param label A character, angle, or [`ob_label`] object
-#' @param vertex_radius A numeric or unit vector of length one, specifying the corner radius
+#' @param vertex_radius A numeric or unit vector of length one, specifying the corner radius. A number is in plot units, as for the radius of a circle (it is scaled to the panel width, so it is exact when the axes have the same scale, as with `coord_equal()`); a [grid::unit()] such as `grid::unit(3, "mm")` is used as given. Larger than the shape, it erases the shape.
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> properties passed to style
 #' @param style Gets and sets the styles associated with polygons
 #' @prop aesthetics A list of information about the object's aesthetic properties
@@ -216,6 +216,9 @@ ob_polygon_props <- list(
 #' # With rounded corners
 #' ggdiagram() +
 #'   ob_polygon(tri@p, fill = "gold", vertex_radius = grid::unit(3, "mm"))
+#' # A number is in plot units, like the radius of a circle
+#' ggdiagram() +
+#'   ob_polygon(tri@p, fill = "gold", vertex_radius = 0.15)
 #' @template properties
 ob_polygon <- S7::new_class(
   name = "ob_polygon",
@@ -647,7 +650,7 @@ ob_ngon_props <- list(
 #' @param apothem Distance from center to a side's midpoint (can be used instead of the radius to set size of ngon) *Read-only after creation.*
 #' @param angle Angle of rotation for ngon
 #' @param label A character, angle, or label object
-#' @param vertex_radius A numeric or unit vector of length one, specifying the corner radius
+#' @param vertex_radius A numeric or unit vector of length one, specifying the corner radius. A number is in plot units, as for the radius of a circle (it is scaled to the panel width, so it is exact when the axes have the same scale, as with `coord_equal()`); a [grid::unit()] such as `grid::unit(3, "mm")` is used as given. Larger than the shape, it erases the shape.
 #' @param x x-coordinate of center point. If specified, overrides x-coordinate of `@center`.
 #' @param y x-coordinate of center point. If specified, overrides y-coordinate of `@center`.
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> properties passed to style
@@ -921,7 +924,7 @@ S7::method(`[`, ob_ngon) <- function(x, i) {
 #' @param center [`ob_point`] at center
 #' @param width length of side *Read-only after creation.*
 #' @param label A character, angle, or [`ob_label`] object
-#' @param vertex_radius A numeric or unit vector of length one, specifying the vertex radius
+#' @param vertex_radius A numeric or unit vector of length one, specifying the vertex radius. A number is in plot units (see [ob_polygon()]); a [grid::unit()] is used as given.
 #' @prop radius Distance from the center to each vertex. *Settable.*
 #' @prop top Top vertex of triangle
 #' @prop left Left vertex of triangle

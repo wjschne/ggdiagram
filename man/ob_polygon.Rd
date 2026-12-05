@@ -23,7 +23,7 @@ ob_polygon(
 
 \item{label}{A character, angle, or \code{\link{ob_label}} object}
 
-\item{vertex_radius}{A numeric or unit vector of length one, specifying the corner radius}
+\item{vertex_radius}{A numeric or unit vector of length one, specifying the corner radius. A number is in plot units, as for the radius of a circle (it is scaled to the panel width, so it is exact when the axes have the same scale, as with \code{coord_equal()}); a \code{\link[grid:unit]{grid::unit()}} such as \code{grid::unit(3, "mm")} is used as given. Larger than the shape, it erases the shape.}
 
 \item{alpha}{numeric value for alpha transparency}
 
@@ -66,6 +66,9 @@ ggdiagram() + tri
 # With rounded corners
 ggdiagram() +
   ob_polygon(tri@p, fill = "gold", vertex_radius = grid::unit(3, "mm"))
+# A number is in plot units, like the radius of a circle
+ggdiagram() +
+  ob_polygon(tri@p, fill = "gold", vertex_radius = 0.15)
 }
 \section{Additional properties}{
 

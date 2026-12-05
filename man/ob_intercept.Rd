@@ -28,7 +28,7 @@ ob_intercept(
 
 \item{label}{A character, angle, or \code{\link{ob_label}} object}
 
-\item{vertex_radius}{A numeric or unit vector of length one, specifying the vertex radius}
+\item{vertex_radius}{A numeric or unit vector of length one, specifying the vertex radius. A number is in plot units (see \code{\link[=ob_polygon]{ob_polygon()}}); a \code{\link[grid:unit]{grid::unit()}} is used as given.}
 
 \item{alpha}{numeric value for alpha transparency}
 
