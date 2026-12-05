@@ -670,7 +670,7 @@ S7::method(ob_array, ob_point) <- function(
   } else {
     p_anchor <- bb@point_at(anchor)
   }
-  ob_point((p - p_anchor + x)@xy, x@style, ...)
+  ob_point((p - p_anchor + x)@xy, style = x@style, ...)
 }
 
 

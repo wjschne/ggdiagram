@@ -259,3 +259,25 @@ test_that("point misc", {
 
 
 })
+
+# ob_array() keeps the style of a point ----
+test_that("ob_array() of a point keeps its style", {
+  # the style was passed as `y`, so the copies lost their color and size
+  a <- ob_array(ob_point(0, 0, color = "red", size = 5), k = 3)
+  expect_equal(a@x, c(-1, 0, 1))
+  expect_equal(a@y, c(0, 0, 0))
+  expect_equal(a@color, rep("red", 3))
+  expect_equal(a@size, rep(5, 3))
+  # a point with no style gives points with no style
+  expect_equal(ob_array(ob_point(0, 0), k = 2)@color, character(0))
+  # an argument wins over the style (ARG-2a), and `where` moves the copies
+  b <- ob_array(
+    ob_point(1, 1, color = "red"),
+    k = 3,
+    where = "north",
+    color = "blue"
+  )
+  expect_equal(b@color, rep("blue", 3))
+  expect_equal(b@x, c(1, 1, 1))
+  expect_equal(b@y, c(0, 1, 2))
+})

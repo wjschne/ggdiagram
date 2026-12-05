@@ -18,6 +18,7 @@
 
 ## Bug fixes
 
+* `ob_array()` of an `ob_point()` dropped the point's style (e.g., `ob_array(ob_point(0, 0, color = "red"), k = 3)` made points with no color), because the style was passed where `y` goes. The copies now keep the style, and an argument such as `color = "blue"` overrides it.
 * A plain number given as `vertex_radius` made polygons, regular polygons, Reuleaux polygons, and rectangles disappear, because ggforce reads a number as a fraction of the panel width (e.g., `vertex_radius = 0.1` rounded off 10% of the plot, which erased any smaller shape). Only `grid::unit()` values worked. A number is now in plot units, like the radius of a circle, so `ob_polygon(tri, vertex_radius = 0.15)` rounds corners by 0.15 units; this is exact when the axes have the same scale (e.g., `coord_equal()`, the default of `ggdiagram()`). Units such as `grid::unit(3, "mm")` work as before. A radius larger than the shape still erases it.
 * `str()` of a `degree()` angle showed its value in turns (e.g., `0.125` for 45 degrees), including inside shapes (an arc's `@end` of 90 degrees showed as `0.25`). It now shows `"45°"`, as `radian()` and `turn()` angles already showed their own units.
 * `circle_from_3_points()` made three identical circles, instead of one, when the three points were given as one `ob_point` (e.g., `circle_from_3_points(ob_point(c(0, 1, 1), c(3, 1, 7)))`).
