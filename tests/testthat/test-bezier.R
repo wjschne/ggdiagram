@@ -171,6 +171,24 @@ test_that("1 bezier with multiple labels", {
   expect_identical(bz@label@label, letters[1:2])
 })
 
+test_that("the label's center is stored when the curve is made", {
+  # at its position along the drawn curve, as for segments and arcs
+  expect_equal(bz_quad(label = "A")@label@center@xy, ob_point(1, 1)@xy)
+  l25 <- bz_quad(label = ob_label("A", position = 0.25))@label@center
+  expect_equal(c(l25@x, l25@y), c(0.3893, 0.6269), tolerance = 1e-4)
+  # each curve gets its own center
+  two <- ob_bezier(
+    list(ob_point(c(0, 1, 2), c(0, 2, 0)), ob_point(c(0, 1, 2), c(1, 3, 1))),
+    label = "A"
+  )
+  expect_equal(two@label@center@xy, ob_point(c(1, 1), c(1, 2))@xy)
+  # a center that is given is kept, and the label is drawn there
+  bz <- bz_quad(label = ob_label("A", center = ob_point(5, 5)), label_sloped = FALSE)
+  expect_equal(bz@label@center@xy, ob_point(5, 5)@xy)
+  built <- ggplot2::ggplot_build(ggplot2::ggplot() + bz@geom())$data
+  expect_equal(c(built[[2]]$x, built[[2]]$y), c(5, 5))
+})
+
 # set_label_x / set_label_y ----
 
 test_that("set_label_x errors when curve has no label", {
@@ -188,6 +206,10 @@ test_that("set_label_x puts the label on the curve", {
   l25 <- q@set_label_x(0.25)@label@center
   expect_equal(l25@xy, q@midpoint(0.25)@xy)
   expect_equal(l25@y, 4 * (l25@x / 2) * (1 - l25@x / 2))
+  # with no values, the x of the label's own center is used, as for segments
+  q25 <- bz_quad(label = ob_label("X", position = 0.25))
+  expect_equal(q25@set_label_x()@label@center@x, q25@label@center@x)
+  expect_equal(q25@set_label_y()@label@center@y, q25@label@center@y, tolerance = 1e-6)
 })
 
 # Subsetting ----
@@ -291,7 +313,7 @@ test_that("as.geom", {
   expect_length(as.geom(bz), 2)
 
   # with position = NA, the label is not placed along the curve; it stays
-  # at its own center
+  # at its own center, (0, 0)
   l <- ob_label("a", label.padding = ggplot2::margin(1,1,1,1))
   l@position <- NA_real_
 

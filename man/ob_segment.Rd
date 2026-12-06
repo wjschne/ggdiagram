@@ -153,9 +153,9 @@ ggdiagram() + s2
 
 \item{\code{@nudge}}{A function to move the segment by x and y units.}
 
-\item{\code{@set_label_x}}{A function that sets labels to have the same x coordinate. The \code{position} argument can be between 0 and 1, indicating how far along on the first segment the x coordinate is selected. If the \code{x} argument is set, the \code{position} argument is overridden, and the x-coordinate is set directly.}
+\item{\code{@set_label_x}}{A function that sets labels to have the same x coordinate. The \code{position} argument can be between 0 and 1, indicating how far along on the first segment the x coordinate is selected. If the \code{x} argument is set, the \code{position} argument is overridden, and the x-coordinate is set directly. With neither, the x-coordinate of the first label's center is used.}
 
-\item{\code{@set_label_y}}{A function that sets labels to have the same y coordinate. The \code{position} argument can be between 0 and 1, indicating how far along on the first segment the y coordinate is selected. If the \code{y} argument is set, the \code{position} argument is overridden, and the y-coordinate is set directly.}
+\item{\code{@set_label_y}}{A function that sets labels to have the same y coordinate. The \code{position} argument can be between 0 and 1, indicating how far along on the first segment the y coordinate is selected. If the \code{y} argument is set, the \code{position} argument is overridden, and the y-coordinate is set directly. With neither, the y-coordinate of the first label's center is used.}
 
 \item{\code{@tibble}}{Gets a tibble (data.frame) containing parameters and styles used by \code{ggarrow::geom_arrow_segment}}
 }}

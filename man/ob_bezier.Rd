@@ -137,9 +137,9 @@ ob_bezier(control_points, color = "blue")
 
 \item{\code{@point_at_y}}{A function that finds the points where the curves cross the horizontal line at the \code{y} argument. It returns one \code{ob_point} with every crossing (curve by curve, then for each value of \code{y}, in order along the curve), as \code{\link[=intersection]{intersection()}} does. The \code{ob_point} is empty when no curve crosses.}
 
-\item{\code{@set_label_x}}{A function that sets labels to have the same x coordinate. The \code{position} argument can be between 0 and 1, indicating how far along on the first curve the x coordinate is selected. If the \code{x} argument is set, the \code{position} argument is overridden, and the x-coordinate is set directly.}
+\item{\code{@set_label_x}}{A function that sets labels to have the same x coordinate. The \code{position} argument can be between 0 and 1, indicating how far along on the first curve the x coordinate is selected. If the \code{x} argument is set, the \code{position} argument is overridden, and the x-coordinate is set directly. With neither, the x-coordinate of the first label's center is used.}
 
-\item{\code{@set_label_y}}{A function that sets labels to have the same y coordinate. The \code{position} argument can be between 0 and 1, indicating how far along on the first curve the y coordinate is selected. If the \code{y} argument is set, the \code{position} argument is overridden, and the y-coordinate is set directly.}
+\item{\code{@set_label_y}}{A function that sets labels to have the same y coordinate. The \code{position} argument can be between 0 and 1, indicating how far along on the first curve the y coordinate is selected. If the \code{y} argument is set, the \code{position} argument is overridden, and the y-coordinate is set directly. With neither, the y-coordinate of the first label's center is used.}
 
 \item{\code{@tibble}}{Gets a tibble (data.frame) containing parameters and styles used by \code{ggarrow::geom_arrow}.}
 }}

@@ -25,6 +25,20 @@ bz_styles <- c(
 )
 
 
+# The point at `position` (0 to 1) of the drawn length of each curve, the
+# place where a label goes. `position` is recycled over the curves.
+bezier_label_center <- function(object, position) {
+  d <- get_tibble_defaults(object)
+  pos <- rep_len(position, nrow(d))
+  xy <- purrr::map2(d$p_unnest, pos, \(pts, ps) {
+    dist <- c(0, cumsum(sqrt(diff(pts$x)^2 + diff(pts$y)^2)))
+    at <- ps * dist[length(dist)]
+    c(stats::approx(dist, pts$x, xout = at, ties = "ordered")$y,
+      stats::approx(dist, pts$y, xout = at, ties = "ordered")$y)
+  })
+  ob_point(purrr::map_dbl(xy, 1), purrr::map_dbl(xy, 2))
+}
+
 # The points where Bezier curves cross x = value or y = value. Returns one
 # ob_point with every crossing: curve by curve, value by value, in order along
 # each curve. It is empty when nothing crosses, as intersection() is.
@@ -186,9 +200,10 @@ bz_props <- list(
           }
           if (is.null(x)) {
             if (is.null(position)) {
-              position <- 0.5
+              x <- self[1]@label@center@x
+            } else {
+              x <- self[1]@midpoint(position)@x
             }
-            x <- self[1]@midpoint(position)@x
           }
           lc <- map2_ob(self, x, \(s, xx) {
             pp <- s@point_at_x(xx)
@@ -214,9 +229,10 @@ bz_props <- list(
           }
           if (is.null(y)) {
             if (is.null(position)) {
-              position <- 0.5
+              y <- self[1]@label@center@y
+            } else {
+              y <- self[1]@midpoint(position)@y
             }
-            y <- self[1]@midpoint(position)@y
           }
 
           lc <- map2_ob(self, y, \(s, yy) {
@@ -311,8 +327,8 @@ bz_props <- list(
 #' @prop path A path object consisting of the control points
 #' @prop point_at_x A function that finds the points where the curves cross the vertical line at the `x` argument. It returns one `ob_point` with every crossing (curve by curve, then for each value of `x`, in order along the curve), as [intersection()] does. The `ob_point` is empty when no curve crosses.
 #' @prop point_at_y A function that finds the points where the curves cross the horizontal line at the `y` argument. It returns one `ob_point` with every crossing (curve by curve, then for each value of `y`, in order along the curve), as [intersection()] does. The `ob_point` is empty when no curve crosses.
-#' @prop set_label_x A function that sets labels to have the same x coordinate. The `position` argument can be between 0 and 1, indicating how far along on the first curve the x coordinate is selected. If the `x` argument is set, the `position` argument is overridden, and the x-coordinate is set directly.
-#' @prop set_label_y A function that sets labels to have the same y coordinate. The `position` argument can be between 0 and 1, indicating how far along on the first curve the y coordinate is selected. If the `y` argument is set, the `position` argument is overridden, and the y-coordinate is set directly.
+#' @prop set_label_x A function that sets labels to have the same x coordinate. The `position` argument can be between 0 and 1, indicating how far along on the first curve the x coordinate is selected. If the `x` argument is set, the `position` argument is overridden, and the x-coordinate is set directly. With neither, the x-coordinate of the first label's center is used.
+#' @prop set_label_y A function that sets labels to have the same y coordinate. The `position` argument can be between 0 and 1, indicating how far along on the first curve the y coordinate is selected. If the `y` argument is set, the `position` argument is overridden, and the y-coordinate is set directly. With neither, the y-coordinate of the first label's center is used.
 #' @prop tibble Gets a tibble (data.frame) containing parameters and styles used by `ggarrow::geom_arrow`.
 #' @examples
 #' control_points <- ob_point(c(0,1,2,4), c(0,4,0,1))
@@ -445,7 +461,7 @@ ob_bezier <- S7::new_class(
       }
     }
 
-    S7::new_object(
+    bz <- S7::new_object(
       S7::S7_object(),
       p = d$p,
       label = label,
@@ -475,6 +491,16 @@ ob_bezier <- S7::new_class(
       stroke_width = d[["stroke_width"]] %||% stroke_width,
       id = d[["id"]] %||% id
     )
+    # A label with no center goes at its position along the curve, and the
+    # center is stored (as in ob_segment() and ob_arc()).
+    if (
+      S7::S7_inherits(bz@label, ob_label) &&
+        all(bz@label@center == ob_point(0, 0)) &&
+        !anyNA(bz@label@position)
+    ) {
+      bz@label@center <- bezier_label_center(bz, bz@label@position)
+    }
+    bz
   }
 )
 
@@ -578,34 +604,7 @@ S7::method(as.geom, ob_bezier) <- function(x, ...) {
         user_overrides = NULL
       )
     } else {
-      dpos <- tibble::tibble(group = unique(d$group), pos = x@label@position)
-
-      if (is.na(x@label@position)) {
-        d_label <- x@label@tibble
-      } else {
-        d_l <- dplyr::select(x@label@tibble, -c(x, y))
-
-        d_label <- tidyr::unnest(d, p_unnest) |>
-          dplyr::select(x, y, group) |>
-          dplyr::left_join(dpos, by = "group") |>
-          dplyr::mutate(x0 = dplyr::lag(x), y0 = dplyr::lag(y), .by = group) |>
-          dplyr::filter(!is.na(x0)) |>
-          dplyr::mutate(
-            dist_xy = sqrt((x - x0)^2 + (y - y0)^2),
-            p = cumsum(dist_xy) / sum(dist_xy),
-            p0 = dplyr::lag(p, default = 0),
-            .by = group
-          ) |>
-          dplyr::filter(p0 <= pos, pos <= p) |>
-          dplyr::filter(p0 == min(p0), .by = group) |>
-          dplyr::mutate(
-            ppos = (pos - p0) / (p - p0),
-            xpos = x0 + (x - x0) * ppos,
-            ypos = y0 + (y - y0) * ppos
-          ) |>
-          dplyr::select(group, x = xpos, y = ypos) |>
-          dplyr::bind_cols(d_l)
-      }
+      d_label <- x@label@tibble
 
       if ("size" %in% colnames(d_label)) {
         d_label <- dplyr::mutate(d_label, size = size / ggplot2::.pt)
