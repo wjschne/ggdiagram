@@ -107,6 +107,22 @@ S7::method(rotate, list(ob_segment, ob_angle_or_numeric)) <- function(
 }
 
 
+## Rotate brace ----
+S7::method(rotate, list(ob_brace, ob_angle_or_numeric)) <- function(
+  x,
+  theta,
+  origin = ob_point(0, 0),
+  ...
+) {
+  if (!S7::S7_inherits(theta, ob_angle)) {
+    theta <- degree(theta)
+  }
+  x <- brace_move(x, \(p) rotate(p, theta, origin = origin))
+  x@style <- ob_style(...)
+  x
+}
+
+
 ## Rotate centerpoint ----
 S7::method(rotate, list(centerpoint, ob_angle_or_numeric)) <- function(
   x,

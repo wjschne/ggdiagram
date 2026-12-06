@@ -302,6 +302,22 @@ S7::method(connect, list(ob_point, centerpoint)) <- connect_method(
   }
 )
 
+# Connectors from and to braces ----
+
+# A connector starts or ends at a brace's tip.
+
+S7::method(connect, list(ob_brace, S7::class_any)) <- connect_method(
+  \(from, to, args, call) {
+    connect_points(from@tip, to, args)
+  }
+)
+
+S7::method(connect, list(S7::class_any, ob_brace)) <- connect_method(
+  \(from, to, args, call) {
+    connect_points(from, to@tip, args)
+  }
+)
+
 # Connectors between shapes and lines ----
 
 # The connector meets the line at the projection of the shape's center.

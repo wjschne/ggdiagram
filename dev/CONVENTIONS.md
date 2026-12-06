@@ -93,7 +93,9 @@ in `@label@center` (segments, arcs, Bézier curves), so the label can be read
 and moved like any other. Later changes to the shape or to `position` do not
 move it. Text set along a curve (paths, and sloped labels on arcs and
 Bézier curves) starts its run at the same `position`. A `position` (in
-labels and in `midpoint()`) is a fraction of the shape's length.
+labels and in `midpoint()`) is a fraction of the shape's length. Exception:
+a brace's label goes beyond its tip, and the brace's own `position` (also a
+fraction of its length) says where the tip is.
 
 **CLASS-6: Every shape has the standard methods.**
 `str()` (through `str_properties()`, with `...` as its last argument, so

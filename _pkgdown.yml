@@ -10,6 +10,7 @@ reference:
     contents:
       - ob_arc
       - ob_bezier
+      - ob_brace
       - ob_circle
       - ob_covariance
       - ob_ellipse

@@ -27,7 +27,8 @@ The articles rebuild the same structural equation model shapes with `redefault()
 
 ## 2. New shapes
 
-- [ ] `ob_brace()`: a curly brace between two points, with a `bend` (depth) and an optional label at its tip, for grouping indicators or marking a span. Build it from two `ob_bezier` halves, or as a path.
+- [x] `ob_brace()`: a curly brace between two points, with a `bend` (depth) and an optional label at its tip, for grouping indicators or marking a span. Done 2026-12-05: a class of its own (`depth`, `position` for the tip, label beyond the tip), drawn as a path; `connect()` uses the tip.
+  - [ ] Show `ob_brace()` in an article (New-object checklist, DOC-5).
 - [ ] `ob_function()` (or `ob_curve()`): a path traced from a function `f(x)` over a range, so that curves such as normal densities (now drawn with `stat_function()` and a hand-computed rescaling ratio in `gallery.qmd`) can be placed, rotated, rescaled, connected, and labeled like other objects. Decide whether it is a class of its own or a constructor that returns an `ob_path`.
 - [ ] `ob_star()`: an n-pointed star with outer and inner radius, built on the `ob_ngon` design (`centerpoint` parent, `n`, `radius`, `angle`, `vertex_radius`).
 - [ ] `ob_grid()`: evenly spaced lines (or points) over a region, for coordinate backgrounds and geometric constructions. Lowest priority; wait for a use case.

@@ -18,6 +18,7 @@
 
 ## New features
 
+* New `ob_brace()` draws curly braces between two points, for grouping objects (e.g., the indicators of a latent variable) or marking a span. `depth` sets how far the tip sticks out (negative values point it the other way), `position` slides the tip along the brace (default 0.5, the middle), and a label goes beyond the tip. The brace points to the left of the direction from `p1` to `p2`. `connect()` starts or ends at the tip, and `nudge()`, `rotate()`, `rescale()`, `bind()`, and `[` work as for other shapes.
 * `ob_array()` works with `ob_ngon()`, `ob_reuleaux()`, `ob_polygon()`, and `ob_label()`. Polygons are spaced by their bounding boxes and moved with their labels; labels are spaced by `sep` between their centers, and take new text with `label`.
 * `ob_reuleaux()` gains `x` and `y`, which override the coordinates of `center`, as in the other shapes.
 * `ob_path()`, `ob_bezier()`, and `ob_arc()` gain `distort` (a ggarrow distortion, e.g., `"sinewave"`), and `ob_bezier()` and `ob_arc()` gain `force_arrow`, which `ob_segment()` already had. They were silently ignored before. Because `connect()`, `ob_variance()`, and `ob_covariance()` pass their dots on, `connect(arc_bend = ..., distort = "sinewave")` and connectors with `from_offset` or `to_offset` now draw the distortion too.

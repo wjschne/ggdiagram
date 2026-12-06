@@ -92,7 +92,18 @@ S7::method(rescale, ob_segment) <- function(
   x
 }
 
-## Rescale ob_segment ----
+## Rescale ob_brace ----
+S7::method(rescale, ob_brace) <- function(
+    x,
+    scale = 1,
+    origin = ob_point(0, 0)
+) {
+  x <- brace_move(x, \(p) rescale(p, scale = scale, origin = origin))
+  x@depth <- x@depth * scale
+  x
+}
+
+## Rescale ob_shape_list ----
 S7::method(rescale, ob_shape_list) <- function(
     x,
     scale = 1,
