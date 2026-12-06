@@ -68,7 +68,7 @@ ob_label(
 
 \item{lineheight}{Height of line of text}
 
-\item{polar_just}{an angle, polar point, or point that alters hjust and vjust (polar polar_just not stored in style)}
+\item{polar_just}{an angle, polar point, or point that alters hjust and vjust (polar polar_just not stored in style). A number is read as degrees.}
 
 \item{nudge_x}{Horizontal adjustment to nudge labels by.}
 

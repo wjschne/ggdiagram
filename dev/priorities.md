@@ -50,7 +50,7 @@ The articles rebuild the same structural equation model shapes with `redefault()
 - [x] Decide what Bézier `point_at_x()` and `point_at_y()` return. Done 2026-12-05: one `ob_point` with every crossing, empty when none, as `intersection()` returns (CLASS-4).
 - [x] Decide whether a labeled Bézier should store its label's real center rather than a (0, 0) placeholder. Done 2026-12-05: it stores the center when the curve is made, as segments and arcs do (CLASS-5).
 - [x] Decide where a label with `position = NA` goes. Done 2026-12-05: at the middle of every shape when it has no center, as on paths; with a center, at its center (CLASS-5).
-- [ ] Decide how `ob_label()` reads a number given as `polar_just` (CONVENTIONS open inconsistency 13): as radians, as now, or as degrees, as other angles are.
+- [x] Decide how `ob_label()` reads a number given as `polar_just` (CONVENTIONS open inconsistency 13). Done 2026-12-05: as degrees, as `ob_style()` and other angles do (ARG-4).
 - [ ] Decide what `height` means in `@hatch()` (CONVENTIONS open inconsistency 12): the length of each mark (as for arcs) or half of it (as for segments).
 - [ ] Decide what `position` means in a Bézier curve's `midpoint()` (CONVENTIONS open inconsistency 14): the curve's parameter, as now, or a fraction of its length, as for labels, segments, and arcs.
 - [ ] `intersection()` of an arc or Bezier curve with a shape returns the first of the curve's drawn points past the edge, so connectors made with `arc_bend` start and end up to one point spacing (about 0.01 units) off the edge. Consider solving for the crossing exactly (e.g., with `uniroot()` between the two points).

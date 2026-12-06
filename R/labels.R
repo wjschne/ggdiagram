@@ -345,7 +345,7 @@ ob_label <- S7::new_class(
         S7::S7_inherits(polar_just, ob_angle) ||
           is.numeric(polar_just)
       ) {
-        polar_just <- ob_polar(theta = radian(polar_just), r = 1.2)
+        polar_just <- ob_polar(theta = degree(polar_just), r = 1.2)
       }
       hjust <- polar2just(polar_just@theta, polar_just@r, axis = "h")
       vjust <- polar2just(polar_just@theta, polar_just@r, axis = "v")

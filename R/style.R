@@ -192,7 +192,7 @@ columns_compatible <- function(l) {
 #' @param n Number of points in a polygon, circle, arc, or ellipse
 #' @param nudge_x Horizontal adjustment to nudge labels by.
 #' @param nudge_y Vertical adjustment to nudge labels by.
-#' @param polar_just an angle, polar point, or point that alters hjust and vjust (polar polar_just not stored in style)
+#' @param polar_just an angle, polar point, or point that alters hjust and vjust (polar polar_just not stored in style). A number is read as degrees.
 #' @param resect A numeric(1) denoting millimeters or [grid::unit] to shorten the arrow head and fins.
 #' @param resect_fins A numeric(1) denoting millimeters or [grid::unit] to shorten the arrow fins
 #' @param resect_head A numeric(1) denoting millimeters or [grid::unit] to shorten the arrow head.

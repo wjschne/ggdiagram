@@ -124,7 +124,7 @@ ob_style(
 
 \item{nudge_y}{Vertical adjustment to nudge labels by.}
 
-\item{polar_just}{an angle, polar point, or point that alters hjust and vjust (polar polar_just not stored in style)}
+\item{polar_just}{an angle, polar point, or point that alters hjust and vjust (polar polar_just not stored in style). A number is read as degrees.}
 
 \item{resect}{A numeric(1) denoting millimeters or \link[grid:unit]{grid::unit} to shorten the arrow head and fins.}
 
