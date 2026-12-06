@@ -143,7 +143,7 @@ ggdiagram() + s2
 
 \item{\code{@geom}}{A function that converts the object to a geom. Any additional parameters are passed to \code{ggarrow::geom_arrow_segment}.}
 
-\item{\code{@hatch}}{A function that puts hatch (tally) marks on segments. Often used to indicate which segments have the same length. The \code{k} parameter controls how many hatch marks to display. The \code{height} parameter controls how long the hatch mark segment is. The \code{sep} parameter controls the separation between hatch marks when \code{k > 2}. Additional parameters sent to \code{ob_segment}.}
+\item{\code{@hatch}}{A function that puts hatch (tally) marks on segments. Often used to indicate which segments have the same length. The \code{k} parameter controls how many hatch marks to display. The \code{height} parameter is the length of each hatch mark (default 0.1), centered on the line. The \code{sep} parameter controls the separation between hatch marks when \code{k > 2}. Additional parameters sent to \code{ob_segment}.}
 
 \item{\code{@length}}{The number of segments in the segment object}
 

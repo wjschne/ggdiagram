@@ -261,7 +261,7 @@ test_that("ob_segment print", {
 # hatch ----
 test_that("ob_segment hatch", {
   s <- ob_segment(ob_point(0, 0), ob_point(4, 0))
-  # one mark at the midpoint, across the segment, height above and below
+  # one mark at the midpoint, across the segment, height (0.1) long
   h <- s@hatch()
   expect_equal(unname(c(h@p1@x, h@p1@y, h@p2@x, h@p2@y)), c(2, 0.05, 2, -0.05))
   h1 <- s@hatch(k = 1)
@@ -274,8 +274,12 @@ test_that("ob_segment hatch", {
   # marks `sep` apart along the segment
   h2 <- s@hatch(k = 2, sep = 0.1, height = 0.2)
   expect_equal(h2@p1@x, c(1.95, 2.05))
-  expect_equal(h2@p1@y, c(0.2, 0.2))
-  expect_equal(h2@p2@y, c(-0.2, -0.2))
+  # each mark is `height` long, centered on the segment, as on arcs
+  expect_equal(h2@p1@y, c(0.1, 0.1))
+  expect_equal(h2@p2@y, c(-0.1, -0.1))
+  expect_equal(distance(h2), c(0.2, 0.2))
+  a <- ob_arc(radius = 4, start = 0, end = 90)
+  expect_equal(distance(a@hatch(height = 0.2)), 0.2)
 })
 
 # rotate ----

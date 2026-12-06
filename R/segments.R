@@ -126,12 +126,13 @@ sg_props <- list(
       }
     }),
     hatch = S7::new_property(S7::class_function, getter = function(self) {
-      \(k = 1, sep = 0.05, height = 0.05, position = 0.5, ...) {
+      \(k = 1, sep = 0.05, height = 0.1, position = 0.5, ...) {
         h <- map_ob(self, \(s) {
           m <- s@midpoint(position = position)
           p_center <- ob_array(m, k = k, sep = sep, where = s@line@angle)
-          p_top <- p_center + ob_polar(s@line@angle + degree(90), height)
-          p_bottom <- p_center + ob_polar(s@line@angle - degree(90), height)
+          # height is the length of each mark, as for arcs
+          p_top <- p_center + ob_polar(s@line@angle + degree(90), height / 2)
+          p_bottom <- p_center + ob_polar(s@line@angle - degree(90), height / 2)
           ob_segment(p_top, p_bottom, style = s@style)
         })
 
@@ -257,7 +258,7 @@ sg_props <- list(
 #' @prop bounding_box a rectangle that contains all the segments
 #' @prop distance Distance between segment endpoints
 #' @prop geom A function that converts the object to a geom. Any additional parameters are passed to `ggarrow::geom_arrow_segment`.
-#' @prop hatch A function that puts hatch (tally) marks on segments. Often used to indicate which segments have the same length. The `k` parameter controls how many hatch marks to display. The `height` parameter controls how long the hatch mark segment is. The `sep` parameter controls the separation between hatch marks when `k > 2`. Additional parameters sent to `ob_segment`.
+#' @prop hatch A function that puts hatch (tally) marks on segments. Often used to indicate which segments have the same length. The `k` parameter controls how many hatch marks to display. The `height` parameter is the length of each hatch mark (default 0.1), centered on the line. The `sep` parameter controls the separation between hatch marks when `k > 2`. Additional parameters sent to `ob_segment`.
 #' @prop length The number of segments in the segment object
 #' @prop line The line object associated with the segment
 #' @prop midpoint A function that selects 1 or more midpoints of the ob_segment. The `position` argument can be between 0 and 1. Additional arguments are passed to `ob_point`.

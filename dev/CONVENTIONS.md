@@ -179,6 +179,7 @@ other objects let arguments win, and defaults such as `n = 360` and
 | Control-point distance of a curve | `looseness` | `1` |
 | Rotation of control points | `bend` | `0` |
 | Identifier of each shape | `id` | `character(0)` |
+| Length of each hatch mark, centered on the line | `height` in `@hatch()` | `0.1` |
 
 **ARG-3a: Arrows take the same arrow properties.** `ob_segment`, `ob_path`,
 `ob_bezier`, and `ob_arc` take every arrow property ggarrow draws
@@ -363,6 +364,9 @@ Resolved on 2026-12-05, later: 13 (`ob_label()` read a number given as `polar_ju
 
 Resolved on 2026-12-05, later still: 14 (a Bézier curve's `midpoint()` read `position` as the curve's parameter; it now measures along the length, as paths, segments, arcs, and labels do, recorded under CLASS-5).
 
+Resolved on 2026-12-05, last: 12 (`height` in `@hatch()` was the length of each mark for arcs but half of it for segments; it is now the length for both, default 0.1, recorded under ARG-3).
+
+No inconsistencies are open. Add new ones to this table.
+
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
-| 12 | ARG-3 | `height` in `@hatch()` is the length of each mark for arcs (`+/- height / 2`) but half the length for segments (`+/- height`); the defaults (0.1 and 0.05) make both 0.1 long. | Decide one meaning; changing either changes plots that set `height`. |

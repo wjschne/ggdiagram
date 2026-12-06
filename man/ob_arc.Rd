@@ -243,7 +243,7 @@ ob_wedge(start = degree(240), end = degree(300))
 
 \item{\code{@geom}}{A function that converts the object to a geom. Any additional parameters are passed to \code{\link[ggarrow:geom_arrow]{ggarrow::geom_arrow}}.}
 
-\item{\code{@hatch}}{A function that puts hatch (tally) marks on arcs. Often used to indicate which arcs have the same angle. The \code{k} parameter controls how many hatch marks to display. The \code{height} parameter controls how long the hatch mark segment is. The \code{sep} parameter controls the separation between hatch marks when \code{k > 2}. Additional parameters sent to \code{\link{ob_segment}}.}
+\item{\code{@hatch}}{A function that puts hatch (tally) marks on arcs. Often used to indicate which arcs have the same angle. The \code{k} parameter controls how many hatch marks to display. The \code{height} parameter is the length of each hatch mark (default 0.1), centered on the line. The \code{sep} parameter controls the separation between hatch marks when \code{k > 2}. Additional parameters sent to \code{\link{ob_segment}}.}
 
 \item{\code{@length}}{The number of arcs in the arc object}
 

@@ -501,7 +501,7 @@ arc_props <- list(
 #' @prop chord [`ob_segment`] from `start_point` to `end_point`
 #' @prop circle Circle object associated with the arc object
 #' @prop geom A function that converts the object to a geom. Any additional parameters are passed to [`ggarrow::geom_arrow`].
-#' @prop hatch A function that puts hatch (tally) marks on arcs. Often used to indicate which arcs have the same angle. The `k` parameter controls how many hatch marks to display. The `height` parameter controls how long the hatch mark segment is. The `sep` parameter controls the separation between hatch marks when `k > 2`. Additional parameters sent to [`ob_segment`].
+#' @prop hatch A function that puts hatch (tally) marks on arcs. Often used to indicate which arcs have the same angle. The `k` parameter controls how many hatch marks to display. The `height` parameter is the length of each hatch mark (default 0.1), centered on the line. The `sep` parameter controls the separation between hatch marks when `k > 2`. Additional parameters sent to [`ob_segment`].
 #' @prop length The number of arcs in the arc object
 #' @prop midpoint A function that selects 1 or more midpoints of the ob_arc. The `position` argument can be between 0 and 1. Additional arguments are passed to [`ob_point`].
 #' @prop point_at A function that finds a point on the arc at the specified angle.
