@@ -25,20 +25,6 @@ bz_styles <- c(
 )
 
 
-# The point at `position` (0 to 1) of the drawn length of each curve, the
-# place where a label goes. `position` is recycled over the curves.
-bezier_label_center <- function(object, position) {
-  d <- get_tibble_defaults(object)
-  pos <- rep_len(position, nrow(d))
-  xy <- purrr::map2(d$p_unnest, pos, \(pts, ps) {
-    dist <- c(0, cumsum(sqrt(diff(pts$x)^2 + diff(pts$y)^2)))
-    at <- ps * dist[length(dist)]
-    c(stats::approx(dist, pts$x, xout = at, ties = "ordered")$y,
-      stats::approx(dist, pts$y, xout = at, ties = "ordered")$y)
-  })
-  ob_point(purrr::map_dbl(xy, 1), purrr::map_dbl(xy, 2))
-}
-
 # The points where Bezier curves cross x = value or y = value. Returns one
 # ob_point with every crossing: curve by curve, value by value, in order along
 # each curve. It is empty when nothing crosses, as intersection() is.
@@ -323,7 +309,7 @@ bz_props <- list(
 #' @prop bounding_box A rectangle that contains all the bezier curves
 #' @prop geom A function that converts the object to a geom. Any additional parameters are passed to `ggarrow::geom_arrow`.
 #' @prop length The number of curves in the ob_bezier object
-#' @prop midpoint A function that selects 1 or more midpoints of the ob_bezier. The `position` argument can be between 0 and 1. Additional arguments are passed to `ob_point`.
+#' @prop midpoint A function that selects 1 or more midpoints of the ob_bezier. The `position` argument can be between 0 and 1, a fraction of each curve's length. Additional arguments are passed to `ob_point`.
 #' @prop path A path object consisting of the control points
 #' @prop point_at_x A function that finds the points where the curves cross the vertical line at the `x` argument. It returns one `ob_point` with every crossing (curve by curve, then for each value of `x`, in order along the curve), as [intersection()] does. The `ob_point` is empty when no curve crosses.
 #' @prop point_at_y A function that finds the points where the curves cross the horizontal line at the `y` argument. It returns one `ob_point` with every crossing (curve by curve, then for each value of `y`, in order along the curve), as [intersection()] does. The `ob_point` is empty when no curve crosses.
@@ -499,7 +485,7 @@ ob_bezier <- S7::new_class(
     ) {
       pos <- bz@label@position
       pos[is.na(pos)] <- 0.5
-      bz@label@center <- bezier_label_center(bz, pos)
+      bz@label@center <- midpoint(bz, position = rep_len(pos, bz@length))
     }
     bz
   }
@@ -645,11 +631,22 @@ S7::method(midpoint, list(ob_bezier, S7::class_missing)) <- function(
   position = 0.5,
   ...
 ) {
+  # position is a fraction of each curve's length, as for paths, segments,
+  # and arcs. The parameter t is found from the length of a fine polyline.
+  t_grid <- seq(0, 1, length.out = 1001)
   purrr::map2(x@p, position, \(xx, pos) {
-    if (pos < 0 || pos > 1) {
+    if (is.na(pos) || pos < 0 || pos > 1) {
       ob_point(NA_real_, NA_real_, ...)
     } else {
-      ob_point(bezier::bezier(t = pos, p = xx@xy), ...)
+      cp <- xx@xy
+      pts <- bezier::bezier(t = t_grid, p = cp)
+      s <- c(0, cumsum(sqrt(rowSums(diff(pts)^2))))
+      t <- if (s[length(s)] == 0) {
+        pos
+      } else {
+        stats::approx(s / s[length(s)], t_grid, xout = pos, ties = "ordered")$y
+      }
+      ob_point(bezier::bezier(t = t, p = cp), ...)
     }
   }) |>
     bind()

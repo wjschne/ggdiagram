@@ -129,7 +129,7 @@ ob_bezier(control_points, color = "blue")
 
 \item{\code{@length}}{The number of curves in the ob_bezier object}
 
-\item{\code{@midpoint}}{A function that selects 1 or more midpoints of the ob_bezier. The \code{position} argument can be between 0 and 1. Additional arguments are passed to \code{ob_point}.}
+\item{\code{@midpoint}}{A function that selects 1 or more midpoints of the ob_bezier. The \code{position} argument can be between 0 and 1, a fraction of each curve's length. Additional arguments are passed to \code{ob_point}.}
 
 \item{\code{@path}}{A path object consisting of the control points}
 

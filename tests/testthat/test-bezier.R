@@ -82,22 +82,34 @@ test_that("path is an ob_path", {
 
 # midpoint ----
 
-test_that("midpoint at t = 0 returns start point", {
+test_that("midpoint at position 0 returns start point", {
   mp <- bz_quad()@midpoint(0)
   expect_equal(mp@x, 0, tolerance = 1e-6)
   expect_equal(mp@y, 0, tolerance = 1e-6)
 })
 
-test_that("midpoint at t = 0.5 returns curve midpoint", {
+test_that("midpoint at position 0.5 returns curve midpoint", {
   mp <- midpoint(bz_quad())
   expect_equal(mp@x, 1, tolerance = 1e-6)
   expect_equal(mp@y, 1, tolerance = 1e-6)
 })
 
-test_that("midpoint at t = 1 returns end point", {
+test_that("midpoint at position 1 returns end point", {
   mp <- bz_quad()@midpoint(1)
   expect_equal(mp@x, 2, tolerance = 1e-6)
   expect_equal(mp@y, 0, tolerance = 1e-6)
+})
+
+test_that("midpoint position is a fraction of the curve's length", {
+  # the arch (2t, 4t(1 - t)) is a quarter of its length long at
+  # (0.3892613, 0.6269983), found by integrating its speed; t = 0.25 would
+  # give (0.5, 0.75)
+  mp <- bz_quad()@midpoint(0.25)
+  expect_equal(c(mp@x, mp@y), c(0.3892613, 0.6269983), tolerance = 1e-5)
+  # outside 0 to 1, or missing, gives NA
+  expect_true(all(is.na(bz_quad()@midpoint(c(-0.1, 1.1, NA))@x)))
+  # a curve with no length returns its point
+  expect_equal(midpoint(ob_bezier(ob_point(c(1, 1, 1), c(2, 2, 2))))@xy, ob_point(1, 2)@xy)
 })
 
 test_that("functional @midpoint() matches midpoint() generic", {
@@ -175,7 +187,7 @@ test_that("the label's center is stored when the curve is made", {
   # at its position along the drawn curve, as for segments and arcs
   expect_equal(bz_quad(label = "A")@label@center@xy, ob_point(1, 1)@xy)
   l25 <- bz_quad(label = ob_label("A", position = 0.25))@label@center
-  expect_equal(c(l25@x, l25@y), c(0.3893, 0.6269), tolerance = 1e-4)
+  expect_equal(l25@xy, bz_quad()@midpoint(0.25)@xy)
   # each curve gets its own center
   two <- ob_bezier(
     list(ob_point(c(0, 1, 2), c(0, 2, 0)), ob_point(c(0, 1, 2), c(1, 3, 1))),

@@ -92,7 +92,8 @@ shape is made, and that center is stored
 in `@label@center` (segments, arcs, Bézier curves), so the label can be read
 and moved like any other. Later changes to the shape or to `position` do not
 move it. Text set along a curve (paths, and sloped labels on arcs and
-Bézier curves) starts its run at the same `position`.
+Bézier curves) starts its run at the same `position`. A `position` (in
+labels and in `midpoint()`) is a fraction of the shape's length.
 
 **CLASS-6: Every shape has the standard methods.**
 `str()` (through `str_properties()`, with `...` as its last argument, so
@@ -360,7 +361,8 @@ Resolved on 2026-12-05: 10 (every `expect_no_error()` check in the tests, 366 in
 
 Resolved on 2026-12-05, later: 13 (`ob_label()` read a number given as `polar_just` as radians; it now reads degrees, as `ob_style()` already did and ARG-4 asks).
 
+Resolved on 2026-12-05, later still: 14 (a Bézier curve's `midpoint()` read `position` as the curve's parameter; it now measures along the length, as paths, segments, arcs, and labels do, recorded under CLASS-5).
+
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
 | 12 | ARG-3 | `height` in `@hatch()` is the length of each mark for arcs (`+/- height / 2`) but half the length for segments (`+/- height`); the defaults (0.1 and 0.05) make both 0.1 long. | Decide one meaning; changing either changes plots that set `height`. |
-| 14 | ARG-3 | `position` in a Bézier curve's `midpoint()` (and so in `@set_label_x(position = )` and `@set_label_y(position = )`) is the curve's parameter `t`, but a label's `position` (CLASS-5) and `midpoint()` of segments and arcs are fractions of the length: on the arch through (0, 0), (1, 2), (2, 0), `midpoint(0.25)` is (0.5, 0.75) while a label at position 0.25 sits at (0.389, 0.627). | Measure Bézier `midpoint()` along the length, as for the other shapes; this moves points and labels placed with a `position` other than 0, 0.5 (on symmetric curves), or 1. |
