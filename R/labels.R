@@ -232,7 +232,7 @@ lb_props <- list(
 #' @param style a style list
 #' @param plot_point plot center [ob_point] (default = FALSE)
 #' @param spacing letter spacing for labels used with ob_path and ob_bezier
-#' @param position position (0 to 1). Used to position a label on an [ob_segment], [ob_arc], [ob_path], or [ob_bezier]
+#' @param position position (0 to 1). Used to position a label on an [ob_segment], [ob_arc], [ob_path], or [ob_bezier] that is not given a `center`. `NA` means the middle (0.5).
 #' @param x x-coordinate of center point. If specified, overrides x-coordinate of `@center`
 #' @param y x-coordinate of center point. If specified, overrides y-coordinate of `@center`
 #' @inherit ob_style params

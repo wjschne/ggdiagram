@@ -312,8 +312,7 @@ test_that("as.geom", {
   bz <- bz_quad(label = ob_label("a"))
   expect_length(as.geom(bz), 2)
 
-  # with position = NA, the label is not placed along the curve; it stays
-  # at its own center, (0, 0)
+  # with position = NA and no center, the label goes at the middle, (1, 1)
   l <- ob_label("a", label.padding = ggplot2::margin(1,1,1,1))
   l@position <- NA_real_
 
@@ -322,7 +321,17 @@ test_that("as.geom", {
   g <- as.geom(bz)
   expect_length(g, 2)
   built <- ggplot2::ggplot_build(ggplot2::ggplot() + g)$data
-  expect_equal(c(built[[2]]$x, built[[2]]$y), c(0, 0))
+  expect_equal(c(built[[2]]$x, built[[2]]$y), c(1, 1))
+})
+
+test_that("a sloped label runs along the curve from its position", {
+  hjust_of <- function(bz) {
+    unique(ggplot2::ggplot_build(ggplot2::ggplot() + bz@geom())$data[[2]]$hjust)
+  }
+  expect_equal(hjust_of(bz_quad(label = ob_label("A", position = 0.25))), 0.25)
+  l <- ob_label("A")
+  l@position <- NA_real_
+  expect_equal(hjust_of(bz_quad(label = l)), 0.5)
 })
 
 

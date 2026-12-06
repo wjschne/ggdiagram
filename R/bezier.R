@@ -491,14 +491,15 @@ ob_bezier <- S7::new_class(
       stroke_width = d[["stroke_width"]] %||% stroke_width,
       id = d[["id"]] %||% id
     )
-    # A label with no center goes at its position along the curve, and the
-    # center is stored (as in ob_segment() and ob_arc()).
+    # A label with no center goes at its position along the curve (the
+    # middle if position is NA), and the center is stored (CLASS-5).
     if (
       S7::S7_inherits(bz@label, ob_label) &&
-        all(bz@label@center == ob_point(0, 0)) &&
-        !anyNA(bz@label@position)
+        all(bz@label@center == ob_point(0, 0))
     ) {
-      bz@label@center <- bezier_label_center(bz, bz@label@position)
+      pos <- bz@label@position
+      pos[is.na(pos)] <- 0.5
+      bz@label@center <- bezier_label_center(bz, pos)
     }
     bz
   }
@@ -580,6 +581,15 @@ S7::method(as.geom, ob_bezier) <- function(x, ...) {
           dplyr::select(x@label@tibble, -c(x, y))
         ) |>
         tidyr::unnest(data)
+
+      if (!("hjust" %in% colnames(d_label))) {
+        pos <- x@label@position
+        pos[is.na(pos)] <- 0.5
+        d_label <- dplyr::mutate(
+          d_label,
+          hjust = rep_len(pos, dplyr::n_distinct(group))[match(group, unique(group))]
+        )
+      }
 
       if ("size" %in% colnames(d_label)) {
         d_label <- dplyr::mutate(d_label, size = size / ggplot2::.pt)

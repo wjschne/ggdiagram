@@ -94,6 +94,13 @@ test_that("ob_segment midpoint", {
   expect_identical(s@midpoint(), midpoint(s))
 })
 
+test_that("a label with position = NA and no center goes at the middle", {
+  l <- ob_label("A")
+  l@position <- NA_real_
+  s <- ob_segment(ob_point(0, 0), ob_point(3, 4), label = l)
+  expect_equal(s@label@center@xy, ob_point(1.5, 2)@xy)
+})
+
 # line ----
 test_that("ob_segment line property", {
   # slope = -2, intercept = 3  (from (0,3) to (1,1))

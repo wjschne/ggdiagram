@@ -87,10 +87,12 @@ One object holds any number of shapes, one row each in `@tibble`.
 combines objects of one class, and `unbind()` splits them. A constructor
 recycles its arguments and, when it gets one shape and several labels, makes
 one shape per label. A label given with no `center` is placed at its
-`position` along the shape when the shape is made, and that center is stored
+`position` along the shape (the middle when `position` is `NA`) when the
+shape is made, and that center is stored
 in `@label@center` (segments, arcs, Bézier curves), so the label can be read
 and moved like any other. Later changes to the shape or to `position` do not
-move it.
+move it. Text set along a curve (paths, and sloped labels on arcs and
+Bézier curves) starts its run at the same `position`.
 
 **CLASS-6: Every shape has the standard methods.**
 `str()` (through `str_properties()`, with `...` as its last argument, so

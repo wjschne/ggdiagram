@@ -463,6 +463,7 @@ ob_segment <- S7::new_class(
 
     if (S7::S7_inherits(label, ob_label)) {
       pos <- label@position
+      pos[is.na(pos)] <- 0.5
       if (all(label@center == ob_point(0, 0))) {
         label@center <- midpoint(p1, p2, position = pos)
       }

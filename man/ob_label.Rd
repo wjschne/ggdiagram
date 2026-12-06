@@ -86,7 +86,7 @@ ob_label(
 
 \item{plot_point}{plot center \link{ob_point} (default = FALSE)}
 
-\item{position}{position (0 to 1). Used to position a label on an \link{ob_segment}, \link{ob_arc}, \link{ob_path}, or \link{ob_bezier}}
+\item{position}{position (0 to 1). Used to position a label on an \link{ob_segment}, \link{ob_arc}, \link{ob_path}, or \link{ob_bezier} that is not given a \code{center}. \code{NA} means the middle (0.5).}
 
 \item{spacing}{letter spacing for labels used with ob_path and ob_bezier}
 

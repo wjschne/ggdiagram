@@ -685,12 +685,15 @@ ob_arc <- S7::new_class(
 
     if (S7::S7_inherits(label, ob_label)) {
       if (all(label@center@x == 0) && all(label@center@y == 0)) {
-        m <- start + ((end - start) * label@position)
+        pos <- label@position
+        pos[is.na(pos)] <- 0.5
+        m <- start + ((end - start) * pos)
         label@center <- center + ob_polar(theta = m, r = radius)
 
         if (all(label_sloped)) {
+          # text along the arc starts its run at position, as on paths
           if (all(length(label@hjust) == 0)) {
-            label@hjust <- 0.5
+            label@hjust <- pos
           }
 
           if (all(length(label@vjust) == 0)) {
@@ -821,7 +824,9 @@ S7::method(as.geom, ob_arc) <- function(x, ...) {
         )
 
       if (!("hjust" %in% colnames(d))) {
-        d <- dplyr::mutate(d, hjust = x@label@position) # nocov
+        pos <- x@label@position
+        pos[is.na(pos)] <- 0.5
+        d <- dplyr::mutate(d, hjust = pos)
       }
 
       d <- tidyr::unnest(d, data)

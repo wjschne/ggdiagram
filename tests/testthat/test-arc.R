@@ -99,6 +99,19 @@ test_that("ob_arc arc_length", {
   expect_equal(a_half@arc_length, pi, tolerance = 1e-10)
 })
 
+test_that("a label with position = NA and no center goes at the middle", {
+  l <- ob_label("A")
+  l@position <- NA_real_
+  a <- ob_arc(start = 0, end = 90, radius = 2, label = l)
+  expect_equal(a@label@center@xy, ob_point(sqrt(2), sqrt(2))@xy)
+  # sloped text runs along the arc from its position
+  expect_equal(ob_arc(end = 180, label = l, label_sloped = TRUE)@label@hjust, 0.5)
+  a25 <- ob_arc(end = 180, label = ob_label("A", position = 0.25), label_sloped = TRUE)
+  expect_equal(a25@label@hjust, 0.25)
+  built <- ggplot2::ggplot_build(ggplot2::ggplot() + a25@geom())$data[[2]]
+  expect_equal(unique(built$hjust), 0.25)
+})
+
 # derived: midpoint ----
 test_that("ob_arc midpoint", {
   a <- ob_arc(start = 0, end = 90, radius = 2)
