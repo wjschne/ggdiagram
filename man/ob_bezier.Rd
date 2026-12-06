@@ -133,9 +133,9 @@ ob_bezier(control_points, color = "blue")
 
 \item{\code{@path}}{A path object consisting of the control points}
 
-\item{\code{@point_at_x}}{A function that finds the point on each curve where x is equal to the \code{x} argument.}
+\item{\code{@point_at_x}}{A function that finds the points where the curves cross the vertical line at the \code{x} argument. It returns one \code{ob_point} with every crossing (curve by curve, then for each value of \code{x}, in order along the curve), as \code{\link[=intersection]{intersection()}} does. The \code{ob_point} is empty when no curve crosses.}
 
-\item{\code{@point_at_y}}{A function that finds the point on each curve where y is equal to the \code{y} argument.}
+\item{\code{@point_at_y}}{A function that finds the points where the curves cross the horizontal line at the \code{y} argument. It returns one \code{ob_point} with every crossing (curve by curve, then for each value of \code{y}, in order along the curve), as \code{\link[=intersection]{intersection()}} does. The \code{ob_point} is empty when no curve crosses.}
 
 \item{\code{@set_label_x}}{A function that sets labels to have the same x coordinate. The \code{position} argument can be between 0 and 1, indicating how far along on the first curve the x coordinate is selected. If the \code{x} argument is set, the \code{position} argument is overridden, and the x-coordinate is set directly.}
 

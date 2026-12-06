@@ -25,6 +25,45 @@ bz_styles <- c(
 )
 
 
+# The points where Bezier curves cross x = value or y = value. Returns one
+# ob_point with every crossing: curve by curve, value by value, in order along
+# each curve. It is empty when nothing crosses, as intersection() is.
+bezier_point_at <- function(object, value, axis = c("x", "y"), call = rlang::caller_env()) {
+  axis <- match.arg(axis)
+  if (!is.numeric(value)) {
+    cli::cli_abort("{.arg {axis}} must be numeric, not {.obj_type_friendly {value}}.", call = call)
+  }
+  j <- if (axis == "x") 1 else 2
+  value <- value[!is.na(value)]
+  t_grid <- seq(0, 1, length.out = 1001)
+  xy <- purrr::map(object@p, \(p) {
+    cp <- p@xy
+    purrr::map(value, \(v) {
+      f <- \(t) bezier::bezier(t, p = cp)[, j] - v
+      ft <- f(t_grid)
+      # grid points on the line, then sign changes solved between grid points
+      bracket <- which(ft[-length(ft)] * ft[-1] < 0)
+      roots <- purrr::map_dbl(bracket, \(i) {
+        stats::uniroot(f, t_grid[c(i, i + 1)], tol = 1e-12)$root
+      })
+      tt <- sort(c(t_grid[ft == 0], roots))
+      if (length(tt) == 0) {
+        return(NULL)
+      }
+      m <- bezier::bezier(tt, p = cp)
+      m[, j] <- v
+      m
+    })
+  }) |>
+    purrr::list_flatten() |>
+    purrr::compact()
+  if (length(xy) == 0) {
+    return(ob_point(numeric(0), numeric(0)))
+  }
+  m <- do.call(rbind, xy)
+  ob_point(m[, 1], m[, 2])
+}
+
 bz_props <- list(
   # primary ----
   primary = list(
@@ -126,69 +165,7 @@ bz_props <- list(
       S7::class_function,
       getter = function(self) {
         \(x = 0, ...) {
-          xx <- x
-          first_pass <- get_tibble(self) |>
-            dplyr::left_join(
-              self@tibble |> dplyr::select(group, n, p),
-              by = dplyr::join_by(group)
-            ) |>
-            dplyr::mutate(
-              t = purrr::map(n, \(nn) {
-                seq(0, 1, length.out = nn)
-              })
-            ) |>
-            tidyr::unnest(c(p_unnest, t)) |>
-            dplyr::mutate(
-              x1 = dplyr::lead(x),
-              t1 = dplyr::lead(t),
-              rowid = dplyr::row_number(),
-              .by = group
-            ) |>
-            dplyr::filter(!is.na(x1)) |>
-            dplyr::filter(
-              ((x <= xx) & (x1 > xx)) |
-                ((x > xx) & (x1 <= xx)) |
-                ((x == xx) & ((rowid == 1) | (rowid == n - 1)))
-            )
-
-          if (nrow(first_pass) == 0) {
-            return(NULL)
-          }
-
-          second_pass <- first_pass |>
-            dplyr::mutate(group1 = dplyr::row_number(), .by = group) |>
-            dplyr::mutate(
-              my_point = purrr::pmap(
-                list(p = p, t = t, t1 = t1, n = n, rowid = rowid),
-                \(p, t, t1, n, rowid) {
-                  bezier::bezier(seq(t, t1, length.out = 100), p = p@xy) |>
-                    `colnames<-`(c("x", "y")) |>
-                    tibble::as_tibble() |>
-                    dplyr::mutate(x1 = dplyr::lead(x)) |>
-                    dplyr::filter(!is.na(x1)) |>
-                    dplyr::filter(
-                      ((x <= xx) & (x1 > xx)) |
-                        ((x > xx) & (x1 <= xx)) |
-                        ((x == xx) & ((rowid == 1) | (rowid == n - 1)))
-                    ) |>
-                    dplyr::select(-x1)
-                }
-              )
-            ) |>
-            dplyr::select(-x, -y) |>
-            tidyr::unnest(my_point) |>
-            dplyr::select(group, x, y) |>
-            tidyr::nest(.by = group) |>
-            dplyr::mutate(
-              p = purrr::map(data, ggdiagram::data2shape, shape = ob_point)
-            ) |>
-            dplyr::mutate(n = purrr::map_int(data, nrow))
-
-          if (all(second_pass$n == 1)) {
-            bind(second_pass$p)
-          } else {
-            second_pass$p
-          }
+          bezier_point_at(self, x, axis = "x")
         }
       }
     ),
@@ -196,71 +173,7 @@ bz_props <- list(
       S7::class_function,
       getter = function(self) {
         \(y = 0, ...) {
-          yy <- y
-          first_pass <- get_tibble(self) |>
-            dplyr::left_join(
-              self@tibble |> dplyr::select(group, n, p),
-              by = dplyr::join_by(group)
-            ) |>
-            dplyr::mutate(
-              t = purrr::map(n, \(nn) {
-                seq(0, 1, length.out = nn)
-              })
-            ) |>
-            tidyr::unnest(c(p_unnest, t)) |>
-            dplyr::mutate(
-              y1 = dplyr::lead(y),
-              t1 = dplyr::lead(t),
-              rowid = dplyr::row_number(),
-              .by = group
-            ) |>
-            dplyr::filter(!is.na(y1)) |>
-            dplyr::filter(
-              ((y <= yy) & (y1 > yy)) |
-                ((y > yy) & (y1 <= yy)) |
-                ((y == yy) & (rowid == 1)) |
-                ((y1 == yy) & (rowid == n - 1))
-            )
-
-          if (nrow(first_pass) == 0) {
-            return(NULL)
-          }
-
-          second_pass <- first_pass |>
-            dplyr::mutate(group1 = dplyr::row_number(), .by = group) |>
-            dplyr::mutate(
-              my_point = purrr::pmap(
-                list(p = p, t = t, t1 = t1, n = n, rowid = rowid),
-                \(p, t, t1, n, rowid) {
-                  bezier::bezier(seq(t, t1, length.out = 100), p = p@xy) |>
-                    `colnames<-`(c("x", "y")) |>
-                    tibble::as_tibble() |>
-                    dplyr::mutate(y1 = dplyr::lead(y)) |>
-                    dplyr::filter(!is.na(y1)) |>
-                    dplyr::filter(
-                      ((y <= yy) & (y1 > yy)) |
-                        ((y > yy) & (y1 <= yy)) |
-                        ((y == yy) & (rowid == 1)) |
-                        ((y1 == yy) & (rowid == n - 1))
-                    ) |>
-                    dplyr::select(-y1)
-                }
-              )
-            ) |>
-            dplyr::select(-x, -y) |>
-            tidyr::unnest(my_point) |>
-            dplyr::select(group, x, y) |>
-            tidyr::nest(.by = group) |>
-            dplyr::mutate(
-              p = purrr::map(data, ggdiagram::data2shape, shape = ob_point)
-            ) |>
-            dplyr::mutate(n = purrr::map_int(data, nrow))
-
-          if (all(second_pass$n == 1)) {
-            bind(second_pass$p)
-          } else {
-            second_pass$p
-          }
+          bezier_point_at(self, y, axis = "y")
         }
       }
     ),
@@ -279,10 +192,8 @@ bz_props <- list(
           }
           lc <- map2_ob(self, x, \(s, xx) {
             pp <- s@point_at_x(xx)
-            if (is.null(pp)) {
+            if (pp@length == 0) {
               pp <- ob_point(NA_real_, NA_real_)
-            } else {
-              pp <- bind(pp)
             }
             pp[1]
           })
@@ -310,10 +221,8 @@ bz_props <- list(
 
           lc <- map2_ob(self, y, \(s, yy) {
             pp <- s@point_at_y(yy)
-            if (is.null(pp)) {
+            if (pp@length == 0) {
               pp <- ob_point(NA_real_, NA_real_)
-            } else {
-              pp <- bind(pp)
             }
             pp[1]
           })
@@ -400,8 +309,8 @@ bz_props <- list(
 #' @prop length The number of curves in the ob_bezier object
 #' @prop midpoint A function that selects 1 or more midpoints of the ob_bezier. The `position` argument can be between 0 and 1. Additional arguments are passed to `ob_point`.
 #' @prop path A path object consisting of the control points
-#' @prop point_at_x A function that finds the point on each curve where x is equal to the `x` argument.
-#' @prop point_at_y A function that finds the point on each curve where y is equal to the `y` argument.
+#' @prop point_at_x A function that finds the points where the curves cross the vertical line at the `x` argument. It returns one `ob_point` with every crossing (curve by curve, then for each value of `x`, in order along the curve), as [intersection()] does. The `ob_point` is empty when no curve crosses.
+#' @prop point_at_y A function that finds the points where the curves cross the horizontal line at the `y` argument. It returns one `ob_point` with every crossing (curve by curve, then for each value of `y`, in order along the curve), as [intersection()] does. The `ob_point` is empty when no curve crosses.
 #' @prop set_label_x A function that sets labels to have the same x coordinate. The `position` argument can be between 0 and 1, indicating how far along on the first curve the x coordinate is selected. If the `x` argument is set, the `position` argument is overridden, and the x-coordinate is set directly.
 #' @prop set_label_y A function that sets labels to have the same y coordinate. The `position` argument can be between 0 and 1, indicating how far along on the first curve the y coordinate is selected. If the `y` argument is set, the `position` argument is overridden, and the y-coordinate is set directly.
 #' @prop tibble Gets a tibble (data.frame) containing parameters and styles used by `ggarrow::geom_arrow`.

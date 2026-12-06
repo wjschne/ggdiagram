@@ -9,6 +9,7 @@
 * `ob_variance()` and `ob_covariance()` gain a `style` argument (a style passed in `...` was used before, but their defaults overrode it).
 * Arrowheads on `ob_path()`, `ob_bezier()`, and `ob_arc()` now default to `arrowhead_length = 7`, the default of `ob_segment()` and `connect()`. They used ggarrow's default of 4, so the same arrow drawn with `ob_arc()` and with `connect(arc_bend = ...)` had different heads. Plots with these arrows have larger heads; set `arrowhead_length = 4` (or put it in a style) for the old size.
 * `ob_covariance()` takes `arrowhead_length = 7` instead of `length_head = 7` and `length_fins = 7`, like `ob_variance()` and `connect()`. The arrows look the same. `length_head` and `length_fins` still work when named, and override `arrowhead_length` for each end.
+* The `point_at_x()` and `point_at_y()` functions of `ob_bezier()` now always return one `ob_point` with every crossing (curve by curve, then for each value, in order along each curve), as `intersection()` does. Before, they returned `NULL` when nothing crossed, an `ob_point` when every curve crossed once, and otherwise a list of `ob_point`s with no entry for curves that did not cross, so the entries could not be matched to curves. Test for no crossing with `p@length == 0` instead of `is.null(p)`, and use `bz[i]@point_at_x(x)` for the crossings of one curve. The crossings are now solved exactly; before, they were points of the drawn curve, up to about 0.004 units off. Several values (e.g., `point_at_x(c(0.5, 1))`) returned `NULL` before; each is now used.
 
 ## New features
 

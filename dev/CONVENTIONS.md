@@ -75,7 +75,11 @@ They are called with `@` (e.g., `c1@point_at(45)`). Functions that find
 something at a location are named `<thing>_at` (`point_at`, `normal_at`,
 `tangent_at`, `angle_at`); functions that make a related shape are named for
 the shape (`arc`). Angles are accepted as numbers (degrees) or `ob_angle`
-objects and converted with `degree()`.
+objects and converted with `degree()`. Functions that find where shapes
+cross (`intersection()`, and the `point_at_x()` and `point_at_y()` of a
+Bézier curve) return one `ob_point` holding every point found, empty
+(`ob_point(numeric(0), numeric(0))`) when there is none, never `NULL` or a
+list of points.
 
 **CLASS-5: Objects are vectorized.**
 One object holds any number of shapes, one row each in `@tibble`.

@@ -115,8 +115,10 @@ test_that("point_at_x returns ob_point at given x", {
   expect_equal(p@y, 2, tolerance = 0.01)
 })
 
-test_that("point_at_x returns NULL when x is outside the curve range", {
-  expect_null(bz_lin()@point_at_x(-1))
+test_that("point_at_x returns an empty point when x is outside the curve range", {
+  p <- bz_lin()@point_at_x(-1)
+  expect_true(S7::S7_inherits(p, ob_point))
+  expect_length(p, 0)
 })
 
 test_that("point_at_y returns ob_point at given y", {
@@ -126,8 +128,28 @@ test_that("point_at_y returns ob_point at given y", {
   expect_equal(p@y, 2, tolerance = 0.01)
 })
 
-test_that("point_at_y returns NULL when y is outside the curve range", {
-  expect_null(bz_lin()@point_at_y(10))
+test_that("point_at_y returns an empty point when y is outside the curve range", {
+  p <- bz_lin()@point_at_y(10)
+  expect_true(S7::S7_inherits(p, ob_point))
+  expect_length(p, 0)
+})
+
+test_that("point_at_x and point_at_y return every crossing in one point", {
+  # an arch from (0, 0) to (2, 0) with top (1, 1), and a copy 1 unit higher
+  bz <- ob_bezier(list(
+    ob_point(c(0, 1, 2), c(0, 2, 0)),
+    ob_point(c(0, 1, 2), c(1, 3, 1))
+  ))
+  # curve by curve, then value by value, in order along the curve
+  p <- bz@point_at_y(c(0.5, 1.5))
+  expect_true(S7::S7_inherits(p, ob_point))
+  expect_equal(p@x, c(1 - sqrt(0.5), 1 + sqrt(0.5), 1 - sqrt(0.5), 1 + sqrt(0.5)))
+  expect_equal(p@y, c(0.5, 0.5, 1.5, 1.5))
+  # the first curve touches y = 1 at its top; the second starts and ends there
+  expect_equal(bz@point_at_y(1)@xy, cbind(x = c(1, 0, 2), y = c(1, 1, 1)))
+  # missing values are skipped
+  expect_equal(bz@point_at_x(c(0.5, NA))@y, c(0.75, 1.75))
+  expect_error(bz@point_at_x("a"), "`x` must be numeric, not a string\\.")
 })
 
 # Label ----
@@ -229,20 +251,17 @@ test_that("from and to offset with direction words", {
   expect_equal(bz2@p[[1]]@y, bz@p[[1]]@y)
   # the curve's x runs from 1 to about 2.15 and its y from 0 to about 1.15,
   # so there is no point at y = 2 or at x = 0
-  expect_null(bz@point_at_y(2))
-  expect_null(bz@point_at_x(0))
-  # two crossings come back as a list with one ob_point per curve
+  expect_length(bz@point_at_y(2), 0)
+  expect_length(bz@point_at_x(0), 0)
+  # two crossings come back in one ob_point, in order along the curve
   p2 <- bz@point_at_x(2)
-  expect_type(p2, "list")
-  expect_equal(p2[[1]]@x, c(2, 2), tolerance = 1e-3)
-  # exact crossings; point_at_x() interpolates the sampled curve, so it is
-  # only close to them
-  expect_equal(p2[[1]]@y, c(1.1547, 0.7222), tolerance = 1e-2)
+  expect_equal(p2@x, c(2, 2))
+  expect_equal(p2@y, c(1.150644, 0.721934), tolerance = 1e-6)
   bz2@p <- list(ob_point(c(0,2,1,0), c(1,2,3,1)))
   # a closed curve meets x = 0 at both ends, (0, 1)
   p0 <- bz2@point_at_x(0)
-  expect_equal(p0[[1]]@x, c(0, 0), tolerance = 1e-3)
-  expect_equal(p0[[1]]@y, c(1, 1), tolerance = 1e-3)
+  expect_equal(p0@x, c(0, 0))
+  expect_equal(p0@y, c(1, 1))
 
   bz <- connect(ob_point(), ob_point(1,0), from_offset = "south", to_offset = "south", label = "a")
 
