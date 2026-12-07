@@ -32,6 +32,11 @@ strip_class_srcrefs <- function(ns) {
     if (bindingIsLocked(nm, ns)) next # nocov
     stripped <- strip_srcref(obj)
     assign(nm, stripped, envir = ns)
+    # A redefault() preset (e.g., `ob_latent`, a copy of `ob_circle`) is
+    # bound under another name and shares its class's constructor
+    # environment, so it must not replace the class reference below, or
+    # every object of the class would report the preset as its class.
+    if (!identical(nm, attr(stripped, "name", exact = TRUE))) next
     # S7 (>= 1.0) constructors find their class through a reference stored
     # in the constructor's enclosing environment; new objects copy that
     # class, so it must be replaced as well.
@@ -39,7 +44,12 @@ strip_class_srcrefs <- function(ns) {
     if (is.environment(ctor_env) &&
         exists(".S7_class_ref", envir = ctor_env, inherits = FALSE) &&
         !bindingIsLocked(".S7_class_ref", ctor_env)) {
-      assign(".S7_class_ref", stripped, envir = ctor_env)
+      ref <- get(".S7_class_ref", envir = ctor_env, inherits = FALSE)
+      if (inherits(ref, "S7_class_ref")) {
+        ref$class <- stripped
+      } else {
+        assign(".S7_class_ref", stripped, envir = ctor_env)
+      }
     }
   }
   invisible(TRUE)

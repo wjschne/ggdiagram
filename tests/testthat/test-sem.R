@@ -77,3 +77,22 @@ test_that("bound and subset presets keep their defaults", {
   e <- ob_error(center = ob_point(1:2, 0))
   expect_equal(e[2]@radius, 0.5)
 })
+
+test_that("presets do not take over their parent's class", {
+  # objects report the parent class, and a rebuilt object gets the
+  # parent's defaults, not a preset's (e.g., not ob_observed()'s m1 = 15)
+  expect_identical(S7::S7_class(ob_circle()), ob_circle)
+  expect_identical(S7::S7_class(ob_latent()), ob_circle)
+  expect_identical(S7::S7_class(ob_error()), ob_circle)
+  expect_identical(S7::S7_class(ob_ellipse()), ob_ellipse)
+  expect_identical(S7::S7_class(ob_observed()), ob_ellipse)
+  expect_identical(S7::S7_class(ob_arc(end = 90)), ob_arc)
+  expect_identical(S7::S7_class(ob_wedge(end = 90)), ob_arc)
+  expect_equal(S7::S7_class(ob_ellipse())()@m1, 2)
+  expect_equal(S7::S7_class(ob_circle())()@radius, 1)
+  expect_equal(S7::S7_class(ob_arc(end = 90))(end = 90)@type, "arc")
+  # the presets still use their own defaults
+  expect_equal(ob_observed()@m1, 15)
+  expect_equal(ob_latent()@radius, sqrt(4 / pi))
+  expect_equal(ob_wedge(end = 90)@type, "wedge")
+})
