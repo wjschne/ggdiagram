@@ -58,6 +58,10 @@ The articles rebuild the same structural equation model shapes with `redefault()
 - [ ] Objects report a `redefault()` preset as their class: `S7::S7_class(ob_ellipse())` is `ob_observed`, `S7::S7_class(ob_arc())` is `ob_wedge`, and `S7::S7_class(ob_circle())` is `ob_latent` (found 2026-12-06). The values are right, because code that rebuilds an object with `S7::S7_class(x)` (`[`, `[<-`, `ob_array()`) passes every property, but a property left to its default would get the preset's (e.g., `m1 = 15`). Find why (S7 may look up the class from the constructor, which `redefault()` copies with its attributes) and make presets keep their parent's class identity.
 - [ ] Add visual regression tests (vdiffr) for one plot of each shape, so that changes to geoms are caught.
 
+## 5. Path diagrams from lavaan models
+
+- [ ] Create path diagrams from lavaan objects: from a fitted model (or model syntax or a parameter table), make the nodes (`ob_observed()`, `ob_latent()`, `ob_error()`), paths, variances, and covariances, laid out and labeled with the estimates, as objects that can still be changed before plotting. Build on `get_depth()` (`R/helpers.R`) and the hand-built lavaan example in `vignettes/articles/automation.qmd` (`fig-lavaan`). Decide the layout rules, which estimates to show (standardized or not), and what the function returns.
+
 ## Ideas / backlog
 
 - Rounded corners (`vertex_radius`) for `ob_ellipse`-like shapes is not needed: superellipses (`m1`) already cover it.
