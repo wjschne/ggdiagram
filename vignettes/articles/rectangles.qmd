@@ -455,7 +455,7 @@ rc_plot +
 
 # Rounded corners
 
-The `@radius` property controls the radius of the rounded corners. It must be of length 1. It can be given in as a `ggplot2::unit` or as a numeric value. If numeric, it is understood as a proportion of the plot area width. Rounding does not affect the location of corners.
+The `vertex_radius` property controls the radius of the rounded corners. It must be of length 1. It can be given as a `ggplot2::unit` (e.g., `unit(5, "mm")`) or as a number in plot units, like the radius of a circle (exact when the axes have the same scale, as with `coord_equal()`). Rounding does not affect the location of corners.
 
 ```{r}
 #| label: fig-rounded
@@ -467,7 +467,7 @@ ggplot() +
     ob_point(0, 0),
     width = 6,
     height = 4,
-    radius = unit(5, "mm")
+    vertex_radius = unit(5, "mm")
   )
 ```
 
@@ -486,7 +486,7 @@ ggplot() +
     width = 6,
     height = 2,
     angle = 30,
-    radius = unit(3, "mm")
+    vertex_radius = unit(3, "mm")
   )
 ```
 

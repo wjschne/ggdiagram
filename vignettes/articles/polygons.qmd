@@ -139,7 +139,7 @@ bp +
 
 # Rounding polygons
 
-The `@radius` property controls the radius of the rounded vertices. It must be of length 1. It can be given in as a `ggplot2::unit` or as a numeric value. If numeric, it is understood as a proportion of the plot area width.
+The `vertex_radius` property controls the radius of the rounded vertices. It must be of length 1. It can be given as a `ggplot2::unit` (e.g., `unit(5, "mm")`) or as a number in plot units, like the radius of a circle (exact when the axes have the same scale, as with `coord_equal()`).
 
 ```{r}
 #| label: fig-roundedpolygon
@@ -147,7 +147,7 @@ The `@radius` property controls the radius of the rounded vertices. It must be o
 bp +
   ob_polygon(
     p,
-    radius = unit(5, "mm"),
+    vertex_radius = unit(5, "mm"),
     fill = "dodgerblue4")
 ```
 
