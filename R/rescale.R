@@ -100,6 +100,8 @@ S7::method(rescale, ob_brace) <- function(
 ) {
   x <- brace_move(x, \(p) rescale(p, scale = scale, origin = origin))
   x@depth <- x@depth * scale
+  x@offset <- x@offset * scale
+  x@radius <- x@radius * scale
   x
 }
 

@@ -27,8 +27,8 @@ The articles rebuild the same structural equation model shapes with `redefault()
 
 ## 2. New shapes
 
-- [x] `ob_brace()`: a curly brace between two points, with a `bend` (depth) and an optional label at its tip, for grouping indicators or marking a span. Done 2026-12-05: a class of its own (`depth`, `position` for the tip, label beyond the tip), drawn as a path; `connect()` uses the tip.
-  - [ ] Show `ob_brace()` in an article (New-object checklist, DOC-5).
+- [x] `ob_brace()`: a curly brace between two points, with a `bend` (depth) and an optional label at its tip, for grouping indicators or marking a span. Done 2026-12-05: a class of its own (`depth`, `position` for the tip, `curvature` as the curved share of the shorter section, from all curls to square, `radius` for curls of a fixed size, `pointed = FALSE` for a bracket, `offset` to move it toward or away from its tip, label beyond the tip), drawn as a path; `connect()` uses the tip.
+  - [x] Show `ob_brace()` in an article (New-object checklist, DOC-5). Done 2026-12-06: "Braces" and "Grouping objects with a brace" sections in `vignettes/articles/paths.qmd`.
 - [ ] `ob_function()` (or `ob_curve()`): a path traced from a function `f(x)` over a range, so that curves such as normal densities (now drawn with `stat_function()` and a hand-computed rescaling ratio in `gallery.qmd`) can be placed, rotated, rescaled, connected, and labeled like other objects. Decide whether it is a class of its own or a constructor that returns an `ob_path`.
 - [ ] `ob_star()`: an n-pointed star with outer and inner radius, built on the `ob_ngon` design (`centerpoint` parent, `n`, `radius`, `angle`, `vertex_radius`).
 - [ ] `ob_grid()`: evenly spaced lines (or points) over a region, for coordinate backgrounds and geometric constructions. Lowest priority; wait for a use case.

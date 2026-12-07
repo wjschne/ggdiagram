@@ -9,6 +9,10 @@ ob_brace(
   p2 = S7::class_missing,
   depth = 0.25,
   position = 0.5,
+  curvature = 0.5,
+  pointed = TRUE,
+  offset = 0,
+  radius = NA,
   label = character(0),
   n = 101,
   alpha = numeric(0),
@@ -36,6 +40,28 @@ Negative values point the brace the other way.}
 
 \item{position}{where the tip is, from 0 (at \code{p1}) to 1 (at \code{p2}). The
 default, 0.5, puts it in the middle.}
+
+\item{curvature}{the proportion of the brace that is curved, from 0 to 1.
+The tip splits the brace into two sections, each made of two quarter
+ellipses with a straight run between them. \code{curvature} is the
+proportion of the shorter section that is curved. Ignored where
+\code{radius} is a number.}
+
+\item{pointed}{if \code{TRUE} (the default), the brace has a tip. If \code{FALSE},
+it is a bracket that rises from each end to \code{depth}; \verb{@tip} and the
+label are then at \code{depth}, at \code{position}.}
+
+\item{offset}{distance to move the brace perpendicular to the line between
+\code{p1} and \code{p2}: toward the side the tip points to if positive, away from
+it if negative. \code{p1} and \code{p2} are kept as given. Use it to leave a gap
+between a brace and the objects it groups.}
+
+\item{radius}{the width of each quarter ellipse, in plot units, in place
+of \code{curvature}. If \code{NA} (the default), \code{curvature} sets the width. A
+number keeps the curls the same size whatever the brace's length; for
+quarter circles, use half of \code{depth} (or all of \code{depth} for a bracket,
+whose quarter ellipses rise the whole depth). It is cut down to what
+\code{curvature = 1} gives if the brace is too short for it.}
 
 \item{label}{A character, angle, or \code{\link{ob_label}} object, placed beyond the
 tip}
@@ -77,6 +103,9 @@ indicators of a latent variable) or marking a span. The tip points to the
 left of the direction from \code{p1} to \code{p2}, so a brace from (0, 0) to (2, 0)
 points up. Swap the points, or give a negative \code{depth}, to point it the
 other way. The tip is in the middle unless \code{position} moves it.
+\code{curvature} sets how much of the brace is curved rather than straight,
+\code{curvature = 0} makes a square brace, and \code{pointed = FALSE} removes the
+tip, making a bracket.
 }
 \details{
 A label with no \code{center} goes beyond the tip, on the side the brace points
@@ -100,14 +129,13 @@ items <- ob_rectangle(
   label = paste0("X", 1:3)
 )
 # Left to right, so the brace points up
-b_above <- ob_brace(
-  items[1]@northwest + ob_point(0, 0.1),
-  items[3]@northeast + ob_point(0, 0.1)
-)
+# (offset leaves a gap between the brace and the items)
+b_above <- ob_brace(items[1]@northwest, items[3]@northeast, offset = 0.1)
 # Right to left, so the brace points down, with a label below its tip
 b_below <- ob_brace(
-  items[3]@southeast - ob_point(0, 0.1),
-  items[1]@southwest - ob_point(0, 0.1),
+  items[3]@southeast,
+  items[1]@southwest,
+  offset = 0.1,
   label = "Indicators"
 )
 latent <- ob_circle(ob_point(1.5, 2), radius = 0.5, label = "F")
@@ -135,7 +163,8 @@ parameters are passed to \code{\link[ggplot2:geom_path]{ggplot2::geom_path()}}.}
 with a \code{group} column for each brace}
 
 \item{\code{@tibble}}{Gets a \code{\link[tibble:tibble]{tibble::tibble}} containing the end points, depth,
-position, and styles of each brace}
+position, curvature, whether it is pointed, offset, radius, and styles of each
+brace}
 
 \item{\code{@tip}}{The tip of each brace (\code{\link{ob_point}})}
 }}

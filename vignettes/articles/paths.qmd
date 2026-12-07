@@ -191,3 +191,145 @@ ggdiagram() +
     linewidth = 3)
 ```
 
+# Braces
+
+A brace (`ob_brace`) is a curly bracket between two points. It is drawn as a path, so it takes the same line styles (e.g., `color`, `linewidth`, and `linetype`).
+
+The tip of the brace points to the left of the direction from the first point to the second. A brace from left to right points up, and a brace from right to left points down. The `depth` argument sets how far the tip sticks out from the line between the points (0.25 by default). A negative depth points the brace the other way.
+
+```{r}
+#| label: fig-brace
+#| fig-cap: Braces point to the left of the direction from the first point to the second.
+p1 <- ob_point(-2, -2)
+p2 <- ob_point(2, -2)
+p3 <- ob_point(0, 3)
+p4 <- ob_point(0, -1)
+
+bp +
+  ob_brace(p1, p2, color = my_colors[1], offset = .2) +
+  ob_brace(p2,
+           p1,
+           depth = .75,
+           color = my_colors[2],
+           offset = .2) +
+  ob_brace(p3, p4, color = my_colors[1], offset = .2) +
+  ob_brace(p4,
+           p3,
+           depth = .75,
+           color = my_colors[2],
+           offset = .2) +
+  bind(c(p1, p2, p3, p4))
+
+```
+
+The tip is in the middle of the brace unless `position` moves it, from 0 (at the first point) to 1 (at the second).
+
+```{r}
+#| label: fig-braceposition
+#| fig-cap: The position of the tip along the brace
+#| fig-height: 5
+tip_position <- c(0.1, 0.5, 0.8)
+
+bp +
+  ob_brace(
+    p1 = ob_point(-3, c(-2, 0, 2)),
+    p2 = ob_point(3, c(-2, 0, 2)),
+    position = tip_position,
+    label = paste0("position = ", tip_position)
+  )
+```
+
+The tip splits a brace into two sections, each made of two quarter ellipses with a straight run between them. The `curvature` argument is the proportion of the shorter section that is curved. At 1, its quarter ellipses meet, with no straight run. At 0.5 (the default), half of it is straight. At 0, the corners are square, making a square brace. The longer section has the same quarter ellipses as the shorter one, so both sections curl alike.
+
+```{r}
+#| label: fig-bracecurvature
+#| fig-cap: Lower curvature leaves more of the brace straight, and 0 makes a square brace.
+#| fig-height: 5
+brace_curvature <- c(0, 0.25, 0.5, 1)
+
+bp +
+  ob_brace(
+    p1 = ob_point(-3, c(-3, -1.5, 0, 1.5)),
+    p2 = ob_point(3, c(-3, -1.5, 0, 1.5)),
+    depth = 0.6,
+    curvature = brace_curvature,
+    label = paste0("curvature = ", brace_curvature),
+    color = my_colors[1]
+  )
+```
+
+Because `curvature` is a proportion, longer braces have wider curls. To keep the curls the same size whatever the length, set `radius`, the width of each quarter ellipse, which replaces `curvature`. Each quarter ellipse rises half the depth, so a radius of half the depth makes quarter circles.
+
+```{r}
+#| label: fig-braceradius
+#| fig-cap: With a fixed radius, braces of any length have the same curls.
+#| fig-height: 5
+bp +
+  ob_brace(
+    p1 = ob_point(c(-3, -2, -1), c(-2, 0, 2)),
+    p2 = ob_point(c(3, 2, 1), c(-2, 0, 2)),
+    depth = 0.6,
+    radius = 0.2,
+    color = my_colors[1]
+  )
+```
+
+With `pointed = FALSE`, the brace has no tip: it is a bracket with one quarter ellipse at each end. `curvature` is still the proportion of the shorter section that is curved, so with `curvature = 1` and `position = 0.5`, the bracket is half an ellipse. The `tip` property and the label are at `depth`, at `position`.
+
+```{r}
+#| label: fig-bracepointed
+#| fig-cap: Braces without a tip are brackets.
+#| fig-height: 5
+bp +
+  ob_brace(
+    p1 = ob_point(-3, c(-2, 0, 2)),
+    p2 = ob_point(3, c(-2, 0, 2)),
+    depth = 0.6,
+    pointed = c(TRUE, FALSE, FALSE),
+    curvature = c(0.5, 0.5, 0),
+    label = c("pointed", "not pointed, curvature = 0.5", "not pointed, curvature = 0"),
+    color = my_colors[2]
+  )
+```
+
+# Grouping objects with a brace
+
+A label with no center goes just beyond the tip. The `tip` property gives the tip's location, and `connect()` starts or ends a connector there. Here a brace groups three indicators of a latent variable, and the latent variable connects to the brace's tip.
+
+The braces start and end at the corners of the indicators, and `offset` moves each one 0.2 units away from them. A positive `offset` moves a brace toward the side its tip points to, and a negative one moves it the other way.
+
+```{r}
+#| label: fig-bracegroup
+#| fig-cap: A brace grouping the indicators of a latent variable
+#| fig-height: 6
+
+ggdiagram(my_font, font_size = 16) +
+  {indicators <- ob_rectangle() |> 
+  ob_array(3,
+  label = paste0("*X*~", 1:3, "~"),
+  color = my_colors[1]
+)} +
+  {indicator_brace <- ob_brace(
+  indicators[1]@northwest,
+  indicators[3]@northeast,
+  depth = 0.4,
+  offset = 0.2,
+  curvature = .25,
+  color = my_colors[1]
+)} +
+  {span_brace <- ob_brace(
+  indicators[3]@southeast,
+  indicators[1]@southwest,
+  offset = 0.2,
+  curvature = .25,
+  label = "Indicators",
+  color = my_colors[2]
+)} +
+  {latent <- ob_circle(
+  radius = 1,
+  label = "*X*",
+  color = my_colors[1]
+) |> 
+  place(indicators[2], "above", 1.5)} +
+  connect(latent, indicator_brace, resect = 2, color = my_colors[1])
+```
