@@ -50,7 +50,7 @@ my_fills <- class_color(
 lb   <- redefault(ob_label, size = 15, fill = NA, color = "white", lineheight = 1)
 plb  <- redefault(ob_label, size = 14, fill = "white", color = "black")
 # Diagram defaults
-node <- redefault(ob_ellipse, m1 = 15, color = NA, fill = temple$cherry)
+node <- redefault(ob_observed, color = NA, fill = temple$cherry)
 node_lb <- redefault(ob_label, size = 13, fill = NA, color = "white")
 path <- redefault(connect, resect = 2, label_sloped = FALSE, 
                   linewidth = .75)
@@ -58,7 +58,7 @@ path_lb <- redefault(ob_label, size = 13, fill = "white", color = temple$black)
 
 covariance <- redefault(connect, arc_bend = .6, arrow_fins = arrowhead(), resect = 2, linewidth = .75)
 
-latent <- redefault(ob_circle, color = NA, fill = "dodgerblue4")
+latent <- redefault(ob_latent, radius = 1, color = NA, fill = "dodgerblue4")
 latent_lb <- redefault(ob_label, color = "white", fill = NA, size = 16)
 # ggdiagram::set_default_arrowhead(arrowheadr::arrowheads$spade)
 
@@ -81,7 +81,7 @@ latent_lb <- redefault(ob_label, color = "white", fill = NA, size = 16)
 ggdiagram(font_family = my_font, font_size = 15) +
   {
     # Indicators
-    y <- ob_ellipse(m1 = 15, a = .8, color = NA) |>
+    y <- ob_observed(a = .8, color = NA) |>
       ob_array(
         6,
         sep = .2,
@@ -93,7 +93,7 @@ ggdiagram(font_family = my_font, font_size = 15) +
   } +
   {
     # latent variables
-    lv <- ob_circle(
+    lv <- ob_latent(
       radius = 1.1,
       fill = c(temple$cherry, temple$gold, temple$darkblue),
       color = NA,
@@ -133,13 +133,13 @@ ggdiagram(font_family = my_font, font_size = 15) +
   plb(center = intersection(lg, lv[2] |> set_props(radius = 1.875)), label = as.character(seq(length(li), 1) - 1L), color = temple$gold) +
   # Growth Rate Loading Labels
   plb(
-    center = intersection(la, connect(lv[2], place(ob_ellipse(m1 = 15, a = .8, color = NA), from = y[6], where = "right",sep = .25))),
+    center = intersection(la, connect(lv[2], place(ob_observed(a = .8, color = NA), from = y[6], where = "right",sep = .25))),
     label = as.character((seq(length(li), 1) - 1L) ^ 2),
     color = temple$darkblue
   ) +
   # Initial Status Loading Labels
   plb(
-    center = intersection(li, connect(lv[2], place(ob_ellipse(m1 = 15, a = .8, color = NA), from = y[1], where = "left",sep = .25))),
+    center = intersection(li, connect(lv[2], place(ob_observed(a = .8, color = NA), from = y[1], where = "left",sep = .25))),
     label = rep("1", length(li)),
     color = temple$cherry
   ) +

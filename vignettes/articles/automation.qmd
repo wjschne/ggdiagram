@@ -567,7 +567,7 @@ o_names <- unique(l2o$observed)
 
 
 ggdiagram(font_family = "Roboto Condensed") +
-  {o <- ob_ellipse(m1 = 15, a = 1.5) %>%
+  {o <- ob_observed(a = 1.5) %>%
       ob_array(
         k = length(o_names),
         label = ob_label(o_names, size = 10),
@@ -575,7 +575,7 @@ ggdiagram(font_family = "Roboto Condensed") +
         sep = 0.3
       )
   } +
-  {l <- ob_circle(
+  {l <- ob_latent(
       label = ob_label(l_names, size = 20),
       radius = 2,
       id = l_names) %>%

@@ -22,7 +22,7 @@ The articles rebuild the same structural equation model shapes with `redefault()
 - [x] `ob_latent()`: a circle for latent variables. Done 2026-12-06: `radius = sqrt(4 / pi)`, about the area of the observed node.
 - [x] `ob_error()`: a small circle (e.g., `radius = 0.5`) for error and disturbance terms. Done 2026-12-06: `radius = 0.5`. All three are in `R/sem.R`, on one help page (`sem_nodes`).
 - [x] Check that `ob_variance()`, `ob_covariance()`, `ob_intercept()`, and `connect()` work with each preset (they dispatch on `centerpoint`, so they should). Done 2026-12-06, with tests in `test-sem.R`.
-- [ ] Rewrite the SEM examples in the published articles to use the presets.
+- [x] Rewrite the SEM examples in the published articles to use the presets. Done 2026-12-06: `causalpaths.qmd`, `gallery.qmd`, and `automation.qmd`. Where a figure used other sizes (e.g., latent circles of radius 1), the preset is given them, so the figures are unchanged.
 - [x] Decide whether a default label style (e.g., italic latent names) belongs in the presets or stays in the user's `redefault()` calls. Decided 2026-12-06: shapes only; label styles stay with the user.
 
 ## 2. New shapes
