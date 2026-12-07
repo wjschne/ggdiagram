@@ -171,7 +171,7 @@ On 2026-12-07 the maintainer accepted every recommendation above, with one chang
    - Order within a layer is syntax order, with latents centered over their primary indicators.
    - Feedback loops give an error.
 4. **What's drawn:** loadings, regressions, variances, and covariances by default; intercepts are off.
-5. **Residuals:** `residuals = "variance"` by default.
+5. **Residuals:** `residuals = "variance"` by default. With `residuals = "error"`, each error node is labeled with its residual variance, just beyond the node, instead of getting a variance arrow (changed while building it: a loop on a node that small is too short for ggarrow to draw, so it vanished).
 6. **Estimates and stars:** `estimates = "std.all"` when the input has estimates; `signif = FALSE`.
 7. **Styling:** node and path makers are arguments, built on the presets.
 8. **First version:** one group and one level.

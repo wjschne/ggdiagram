@@ -62,7 +62,8 @@ The articles rebuild the same structural equation model shapes with `redefault()
 
 - [ ] Create path diagrams from lavaan objects: from a fitted model (or model syntax or a parameter table), make the nodes (`ob_observed()`, `ob_latent()`, `ob_error()`), paths, variances, and covariances, laid out and labeled with the estimates, as objects that can still be changed before plotting. Build on `get_depth()` (`R/helpers.R`) and the hand-built lavaan example in `vignettes/articles/automation.qmd` (`fig-lavaan`). Design decided 2026-12-07 in `dev/lavaan-design.md`: `path_diagram()` returns a list of editable objects, laid out in layers, with standardized estimates; first version is single-group, single-level.
   - [x] Layout engine (`path_layout()`, internal, in `R/path_diagram.R`), with tests in `test-path-diagram.R`. Done 2026-12-07; `get_depth()` now shares its input handling (`as_partable()`).
-  - [ ] `path_diagram()` objects, `ggplot_add()` and `print()` methods, with tests.
+  - [x] `path_diagram()` objects, `ggplot_add()` and `print()` methods, with tests. Done 2026-12-07 (plotting is an `update_ggplot()` method). Changed from the design: error nodes are labeled with their residual variances rather than given variance loops, which ggarrow cannot draw on nodes that small. Fixed on the way: `bind()` and `[` lost `label_sloped`; `NA` placeholder labels drew with warnings.
+  - [ ] Known limits to improve: a path that skips a layer can cross a node between (e.g., `x7 ~ x1 + x4` with `x4 ~ x1`); with significance stars, neighboring loading labels can crowd; intercepts (`~1`) are not drawn.
   - [ ] Help page, and replace the manual `fig-lavaan` code in `automation.qmd`.
 
 ## Ideas / backlog

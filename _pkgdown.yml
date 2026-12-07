@@ -59,6 +59,7 @@ reference:
       - map2_ob
       - ob_array
       - ob_shape_list
+      - path_diagram
       - ob_style
       - redefault
       - unbind
