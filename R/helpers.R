@@ -762,6 +762,22 @@ lag_cycle <- function(x, n = 1L) {
 
 # Making shapes from data ----
 
+#' The `label_sloped` values of objects `i` of `x`
+#'
+#' `label_sloped` is not in an object's `@tibble`, so objects rebuilt from
+#' it (by `[` and `bind()`) would get the constructor's default. One value
+#' if they all agree.
+#' @keywords internal
+#' @noRd
+pick_label_sloped <- function(x, i = seq_len(x@length)) {
+  ls <- x@label_sloped
+  if (length(ls) == 0) {
+    return(ls)
+  }
+  ls <- rep_len(ls, x@length)[i]
+  if (length(unique(ls)) == 1) ls[1] else ls
+}
+
 #' Which names a constructor can take
 #'
 #' `TRUE` for names that match an argument of `fn` (exactly, or as a unique

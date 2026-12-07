@@ -478,6 +478,7 @@ S7::method(`[`, ob_path) <- function(x, i) {
   i <- character_index(i, x@id)
   z <- data2shape(fast_slice(x@tibble, i), ob_path)
   z@label <- na2zero(x@label[i])
+  z@label_sloped <- pick_label_sloped(x, i)
   z
 }
 

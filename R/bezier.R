@@ -601,6 +601,7 @@ S7::method(as.geom, ob_bezier) <- function(x, ...) {
       )
     } else {
       d_label <- x@label@tibble
+      d_label <- d_label[!is.na(d_label$label), , drop = FALSE]
 
       if ("size" %in% colnames(d_label)) {
         d_label <- dplyr::mutate(d_label, size = size / ggplot2::.pt)
@@ -622,6 +623,7 @@ S7::method(`[`, ob_bezier) <- function(x, i) {
   i <- character_index(i, x@id)
   z <- data2shape(fast_slice(x@tibble, i), ob_bezier)
   z@label <- na2zero(x@label[i])
+  z@label_sloped <- pick_label_sloped(x, i)
   z
 }
 

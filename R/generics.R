@@ -201,6 +201,13 @@ S7::method(bind, S7::class_list) <- function(x, ...) {
   # would ignore with a warning
   d <- d[usable_arg_names(names(d), .fn)]
   o <- rlang::inject(.fn(!!!d))
+  if (S7::prop_exists(o, "label_sloped")) {
+    ls <- unlist(purrr::map(x, pick_label_sloped))
+    if (length(ls) == o@length || length(ls) == length(x)) {
+      ls <- if (length(unique(ls)) == 1) ls[1] else rep_len(ls, o@length)
+      o@label_sloped <- ls
+    }
+  }
   dots <- rlang::list2(...)
   if (length(dots) > 0) {
     o <- rlang::inject(S7::set_props(o, !!!dots))

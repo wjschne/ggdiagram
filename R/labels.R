@@ -143,7 +143,7 @@ lb_props <- list(
         id = self@id
       )
       d <- get_non_empty_tibble(d)
-      if (!is.null(d$label.margin)) {
+      if (!is.null(d[["label.margin"]])) {
         d$label.margin <- purrr::map(d$label.margin, \(m) {
           if (S7::S7_inherits(m, class_margin)) {
             m <- c(m)[[1]]
@@ -151,7 +151,7 @@ lb_props <- list(
           m
         })
       }
-      if (!is.null(d$label.padding)) {
+      if (!is.null(d[["label.padding"]])) {
         d$label.padding <- purrr::map(d$label.padding, \(m) {
           if (S7::S7_inherits(m, class_margin)) {
             m <- c(m)[[1]]
@@ -547,6 +547,13 @@ S7::method(as.geom, ob_label) <- function(x, ...) {
   }
 
   d <- get_tibble_defaults(x)
+  # NA labels are placeholders for unlabeled objects (e.g., from binding
+  # labeled and unlabeled segments); drawing them would only make ggplot2
+  # warn about missing values
+  d <- d[!is.na(d$label), , drop = FALSE]
+  if (nrow(d) == 0) {
+    return(list())
+  }
 
   if ("size" %in% colnames(d)) {
     d <- dplyr::mutate(d, size = size / ggplot2::.pt)

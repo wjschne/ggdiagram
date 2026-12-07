@@ -729,7 +729,9 @@ S7::method(`[`, ob_segment) <- function(x, i) {
   d <- as.list(fast_slice(x@tibble, i))
   l <- na2zero(x@label[i])
 
-  rlang::inject(ob_segment(label = l, !!!d))
+  z <- rlang::inject(ob_segment(label = l, !!!d))
+  z@label_sloped <- pick_label_sloped(x, i)
+  z
 }
 
 
