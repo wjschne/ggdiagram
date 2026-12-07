@@ -93,6 +93,7 @@ Collate:
     'rectangles.R'
     'polygons.R'
     'connect.R'
+    'path_diagram.R'
     'equations.R'
     'distances.R'
     'intersections.R'

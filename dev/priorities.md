@@ -60,7 +60,10 @@ The articles rebuild the same structural equation model shapes with `redefault()
 
 ## 5. Path diagrams from lavaan models
 
-- [ ] Create path diagrams from lavaan objects: from a fitted model (or model syntax or a parameter table), make the nodes (`ob_observed()`, `ob_latent()`, `ob_error()`), paths, variances, and covariances, laid out and labeled with the estimates, as objects that can still be changed before plotting. Build on `get_depth()` (`R/helpers.R`) and the hand-built lavaan example in `vignettes/articles/automation.qmd` (`fig-lavaan`). Decide the layout rules, which estimates to show (standardized or not), and what the function returns.
+- [ ] Create path diagrams from lavaan objects: from a fitted model (or model syntax or a parameter table), make the nodes (`ob_observed()`, `ob_latent()`, `ob_error()`), paths, variances, and covariances, laid out and labeled with the estimates, as objects that can still be changed before plotting. Build on `get_depth()` (`R/helpers.R`) and the hand-built lavaan example in `vignettes/articles/automation.qmd` (`fig-lavaan`). Design decided 2026-12-07 in `dev/lavaan-design.md`: `path_diagram()` returns a list of editable objects, laid out in layers, with standardized estimates; first version is single-group, single-level.
+  - [x] Layout engine (`path_layout()`, internal, in `R/path_diagram.R`), with tests in `test-path-diagram.R`. Done 2026-12-07; `get_depth()` now shares its input handling (`as_partable()`).
+  - [ ] `path_diagram()` objects, `ggplot_add()` and `print()` methods, with tests.
+  - [ ] Help page, and replace the manual `fig-lavaan` code in `automation.qmd`.
 
 ## Ideas / backlog
 

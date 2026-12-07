@@ -809,6 +809,41 @@ data2shape <- function(data, shape) {
 }
 
 
+# lavaan models ----
+
+#' A lavaan parameter table from a fit, model syntax, or a parameter table
+#'
+#' A fit gives its estimates, with standardized ones (`std.all`) when lavaan
+#' can compute them (a fit without data cannot). Syntax gives a table
+#' without estimates.
+#' @param model character, lavaan fit object, or lavaan parameter table
+#' @param arg the argument name, for errors
+#' @param call the function the user called, for errors
+#' @returns a data.frame with at least `lhs`, `op`, and `rhs`
+#' @keywords internal
+#' @noRd
+as_partable <- function(
+  model,
+  arg = rlang::caller_arg(model),
+  call = rlang::caller_env()
+) {
+  if (is.character(model)) {
+    model <- lavaan::lavaanify(model)
+  } else if (inherits(model, "lavaan")) {
+    model <- tryCatch(
+      lavaan::parameterEstimates(model, standardized = TRUE),
+      error = function(e) lavaan::parametertable(model)
+    )
+  }
+  if (!is.data.frame(model) || !all(c("op", "lhs", "rhs") %in% colnames(model))) {
+    cli::cli_abort(
+      "{.arg {arg}} must be a lavaan fit object, a lavaan parameter table, or a character string with lavaan model syntax.",
+      call = call
+    )
+  }
+  model
+}
+
 # Depth of variables in lavaan models ----
 
 #' Function to calculate hierarchy depth in lavaan models
@@ -826,19 +861,7 @@ data2shape <- function(data, shape) {
 #' get_depth("X", model = model)
 #' get_depth("X1", model = model)
 get_depth <- function(x, model, depth = 0L, max_depth = 20) {
-  if (inherits(model, "character")) {
-    model <- lavaan::lavaanify(model)
-  }
-
-  if (inherits(model, "lavaan")) {
-    model <- lavaan::parametertable(model)
-  }
-
-  if (!all(c("op", "lhs", "rhs") %in% colnames(model))) {
-    cli::cli_abort(
-      "{.arg model} must be a lavaan fit object, a lavaan parameter table, or a character string with lavaan model syntax."
-    )
-  }
+  model <- as_partable(model)
 
   # vapply() rather than purrr::map_int(), which would wrap errors from
   # get_depth_helper() in an "In index" error
