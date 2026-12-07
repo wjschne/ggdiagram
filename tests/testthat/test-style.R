@@ -393,3 +393,51 @@ test_that("segments default to black unless color is set to NA", {
   expect_true(is.na(ob_segment(p0, p1, color = NA)@color))
   expect_true(is.na(redefault(ob_segment, color = NA)(p0, p1)@color))
 })
+
+test_that("unknown arguments are ignored with a warning naming them", {
+  # a renamed argument (vertex_radius) used to vanish without a trace
+  expect_warning(
+    r <- ob_rectangle(width = 2, height = 1, radius = grid::unit(5, "mm")),
+    class = "ggdiagram_unknown_style"
+  )
+  expect_equal(length(r@vertex_radius), 0)
+  w <- tryCatch(
+    ob_rectangle(width = 2, height = 1, radius = 1),
+    warning = function(w) conditionMessage(w)
+  )
+  expect_match(w, "radius", fixed = TRUE)
+  expect_match(w, "ob_rectangle()", fixed = TRUE)
+  # presets and ob_style() itself name themselves; several names in one warning
+  expect_match(
+    tryCatch(ob_observed(m3 = 2), warning = function(w) conditionMessage(w)),
+    "ob_observed()", fixed = TRUE
+  )
+  w2 <- tryCatch(ob_style(foo = 1, bar = 2), warning = function(w) conditionMessage(w))
+  expect_match(w2, "foo", fixed = TRUE)
+  expect_match(w2, "bar", fixed = TRUE)
+  expect_match(w2, "ob_style()", fixed = TRUE)
+  # connectors pass their dots on, so they warn too
+  expect_warning(
+    connect(ob_point(0, 0), ob_point(1, 1), resectt = 1),
+    class = "ggdiagram_unknown_style"
+  )
+})
+
+test_that("known arguments, other spellings, data columns, and geom parameters do not warn", {
+  expect_no_warning(s <- ob_style(colour = "red", label.colour = "blue"))
+  expect_equal(c(s@color, s@label.color), c("red", "blue"))
+  expect_no_warning(ob_circle(color = "red", linewidth = 2))
+  # connectors with offsets and bends
+  expect_no_warning(connect(ob_point(0, 0), ob_point(1, 1), from_offset = ob_point(0, 0.1)))
+  expect_no_warning(connect(ob_circle(), ob_circle(ob_point(3, 0)), arc_bend = 0.5))
+  # extra columns in data are dropped quietly
+  d <- tibble::tibble(x = 1:2, y = 0, group = 1:2, my_variable = c("a", "b"))
+  expect_no_warning(p <- data2shape(d, ob_point))
+  expect_equal(p@x, c(1, 2))
+  # bind() and [ rebuild objects from their tibbles
+  pg <- ob_polygon(list(ob_point(c(0, 1, 0), c(0, 0, 1)), ob_point(c(2, 3, 2), c(0, 0, 1))))
+  expect_no_warning(bind(c(pg[1], pg[2])))
+  expect_no_warning(bind(c(ob_circle(), ob_circle(ob_point(2, 0)))))
+  # as.geom() also takes ggplot2 geom parameters
+  expect_no_warning(as.geom(ob_circle(), show.legend = FALSE))
+})

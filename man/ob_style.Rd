@@ -150,7 +150,12 @@ ob_style(
 
 \item{vjust}{vertical justification. 0 means bottom aligned, 1 means top aligned, 0.5 means vertically centered}
 
-\item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> unused}
+\item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> \code{colour}, \code{label.colour},
+\code{text.colour}, and \code{stroke_colour} as other spellings of the color
+properties. Other names are ignored with a warning, so that a misspelled
+or renamed argument (e.g., \code{radius} for \code{vertex_radius} in
+\code{\link[=ob_rectangle]{ob_rectangle()}}) does not fail silently. Constructors pass their own
+\code{...} here, so they warn too.}
 }
 \value{
 ob_style object

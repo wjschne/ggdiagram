@@ -130,7 +130,14 @@ the parent reach it.
 6. `x`, `y` (and `xend`, `yend`), which override the coordinates of the
    center or end points.
 7. `id`.
-8. `...`, passed to `ob_style()`.
+8. `...`, passed to `ob_style()`. A name in `...` that is neither a style
+   property nor one of its other spellings (`colour`, ...) is ignored with
+   a warning (class `ggdiagram_unknown_style`) that names it and the
+   function called, so that a misspelled or renamed argument does not fail
+   silently. Internal code must not pass such names: `data2shape()` and
+   `bind()` drop columns the constructor cannot take, and `as.geom()`
+   methods, whose `...` may hold ggplot2 geom parameters, use
+   `quiet_style()`.
 
 `x` and `y` (and `xend` and `yend`) default to `numeric(0)` and are used
 only when they have values. `label_sloped` follows `label`, also in

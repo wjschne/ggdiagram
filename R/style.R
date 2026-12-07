@@ -206,7 +206,12 @@ columns_compatible <- function(l) {
 #' @param text.color Color of label text.
 #' @param vjust vertical justification. 0 means bottom aligned, 1 means top aligned, 0.5 means vertically centered
 #' @param linetype type of lines
-#' @param ... <[`dynamic-dots`][rlang::dyn-dots]> unused
+#' @param ... <[`dynamic-dots`][rlang::dyn-dots]> `colour`, `label.colour`,
+#'   `text.colour`, and `stroke_colour` as other spellings of the color
+#'   properties. Other names are ignored with a warning, so that a misspelled
+#'   or renamed argument (e.g., `radius` for `vertex_radius` in
+#'   [ob_rectangle()]) does not fail silently. Constructors pass their own
+#'   `...` here, so they warn too.
 #' @export
 #' @returns ob_style object
 #' @examples
@@ -340,6 +345,7 @@ ob_style <- S7::new_class(
   ) {
     id <- as.character(id)
     the_style <- rlang::list2(...)
+    warn_unknown_style_args(names(the_style), rlang::caller_call())
     color <- as.character(the_style$colour %||% color)
     label.color <- as.character(the_style$label.colour %||% label.color)
     text.color <- as.character(the_style$text.colour %||% text.color)
@@ -510,6 +516,50 @@ ob_style <- S7::new_class(
 )
 
 style_all_prop_names <- names(ob_style@properties)
+# other spellings ob_style() takes in `...`
+style_alias_names <- c("colour", "label.colour", "text.colour", "stroke_colour")
+
+# Warns about names in `...` that are neither style properties nor their
+# other spellings. `call` is the call to the function that passed its dots
+# on (e.g., `ob_rectangle(...)`), so that the warning names it.
+warn_unknown_style_args <- function(nms, call = NULL) {
+  nms <- nms[!is.na(nms) & nzchar(nms)]
+  unknown <- setdiff(nms, c(style_all_prop_names, style_alias_names))
+  if (length(unknown) == 0) {
+    return(invisible())
+  }
+  fn <- tryCatch(rlang::call_name(call), error = function(e) NULL)
+  if (is.null(fn)) {
+    fn <- "ob_style"
+  }
+  where <- if (grepl("^[[:alpha:].][[:alnum:]._]*$", fn)) {
+    paste0("{.fn ", fn, "}")
+  } else {
+    "the function"
+  }
+  cli::cli_warn(
+    c(
+      paste0(
+        "Ignored {.arg {unknown}}: not ",
+        if (length(unknown) > 1) "arguments" else "an argument",
+        " of ", where, " or ",
+        if (length(unknown) > 1) "style properties" else "a style property",
+        "."
+      ),
+      i = "Check the spelling, or see {.fn ob_style} for the style properties."
+    ),
+    class = "ggdiagram_unknown_style"
+  )
+}
+
+# ob_style() without the warning, for `as.geom()` methods, whose `...` can
+# also hold ggplot2 geom parameters
+quiet_style <- function(...) {
+  withCallingHandlers(
+    ob_style(...),
+    ggdiagram_unknown_style = function(w) invokeRestart("muffleWarning")
+  )
+}
 style_prop_names <- setdiff(style_all_prop_names, "polar_just")
 style_class_attr <- c("ggdiagram::ob_style", "S7_object")
 
@@ -598,7 +648,7 @@ S7::method(as.geom, has_style) <- function(x, ...) {
   d <- get_tibble_defaults(x)
   make_geom_helper(
     d = d,
-    user_overrides = get_non_empty_props(ob_style(...)),
+    user_overrides = get_non_empty_props(quiet_style(...)),
     aesthetics = x@aesthetics
   )
 }

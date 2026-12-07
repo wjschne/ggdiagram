@@ -197,6 +197,9 @@ S7::method(bind, S7::class_list) <- function(x, ...) {
     ob_polar = ob_point,
     cli::cli_abort("{.fn bind} does not support {.cls {(.f)}} objects.")
   )
+  # drop columns the constructor cannot take (e.g., `group`), which it
+  # would ignore with a warning
+  d <- d[usable_arg_names(names(d), .fn)]
   o <- rlang::inject(.fn(!!!d))
   dots <- rlang::list2(...)
   if (length(dots) > 0) {

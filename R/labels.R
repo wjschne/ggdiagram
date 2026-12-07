@@ -434,7 +434,7 @@ ob_label <- S7::new_class(
     if (is_center_arc) {
       l_style <- l_style +
         ob_style(
-          polar2just = ob_polar(
+          polar_just = ob_polar(
             theta = (center - alt_center@center)@theta + turn(0.5),
             r = 1.15
           )
@@ -541,7 +541,7 @@ S7::method(get_tibble_defaults, ob_label) <- function(x) {
 
 
 S7::method(as.geom, ob_label) <- function(x, ...) {
-  overides <- get_non_empty_props(ob_style(...))
+  overides <- get_non_empty_props(quiet_style(...))
   if ("size" %in% names(overides)) {
     overides$size <- overides$size / ggplot2::.pt
   }

@@ -646,7 +646,7 @@ S7::method(as.geom, ob_segment) <- function(x, ...) {
 
   gs <- make_geom_helper(
     d = d,
-    user_overrides = get_non_empty_props(ob_style(...)),
+    user_overrides = get_non_empty_props(quiet_style(...)),
     aesthetics = x@aesthetics
   )
 

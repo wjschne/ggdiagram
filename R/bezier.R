@@ -549,7 +549,7 @@ S7::method(as.geom, ob_bezier) <- function(x, ...) {
     d <- dplyr::rename(d, length = arrowhead_length)
   }
 
-  overrides <- get_non_empty_props(ob_style(...))
+  overrides <- get_non_empty_props(quiet_style(...))
   if (!("arrow_head" %in% c(colnames(d), names(overrides)))) {
     overrides$arrow_head <- ggarrow::arrow_head_minimal(90)
   }

@@ -535,7 +535,7 @@ S7::method(get_tibble_defaults, ob_brace) <- function(x) {
 S7::method(as.geom, ob_brace) <- function(x, ...) {
   gb <- make_geom_helper(
     d = get_tibble_defaults(x),
-    user_overrides = get_non_empty_props(ob_style(...)),
+    user_overrides = get_non_empty_props(quiet_style(...)),
     aesthetics = x@aesthetics
   )
   if (S7::S7_inherits(x@label, ob_label)) {

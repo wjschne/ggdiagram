@@ -762,6 +762,27 @@ lag_cycle <- function(x, n = 1L) {
 
 # Making shapes from data ----
 
+#' Which names a constructor can take
+#'
+#' `TRUE` for names that match an argument of `fn` (exactly, or as a unique
+#' prefix of an argument before `...`, as R matches them, e.g., the `r`
+#' column of a circle's tibble for `radius`) or a style property. Functions
+#' without `...` take everything, so that they raise their own errors.
+#' @keywords internal
+#' @noRd
+usable_arg_names <- function(nms, fn) {
+  args <- names(formals(fn))
+  if (!("..." %in% args)) {
+    return(rep(TRUE, length(nms)))
+  }
+  before_dots <- args[seq_len(match("...", args) - 1)]
+  exact <- nms %in% c(args, style_all_prop_names, style_alias_names)
+  partial <- vapply(nms, function(nm) {
+    nzchar(nm) && sum(startsWith(before_dots, nm)) == 1
+  }, logical(1))
+  exact | partial
+}
+
 #' Make shapes from data
 #'
 #' Allows a data.frame or tibble to be converted to shape objects.
@@ -780,6 +801,10 @@ lag_cycle <- function(x, n = 1L) {
 #' data2shape(d, ob_circle)
 data2shape <- function(data, shape) {
   l <- as.list(data)
+  # data can hold other columns (e.g., `group`, or a user's own variables),
+  # which are dropped rather than passed on, where they would be ignored
+  # with a warning
+  l <- l[usable_arg_names(names(l), shape)]
   rlang::inject(shape(!!!l))
 }
 

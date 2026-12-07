@@ -383,7 +383,7 @@ S7::method(get_tibble_defaults, ob_line) <- function(x) {
 }
 
 S7::method(as.geom, ob_line) <- function(x, ...) {
-  overrides <- get_non_empty_props(ob_style(...))
+  overrides <- get_non_empty_props(quiet_style(...))
   get_tibble_defaults(x) |>
     tidyr::nest(.by = geom, .key = "d") |>
     dplyr::mutate(

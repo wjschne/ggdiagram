@@ -796,7 +796,7 @@ S7::method(as.geom, ob_arc) <- function(x, ...) {
     tidyr::unnest(xy) |>
     dplyr::select(-c(x0, y0, r, start, end, n))
 
-  overrides <- get_non_empty_props(ob_style(...))
+  overrides <- get_non_empty_props(quiet_style(...))
 
   if (all(x@type != "arc")) {
     arc_aesthetics <- wedge_aesthetics

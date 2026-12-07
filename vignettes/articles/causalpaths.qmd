@@ -1181,7 +1181,7 @@ lb_slope <- redefault(ob_label, fill = NA, color = "white", size = 18)
 random_slope <- redefault(ob_circle, color = NA, radius = 0.5)
 tau_covariance <- redefault(ob_covariance, 
                             linewidth = 0.5, 
-                            head_length = 4, 
+                            arrowhead_length = 4, 
                             resect = 1)
 
 latent_slope_line <- ob_line(slope = -0.8, intercept = 1.3)

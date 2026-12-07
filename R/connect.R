@@ -88,8 +88,6 @@ S7::method(connect, list(ob_point, ob_point)) <- function(
       from,
       to,
       label = label,
-      from_offset = from_offset,
-      to_offset = to_offset,
       alpha = alpha,
       arrow_head = arrow_head,
       arrow_fins = arrow_fins,
@@ -222,8 +220,6 @@ S7::method(connect, list(ob_point, ob_point)) <- function(
     s <- ob_bezier(
       p = p_control,
       label = label,
-      from_offset = from_offset,
-      to_offset = to_offset,
       alpha = alpha,
       arrow_head = arrow_head,
       arrow_fins = arrow_fins,
