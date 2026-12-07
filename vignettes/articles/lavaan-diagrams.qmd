@@ -234,6 +234,21 @@ dg <- path_diagram(fit) |>
 ggdiagram(font_family = my_font, font_size = 16) + dg
 ```
 
+To move a variable, use `place` with the diagram, the name of the variable, and where it goes, as with any other shape. Its paths, variance, and covariances are redrawn, and its variance turns away from the variables it is connected to. Here the indicators of `visual` go in a column to its left.
+
+```{r}
+#| label: fig-place
+#| fig-cap: The indicators of one factor beside it
+#| fig-width: 10
+#| fig-height: 6
+dg <- path_diagram(fit) |> 
+  place("x2", from = "visual", where = "left", sep = 2) |> 
+  place("x1", from = "x2", where = "above", sep = 0.1) |> 
+  place("x3", from = "x2", where = "below", sep = 0.1)
+
+ggdiagram(font_family = my_font, font_size = 16) + dg
+```
+
 Because the parts are ordinary objects, you can change them with the same tools as any other ggdiagram object. Here the loadings of `speed` and its node are colored differently from the rest, using the `id`s of the paths and nodes.
 
 ```{r}

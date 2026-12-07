@@ -145,7 +145,8 @@ test_that("path_diagram() makes the parts of a CFA diagram", {
   expect_s3_class(dg, "ggdiagram_path_diagram")
   expect_named(dg, c(
     "observed", "latent", "errors", "error_labels", "paths", "variances",
-    "covariances", "layout", "data", "recipes", "makers"
+    "covariances", "layout", "data", "recipes", "makers", "outward",
+    "direction", "error_text"
   ))
   expect_true(S7::S7_inherits(dg$observed, ob_ellipse))
   expect_true(S7::S7_inherits(dg$latent, ob_circle))
@@ -363,4 +364,64 @@ test_that("restyle() stops for unknown ids and bad input", {
   expect_error(restyle(dg, "paths", "red"), "must be named")
   # unknown settings warn, as in the functions that make the parts
   expect_warning(restyle(dg, "covariances", lineweight = 2), class = "ggdiagram_unknown_style")
+})
+
+# place ----
+
+test_that("place() moves a variable and redraws what is attached to it", {
+  dg <- path_diagram(two_factor) |>
+    place("x2", from = "visual", where = "left", sep = 2)
+  v <- dg$latent["visual"]
+  x2 <- dg$observed["x2"]
+  # two units of space between the edges, to the left of visual
+  expect_equal(x2@center@y, v@center@y)
+  expect_equal(v@center@x - v@radius - (x2@center@x + 1), 2)
+  expect_equal(unlist(dg$layout[dg$layout$id == "x2", c("x", "y")]), c(x = x2@center@x, y = x2@center@y))
+  expect_true(is.na(dg$layout$rank[dg$layout$id == "x2"]))
+  # the loading now ends on x2's right side
+  p <- dg$paths["visual =~ x2"]
+  expect_equal(p@p2@x, x2@center@x + 1, tolerance = 1e-6)
+  # the variance points away from visual, to the left
+  expect_equal(dg$outward[["x2"]], 180)
+  vx <- dg$variances["x2 ~~ x2"]@p[[1]]
+  expect_true(all(vx@x <= x2@center@x - 1 + 1e-6))
+  # other parts are untouched
+  before <- path_diagram(two_factor)
+  expect_equal(dg$paths["textual =~ x4"]@p1@xy, before$paths["textual =~ x4"]@p1@xy)
+  expect_no_warning(ggplot2::ggplot_build(ggdiagram() + dg))
+})
+
+test_that("place() keeps restyle() settings, node styles, and moves error nodes", {
+  dg <- path_diagram(two_factor, residuals = "error") |>
+    restyle("visual =~ x2", color = "firebrick")
+  dg$observed@fill <- "gray90"
+  dg <- place(dg, "x2", from = "visual", where = "left", sep = 2)
+  expect_equal(dg$paths["visual =~ x2"]@color, "firebrick")
+  expect_equal(dg$observed["x2"]@fill, "gray90")
+  # the error node moves to x2's left, and its label with it
+  e <- dg$errors["e_x2"]
+  expect_lt(e@center@x, dg$observed["x2"]@center@x)
+  expect_equal(e@center@y, dg$observed["x2"]@center@y)
+  lb <- dg$error_labels[dg$error_labels@id == "e_x2"]
+  expect_lt(lb@center@x, e@center@x)
+  ep <- dg$paths["e_x2 -> x2"]
+  expect_equal(ep@p2@x, dg$observed["x2"]@center@x - 1, tolerance = 1e-6)
+})
+
+test_that("place() takes a shape as from, and stops for bad input", {
+  dg <- path_diagram(two_factor)
+  moved <- place(dg, "x1", from = ob_point(-10, 0), where = "left", sep = 1)
+  expect_equal(moved$observed["x1"]@center@x, -12)
+  # with where left out, the default direction (right) is used
+  right <- place(dg, "x1", from = "visual")
+  expect_gt(right$observed["x1"]@center@x, dg$latent["visual"]@center@x)
+  expect_equal(right$observed["x1"]@center@y, dg$latent["visual"]@center@y)
+  # the name can come before or after a named where, with sep left out
+  a <- place(dg, "x1", from = "visual", where = "left")
+  b <- place(dg, "x1", where = "left", from = "visual")
+  expect_equal(a$observed["x1"]@center@xy, b$observed["x1"]@center@xy)
+  expect_lt(a$observed["x1"]@center@x, dg$latent["visual"]@center@x)
+  expect_error(place(dg, "x99", from = "visual", where = "left"), "name of a variable")
+  expect_error(place(dg, "x1", from = "nope"), "must be the name of a variable")
+  expect_error(place(dg, from = "visual"), "one variable to move")
 })
