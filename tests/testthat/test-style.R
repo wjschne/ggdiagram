@@ -326,6 +326,30 @@ test_that("supplied arguments win over style, and style wins over defaults", {
   expect_equal(ob_ellipse(angle = 30)@angle@degree, 30)
 })
 
+test_that("redefault() takes margins and other list styles as defaults", {
+  # a ggplot2 margin is a unit, but label.padding and label.margin are lists
+  m <- ggplot2::margin(t = 3, r = 2, b = 0, l = 2, unit = "pt")
+  padded <- redefault(ob_label, label.padding = m)
+  expect_equal(as.numeric(padded("a")@label.padding[[1]][[1]]), c(3, 2, 0, 2))
+  expect_equal(padded("a")@label.padding, ob_label("a", label.padding = m)@label.padding)
+  spaced <- redefault(ob_label, label.margin = ggplot2::margin(4, 4, 4, 4, "pt"))
+  expect_equal(as.numeric(spaced("a")@label.margin[[1]][[1]]), c(4, 4, 4, 4))
+  # an argument wins over the default, and so does a style (ARG-2a)
+  m9 <- ggplot2::margin(9, 9, 9, 9, "pt")
+  expect_equal(as.numeric(padded("a", label.padding = m9)@label.padding[[1]][[1]]), rep(9, 4))
+  expect_equal(
+    as.numeric(padded("a", style = ob_style(label.padding = m9))@label.padding[[1]][[1]]),
+    rep(9, 4)
+  )
+  # redefault of a redefault, as in the articles
+  padded_left <- redefault(padded, hjust = 0)
+  expect_equal(as.numeric(padded_left("a")@label.padding[[1]][[1]]), c(3, 2, 0, 2))
+  expect_equal(padded_left("a")@hjust, 0)
+  # a gradient (also a list style) given as a default
+  red_blue <- redefault(ob_path, gradient = c("red", "blue"))
+  expect_equal(unlist(red_blue(ob_point(0:2, 0))@gradient), c("red", "blue"))
+})
+
 test_that("connect, ob_variance, and ob_covariance let style beat their defaults", {
   s <- ob_style(arrowhead_length = 12, resect = 1)
   p0 <- ob_point(0, 0)

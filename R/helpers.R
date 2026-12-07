@@ -90,7 +90,16 @@ style_with_defaults <- function(
       value <- get(nm, envir = env)
       if (length(value) > 0) {
         defaults[[nm]] <- value
-        assign(nm, empty_like(value), envir = env)
+        # empty of the type the style property takes, not the default's
+        # type: a ggplot2 margin given as a default (e.g., with
+        # `redefault(ob_label, label.padding = margin(2))`) is a unit, but
+        # `label.padding` is a list
+        empty <- if (identical(ob_style@properties[[nm]]$class, S7::class_list)) {
+          list()
+        } else {
+          empty_like(value)
+        }
+        assign(nm, empty, envir = env)
       }
     }
   }
