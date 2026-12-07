@@ -217,6 +217,23 @@ ggdiagram(font_family = my_font, font_size = 14) + dg
 
 # Changing parts before plotting
 
+The `restyle` function rebuilds chosen paths, variances, or covariances with new settings. Choose parts by their `id`s, or with a keyword: `"paths"`, `"loadings"`, `"regressions"`, `"error paths"`, `"variances"`, `"latent variances"`, `"observed variances"`, or `"covariances"`. The settings can be any argument of the function that made the part (`connect`, `ob_variance`, or `ob_covariance`), such as `looseness`, or any style, such as `color` or `linewidth`.
+
+```{r}
+#| label: fig-restyle
+#| fig-cap: Looser variances on the latent variables, and one factor's loadings highlighted
+#| fig-width: 10
+#| fig-height: 6
+dg <- path_diagram(fit) |> 
+  restyle("latent variances", looseness = 2) |> 
+  restyle(
+    c("speed =~ x7", "speed =~ x8", "speed =~ x9"),
+    color = "#A41E35"
+  )
+
+ggdiagram(font_family = my_font, font_size = 16) + dg
+```
+
 Because the parts are ordinary objects, you can change them with the same tools as any other ggdiagram object. Here the loadings of `speed` and its node are colored differently from the rest, using the `id`s of the paths and nodes.
 
 ```{r}

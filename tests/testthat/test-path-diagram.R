@@ -145,7 +145,7 @@ test_that("path_diagram() makes the parts of a CFA diagram", {
   expect_s3_class(dg, "ggdiagram_path_diagram")
   expect_named(dg, c(
     "observed", "latent", "errors", "error_labels", "paths", "variances",
-    "covariances", "layout", "data"
+    "covariances", "layout", "data", "recipes", "makers"
   ))
   expect_true(S7::S7_inherits(dg$observed, ob_ellipse))
   expect_true(S7::S7_inherits(dg$latent, ob_circle))
@@ -309,4 +309,58 @@ test_that("node styles do not pass to the connectors", {
   b <- ggplot2::ggplot_build(ggdiagram() + dg$variances)
   expect_false(any(is.na(b$data[[1]]$colour)))
   expect_no_warning(ggplot2::ggplot_build(ggdiagram() + dg))
+})
+
+# restyle ----
+
+test_that("restyle() rebuilds chosen parts with new settings", {
+  dg <- path_diagram(two_factor)
+  # keywords choose kinds of parts; looser loops reach higher
+  lv <- dg$variances@id %in% c("visual ~~ visual", "textual ~~ textual")
+  before <- vapply(unbind(dg$variances)[lv], \(o) max(o@p[[1]]@y), numeric(1))
+  dg2 <- restyle(dg, "latent variances", looseness = 2)
+  after <- vapply(unbind(dg2$variances)[lv], \(o) max(o@p[[1]]@y), numeric(1))
+  expect_true(all(after > before))
+  # the other variances, and their order and labels, are unchanged
+  expect_equal(dg2$variances@id, dg$variances@id)
+  expect_equal(unbind(dg2$variances)[!lv], unbind(dg$variances)[!lv])
+  expect_equal(dg2$variances@label@label, dg$variances@label@label)
+  # ids choose single parts, and other parts keep changes made by hand
+  dg$paths@color <- "gray40"
+  dg3 <- restyle(dg, "visual =~ x2", color = "firebrick")
+  expect_equal(dg3$paths@color, c("gray40", "firebrick", rep("gray40", 4)))
+  # settings accumulate
+  dg4 <- restyle(dg3, "visual =~ x2", linewidth = 2)
+  expect_equal(dg4$paths["visual =~ x2"]@color, "firebrick")
+  expect_equal(dg4$paths["visual =~ x2"]@linewidth, 2)
+  expect_no_warning(ggplot2::ggplot_build(ggdiagram() + dg4))
+})
+
+test_that("restyle() keywords cover each kind of part", {
+  dg <- path_diagram(two_factor, residuals = "error")
+  ids <- function(kw) ggdiagram:::path_restyle_ids(dg, kw)
+  expect_equal(ids("loadings"), dg$paths@id[1:6])
+  expect_equal(ids("error paths"), paste0("e_x", 1:6, " -> x", 1:6))
+  expect_equal(ids("paths"), dg$paths@id)
+  expect_equal(ids("latent variances"), c("visual ~~ visual", "textual ~~ textual"))
+  expect_equal(ids("observed variances"), character(0))
+  expect_equal(ids("covariances"), "visual ~~ textual")
+  expect_equal(ids(c("covariances", "visual =~ x1")), c("visual ~~ textual", "visual =~ x1"))
+  s <- path_diagram("x4 ~ x1 + x2\nx7 ~ x4")
+  expect_equal(ggdiagram:::path_restyle_ids(s, "regressions"), c("x4 ~ x1", "x4 ~ x2", "x7 ~ x4"))
+  # a covariance that skips nodes keeps its computed theta unless changed
+  three <- path_diagram("F1 =~ a + b\nF2 =~ c + d\nF3 =~ e + f\nF1 ~~ F3")
+  r <- restyle(three, "covariances", color = "red")
+  expect_equal(r$recipes[["F1 ~~ F3"]]$args$theta, three$recipes[["F1 ~~ F3"]]$args$theta)
+})
+
+test_that("restyle() stops for unknown ids and bad input", {
+  dg <- path_diagram(two_factor)
+  expect_error(restyle(dg, "visual =~ x99", color = "red"), "does not have")
+  expect_error(restyle(dg, "visual =~ x99", color = "red"), "latent variances")
+  expect_error(restyle(list(), "paths", color = "red"), "made by `path_diagram()`", fixed = TRUE)
+  expect_error(restyle(dg, 1, color = "red"), "character vector")
+  expect_error(restyle(dg, "paths", "red"), "must be named")
+  # unknown settings warn, as in the functions that make the parts
+  expect_warning(restyle(dg, "covariances", lineweight = 2), class = "ggdiagram_unknown_style")
 })
