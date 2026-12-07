@@ -1,0 +1,79 @@
+library(ggdiagram)
+library(testthat)
+
+test_that("the presets are shapes with other defaults", {
+  x <- ob_observed()
+  expect_true(S7::S7_inherits(x, ob_ellipse))
+  expect_equal(x@m1, 15)
+  expect_equal(c(x@a, x@b), c(1, 1))
+  f <- ob_latent()
+  expect_true(S7::S7_inherits(f, ob_circle))
+  expect_equal(f@radius, sqrt(4 / pi))
+  e <- ob_error()
+  expect_true(S7::S7_inherits(e, ob_circle))
+  expect_equal(e@radius, 0.5)
+  # no style defaults: the parents' geom defaults apply
+  expect_equal(x@color, character(0))
+  expect_equal(f@fill, character(0))
+})
+
+test_that("every default can be changed", {
+  expect_equal(ob_observed(a = 1.5, m1 = 10)@a, 1.5)
+  expect_equal(ob_observed(m1 = 10)@m1, 10)
+  expect_equal(ob_latent(radius = 2)@radius, 2)
+  expect_equal(ob_error(radius = 0.35, fill = "gray")@fill, "gray")
+  # style wins over the preset's defaults only where they are style
+  # properties; the shape defaults stay (ARG-2a)
+  expect_equal(ob_latent(style = ob_style(color = "red"))@color, "red")
+  # vectorized like their parents
+  expect_equal(ob_observed(center = ob_point(1:3, 0))@length, 3L)
+})
+
+test_that("the default latent node has about the observed node's area", {
+  observed_area <- 4 * gamma(1 + 1 / 15)^2 / gamma(1 + 2 / 15)
+  expect_equal(pi * ob_latent()@radius^2, observed_area, tolerance = 0.01)
+})
+
+test_that("connect, ob_variance, and ob_covariance work with the presets", {
+  f <- ob_latent(center = ob_point(0, 2))
+  x <- ob_observed(center = ob_point(0, -1))
+  e <- ob_error(center = ob_point(0, -3))
+  # connectors run edge to edge
+  fx <- connect(f, x)
+  expect_equal(fx@p1@xy, ob_point(0, 2 - sqrt(4 / pi))@xy)
+  expect_equal(fx@p2@xy, ob_point(0, 0)@xy, tolerance = 1e-6)
+  ex <- connect(e, x)
+  expect_equal(ex@p1@xy, ob_point(0, -2.5)@xy)
+  expect_equal(ex@p2@xy, ob_point(0, -2)@xy, tolerance = 1e-6)
+  # variances start and end on the node
+  v <- ob_variance(f)
+  expect_true(S7::S7_inherits(v, ob_bezier))
+  v_start <- v@p[[1]]@xy[1, ]
+  expect_equal(sqrt(sum((v_start - c(0, 2))^2)), sqrt(4 / pi))
+  ve <- ob_variance(e, where = "south")
+  expect_equal(sqrt(sum((ve@p[[1]]@xy[1, ] - c(0, -3))^2)), 0.5)
+  # covariances between observed nodes
+  x2 <- ob_observed(center = ob_point(c(-2, 2), 0))
+  cv <- ob_covariance(x2[1], x2[2])
+  expect_true(S7::S7_inherits(cv, ob_bezier))
+  # it starts and ends on the edges of the boxes, and arches above them
+  cp <- cv@p[[1]]
+  expect_equal(abs(cp@x[1] + 2)^15 + abs(cp@y[1])^15, 1, tolerance = 1e-6)
+  expect_equal(abs(cp@x[4] - 2)^15 + abs(cp@y[4])^15, 1, tolerance = 1e-6)
+  expect_true(all(cp@y > 0.9))
+})
+
+test_that("intercepts connect to the presets", {
+  i <- ob_intercept(center = ob_point(-3, 0))
+  s <- connect(i, ob_observed())
+  expect_equal(s@p2@xy, ob_point(-1, 0)@xy, tolerance = 1e-6)
+  s2 <- connect(i, ob_latent(center = ob_point(3, 0)))
+  expect_equal(s2@p2@xy, ob_point(3 - sqrt(4 / pi), 0)@xy)
+})
+
+test_that("bound and subset presets keep their defaults", {
+  x <- ob_observed(center = ob_point(1:2, 0))
+  expect_equal(bind(c(x[1], x[2]))@m1, c(15, 15))
+  e <- ob_error(center = ob_point(1:2, 0))
+  expect_equal(e[2]@radius, 0.5)
+})

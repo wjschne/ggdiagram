@@ -18,12 +18,12 @@ Last reviewed: 2026-12-03
 
 The articles rebuild the same structural equation model shapes with `redefault()` in nearly every example (`gallery.qmd`, `causalpaths.qmd`, `automation.qmd`), with different settings each time (observed variables use `m1` values from 8 to 15). Built-in presets would give one default and shorten every SEM example. Build them as `redefault()` wrappers (CLASS-7), the way `ob_wedge` and `ob_circular_segment` are built from `ob_arc`.
 
-- [ ] `ob_observed()`: a superellipse (`ob_ellipse` with a large `m1`) for observed variables. Decide the default `m1`, `a`, and `b` from the articles.
-- [ ] `ob_latent()`: a circle for latent variables.
-- [ ] `ob_error()`: a small circle (e.g., `radius = 0.5`) for error and disturbance terms.
-- [ ] Check that `ob_variance()`, `ob_covariance()`, `ob_intercept()`, and `connect()` work with each preset (they dispatch on `centerpoint`, so they should).
+- [x] `ob_observed()`: a superellipse (`ob_ellipse` with a large `m1`) for observed variables. Done 2026-12-06: `m1 = 15` (6 of 9 uses in the articles), `a = b = 1`.
+- [x] `ob_latent()`: a circle for latent variables. Done 2026-12-06: `radius = sqrt(4 / pi)`, about the area of the observed node.
+- [x] `ob_error()`: a small circle (e.g., `radius = 0.5`) for error and disturbance terms. Done 2026-12-06: `radius = 0.5`. All three are in `R/sem.R`, on one help page (`sem_nodes`).
+- [x] Check that `ob_variance()`, `ob_covariance()`, `ob_intercept()`, and `connect()` work with each preset (they dispatch on `centerpoint`, so they should). Done 2026-12-06, with tests in `test-sem.R`.
 - [ ] Rewrite the SEM examples in the published articles to use the presets.
-- [ ] Decide whether a default label style (e.g., italic latent names) belongs in the presets or stays in the user's `redefault()` calls.
+- [x] Decide whether a default label style (e.g., italic latent names) belongs in the presets or stays in the user's `redefault()` calls. Decided 2026-12-06: shapes only; label styles stay with the user.
 
 ## 2. New shapes
 

@@ -14,11 +14,14 @@ reference:
       - ob_circle
       - ob_covariance
       - ob_ellipse
+      - ob_error
       - ob_intercept
       - ob_label
+      - ob_latent
       - ob_latex
       - ob_line
       - ob_ngon
+      - ob_observed
       - ob_path
       - ob_point
       - ob_polygon

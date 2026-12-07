@@ -86,6 +86,7 @@ Collate:
     'paths.R'
     'circles.R'
     'ellipses.R'
+    'sem.R'
     'arcs.R'
     'bezier.R'
     'brace.R'
