@@ -53,7 +53,8 @@ names. Labels can use markdown, as in \code{\link[=ob_label]{ob_label()}}.}
 \code{latent = redefault(ob_latent, fill = "gray90")}).}
 
 \item{path}{function that makes loadings and regressions, called with
-\code{from}, \code{to}, and \code{label}, such as \code{\link[=connect]{connect()}} or a \code{\link[=redefault]{redefault()}} of it}
+\code{from}, \code{to}, \code{label}, and \code{id}, such as \code{\link[=connect]{connect()}} or a \code{\link[=redefault]{redefault()}}
+of it}
 
 \item{variance, covariance}{functions that make variances and
 covariances, such as \code{\link[=ob_variance]{ob_variance()}} and \code{\link[=ob_covariance]{ob_covariance()}} or
@@ -76,9 +77,15 @@ as \code{id}
 with \code{id}s such as \code{"e_x1"}
 \item \code{error_labels}: an \code{\link{ob_label}} of the residual variances, beside the
 error nodes
-\item \code{paths}: loadings, regressions, and paths from error nodes
-\item \code{variances}: variances and residual variances
-\item \code{covariances}: covariances
+\item \code{paths}: loadings, regressions, and paths from error nodes (an
+\code{\link{ob_shape_list}} if some are arcs, which happens when a regression
+passes over other variables), with
+\code{id}s in lavaan syntax (e.g., \code{"visual =~ x1"}, \code{"x4 ~ x1"}) and
+\code{"e_x1 -> x1"} for paths from error nodes
+\item \code{variances}: variances and residual variances, with \code{id}s such as
+\code{"x1 ~~ x1"}
+\item \code{covariances}: covariances, with \code{id}s such as
+\code{"visual ~~ textual"}
 \item \code{layout}: the positions of the variables (a tibble with \code{id}, \code{type},
 \code{rank}, \code{order}, \code{x}, and \code{y})
 \item \code{data}: the parameter table the diagram was made from
@@ -93,14 +100,15 @@ part is an ordinary object, anything can be changed before plotting
 (e.g., \code{dg$latent["F"] <- nudge(dg$latent["F"], x = 1)}).
 }
 \details{
-The variables are placed in layers. Indicators of latent variables and
-variables with no predictors form the first layer; a latent variable is
-one layer beyond its indicators, and an outcome one layer beyond its
-latest predictor. Within the first layer, variables follow the order of
-the model syntax, with each latent variable's indicators kept together,
-so writing the model in reading order gives a tidy diagram. Each latent
-variable is centered over the indicators that load on it most, and each
-outcome over its predictors.
+The variables are placed in layers. In a model with latent variables,
+indicators form the first layer, each latent variable is one layer beyond
+its indicators, and the regressions among the latent variables order
+their row, predictors before outcomes, as in most published SEM figures.
+A regression or covariance between variables that are not neighbors in
+their row curves over the ones in between. In a model without latent
+variables, the layers run from the variables with no predictors to the
+last outcome. Each latent variable is centered over the indicators that
+load on it most, and each indicator group stays together.
 
 Models with several groups or levels, composites (\verb{<~}), or feedback
 loops are not supported yet. Thresholds (\code{|}), defined parameters

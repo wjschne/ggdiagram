@@ -7,15 +7,22 @@
 
 #' Positions of the variables of a lavaan model in a path diagram
 #'
-#' Variables are placed in layers (ranks). Indicators of latent variables and
-#' variables with no predictors form the first layer; a latent variable is
-#' one layer beyond its indicators, and an outcome one layer beyond its
-#' latest predictor (the longest path). Within the first layer, variables
-#' follow the order of the model syntax, with each latent variable's
-#' indicators kept together. Each later variable is centered over its
-#' anchors: a latent variable over its primary indicators (those that load
-#' most on it), other variables over their predictors. Variables that would
-#' overlap are spread apart.
+#' Variables are placed in layers (ranks). In a model with latent variables,
+#' the layers follow the measurement model: indicators form the first layer,
+#' each latent variable is one layer beyond its indicators, and observed
+#' variables that are not indicators join the first-order latent variables.
+#' Regressions do not add layers; they order each layer, predictors before
+#' outcomes (by the longest path), so a structural model reads along a row.
+#' In a model without latent variables, variables with no predictors form
+#' the first layer, and each outcome is one layer beyond its latest
+#' predictor.
+#'
+#' Within the first layer, each latent variable's indicators are kept
+#' together, in the order of their latent variables. Each later variable is
+#' centered over its anchors: a latent variable over its primary indicators
+#' (those that load most on it), other variables over their placed
+#' predictors, or else beside their neighbors in the layer. Variables that
+#' would overlap are spread apart.
 #' @param model character, lavaan fit object, or lavaan parameter table
 #' @param direction direction from the first layer to the last: `"up"`,
 #'   `"right"`, `"down"`, or `"left"`. The default is `"up"` for models with
@@ -50,19 +57,27 @@ path_layout <- function(
     error_call = call
   )
 
-  # edges point from the first layer outward: indicator -> latent, and
-  # predictor -> outcome
-  edges <- rbind(
-    data.frame(
-      from = pt$rhs[pt$op == "=~"],
-      to = pt$lhs[pt$op == "=~"]
-    ),
-    data.frame(
-      from = pt$rhs[pt$op == "~"],
-      to = pt$lhs[pt$op == "~"]
-    )
+  loadings <- data.frame(
+    from = pt$rhs[pt$op == "=~"],
+    to = pt$lhs[pt$op == "=~"]
   )
-  rnk <- path_ranks(vars, edges, call = call)
+  regressions <- data.frame(
+    from = pt$rhs[pt$op == "~"],
+    to = pt$lhs[pt$op == "~"]
+  )
+  edges <- rbind(loadings, regressions)
+  # structural order: predictors before outcomes (this also stops for
+  # feedback loops)
+  sr <- path_ranks(vars, regressions, call = call)
+  if (length(latents) > 0) {
+    rnk <- path_ranks(vars, loadings, call = call)
+    indicators <- unique(loadings$from)
+    rnk[!(vars %in% c(latents, indicators))] <- 2L
+  } else {
+    rnk <- sr
+  }
+  # place in reading order: structural order, then the syntax
+  reading <- stats::setNames(order(order(sr, seq_along(vars))), vars)
 
   primary <- path_primary_parents(pt, vars)
   anchors <- lapply(stats::setNames(vars, vars), \(v) {
@@ -78,26 +93,37 @@ path_layout <- function(
   # place along the layer (u), layer by layer
   u <- stats::setNames(rep(NA_real_, length(vars)), vars)
   first <- vars[rnk == 1]
-  # keep each latent variable's indicators together, in syntax order
+  # keep each latent variable's indicators together, in the reading order
+  # of their latent variables
   key <- ifelse(
     is.na(primary[first]),
-    match(first, vars),
-    match(primary[first], vars)
+    reading[first],
+    reading[primary[first]]
   )
   first <- first[order(key, match(first, vars))]
   u[first] <- (seq_along(first) - 1) * spacing
   for (r in sort(unique(rnk[rnk > 1]))) {
     layer <- vars[rnk == r]
+    layer <- layer[order(reading[layer])]
     wanted <- vapply(layer, \(v) {
       a <- anchors[[v]]
       a <- a[!is.na(u[a])]
       if (length(a) == 0) NA_real_ else mean(u[a])
     }, numeric(1))
-    # variables with no placed anchors go after the others
-    no_anchor <- is.na(wanted)
-    if (any(no_anchor)) {
-      start <- if (all(no_anchor)) 0 else max(wanted, na.rm = TRUE) + spacing
-      wanted[no_anchor] <- start + (seq_len(sum(no_anchor)) - 1) * spacing
+    # variables with no placed anchors go beside their neighbors in reading
+    # order
+    if (all(is.na(wanted))) {
+      wanted <- (seq_along(wanted) - 1) * spacing
+    }
+    for (i in seq_along(wanted)[-1]) {
+      if (is.na(wanted[i]) && !is.na(wanted[i - 1])) {
+        wanted[i] <- wanted[i - 1] + spacing
+      }
+    }
+    for (i in rev(seq_along(wanted))[-1]) {
+      if (is.na(wanted[i]) && !is.na(wanted[i + 1])) {
+        wanted[i] <- wanted[i + 1] - spacing
+      }
     }
     u[layer] <- path_spread(wanted, spacing)
   }
@@ -260,14 +286,15 @@ path_spread <- function(wanted, spacing) {
 #' part is an ordinary object, anything can be changed before plotting
 #' (e.g., `dg$latent["F"] <- nudge(dg$latent["F"], x = 1)`).
 #'
-#' The variables are placed in layers. Indicators of latent variables and
-#' variables with no predictors form the first layer; a latent variable is
-#' one layer beyond its indicators, and an outcome one layer beyond its
-#' latest predictor. Within the first layer, variables follow the order of
-#' the model syntax, with each latent variable's indicators kept together,
-#' so writing the model in reading order gives a tidy diagram. Each latent
-#' variable is centered over the indicators that load on it most, and each
-#' outcome over its predictors.
+#' The variables are placed in layers. In a model with latent variables,
+#' indicators form the first layer, each latent variable is one layer beyond
+#' its indicators, and the regressions among the latent variables order
+#' their row, predictors before outcomes, as in most published SEM figures.
+#' A regression or covariance between variables that are not neighbors in
+#' their row curves over the ones in between. In a model without latent
+#' variables, the layers run from the variables with no predictors to the
+#' last outcome. Each latent variable is centered over the indicators that
+#' load on it most, and each indicator group stays together.
 #'
 #' Models with several groups or levels, composites (`<~`), or feedback
 #' loops are not supported yet. Thresholds (`|`), defined parameters
@@ -296,7 +323,8 @@ path_spread <- function(wanted, spacing) {
 #'   `center`, `label`, and `id`. Use [redefault()] to style them (e.g.,
 #'   `latent = redefault(ob_latent, fill = "gray90")`).
 #' @param path function that makes loadings and regressions, called with
-#'   `from`, `to`, and `label`, such as [connect()] or a [redefault()] of it
+#'   `from`, `to`, `label`, and `id`, such as [connect()] or a [redefault()]
+#'   of it
 #' @param variance,covariance functions that make variances and
 #'   covariances, such as [ob_variance()] and [ob_covariance()] or
 #'   [redefault()]s of them
@@ -313,9 +341,15 @@ path_spread <- function(wanted, spacing) {
 #'     with `id`s such as `"e_x1"`
 #'   * `error_labels`: an [`ob_label`] of the residual variances, beside the
 #'     error nodes
-#'   * `paths`: loadings, regressions, and paths from error nodes
-#'   * `variances`: variances and residual variances
-#'   * `covariances`: covariances
+#'   * `paths`: loadings, regressions, and paths from error nodes (an
+#'     [`ob_shape_list`] if some are arcs, which happens when a regression
+#'     passes over other variables), with
+#'     `id`s in lavaan syntax (e.g., `"visual =~ x1"`, `"x4 ~ x1"`) and
+#'     `"e_x1 -> x1"` for paths from error nodes
+#'   * `variances`: variances and residual variances, with `id`s such as
+#'     `"x1 ~~ x1"`
+#'   * `covariances`: covariances, with `id`s such as
+#'     `"visual ~~ textual"`
 #'   * `layout`: the positions of the variables (a tibble with `id`, `type`,
 #'     `rank`, `order`, `x`, and `y`)
 #'   * `data`: the parameter table the diagram was made from
@@ -389,8 +423,12 @@ path_diagram <- function(
   }
   obs_nodes <- make_nodes(observed, "observed")
   lat_nodes <- make_nodes(latent, "latent")
+  # connectors are made from style-free copies of the nodes, so that node
+  # styles (e.g., `color = NA` for no border) do not pass to the arrows
   node <- function(v) {
-    if (lay$type[match(v, lay$id)] == "latent") lat_nodes[v] else obs_nodes[v]
+    path_bare(
+      if (lay$type[match(v, lay$id)] == "latent") lat_nodes[v] else obs_nodes[v]
+    )
   }
 
   # loadings (latent -> indicator) and regressions (predictor -> outcome)
@@ -399,8 +437,26 @@ path_diagram <- function(
   edge_from <- ifelse(edges$op == "=~", edges$lhs, edges$rhs)
   edge_to <- ifelse(edges$op == "=~", edges$rhs, edges$lhs)
   paths <- purrr::pmap(
-    list(edge_from, edge_to, est[is_edge]),
-    \(f, t, lb) path(from = node(f), to = node(t), label = path_label(lb))
+    list(
+      edge_from,
+      edge_to,
+      est[is_edge],
+      paste(edges$lhs, edges$op, edges$rhs)
+    ),
+    \(f, t, lb, pid) {
+      bend <- path_skip_bend(lay, f, t, direction)
+      if (is.null(bend)) {
+        path(from = node(f), to = node(t), label = path_label(lb), id = pid)
+      } else {
+        path(
+          from = node(f),
+          to = node(t),
+          label = path_label(lb),
+          id = pid,
+          arc_bend = bend
+        )
+      }
+    }
   )
 
   # residual variances: on the variable, or on an error node
@@ -442,7 +498,11 @@ path_diagram <- function(
       paths <- c(
         paths,
         purrr::map(err_ids, \(v) {
-          path(from = err_nodes[paste0("e_", v)], to = node(v))
+          path(
+            from = path_bare(err_nodes[paste0("e_", v)]),
+            to = node(v),
+            id = paste0("e_", v, " -> ", v)
+          )
         })
       )
     }
@@ -453,7 +513,8 @@ path_diagram <- function(
         variance(
           node(v),
           where = outward[[v]],
-          label = path_label(lb, outward = outward[[v]])
+          label = path_label(lb, outward = outward[[v]]),
+          id = paste(v, "~~", v)
         )
       }
     )
@@ -466,6 +527,7 @@ path_diagram <- function(
   covariances <- purrr::pmap(
     list(pairs$lhs, pairs$rhs, est[is_pair]),
     \(a, b, lb) {
+      pid <- paste(a, "~~", b)
       pa <- unlist(lay[lay$id == a, c("x", "y")])
       pb <- unlist(lay[lay$id == b, c("x", "y")])
       v <- pb - pa
@@ -476,7 +538,25 @@ path_diagram <- function(
         a <- b
         b <- tmp
       }
-      covariance(node(a), node(b), label = path_label(lb))
+      skipped <- path_skipped(lay, a, b)
+      if (skipped == 0) {
+        covariance(node(a), node(b), label = path_label(lb), id = pid)
+      } else {
+        # leave at a wider angle, so the arrowheads do not land where those
+        # of neighboring covariances do, and rise above the variances of
+        # the nodes in between
+        theta <- min(45 + 15 * skipped, 75)
+        span <- sqrt(sum(v^2))
+        looseness <- max(1, 2 * path_clearance / (0.75 * sin(theta * pi / 180) * span))
+        covariance(
+          node(a),
+          node(b),
+          label = path_label(lb),
+          id = pid,
+          theta = theta,
+          looseness = looseness
+        )
+      }
     }
   )
 
@@ -494,6 +574,73 @@ path_diagram <- function(
     ),
     class = "ggdiagram_path_diagram"
   )
+}
+
+# How far a curve that passes over nodes rises above them: a node's
+# half-width, its variance loop, and the loop's label
+path_clearance <- 4
+
+#' Number of nodes between two variables in the same layer (0 if they are
+#' neighbors or in different layers)
+#' @keywords internal
+#' @noRd
+path_skipped <- function(lay, a, b) {
+  ra <- lay[lay$id == a, ]
+  rb <- lay[lay$id == b, ]
+  if (ra$rank != rb$rank) {
+    return(0L)
+  }
+  max(0L, abs(ra$order - rb$order) - 1L)
+}
+
+#' The `arc_bend` for a path from `f` to `t` that passes over nodes in its
+#' layer, bulging forward (away from the first layer); `NULL` for other
+#' paths. A positive `arc_bend` bulges to the right of the path's
+#' direction.
+#' @keywords internal
+#' @noRd
+path_skip_bend <- function(lay, f, t, direction) {
+  if (path_skipped(lay, f, t) == 0) {
+    return(NULL)
+  }
+  forward <- switch(
+    direction,
+    up = c(0, 1),
+    down = c(0, -1),
+    right = c(1, 0),
+    left = c(-1, 0)
+  )
+  pf <- unlist(lay[lay$id == f, c("x", "y")])
+  pt <- unlist(lay[lay$id == t, c("x", "y")])
+  v <- pt - pf
+  span <- sqrt(sum(v^2))
+  # the bulge (sagitta) is about arc_bend * span / 2
+  size <- min(max(2 * path_clearance / span, 0.2), 0.9)
+  left <- c(-v[[2]], v[[1]])
+  if (sum(left * forward) > 0) -size else size
+}
+
+#' A copy of a node with its geometry but none of its style, for making
+#' connectors (which would otherwise take on the node's style, ARG-2a)
+#' @keywords internal
+#' @noRd
+path_bare <- function(o) {
+  center <- ob_point(o@center@x, o@center@y)
+  if (S7::S7_inherits(o, ob_ellipse)) {
+    ob_ellipse(
+      center = center,
+      a = o@a,
+      b = o@b,
+      angle = o@angle,
+      m1 = o@m1,
+      m2 = o@m2,
+      id = o@id
+    )
+  } else if (S7::S7_inherits(o, ob_circle)) {
+    ob_circle(center = center, radius = o@radius, id = o@id)
+  } else {
+    o
+  }
 }
 
 #' Direction of a layout, read back from its coordinates

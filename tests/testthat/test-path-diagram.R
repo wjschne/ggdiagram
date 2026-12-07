@@ -18,17 +18,38 @@ test_that("a one-factor model puts the indicators below the factor", {
   expect_equal(l$y, c(0, 0, 0, 3.5))
 })
 
-test_that("higher-order factors and structural paths add layers", {
+test_that("higher-order factors add layers", {
   h <- lay("g =~ F1 + F2\nF1 =~ a + b\nF2 =~ c + d")
   expect_equal(h$rank[match(c("a", "F1", "g"), h$id)], c(1L, 2L, 3L))
   # g is centered over its factors, and each factor over its indicators
   expect_equal(at(h, "g"), c(x = 0, y = 7))
   expect_equal(at(h, "F1")[["x"]], mean(c(at(h, "a")[["x"]], at(h, "b")[["x"]])))
-  # an outcome goes one layer beyond its latest predictor
-  s <- lay("F1 =~ a + b\nF2 =~ c + d\nF2 ~ F1")
-  expect_equal(s$rank[match(c("F1", "F2"), s$id)], c(2L, 3L))
+  # without latent variables, an outcome goes one layer beyond its latest
+  # predictor
   p <- lay("y ~ x1 + x2\nz ~ y\nz ~ x1")
   expect_equal(p$rank[match(c("x1", "x2", "y", "z"), p$id)], c(1L, 1L, 2L, 3L))
+})
+
+test_that("structural paths among latent variables order a row", {
+  # the factors stay in one layer, predictors before outcomes, even when
+  # the syntax lists the outcome first
+  s <- lay("F2 =~ c + d\nF1 =~ a + b\nF2 ~ F1")
+  expect_equal(s$rank[match(c("F1", "F2"), s$id)], c(2L, 2L))
+  expect_equal(s$id[s$rank == 2], c("F1", "F2"))
+  # and their indicators follow, so each factor is over its own
+  expect_equal(s$id[s$rank == 1], c("a", "b", "c", "d"))
+  expect_equal(at(s, "F2")[["x"]], mean(s$x[s$id %in% c("c", "d")]))
+  # a chain: ind60 -> dem60 -> dem65, all in one row, in order
+  pd <- lay("ind60 =~ x1 + x2\ndem60 =~ y1 + y2\ndem65 =~ y3 + y4\ndem60 ~ ind60\ndem65 ~ ind60 + dem60")
+  row <- pd[pd$rank == 2, ]
+  expect_equal(row$id, c("ind60", "dem60", "dem65"))
+  expect_equal(unique(row$y), 3.5)
+  # observed variables that are not indicators join the factors' layer,
+  # beside their neighbors
+  y <- lay("F =~ a + b\ny ~ F")
+  expect_equal(y$rank[y$id == "y"], 2L)
+  expect_equal(y$id[y$rank == 2], c("F", "y"))
+  expect_equal(diff(y$x[y$rank == 2]), 2.75)
 })
 
 # layout: order and spacing ----
@@ -145,6 +166,17 @@ test_that("path_diagram() makes the parts of a CFA diagram", {
   expect_output(print(dg), "observed: 6")
 })
 
+test_that("paths, variances, and covariances are named in lavaan syntax", {
+  dg <- path_diagram(two_factor, residuals = "error")
+  expect_equal(dg$paths@id[1:2], c("visual =~ x1", "visual =~ x2"))
+  expect_equal(dg$paths@id[7], "e_x1 -> x1")
+  expect_equal(dg$variances@id, c("visual ~~ visual", "textual ~~ textual"))
+  expect_equal(dg$covariances@id, "visual ~~ textual")
+  expect_equal(dg$paths["textual =~ x5"]@p2@xy, dg$paths[5]@p2@xy)
+  p <- path_diagram("y ~ x")
+  expect_equal(p$paths@id, "y ~ x")
+})
+
 test_that("paths run from edge to edge, latent to indicator", {
   dg <- path_diagram(two_factor)
   p1 <- dg$paths[1]
@@ -229,4 +261,52 @@ test_that("path_diagram() plots without warnings, and parts can be edited", {
   expect_null(p$latent)
   expect_equal(p$paths@length, 3L)
   expect_no_warning(ggplot2::ggplot_build(ggdiagram() + p))
+})
+
+test_that("paths and covariances that pass over nodes curve around them", {
+  m <- "ind60 =~ x1 + x2\ndem60 =~ y1 + y2\ndem65 =~ y3 + y4\ndem60 ~ ind60\ndem65 ~ ind60 + dem60"
+  dg <- path_diagram(m)
+  # neighbors are joined by straight segments; ind60 -> dem65 arcs over dem60
+  expect_true(S7::S7_inherits(dg$paths, ob_shape_list))
+  ids <- vapply(unbind(dg$paths), \(o) o@id, character(1))
+  arc <- unbind(dg$paths)[[which(ids == "dem65 ~ ind60")]]
+  expect_true(S7::S7_inherits(arc, ob_arc))
+  # it bulges forward (up), at least 4 units above the row of factors
+  top <- max(arc@polygon$y)
+  expect_gte(top - 3.5, 4 - 0.01)
+  # a covariance between non-neighbors leaves at a wider angle and is looser
+  cv <- path_diagram("F1 =~ a + b\nF2 =~ c + d\nF3 =~ e + f\nF1 ~~ F3\nF1 ~~ F2")
+  ends <- purrr::map(unbind(cv$covariances), \(o) o@p[[1]]@xy[1, ])
+  expect_false(isTRUE(all.equal(ends[[1]], ends[[2]])))
+  far <- cv$covariances[cv$covariances@id == "F1 ~~ F3"]
+  near <- cv$covariances[cv$covariances@id == "F1 ~~ F2"]
+  expect_gt(max(far@p[[1]]@y), max(near@p[[1]]@y))
+})
+
+test_that("ob_covariance() theta sets how far from the line the curve leaves", {
+  a <- ob_circle()
+  b <- ob_circle(ob_point(5, 0))
+  expect_equal(ob_covariance(a, b, theta = 45)@p, ob_covariance(a, b)@p)
+  wide <- ob_covariance(a, b, theta = 70)@p[[1]]
+  # leaves at 70 degrees, so starts higher on the circle
+  expect_equal(wide@xy[1, ], c(x = cos(70 * pi / 180), y = sin(70 * pi / 180)))
+  pts <- ob_covariance(ob_point(0, 0), ob_point(5, 0), theta = 70)@p[[1]]
+  expect_equal(atan2(pts@y[2], pts@x[2]) * 180 / pi, 70)
+})
+
+test_that("node styles do not pass to the connectors", {
+  dg <- path_diagram(
+    two_factor,
+    latent = redefault(ob_latent, color = NA, fill = "navy"),
+    observed = redefault(ob_observed, color = NA)
+  )
+  # the nodes keep their style; the arrows do not take on their NA color
+  # (variances and covariances leave color empty, so the geom draws black)
+  expect_true(all(is.na(dg$latent@color)))
+  expect_equal(unique(dg$paths@color), "black")
+  expect_false(any(is.na(dg$variances@color)))
+  expect_false(any(is.na(dg$covariances@color)))
+  b <- ggplot2::ggplot_build(ggdiagram() + dg$variances)
+  expect_false(any(is.na(b$data[[1]]$colour)))
+  expect_no_warning(ggplot2::ggplot_build(ggdiagram() + dg))
 })

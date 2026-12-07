@@ -375,168 +375,63 @@ Although `data2shape` is sometimes less verbose than standard ggplot2 syntax, us
 
 For example, one of the problems that prompted me to make the ggdiagram package was that I wanted to make path diagrams for structural equation models with full control of every aspect of the diagram. There are excellent functions from other packages that automate the process of making a path diagram (e.g., [`semPlot`](https://cran.r-project.org/package=semPlot), [semptools](https://sfcheung.github.io/semptools/index.html), and [`lavaanPlot`](https://lavaanplot.alexlishinski.com/)), with options for greater flexibility. Even so, I could not figure out how to make the plots fully customizable.
 
-My eventual goal is for ggdiagram to automate the tedious parts of making path diagrams and allow for efficient customization. The code for @fig-lavaan shows the whole process, including the tedious bits that eventually will be tucked way in functions.
+The `path_diagram` function now automates the tedious parts of making a path diagram while keeping every part customizable. It lays out a lavaan model and returns ordinary ggdiagram objects (nodes, paths, variances, and covariances), so any of them can be changed before plotting. @fig-lavaan shows a model with a cross-loading, with the variables renamed and the factors colored. See the [Path Diagrams from lavaan Models](lavaan-diagrams.html) article for more.
 
 ```{r}
 #| label: fig-lavaan
 #| fig-cap: A latent variable model
-#| fig-width: 8
-#| fig-height: 5
+#| fig-width: 10
+#| fig-height: 6
 
-library(dplyr)
-library(tidyr)
 library(lavaan)
 
 # Observed variable name conversion
 onames <- c(VisualPerception = "x1",
-               Cubes = "x2",
-               Lozenges = "x3",
-               CapitalsSpeed = "x9",
-               AdditionSpeed = "x7",
-               CountingSpeed = "x8",
-               ParagraphComp = "x4",
-               SentenceComp = "x5",
-               WordMeaning = "x6")
+            Cubes = "x2",
+            Lozenges = "x3",
+            CapitalsSpeed = "x9",
+            AdditionSpeed = "x7",
+            CountingSpeed = "x8",
+            ParagraphComp = "x4",
+            SentenceComp = "x5",
+            WordMeaning = "x6")
 
 # Data
-d <- lavaan::HolzingerSwineford1939 |> 
-  dplyr::select(x1:x9) |> 
-  dplyr::rename(all_of(onames))
+d <- lavaan::HolzingerSwineford1939 |>
+  dplyr::select(x1:x9) |>
+  dplyr::rename(dplyr::all_of(onames))
 
 # Structural Model
 m <- '
 Gv =~ VisualPerception + Cubes + Lozenges + CapitalsSpeed
-Gs =~ CapitalsSpeed + CountingSpeed + AdditionSpeed 
+Gs =~ CapitalsSpeed + CountingSpeed + AdditionSpeed
 Gc =~ ParagraphComp + SentenceComp + WordMeaning
 g =~ Gv + Gc + Gs
 '
 
-# Fit model with converted names
 fit <- sem(m, data = d)
 
-# Parameter table, find primary indicators
-pt <- standardizedsolution(fit) %>% 
-  mutate(primary_indicator = dplyr::dense_rank(
-    desc(abs(est.std))) == 1 & op == "=~", 
-    .by = c(rhs, op))
+# Labels: "VisualPerception" becomes "Visual<br>Perception"
+o_names <- lavNames(fit, "ov")
+o_labels <- gsub("([a-z])([A-Z])", "\\1<br>\\2", o_names) |>
+  `names<-`(o_names)
 
-# Oberved and latent names
-o_names <- lavaan::lavNames(fit, "ov")
-l_names <- lavaan::lavNames(fit, "lv")
+# Make the diagram
+dg <- path_diagram(fit, labels = o_labels, residuals = "none")
 
-# Make colors
-latent_colors <- l_names %>% 
-  length() %>% 
-  viridis::viridis(alpha = 0.5, begin = 0.2, end = 0.75) %>% 
-  `names<-`(rev(l_names))
+# Color each factor, and each indicator like the factor it loads on most
+latent_colors <- c(g = "gray30", Gv = "#3B528B", Gs = "#21908C", Gc = "#5DC863")
+dg$latent@fill <- latent_colors[dg$latent@id]
+dg$latent@color <- NA_character_
+dg$latent@label@color <- "white"
+primary <- dg$data |>
+  dplyr::filter(op == "=~", rhs %in% o_names) |>
+  dplyr::slice_max(abs(std.all), by = rhs)
+dg$observed@fill <- class_color(latent_colors[primary$lhs[match(dg$observed@id, primary$rhs)]])@lighten(0.6)@color
+dg$observed@color <- NA_character_
 
-# Make data for creating objects
-d <- tibble(id = c(o_names, l_names))  %>% 
-  mutate(depth = get_depth(id, model = m),
-         type = ifelse(id %in% l_names, "latent", "observed"),
-         m1 = ifelse(type == "latent", 2, 15),
-         a = ifelse(type == "latent", 2, 1.5),
-         color = NA,
-         indicators = map(id, \(v) {
-           pt %>% 
-             filter(op == "=~" & lhs == v) %>% 
-             select(indicator = rhs,
-                    loading = est.std,
-                    primary_indicator)
-         }),
-         dvs = map(id, \(v) {
-           pt %>% 
-             filter(op == "~" & rhs == v) %>% 
-             select(dv = rhs,
-                    b = est.std)
-         }),
-         parents = map(id, \(v) { 
-           pt %>% 
-             filter(op == "=~" & rhs == v) %>% 
-             arrange(desc(abs(est.std))) %>% 
-             pull(lhs)
-         }),
-         fill = pmap_chr(
-           list(i = id, 
-                tp = type, 
-                prnts = parents), 
-           function(i, tp, prnts) {
-             if (tp == "latent") {
-               fll <- latent_colors[i ]
-             } else {
-               fll <- latent_colors[prnts[1]]
-               
-             }
-             fll
-           })) %>% 
-  mutate(
-    label = snakecase::to_title_case(id) %>% 
-      stringr::str_wrap(width = 10, 
-                        whitespace_only = FALSE) %>% 
-      stringr::str_replace_all(pattern = "\\n", "<br>")) %>% 
-  arrange(depth) 
-
-# Make shapes
-s <- data2shape(d, ob_ellipse) 
-
-# Format shape labels
-s@label@size[d$type == "latent"] <- 20
-s@label@nudge_y[d$type == "latent"] <- -0.08
-s@label@color <- class_color(s@fill)@darken(.6)@color
-
-# Position shapes:
-#   Move indicators to the right of other indicators
-#   Center latent variables above their primary indicators
-walk(d$id, \(v) {
-  dr <- d %>% filter(id == v) 
-  
-  children <- dr %>% 
-    unnest(indicators) %>% 
-    filter(primary_indicator) %>% 
-    pull(indicator)
-  
-  if (pull(dr, depth) == 1) {
-    s[v] <<- place(s[v], 
-                   s@bounding_box, 
-                   "right", 
-                   sep = 0.2)
-  } else {
-    s[v] <<- place(s[v], 
-                   s[children]@bounding_box@north, 
-                   "above", 
-                   sep = 4)
-  }
-  
-})
-
-# Make edges
-e <- d %>% 
-  unnest(indicators) %>% 
-  select(id, indicator, loading, fill) %>% 
-  nest(.by = id) %>% 
-  pmap(\(id, data) {
-
-    children <- pull(data, indicator)
-    ll <- pull(data, loading) %>% 
-      round_probability()
-
-    connect(from = s[id], 
-            to = s[children], 
-            # to_offset = ob_point(0,4),
-            label = ob_label(ll, angle = 0, position = 0.47), 
-            label_sloped = F,
-            resect = 1, 
-            color = class_color(data$fill)@lighten(.8)
-            )@set_label_y()
-
-  }) %>% 
-  bind()
-
-# Make plot
-ggdiagram(font_family = my_font, 
-          font_size = 12) + 
-  s + 
-  e
+ggdiagram(font_family = my_font, font_size = 12) +
+  dg
 ```
 
 ```{r}

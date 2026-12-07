@@ -1,0 +1,260 @@
+---
+title: "Path Diagrams from lavaan Models"
+knitr:
+  opts_chunk:
+    collapse: true
+    comment: '#>'
+    dev: ragg_png
+format:
+  html:
+    toc: true
+    html-math-method: katex
+    fig-width: 8
+    fig-height: 5
+vignette: >
+  %\VignetteIndexEntry{lavaandiagrams}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r}
+#| label: presetup
+#| include: false
+library(ggdiagram)
+library(ggplot2)
+library(lavaan)
+my_font <- "Roboto Condensed"
+```
+
+The `path_diagram` function makes a path diagram of a model fitted with the [lavaan](https://lavaan.ugent.be/) package. Unlike other packages that draw lavaan models, it does not return a finished picture. It returns ordinary ggdiagram objects (nodes, paths, variances, and covariances) laid out and labeled for you, so any part can be moved, restyled, or connected to other objects before you plot it.
+
+# Setup
+
+```{r}
+#| label: setup
+library(ggdiagram)
+library(ggplot2)
+library(lavaan)
+my_font <- "Roboto Condensed"
+```
+
+# A first diagram
+
+Fit a model with lavaan, give the fit to `path_diagram`, and add the result to a plot made with `ggdiagram`.
+
+```{r}
+#| label: fig-cfa
+#| fig-cap: A confirmatory factor analysis
+#| fig-width: 10
+#| fig-height: 6
+model <- "
+visual  =~ x1 + x2 + x3
+textual =~ x4 + x5 + x6
+speed   =~ x7 + x8 + x9
+"
+fit <- cfa(model, data = HolzingerSwineford1939)
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  path_diagram(fit)
+```
+
+Observed variables are rounded squares (made with `ob_observed`), and latent variables are circles (made with `ob_latent`). The paths are labeled with standardized estimates. Each variable has a variance, and each pair of latent variables that lavaan allows to correlate has a covariance.
+
+The variables are placed in layers. The indicators form the bottom layer, and each latent variable is centered over the indicators that load on it most. The order of the variables comes from the model syntax, so writing the model in the order you want to read it gives a tidy diagram.
+
+# What `path_diagram` returns
+
+The diagram is a list of objects:
+
+```{r}
+#| label: parts
+dg <- path_diagram(fit)
+dg
+```
+
+| Part | Contents |
+|---|---|
+| `observed` | an `ob_ellipse` holding the observed variables |
+| `latent` | an `ob_circle` holding the latent variables |
+| `paths` | loadings and regressions |
+| `variances` | variances and residual variances |
+| `covariances` | covariances |
+| `errors`, `error_labels` | error nodes and their labels (with `residuals = "error"`) |
+| `layout` | the position of each variable |
+| `data` | the lavaan parameter table the diagram was made from |
+
+Every node has its variable's name as its `id`, and every path, variance, and covariance is named in lavaan syntax, so you can pick out any part:
+
+```{r}
+#| label: ids
+dg$latent["speed"]@center
+dg$paths@id
+```
+
+# Structural models
+
+When latent variables predict each other, they stay in one row above their indicators, ordered from predictors to outcomes. A path between latent variables that are not neighbors arcs over the ones in between. Here is the classic political democracy model from Bollen (1989):
+
+```{r}
+#| label: fig-sem
+#| fig-cap: A structural equation model
+#| fig-width: 10
+#| fig-height: 6
+model <- "
+ind60 =~ x1 + x2 + x3
+dem60 =~ y1 + y2 + y3 + y4
+dem65 =~ y5 + y6 + y7 + y8
+dem60 ~ ind60
+dem65 ~ ind60 + dem60
+"
+fit_sem <- sem(model, data = PoliticalDemocracy)
+
+ggdiagram(font_family = my_font, font_size = 14) +
+  path_diagram(fit_sem)
+```
+
+# Hierarchical models
+
+A higher-order factor goes one layer above the factors it explains.
+
+```{r}
+#| label: fig-hierarchical
+#| fig-cap: A hierarchical factor model
+#| fig-width: 10
+#| fig-height: 7
+model <- "
+g       =~ visual + textual + speed
+visual  =~ x1 + x2 + x3
+textual =~ x4 + x5 + x6
+speed   =~ x7 + x8 + x9
+"
+fit_g <- cfa(model, data = HolzingerSwineford1939)
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  path_diagram(fit_g)
+```
+
+# Path models
+
+Without latent variables, the diagram runs from left to right, from the variables with no predictors to the last outcome.
+
+```{r}
+#| label: fig-pathmodel
+#| fig-cap: A path model
+#| fig-height: 5
+model <- "
+x4 ~ x1 + x2 + x3
+x7 ~ x4
+"
+fit_path <- sem(model, data = HolzingerSwineford1939)
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  path_diagram(fit_path)
+```
+
+The `direction` argument (`"up"`, `"right"`, `"down"`, or `"left"`) sets the direction from the first layer to the last for any model.
+
+# Estimates, significance, and residuals
+
+By default, the labels are standardized estimates (`estimates = "std.all"`). Use `estimates = "est"` for unstandardized estimates, `"std.lv"` for estimates with standardized latent variables, or `"none"` for no labels. With `signif = TRUE`, stars mark estimates by their p-values.
+
+Residual variances are drawn as double-headed arrows by default. With `residuals = "error"`, each variable with a residual gets an error node instead, labeled with the residual variance. With `residuals = "none"`, residuals are left out. Wider labels need more room; `spacing` sets the distance between neighbors in a layer (2.75 by default), and `rank_spacing` the distance between layers (3.5).
+
+```{r}
+#| label: fig-errors
+#| fig-cap: Unstandardized estimates with stars, and error nodes
+#| fig-width: 10
+#| fig-height: 6
+model <- "
+visual  =~ x1 + x2 + x3
+textual =~ x4 + x5 + x6
+"
+fit2 <- cfa(model, data = HolzingerSwineford1939)
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  path_diagram(
+    fit2,
+    estimates = "est",
+    signif = TRUE,
+    residuals = "error",
+    spacing = 4
+  )
+```
+
+# Labels and styles
+
+The `labels` argument renames variables. Labels can use markdown and HTML, as in all ggdiagram labels.
+
+The node shapes come from the functions in the `observed`, `latent`, and `error` arguments, and the paths from `path`, `variance`, and `covariance`. To style a whole role at once, give a version of the function with new defaults, made with `redefault`.
+
+```{r}
+#| label: fig-style
+#| fig-cap: Node labels and styles
+#| fig-height: 6
+dg <- path_diagram(
+  fit2,
+  labels = c(
+    x1 = "Visual<br>Perception",
+    x2 = "Cubes",
+    x3 = "Lozenges",
+    x4 = "Paragraph<br>Comp.",
+    x5 = "Sentence<br>Comp.",
+    x6 = "Word<br>Meaning",
+    visual = "*Gv*",
+    textual = "*Gc*"
+  ),
+  observed = redefault(ob_observed, fill = "#DEEFEC", color = NA),
+  latent = redefault(ob_latent, fill = "#3B528B", color = NA),
+  path = redefault(connect, color = "gray30")
+)
+
+# The node maker sets the shape; the label is an object of its own
+dg$latent@label@color <- "white"
+dg$latent@label@size <- 22
+
+ggdiagram(font_family = my_font, font_size = 14) + dg
+```
+
+# Changing parts before plotting
+
+Because the parts are ordinary objects, you can change them with the same tools as any other ggdiagram object. Here the loadings of `speed` and its node are colored differently from the rest, using the `id`s of the paths and nodes.
+
+```{r}
+#| label: fig-edit
+#| fig-cap: One factor highlighted
+#| fig-width: 10
+#| fig-height: 6
+dg <- path_diagram(fit)
+
+highlight <- "#A41E35"
+is_speed <- startsWith(dg$paths@id, "speed =~")
+dg$paths@color <- ifelse(is_speed, highlight, "gray40")
+dg$latent@fill <- ifelse(dg$latent@id == "speed", highlight, "white")
+dg$latent@label@color <- ifelse(dg$latent@id == "speed", "white", "black")
+
+ggdiagram(font_family = my_font, font_size = 16) + dg
+```
+
+The parts can also be combined with other objects. Here a brace groups the speed tests, and its label explains them.
+
+```{r}
+#| label: fig-combine
+#| fig-cap: A path diagram with a brace
+#| fig-width: 10
+#| fig-height: 7
+dg <- path_diagram(fit, residuals = "none")
+speed_tests <- dg$observed[c("x7", "x8", "x9")]@bounding_box
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  dg +
+  ob_brace(
+    speed_tests@southeast,
+    speed_tests@southwest,
+    offset = 0.3,
+    label = "Speeded tests"
+  )
+```
+
+# Current limits
+
+`path_diagram` draws models with one group and one level. It stops with a clear message for models with several groups or levels, composites (`<~`), or feedback loops, and it does not draw intercepts, thresholds, or defined parameters. In large models, labels of neighboring paths can crowd each other; change `spacing` (between neighbors in a layer) and `rank_spacing` (between layers), or move the labels as you would on any other connector.

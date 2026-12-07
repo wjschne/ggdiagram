@@ -166,7 +166,7 @@ On 2026-12-07 the maintainer accepted every recommendation above, with one chang
 1. **Return value:** `path_diagram()` returns a named list of objects (class `ggdiagram_path_diagram`) that is added to a plot with `+`.
 2. **Input:** a fit, model syntax, or a parameter table.
 3. **Layout:**
-   - Layers come from loadings and regressions.
+   - Layers come from loadings and regressions. Changed while writing the article (2026-12-07): in models with latent variables, layers come from loadings only, and regressions order the row of factors (predictors first), because stacking each outcome a layer above its predictor made a staircase with paths through nodes. A regression or covariance that passes over nodes in its row curves around them (`arc_bend` for paths; a wider `theta`, a new `ob_covariance()` argument, and more looseness for covariances). Models without latent variables keep layers by longest path.
    - `direction` defaults to `"up"` with latents and `"right"` without.
    - Order within a layer is syntax order, with latents centered over their primary indicators.
    - Feedback loops give an error.
