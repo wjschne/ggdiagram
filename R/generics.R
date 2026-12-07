@@ -59,6 +59,7 @@ ob_variance <- S7::new_generic(
 #' @param x object
 #' @param y object
 #' @param where exit angle. Can be numeric (degrees), [degree], [radian], [turn], or named direction (e.g., "northwest", "east", "below", "left")
+#' @param theta when `where` is `NULL`, the angle between the line from `x` to `y` and the direction in which the curve leaves `x` (and, mirrored, enters `y`). Larger angles make a rounder curve that meets the objects farther from the line between them. Defaults to 45 degrees. Can be numeric (degrees), [degree], [radian], or [turn].
 #' @param looseness distance of control points as a ratio of the distance to the object's center (e.g., in a circle of radius 1, looseness = 1.5 means that that the control points will be 1.5 units from the start and end points.)
 #' @param bend Angle by which the control points are rotated. Can be numeric (degrees), [degree], [radian], [turn], or named direction (e.g., "northwest", "east", "below", "left"). Defaults to 0
 #' @inherit ob_style params
@@ -73,6 +74,7 @@ ob_covariance <- S7::new_generic(
     x,
     y,
     where = NULL,
+    theta = 45,
     bend = 0,
     looseness = 1,
     arrow_head = the$arrow_head,

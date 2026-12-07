@@ -8,6 +8,7 @@ ob_covariance(
   x,
   y,
   where = NULL,
+  theta = 45,
   bend = 0,
   looseness = 1,
   arrow_head = the$arrow_head,
@@ -22,6 +23,7 @@ ob_covariance(
   x,
   y,
   where = NULL,
+  theta = 45,
   bend = 0,
   looseness = 1,
   arrow_head = the$arrow_head,
@@ -37,6 +39,8 @@ ob_covariance(
 \item{y}{object}
 
 \item{where}{exit angle. Can be numeric (degrees), \link{degree}, \link{radian}, \link{turn}, or named direction (e.g., "northwest", "east", "below", "left")}
+
+\item{theta}{when \code{where} is \code{NULL}, the angle between the line from \code{x} to \code{y} and the direction in which the curve leaves \code{x} (and, mirrored, enters \code{y}). Larger angles make a rounder curve that meets the objects farther from the line between them. Defaults to 45 degrees. Can be numeric (degrees), \link{degree}, \link{radian}, or \link{turn}.}
 
 \item{bend}{Angle by which the control points are rotated. Can be numeric (degrees), \link{degree}, \link{radian}, \link{turn}, or named direction (e.g., "northwest", "east", "below", "left"). Defaults to 0}
 

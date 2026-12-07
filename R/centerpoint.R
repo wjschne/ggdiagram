@@ -236,6 +236,7 @@ S7::method(ob_covariance, list(centerpoint, centerpoint)) <- function(
   x,
   y,
   where = NULL,
+  theta = 45,
   bend = 0,
   looseness = 1,
   arrow_head = the$arrow_head,
@@ -246,6 +247,9 @@ S7::method(ob_covariance, list(centerpoint, centerpoint)) <- function(
 ) {
   if (!S7::S7_inherits(where, ob_angle) && !is.null(where)) {
     where <- degree(where)
+  }
+  if (!S7::S7_inherits(theta, ob_angle)) {
+    theta <- degree(theta)
   }
   if (!S7::S7_inherits(bend, ob_angle)) {
     bend <- degree(bend)
@@ -260,8 +264,8 @@ S7::method(ob_covariance, list(centerpoint, centerpoint)) <- function(
     .f = \(xx, yy, bb) {
       if (is.null(where)) {
         d_xy <- yy@center - xx@center
-        x_angle <- d_xy@theta + degree(45)
-        y_angle <- degree(135) + (d_xy@theta)
+        x_angle <- d_xy@theta + theta
+        y_angle <- d_xy@theta + degree(180) - theta
       } else {
         x_angle <- where
         y_angle <- degree(180) - where

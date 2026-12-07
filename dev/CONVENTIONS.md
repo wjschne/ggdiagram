@@ -189,6 +189,7 @@ other objects let arguments win, and defaults such as `n = 360` and
 | Rotation of control points | `bend` | `0` |
 | Identifier of each shape | `id` | `character(0)` |
 | Length of each hatch mark, centered on the line | `height` in `@hatch()` | `0.1` |
+| How widely the ends of a variance or covariance leave an object | `theta` | `50` in `ob_variance()` (the angle between its two ends); `45` in `ob_covariance()` (each end's angle from the line between the objects) |
 
 **ARG-3a: Arrows take the same arrow properties.** `ob_segment`, `ob_path`,
 `ob_bezier`, and `ob_arc` take every arrow property ggarrow draws
