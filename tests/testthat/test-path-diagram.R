@@ -145,7 +145,7 @@ test_that("path_diagram() makes the parts of a CFA diagram", {
   expect_s3_class(dg, "ggdiagram_path_diagram")
   expect_named(dg, c(
     "observed", "latent", "errors", "error_labels", "paths", "variances",
-    "covariances", "layout", "data", "recipes", "makers", "outward",
+    "covariances", "layout", "data", "recipes", "alignments", "makers", "outward",
     "direction", "error_text"
   ))
   expect_true(S7::S7_inherits(dg$observed, ob_ellipse))
@@ -153,7 +153,7 @@ test_that("path_diagram() makes the parts of a CFA diagram", {
   expect_equal(dg$observed@id, paste0("x", 1:6))
   expect_equal(dg$latent@id, c("visual", "textual"))
   expect_equal(dg$observed@m1, rep(15, 6))
-  expect_equal(dg$latent@radius, rep(sqrt(4 / pi), 2))
+  expect_equal(dg$latent@radius, rep(ob_latent()@radius, 2))
   # nodes sit where the layout puts them
   lay <- dg$layout
   expect_equal(dg$latent["visual"]@center@x, lay$x[lay$id == "visual"])
@@ -360,7 +360,8 @@ test_that("restyle() stops for unknown ids and bad input", {
   expect_error(restyle(dg, "visual =~ x99", color = "red"), "does not have")
   expect_error(restyle(dg, "visual =~ x99", color = "red"), "latent variances")
   expect_error(restyle(list(), "paths", color = "red"), "made by `path_diagram()`", fixed = TRUE)
-  expect_error(restyle(dg, 1, color = "red"), "character vector")
+  # a number selects by position, as in other tidyselect selections
+  expect_equal(restyle(dg, 1, color = "red")$paths@color[1], "red")
   expect_error(restyle(dg, "paths", "red"), "must be named")
   # unknown settings warn, as in the functions that make the parts
   expect_warning(restyle(dg, "covariances", lineweight = 2), class = "ggdiagram_unknown_style")
@@ -424,4 +425,176 @@ test_that("place() takes a shape as from, and stops for bad input", {
   expect_error(place(dg, "x99", from = "visual", where = "left"), "name of a variable")
   expect_error(place(dg, "x1", from = "nope"), "must be the name of a variable")
   expect_error(place(dg, from = "visual"), "one variable to move")
+})
+
+# align_labels ----
+
+# the point on a path's line, between its ends, closest to its label
+on_segment <- function(o) {
+  p1 <- o@p1@xy[1, ]
+  p2 <- o@p2@xy[1, ]
+  lc <- o@label@center@xy[1, ]
+  t <- sum((lc - p1) * (p2 - p1)) / sum((p2 - p1)^2)
+  c(t = t, d = sqrt(sum((p1 + t * (p2 - p1) - lc)^2)))
+}
+
+test_that("align_labels() lines up loading labels on their paths", {
+  dg <- path_diagram(two_factor)
+  # labels at the middle of each path start at different heights
+  expect_gt(length(unique(round(dg$paths@label@center@y, 6))), 1)
+  al <- align_labels(dg, "loadings")
+  y <- al$paths@label@center@y
+  expect_equal(y, rep(y[1], 6))
+  # at the average middle of the paths
+  mids <- vapply(unbind(dg$paths), \(o) o@midpoint(0.5)@y, numeric(1))
+  expect_equal(y[1], mean(mids))
+  # each label is still on its own path, between its ends
+  for (o in unbind(al$paths)) {
+    s <- on_segment(o)
+    expect_equal(s[["d"]], 0, tolerance = 1e-8)
+    expect_true(s[["t"]] >= 0 && s[["t"]] <= 1)
+  }
+  # position moves them toward the ends (paths run down from the factors)
+  near <- align_labels(dg, "loadings", position = 0.8)
+  expect_lt(near$paths@label@center@y[1], y[1])
+  # value sets the coordinate
+  at <- align_labels(dg, value = 2)
+  expect_equal(at$paths@label@center@y, rep(2, 6))
+  # other parts, and the labels' text, are unchanged
+  expect_equal(al$variances, dg$variances)
+  expect_equal(al$paths@label@label, dg$paths@label@label)
+  expect_no_warning(ggplot2::ggplot_build(ggdiagram() + al))
+})
+
+test_that("align_labels() chooses paths by id and works sideways", {
+  dg <- path_diagram(two_factor)
+  one <- align_labels(dg, c("visual =~ x1", "visual =~ x2"), value = 2)
+  expect_equal(one$paths@label@center@y[1:2], c(2, 2))
+  expect_equal(one$paths@label@center[3:6], dg$paths@label@center[3:6])
+  # layers side by side share x
+  side <- align_labels(path_diagram(two_factor, direction = "right"))
+  x <- side$paths@label@center@x
+  expect_equal(x, rep(x[1], 6))
+})
+
+test_that("align_labels() groups paths by the layers they join", {
+  m <- "ind60 =~ x1 + x2 + x3\ndem60 =~ y1 + y2 + y3 + y4\ndem65 =~ y5 + y6 + y7 + y8\ndem60 ~ ind60\ndem65 ~ ind60 + dem60"
+  fit <- lavaan::sem(m, data = lavaan::PoliticalDemocracy)
+  before <- path_diagram(fit)
+  dg <- align_labels(before)
+  pp <- ggdiagram:::path_objects(dg$paths)
+  ids <- vapply(pp, \(o) o@id, character(1))
+  y <- vapply(pp, \(o) o@label@center@y, numeric(1))
+  ld <- grepl("=~", ids)
+  expect_equal(y[ld], rep(y[ld][1], sum(ld)))
+  # regressions within the row of factors cross the axis and keep their
+  # labels, the arc over dem60 included, without a warning
+  y0 <- vapply(
+    ggdiagram:::path_objects(before$paths),
+    \(o) o@label@center@y,
+    numeric(1)
+  )
+  expect_equal(y[!ld], y0[!ld])
+  # a path model runs right: paths between layers 1 and 2, 2 and 3, and 1
+  # and 3 are aligned apart, on x
+  p <- path_diagram(lavaan::sem("x4 ~ x1 + x2\nx7 ~ x4 + x1", data = hs))
+  al <- align_labels(p, position = 0.3)
+  x <- stats::setNames(al$paths@label@center@x, al$paths@id)
+  expect_equal(x[["x4 ~ x1"]], x[["x4 ~ x2"]])
+  mids <- vapply(unbind(p$paths), \(o) o@midpoint(0.3)@x, numeric(1))
+  names(mids) <- p$paths@id
+  expect_equal(x[["x4 ~ x1"]], mean(mids[c("x4 ~ x1", "x4 ~ x2")]))
+  expect_equal(x[["x7 ~ x4"]], mids[["x7 ~ x4"]])
+  expect_equal(x[["x7 ~ x1"]], mids[["x7 ~ x1"]])
+})
+
+test_that("align_labels() keeps labels on curved paths", {
+  dg <- path_diagram(two_factor) |>
+    restyle("visual =~ x1", arc_bend = 0.3)
+  al <- align_labels(dg, "loadings")
+  pp <- ggdiagram:::path_objects(al$paths)
+  y <- vapply(pp, \(o) o@label@center@y, numeric(1))
+  expect_equal(y, rep(y[2], 6))
+  arc <- pp[[1]]
+  expect_true(S7::S7_inherits(arc, ob_arc))
+  # the label is on the arc: its distance from the center is the radius
+  expect_equal(
+    sqrt(sum((arc@label@center@xy[1, ] - arc@center@xy[1, ])^2)),
+    arc@radius
+  )
+  expect_no_warning(ggplot2::ggplot_build(ggdiagram() + al))
+})
+
+test_that("align_labels() lasts through restyle() and place()", {
+  dg <- align_labels(path_diagram(two_factor), "loadings")
+  y0 <- dg$paths@label@center@y[1]
+  rs <- restyle(dg, "visual =~ x2", color = "firebrick", label = "new")
+  expect_equal(rs$paths@label@center@y, rep(y0, 6))
+  expect_equal(rs$paths["visual =~ x2"]@label@label, "new")
+  # a node moved within its layer is still aligned with it
+  pl <- place(dg, "x3", from = "x2", where = "right", sep = 0.25)
+  y <- pl$paths@label@center@y
+  expect_equal(y, rep(y[1], 6))
+  # aligning again replaces the earlier alignment
+  again <- align_labels(dg, "visual =~ x1", value = 2)
+  expect_length(again$alignments, 2)
+  expect_equal(again$alignments[[1]]$ids, dg$paths@id[2:6])
+  rs2 <- restyle(again, "loadings", color = "gray40")
+  expect_equal(rs2$paths@label@center@y, c(2, rep(again$paths@label@center@y[2], 5)))
+})
+
+test_that("align_labels() warns for paths that miss, and stops for bad input", {
+  dg <- path_diagram(two_factor)
+  expect_warning(
+    out <- align_labels(dg, "visual =~ x1", value = 100),
+    "This path does not reach `y = 100`, so its label stays"
+  )
+  expect_equal(out$paths@label@center, dg$paths@label@center)
+  expect_error(align_labels(dg$paths), "made by")
+  expect_error(align_labels(dg, "visual ~~ textual"), "must choose paths")
+  expect_error(align_labels(dg, "nope"), "does not have")
+  expect_error(align_labels(dg, position = 2), "from 0 to 1")
+  expect_error(align_labels(dg, value = "a"), "single number")
+})
+
+test_that("restyle() takes tidyselect selections of the ids", {
+  dg <- path_diagram(two_factor)
+  sel <- function(...) ggdiagram:::path_select(dg, rlang::quo(...))
+  expect_equal(sel(starts_with("textual =~")), paste0("textual =~ x", 4:6))
+  expect_equal(sel(ends_with("~~ x1")), "x1 ~~ x1")
+  expect_equal(
+    sel(contains("=~") & !starts_with("visual")),
+    paste0("textual =~ x", 4:6)
+  )
+  expect_equal(sel(`visual =~ x1`), "visual =~ x1")
+  expect_equal(sel(all_of(c("visual =~ x2", "x2 ~~ x2"))), c("visual =~ x2", "x2 ~~ x2"))
+  expect_equal(sel(-c(starts_with("visual"), contains("~~"))), paste0("textual =~ x", 4:6))
+  # strings, written out or in a variable, can still hold keywords
+  expect_equal(sel("latent variances"), c("visual ~~ visual", "textual ~~ textual"))
+  my_ids <- c("visual =~ x1", "covariances")
+  expect_equal(sel(my_ids), c("visual =~ x1", "visual ~~ textual"))
+  # used in restyle()
+  r <- restyle(dg, starts_with("textual =~"), color = "firebrick")
+  expect_equal(r$paths@color, rep(c("black", "firebrick"), each = 3))
+  # errors
+  expect_error(restyle(dg, nope, color = "red"), "could not choose parts")
+  expect_error(restyle(dg, starts_with("zzz"), color = "red"), "chose no parts")
+  expect_error(restyle(dg, color = "red"), "must choose the parts")
+})
+
+test_that("align_labels() takes tidyselect selections, as restyle() does", {
+  dg <- path_diagram(two_factor)
+  # the same paths, chosen three ways
+  by_id <- align_labels(dg, c("visual =~ x1", "visual =~ x2", "visual =~ x3"), value = 2)
+  by_helper <- align_labels(dg, starts_with("visual =~"), value = 2)
+  expect_equal(by_helper$paths@label@center@xy, by_id$paths@label@center@xy)
+  expect_equal(by_helper$alignments[[1]]$ids, paste0("visual =~ x", 1:3))
+  # the default still chooses every path
+  expect_equal(align_labels(dg)$alignments[[1]]$ids, dg$paths@id)
+  # the chosen ids are kept, so a later restyle() realigns the same paths
+  r <- restyle(by_helper, "visual =~ x1", color = "red")
+  expect_equal(r$paths@label@center@xy, by_helper$paths@label@center@xy)
+  # selections must choose paths only, and must choose something
+  expect_error(align_labels(dg, ends_with("~~ x1")), "must choose paths")
+  expect_error(align_labels(dg, starts_with("zzz")), "chose no parts")
 })

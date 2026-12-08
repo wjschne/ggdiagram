@@ -65,6 +65,7 @@ The articles rebuild the same structural equation model shapes with `redefault()
   - [x] `path_diagram()` objects, `ggplot_add()` and `print()` methods, with tests. Done 2026-12-07 (plotting is an `update_ggplot()` method). Changed from the design: error nodes are labeled with their residual variances rather than given variance loops, which ggarrow cannot draw on nodes that small. Fixed on the way: `bind()` and `[` lost `label_sloped`; `NA` placeholder labels drew with warnings.
   - [ ] Known limits to improve: in path models (no latent variables), a path that skips a layer can cross a node between (e.g., `x7 ~ x1 + x4` with `x4 ~ x1`); wide labels (e.g., unstandardized estimates with stars) crowd unless `spacing` is raised; intercepts (`~1`) are not drawn.
   - [x] Help page, and replace the manual `fig-lavaan` code in `automation.qmd`. Done 2026-12-07, with a new article, `vignettes/articles/lavaan-diagrams.qmd`. Writing it led to layout changes: factors in one row ordered by their regressions, arcs over skipped nodes, wider and looser covariances that skip nodes (`theta` in `ob_covariance()`), names (`id`s) in lavaan syntax for every part, and connectors made from style-free nodes so node styles (e.g., `color = NA`) do not hide arrows.
+  - [x] `align_labels()`: line up path labels, layer by layer, and keep the alignment through `restyle()` and `place()`. Done 2026-12-07. Not yet: a way to remove an alignment, and aligning variance or covariance labels.
 
 ## Ideas / backlog
 

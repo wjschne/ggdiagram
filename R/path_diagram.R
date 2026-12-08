@@ -379,11 +379,11 @@ path_diagram <- function(
   observed = ob_observed,
   latent = ob_latent,
   error = ob_error,
-  path = connect,
+  path = redefault(connect, resect = 2),
   variance = ob_variance,
   covariance = ob_covariance,
-  spacing = 2.75,
-  rank_spacing = 3.5
+  spacing = 2.4,
+  rank_spacing = 5
 ) {
   call <- rlang::current_env()
   residuals <- rlang::arg_match(residuals, error_call = call)
@@ -468,6 +468,7 @@ path_diagram <- function(
       layout = lay,
       data = pt,
       recipes = list(),
+      alignments = list(),
       makers = list(path = path, variance = variance, covariance = covariance),
       outward = outward,
       direction = direction,
@@ -614,7 +615,7 @@ path_geometry <- function(x, r) {
 #' changes made to them
 #' @keywords internal
 #' @noRd
-path_rebuild <- function(x, ids) {
+path_rebuild <- function(x, ids, call = rlang::caller_env()) {
   for (part in c("paths", "variances", "covariances")) {
     in_part <- ids[vapply(
       ids,
@@ -624,13 +625,7 @@ path_rebuild <- function(x, ids) {
     if (length(in_part) == 0) {
       next
     }
-    objects <- if (is.null(x[[part]])) {
-      list()
-    } else if (S7::S7_inherits(x[[part]], ob_shape_list)) {
-      as.list(x[[part]])
-    } else {
-      unbind(x[[part]])
-    }
+    objects <- path_objects(x[[part]])
     old_ids <- vapply(objects, \(o) o@id, character(1))
     for (pid in in_part) {
       r <- x$recipes[[pid]]
@@ -645,7 +640,21 @@ path_rebuild <- function(x, ids) {
     }
     x[[part]] <- path_bind(objects)
   }
-  x
+  # rebuilt paths get their labels from their recipes, so line them up again
+  path_realign(x, call = call)
+}
+
+#' The objects of a part of a path diagram, as a list
+#' @keywords internal
+#' @noRd
+path_objects <- function(o) {
+  if (is.null(o)) {
+    list()
+  } else if (S7::S7_inherits(o, ob_shape_list)) {
+    as.list(o)
+  } else {
+    unbind(o)
+  }
 }
 
 #' Labels for the residual variances of error nodes, just beyond each node:
@@ -920,13 +929,20 @@ print.ggdiagram_path_diagram <- function(x, ...) {
 #' Changes made by hand to the chosen parts (e.g., with `@color`) are
 #' replaced, because the parts are rebuilt. Other parts keep them.
 #' @param x a diagram made by [path_diagram()]
-#' @param id which parts to change: their `id`s, in lavaan syntax (e.g.,
-#'   `"visual =~ x1"`, `"x4 ~ x1"`, `"visual ~~ visual"`, `"visual ~~
-#'   textual"`, or `"e_x1 -> x1"` for a path from an error node), or one or
-#'   more of these keywords: `"paths"` (all loadings, regressions, and paths
-#'   from error nodes), `"loadings"`, `"regressions"`, `"error paths"`,
-#'   `"variances"`, `"latent variances"`, `"observed variances"`, and
-#'   `"covariances"`.
+#' @param id which parts to change, as one of:
+#'
+#'   * their `id`s, in lavaan syntax (e.g., `"visual =~ x1"`, `"x4 ~ x1"`,
+#'     `"visual ~~ visual"`, `"visual ~~ textual"`, or `"e_x1 -> x1"` for a
+#'     path from an error node), as a character vector;
+#'   * one or more of these keywords: `"paths"` (all loadings, regressions,
+#'     and paths from error nodes), `"loadings"`, `"regressions"`, `"error
+#'     paths"`, `"variances"`, `"latent variances"`, `"observed variances"`,
+#'     and `"covariances"`, which can be mixed with `id`s in a character
+#'     vector;
+#'   * a <[`tidy-select`][dplyr::dplyr_tidy_select]> selection of the `id`s,
+#'     such as `starts_with("speed =~")` (the loadings of `speed`),
+#'     `ends_with("~~ x1")`, `contains("=~") & !starts_with("g =~")`, or
+#'     `all_of(my_ids)`. Keywords cannot be used inside a selection.
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> new settings, passed to
 #'   the function that makes each part
 #' @returns the diagram, with the chosen parts rebuilt
@@ -944,7 +960,10 @@ print.ggdiagram_path_diagram <- function(x, ...) {
 #' dg <- restyle(dg, "latent variances", looseness = 2)
 #'
 #' # one path, by its id
-#' dg <- restyle(dg, "visual =~ x2", color = "firebrick", linewidth = 1)
+#' dg <- restyle(dg, "visual =~ x2", linewidth = 1)
+#'
+#' # the loadings of textual, with a tidyselect helper
+#' dg <- restyle(dg, starts_with("textual =~"), color = "firebrick")
 #' ggdiagram(font_size = 14) + dg
 restyle <- function(x, id, ...) {
   if (!inherits(x, "ggdiagram_path_diagram")) {
@@ -952,21 +971,66 @@ restyle <- function(x, id, ...) {
       "{.arg x} must be a diagram made by {.fn path_diagram}, not {.obj_type_friendly {x}}."
     )
   }
-  if (!is.character(id) || length(id) == 0) {
-    cli::cli_abort(
-      "{.arg id} must be a character vector of ids or keywords, not {.obj_type_friendly {id}}."
-    )
-  }
   settings <- rlang::list2(...)
   if (length(settings) > 0 && (is.null(names(settings)) || any(!nzchar(names(settings))))) {
     cli::cli_abort("Every setting in {.arg ...} must be named (e.g., {.code looseness = 2}).")
   }
-  chosen <- path_restyle_ids(x, id)
+  chosen <- path_select(x, rlang::enquo(id))
 
   for (pid in chosen) {
     x$recipes[[pid]]$settings[names(settings)] <- settings
   }
   path_rebuild(x, chosen)
+}
+
+#' The ids chosen by restyle()'s `id`: a character vector of ids and
+#' keywords (given directly or in a variable), or a tidyselect selection of
+#' the ids
+#' @keywords internal
+#' @noRd
+path_select <- function(x, quo, call = rlang::caller_env()) {
+  ids <- names(x$recipes)
+  expr <- rlang::quo_get_expr(quo)
+  if (rlang::quo_is_missing(quo)) {
+    cli::cli_abort("{.arg id} must choose the parts to change.", call = call)
+  }
+  # character vectors, written out or in a variable, can hold keywords
+  is_strings <- is.character(expr) ||
+    (rlang::is_call(expr, "c") &&
+      all(vapply(as.list(expr)[-1], is.character, logical(1))))
+  if (is_strings) {
+    return(path_restyle_ids(x, rlang::eval_tidy(quo), call = call))
+  }
+  if (rlang::is_symbol(expr) && !(rlang::as_string(expr) %in% ids)) {
+    value <- tryCatch(rlang::eval_tidy(quo), error = function(e) NULL)
+    if (is.character(value)) {
+      return(path_restyle_ids(x, value, call = call))
+    }
+  }
+  data <- rlang::set_names(as.list(ids), ids)
+  chosen <- tryCatch(
+    names(tidyselect::eval_select(quo, data, allow_rename = FALSE)),
+    error = function(e) {
+      cli::cli_abort(
+        c(
+          "{.arg id} could not choose parts of the diagram.",
+          i = "Its ids are in lavaan syntax (e.g., {.val {ids[1]}}); keywords such as {.val latent variances} must be given as strings, outside a selection."
+        ),
+        parent = e,
+        call = call
+      )
+    }
+  )
+  if (length(chosen) == 0) {
+    cli::cli_abort(
+      c(
+        "{.arg id} chose no parts of the diagram.",
+        i = "Its ids are in lavaan syntax (e.g., {.val {ids[1]}})."
+      ),
+      call = call
+    )
+  }
+  chosen
 }
 
 #' The ids that restyle() changes: ids as given, or the ids that keywords
@@ -1145,4 +1209,226 @@ S7::method(
     logical(1)
   )]
   path_rebuild(x, touched)
+}
+
+# align_labels ----
+
+#' Line up the labels of paths in a path diagram
+#'
+#' @description
+#' `align_labels()` slides the labels of chosen paths in a diagram made by
+#' [path_diagram()] along their paths, so that the labels of paths between
+#' the same two layers line up: at the same height when the layers are
+#' stacked (`direction = "up"` or `"down"`), or at the same `x` when they
+#' run side by side (`"left"` or `"right"`). Each label stays on its own
+#' path, whether the path is straight or curved.
+#'
+#' The alignment is kept with the diagram: when [restyle()] or [place()]
+#' redraws a path, its label is lined up again, so the order of these steps
+#' does not matter. Aligning a path again replaces its earlier alignment.
+#'
+#' A path that does not reach the shared coordinate (e.g., one given a
+#' `value` beyond its ends) keeps its label where it was, with a warning.
+#' @param x a diagram made by [path_diagram()]
+#' @param id which paths, chosen as in [restyle()]: their `id`s, in lavaan
+#'   syntax (e.g., `"visual =~ x1"`, `"x4 ~ x1"`), as a character vector;
+#'   one or more of the keywords `"paths"` (all loadings, regressions, and
+#'   paths from error nodes), `"loadings"`, `"regressions"`, and `"error
+#'   paths"`; or a <[`tidy-select`][dplyr::dplyr_tidy_select]> selection of
+#'   the `id`s, such as `starts_with("visual =~")`. Only paths can be
+#'   chosen.
+#' @param position where along the paths the labels go, from 0 (the start
+#'   of each path) to 1 (its end). The labels of paths between the same two
+#'   layers line up where this position falls on them, on average.
+#' @param value a coordinate (`y`, or `x` when the layers run side by
+#'   side) for every chosen label, used instead of `position`
+#' @returns the diagram, with the labels of the chosen paths lined up
+#' @seealso [path_diagram()], [restyle()], [place_path_diagram]
+#' @export
+#' @examples
+#' model <- "
+#' visual  =~ x1 + x2 + x3
+#' textual =~ x4 + x5 + x6
+#' "
+#' fit <- lavaan::cfa(model, data = lavaan::HolzingerSwineford1939)
+#'
+#' # loading labels at one height
+#' dg <- path_diagram(fit) |>
+#'   align_labels("loadings")
+#' ggdiagram(font_size = 14) + dg
+#'
+#' # only the loadings of visual, nearer the indicators
+#' dg <- path_diagram(fit) |>
+#'   align_labels(starts_with("visual =~"), position = 0.7)
+#' ggdiagram(font_size = 14) + dg
+align_labels <- function(x, id = "paths", position = 0.5, value = NULL) {
+  if (!inherits(x, "ggdiagram_path_diagram")) {
+    cli::cli_abort(
+      "{.arg x} must be a diagram made by {.fn path_diagram}, not {.obj_type_friendly {x}}."
+    )
+  }
+  if (!is.numeric(position) || length(position) != 1 || is.na(position) ||
+    position < 0 || position > 1) {
+    cli::cli_abort(
+      "{.arg position} must be a number from 0 to 1, not {.obj_type_friendly {position}}."
+    )
+  }
+  if (!is.null(value) &&
+    (!is.numeric(value) || length(value) != 1 || !is.finite(value))) {
+    cli::cli_abort(
+      "{.arg value} must be a single number, not {.obj_type_friendly {value}}."
+    )
+  }
+  # the default ("paths") is used explicitly, because capturing a missing
+  # argument does not give its default
+  id_quo <- if (missing(id)) rlang::quo("paths") else rlang::enquo(id)
+  chosen <- path_select(x, id_quo, call = rlang::current_env())
+  roles <- vapply(x$recipes[chosen], \(r) r$role, character(1))
+  not_path <- chosen[!(roles %in% c("loading", "regression", "error"))]
+  if (length(not_path) > 0) {
+    cli::cli_abort(
+      c(
+        "{.arg id} must choose paths, not {.val {not_path}}.",
+        i = "Labels of variances and covariances cannot be aligned."
+      )
+    )
+  }
+  # a path aligned again keeps only its latest alignment
+  kept <- lapply(x$alignments, \(a) {
+    a$ids <- setdiff(a$ids, chosen)
+    a
+  })
+  kept <- Filter(\(a) length(a$ids) > 0, kept)
+  x$alignments <- c(
+    kept,
+    list(list(ids = chosen, position = position, value = value))
+  )
+  path_realign(x, call = rlang::current_env())
+}
+
+#' Apply the diagram's label alignments, in the order they were given
+#' @keywords internal
+#' @noRd
+path_realign <- function(x, call = rlang::caller_env()) {
+  for (a in x$alignments) {
+    x <- path_align(x, a, call = call)
+  }
+  x
+}
+
+#' Line up the labels of the paths in one alignment: paths between the same
+#' two layers share a coordinate along the direction of the layers
+#' @keywords internal
+#' @noRd
+path_align <- function(x, a, call) {
+  objects <- path_objects(x$paths)
+  if (length(objects) == 0) {
+    return(x)
+  }
+  ids <- vapply(objects, \(o) o@id, character(1))
+  axis <- if (x$direction %in% c("up", "down")) "y" else "x"
+  lay <- x$layout
+  k <- match(intersect(a$ids, ids), ids)
+  k <- k[vapply(
+    objects[k],
+    \(o) S7::S7_inherits(o@label, ob_label),
+    logical(1)
+  )]
+  if (length(k) == 0) {
+    return(x)
+  }
+  # paths between nodes at the same two levels (the same two layers, unless
+  # a node was moved) form a group
+  level <- function(v) {
+    S7::prop(path_node(x, v)@center, axis)
+  }
+  ends <- lapply(k, \(i) {
+    r <- x$recipes[[ids[i]]]
+    from <- if (r$role == "error") paste0("e_", r$vars) else r$vars[1]
+    to <- if (r$role == "error") r$vars else r$vars[2]
+    round(c(level(from), level(to)), 6)
+  })
+  group <- vapply(ends, \(e) paste(sort(e), collapse = " "), character(1))
+  # paths across the axis (between nodes at one level) have no coordinate
+  # to share along it
+  across <- vapply(ends, \(e) e[1] == e[2], logical(1))
+  k <- k[!across]
+  group <- group[!across]
+  missed <- character(0)
+  for (g in unique(group)) {
+    kg <- k[group == g]
+    target <- a$value
+    if (is.null(target)) {
+      target <- mean(vapply(
+        objects[kg],
+        \(o) S7::prop(o@midpoint(a$position), axis),
+        numeric(1)
+      ))
+    }
+    for (i in kg) {
+      o <- objects[[i]]
+      p <- path_point_at(o, axis, target)
+      if (is.null(p)) {
+        missed <- c(missed, ids[i])
+        next
+      }
+      if (!S7::S7_inherits(o, ob_segment)) {
+        o@label_sloped <- FALSE
+      }
+      if (S7::S7_inherits(o, ob_bezier)) {
+        o@label@position <- NA_real_
+      }
+      o@label@center <- p
+      objects[[i]] <- o
+    }
+  }
+  if (length(missed) > 0) {
+    cli::cli_warn(
+      c(
+        "{cli::qty(length(missed))}{?This path does/These paths do} not reach {.code {axis} = {round(target, 3)}}, so {cli::qty(length(missed))}{?its label stays/their labels stay} where {?it was/they were}: {.val {missed}}.",
+        i = "Give {.fn align_labels} a {.arg value} the paths reach, or a {.arg position}."
+      ),
+      call = call
+    )
+  }
+  x$paths <- path_bind(objects)
+  x
+}
+
+#' The point on one path where its `axis` coordinate is `value`, or NULL if
+#' the path does not reach it. Of several such points on a curve, the one
+#' nearest the label.
+#' @keywords internal
+#' @noRd
+path_point_at <- function(o, axis, value) {
+  eps <- 1e-8
+  if (S7::S7_inherits(o, ob_segment)) {
+    a <- S7::prop(o@p1, axis)
+    b <- S7::prop(o@p2, axis)
+    if (abs(b - a) < eps || value < min(a, b) - eps || value > max(a, b) + eps) {
+      return(NULL)
+    }
+    t <- (value - a) / (b - a)
+    return(ob_point(
+      o@p1@x + t * (o@p2@x - o@p1@x),
+      o@p1@y + t * (o@p2@y - o@p1@y)
+    ))
+  }
+  pts <- if (S7::S7_inherits(o, ob_bezier)) {
+    if (axis == "y") o@point_at_y(value) else o@point_at_x(value)
+  } else if (S7::S7_inherits(o, ob_arc)) {
+    line <- if (axis == "y") {
+      ob_line(intercept = value)
+    } else {
+      ob_line(xintercept = value)
+    }
+    intersection(o, line)
+  } else {
+    NULL
+  }
+  if (is.null(pts) || pts@length == 0) {
+    return(NULL)
+  }
+  d <- (pts@x - o@label@center@x)^2 + (pts@y - o@label@center@y)^2
+  pts[which.min(d)]
 }

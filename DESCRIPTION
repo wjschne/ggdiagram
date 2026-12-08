@@ -43,6 +43,7 @@ Imports:
     stringr,
     tibble,
     tidyr,
+    tidyselect,
     tinter,
     tinytex,
     utils,

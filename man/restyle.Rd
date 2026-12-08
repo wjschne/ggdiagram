@@ -9,12 +9,20 @@ restyle(x, id, ...)
 \arguments{
 \item{x}{a diagram made by \code{\link[=path_diagram]{path_diagram()}}}
 
-\item{id}{which parts to change: their \code{id}s, in lavaan syntax (e.g.,
-\code{"visual =~ x1"}, \code{"x4 ~ x1"}, \code{"visual ~~ visual"}, \code{"visual ~~ textual"}, or \code{"e_x1 -> x1"} for a path from an error node), or one or
-more of these keywords: \code{"paths"} (all loadings, regressions, and paths
-from error nodes), \code{"loadings"}, \code{"regressions"}, \code{"error paths"},
-\code{"variances"}, \code{"latent variances"}, \code{"observed variances"}, and
-\code{"covariances"}.}
+\item{id}{which parts to change, as one of:
+\itemize{
+\item their \code{id}s, in lavaan syntax (e.g., \code{"visual =~ x1"}, \code{"x4 ~ x1"},
+\code{"visual ~~ visual"}, \code{"visual ~~ textual"}, or \code{"e_x1 -> x1"} for a
+path from an error node), as a character vector;
+\item one or more of these keywords: \code{"paths"} (all loadings, regressions,
+and paths from error nodes), \code{"loadings"}, \code{"regressions"}, \code{"error paths"}, \code{"variances"}, \code{"latent variances"}, \code{"observed variances"},
+and \code{"covariances"}, which can be mixed with \code{id}s in a character
+vector;
+\item a <\code{\link[dplyr:dplyr_tidy_select]{tidy-select}}> selection of the \code{id}s,
+such as \code{starts_with("speed =~")} (the loadings of \code{speed}),
+\code{ends_with("~~ x1")}, \code{contains("=~") & !starts_with("g =~")}, or
+\code{all_of(my_ids)}. Keywords cannot be used inside a selection.
+}}
 
 \item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> new settings, passed to
 the function that makes each part}
@@ -47,7 +55,10 @@ dg <- path_diagram(fit)
 dg <- restyle(dg, "latent variances", looseness = 2)
 
 # one path, by its id
-dg <- restyle(dg, "visual =~ x2", color = "firebrick", linewidth = 1)
+dg <- restyle(dg, "visual =~ x2", linewidth = 1)
+
+# the loadings of textual, with a tidyselect helper
+dg <- restyle(dg, starts_with("textual =~"), color = "firebrick")
 ggdiagram(font_size = 14) + dg
 }
 \seealso{

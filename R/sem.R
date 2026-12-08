@@ -47,7 +47,10 @@ ob_observed <- redefault(ob_ellipse, m1 = 15)
 
 #' @rdname sem_nodes
 #' @export
-ob_latent <- redefault(ob_circle, radius = sqrt(4 / pi))
+ob_latent <- redefault(
+  ob_circle,
+  radius = sqrt(.5 + sqrt(5) / 2) *  sqrt(4 / pi)
+)
 
 #' @rdname sem_nodes
 #' @export

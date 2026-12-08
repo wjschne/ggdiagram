@@ -30,7 +30,7 @@ ob_observed(
 
 ob_latent(
   center = ob_point(0, 0),
-  radius = 1.12837916709551,
+  radius = 1.43532047264781,
   label = character(0),
   alpha = numeric(0),
   color = character(0),

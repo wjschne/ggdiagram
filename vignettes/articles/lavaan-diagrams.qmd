@@ -24,6 +24,7 @@ library(ggdiagram)
 library(ggplot2)
 library(lavaan)
 my_font <- "Roboto Condensed"
+set_default_arrowhead(arrowheadr::arrowheads$saxon)
 ```
 
 The `path_diagram` function makes a path diagram of a model fitted with the [lavaan](https://lavaan.ugent.be/) package. Unlike other packages that draw lavaan models, it does not return a finished picture. It returns ordinary ggdiagram objects (nodes, paths, variances, and covariances) laid out and labeled for you, so any part can be moved, restyled, or connected to other objects before you plot it.
@@ -55,7 +56,8 @@ speed   =~ x7 + x8 + x9
 fit <- cfa(model, data = HolzingerSwineford1939)
 
 ggdiagram(font_family = my_font, font_size = 16) +
-  path_diagram(fit)
+  path_diagram(fit) |> 
+  align_labels()
 ```
 
 Observed variables are rounded squares (made with `ob_observed`), and latent variables are circles (made with `ob_latent`). The paths are labeled with standardized estimates. Each variable has a variance, and each pair of latent variables that lavaan allows to correlate has a covariance.
@@ -217,21 +219,18 @@ ggdiagram(font_family = my_font, font_size = 14) + dg
 
 # Changing parts before plotting
 
-The `restyle` function rebuilds chosen paths, variances, or covariances with new settings. Choose parts by their `id`s, or with a keyword: `"paths"`, `"loadings"`, `"regressions"`, `"error paths"`, `"variances"`, `"latent variances"`, `"observed variances"`, or `"covariances"`. The settings can be any argument of the function that made the part (`connect`, `ob_variance`, or `ob_covariance`), such as `looseness`, or any style, such as `color` or `linewidth`.
+The `restyle` function rebuilds chosen paths, variances, or covariances with new settings. Choose parts by their `id`s, with tidyselect helpers such as `starts_with`, `ends_with`, and `contains` (as in dplyr's `select`), or with a keyword: `"paths"`, `"loadings"`, `"regressions"`, `"error paths"`, `"variances"`, `"latent variances"`, `"observed variances"`, or `"covariances"`. The settings can be any argument of the function that made the part (`connect`, `ob_variance`, or `ob_covariance`), such as `looseness`, or any style, such as `color` or `linewidth`.
 
 ```{r}
 #| label: fig-restyle
 #| fig-cap: Looser variances on the latent variables, and one factor's loadings highlighted
 #| fig-width: 10
 #| fig-height: 6
-dg <- path_diagram(fit) |> 
-  restyle("latent variances", looseness = 2) |> 
-  restyle(
-    c("speed =~ x7", "speed =~ x8", "speed =~ x9"),
-    color = "#A41E35"
-  )
 
-ggdiagram(font_family = my_font, font_size = 16) + dg
+ggdiagram(font_family = my_font, font_size = 16) + 
+  path_diagram(fit) |> 
+  restyle("latent variances", looseness = 1.3) |> 
+  restyle(starts_with("speed =~"), color = "#A41E35")
 ```
 
 To move a variable, use `place` with the diagram, the name of the variable, and where it goes, as with any other shape. Its paths, variance, and covariances are redrawn, and its variance turns away from the variables it is connected to. Here the indicators of `visual` go in a column to its left.
@@ -249,6 +248,18 @@ dg <- path_diagram(fit) |>
 ggdiagram(font_family = my_font, font_size = 16) + dg
 ```
 
+Each path's label sits at the middle of its path, so labels on slanted paths and straight ones end up at slightly different heights. `align_labels` slides them along their paths until the labels of paths between the same two layers line up. `position` sets where along the paths they go (from 0 at the start to 1 at the end), and `value` sets the coordinate directly. The alignment stays with the diagram, so `restyle` and `place` keep it.
+
+```{r}
+#| label: fig-align
+#| fig-cap: Loading labels lined up
+#| fig-width: 10
+#| fig-height: 6
+ggdiagram(font_family = my_font, font_size = 16) +
+  path_diagram(fit, rank_spacing = 4) |>
+  align_labels("loadings", position = 0.5)
+```
+
 Because the parts are ordinary objects, you can change them with the same tools as any other ggdiagram object. Here the loadings of `speed` and its node are colored differently from the rest, using the `id`s of the paths and nodes.
 
 ```{r}
@@ -256,7 +267,7 @@ Because the parts are ordinary objects, you can change them with the same tools 
 #| fig-cap: One factor highlighted
 #| fig-width: 10
 #| fig-height: 6
-dg <- path_diagram(fit)
+dg <- path_diagram(fit, rank_spacing = 5)
 
 highlight <- "#A41E35"
 is_speed <- startsWith(dg$paths@id, "speed =~")
@@ -264,6 +275,7 @@ dg$paths@color <- ifelse(is_speed, highlight, "gray40")
 dg$latent@fill <- ifelse(dg$latent@id == "speed", highlight, "white")
 dg$latent@label@color <- ifelse(dg$latent@id == "speed", "white", "black")
 
+dg$paths <- dg$paths@set_label_y()
 ggdiagram(font_family = my_font, font_size = 16) + dg
 ```
 
@@ -283,6 +295,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
     speed_tests@southeast,
     speed_tests@southwest,
     offset = 0.3,
+    depth = .4,
     label = "Speeded tests"
   )
 ```

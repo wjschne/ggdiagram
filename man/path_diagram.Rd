@@ -14,11 +14,11 @@ path_diagram(
   observed = ob_observed,
   latent = ob_latent,
   error = ob_error,
-  path = connect,
+  path = redefault(connect, resect = 2),
   variance = ob_variance,
   covariance = ob_covariance,
-  spacing = 2.75,
-  rank_spacing = 3.5
+  spacing = 2.4,
+  rank_spacing = 5
 )
 }
 \arguments{
