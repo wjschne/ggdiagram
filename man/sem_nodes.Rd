@@ -116,9 +116,10 @@ can be changed (e.g., \code{ob_observed(a = 1.5)} for a wider box).
 \itemize{
 \item \code{ob_observed()} is \code{\link[=ob_ellipse]{ob_ellipse()}} with \code{m1 = 15}: a 2-by-2 square
 with rounded corners (a superellipse).
-\item \code{ob_latent()} is \code{\link[=ob_circle]{ob_circle()}} with \code{radius = sqrt(4 / pi)} (about
-1.13), so that it has about the same area as the default observed
-node.
+\item \code{ob_latent()} is \code{\link[=ob_circle]{ob_circle()}} with
+\code{radius = sqrt(.5 + sqrt(5) / 2) * sqrt(4 / pi)} (about 1.44), so that
+its area is the golden ratio (about 1.62) times that of a 2-by-2
+square, about 1.6 times the area of the default observed node.
 \item \code{ob_error()} is \code{\link[=ob_circle]{ob_circle()}} with \code{radius = 0.5}.
 }
 
