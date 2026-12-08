@@ -27,7 +27,10 @@ gtextcurve_aes <- class_aesthetics_list(
     geomtextpath::geom_labelpath,
     rich = TRUE,
     arrow = NULL,
-    text_only = TRUE
+    text_only = TRUE,
+    # geomtextpath 0.2.1 draws the path even with text_only = TRUE; the
+    # shape draws its own line (resected, with arrowheads), so hide this one
+    linetype = 0
   ),
   mappable_bare = c(
     "family",

@@ -541,3 +541,31 @@ test_that("connect passes distort and force_arrow to arcs and Bezier curves", {
   expect_true(cb@force_arrow)
   expect_equal(arrow_geom_params(cb)$distort, "sinewave")
 })
+
+test_that("labels set along arcs, Béziers, and paths draw no second line", {
+  # geomtextpath 0.2.1 draws the path under a label even with
+  # text_only = TRUE, which put an unresected copy of the curve under it
+  a <- connect(
+    ob_circle(ob_point(-3, 0)),
+    ob_circle(ob_point(3, 0)),
+    arc_bend = 0.5,
+    label = "b",
+    resect = 1
+  )
+  bz <- ob_bezier(
+    ob_point(c(0, 2, 4), c(0, 2, 0)),
+    label = ob_label("q"),
+    label_sloped = TRUE
+  )
+  pa <- ob_path(
+    ob_point(c(0, 2, 4), c(-2, -1, -2)),
+    label = ob_label("r"),
+    label_sloped = TRUE
+  )
+  for (o in list(a, bz, pa)) {
+    p <- ggdiagram() + o
+    lp <- Filter(\(l) inherits(l$geom, "GeomLabelpath"), p$layers)
+    expect_length(lp, 1)
+    expect_equal(lp[[1]]$aes_params$linetype, 0)
+  }
+})

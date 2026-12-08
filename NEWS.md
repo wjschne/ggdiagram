@@ -33,6 +33,7 @@
 
 ## Bug fixes
 
+* A label set along an arc, Bézier curve, or path (`label_sloped = TRUE`) drew a second copy of the whole curve under it, without resection or arrowheads, because geomtextpath 0.2.1 draws the path even when asked for text only. It showed as a doubled line, most plainly where a `path_diagram()` regression arcs over a variable, past the gap `resect` leaves at each end. The label layer now hides its path.
 * Arcs lost their `id` when subset with `[` or combined with `bind()` (e.g., `ob_arc(id = c("a", "b"))["b"]@id` was empty), because the `@tibble` of an arc had no `id` column. Wedges and circular segments kept it. It now has one, as other shapes do.
 * `unbind()` of an `ob_shape_list` returns a plain list of its objects, as documented. It returned the `ob_shape_list` itself.
 * Replacing part of a segment, path, Bézier curve, or arc with `[<-` (e.g., `s["q"] <- new_segment`) failed, because it assumed a shape with a `@center`. Connectors are now replaced one by one, keeping their labels.
