@@ -243,6 +243,15 @@ get_tibble_defaults_helper <- function(
         d_prop <- ifelse(is.vector(d_prop), d_prop, c(d_prop))
         missings <- is.na(`[[`(d, n))
         if (!all(missings) && any(missings)) {
+          # a numeric default in a character column (e.g., linetype 1 where
+          # some objects have "dashed") is given by name
+          if (is.character(d[[n]]) && is.numeric(d_prop)) {
+            d_prop <- if (n == "linetype") {
+              c("blank", "solid", "dashed", "dotted", "dotdash", "longdash", "twodash")[d_prop + 1]
+            } else {
+              as.character(d_prop)
+            }
+          }
           d[missings, n] <- d_prop
         }
       }

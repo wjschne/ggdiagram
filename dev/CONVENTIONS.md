@@ -48,6 +48,15 @@ with a center inherits from `centerpoint`, so that it gets `connect()`,
 methods of its own. Other classes are named `class_<noun>` (e.g.,
 `class_color`, `class_margin`, `class_arrowhead`).
 
+Exception: `ob_path_diagram`, made by `path_diagram()`, is not a shape but
+a whole diagram, whose properties are shapes (nodes, paths, variances, and
+covariances) plus the layout and the lavaan parameter table. It is named
+`ob_` because users work with it as with the shapes (`@` to read and
+change parts, `+` to plot), but its constructor is `path_diagram()`, and
+it is not vectorized (CLASS-5) or built from a `<prefix>_props` list
+(CLASS-2). Its node properties have setters that redraw the connectors of
+a node that moved.
+
 **CLASS-2: Properties are assembled from a `<prefix>_props` list.**
 Each shape file defines a list (e.g., `cr_props` for circles) with these
 parts, in this order, spliced into `properties` with `rlang::list2(!!!...)`:

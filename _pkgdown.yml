@@ -60,6 +60,7 @@ reference:
       - ob_array
       - ob_shape_list
       - path_diagram
+      - ob_path_diagram
       - align_labels
       - place_path_diagram
       - restyle

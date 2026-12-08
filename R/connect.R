@@ -475,3 +475,48 @@ drop_points_inside <- function(p, x) {
     purrr::map(p, \(pp) pp[inside(pp, x) != 1])
   }
 }
+
+# Replacing connectors by index ----
+
+# Connectors (segments, paths, Bezier curves, and arcs) have no center, so
+# `[<-` for shapes, which rebuilds labels at each shape's center, does not
+# fit them. They are split into single connectors, the replacements are put
+# in, and they are bound again, which keeps each one's label and
+# `label_sloped`.
+assign_connectors <- function(x, i, value) {
+  .fn <- S7::S7_class(x)
+  if (!S7::S7_inherits(value, .fn)) {
+    cli::cli_abort(
+      "The replacement value must be a {.cls {(.fn)@name}} object, not {.obj_type_friendly {value}}.",
+      call = rlang::caller_env()
+    )
+  }
+  i <- character_index(i, x@id, call = rlang::caller_env())
+  objects <- unbind(x)
+  values <- unbind(value)
+  if (length(values) != length(i)) {
+    values <- rep_len(values, length(i))
+  }
+  objects[i] <- values
+  bind(objects)
+}
+
+#' @export
+`[<-.ggdiagram::ob_segment` <- function(x, i, value) {
+  assign_connectors(x, i, value)
+}
+
+#' @export
+`[<-.ggdiagram::ob_path` <- function(x, i, value) {
+  assign_connectors(x, i, value)
+}
+
+#' @export
+`[<-.ggdiagram::ob_bezier` <- function(x, i, value) {
+  assign_connectors(x, i, value)
+}
+
+#' @export
+`[<-.ggdiagram::ob_arc` <- function(x, i, value) {
+  assign_connectors(x, i, value)
+}

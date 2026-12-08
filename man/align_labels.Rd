@@ -53,10 +53,12 @@ dg <- path_diagram(fit) |>
   align_labels("loadings")
 ggdiagram(font_size = 14) + dg
 
+\donttest{
 # only the loadings of visual, nearer the indicators
 dg <- path_diagram(fit) |>
   align_labels(starts_with("visual =~"), position = 0.7)
 ggdiagram(font_size = 14) + dg
+}
 }
 \seealso{
 \code{\link[=path_diagram]{path_diagram()}}, \code{\link[=restyle]{restyle()}}, \link{place_path_diagram}

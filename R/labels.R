@@ -66,7 +66,7 @@ gtextcurve_aes <- class_aesthetics_list(
 textpath_label_names <- function(d) {
   nms <- colnames(d)
   if ("label.color" %in% nms && !("boxcolour" %in% nms)) {
-    d <- dplyr::rename(d, boxcolour = label.color)
+    d <- dplyr::rename(d, boxcolour = "label.color")
   }
   if ("text.color" %in% nms && !("textcolour" %in% nms)) {
     tc <- d$text.color
@@ -76,7 +76,7 @@ textpath_label_names <- function(d) {
     d$text.color <- NULL
   }
   if ("label.size" %in% nms && !("boxlinewidth" %in% nms)) {
-    d <- dplyr::rename(d, boxlinewidth = label.size)
+    d <- dplyr::rename(d, boxlinewidth = "label.size")
     d$boxlinewidth[is.na(d$boxlinewidth)] <- 0.25
   }
   d

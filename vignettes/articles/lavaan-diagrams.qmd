@@ -66,7 +66,7 @@ The variables are placed in layers. The indicators form the bottom layer, and ea
 
 # What `path_diagram` returns
 
-The diagram is a list of objects:
+The diagram is an `ob_path_diagram` object. Its parts are properties, which you read and change with `@`, as with any other ggdiagram object:
 
 ```{r}
 #| label: parts
@@ -74,7 +74,7 @@ dg <- path_diagram(fit)
 dg
 ```
 
-| Part | Contents |
+| Property | Contents |
 |---|---|
 | `observed` | an `ob_ellipse` holding the observed variables |
 | `latent` | an `ob_circle` holding the latent variables |
@@ -83,15 +83,20 @@ dg
 | `covariances` | covariances |
 | `errors`, `error_labels` | error nodes and their labels (with `residuals = "error"`) |
 | `layout` | the position of each variable |
+| `variables` | each variable's name, type, and role (indicator, factor, outcome, or predictor) |
 | `data` | the lavaan parameter table the diagram was made from |
 
-Every node has its variable's name as its `id`, and every path, variance, and covariance is named in lavaan syntax, so you can pick out any part:
+Every node has its variable's name as its `id`, and every path, variance, and covariance is named in lavaan syntax, so you can pick out any part, and change it:
 
 ```{r}
 #| label: ids
-dg$latent["speed"]@center
-dg$paths@id
+dg@latent["speed"]@center
+dg@paths@id
+dg@latent["speed"]@fill <- "gray90"
+dg@paths["speed =~ x7"]@linetype <- "dashed"
 ```
+
+Moving a node (e.g., `dg@observed["x1"]@center <- ob_point(-6, 0)`) redraws its paths, variance, and covariances, as `place` does (see below).
 
 # Structural models
 
@@ -211,8 +216,8 @@ dg <- path_diagram(
 )
 
 # The node maker sets the shape; the label is an object of its own
-dg$latent@label@color <- "white"
-dg$latent@label@size <- 22
+dg@latent@label@color <- "white"
+dg@latent@label@size <- 22
 
 ggdiagram(font_family = my_font, font_size = 14) + dg
 ```
@@ -270,12 +275,12 @@ Because the parts are ordinary objects, you can change them with the same tools 
 dg <- path_diagram(fit, rank_spacing = 5)
 
 highlight <- "#A41E35"
-is_speed <- startsWith(dg$paths@id, "speed =~")
-dg$paths@color <- ifelse(is_speed, highlight, "gray40")
-dg$latent@fill <- ifelse(dg$latent@id == "speed", highlight, "white")
-dg$latent@label@color <- ifelse(dg$latent@id == "speed", "white", "black")
+is_speed <- startsWith(dg@paths@id, "speed =~")
+dg@paths@color <- ifelse(is_speed, highlight, "gray40")
+dg@latent@fill <- ifelse(dg@latent@id == "speed", highlight, "white")
+dg@latent@label@color <- ifelse(dg@latent@id == "speed", "white", "black")
 
-dg$paths <- dg$paths@set_label_y()
+dg@paths <- dg@paths@set_label_y()
 ggdiagram(font_family = my_font, font_size = 16) + dg
 ```
 
@@ -287,7 +292,7 @@ The parts can also be combined with other objects. Here a brace groups the speed
 #| fig-width: 10
 #| fig-height: 7
 dg <- path_diagram(fit, residuals = "none")
-speed_tests <- dg$observed[c("x7", "x8", "x9")]@bounding_box
+speed_tests <- dg@observed[c("x7", "x8", "x9")]@bounding_box
 
 ggdiagram(font_family = my_font, font_size = 16) +
   dg +

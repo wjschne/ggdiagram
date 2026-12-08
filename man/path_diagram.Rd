@@ -66,8 +66,9 @@ layer}
 \item{rank_spacing}{distance between layers}
 }
 \value{
-A list of class \code{ggdiagram_path_diagram} with the parts of the
-diagram, each \code{NULL} if the model has none:
+An \code{\link{ob_path_diagram}} object. Its parts are properties, read
+and changed with \code{@} (e.g., \code{dg@paths@color <- "gray40"}), each \code{NULL}
+if the model has none:
 \itemize{
 \item \code{observed}: an \code{\link{ob_ellipse}} of the observed variables, with their
 names as \code{id}
@@ -97,7 +98,7 @@ nodes for the observed and latent variables, paths for loadings and
 regressions, and variances and covariances, labeled with the estimates.
 Add it to a plot with \code{ggdiagram() + path_diagram(fit)}. Because each
 part is an ordinary object, anything can be changed before plotting
-(e.g., \code{dg$latent["F"] <- nudge(dg$latent["F"], x = 1)}).
+(e.g., \code{dg@latent["F"] <- nudge(dg@latent["F"], x = 1)}).
 }
 \details{
 The variables are placed in layers. In a model with latent variables,
@@ -125,7 +126,7 @@ dg
 ggdiagram(font_size = 14) + dg
 
 # parts can be changed before plotting
-dg$latent@fill <- "gray90"
+dg@latent@fill <- "gray90"
 ggdiagram(font_size = 14) + dg
 }
 \seealso{

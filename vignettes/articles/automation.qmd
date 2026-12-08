@@ -421,14 +421,14 @@ dg <- path_diagram(fit, labels = o_labels, residuals = "none")
 
 # Color each factor, and each indicator like the factor it loads on most
 latent_colors <- c(g = "gray30", Gv = "#3B528B", Gs = "#21908C", Gc = "#5DC863")
-dg$latent@fill <- latent_colors[dg$latent@id]
-dg$latent@color <- NA_character_
-dg$latent@label@color <- "white"
-primary <- dg$data |>
+dg@latent@fill <- latent_colors[dg@latent@id]
+dg@latent@color <- NA_character_
+dg@latent@label@color <- "white"
+primary <- dg@data |>
   dplyr::filter(op == "=~", rhs %in% o_names) |>
   dplyr::slice_max(abs(std.all), by = rhs)
-dg$observed@fill <- class_color(latent_colors[primary$lhs[match(dg$observed@id, primary$rhs)]])@lighten(0.6)@color
-dg$observed@color <- NA_character_
+dg@observed@fill <- class_color(latent_colors[primary$lhs[match(dg@observed@id, primary$rhs)]])@lighten(0.6)@color
+dg@observed@color <- NA_character_
 
 ggdiagram(font_family = my_font, font_size = 12) +
   dg

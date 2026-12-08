@@ -275,6 +275,139 @@ path_spread <- function(wanted, spacing) {
   out
 }
 
+# ob_path_diagram class ----
+
+# The parts of a diagram, in the order they are drawn
+path_diagram_part_names <- c(
+  "covariances",
+  "variances",
+  "paths",
+  "errors",
+  "observed",
+  "latent",
+  "error_labels"
+)
+
+# Setting the observed or latent nodes (e.g., with `place()`, or
+# `dg@observed["x1"]@center <- ...`) redraws what is attached to any node
+# that moved
+path_node_setter <- function(part) {
+  force(part)
+  function(self, value) {
+    old <- S7::prop(self, part)
+    S7::prop(self, part) <- value
+    lay <- S7::prop(self, "layout")
+    if (is.null(old) || is.null(value) || nrow(lay) == 0) {
+      return(self)
+    }
+    k <- match(value@id, lay$id)
+    moved <- value@id[
+      !is.na(k) &
+        (abs(value@center@x - lay$x[k]) > 1e-9 |
+          abs(value@center@y - lay$y[k]) > 1e-9)
+    ]
+    for (v in moved) {
+      self <- path_after_move(self, v)
+    }
+    self
+  }
+}
+
+#' The ob_path_diagram class
+#'
+#' A path diagram of a lavaan model, made by [path_diagram()]. Its parts
+#' are ordinary ggdiagram objects, so they can be read and changed with `@`
+#' (e.g., `dg@paths@color <- "gray40"`, or `dg@latent["speed"]@fill <-
+#' "firebrick"`). Moving a node (e.g., with [place()], or by setting its
+#' `@center`) redraws the paths, variances, covariances, and error node
+#' attached to it. Add the diagram to a plot with `ggdiagram() + dg`.
+#' @prop observed An [`ob_ellipse`] of the observed variables, with their
+#'   names as `id`, or `NULL`
+#' @prop latent An [`ob_circle`] of the latent variables, with their names
+#'   as `id`, or `NULL`
+#' @prop errors An [`ob_circle`] of error nodes (with `residuals =
+#'   "error"`), with `id`s such as `"e_x1"`, or `NULL`
+#' @prop error_labels An [`ob_label`] of the residual variances, beside the
+#'   error nodes, or `NULL`
+#' @prop paths Loadings, regressions, and paths from error nodes, with `id`s
+#'   in lavaan syntax (e.g., `"visual =~ x1"`); an [`ob_shape_list`] if some
+#'   are arcs
+#' @prop variances Variances and residual variances, with `id`s such as
+#'   `"x1 ~~ x1"`
+#' @prop covariances Covariances, with `id`s such as `"visual ~~ textual"`
+#' @prop layout A tibble with the position of each variable (`id`, `type`,
+#'   `rank`, `order`, `x`, and `y`). Moved variables have no `rank` or
+#'   `order`.
+#' @prop data The lavaan parameter table the diagram was made from
+#' @prop variables A tibble with each variable's name (`id`), `type`
+#'   (`"observed"` or `"latent"`), and `role` (`"indicator"`,
+#'   `"factor"`, `"outcome"`, `"predictor"`, or `"other"`)
+#' @prop recipes,makers,outward,direction,error_text,alignments Internal:
+#'   how each connector is made, and settings from [restyle()] and
+#'   [align_labels()]
+#' @param observed,latent,errors,error_labels,paths,variances,covariances,layout,data,recipes,makers,outward,direction,error_text,alignments
+#'   The parts and settings of the diagram (see the properties below). Make
+#'   diagrams with [path_diagram()] rather than with this constructor.
+#' @seealso [path_diagram()], [restyle()], [align_labels()],
+#'   [place_path_diagram]
+#' @export
+ob_path_diagram <- S7::new_class(
+  name = "ob_path_diagram",
+  package = "ggdiagram",
+  properties = list(
+    observed = S7::new_property(
+      S7::class_any,
+      setter = path_node_setter("observed")
+    ),
+    latent = S7::new_property(
+      S7::class_any,
+      setter = path_node_setter("latent")
+    ),
+    errors = S7::class_any,
+    error_labels = S7::class_any,
+    paths = S7::class_any,
+    variances = S7::class_any,
+    covariances = S7::class_any,
+    layout = S7::class_data.frame,
+    data = S7::class_data.frame,
+    variables = S7::new_property(getter = function(self) {
+      path_variable_roles(self)
+    }),
+    recipes = S7::class_list,
+    makers = S7::class_list,
+    outward = S7::class_list,
+    direction = S7::class_character,
+    error_text = S7::class_character,
+    alignments = S7::class_list
+  )
+)
+
+#' Each variable's name, type, and role in the model
+#' @keywords internal
+#' @noRd
+path_variable_roles <- function(x) {
+  lay <- x@layout
+  pt <- x@data
+  latents <- unique(pt$lhs[pt$op == "=~"])
+  indicators <- unique(pt$rhs[pt$op == "=~"])
+  outcomes <- unique(pt$lhs[pt$op == "~"])
+  predictors <- unique(pt$rhs[pt$op == "~"])
+  role <- ifelse(
+    lay$id %in% latents,
+    "factor",
+    ifelse(
+      lay$id %in% indicators,
+      "indicator",
+      ifelse(
+        lay$id %in% outcomes,
+        "outcome",
+        ifelse(lay$id %in% predictors, "predictor", "other")
+      )
+    )
+  )
+  tibble::tibble(id = lay$id, type = lay$type, role = role)
+}
+
 # path_diagram ----
 
 #' Path diagrams from lavaan models
@@ -284,7 +417,7 @@ path_spread <- function(wanted, spacing) {
 #' regressions, and variances and covariances, labeled with the estimates.
 #' Add it to a plot with `ggdiagram() + path_diagram(fit)`. Because each
 #' part is an ordinary object, anything can be changed before plotting
-#' (e.g., `dg$latent["F"] <- nudge(dg$latent["F"], x = 1)`).
+#' (e.g., `dg@latent["F"] <- nudge(dg@latent["F"], x = 1)`).
 #'
 #' The variables are placed in layers. In a model with latent variables,
 #' indicators form the first layer, each latent variable is one layer beyond
@@ -331,8 +464,9 @@ path_spread <- function(wanted, spacing) {
 #' @param spacing distance between the centers of neighboring variables in a
 #'   layer
 #' @param rank_spacing distance between layers
-#' @returns A list of class `ggdiagram_path_diagram` with the parts of the
-#'   diagram, each `NULL` if the model has none:
+#' @returns An [`ob_path_diagram`] object. Its parts are properties, read
+#'   and changed with `@` (e.g., `dg@paths@color <- "gray40"`), each `NULL`
+#'   if the model has none:
 #'   * `observed`: an [`ob_ellipse`] of the observed variables, with their
 #'     names as `id`
 #'   * `latent`: an [`ob_circle`] of the latent variables, with their names
@@ -367,7 +501,7 @@ path_spread <- function(wanted, spacing) {
 #' ggdiagram(font_size = 14) + dg
 #'
 #' # parts can be changed before plotting
-#' dg$latent@fill <- "gray90"
+#' dg@latent@fill <- "gray90"
 #' ggdiagram(font_size = 14) + dg
 path_diagram <- function(
   model,
@@ -456,27 +590,24 @@ path_diagram <- function(
     }))
   }
 
-  x <- structure(
-    list(
-      observed = obs_nodes,
-      latent = lat_nodes,
-      errors = err_nodes,
-      error_labels = NULL,
-      paths = NULL,
-      variances = NULL,
-      covariances = NULL,
-      layout = lay,
-      data = pt,
-      recipes = list(),
-      alignments = list(),
-      makers = list(path = path, variance = variance, covariance = covariance),
-      outward = outward,
-      direction = direction,
-      error_text = stats::setNames(self_est[has_error], self$lhs[has_error])
-    ),
-    class = "ggdiagram_path_diagram"
+  x <- ob_path_diagram(
+    observed = obs_nodes,
+    latent = lat_nodes,
+    errors = err_nodes,
+    error_labels = NULL,
+    paths = NULL,
+    variances = NULL,
+    covariances = NULL,
+    layout = lay,
+    data = pt,
+    recipes = list(),
+    alignments = list(),
+    makers = list(path = path, variance = variance, covariance = covariance),
+    outward = outward,
+    direction = direction,
+    error_text = stats::setNames(self_est[has_error], self$lhs[has_error])
   )
-  x["error_labels"] <- list(path_error_labels(x))
+  x@error_labels <- path_error_labels(x)
 
   # Each connector is kept as a recipe: its maker, its label and id, what it
   # connects, and settings given later with restyle(). Its geometry (the
@@ -528,7 +659,7 @@ path_diagram <- function(
       pid
     )
   }
-  x$recipes <- recipes
+  x@recipes <- recipes
   path_rebuild(x, names(recipes))
 }
 
@@ -548,11 +679,11 @@ path_part <- function(maker) {
 #' @keywords internal
 #' @noRd
 path_node <- function(x, v) {
-  if (startsWith(v, "e_") && !(v %in% x$layout$id)) {
-    return(path_bare(x$errors[v]))
+  if (startsWith(v, "e_") && !(v %in% x@layout$id)) {
+    return(path_bare(x@errors[v]))
   }
-  type <- x$layout$type[match(v, x$layout$id)]
-  path_bare(if (type == "latent") x$latent[v] else x$observed[v])
+  type <- x@layout$type[match(v, x@layout$id)]
+  path_bare(if (type == "latent") x@latent[v] else x@observed[v])
 }
 
 #' The arguments of a connector that depend on the layout: its nodes, and
@@ -561,20 +692,20 @@ path_node <- function(x, v) {
 #' @keywords internal
 #' @noRd
 path_geometry <- function(x, r) {
-  lay <- x$layout
+  lay <- x@layout
   args <- r$args
   if (r$role %in% c("loading", "regression")) {
     args$from <- path_node(x, r$vars[1])
     args$to <- path_node(x, r$vars[2])
-    args$arc_bend <- path_skip_bend(lay, r$vars[1], r$vars[2], x$direction)
+    args$arc_bend <- path_skip_bend(lay, r$vars[1], r$vars[2], x@direction)
   } else if (r$role == "error") {
     args$from <- path_node(x, paste0("e_", r$vars))
     args$to <- path_node(x, r$vars)
   } else if (r$role == "variance") {
     v <- r$vars
     args$x <- path_node(x, v)
-    args$where <- x$outward[[v]]
-    args$label <- path_label(args$label, outward = x$outward[[v]])
+    args$where <- x@outward[[v]]
+    args$label <- path_label(args$label, outward = x@outward[[v]])
   } else if (r$role == "covariance") {
     a <- r$vars[1]
     b <- r$vars[2]
@@ -619,17 +750,17 @@ path_rebuild <- function(x, ids, call = rlang::caller_env()) {
   for (part in c("paths", "variances", "covariances")) {
     in_part <- ids[vapply(
       ids,
-      \(pid) path_part(x$recipes[[pid]]$maker) == part,
+      \(pid) path_part(x@recipes[[pid]]$maker) == part,
       logical(1)
     )]
     if (length(in_part) == 0) {
       next
     }
-    objects <- path_objects(x[[part]])
+    objects <- path_objects(S7::prop(x, part))
     old_ids <- vapply(objects, \(o) o@id, character(1))
     for (pid in in_part) {
-      r <- x$recipes[[pid]]
-      made <- rlang::exec(x$makers[[r$maker]], !!!path_geometry(x, r))
+      r <- x@recipes[[pid]]
+      made <- rlang::exec(x@makers[[r$maker]], !!!path_geometry(x, r))
       k <- match(pid, old_ids)
       if (is.na(k)) {
         objects[[length(objects) + 1]] <- made
@@ -638,7 +769,7 @@ path_rebuild <- function(x, ids, call = rlang::caller_env()) {
         objects[[k]] <- made
       }
     }
-    x[[part]] <- path_bind(objects)
+    S7::prop(x, part) <- path_bind(objects)
   }
   # rebuilt paths get their labels from their recipes, so line them up again
   path_realign(x, call = call)
@@ -662,15 +793,15 @@ path_objects <- function(o) {
 #' @keywords internal
 #' @noRd
 path_error_labels <- function(x) {
-  txt <- x$error_text[nzchar(x$error_text)]
+  txt <- x@error_text[nzchar(x@error_text)]
   if (length(txt) == 0) {
     return(NULL)
   }
   path_bind(purrr::map2(names(txt), unname(txt), \(v, lb) {
     ob_label(
       lb,
-      center = x$errors[paste0("e_", v)]@point_at(degree(x$outward[[v]])),
-      polar_just = ob_polar(degree(x$outward[[v]]), r = 1.2),
+      center = x@errors[paste0("e_", v)]@point_at(degree(x@outward[[v]])),
+      polar_just = ob_polar(degree(x@outward[[v]]), r = 1.2),
       id = paste0("e_", v)
     )
   }))
@@ -866,21 +997,16 @@ path_bind <- function(x) {
 #' @keywords internal
 #' @noRd
 path_diagram_parts <- function(x) {
-  parts <- x[c(
-    "covariances",
-    "variances",
-    "paths",
-    "errors",
-    "observed",
-    "latent",
-    "error_labels"
-  )]
+  parts <- lapply(
+    stats::setNames(path_diagram_part_names, path_diagram_part_names),
+    \(nm) S7::prop(x, nm)
+  )
   Filter(Negate(is.null), parts)
 }
 
 S7::method(
   update_ggplot,
-  list(S7::new_S3_class("ggdiagram_path_diagram"), class_ggplot)
+  list(ob_path_diagram, class_ggplot)
 ) <- function(object, plot, ...) {
   for (part in path_diagram_parts(object)) {
     plot <- plot + as.geom(part)
@@ -888,8 +1014,7 @@ S7::method(
   plot
 }
 
-#' @export
-print.ggdiagram_path_diagram <- function(x, ...) {
+S7::method(print, ob_path_diagram) <- function(x, ...) {
   count <- function(o) {
     if (is.null(o)) {
       0L
@@ -899,15 +1024,15 @@ print.ggdiagram_path_diagram <- function(x, ...) {
       o@length
     }
   }
-  cat("<ggdiagram_path_diagram>\n")
+  cat("<ob_path_diagram>\n")
   parts <- c(
-    observed = count(x$observed),
-    latent = count(x$latent),
-    errors = count(x$errors),
-    "error labels" = count(x$error_labels),
-    paths = count(x$paths),
-    variances = count(x$variances),
-    covariances = count(x$covariances)
+    observed = count(x@observed),
+    latent = count(x@latent),
+    errors = count(x@errors),
+    "error labels" = count(x@error_labels),
+    paths = count(x@paths),
+    variances = count(x@variances),
+    covariances = count(x@covariances)
   )
   cat(paste0("* ", names(parts), ": ", parts, "\n"), sep = "")
   cat("Add it to a plot with `ggdiagram() + x`.\n")
@@ -966,7 +1091,7 @@ print.ggdiagram_path_diagram <- function(x, ...) {
 #' dg <- restyle(dg, starts_with("textual =~"), color = "firebrick")
 #' ggdiagram(font_size = 14) + dg
 restyle <- function(x, id, ...) {
-  if (!inherits(x, "ggdiagram_path_diagram")) {
+  if (!S7::S7_inherits(x, ob_path_diagram)) {
     cli::cli_abort(
       "{.arg x} must be a diagram made by {.fn path_diagram}, not {.obj_type_friendly {x}}."
     )
@@ -978,7 +1103,7 @@ restyle <- function(x, id, ...) {
   chosen <- path_select(x, rlang::enquo(id))
 
   for (pid in chosen) {
-    x$recipes[[pid]]$settings[names(settings)] <- settings
+    x@recipes[[pid]]$settings[names(settings)] <- settings
   }
   path_rebuild(x, chosen)
 }
@@ -989,7 +1114,7 @@ restyle <- function(x, id, ...) {
 #' @keywords internal
 #' @noRd
 path_select <- function(x, quo, call = rlang::caller_env()) {
-  ids <- names(x$recipes)
+  ids <- names(x@recipes)
   expr <- rlang::quo_get_expr(quo)
   if (rlang::quo_is_missing(quo)) {
     cli::cli_abort("{.arg id} must choose the parts to change.", call = call)
@@ -1038,10 +1163,10 @@ path_select <- function(x, quo, call = rlang::caller_env()) {
 #' @keywords internal
 #' @noRd
 path_restyle_ids <- function(x, id, call = rlang::caller_env()) {
-  recipes <- x$recipes
+  recipes <- x@recipes
   roles <- vapply(recipes, \(r) r$role, character(1))
   first_var <- vapply(recipes, \(r) r$vars[1], character(1))
-  latent <- x$layout$id[x$layout$type == "latent"]
+  latent <- x@layout$id[x@layout$type == "latent"]
   keywords <- list(
     paths = names(recipes)[roles %in% c("loading", "regression", "error")],
     loadings = names(recipes)[roles == "loading"],
@@ -1108,7 +1233,7 @@ NULL
 
 S7::method(
   place,
-  list(S7::new_S3_class("ggdiagram_path_diagram"), S7::class_any)
+  list(ob_path_diagram, S7::class_any)
 ) <- function(x, from, where = "right", sep = 1, ...) {
   dots <- list(...)
   unnamed <- if (is.null(names(dots))) seq_along(dots) else which(!nzchar(names(dots)))
@@ -1117,7 +1242,7 @@ S7::method(
   # then a direction given unnamed fills `sep`), `sep` if `where` was.
   # `sep` is a number, so a character `sep` is the name.
   if (length(unnamed) == 0) {
-    if (is.character(where) && length(where) == 1 && where %in% x$layout$id) {
+    if (is.character(where) && length(where) == 1 && where %in% x@layout$id) {
       dots <- list(where)
       if (is.character(sep)) {
         where <- sep
@@ -1141,7 +1266,7 @@ S7::method(
     )
   }
   id <- dots[[unnamed]]
-  lay <- x$layout
+  lay <- x@layout
   if (!is.character(id) || length(id) != 1 || !(id %in% lay$id)) {
     cli::cli_abort(
       c(
@@ -1163,48 +1288,61 @@ S7::method(
       )
     }
     from_part <- if (lay$type[lay$id == from] == "latent") "latent" else "observed"
-    from <- x[[from_part]][from]
+    from <- S7::prop(x, from_part)[from]
   }
 
-  moved <- place(x[[part]][id], from = from, where = where, sep = sep)
-  x[[part]][id] <- moved
+  moved <- place(S7::prop(x, part)[id], from = from, where = where, sep = sep)
+  # setting the node redraws what is attached to it (path_after_move())
+  S7::prop(x, part)[id] <- moved
+  x
+}
+
+#' After a node has moved: record its position, turn its variance (or error
+#' node) away from the variables it is connected to, move its error node
+#' and label, and redraw its connectors
+#' @keywords internal
+#' @noRd
+path_after_move <- function(x, id) {
+  lay <- x@layout
+  part <- if (lay$type[lay$id == id] == "latent") "latent" else "observed"
+  moved <- S7::prop(x, part)[id]
   k <- match(id, lay$id)
-  x$layout$x[k] <- moved@center@x
-  x$layout$y[k] <- moved@center@y
+  x@layout$x[k] <- moved@center@x
+  x@layout$y[k] <- moved@center@y
   # moved nodes are no longer in a layer
-  x$layout$rank[k] <- NA_integer_
-  x$layout$order[k] <- NA_integer_
+  x@layout$rank[k] <- NA_integer_
+  x@layout$order[k] <- NA_integer_
 
   # its variance (or error node) points away from the variables it is
   # connected to by paths, to the nearest side
-  linked <- unique(unlist(lapply(x$recipes, \(r) {
+  linked <- unique(unlist(lapply(x@recipes, \(r) {
     if (r$role %in% c("loading", "regression") && id %in% r$vars) {
       setdiff(r$vars, id)
     }
   })))
   if (length(linked) > 0) {
-    others <- x$layout[x$layout$id %in% linked, ]
+    others <- x@layout[x@layout$id %in% linked, ]
     angle <- atan2(
       moved@center@y - mean(others$y),
       moved@center@x - mean(others$x)
     ) * 180 / pi
-    x$outward[[id]] <- (round(angle / 90) * 90) %% 360
+    x@outward[[id]] <- (round(angle / 90) * 90) %% 360
   }
 
   # move its error node, if it has one, and its label
   eid <- paste0("e_", id)
-  if (!is.null(x$errors) && eid %in% x$errors@id) {
-    x$errors[eid] <- place(
-      x$errors[eid],
+  if (!is.null(x@errors) && eid %in% x@errors@id) {
+    x@errors[eid] <- place(
+      x@errors[eid],
       from = moved,
-      where = x$outward[[id]],
+      where = x@outward[[id]],
       sep = 0.75
     )
-    x["error_labels"] <- list(path_error_labels(x))
+    x@error_labels <- path_error_labels(x)
   }
 
-  touched <- names(x$recipes)[vapply(
-    x$recipes,
+  touched <- names(x@recipes)[vapply(
+    x@recipes,
     \(r) id %in% r$vars,
     logical(1)
   )]
@@ -1257,12 +1395,14 @@ S7::method(
 #'   align_labels("loadings")
 #' ggdiagram(font_size = 14) + dg
 #'
+#' \donttest{
 #' # only the loadings of visual, nearer the indicators
 #' dg <- path_diagram(fit) |>
 #'   align_labels(starts_with("visual =~"), position = 0.7)
 #' ggdiagram(font_size = 14) + dg
+#' }
 align_labels <- function(x, id = "paths", position = 0.5, value = NULL) {
-  if (!inherits(x, "ggdiagram_path_diagram")) {
+  if (!S7::S7_inherits(x, ob_path_diagram)) {
     cli::cli_abort(
       "{.arg x} must be a diagram made by {.fn path_diagram}, not {.obj_type_friendly {x}}."
     )
@@ -1283,7 +1423,7 @@ align_labels <- function(x, id = "paths", position = 0.5, value = NULL) {
   # argument does not give its default
   id_quo <- if (missing(id)) rlang::quo("paths") else rlang::enquo(id)
   chosen <- path_select(x, id_quo, call = rlang::current_env())
-  roles <- vapply(x$recipes[chosen], \(r) r$role, character(1))
+  roles <- vapply(x@recipes[chosen], \(r) r$role, character(1))
   not_path <- chosen[!(roles %in% c("loading", "regression", "error"))]
   if (length(not_path) > 0) {
     cli::cli_abort(
@@ -1294,12 +1434,12 @@ align_labels <- function(x, id = "paths", position = 0.5, value = NULL) {
     )
   }
   # a path aligned again keeps only its latest alignment
-  kept <- lapply(x$alignments, \(a) {
+  kept <- lapply(x@alignments, \(a) {
     a$ids <- setdiff(a$ids, chosen)
     a
   })
   kept <- Filter(\(a) length(a$ids) > 0, kept)
-  x$alignments <- c(
+  x@alignments <- c(
     kept,
     list(list(ids = chosen, position = position, value = value))
   )
@@ -1310,7 +1450,7 @@ align_labels <- function(x, id = "paths", position = 0.5, value = NULL) {
 #' @keywords internal
 #' @noRd
 path_realign <- function(x, call = rlang::caller_env()) {
-  for (a in x$alignments) {
+  for (a in x@alignments) {
     x <- path_align(x, a, call = call)
   }
   x
@@ -1321,13 +1461,13 @@ path_realign <- function(x, call = rlang::caller_env()) {
 #' @keywords internal
 #' @noRd
 path_align <- function(x, a, call) {
-  objects <- path_objects(x$paths)
+  objects <- path_objects(x@paths)
   if (length(objects) == 0) {
     return(x)
   }
   ids <- vapply(objects, \(o) o@id, character(1))
-  axis <- if (x$direction %in% c("up", "down")) "y" else "x"
-  lay <- x$layout
+  axis <- if (x@direction %in% c("up", "down")) "y" else "x"
+  lay <- x@layout
   k <- match(intersect(a$ids, ids), ids)
   k <- k[vapply(
     objects[k],
@@ -1343,7 +1483,7 @@ path_align <- function(x, a, call) {
     S7::prop(path_node(x, v)@center, axis)
   }
   ends <- lapply(k, \(i) {
-    r <- x$recipes[[ids[i]]]
+    r <- x@recipes[[ids[i]]]
     from <- if (r$role == "error") paste0("e_", r$vars) else r$vars[1]
     to <- if (r$role == "error") r$vars else r$vars[2]
     round(c(level(from), level(to)), 6)
@@ -1391,7 +1531,7 @@ path_align <- function(x, a, call) {
       call = call
     )
   }
-  x$paths <- path_bind(objects)
+  x@paths <- path_bind(objects)
   x
 }
 
@@ -1431,4 +1571,22 @@ path_point_at <- function(o, axis, value) {
   }
   d <- (pts@x - o@label@center@x)^2 + (pts@y - o@label@center@y)^2
   pts[which.min(d)]
+}
+
+S7::method(str, ob_path_diagram) <- function(object, ...) {
+  cat("<ob_path_diagram>\n")
+  for (nm in path_diagram_part_names) {
+    o <- S7::prop(object, nm)
+    what <- if (is.null(o)) {
+      "NULL"
+    } else if (S7::S7_inherits(o, ob_shape_list)) {
+      paste0("<ob_shape_list> of ", length(o))
+    } else {
+      paste0("<", S7::S7_class(o)@name, "> of ", o@length)
+    }
+    cat(" @ ", format(nm, width = 12), ": ", what, "\n", sep = "")
+  }
+  cat(" @ layout      : ", nrow(object@layout), " variables\n", sep = "")
+  cat(" @ data        : ", nrow(object@data), " parameters\n", sep = "")
+  invisible(object)
 }
