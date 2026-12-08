@@ -172,6 +172,8 @@ nd <- ob_function(
 )
 top <- nd@point_at(c(mu, mu + sigma))
 ggdiagram(font_size = 14) +
+  # shade the upper tail, from one sd above the mean
+  nd@area(from = mu + sigma, fill = "dodgerblue", alpha = 0.3) +
   nd +
   ob_segment(ob_point(top@x, 0), top, linetype = "dashed") +
   ob_label(c("*&mu;*", "*&mu;* + *&sigma;*"), ob_point(top@x, 0), vjust = 1)
@@ -193,6 +195,18 @@ ggdiagram(font_size = 14) +
 \describe{
 \item{\code{@aesthetics}}{A list of information about the curve's aesthetic
 properties}
+
+\item{\code{@area}}{A function that makes an \code{\link{ob_polygon}} of the region between
+each curve and its baseline, from the function's \code{x = from} to
+\code{x = to} (each curve's \code{xlim} by default), for shading under a curve
+(e.g., the tail of a density). \code{baseline} (default 0) is a value of the
+function's y, so the region turns and stretches with the curve. With one
+curve, \code{from}, \code{to}, and \code{baseline} take any number of values (one
+region each); with several, one value or one for each curve. Points
+where the function is not finite are left out. The region has no outline
+and a \code{"gray80"} fill unless styles are given in \code{...} (passed to
+\code{\link[=ob_polygon]{ob_polygon()}}). Add it to the plot before the curve, so the curve is
+drawn on top.}
 
 \item{\code{@bounding_box}}{A rectangle that contains all the curves}
 

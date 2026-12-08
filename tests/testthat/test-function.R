@@ -365,3 +365,73 @@ test_that("point_at_x and point_at_y list crossings curve by curve", {
   expect_equal(p@x, c(0.5, -0.5, -0.5, 0.5), tolerance = 1e-8)
   expect_error(o@point_at_y("a"), "`y` must be numeric")
 })
+
+# area ----
+
+test_that("area is the region between the curve and its baseline", {
+  o <- ob_function(\(x) x^2, xlim = c(0, 2), n = 5)
+  a <- o@area()
+  expect_true(S7::S7_inherits(a, ob_polygon))
+  expect_equal(a@length, 1L)
+  p <- a@p[[1]]
+  # along the curve, then back along the baseline
+  u <- seq(0, 2, length.out = 5)
+  expect_equal(p@x, c(u, rev(u)))
+  expect_equal(p@y, c(u^2, rep(0, 5)))
+  # no outline and a gray fill by default
+  expect_equal(a@color, NA_character_)
+  expect_equal(a@fill, "gray80")
+})
+
+test_that("area takes from, to, baseline, and styles", {
+  o <- ob_function(\(x) x^2, xlim = c(0, 2), n = 3)
+  a <- o@area(from = 1, baseline = 1, fill = "red", color = "black")
+  p <- a@p[[1]]
+  expect_equal(p@x, c(1, 1.5, 2, 2, 1.5, 1))
+  expect_equal(p@y, c(1, 2.25, 4, 1, 1, 1))
+  expect_equal(a@fill, "red")
+  expect_equal(a@color, "black")
+  # several regions under one curve
+  two <- o@area(from = c(0, 1), to = c(0.5, 2))
+  expect_equal(two@length, 2L)
+  expect_equal(range(two@p[[2]]@x), c(1, 2))
+})
+
+test_that("area is mapped, turned, and moved with the curve", {
+  o <- ob_function(\(x) x^2, xlim = c(0, 2), origin = ob_point(1, 2),
+                   x_scale = 2, y_scale = 3, angle = 90, n = 3)
+  p <- o@area()@p[[1]]
+  # (u, v) is stretched to (2u, 3v), turned to (-3v, 2u), then moved
+  u <- c(0, 1, 2, 2, 1, 0)
+  v <- c(0, 1, 4, 0, 0, 0)
+  expect_equal(p@x, 1 - 3 * v, tolerance = 1e-12)
+  expect_equal(p@y, 2 + 2 * u, tolerance = 1e-12)
+})
+
+test_that("area pairs curves with values, and leaves out values that are not finite", {
+  o <- ob_function(list(\(x) x, \(x) 2 * x), xlim = list(c(0, 1), c(0, 2)))
+  a <- o@area()
+  expect_equal(a@length, 2L)
+  expect_equal(max(a@p[[2]]@y), 4)
+  expect_equal(o@area(to = 0.5)@p[[2]]@x[101], 0.5)
+  expect_error(o@area(from = c(0, 0.1, 0.2)), "must have one value or the same number")
+  inv <- ob_function(\(x) 1 / x, xlim = c(-1, 1), n = 5)
+  expect_equal(inv@area()@p[[1]]@length, 4L + 5L)
+})
+
+test_that("area checks its arguments", {
+  o <- ob_function(sin)
+  expect_error(o@area(from = "a"), "`from` must be one or more finite numbers")
+  expect_error(o@area(baseline = NA), "`baseline` must be one or more finite numbers")
+  expect_error(o@area(from = 0, to = 0), "`from` and `to` must differ")
+})
+
+test_that("an area is drawn as a filled shape", {
+  o <- ob_function(dnorm, xlim = c(-3, 3))
+  built <- ggplot2::ggplot_build(
+    ggplot2::ggplot() + o@area(from = 1, fill = "red") + o
+  )$data
+  expect_length(built, 2)
+  expect_equal(unique(built[[1]]$fill), "red")
+  expect_equal(range(built[[1]]$x), c(1, 3))
+})

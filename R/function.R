@@ -152,6 +152,59 @@ fn_point_at <- function(object, value, axis = c("x", "y"),
   ob_point(m[, 1], m[, 2])
 }
 
+# The region between each curve and its baseline (the function's
+# y = baseline), from x = `from` to x = `to`, as an ob_polygon. Curves and
+# values are paired as in fn_pairs(); `from` and `to` default to each
+# curve's domain.
+fn_area <- function(object, from, to, baseline, ..., call = rlang::caller_env()) {
+  d <- object@tibble
+  k <- object@length
+  if (is.null(from)) from <- purrr::map_dbl(d$xlim, 1)
+  if (is.null(to)) to <- purrr::map_dbl(d$xlim, 2)
+  args <- list(from = from, to = to, baseline = baseline)
+  for (nm in names(args)) {
+    v <- args[[nm]]
+    if (!is.numeric(v) || length(v) == 0 || !all(is.finite(v))) {
+      cli::cli_abort(
+        "{.arg {nm}} must be one or more finite numbers, not {.obj_type_friendly {v}}.",
+        call = call
+      )
+    }
+  }
+  lens <- c(curves = k, purrr::map_int(args, length))
+  n <- max(lens)
+  if (!all(lens %in% c(1L, n))) {
+    cli::cli_abort(
+      c(
+        "{.arg from}, {.arg to}, and {.arg baseline} must have one value or the same number as each other (and as the curves, when there are several).",
+        x = "Curves: {k}; {.arg from}: {lens[['from']]}; {.arg to}: {lens[['to']]}; {.arg baseline}: {lens[['baseline']]}."
+      ),
+      call = call
+    )
+  }
+  i <- rep_len(seq_len(k), n)
+  from <- rep_len(from, n)
+  to <- rep_len(to, n)
+  baseline <- rep_len(baseline, n)
+  if (any(from == to)) {
+    cli::cli_abort("{.arg from} and {.arg to} must differ.", call = call)
+  }
+  n_pts <- rep_len(d[["n"]] %||% 101, k)
+  p <- purrr::map(seq_len(n), \(j) {
+    ii <- i[j]
+    u <- seq(from[j], to[j], length.out = max(2, n_pts[ii]))
+    v <- d$f[[ii]](u)
+    ok <- is.finite(v)
+    uu <- c(u[ok], rev(u))
+    vv <- c(v[ok], rep(baseline[j], length(u)))
+    xy <- fn_map(uu, vv, d$x[ii], d$y[ii], d$x_scale[ii], d$y_scale[ii],
+                 d$angle[ii] * pi / 180)
+    ob_point(xy$x, xy$y)
+  })
+  s <- ob_style(color = NA_character_, fill = "gray80") + ob_style(...)
+  ob_polygon(p = p, style = s)
+}
+
 # The y_scale that puts the farthest point of each curve from its axis
 # (the largest |f(x)| over the domain) `height` from it
 fn_height_scale <- function(f, xlim, n, height, call = rlang::caller_env()) {
@@ -355,6 +408,11 @@ fn_props <- list(
   ),
   # functions ----
   funs = list(
+    area = S7::new_property(S7::class_function, getter = function(self) {
+      \(from = NULL, to = NULL, baseline = 0, ...) {
+        fn_area(self, from, to, baseline, ...)
+      }
+    }),
     geom = S7::new_property(S7::class_function, getter = function(self) {
       \(...) {
         as.geom(self, ...)
@@ -451,6 +509,17 @@ fn_props <- list(
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> properties passed to style
 #' @prop aesthetics A list of information about the curve's aesthetic
 #'   properties
+#' @prop area A function that makes an [`ob_polygon`] of the region between
+#'   each curve and its baseline, from the function's `x = from` to
+#'   `x = to` (each curve's `xlim` by default), for shading under a curve
+#'   (e.g., the tail of a density). `baseline` (default 0) is a value of the
+#'   function's y, so the region turns and stretches with the curve. With one
+#'   curve, `from`, `to`, and `baseline` take any number of values (one
+#'   region each); with several, one value or one for each curve. Points
+#'   where the function is not finite are left out. The region has no outline
+#'   and a `"gray80"` fill unless styles are given in `...` (passed to
+#'   [ob_polygon()]). Add it to the plot before the curve, so the curve is
+#'   drawn on top.
 #' @prop bounding_box A rectangle that contains all the curves
 #' @prop geom A function that converts the object to a geom. Any additional
 #'   parameters are passed to `ggarrow::geom_arrow`.
@@ -495,6 +564,8 @@ fn_props <- list(
 #' )
 #' top <- nd@point_at(c(mu, mu + sigma))
 #' ggdiagram(font_size = 14) +
+#'   # shade the upper tail, from one sd above the mean
+#'   nd@area(from = mu + sigma, fill = "dodgerblue", alpha = 0.3) +
 #'   nd +
 #'   ob_segment(ob_point(top@x, 0), top, linetype = "dashed") +
 #'   ob_label(c("*&mu;*", "*&mu;* + *&sigma;*"), ob_point(top@x, 0), vjust = 1)

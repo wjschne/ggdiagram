@@ -34,7 +34,7 @@ The articles rebuild the same structural equation model shapes with `redefault()
   - Order (decided 2026-12-08): phases 2, 3, then 5 (the article rewrite, to test the design on a real figure), then 4.
   - [x] Phase 1 (done 2026-12-08, with tests in `test-function.R`): class, constructor, `@path`, drawing (in pieces where `f` is not finite), `str`, `[`, `bind`.
   - [x] Phase 2 (done 2026-12-08, with tests): `@point_at(x)` (function's x), `@point_at_x()` and `@point_at_y()` (plot coordinates, as for Béziers), `@tangent_at()`, `@normal_at()`, and `height` (sets `y_scale` from the farthest point from the axis, the largest |f(x)|). The derivative is a central difference; crossings are solved with `uniroot()`, skipping poles.
-  - [ ] Phase 3: `@area(from, to, baseline = 0)`, an `ob_polygon` under the curve.
+  - [x] Phase 3 (done 2026-12-08, with tests): `@area(from, to, baseline = 0, ...)`, an `ob_polygon` under the curve. `baseline` is in the function's y, so the region turns with the curve; no outline and a `"gray80"` fill unless styles are given.
   - [ ] Phase 4: `nudge()`, `place()`, `rotate()`, `rescale()`, `midpoint()`, `intersection()` (solved along `f`), and `connect()`.
   - [ ] Phase 5: rewrite `fig-normal` in `equations.qmd` without `coord_fixed(ratio = )`, and add a section to `paths.qmd` (DOC-5).
 - [ ] `ob_star()`: an n-pointed star with outer and inner radius, built on the `ob_ngon` design (`centerpoint` parent, `n`, `radius`, `angle`, `vertex_radius`).
