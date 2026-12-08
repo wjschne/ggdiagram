@@ -24,33 +24,33 @@ rescale <- S7::new_generic(
 
 ## Rescale point ----
 S7::method(rescale, ob_point) <- function(
-    x,
-    scale = 1,
-    origin = ob_point(0, 0)
+  x,
+  scale = 1,
+  origin = ob_point(0, 0)
 ) {
-  (x - origin) * scale
+  (x - origin) * scale + origin
 }
 
 ob_radius <- S7::new_union(ob_circle, ob_ngon, ob_reuleaux)
 
 ## Rescale circle, ngon, reuleaux ----
 S7::method(rescale, ob_radius) <- function(
-    x,
-    scale = 1,
-    origin = ob_point(0, 0)
+  x,
+  scale = 1,
+  origin = ob_point(0, 0)
 ) {
-  x@center <- (x@center - origin) * scale
+  x@center <- (x@center - origin) * scale + origin
   x@radius <- x@radius * scale
   x
 }
 
 ## Rescale ellipse ----
 S7::method(rescale, ob_ellipse) <- function(
-    x,
-    scale = 1,
-    origin = ob_point(0, 0)
+  x,
+  scale = 1,
+  origin = ob_point(0, 0)
 ) {
-  x@center <- (x@center - origin) * scale
+  x@center <- (x@center - origin) * scale + origin
   x@a <- x@a * scale
   x@b <- x@b * scale
   x
@@ -59,11 +59,11 @@ S7::method(rescale, ob_ellipse) <- function(
 
 ## Rescale rectangle ----
 S7::method(rescale, ob_rectangle) <- function(
-    x,
-    scale = 1,
-    origin = ob_point(0, 0)
+  x,
+  scale = 1,
+  origin = ob_point(0, 0)
 ) {
-  x@center <- (x@center - origin) * scale
+  x@center <- (x@center - origin) * scale + origin
   x@width <- x@width * scale
   x@height <- x@height * scale
   x
@@ -71,21 +71,24 @@ S7::method(rescale, ob_rectangle) <- function(
 
 ## Rescale ob_polygon, ob_path, ob_bezier ----
 S7::method(rescale, ob_point_list) <- function(
-    x,
-    scale = 1,
-    origin = ob_point(0, 0)
+  x,
+  scale = 1,
+  origin = ob_point(0, 0)
 ) {
-  x@p <- purrr::pmap(list(pp = x@p,
-                          s = scale,
-                          o = unbind(origin)), \(pp, s, o) {rescale(x = pp, scale = s, origin = o)})
+  x@p <- purrr::pmap(
+    list(pp = x@p, s = scale, o = unbind(origin)),
+    \(pp, s, o) {
+      rescale(x = pp, scale = s, origin = o)
+    }
+  )
   x
 }
 
 ## Rescale ob_segment ----
 S7::method(rescale, ob_segment) <- function(
-    x,
-    scale = 1,
-    origin = ob_point(0, 0)
+  x,
+  scale = 1,
+  origin = ob_point(0, 0)
 ) {
   x@p1 <- rescale(x@p1, scale = scale, origin = origin)
   x@p2 <- rescale(x@p2, scale = scale, origin = origin)
@@ -94,9 +97,9 @@ S7::method(rescale, ob_segment) <- function(
 
 ## Rescale ob_brace ----
 S7::method(rescale, ob_brace) <- function(
-    x,
-    scale = 1,
-    origin = ob_point(0, 0)
+  x,
+  scale = 1,
+  origin = ob_point(0, 0)
 ) {
   x <- brace_move(x, \(p) rescale(p, scale = scale, origin = origin))
   x@depth <- x@depth * scale
@@ -107,9 +110,9 @@ S7::method(rescale, ob_brace) <- function(
 
 ## Rescale ob_function ----
 S7::method(rescale, ob_function) <- function(
-    x,
-    scale = 1,
-    origin = ob_point(0, 0)
+  x,
+  scale = 1,
+  origin = ob_point(0, 0)
 ) {
   x@origin <- rescale(x@origin, scale = scale, origin = origin)
   x@x_scale <- x@x_scale * scale
@@ -119,9 +122,9 @@ S7::method(rescale, ob_function) <- function(
 
 ## Rescale ob_shape_list ----
 S7::method(rescale, ob_shape_list) <- function(
-    x,
-    scale = 1,
-    origin = ob_point(0, 0)
+  x,
+  scale = 1,
+  origin = ob_point(0, 0)
 ) {
   purrr::map(x, \(xx) rescale(xx, scale = scale, origin = origin)) |>
     ob_shape_list()
