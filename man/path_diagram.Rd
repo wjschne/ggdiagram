@@ -23,8 +23,13 @@ path_diagram(
 }
 \arguments{
 \item{model}{a lavaan fit object, lavaan model syntax, or a lavaan
-parameter table. Estimates are shown only when it has them (a fit, or
-a table with estimate columns).}
+parameter table. Estimates are shown only when it has them: a fit, a
+table with estimate columns, or syntax with coefficients. Syntax whose
+loadings, regressions, and covariances all have coefficients from -1 to
+1 (e.g., \code{"F =~ .7*x1 + .8*x2"}) is taken as a standardized model and
+completed with \code{\link[simstandard:model_complete]{simstandard::model_complete()}}, which adds the
+residual variances, unless the syntax sets variances itself; other
+coefficients in syntax are shown as given.}
 
 \item{direction}{direction from the first layer to the last: \code{"up"},
 \code{"right"}, \code{"down"}, or \code{"left"}. The default is \code{"up"} for models with

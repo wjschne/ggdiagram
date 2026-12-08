@@ -161,6 +161,27 @@ ggdiagram(font_family = my_font, font_size = 16) +
 
 The `direction` argument (`"up"`, `"right"`, `"down"`, or `"left"`) sets the direction from the first layer to the last for any model.
 
+# Models written as syntax
+
+`path_diagram` also takes lavaan model syntax, so you can draw a model before (or without) fitting it. Without coefficients, the paths have no labels. If every loading, regression, and covariance has a coefficient from −1 to 1, the coefficients are taken as standardized, and the model is completed with `model_complete` from the [simstandard](https://wjschne.github.io/simstandard/) package, which adds the residual variances that make them so.
+
+```{r}
+#| label: fig-syntax
+#| fig-cap: A standardized model drawn from its syntax
+#| fig-width: 10
+#| fig-height: 6
+model <- "
+visual  =~ .7*x1 + .8*x2 + .6*x3
+textual =~ .8*x4 + .7*x5 + .75*x6
+visual ~~ .4*textual
+"
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  path_diagram(model)
+```
+
+Other coefficients (e.g., values above 1) label their paths as given, without completing the model.
+
 # Estimates, significance, and residuals
 
 By default, the labels are standardized estimates (`estimates = "std.all"`). Use `estimates = "est"` for unstandardized estimates, `"std.lv"` for estimates with standardized latent variables, or `"none"` for no labels. With `signif = TRUE`, stars mark estimates by their p-values.

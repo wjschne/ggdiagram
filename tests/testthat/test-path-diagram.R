@@ -669,3 +669,60 @@ test_that("objects where only some have a named linetype draw the rest solid", {
   expect_equal(unique(d$linetype[d$y == 0]), "solid")
   expect_equal(unique(d$linetype[d$y == 1]), "dashed")
 })
+
+# model syntax ----
+
+test_that("syntax without coefficients draws paths without labels", {
+  dg <- path_diagram("F =~ a + b + c")
+  expect_equal(dg@paths@length, 3L)
+  expect_length(dg@paths@label, 0)
+  expect_length(dg@variances@label, 0)
+})
+
+test_that("syntax with standardized coefficients is completed with simstandard", {
+  skip_if_not_installed("simstandard")
+  m <- "
+  visual  =~ .7*x1 + .8*x2 + .6*x3
+  textual =~ .8*x4 + .7*x5 + .75*x6
+  visual ~~ .4*textual
+  "
+  dg <- path_diagram(m)
+  expect_equal(dg@paths@label@label, c(".70", ".80", ".60", ".80", ".70", ".75"))
+  expect_equal(dg@covariances@label@label, ".40")
+  # model_complete() adds the residual variances (1 - loading^2) and fixes
+  # the latent variances at 1
+  v <- dg@variances
+  expect_equal(v@label@label[v@id == "x1 ~~ x1"], ".51")
+  expect_equal(v@label@label[v@id == "visual ~~ visual"], "1.00")
+  expect_equal(dg@data$std.all, dg@data$ustart)
+  # the same as the completed syntax given directly, which is not
+  # completed again
+  completed <- simstandard::model_complete(m)
+  expect_equal(path_diagram(completed)@variances@label@label, v@label@label)
+  # regressions count as coefficients too
+  s <- path_diagram("F =~ .8*a + .8*b\ny ~ .5*F")
+  expect_equal(s@paths["y ~ F"]@label@label, ".50")
+  expect_equal(s@variances["y ~~ y"]@label@label, ".75")
+})
+
+test_that("other coefficients in syntax are shown as given", {
+  # values beyond 1 are not standardized, so the model is not completed
+  dg <- path_diagram("F =~ 1*a + 2*b + 1.5*c")
+  expect_equal(dg@paths@label@label, c("1.00", "2.00", "1.50"))
+  expect_length(dg@variances@label, 0)
+  # only some paths with coefficients: those are labeled
+  part <- path_diagram("F =~ .7*a + b")
+  expect_equal(part@paths["F =~ a"]@label@label, "0.70")
+  expect_length(part@paths["F =~ b"]@label, 0)
+  # estimates = "none" still drops them
+  expect_length(path_diagram("F =~ 1*a + 2*b", estimates = "none")@paths@label, 0)
+})
+
+test_that("invalid syntax and impossible standardized models stop clearly", {
+  expect_error(path_diagram("F =~~ a +"), "must be valid lavaan model syntax")
+  skip_if_not_installed("simstandard")
+  expect_error(
+    path_diagram("F =~ .9*a + .95*b\nG =~ .9*c\nG ~ .8*F\nc ~ .9*F"),
+    "could not complete it"
+  )
+})

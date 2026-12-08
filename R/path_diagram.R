@@ -158,8 +158,11 @@ path_layout <- function(
 #' @keywords internal
 #' @noRd
 path_partable <- function(model, call = rlang::caller_env()) {
-  pt <- as_partable(model, arg = "model", call = call)
-  pt <- as.data.frame(pt)
+  pt <- if (is.character(model)) {
+    path_syntax_partable(model, call = call)
+  } else {
+    as.data.frame(as_partable(model, arg = "model", call = call))
+  }
   if ("group" %in% names(pt) && length(setdiff(unique(pt$group), 0)) > 1) {
     cli::cli_abort(
       c(
@@ -188,6 +191,75 @@ path_partable <- function(model, call = rlang::caller_env()) {
       call = call
     )
   }
+  pt
+}
+
+#' The parameter table of lavaan model syntax
+#'
+#' Coefficients written in the syntax (e.g., `F =~ .7*x1`) become estimates.
+#' If every loading, regression, and covariance has one, and all are from -1
+#' to 1, they are taken as standardized, and the model is completed with
+#' `simstandard::model_complete()`, which adds the variances that make them
+#' so; the values are then the standardized estimates (`std.all`). Other
+#' coefficients are shown as given (`est`), and syntax without coefficients
+#' gives a table without estimates.
+#' @keywords internal
+#' @noRd
+path_syntax_partable <- function(model, call = rlang::caller_env()) {
+  model <- paste(model, collapse = "\n")
+  parse_syntax <- function(m) {
+    tryCatch(
+      as.data.frame(lavaan::lavaanify(m)),
+      error = function(e) {
+        cli::cli_abort(
+          "{.arg model} must be valid lavaan model syntax.",
+          parent = e,
+          call = call
+        )
+      }
+    )
+  }
+  pt <- parse_syntax(model)
+  structural <- pt$op %in% c("=~", "~") | (pt$op == "~~" & pt$lhs != pt$rhs)
+  values <- pt$ustart[structural]
+  if (length(values) == 0 || all(is.na(values))) {
+    return(pt)
+  }
+  standardized <- !anyNA(values) && all(abs(values) <= 1)
+  if (!standardized) {
+    pt$est <- ifelse(structural, pt$ustart, NA_real_)
+    attr(pt, "fixed_coefficients") <- TRUE
+    return(pt)
+  }
+  # syntax that sets its own variances is already complete
+  own_variances <- pt$op == "~~" & pt$lhs == pt$rhs & pt$user == 1 &
+    !is.na(pt$ustart)
+  if (any(own_variances)) {
+    pt$est <- pt$ustart
+    pt$std.all <- pt$ustart
+    return(pt)
+  }
+  rlang::check_installed(
+    "simstandard",
+    reason = "to complete a model with standardized coefficients.",
+    call = call
+  )
+  completed <- tryCatch(
+    simstandard::model_complete(model),
+    error = function(e) {
+      cli::cli_abort(
+        c(
+          "{.arg model} has standardized coefficients, but {.fn simstandard::model_complete} could not complete it.",
+          i = "Check that the coefficients imply variances no greater than 1."
+        ),
+        parent = e,
+        call = call
+      )
+    }
+  )
+  pt <- parse_syntax(completed)
+  pt$est <- pt$ustart
+  pt$std.all <- pt$ustart
   pt
 }
 
@@ -433,8 +505,13 @@ path_variable_roles <- function(x) {
 #' loops are not supported yet. Thresholds (`|`), defined parameters
 #' (`:=`), and intercepts are not drawn.
 #' @param model a lavaan fit object, lavaan model syntax, or a lavaan
-#'   parameter table. Estimates are shown only when it has them (a fit, or
-#'   a table with estimate columns).
+#'   parameter table. Estimates are shown only when it has them: a fit, a
+#'   table with estimate columns, or syntax with coefficients. Syntax whose
+#'   loadings, regressions, and covariances all have coefficients from -1 to
+#'   1 (e.g., `"F =~ .7*x1 + .8*x2"`) is taken as a standardized model and
+#'   completed with [simstandard::model_complete()], which adds the
+#'   residual variances, unless the syntax sets variances itself; other
+#'   coefficients in syntax are shown as given.
 #' @param direction direction from the first layer to the last: `"up"`,
 #'   `"right"`, `"down"`, or `"left"`. The default is `"up"` for models with
 #'   latent variables and `"right"` for models without them.
@@ -924,7 +1001,14 @@ path_estimate_labels <- function(
 ) {
   choices <- c("std.all", "est", "std.lv", "none")
   if (is.null(estimates)) {
-    estimates <- if ("std.all" %in% names(pt)) "std.all" else "none"
+    estimates <- if ("std.all" %in% names(pt)) {
+      "std.all"
+    } else if (isTRUE(attr(pt, "fixed_coefficients"))) {
+      # coefficients written in the model syntax, not standardized
+      "est"
+    } else {
+      "none"
+    }
   }
   estimates <- rlang::arg_match(estimates, choices, error_call = call)
   if (estimates == "none") {
