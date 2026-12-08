@@ -10,6 +10,7 @@ ob_function(
   origin = ob_point(0, 0),
   x_scale = 1,
   y_scale = 1,
+  height = numeric(0),
   angle = 0,
   label = character(0),
   label_sloped = TRUE,
@@ -58,6 +59,12 @@ point \eqn{(0, 0)} goes}
 x and y directions. The point \eqn{(x, f(x))} is drawn at \eqn{(x \cdot
 x\_scale, f(x) \cdot y\_scale)} from \code{origin}, before it is turned by
 \code{angle}.}
+
+\item{height}{the distance from the curve's axis to its farthest point
+(the largest \eqn{|f(x)|} over \code{xlim}), in plot units, in place of
+\code{y_scale}, which it sets. For example, \code{height = 4} draws a density 4
+units high, whatever its standard deviation. Give \code{height} or
+\code{y_scale}, not both.}
 
 \item{angle}{the angle by which the curve is turned about \code{origin}, in
 degrees, or an \code{\link{ob_angle}}}
@@ -151,18 +158,23 @@ read, except those marked \emph{Settable.}
 }
 
 \examples{
-# A normal density with mean 50 and sd 10, 4 units high, with its peak
-# over the mean
+# A normal density with mean 50 and sd 10, shrunk to 8 units wide and
+# 3 units high, with lines from the mean and one sd above it up to the curve
 mu <- 50
 sigma <- 10
+nd <- ob_function(
+  \(x) dnorm(x, mean = mu, sd = sigma),
+  xlim = mu + c(-4, 4) * sigma,
+  x_scale = 0.1,
+  height = 3,
+  linewidth = 1,
+  color = "dodgerblue"
+)
+top <- nd@point_at(c(mu, mu + sigma))
 ggdiagram(font_size = 14) +
-  ob_function(
-    \(x) dnorm(x, mean = mu, sd = sigma),
-    xlim = mu + c(-4, 4) * sigma,
-    y_scale = 4 / dnorm(0, sd = sigma),
-    linewidth = 1,
-    color = "dodgerblue"
-  )
+  nd +
+  ob_segment(ob_point(top@x, 0), top, linetype = "dashed") +
+  ob_label(c("*&mu;*", "*&mu;* + *&sigma;*"), ob_point(top@x, 0), vjust = 1)
 
 # The same function, turned and moved, and a sine curve with a label
 ggdiagram(font_size = 14) +
@@ -189,10 +201,35 @@ parameters are passed to \code{ggarrow::geom_arrow}.}
 
 \item{\code{@length}}{The number of curves in the object}
 
+\item{\code{@normal_at}}{A function that finds the point \code{distance} (default 1)
+from each curve, perpendicular to it, at the function's \code{x}, to the left
+of the direction in which \code{x} increases (above the curve when it is not
+turned). Additional arguments are passed to \code{\link[=ob_point]{ob_point()}}.}
+
+\item{\code{@point_at}}{A function that finds the point of each curve at the
+function's \code{x} (not the plot's): the point \eqn{(x, f(x))}, mapped to
+the plot. \code{x} need not be in \code{xlim}. With one curve, it takes any number
+of values; with several, one value or one for each curve. Additional
+arguments are passed to \code{\link[=ob_point]{ob_point()}}.}
+
+\item{\code{@point_at_x}}{A function that finds the points where the drawn curves
+(within \code{xlim}) cross the vertical line at the plot's \code{x}. It returns
+one \code{ob_point} with every crossing (curve by curve, then for each value
+of \code{x}, in order along the curve), as \code{\link[=intersection]{intersection()}} does. The
+\code{ob_point} is empty when no curve crosses.}
+
+\item{\code{@point_at_y}}{A function that finds the points where the drawn curves
+(within \code{xlim}) cross the horizontal line at the plot's \code{y}, returned
+as by \code{point_at_x}.}
+
 \item{\code{@path}}{The curves as an \code{\link{ob_path}}, one path for each unbroken piece}
 
 \item{\code{@polygon}}{A \code{\link[tibble:tibble]{tibble::tibble}} of the points used to draw the curves,
 with a \code{group} column for each curve}
+
+\item{\code{@tangent_at}}{A function that finds the tangent line (\code{\link{ob_line}}) of
+each curve at the function's \code{x}. Additional arguments are passed to
+\code{\link[=ob_line]{ob_line()}}.}
 
 \item{\code{@tibble}}{Gets a \code{\link[tibble:tibble]{tibble::tibble}} containing the functions, domains,
 origins, scales, angles, and styles of each curve}

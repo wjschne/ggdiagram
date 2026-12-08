@@ -11,14 +11,9 @@ fn_points <- function(f, xlim, x0, y0, x_scale, y_scale, angle, n) {
   u <- seq(xlim[1], xlim[2], length.out = max(2, n))
   v <- f(u)
   ok <- is.finite(v)
-  u <- u * x_scale
-  v <- v * y_scale
+  xy <- fn_map(u, v, x0, y0, x_scale, y_scale, angle)
   piece <- cumsum(c(TRUE, diff(ok) != 0))
-  d <- tibble::tibble(
-    x = x0 + u * cos(angle) - v * sin(angle),
-    y = y0 + u * sin(angle) + v * cos(angle),
-    piece = piece
-  )[ok, ]
+  d <- tibble::tibble(x = xy$x, y = xy$y, piece = piece)[ok, ]
   # number the pieces 1, 2, ... and drop runs of a single point, which
   # cannot be drawn as a line
   d$piece <- match(d$piece, unique(d$piece))
@@ -26,6 +21,151 @@ fn_points <- function(f, xlim, x0, y0, x_scale, y_scale, angle, n) {
   d <- d[keep, ]
   d$piece <- match(d$piece, unique(d$piece))
   d
+}
+
+# Maps the function's coordinates (u = x, v = f(x)) to the plot: stretched,
+# turned by `angle` (radians), and moved to (x0, y0)
+fn_map <- function(u, v, x0, y0, x_scale, y_scale, angle) {
+  u <- u * x_scale
+  v <- v * y_scale
+  list(
+    x = x0 + u * cos(angle) - v * sin(angle),
+    y = y0 + u * sin(angle) + v * cos(angle)
+  )
+}
+
+# The direction of a curve in the plot at x (the derivative of the
+# mapping, from a central difference), as a unit vector
+fn_direction <- function(f, x, x_scale, y_scale, angle) {
+  h <- 1e-5 * max(1, abs(x))
+  dv <- (f(x + h) - f(x - h)) / (2 * h)
+  d <- fn_map(1, dv, 0, 0, x_scale, y_scale, angle)
+  len <- sqrt(d$x^2 + d$y^2)
+  list(x = d$x / len, y = d$y / len)
+}
+
+# Pairs curves with values: one curve takes every value, and otherwise
+# curves and values are matched (each recycled when it has one)
+fn_pairs <- function(object, value, arg, call = rlang::caller_env()) {
+  if (!is.numeric(value) || length(value) == 0) {
+    cli::cli_abort(
+      "{.arg {arg}} must be one or more numbers, not {.obj_type_friendly {value}}.",
+      call = call
+    )
+  }
+  k <- object@length
+  if (k > 1 && length(value) > 1 && length(value) != k) {
+    cli::cli_abort(
+      c(
+        "{.arg {arg}} must have one value or one for each curve.",
+        x = "There {cli::qty(k)}{?is/are} {k} curve{?s} and {length(value)} values."
+      ),
+      call = call
+    )
+  }
+  n <- max(k, length(value))
+  list(i = rep_len(seq_len(k), n), value = rep_len(value, n))
+}
+
+# The point of each curve at function x values, and the curve's direction
+# there
+fn_at <- function(object, x, call = rlang::caller_env()) {
+  pr <- fn_pairs(object, x, "x", call = call)
+  d <- object@tibble
+  i <- pr$i
+  x <- pr$value
+  a <- d$angle[i] * pi / 180
+  v <- purrr::map2_dbl(i, x, \(ii, xx) d$f[[ii]](xx))
+  v[!is.finite(v)] <- NA_real_
+  p <- fn_map(x, v, d$x[i], d$y[i], d$x_scale[i], d$y_scale[i], a)
+  dir <- purrr::pmap(
+    list(i, x, a),
+    \(ii, xx, aa) {
+      fn_direction(d$f[[ii]], xx, d$x_scale[ii], d$y_scale[ii], aa)
+    }
+  )
+  list(
+    x = p$x,
+    y = p$y,
+    dx = purrr::map_dbl(dir, "x"),
+    dy = purrr::map_dbl(dir, "y")
+  )
+}
+
+# Where the curves cross the vertical (axis "x") or horizontal (axis "y")
+# lines at `value`, in plot coordinates, within each curve's domain: curve
+# by curve, then value by value, in order along the curve
+fn_point_at <- function(object, value, axis = c("x", "y"),
+                        call = rlang::caller_env()) {
+  axis <- match.arg(axis)
+  if (!is.numeric(value)) {
+    cli::cli_abort(
+      "{.arg {axis}} must be numeric, not {.obj_type_friendly {value}}.",
+      call = call
+    )
+  }
+  value <- value[!is.na(value)]
+  d <- object@tibble
+  n <- rep_len(d[["n"]] %||% 101, nrow(d))
+  xy <- purrr::map(seq_len(nrow(d)), \(i) {
+    f <- d$f[[i]]
+    a <- d$angle[i] * pi / 180
+    coord <- \(u) {
+      fn_map(u, f(u), d$x[i], d$y[i], d$x_scale[i], d$y_scale[i], a)[[axis]]
+    }
+    u_grid <- seq(d$xlim[[i]][1], d$xlim[[i]][2],
+                  length.out = max(1001, 10 * n[i]))
+    c_grid <- coord(u_grid)
+    purrr::map(value, \(v) {
+      g <- \(u) coord(u) - v
+      gu <- c_grid - v
+      ok <- is.finite(gu)
+      # grid points on the line, then sign changes solved between grid
+      # points; a sign change across a pole (e.g., 1 / x at 0) is not a
+      # crossing, so roots are kept only where the curve meets the line
+      # grid points within rounding error of the line count as on it (e.g.,
+      # sin(2 * pi) is not exactly 0)
+      on <- ok & abs(gu) <= 1e-10 * max(1, abs(v))
+      m <- length(gu)
+      bracket <- which(
+        ok[-m] & ok[-1] & !on[-m] & !on[-1] & gu[-m] * gu[-1] < 0
+      )
+      roots <- purrr::map_dbl(bracket, \(j) {
+        stats::uniroot(g, u_grid[c(j, j + 1)], tol = 1e-12)$root
+      })
+      roots <- roots[abs(g(roots)) <= 1e-6 * max(1, abs(v))]
+      uu <- sort(c(u_grid[on], roots))
+      if (length(uu) == 0) {
+        return(NULL)
+      }
+      p <- fn_map(uu, f(uu), d$x[i], d$y[i], d$x_scale[i], d$y_scale[i], a)
+      p[[axis]] <- rep(v, length(uu))
+      cbind(p$x, p$y)
+    })
+  }) |>
+    purrr::list_flatten() |>
+    purrr::compact()
+  if (length(xy) == 0) {
+    return(ob_point(numeric(0), numeric(0)))
+  }
+  m <- do.call(rbind, xy)
+  ob_point(m[, 1], m[, 2])
+}
+
+# The y_scale that puts the farthest point of each curve from its axis
+# (the largest |f(x)| over the domain) `height` from it
+fn_height_scale <- function(f, xlim, n, height, call = rlang::caller_env()) {
+  purrr::pmap_dbl(list(f, xlim, n, height), \(ff, xl, nn, h) {
+    v <- ff(seq(xl[1], xl[2], length.out = max(2, nn)))
+    m <- max(abs(v[is.finite(v)]), -Inf)
+    if (!is.finite(m) || m == 0) {
+      cli::cli_abort(
+        "{.arg height} cannot be used with a function that is 0 (or not finite) everywhere on its domain.",
+        call = call
+      )
+    }
+    h / m
+  })
 }
 
 # Checks a list of functions on their domains, and wraps functions that do
@@ -219,6 +359,45 @@ fn_props <- list(
       \(...) {
         as.geom(self, ...)
       }
+    }),
+    normal_at = S7::new_property(S7::class_function, getter = function(self) {
+      \(x = 0, distance = 1, ...) {
+        a <- fn_at(self, x)
+        # to the left of the direction of increasing x
+        ob_point(
+          a$x - distance * a$dy,
+          a$y + distance * a$dx,
+          ...
+        )
+      }
+    }),
+    point_at = S7::new_property(S7::class_function, getter = function(self) {
+      \(x = 0, ...) {
+        a <- fn_at(self, x)
+        ob_point(a$x, a$y, ...)
+      }
+    }),
+    point_at_x = S7::new_property(S7::class_function, getter = function(self) {
+      \(x = 0) {
+        fn_point_at(self, x, axis = "x")
+      }
+    }),
+    point_at_y = S7::new_property(S7::class_function, getter = function(self) {
+      \(y = 0) {
+        fn_point_at(self, y, axis = "y")
+      }
+    }),
+    tangent_at = S7::new_property(S7::class_function, getter = function(self) {
+      \(x = 0, ...) {
+        a <- fn_at(self, x)
+        # the line through the point in the curve's direction
+        ob_line(
+          a = a$dy,
+          b = -a$dx,
+          c = a$dx * a$y - a$dy * a$x,
+          ...
+        )
+      }
     })
   ),
   # info ----
@@ -252,6 +431,11 @@ fn_props <- list(
 #'   x and y directions. The point \eqn{(x, f(x))} is drawn at \eqn{(x \cdot
 #'   x\_scale, f(x) \cdot y\_scale)} from `origin`, before it is turned by
 #'   `angle`.
+#' @param height the distance from the curve's axis to its farthest point
+#'   (the largest \eqn{|f(x)|} over `xlim`), in plot units, in place of
+#'   `y_scale`, which it sets. For example, `height = 4` draws a density 4
+#'   units high, whatever its standard deviation. Give `height` or
+#'   `y_scale`, not both.
 #' @param angle the angle by which the curve is turned about `origin`, in
 #'   degrees, or an [`ob_angle`]
 #' @param label A character, angle, or [`ob_label`] object, set along the
@@ -271,24 +455,49 @@ fn_props <- list(
 #' @prop geom A function that converts the object to a geom. Any additional
 #'   parameters are passed to `ggarrow::geom_arrow`.
 #' @prop length The number of curves in the object
+#' @prop normal_at A function that finds the point `distance` (default 1)
+#'   from each curve, perpendicular to it, at the function's `x`, to the left
+#'   of the direction in which `x` increases (above the curve when it is not
+#'   turned). Additional arguments are passed to [ob_point()].
+#' @prop point_at A function that finds the point of each curve at the
+#'   function's `x` (not the plot's): the point \eqn{(x, f(x))}, mapped to
+#'   the plot. `x` need not be in `xlim`. With one curve, it takes any number
+#'   of values; with several, one value or one for each curve. Additional
+#'   arguments are passed to [ob_point()].
+#' @prop point_at_x A function that finds the points where the drawn curves
+#'   (within `xlim`) cross the vertical line at the plot's `x`. It returns
+#'   one `ob_point` with every crossing (curve by curve, then for each value
+#'   of `x`, in order along the curve), as [intersection()] does. The
+#'   `ob_point` is empty when no curve crosses.
+#' @prop point_at_y A function that finds the points where the drawn curves
+#'   (within `xlim`) cross the horizontal line at the plot's `y`, returned
+#'   as by `point_at_x`.
 #' @prop path The curves as an [`ob_path`], one path for each unbroken piece
 #' @prop polygon A [`tibble::tibble`] of the points used to draw the curves,
 #'   with a `group` column for each curve
+#' @prop tangent_at A function that finds the tangent line ([`ob_line`]) of
+#'   each curve at the function's `x`. Additional arguments are passed to
+#'   [ob_line()].
 #' @prop tibble Gets a [`tibble::tibble`] containing the functions, domains,
 #'   origins, scales, angles, and styles of each curve
 #' @examples
-#' # A normal density with mean 50 and sd 10, 4 units high, with its peak
-#' # over the mean
+#' # A normal density with mean 50 and sd 10, shrunk to 8 units wide and
+#' # 3 units high, with lines from the mean and one sd above it up to the curve
 #' mu <- 50
 #' sigma <- 10
+#' nd <- ob_function(
+#'   \(x) dnorm(x, mean = mu, sd = sigma),
+#'   xlim = mu + c(-4, 4) * sigma,
+#'   x_scale = 0.1,
+#'   height = 3,
+#'   linewidth = 1,
+#'   color = "dodgerblue"
+#' )
+#' top <- nd@point_at(c(mu, mu + sigma))
 #' ggdiagram(font_size = 14) +
-#'   ob_function(
-#'     \(x) dnorm(x, mean = mu, sd = sigma),
-#'     xlim = mu + c(-4, 4) * sigma,
-#'     y_scale = 4 / dnorm(0, sd = sigma),
-#'     linewidth = 1,
-#'     color = "dodgerblue"
-#'   )
+#'   nd +
+#'   ob_segment(ob_point(top@x, 0), top, linetype = "dashed") +
+#'   ob_label(c("*&mu;*", "*&mu;* + *&sigma;*"), ob_point(top@x, 0), vjust = 1)
 #'
 #' # The same function, turned and moved, and a sine curve with a label
 #' ggdiagram(font_size = 14) +
@@ -322,6 +531,7 @@ ob_function <- S7::new_class(
     origin = ob_point(0, 0),
     x_scale = 1,
     y_scale = 1,
+    height = numeric(0),
     angle = 0,
     label = character(0),
     label_sloped = TRUE,
@@ -366,6 +576,18 @@ ob_function <- S7::new_class(
       )
     }
     xlim <- fn_xlim(xlim)
+    if (length(height) > 0) {
+      if (!missing(y_scale)) {
+        cli::cli_abort(
+          "Give {.arg height} or {.arg y_scale}, not both."
+        )
+      }
+      if (!is.numeric(height) || !all(is.finite(height)) || any(height == 0)) {
+        cli::cli_abort(
+          "{.arg height} must be one or more finite numbers other than 0, not {.obj_type_friendly {height}}."
+        )
+      }
+    }
     if ((length(x) > 0) || (length(y) > 0)) {
       origin <- ob_point(
         if (length(x) > 0) x else 0,
@@ -428,6 +650,7 @@ ob_function <- S7::new_class(
       y = origin@y,
       x_scale = x_scale,
       y_scale = y_scale,
+      height = height,
       angle = c(angle) * 360
     ))
 
@@ -461,6 +684,11 @@ ob_function <- S7::new_class(
     }
 
     d$f <- fn_check(d$f, d$xlim)
+    if ("height" %in% names(d)) {
+      n_d <- rep_len(d[["n"]] %||% n, nrow(d))
+      d$y_scale <- fn_height_scale(d$f, d$xlim, n_d, d$height)
+      d$height <- NULL
+    }
     origin <- set_props(origin, x = d$x, y = d$y)
 
     S7::new_object(

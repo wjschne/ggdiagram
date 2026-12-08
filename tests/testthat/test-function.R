@@ -251,3 +251,117 @@ test_that("get_tibble has one row per drawn point and the curve's styles", {
   dd <- get_tibble_defaults(ob_function(list(sin, cos), n = 5, color = c("red", NA)))
   expect_equal(dd$color, rep(c("red", "black"), each = 5))
 })
+
+# height ----
+
+test_that("height sets y_scale from the farthest point of the curve", {
+  o <- ob_function(\(x) dnorm(x, 50, 10), xlim = c(10, 90), height = 4)
+  expect_equal(o@y_scale, 4 / dnorm(50, 50, 10))
+  expect_equal(max(o@polygon$y), 4)
+  # the farthest point may be below the axis
+  neg <- ob_function(\(x) -x^2, xlim = c(-1, 2), height = 2)
+  expect_equal(min(neg@polygon$y), -2)
+  # one height for each curve
+  two <- ob_function(list(sin, dnorm), xlim = list(c(0, pi), c(-3, 3)),
+                     height = c(1, 3))
+  expect_equal(max(two[1]@polygon$y), 1)
+  expect_equal(max(two[2]@polygon$y), 3)
+  # y_scale is kept through subsetting and binding
+  expect_equal(two[2]@y_scale, 3 / dnorm(0))
+})
+
+test_that("height is checked", {
+  expect_error(ob_function(sin, height = 2, y_scale = 2), "Give `height` or `y_scale`, not both")
+  expect_error(ob_function(sin, height = 0), "`height` must be one or more finite numbers other than 0")
+  expect_error(ob_function(sin, height = "a"), "`height` must be one or more finite numbers")
+  expect_error(
+    ob_function(\(x) 0 * x, height = 1),
+    "`height` cannot be used with a function that is 0"
+  )
+})
+
+# point functions ----
+
+sq <- function(...) {
+  ob_function(\(x) x^2, xlim = c(-2, 2), origin = ob_point(1, 2),
+              x_scale = 2, y_scale = 3, ...)
+}
+
+test_that("point_at maps (x, f(x)) to the plot", {
+  o <- sq()
+  expect_equal(o@point_at(1)@xy, ob_point(1 + 2, 2 + 3)@xy)
+  expect_equal(o@point_at(c(0, -1, 2))@x, 1 + c(0, -2, 4))
+  # x need not be in xlim
+  expect_equal(o@point_at(3)@y, 2 + 27)
+  # a quarter turn: (u, v) goes to (-v, u)
+  expect_equal(sq(angle = 90)@point_at(1)@xy, ob_point(1 - 3, 2 + 2)@xy)
+  # styles are passed to ob_point()
+  expect_equal(o@point_at(1, color = "red")@color, "red")
+  # not finite gives NA
+  expect_equal(ob_function(\(x) 1 / x)@point_at(0)@y, NA_real_)
+})
+
+test_that("point_at pairs curves and values", {
+  o <- ob_function(list(\(x) x, \(x) 2 * x), xlim = c(0, 1))
+  expect_equal(o@point_at(1)@y, c(1, 2))
+  expect_equal(o@point_at(c(1, 2))@y, c(1, 4))
+  expect_error(o@point_at(1:3), "`x` must have one value or one for each curve")
+  expect_error(o@point_at("a"), "`x` must be one or more numbers")
+})
+
+test_that("tangent_at is the line through the point along the curve", {
+  o <- sq()
+  l <- o@tangent_at(1)
+  expect_true(S7::S7_inherits(l, ob_line))
+  # dy/dx = f'(1) * y_scale / x_scale = 2 * 3 / 2
+  expect_equal(l@slope, 3, tolerance = 1e-6)
+  p <- o@point_at(1)
+  expect_equal(l@a * p@x + l@b * p@y + l@c, 0, tolerance = 1e-8)
+  # turned a quarter turn, the tangent at the vertex is vertical
+  lv <- sq(angle = 90)@tangent_at(0)
+  expect_equal(lv@b, 0, tolerance = 1e-8)
+  expect_equal(lv@xintercept, 1, tolerance = 1e-8)
+  # styles are passed to ob_line()
+  expect_equal(o@tangent_at(1, color = "red")@color, "red")
+})
+
+test_that("normal_at is perpendicular to the curve, to the left of increasing x", {
+  o <- sq()
+  p <- o@point_at(1)
+  q <- o@normal_at(1, distance = 2)
+  expect_equal(distance(p, q), 2, tolerance = 1e-8)
+  # perpendicular to the tangent, whose direction is (1, 3)
+  expect_equal(sum(c(q@x - p@x, q@y - p@y) * c(1, 3)), 0, tolerance = 1e-6)
+  # at the vertex, straight up; with a negative distance, straight down
+  expect_equal(o@normal_at(0)@xy, ob_point(1, 3)@xy, tolerance = 1e-8)
+  expect_equal(o@normal_at(0, distance = -1)@xy, ob_point(1, 1)@xy, tolerance = 1e-8)
+})
+
+test_that("point_at_x and point_at_y find crossings in plot coordinates", {
+  s <- ob_function(sin, xlim = c(0, 2 * pi))
+  expect_equal(s@point_at_y(0)@x, c(0, pi, 2 * pi), tolerance = 1e-8)
+  expect_equal(s@point_at_y(0.5)@x, c(pi / 6, 5 * pi / 6), tolerance = 1e-8)
+  expect_equal(s@point_at_y(0.5)@y, c(0.5, 0.5))
+  expect_equal(s@point_at_x(pi / 2)@y, 1, tolerance = 1e-8)
+  # only within the domain
+  expect_equal(s@point_at_x(7)@length, 0L)
+  expect_equal(s@point_at_y(2)@length, 0L)
+  # scaled and moved
+  o <- sq()
+  expect_equal(o@point_at_y(2 + 3)@x, 1 + c(-2, 2), tolerance = 1e-8)
+  # turned a quarter turn, a vertical line crosses the curve twice
+  expect_equal(sq(angle = 90)@point_at_x(1 - 3)@y, 2 + c(-2, 2), tolerance = 1e-8)
+})
+
+test_that("point_at_y does not report a pole as a crossing", {
+  o <- ob_function(\(x) 1 / x, xlim = c(-2, 2), n = 100)
+  expect_equal(o@point_at_y(0)@length, 0L)
+  expect_equal(o@point_at_y(1)@x, 1, tolerance = 1e-8)
+})
+
+test_that("point_at_x and point_at_y list crossings curve by curve", {
+  o <- ob_function(list(\(x) x, \(x) -x), xlim = c(-1, 1))
+  p <- o@point_at_y(c(0.5, -0.5))
+  expect_equal(p@x, c(0.5, -0.5, -0.5, 0.5), tolerance = 1e-8)
+  expect_error(o@point_at_y("a"), "`y` must be numeric")
+})
