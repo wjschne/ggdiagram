@@ -146,6 +146,13 @@ about \code{origin}.
 The curve is drawn as an \code{\link{ob_path}} (see the \code{path} property), so it takes
 the same styles, arrowheads, and labels. Where the function is not finite
 (e.g., \eqn{1/x} at 0), the curve is drawn in pieces.
+
+\code{\link[=nudge]{nudge()}}, \code{\link[=rotate]{rotate()}}, and \code{\link[=rescale]{rescale()}} move, turn, and stretch the curve
+(through \code{origin}, \code{angle}, and the scales). \code{\link[=midpoint]{midpoint()}} measures along
+its length. \code{\link[=intersection]{intersection()}} solves where it crosses lines, segments,
+circles, ellipses, rectangles, and polygons, along the function rather
+than between drawn points. \code{\link[=connect]{connect()}} joins it at its point nearest to
+the other object (that object's center, if it has one).
 }
 \section{Getting and setting properties}{
 
@@ -214,6 +221,10 @@ drawn on top.}
 parameters are passed to \code{ggarrow::geom_arrow}.}
 
 \item{\code{@length}}{The number of curves in the object}
+
+\item{\code{@midpoint}}{A function that finds the point at \code{position} (default
+0.5), a fraction of each curve's drawn length, as \code{\link[=midpoint]{midpoint()}} does.
+Additional arguments are passed to \code{\link[=ob_point]{ob_point()}}.}
 
 \item{\code{@normal_at}}{A function that finds the point \code{distance} (default 1)
 from each curve, perpendicular to it, at the function's \code{x}, to the left

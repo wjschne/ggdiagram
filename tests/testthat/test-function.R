@@ -435,3 +435,123 @@ test_that("an area is drawn as a filled shape", {
   expect_equal(unique(built[[1]]$fill), "red")
   expect_equal(range(built[[1]]$x), c(1, 3))
 })
+
+# moving, turning, and rescaling ----
+
+test_that("nudge moves the origin", {
+  o <- ob_function(\(x) x^2, xlim = c(-1, 1))
+  expect_equal(nudge(o, 1, 2)@origin@xy, ob_point(1, 2)@xy)
+  expect_equal(nudge(o, 1)@origin@xy, ob_point(1, 0)@xy)
+  expect_equal(nudge(o, y = 2)@origin@xy, ob_point(0, 2)@xy)
+  expect_equal(nudge(o)@origin@xy, ob_point(0, 0)@xy)
+  expect_equal(nudge(o, ob_point(3, 4))@point_at(1)@xy, ob_point(4, 5)@xy)
+})
+
+test_that("rotate turns the curve about a point", {
+  o <- ob_function(\(x) x^2, xlim = c(-1, 1), origin = ob_point(1, 0))
+  r <- rotate(o, 90)
+  expect_equal(r@origin@xy, ob_point(0, 1)@xy, tolerance = 1e-12)
+  expect_equal(c(r@angle), 0.25)
+  # (1, 1) from the origin turns to (-1, 1) from the turned origin
+  expect_equal(r@point_at(1)@xy, ob_point(-1, 2)@xy, tolerance = 1e-12)
+  # about its own origin, by an ob_angle, with a style
+  r2 <- rotate(o, turn(0.5), origin = o@origin, color = "red")
+  expect_equal(r2@point_at(1)@xy, ob_point(0, -1)@xy, tolerance = 1e-12)
+  expect_equal(r2@color, "red")
+})
+
+test_that("rescale stretches the curve, as it does points", {
+  o <- ob_function(\(x) x^2, xlim = c(-1, 1), origin = ob_point(1, 0))
+  r <- rescale(o, 2)
+  expect_equal(r@origin@xy, rescale(o@origin, 2)@xy)
+  expect_equal(r@x_scale, 2)
+  expect_equal(r@y_scale, 2)
+  expect_equal(r@point_at(1)@xy, rescale(o@point_at(1), 2)@xy)
+})
+
+# midpoint ----
+
+test_that("midpoint is a fraction of the curve's length", {
+  line <- ob_function(\(x) x, xlim = c(0, 3))
+  expect_equal(line@midpoint()@xy, ob_point(1.5, 1.5)@xy)
+  expect_equal(midpoint(line, position = c(0, 1 / 3, 1))@x, c(0, 1, 3))
+  # the gap in 1 / x has no length: halfway is the end of the first piece
+  inv <- ob_function(\(x) 1 / x, xlim = c(-2, 2), n = 101)
+  pts <- inv@polygon
+  expect_equal(inv@midpoint(0.5)@x, pts$x[50], tolerance = 1e-12)
+  # outside 0 to 1 gives NA
+  expect_equal(line@midpoint(1.5)@x, NA_real_)
+  # one position for each curve
+  two <- ob_function(list(\(x) x, \(x) -x), xlim = c(0, 1))
+  expect_equal(two@midpoint(c(0, 1))@y, c(0, -1))
+  expect_equal(two@midpoint(0.5, color = "red")@color, c("red", "red"))
+})
+
+# intersection ----
+
+test_that("intersection with lines and segments is exact", {
+  s <- ob_function(sin, xlim = c(0, 2 * pi))
+  l <- ob_line(slope = 0, intercept = 0.5)
+  expect_equal(intersection(s, l)@x, c(pi / 6, 5 * pi / 6), tolerance = 1e-10)
+  expect_equal(intersection(l, s)@x, c(pi / 6, 5 * pi / 6), tolerance = 1e-10)
+  # a slanted line
+  d <- intersection(ob_function(\(x) x^2, xlim = c(-3, 3)),
+                    ob_line(slope = 1, intercept = 2))
+  expect_equal(d@x, c(-1, 2), tolerance = 1e-10)
+  expect_equal(d@y, c(1, 4), tolerance = 1e-10)
+  # a segment crosses only between its ends
+  sg <- ob_segment(ob_point(0, 0.5), ob_point(2, 0.5))
+  expect_equal(intersection(s, sg)@x, pi / 6, tolerance = 1e-10)
+  expect_equal(intersection(sg, s)@x, pi / 6, tolerance = 1e-10)
+  # none, and styles
+  expect_equal(intersection(s, ob_line(slope = 0, intercept = 2))@length, 0L)
+  expect_equal(intersection(s, l, color = "red")@color, c("red", "red"))
+})
+
+test_that("intersection with shapes lies on their edges", {
+  s <- ob_function(sin, xlim = c(0, 2 * pi))
+  cr <- ob_circle(ob_point(pi, 0), radius = 1)
+  p <- intersection(s, cr)
+  expect_equal(p@length, 2L)
+  expect_equal(distance(p, cr@center), c(1, 1), tolerance = 1e-10)
+  expect_equal(p@y, sin(p@x), tolerance = 1e-10)
+  expect_equal(intersection(cr, s)@xy, p@xy)
+  r <- ob_rectangle(ob_point(pi, 0), width = 2, height = 4)
+  expect_equal(intersection(s, r)@x, pi + c(-1, 1), tolerance = 1e-10)
+  e <- ob_ellipse(ob_point(pi, 0), a = 1, b = 0.5)
+  pe <- intersection(s, e)
+  expect_equal(pe@length, 2L)
+  expect_equal((pe@x - pi)^2 + (pe@y / 0.5)^2, c(1, 1), tolerance = 1e-10)
+})
+
+test_that("intersection pairs curves and shapes", {
+  two <- ob_function(list(\(x) x, \(x) -x), xlim = c(-2, 2))
+  l <- ob_line(slope = 0, intercept = c(1, 1))
+  expect_equal(intersection(two, l)@x, c(1, -1), tolerance = 1e-10)
+  expect_equal(intersection(two, ob_line(slope = 0, intercept = 1))@x,
+               c(1, -1), tolerance = 1e-10)
+  expect_error(
+    intersection(two, ob_line(slope = 0, intercept = 1:3)),
+    "incompatible lengths"
+  )
+})
+
+# connect ----
+
+test_that("connect joins a curve at its point nearest the other object", {
+  s <- ob_function(sin, xlim = c(0, 2 * pi))
+  cr <- ob_circle(ob_point(pi / 2, 3), radius = 0.5)
+  k <- connect(s, cr)
+  expect_true(S7::S7_inherits(k, ob_segment))
+  expect_equal(k@p1@xy, ob_point(pi / 2, 1)@xy, tolerance = 1e-6)
+  expect_equal(k@p2@xy, ob_point(pi / 2, 2.5)@xy, tolerance = 1e-6)
+  k2 <- connect(cr, s)
+  expect_equal(k2@p2@xy, ob_point(pi / 2, 1)@xy, tolerance = 1e-6)
+  # to a point, which may be off the curve's domain
+  k3 <- connect(ob_point(-1, 0), s)
+  expect_equal(k3@p2@xy, ob_point(0, 0)@xy, tolerance = 1e-6)
+  # to a brace's tip
+  b <- ob_brace(ob_point(0, 2), ob_point(2, 2))
+  expect_equal(connect(s, b)@p2@xy, b@tip@xy)
+  expect_error(connect(s, ob_line(slope = 1)), "can join an <ob_function> only")
+})

@@ -868,6 +868,70 @@ S7::method(intersection, list(ob_arc_or_bezier, centerpoint)) <- function(
     data2shape(ob_point)
 }
 
+## ob_function by x ----
+
+# Crossings are solved along the function (fn_solve() in R/function.R):
+# exactly for lines and segments, and by bisection on inside() for shapes
+# with an inside
+
+has_inside <- S7::new_union(
+  ob_circle, ob_ellipse, ob_rectangle, ob_polygon, ob_ngon, ob_reuleaux
+)
+
+S7::method(intersection, list(ob_function, ob_line)) <- function(x, y, ...) {
+  fn_intersect(
+    x,
+    y,
+    \(yy) {
+      len <- sqrt(yy@a^2 + yy@b^2)
+      \(X, Y) (yy@a * X + yy@b * Y + yy@c) / len
+    },
+    ...
+  )
+}
+
+S7::method(intersection, list(ob_function, ob_segment)) <- function(x, y, ...) {
+  fn_intersect(
+    x,
+    y,
+    \(yy) {
+      dx <- yy@p2@x - yy@p1@x
+      dy <- yy@p2@y - yy@p1@y
+      len <- sqrt(dx^2 + dy^2)
+      \(X, Y) (dy * (X - yy@p1@x) - dx * (Y - yy@p1@y)) / len
+    },
+    keep = \(yy, X, Y) {
+      dx <- yy@p2@x - yy@p1@x
+      dy <- yy@p2@y - yy@p1@y
+      t <- ((X - yy@p1@x) * dx + (Y - yy@p1@y) * dy) / (dx^2 + dy^2)
+      t >= -1e-9 & t <= 1 + 1e-9
+    },
+    ...
+  )
+}
+
+S7::method(intersection, list(ob_function, has_inside)) <- function(x, y, ...) {
+  fn_intersect(
+    x,
+    y,
+    \(yy) \(X, Y) inside(ob_point(X, Y), yy),
+    continuous = FALSE,
+    ...
+  )
+}
+
+S7::method(intersection, list(ob_line, ob_function)) <- function(x, y, ...) {
+  intersection(y, x, ...)
+}
+
+S7::method(intersection, list(ob_segment, ob_function)) <- function(x, y, ...) {
+  intersection(y, x, ...)
+}
+
+S7::method(intersection, list(has_inside, ob_function)) <- function(x, y, ...) {
+  intersection(y, x, ...)
+}
+
 ## segmented by x ----
 
 S7::method(intersection, list(segmented, ob_point)) <- function(x, y, ...) {

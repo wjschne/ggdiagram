@@ -314,6 +314,40 @@ S7::method(connect, list(S7::class_any, ob_brace)) <- connect_method(
   }
 )
 
+# Connectors from and to function curves ----
+
+# A connector starts or ends at the point of the curve nearest to the other
+# object (its center, if it has one).
+
+connect_anchor <- function(o, call) {
+  if (S7::S7_inherits(o, ob_point)) {
+    o
+  } else if (S7::S7_inherits(o, ob_brace)) {
+    o@tip
+  } else if (S7::prop_exists(o, "center")) {
+    o@center
+  } else {
+    cli::cli_abort(
+      "{.fn connect} can join an {.cls ob_function} only to a point or to a shape with a center, not to {.obj_type_friendly {o}}.",
+      call = call
+    )
+  }
+}
+
+S7::method(connect, list(ob_function, S7::class_any)) <- connect_method(
+  \(from, to, args, call) {
+    p_from <- fn_nearest_points(from, connect_anchor(to, call), call = call)
+    connect_points(p_from, to, args)
+  }
+)
+
+S7::method(connect, list(S7::class_any, ob_function)) <- connect_method(
+  \(from, to, args, call) {
+    p_to <- fn_nearest_points(to, connect_anchor(from, call), call = call)
+    connect_points(from, p_to, args)
+  }
+)
+
 # Connectors between shapes and lines ----
 
 # The connector meets the line at the projection of the shape's center.

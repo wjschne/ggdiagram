@@ -105,6 +105,18 @@ S7::method(rescale, ob_brace) <- function(
   x
 }
 
+## Rescale ob_function ----
+S7::method(rescale, ob_function) <- function(
+    x,
+    scale = 1,
+    origin = ob_point(0, 0)
+) {
+  x@origin <- rescale(x@origin, scale = scale, origin = origin)
+  x@x_scale <- x@x_scale * scale
+  x@y_scale <- x@y_scale * scale
+  x
+}
+
 ## Rescale ob_shape_list ----
 S7::method(rescale, ob_shape_list) <- function(
     x,

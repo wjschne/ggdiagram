@@ -92,6 +92,62 @@ fn_at <- function(object, x, call = rlang::caller_env()) {
   )
 }
 
+# Values of the function's x (u) on curve i of tibble `d` where g(X, Y),
+# a function of plot coordinates, is 0 or changes sign, in order along the
+# curve. A grid of points finds sign changes, which are then solved: with
+# uniroot() if g is continuous (e.g., a distance from a line), keeping only
+# roots where g is near 0, so that a jump across a pole (e.g., 1 / x at 0)
+# is not a root; by bisection if g gives only a sign (e.g., inside()).
+fn_solve <- function(d, i, g, continuous = TRUE) {
+  f <- d$f[[i]]
+  a <- d$angle[i] * pi / 180
+  h <- \(u) {
+    p <- fn_map(u, f(u), d$x[i], d$y[i], d$x_scale[i], d$y_scale[i], a)
+    g(p$x, p$y)
+  }
+  n <- d[["n"]][i] %||% 101
+  u_grid <- seq(d$xlim[[i]][1], d$xlim[[i]][2],
+                length.out = max(1001, 10 * n))
+  gu <- h(u_grid)
+  ok <- is.finite(gu)
+  if (!any(ok)) {
+    return(numeric(0))
+  }
+  # grid points within rounding error of 0 count as on it (e.g., sin(2 * pi)
+  # is not exactly 0)
+  tol <- if (continuous) 1e-10 * max(1, abs(gu[ok])) else 0
+  on <- ok & abs(gu) <= tol
+  m <- length(gu)
+  bracket <- which(ok[-m] & ok[-1] & !on[-m] & !on[-1] & gu[-m] * gu[-1] < 0)
+  roots <- purrr::map_dbl(bracket, \(j) {
+    lo <- u_grid[j]
+    hi <- u_grid[j + 1]
+    if (continuous) {
+      return(stats::uniroot(h, c(lo, hi), tol = 1e-12)$root)
+    }
+    s_lo <- sign(gu[j])
+    for (k in 1:60) {
+      mid <- (lo + hi) / 2
+      s_mid <- sign(h(mid))
+      if (s_mid == 0) {
+        return(mid)
+      }
+      if (s_mid == s_lo) lo <- mid else hi <- mid
+    }
+    (lo + hi) / 2
+  })
+  if (continuous) {
+    roots <- roots[abs(h(roots)) <= 1e-6 * max(1, abs(gu[ok]))]
+  }
+  sort(c(u_grid[on], roots))
+}
+
+# The points of curve i of tibble `d` at function x values `u`
+fn_points_at_u <- function(d, i, u) {
+  fn_map(u, d$f[[i]](u), d$x[i], d$y[i], d$x_scale[i], d$y_scale[i],
+         d$angle[i] * pi / 180)
+}
+
 # Where the curves cross the vertical (axis "x") or horizontal (axis "y")
 # lines at `value`, in plot coordinates, within each curve's domain: curve
 # by curve, then value by value, in order along the curve
@@ -106,50 +162,147 @@ fn_point_at <- function(object, value, axis = c("x", "y"),
   }
   value <- value[!is.na(value)]
   d <- object@tibble
-  n <- rep_len(d[["n"]] %||% 101, nrow(d))
   xy <- purrr::map(seq_len(nrow(d)), \(i) {
-    f <- d$f[[i]]
-    a <- d$angle[i] * pi / 180
-    coord <- \(u) {
-      fn_map(u, f(u), d$x[i], d$y[i], d$x_scale[i], d$y_scale[i], a)[[axis]]
-    }
-    u_grid <- seq(d$xlim[[i]][1], d$xlim[[i]][2],
-                  length.out = max(1001, 10 * n[i]))
-    c_grid <- coord(u_grid)
     purrr::map(value, \(v) {
-      g <- \(u) coord(u) - v
-      gu <- c_grid - v
-      ok <- is.finite(gu)
-      # grid points on the line, then sign changes solved between grid
-      # points; a sign change across a pole (e.g., 1 / x at 0) is not a
-      # crossing, so roots are kept only where the curve meets the line
-      # grid points within rounding error of the line count as on it (e.g.,
-      # sin(2 * pi) is not exactly 0)
-      on <- ok & abs(gu) <= 1e-10 * max(1, abs(v))
-      m <- length(gu)
-      bracket <- which(
-        ok[-m] & ok[-1] & !on[-m] & !on[-1] & gu[-m] * gu[-1] < 0
-      )
-      roots <- purrr::map_dbl(bracket, \(j) {
-        stats::uniroot(g, u_grid[c(j, j + 1)], tol = 1e-12)$root
-      })
-      roots <- roots[abs(g(roots)) <= 1e-6 * max(1, abs(v))]
-      uu <- sort(c(u_grid[on], roots))
+      g <- if (axis == "x") \(X, Y) X - v else \(X, Y) Y - v
+      uu <- fn_solve(d, i, g)
       if (length(uu) == 0) {
         return(NULL)
       }
-      p <- fn_map(uu, f(uu), d$x[i], d$y[i], d$x_scale[i], d$y_scale[i], a)
+      p <- fn_points_at_u(d, i, uu)
       p[[axis]] <- rep(v, length(uu))
       cbind(p$x, p$y)
     })
   }) |>
     purrr::list_flatten() |>
     purrr::compact()
+  fn_bind_xy(xy)
+}
+
+# One ob_point from a list of two-column matrices, empty if there are none
+fn_bind_xy <- function(xy, ...) {
+  xy <- purrr::compact(xy)
   if (length(xy) == 0) {
     return(ob_point(numeric(0), numeric(0)))
   }
   m <- do.call(rbind, xy)
-  ob_point(m[, 1], m[, 2])
+  ob_point(m[, 1], m[, 2], ...)
+}
+
+# Pairs the curves of an ob_function with the shapes of another object:
+# one of either goes with every one of the other, and otherwise they are
+# matched
+fn_pair_shapes <- function(x, y, call = rlang::caller_env()) {
+  k <- x@length
+  m <- y@length
+  if (k > 1 && m > 1 && k != m) {
+    cli::cli_abort(
+      "Objects have incompatible lengths ({k} and {m}).",
+      call = call
+    )
+  }
+  n <- max(k, m)
+  list(i = rep_len(seq_len(k), n), j = rep_len(seq_len(m), n))
+}
+
+# Where curves of an ob_function cross other shapes: `g_of(yy)` gives, for
+# one shape, a function of plot coordinates that is 0 on the shape (or
+# changes sign there, if `continuous` is FALSE); `keep(yy, X, Y)` can drop
+# crossings (e.g., beyond the ends of a segment)
+fn_intersect <- function(x, y, g_of, continuous = TRUE, keep = NULL,
+                         ..., call = rlang::caller_env()) {
+  pr <- fn_pair_shapes(x, y, call = call)
+  d <- x@tibble
+  ys <- unbind(y)
+  xy <- purrr::map2(pr$i, pr$j, \(i, j) {
+    yy <- ys[[j]]
+    uu <- fn_solve(d, i, g_of(yy), continuous = continuous)
+    if (length(uu) == 0) {
+      return(NULL)
+    }
+    p <- fn_points_at_u(d, i, uu)
+    if (!is.null(keep)) {
+      k <- keep(yy, p$x, p$y)
+      p$x <- p$x[k]
+      p$y <- p$y[k]
+    }
+    if (length(p$x) == 0) NULL else cbind(p$x, p$y)
+  })
+  fn_bind_xy(xy, ...)
+}
+
+# The point of curve i nearest to the point q: the nearest grid point,
+# refined with optimize() between its neighbors
+fn_nearest <- function(d, i, q) {
+  dist2 <- \(u) {
+    p <- fn_points_at_u(d, i, u)
+    r <- (p$x - q@x)^2 + (p$y - q@y)^2
+    r[!is.finite(r)] <- Inf
+    r
+  }
+  n <- d[["n"]][i] %||% 101
+  u_grid <- seq(d$xlim[[i]][1], d$xlim[[i]][2],
+                length.out = max(1001, 10 * n))
+  r <- dist2(u_grid)
+  j <- which.min(r)
+  if (length(j) == 0) {
+    return(c(NA_real_, NA_real_))
+  }
+  lo <- u_grid[max(1, j - 1)]
+  hi <- u_grid[min(length(u_grid), j + 1)]
+  u <- stats::optimize(dist2, c(lo, hi), tol = 1e-12)$minimum
+  if (dist2(u) > r[j]) {
+    u <- u_grid[j]
+  }
+  p <- fn_points_at_u(d, i, u)
+  c(p$x, p$y)
+}
+
+# The point of each curve nearest to points `q`, paired as in
+# fn_pair_shapes()
+fn_nearest_points <- function(x, q, call = rlang::caller_env()) {
+  pr <- fn_pair_shapes(x, q, call = call)
+  d <- x@tibble
+  qs <- unbind(q)
+  xy <- purrr::map2(pr$i, pr$j, \(i, j) {
+    matrix(fn_nearest(d, i, qs[[j]]), nrow = 1)
+  })
+  fn_bind_xy(xy)
+}
+
+# The point at `position` (a fraction of its length) along each curve,
+# measured along its drawn points (the gaps between pieces have no length)
+fn_midpoint <- function(x, position, ..., call = rlang::caller_env()) {
+  pr <- fn_pairs(x, position, "position", call = call)
+  d <- x@tibble
+  n <- rep_len(d[["n"]] %||% 101, nrow(d))
+  xy <- purrr::map2(pr$i, pr$value, \(i, pos) {
+    if (is.na(pos) || pos < 0 || pos > 1) {
+      return(matrix(c(NA_real_, NA_real_), nrow = 1))
+    }
+    pts <- fn_points(
+      d$f[[i]], d$xlim[[i]], d$x[i], d$y[i], d$x_scale[i], d$y_scale[i],
+      d$angle[i] * pi / 180, n[i]
+    )
+    m <- nrow(pts)
+    if (m < 2) {
+      return(matrix(c(NA_real_, NA_real_), nrow = 1))
+    }
+    step <- sqrt(diff(pts$x)^2 + diff(pts$y)^2)
+    step[diff(pts$piece) != 0] <- 0
+    cum <- c(0, cumsum(step))
+    target <- pos * cum[m]
+    # the step that ends at or after the target; at a gap, the end of the
+    # earlier piece
+    j <- max(1, min(which(cum >= target)) - 1)
+    t <- if (step[j] > 0) (target - cum[j]) / step[j] else 0
+    matrix(
+      c(pts$x[j] + t * (pts$x[j + 1] - pts$x[j]),
+        pts$y[j] + t * (pts$y[j + 1] - pts$y[j])),
+      nrow = 1
+    )
+  })
+  fn_bind_xy(xy, ...)
 }
 
 # The region between each curve and its baseline (the function's
@@ -418,6 +571,9 @@ fn_props <- list(
         as.geom(self, ...)
       }
     }),
+    midpoint = S7::new_property(S7::class_function, getter = function(self) {
+      \(position = 0.5, ...) midpoint(self, position = position, ...)
+    }),
     normal_at = S7::new_property(S7::class_function, getter = function(self) {
       \(x = 0, distance = 1, ...) {
         a <- fn_at(self, x)
@@ -478,6 +634,13 @@ fn_props <- list(
 #' The curve is drawn as an [`ob_path`] (see the `path` property), so it takes
 #' the same styles, arrowheads, and labels. Where the function is not finite
 #' (e.g., \eqn{1/x} at 0), the curve is drawn in pieces.
+#'
+#' [nudge()], [rotate()], and [rescale()] move, turn, and stretch the curve
+#' (through `origin`, `angle`, and the scales). [midpoint()] measures along
+#' its length. [intersection()] solves where it crosses lines, segments,
+#' circles, ellipses, rectangles, and polygons, along the function rather
+#' than between drawn points. [connect()] joins it at its point nearest to
+#' the other object (that object's center, if it has one).
 #' @param f a function of one argument, `x`, or a list of functions (one curve
 #'   each). A function that does not take a vector of `x` values is wrapped
 #'   with [Vectorize()], with a message.
@@ -524,6 +687,9 @@ fn_props <- list(
 #' @prop geom A function that converts the object to a geom. Any additional
 #'   parameters are passed to `ggarrow::geom_arrow`.
 #' @prop length The number of curves in the object
+#' @prop midpoint A function that finds the point at `position` (default
+#'   0.5), a fraction of each curve's drawn length, as [midpoint()] does.
+#'   Additional arguments are passed to [ob_point()].
 #' @prop normal_at A function that finds the point `distance` (default 1)
 #'   from each curve, perpendicular to it, at the function's `x`, to the left
 #'   of the direction in which `x` increases (above the curve when it is not
@@ -903,4 +1069,55 @@ S7::method(`[`, ob_function) <- function(x, i) {
   z@label <- na2zero(x@label[i])
   z@label_sloped <- pick_label_sloped(x, i)
   z
+}
+
+S7::method(midpoint, list(ob_function, S7::class_missing)) <- function(
+  x,
+  y,
+  position = 0.5,
+  ...
+) {
+  fn_midpoint(x, position, ..., call = rlang::caller_env())
+}
+
+# nudge ----
+
+S7::method(
+  nudge,
+  list(ob_function, S7::class_numeric, S7::class_numeric)
+) <- function(object, x, y) {
+  object@origin <- object@origin + ob_point(x, y)
+  object
+}
+
+S7::method(
+  nudge,
+  list(ob_function, S7::class_numeric, S7::class_missing)
+) <- function(object, x, y) {
+  object@origin <- object@origin + ob_point(x, 0)
+  object
+}
+
+S7::method(
+  nudge,
+  list(ob_function, S7::class_missing, S7::class_numeric)
+) <- function(object, x, y) {
+  object@origin <- object@origin + ob_point(0, y)
+  object
+}
+
+S7::method(
+  nudge,
+  list(ob_function, S7::class_missing, S7::class_missing)
+) <- function(object, x, y) {
+  object
+}
+
+S7::method(nudge, list(ob_function, ob_point, S7::class_missing)) <- function(
+  object,
+  x,
+  y
+) {
+  object@origin <- object@origin + x
+  object
 }

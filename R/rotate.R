@@ -123,6 +123,23 @@ S7::method(rotate, list(ob_brace, ob_angle_or_numeric)) <- function(
 }
 
 
+## Rotate function ----
+S7::method(rotate, list(ob_function, ob_angle_or_numeric)) <- function(
+  x,
+  theta,
+  origin = ob_point(0, 0),
+  ...
+) {
+  if (!S7::S7_inherits(theta, ob_angle)) {
+    theta <- degree(theta)
+  }
+  x@origin <- rotate(x@origin, theta, origin = origin)
+  x@angle <- x@angle + theta
+  x@style <- ob_style(...)
+  x
+}
+
+
 ## Rotate centerpoint ----
 S7::method(rotate, list(centerpoint, ob_angle_or_numeric)) <- function(
   x,
