@@ -529,6 +529,11 @@ path_variable_roles <- function(x) {
 #' @param labels a named character vector of node labels (e.g.,
 #'   `c(x1 = "Visual<br>Perception")`); variables not named keep their
 #'   names. Labels can use markdown, as in [ob_label()].
+#' @param align_loadings if `TRUE` (the default), the labels of loadings
+#'   are lined up with [align_labels()], so that those between the same two
+#'   layers sit at the same height (or the same `x` when the layers run side
+#'   by side). Use `FALSE`, or later `align_labels(dg, "loadings", position
+#'   = NULL)`, to leave each label at the middle of its path.
 #' @param observed,latent,error functions that make the nodes, called with
 #'   `center`, `label`, and `id`. Use [redefault()] to style them (e.g.,
 #'   `latent = redefault(ob_latent, fill = "gray90")`).
@@ -587,6 +592,7 @@ path_diagram <- function(
   residuals = c("variance", "error", "none"),
   signif = FALSE,
   labels = NULL,
+  align_loadings = TRUE,
   observed = ob_observed,
   latent = ob_latent,
   error = ob_error,
@@ -737,7 +743,18 @@ path_diagram <- function(
     )
   }
   x@recipes <- recipes
-  path_rebuild(x, names(recipes))
+  x <- path_rebuild(x, names(recipes))
+  if (!rlang::is_bool(align_loadings)) {
+    cli::cli_abort(
+      "{.arg align_loadings} must be {.code TRUE} or {.code FALSE}, not {.obj_type_friendly {align_loadings}}.",
+      call = call
+    )
+  }
+  has_loadings <- any(vapply(recipes, \(r) r$role == "loading", logical(1)))
+  if (align_loadings && has_loadings) {
+    x <- align_labels(x, "loadings")
+  }
+  x
 }
 
 #' The part of a path diagram that a maker's objects go in
@@ -1461,7 +1478,11 @@ path_after_move <- function(x, id) {
 #'   chosen.
 #' @param position where along the paths the labels go, from 0 (the start
 #'   of each path) to 1 (its end). The labels of paths between the same two
-#'   layers line up where this position falls on them, on average.
+#'   layers line up where this position falls on them, on average. `NULL`
+#'   (with no `value`) removes the alignment of the chosen paths, putting
+#'   their labels back at the middle of each path (e.g., before placing a
+#'   label by hand, which a later [restyle()] or [place()] would otherwise
+#'   align again).
 #' @param value a coordinate (`y`, or `x` when the layers run side by
 #'   side) for every chosen label, used instead of `position`
 #' @returns the diagram, with the labels of the chosen paths lined up
@@ -1491,10 +1512,12 @@ align_labels <- function(x, id = "paths", position = 0.5, value = NULL) {
       "{.arg x} must be a diagram made by {.fn path_diagram}, not {.obj_type_friendly {x}}."
     )
   }
-  if (!is.numeric(position) || length(position) != 1 || is.na(position) ||
-    position < 0 || position > 1) {
+  # position = NULL (with no value) removes the alignment
+  remove <- is.null(position) && is.null(value)
+  if (!is.null(position) && (!is.numeric(position) || length(position) != 1 ||
+    is.na(position) || position < 0 || position > 1)) {
     cli::cli_abort(
-      "{.arg position} must be a number from 0 to 1, not {.obj_type_friendly {position}}."
+      "{.arg position} must be a number from 0 to 1, or {.code NULL}, not {.obj_type_friendly {position}}."
     )
   }
   if (!is.null(value) &&
@@ -1523,9 +1546,15 @@ align_labels <- function(x, id = "paths", position = 0.5, value = NULL) {
     a
   })
   kept <- Filter(\(a) length(a$ids) > 0, kept)
+  if (remove) {
+    # redraw the paths, which puts their labels back where path_diagram()
+    # puts them, and keep the other alignments
+    x@alignments <- kept
+    return(path_rebuild(x, chosen, call = rlang::current_env()))
+  }
   x@alignments <- c(
     kept,
-    list(list(ids = chosen, position = position, value = value))
+    list(list(ids = chosen, position = position %||% 0.5, value = value))
   )
   path_realign(x, call = rlang::current_env())
 }

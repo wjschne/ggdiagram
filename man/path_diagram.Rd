@@ -11,6 +11,7 @@ path_diagram(
   residuals = c("variance", "error", "none"),
   signif = FALSE,
   labels = NULL,
+  align_loadings = TRUE,
   observed = ob_observed,
   latent = ob_latent,
   error = ob_error,
@@ -52,6 +53,11 @@ below .05, \verb{**} below .01, \verb{***} below .001).}
 \item{labels}{a named character vector of node labels (e.g.,
 \code{c(x1 = "Visual<br>Perception")}); variables not named keep their
 names. Labels can use markdown, as in \code{\link[=ob_label]{ob_label()}}.}
+
+\item{align_loadings}{if \code{TRUE} (the default), the labels of loadings
+are lined up with \code{\link[=align_labels]{align_labels()}}, so that those between the same two
+layers sit at the same height (or the same \code{x} when the layers run side
+by side). Use \code{FALSE}, or later \code{align_labels(dg, "loadings", position = NULL)}, to leave each label at the middle of its path.}
 
 \item{observed, latent, error}{functions that make the nodes, called with
 \code{center}, \code{label}, and \code{id}. Use \code{\link[=redefault]{redefault()}} to style them (e.g.,

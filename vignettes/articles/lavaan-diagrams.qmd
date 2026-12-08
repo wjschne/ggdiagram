@@ -274,16 +274,16 @@ dg <- path_diagram(fit) |>
 ggdiagram(font_family = my_font, font_size = 16) + dg
 ```
 
-Each path's label sits at the middle of its path, so labels on slanted paths and straight ones end up at slightly different heights. `align_labels` slides them along their paths until the labels of paths between the same two layers line up. `position` sets where along the paths they go (from 0 at the start to 1 at the end), and `value` sets the coordinate directly. The alignment stays with the diagram, so `restyle` and `place` keep it.
+The labels of loadings are lined up by default: `align_labels` slides each along its path until the labels of paths between the same two layers sit at the same height. Use `align_labels` to choose other paths, or to move the labels: `position` sets where along the paths they go (from 0 at the start to 1 at the end), and `value` sets the coordinate directly. The alignment stays with the diagram, so `restyle` and `place` keep it. To leave each label at the middle of its path, use `path_diagram(align_loadings = FALSE)`, or `align_labels(dg, "loadings", position = NULL)` to remove the alignment later.
 
 ```{r}
 #| label: fig-align
-#| fig-cap: Loading labels lined up
+#| fig-cap: Loading labels lined up nearer the indicators
 #| fig-width: 10
 #| fig-height: 6
 ggdiagram(font_family = my_font, font_size = 16) +
   path_diagram(fit, rank_spacing = 4) |>
-  align_labels("loadings", position = 0.5)
+  align_labels("loadings", position = 0.65)
 ```
 
 Because the parts are ordinary objects, you can change them with the same tools as any other ggdiagram object. Here the loadings of `speed` and its node are colored differently from the rest, using the `id`s of the paths and nodes.

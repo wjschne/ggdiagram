@@ -445,7 +445,7 @@ on_segment <- function(o) {
 }
 
 test_that("align_labels() lines up loading labels on their paths", {
-  dg <- path_diagram(two_factor)
+  dg <- path_diagram(two_factor, align_loadings = FALSE)
   # labels at the middle of each path start at different heights
   expect_gt(length(unique(round(dg@paths@label@center@y, 6))), 1)
   al <- align_labels(dg, "loadings")
@@ -473,12 +473,12 @@ test_that("align_labels() lines up loading labels on their paths", {
 })
 
 test_that("align_labels() chooses paths by id and works sideways", {
-  dg <- path_diagram(two_factor)
+  dg <- path_diagram(two_factor, align_loadings = FALSE)
   one <- align_labels(dg, c("visual =~ x1", "visual =~ x2"), value = 2)
   expect_equal(one@paths@label@center@y[1:2], c(2, 2))
   expect_equal(one@paths@label@center[3:6], dg@paths@label@center[3:6])
   # layers side by side share x
-  side <- align_labels(path_diagram(two_factor, direction = "right"))
+  side <- align_labels(path_diagram(two_factor, direction = "right", align_loadings = FALSE))
   x <- side@paths@label@center@x
   expect_equal(x, rep(x[1], 6))
 })
@@ -486,7 +486,7 @@ test_that("align_labels() chooses paths by id and works sideways", {
 test_that("align_labels() groups paths by the layers they join", {
   m <- "ind60 =~ x1 + x2 + x3\ndem60 =~ y1 + y2 + y3 + y4\ndem65 =~ y5 + y6 + y7 + y8\ndem60 ~ ind60\ndem65 ~ ind60 + dem60"
   fit <- lavaan::sem(m, data = lavaan::PoliticalDemocracy)
-  before <- path_diagram(fit)
+  before <- path_diagram(fit, align_loadings = FALSE)
   dg <- align_labels(before)
   pp <- ggdiagram:::path_objects(dg@paths)
   ids <- vapply(pp, \(o) o@id, character(1))
@@ -503,7 +503,7 @@ test_that("align_labels() groups paths by the layers they join", {
   expect_equal(y[!ld], y0[!ld])
   # a path model runs right: paths between layers 1 and 2, 2 and 3, and 1
   # and 3 are aligned apart, on x
-  p <- path_diagram(lavaan::sem("x4 ~ x1 + x2\nx7 ~ x4 + x1", data = hs))
+  p <- path_diagram(lavaan::sem("x4 ~ x1 + x2\nx7 ~ x4 + x1", data = hs), align_loadings = FALSE)
   al <- align_labels(p, position = 0.3)
   x <- stats::setNames(al@paths@label@center@x, al@paths@id)
   expect_equal(x[["x4 ~ x1"]], x[["x4 ~ x2"]])
@@ -515,7 +515,7 @@ test_that("align_labels() groups paths by the layers they join", {
 })
 
 test_that("align_labels() keeps labels on curved paths", {
-  dg <- path_diagram(two_factor) |>
+  dg <- path_diagram(two_factor, align_loadings = FALSE) |>
     restyle("visual =~ x1", arc_bend = 0.3)
   al <- align_labels(dg, "loadings")
   pp <- ggdiagram:::path_objects(al@paths)
@@ -532,7 +532,7 @@ test_that("align_labels() keeps labels on curved paths", {
 })
 
 test_that("align_labels() lasts through restyle() and place()", {
-  dg <- align_labels(path_diagram(two_factor), "loadings")
+  dg <- align_labels(path_diagram(two_factor, align_loadings = FALSE), "loadings")
   y0 <- dg@paths@label@center@y[1]
   rs <- restyle(dg, "visual =~ x2", color = "firebrick", label = "new")
   expect_equal(rs@paths@label@center@y, rep(y0, 6))
@@ -550,7 +550,7 @@ test_that("align_labels() lasts through restyle() and place()", {
 })
 
 test_that("align_labels() warns for paths that miss, and stops for bad input", {
-  dg <- path_diagram(two_factor)
+  dg <- path_diagram(two_factor, align_loadings = FALSE)
   expect_warning(
     out <- align_labels(dg, "visual =~ x1", value = 100),
     "This path does not reach `y = 100`, so its label stays"
@@ -589,7 +589,7 @@ test_that("restyle() takes tidyselect selections of the ids", {
 })
 
 test_that("align_labels() takes tidyselect selections, as restyle() does", {
-  dg <- path_diagram(two_factor)
+  dg <- path_diagram(two_factor, align_loadings = FALSE)
   # the same paths, chosen three ways
   by_id <- align_labels(dg, c("visual =~ x1", "visual =~ x2", "visual =~ x3"), value = 2)
   by_helper <- align_labels(dg, starts_with("visual =~"), value = 2)
@@ -725,4 +725,27 @@ test_that("invalid syntax and impossible standardized models stop clearly", {
     path_diagram("F =~ .9*a + .95*b\nG =~ .9*c\nG ~ .8*F\nc ~ .9*F"),
     "could not complete it"
   )
+})
+
+test_that("loading labels are aligned by default, and the alignment can be removed", {
+  dg <- path_diagram(two_factor)
+  # all loading labels at one height (the loadings join the same two layers)
+  expect_length(unique(round(dg@paths@label@center@y, 6)), 1)
+  expect_equal(dg@alignments[[1]]$ids, dg@paths@id)
+  # align_loadings = FALSE leaves each label at the middle of its path
+  plain <- path_diagram(two_factor, align_loadings = FALSE)
+  expect_gt(length(unique(round(plain@paths@label@center@y, 6))), 1)
+  expect_length(plain@alignments, 0)
+  # position = NULL removes the alignment, putting labels back
+  off <- align_labels(dg, "loadings", position = NULL)
+  expect_equal(off@paths@label@center@xy, plain@paths@label@center@xy)
+  expect_length(off@alignments, 0)
+  # removing some keeps the others aligned
+  some <- align_labels(dg, starts_with("visual =~"), position = NULL)
+  expect_equal(some@alignments[[1]]$ids, paste0("textual =~ x", 4:6))
+  expect_length(unique(round(some@paths["textual =~ x4"]@label@center@y, 6)), 1)
+  # a model without loadings, or without labels, is not affected
+  expect_length(path_diagram("y ~ x")@alignments, 0)
+  expect_no_warning(path_diagram("F =~ a + b"))
+  expect_error(path_diagram(two_factor, align_loadings = NA), "must be `TRUE` or `FALSE`")
 })

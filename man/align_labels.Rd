@@ -18,7 +18,11 @@ chosen.}
 
 \item{position}{where along the paths the labels go, from 0 (the start
 of each path) to 1 (its end). The labels of paths between the same two
-layers line up where this position falls on them, on average.}
+layers line up where this position falls on them, on average. \code{NULL}
+(with no \code{value}) removes the alignment of the chosen paths, putting
+their labels back at the middle of each path (e.g., before placing a
+label by hand, which a later \code{\link[=restyle]{restyle()}} or \code{\link[=place]{place()}} would otherwise
+align again).}
 
 \item{value}{a coordinate (\code{y}, or \code{x} when the layers run side by
 side) for every chosen label, used instead of \code{position}}
