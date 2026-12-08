@@ -199,7 +199,16 @@ test_that("estimates label the paths, variances, and covariances", {
   expect_equal(dg@paths[1]@label@label, round_probability(x1, accuracy = 0.01))
   expect_match(dg@covariances@label@label, "^[.][0-9]{2}$")
   # fixed variances show 1.00, not 1
-  expect_true("1.00" %in% dg@variances@label@label)
+  # values fixed at 1 show as 1, even when lavaan gives 0.99999999999999989
+  expect_equal(
+    dg@variances@label@label[dg@variances@id %in% c("visual ~~ visual", "textual ~~ textual")],
+    c("1", "1")
+  )
+  # estimates that round to 1 keep their decimals; exactly 0 shows as 0
+  pt <- lavaan::lavaanify("F =~ a + b")
+  pt$std.all <- 0
+  pt$std.all[pt$op == "=~"] <- c(0.997, 0)
+  expect_equal(path_diagram(pt)@paths@label@label, c("1.00", "0"))
   # unstandardized, none, and stars
   est <- path_diagram(two_factor, estimates = "est")
   expect_equal(est@paths[1]@label@label, "1.00")
@@ -693,7 +702,7 @@ test_that("syntax with standardized coefficients is completed with simstandard",
   # the latent variances at 1
   v <- dg@variances
   expect_equal(v@label@label[v@id == "x1 ~~ x1"], ".51")
-  expect_equal(v@label@label[v@id == "visual ~~ visual"], "1.00")
+  expect_equal(v@label@label[v@id == "visual ~~ visual"], "1")
   expect_equal(dg@data$std.all, dg@data$ustart)
   # the same as the completed syntax given directly, which is not
   # completed again

@@ -98,13 +98,13 @@ ggdiagram(font_family = my_font, font_size = 15) +
       fill = c(temple$cherry, temple$gold, temple$darkblue),
       color = NA,
       label = lb(c("Initial<br>Status", "Growth<br>Rate", "Acceleration<br>Rate"))
-    ) |> place(bind(c(y[1:2]@bounding_box, y[3:4]@bounding_box, y[5:6]@bounding_box)), where = "above", sep = 6)
+    ) |> place(bind(c(y[1:2]@bounding_box, y[3:4]@bounding_box, y[5:6]@bounding_box)), where = "above", sep = 4)
   } +
   {
     # Inital Status Loadings
     li <- connect(
       lv[1],
-      y,
+      y@point_at(105),
       resect = 2,
       color = temple$cherry,
       label_sloped = FALSE
@@ -114,7 +114,7 @@ ggdiagram(font_family = my_font, font_size = 15) +
     # Growth Loadings
     lg <- connect(
       lv[2],
-      y[seq(length(y), 1L)],
+      y[seq(length(y), 1L)]@point_at(90),
       resect = 2,
       color = temple$gold,
       label_sloped = FALSE
@@ -124,13 +124,13 @@ ggdiagram(font_family = my_font, font_size = 15) +
     # Acceleration Loadings
     la <- connect(
       lv[3],
-      y[seq(length(y), 1L)],
+      y[seq(length(y), 1L)]@point_at(75),
       resect = 2,
       color = temple$darkblue,
       label_sloped = FALSE
     )
   } +
-  plb(center = intersection(lg, lv[2] |> set_props(radius = 1.875)), label = as.character(seq(length(li), 1) - 1L), color = temple$gold) +
+  plb(center = intersection(lg, lv[2] |> set_props(radius = 1.7)), label = as.character(seq(length(li), 1) - 1L), color = temple$gold) +
   # Growth Rate Loading Labels
   plb(
     center = intersection(la, connect(lv[2], place(ob_observed(a = .8, color = NA), from = y[6], where = "right",sep = .25))),

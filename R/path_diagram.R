@@ -1044,7 +1044,11 @@ path_estimate_labels <- function(
   out <- if (estimates == "est") {
     scales::number(x, accuracy = 0.01)
   } else {
-    round_probability(x, accuracy = 0.01, round_zero_one = FALSE)
+    # values fixed at 0 or 1 show without decimals (`1`), and estimates
+    # that round to them keep them (`1.00`). Floating-point noise is
+    # rounded away first, because lavaan can give a value fixed at 1 as
+    # 0.99999999999999989.
+    round_probability(round(x, 10), accuracy = 0.01, round_zero_one = TRUE)
   }
   out[is.na(x)] <- ""
   if (isTRUE(signif) && "pvalue" %in% names(pt)) {

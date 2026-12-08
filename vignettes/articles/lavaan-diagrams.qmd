@@ -56,8 +56,7 @@ speed   =~ x7 + x8 + x9
 fit <- cfa(model, data = HolzingerSwineford1939)
 
 ggdiagram(font_family = my_font, font_size = 16) +
-  path_diagram(fit) |> 
-  align_labels()
+  path_diagram(fit) 
 ```
 
 Observed variables are rounded squares (made with `ob_observed`), and latent variables are circles (made with `ob_latent`). The paths are labeled with standardized estimates. Each variable has a variance, and each pair of latent variables that lavaan allows to correlate has a covariance.

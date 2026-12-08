@@ -101,7 +101,7 @@ The layout has two parts: which layer each variable goes in (rank), and its orde
 
 **Which estimate.**
 - **R:** `estimates = c("std.all", "est", "std.lv", "none")`. The default is `"std.all"` when the input has estimates, and `"none"` otherwise.
-- Numbers are formatted with `round_probability()`, which already drops the leading zero, so loadings read `.72`.
+- Numbers are formatted with `round_probability()`, which already drops the leading zero, so loadings read `.72`. Values fixed at 0 or 1 show without decimals (`1`), and estimates that round to them keep them (`1.00`); floating-point noise is rounded away first (decided 2026-12-08).
 
 **Significance.**
 - Stars are discouraged in many journals, so they are off by default.
