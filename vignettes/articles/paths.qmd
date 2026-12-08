@@ -333,3 +333,69 @@ ggdiagram(my_font, font_size = 16) +
   place(indicators[2], "above", 1.5)} +
   connect(latent, indicator_brace, resect = 2, color = my_colors[1])
 ```
+
+# Functions
+
+`ob_function()` draws the curve of a function, *y* = *f*(*x*), over a domain (`xlim`). It is drawn as a path, so it takes the same styles and labels.
+
+```{r}
+#| label: fig-function
+#| fig-cap: The curve of a function
+bp +
+  ob_function(
+    \(x) x ^ 3 / 4 - x,
+    xlim = c(-3.5, 3.5),
+    label = "*y* = *x*^3^/4 &minus; *x*",
+    color = my_colors[1]
+  )
+```
+
+Unlike `ggplot2::stat_function()`, the curve is an object that can be moved, stretched, and turned without changing the plot's scales. `origin` says where the function's point (0, 0) goes, `x_scale` and `y_scale` stretch the curve (or `height` sets how far its farthest point is from its axis), and `angle` turns it about `origin`.
+
+The `@point_at()` function gives the point of the curve at the function's own *x*, `@area()` makes a polygon of the region under the curve, and `@tangent_at()` and `@normal_at()` give the tangent line and points perpendicular to the curve. Here a standard normal density is shrunk to half its width and 3 units high, with its upper tail shaded:
+
+```{r}
+#| label: fig-functiondensity
+#| fig-cap: A normal density with a shaded tail
+nd <- ob_function(
+  dnorm,
+  xlim = c(-4, 4),
+  origin = ob_point(0, -2),
+  x_scale = 0.5,
+  height = 3,
+  color = my_colors[1]
+)
+z <- 1.645
+p_z <- nd@point_at(z)
+
+bp +
+  nd@area(from = z, fill = my_colors[2], alpha = 0.5) +
+  nd +
+  ob_segment(ob_point(p_z@x, -2), p_z, color = my_colors[2]) +
+  ob_label("*z* = 1.645", ob_point(p_z@x, -2), vjust = 1, size = 14) +
+  ob_label("5%", nd@normal_at(2.2, distance = 0.3), size = 14)
+```
+
+Because a curve can be placed and turned, it can be part of a larger diagram. Here normal densities, turned a quarter turn clockwise, show the distribution of *Y* around a regression line at three values of *X*. Each density's `origin` is on the line, so its center is there too, and `x_scale = 0.4` makes its standard deviation 0.4 units:
+
+```{r}
+#| label: fig-functionregression
+#| fig-cap: Normal distributions of *Y* around a regression line
+x0 <- c(-2.5, 0, 2.5)
+y0 <- 0.6 * x0
+
+bp +
+  ob_segment(ob_point(-4, -2.4), ob_point(4, 2.4), color = my_colors[2]) +
+  ob_function(
+    dnorm,
+    xlim = c(-3, 3),
+    origin = ob_point(x0, y0),
+    x_scale = 0.4,
+    height = 1,
+    angle = -90,
+    color = my_colors[1]
+  ) +
+  # each density's axis, from x = -3 to 3 in the function's units
+  ob_segment(ob_point(x0, y0 - 1.2), ob_point(x0, y0 + 1.2), linetype = "dotted") +
+  ob_point(x0, y0, color = my_colors[2])
+```

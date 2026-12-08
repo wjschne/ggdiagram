@@ -168,6 +168,57 @@ ggplot() +
 
 ```
 
+Alternatively, the density can be drawn with `ob_function()`, which sets the curve's height in plot units. The plot then keeps its 1:1 aspect ratio, so the equation needs no `aspect_ratio`. The `@area()` function shades the region under the curve, and `@point_at()` gives points on the curve without computing `dnorm()` by hand.
+
+```{r}
+#| label: fig-normalfunction
+#| fig-cap: "The same density drawn with `ob_function()`, in a plot with a 1:1 aspect ratio"
+#| fig-width: 8
+#| fig-height: 5
+
+nd <- ob_function(
+  \(x) dnorm(x, mean = mu, sd = sigma),
+  xlim = mu + c(-4, 4) * sigma,
+  height = 4 * sigma
+)
+
+ggplot() +
+  coord_equal() +
+  theme_classic(base_family = "Roboto Condensed") +
+  theme(axis.line = element_blank()) +
+  nd@area(fill = "dodgerblue", alpha = 0.5) +
+  scale_x_continuous(NULL,
+                     breaks = mu + seq(-4 * sigma, 4 * sigma, sigma),
+                     limits = mu + c(-4 * sigma, 4 * sigma)) +
+  scale_y_continuous(NULL, breaks = NULL, expand = expansion()) +
+  ob_latex(
+    r"(f(x) =
+    \frac{1}{\sigma\sqrt{2\pi}}
+    e^{-\frac{1}{2}
+    \left(\frac{x-\mu}{\sigma}\right)^2})",
+    width = sigma * 3,
+    border = 1,
+    filename = "zscore_function",
+    density = 600
+  ) |>
+  place(nd@point_at(mu + sigma * 0.7), where = "right", sep = 3) +
+  ob_label(label = paste0("*&mu;* = ", mu),
+           ob_point(mu, 0),
+           vjust = 0,
+           fill = NA,
+           color = "gray30") +
+  connect(
+    {p_mu <- ob_point(mu, nd@point_at(mu + sigma)@y)},
+    {p_sigma <- nd@point_at(mu + sigma)},
+    label = ob_label(
+      paste0("*&sigma;* = ", sigma),
+      fill = NA,
+      vjust = 0,
+      color = "gray30"
+    )
+  )
+```
+
 
 
 

@@ -36,7 +36,7 @@ The articles rebuild the same structural equation model shapes with `redefault()
   - [x] Phase 2 (done 2026-12-08, with tests): `@point_at(x)` (function's x), `@point_at_x()` and `@point_at_y()` (plot coordinates, as for Béziers), `@tangent_at()`, `@normal_at()`, and `height` (sets `y_scale` from the farthest point from the axis, the largest |f(x)|). The derivative is a central difference; crossings are solved with `uniroot()`, skipping poles.
   - [x] Phase 3 (done 2026-12-08, with tests): `@area(from, to, baseline = 0, ...)`, an `ob_polygon` under the curve. `baseline` is in the function's y, so the region turns with the curve; no outline and a `"gray80"` fill unless styles are given.
   - [ ] Phase 4: `nudge()`, `place()`, `rotate()`, `rescale()`, `midpoint()`, `intersection()` (solved along `f`), and `connect()`.
-  - [ ] Phase 5: rewrite `fig-normal` in `equations.qmd` without `coord_fixed(ratio = )`, and add a section to `paths.qmd` (DOC-5).
+  - [x] Phase 5 (done 2026-12-08): `fig-normal` in `equations.qmd` is kept, because its section teaches `ob_latex(aspect_ratio = )` in a plot that is not 1:1; a new `fig-normalfunction` after it draws the same figure with `ob_function()` in a 1:1 plot. A "Functions" section in `paths.qmd` (DOC-5) shows a labeled curve, a shaded density tail, and densities turned along a regression line.
 - [ ] `ob_star()`: an n-pointed star with outer and inner radius, built on the `ob_ngon` design (`centerpoint` parent, `n`, `radius`, `angle`, `vertex_radius`).
 - [ ] `ob_grid()`: evenly spaced lines (or points) over a region, for coordinate backgrounds and geometric constructions. Lowest priority; wait for a use case.
 
