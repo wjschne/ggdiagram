@@ -876,7 +876,7 @@ path_objects <- function(o) {
   if (is.null(o)) {
     list()
   } else if (S7::S7_inherits(o, ob_shape_list)) {
-    as.list(o)
+    S7::S7_data(o)
   } else {
     unbind(o)
   }
@@ -1086,15 +1086,7 @@ path_bind <- function(x) {
   if (length(x) == 0) {
     return(NULL)
   }
-  if (length(x) == 1) {
-    return(x[[1]])
-  }
-  classes <- vapply(x, \(o) S7::S7_class(o)@name, character(1))
-  if (length(unique(classes)) == 1) {
-    bind(x)
-  } else {
-    ob_shape_list(x)
-  }
+  shape_list_simplify(x)
 }
 
 # methods ----

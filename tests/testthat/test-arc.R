@@ -371,6 +371,10 @@ test_that("ob_arc subsetting", {
   a_id <- ob_arc(start = c(0, 45), end = c(90, 135), id = c("A", "B"))
   expect_equal(a_id["B"]@start@degree, 45)
   expect_equal(a_id["A"]@end@degree,   90)
+  # ids are kept by subsetting and binding (arcs dropped them before)
+  expect_equal(a_id["B"]@id, "B")
+  expect_equal(a_id[2:1]@id, c("B", "A"))
+  expect_equal(bind(list(a_id[1], a_id[2]))@id, c("A", "B"))
 
   # bound arcs
   a1 <- ob_arc(start = 0,  end = 90)

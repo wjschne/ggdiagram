@@ -286,7 +286,7 @@ S7::method(unbind, has_style) <- function(x) {
 }
 
 S7::method(unbind, ob_shape_list) <- function(x) {
-  as.list(x)
+  S7::S7_data(x)
 }
 
 

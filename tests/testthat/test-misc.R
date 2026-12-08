@@ -164,6 +164,42 @@ test_that("bind", {
 })
 
 # ob_shape_list ----
+test_that("ob_shape_list subsets by position and by id", {
+  segs <- ob_segment(
+    ob_point(0:2, 0),
+    ob_point(0:2, 1),
+    id = c("a", "b", "c")
+  )
+  arc <- ob_arc(radius = 2, start = 0, end = 90, id = "d")
+  pt <- ob_point(5, 5, id = "e")
+  sl <- ob_shape_list(list(segs, arc, pt))
+  # an id of one shape inside an object of several
+  b <- sl["b"]
+  expect_true(S7::S7_inherits(b, ob_segment))
+  expect_equal(b@id, "b")
+  expect_equal(b@p1@x, 1)
+  expect_true(S7::S7_inherits(sl["d"], ob_arc))
+  # ids of one class are bound together, in the order asked for
+  ca <- sl[c("c", "a")]
+  expect_true(S7::S7_inherits(ca, ob_segment))
+  expect_equal(ca@id, c("c", "a"))
+  # ids of several classes stay a shape list, in that order
+  mixed <- sl[c("d", "a", "e")]
+  expect_true(S7::S7_inherits(mixed, ob_shape_list))
+  expect_equal(vapply(mixed, \(o) o@id, character(1)), c("d", "a", "e"))
+  # positions choose objects
+  expect_equal(sl[1], segs)
+  expect_true(S7::S7_inherits(sl[2:3], ob_shape_list))
+  expect_length(sl[2:3], 2)
+  expect_true(S7::S7_inherits(sl[-1], ob_shape_list))
+  expect_equal(sl[c(FALSE, TRUE, FALSE)], arc)
+  expect_length(sl[0], 0)
+  # objects with no ids can still be chosen by position
+  expect_equal(ob_shape_list(list(ob_point(), ob_circle()))[2], ob_circle())
+  expect_error(sl["z"], "no objects with an")
+  expect_error(sl[4], "Can't subset")
+})
+
 test_that("ob_shape_list", {
   sl0 <- ob_shape_list(list(ob_point(), ob_circle()))
   expect_length(sl0, 2)

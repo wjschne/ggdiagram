@@ -113,10 +113,15 @@ dem65 =~ y5 + y6 + y7 + y8
 dem60 ~ ind60
 dem65 ~ ind60 + dem60
 "
+
 fit_sem <- sem(model, data = PoliticalDemocracy)
 
+dg <- path_diagram(fit_sem)
+
+dg@paths["dem65 ~ ind60"]
+
 ggdiagram(font_family = my_font, font_size = 14) +
-  path_diagram(fit_sem)
+  dg
 ```
 
 # Hierarchical models

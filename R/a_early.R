@@ -347,6 +347,56 @@ S7::method(unique, ob_shape_list) <- function(x, incomparables = FALSE, ...) {
     ob_shape_list()
 }
 
+# Subsets an ob_shape_list by position (of its objects) or by id (of the
+# shapes inside them, which may hold several shapes each). The result is
+# simplified as path diagrams build their parts: one object of a class if
+# every piece has that class, otherwise an ob_shape_list (CLASS-5).
+S7::method(`[`, ob_shape_list) <- function(x, i) {
+  objects <- S7::S7_data(x)
+  if (is.character(i) || is.factor(i)) {
+    n <- vapply(
+      objects,
+      \(o) if (S7::prop_exists(o, "length")) as.integer(o@length) else 1L,
+      integer(1)
+    )
+    k <- rep(seq_along(objects), n)
+    j <- unlist(lapply(n, seq_len), use.names = FALSE)
+    ids <- unlist(lapply(seq_along(objects), \(m) {
+      id <- objects[[m]]@id
+      if (length(id) == n[m]) id else rep(NA_character_, n[m])
+    }), use.names = FALSE)
+    rows <- character_index(i, ids)
+    pieces <- lapply(rows, \(r) objects[[k[r]]][j[r]])
+  } else {
+    if (is.numeric(i) && any(abs(i) > length(objects) | is.na(i))) {
+      cli::cli_abort(
+        "Can't subset an {.cls ob_shape_list} of {length(objects)} object{?s} at {.val {i}}."
+      )
+    }
+    pieces <- objects[i]
+  }
+  shape_list_simplify(pieces)
+}
+
+#' One object if every object in a list has the same class (bound
+#' together), otherwise an ob_shape_list, in the same order
+#' @keywords internal
+#' @noRd
+shape_list_simplify <- function(x) {
+  if (length(x) == 0) {
+    return(ob_shape_list(list()))
+  }
+  if (length(x) == 1) {
+    return(x[[1]])
+  }
+  classes <- vapply(x, \(o) S7::S7_class(o)@name, character(1))
+  if (length(unique(classes)) == 1) {
+    bind(x)
+  } else {
+    ob_shape_list(x)
+  }
+}
+
 
 xy <- S7::new_class(
   name = "xy",

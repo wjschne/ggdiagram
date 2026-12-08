@@ -93,7 +93,12 @@ list of points.
 **CLASS-5: Objects are vectorized.**
 One object holds any number of shapes, one row each in `@tibble`.
 `@length` gives the number, `[` subsets by position or by `id`, `bind()`
-combines objects of one class, and `unbind()` splits them. A constructor
+combines objects of one class, and `unbind()` splits them. An
+`ob_shape_list` subsets the same way: positions choose its objects, an
+`id` chooses a shape inside them, and the result is one object when every
+piece has one class, otherwise an `ob_shape_list`. Internal code that walks
+a shape list uses `S7::S7_data()` (or `unbind()`) for a plain list, because
+`[` on the list itself dispatches to this method. A constructor
 recycles its arguments and, when it gets one shape and several labels, makes
 one shape per label. A label given with no `center` is placed at its
 `position` along the shape (the middle when `position` is `NA`) when the

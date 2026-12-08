@@ -758,3 +758,15 @@ test_that("loading labels are aligned by default, and the alignment can be remov
   expect_no_warning(path_diagram("F =~ a + b"))
   expect_error(path_diagram(two_factor, align_loadings = NA), "must be `TRUE` or `FALSE`")
 })
+
+test_that("paths of a diagram with arcs can be chosen by id", {
+  m <- "ind60 =~ x1 + x2 + x3\ndem60 =~ y1 + y2 + y3 + y4\ndem65 =~ y5 + y6 + y7 + y8\ndem60 ~ ind60\ndem65 ~ ind60 + dem60"
+  dg <- path_diagram(lavaan::sem(m, data = lavaan::PoliticalDemocracy))
+  expect_true(S7::S7_inherits(dg@paths, ob_shape_list))
+  arc <- dg@paths["dem65 ~ ind60"]
+  expect_true(S7::S7_inherits(arc, ob_arc))
+  expect_equal(arc@id, "dem65 ~ ind60")
+  ld <- dg@paths[c("ind60 =~ x1", "ind60 =~ x2")]
+  expect_true(S7::S7_inherits(ld, ob_segment))
+  expect_equal(ld@id, c("ind60 =~ x1", "ind60 =~ x2"))
+})

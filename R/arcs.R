@@ -301,7 +301,8 @@ arc_props <- list(
           resect_head = self@resect_head,
           stroke_color = self@stroke_color,
           stroke_width = self@stroke_width,
-          type = self@type
+          type = self@type,
+          id = self@id
         )
       }
       if (length(self@center@x) == 0) {
