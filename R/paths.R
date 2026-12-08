@@ -438,13 +438,17 @@ S7::method(as.geom, ob_path) <- function(x, ...) {
   if (S7::S7_inherits(x@label, ob_label)) {
     d <- tidyr::nest(d |> dplyr::select(x, y, group), .by = group) |>
       dplyr::bind_cols(x@label@tibble |> dplyr::select(-c(x, y)))
-
     if (!("hjust" %in% colnames(d))) {
       pos <- x@label@position
       pos[is.na(pos)] <- 0.5
       d <- dplyr::mutate(d, hjust = pos)
     }
+    # paths without text (NA placeholders from bind(), or "") get no label:
+    # geomtextpath warns about NA and fails on ""
+    d <- d[!is.na(d$label) & d$label != "", , drop = FALSE]
+  }
 
+  if (S7::S7_inherits(x@label, ob_label) && nrow(d) > 0) {
     d <- tidyr::unnest(d, data)
 
     if ("size" %in% colnames(d)) {

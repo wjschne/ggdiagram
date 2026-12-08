@@ -30,6 +30,12 @@ The articles rebuild the same structural equation model shapes with `redefault()
 - [x] `ob_brace()`: a curly brace between two points, with a `bend` (depth) and an optional label at its tip, for grouping indicators or marking a span. Done 2026-12-05: a class of its own (`depth`, `position` for the tip, `curvature` as the curved share of the shorter section, from all curls to square, `radius` for curls of a fixed size, `pointed = FALSE` for a bracket, `offset` to move it toward or away from its tip, label beyond the tip), drawn as a path; `connect()` uses the tip.
   - [x] Show `ob_brace()` in an article (New-object checklist, DOC-5). Done 2026-12-06: "Braces" and "Grouping objects with a brace" sections in `vignettes/articles/paths.qmd`.
 - [ ] `ob_function()` (or `ob_curve()`): a path traced from a function `f(x)` over a range, so that curves such as normal densities (now drawn with `stat_function()` and a hand-computed rescaling ratio in `gallery.qmd`) can be placed, rotated, rescaled, connected, and labeled like other objects. Decide whether it is a class of its own or a constructor that returns an `ob_path`.
+  - Decided 2026-12-08: a class of its own, `ob_function()` (in `R/function.R`), which keeps `f`, `xlim`, `origin`, `x_scale`, `y_scale`, and `angle`, and draws through `@path` (an `ob_path`). `@area()` returns an `ob_polygon` for shading rather than a `fill` on the curve.
+  - [x] Phase 1 (done 2026-12-08, with tests in `test-function.R`): class, constructor, `@path`, drawing (in pieces where `f` is not finite), `str`, `[`, `bind`.
+  - [ ] Phase 2: `@point_at(x)` (function's x), `@point_at_x()` and `@point_at_y()` (plot coordinates, as for Béziers), `@tangent_at()`, `@normal_at()`, and `height` (sets `y_scale` from the tallest point).
+  - [ ] Phase 3: `@area(from, to, baseline = 0)`, an `ob_polygon` under the curve.
+  - [ ] Phase 4: `nudge()`, `place()`, `rotate()`, `rescale()`, `midpoint()`, `intersection()` (solved along `f`), and `connect()`.
+  - [ ] Phase 5: rewrite `fig-normal` in `equations.qmd` without `coord_fixed(ratio = )`, and add a section to `paths.qmd` (DOC-5).
 - [ ] `ob_star()`: an n-pointed star with outer and inner radius, built on the `ob_ngon` design (`centerpoint` parent, `n`, `radius`, `angle`, `vertex_radius`).
 - [ ] `ob_grid()`: evenly spaced lines (or points) over a region, for coordinate backgrounds and geometric constructions. Lowest priority; wait for a use case.
 

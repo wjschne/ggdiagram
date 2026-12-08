@@ -186,6 +186,7 @@ S7::method(bind, S7::class_list) <- function(x, ...) {
     ob_brace = ob_brace,
     ob_circle = ob_circle,
     ob_ellipse = ob_ellipse,
+    ob_function = ob_function,
     ob_label = ob_label,
     ob_line = ob_line,
     ob_ngon = ob_ngon,

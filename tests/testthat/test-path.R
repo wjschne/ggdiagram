@@ -451,3 +451,25 @@ test_that("bound paths without a style get the geom's defaults", {
   built <- ggplot2::ggplot_build(ggplot2::ggplot() + p)$data[[1]]
   expect_false(anyNA(built$colour))
 })
+
+test_that("paths whose label is NA or empty are drawn without a label", {
+  p <- ob_path(
+    list(ob_point(0:1, 0:1), ob_point(2:3, 0:1), ob_point(4:5, 0:1)),
+    label = ob_label(c("a", NA, "")),
+    color = "red"
+  )
+  built <- expect_no_warning(ggplot2::ggplot_build(ggplot2::ggplot() + p)$data)
+  expect_length(built, 2)
+  expect_equal(nrow(built[[1]]), 6L)
+  expect_equal(unique(built[[2]]$label), "a")
+  # a label's position stays with its own path
+  q <- ob_path(
+    list(ob_point(0:1, 0:1), ob_point(2:3, 0:1)),
+    label = ob_label(c(NA, "b"), position = c(0.5, 0.2))
+  )
+  built <- ggplot2::ggplot_build(ggplot2::ggplot() + q)$data
+  expect_equal(unique(built[[2]]$hjust), 0.2)
+  # with no text at all, only the paths
+  r <- ob_path(list(ob_point(0:1, 0:1)), label = ob_label(""))
+  expect_length(ggplot2::ggplot_build(ggplot2::ggplot() + r)$data, 1)
+})

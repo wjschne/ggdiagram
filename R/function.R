@@ -1,0 +1,607 @@
+fn_styles <- c(path_styles, "n")
+
+# Function geometry ----
+
+# Points along y = f(x) for x from xlim[1] to xlim[2], mapped to the plot:
+# (x * x_scale, f(x) * y_scale), turned by `angle` (radians) about the
+# origin, then moved to (x0, y0). Points where f(x) is not finite are
+# dropped, and `piece` numbers each unbroken run of points, so that a curve
+# with a gap (e.g., 1 / x around 0) is drawn in pieces.
+fn_points <- function(f, xlim, x0, y0, x_scale, y_scale, angle, n) {
+  u <- seq(xlim[1], xlim[2], length.out = max(2, n))
+  v <- f(u)
+  ok <- is.finite(v)
+  u <- u * x_scale
+  v <- v * y_scale
+  piece <- cumsum(c(TRUE, diff(ok) != 0))
+  d <- tibble::tibble(
+    x = x0 + u * cos(angle) - v * sin(angle),
+    y = y0 + u * sin(angle) + v * cos(angle),
+    piece = piece
+  )[ok, ]
+  # number the pieces 1, 2, ... and drop runs of a single point, which
+  # cannot be drawn as a line
+  d$piece <- match(d$piece, unique(d$piece))
+  keep <- d$piece %in% which(tabulate(d$piece) > 1)
+  d <- d[keep, ]
+  d$piece <- match(d$piece, unique(d$piece))
+  d
+}
+
+# Checks a list of functions on their domains, and wraps functions that do
+# not take a vector with Vectorize()
+fn_check <- function(f, xlim, call = rlang::caller_env()) {
+  wrapped <- integer(0)
+  for (i in seq_along(f)) {
+    if (!is.function(f[[i]])) {
+      cli::cli_abort(
+        "{.arg f} must be a function or a list of functions, not {.obj_type_friendly {f[[i]]}}.",
+        call = call
+      )
+    }
+    u <- seq(xlim[[i]][1], xlim[[i]][2], length.out = 3)
+    # a function that fails on a vector, or returns one value for it (e.g.,
+    # one with `if (x > 0)`), may still work one value at a time
+    v <- tryCatch(suppressWarnings(f[[i]](u)), error = function(e) NULL)
+    if (length(v) != length(u)) {
+      f[[i]] <- Vectorize(f[[i]])
+      v <- try_fn(f[[i]], u, i, call)
+      wrapped <- c(wrapped, i)
+    }
+    if (!is.numeric(v) || length(v) != length(u)) {
+      cli::cli_abort(
+        c(
+          "{.arg f} must return one number for each value of x.",
+          x = "Function {i} returned {.obj_type_friendly {v}}."
+        ),
+        call = call
+      )
+    }
+  }
+  if (length(wrapped) > 0) {
+    cli::cli_inform(
+      c(
+        "{cli::qty(wrapped)}Function{?s} {wrapped} in {.arg f} {?does/do} not take a vector of x values, so {?it was/they were} wrapped with {.fn Vectorize}.",
+        i = "A vectorized function is faster."
+      ),
+      class = "ggdiagram_vectorized"
+    )
+  }
+  f
+}
+
+try_fn <- function(f, u, i, call) {
+  tryCatch(
+    suppressWarnings(f(u)),
+    error = function(e) {
+      cli::cli_abort(
+        "Function {i} in {.arg f} failed on its domain.",
+        parent = e,
+        call = call
+      )
+    }
+  )
+}
+
+# Turns `xlim` into a list of domains, each two different finite numbers
+fn_xlim <- function(xlim, call = rlang::caller_env()) {
+  if (is.numeric(xlim)) {
+    xlim <- list(xlim)
+  }
+  ok <- is.list(xlim) &&
+    length(xlim) > 0 &&
+    all(purrr::map_lgl(xlim, \(l) {
+      is.numeric(l) && length(l) == 2 && all(is.finite(l)) && l[1] != l[2]
+    }))
+  if (!ok) {
+    cli::cli_abort(
+      c(
+        "{.arg xlim} must be two different finite numbers, or a list of them.",
+        i = "For example, {.code xlim = c(-4, 4)}."
+      ),
+      call = call
+    )
+  }
+  xlim
+}
+
+fn_props <- list(
+  # primary ----
+  primary = list(
+    f = S7::new_property(
+      class = S7::class_list,
+      setter = function(self, value) {
+        if (is.function(value)) {
+          value <- list(value)
+        }
+        self@f <- value
+        self
+      }
+    ),
+    xlim = S7::new_property(
+      class = S7::class_list,
+      setter = function(self, value) {
+        if (is.numeric(value)) {
+          value <- list(value)
+        }
+        self@xlim <- value
+        self
+      }
+    ),
+    origin = S7::new_property(class = ob_point),
+    x_scale = S7::new_property(class = S7::class_numeric),
+    y_scale = S7::new_property(class = S7::class_numeric),
+    angle = S7::new_property(ob_angle_or_numeric)
+  ),
+  extra = list(
+    label = label_or_character_or_angle,
+    label_sloped = S7::class_logical
+  ),
+  styles = ob_style@properties[fn_styles],
+  # derived ----
+  derived = list(
+    bounding_box = S7::new_property(getter = function(self) {
+      d_rect <- self@polygon |>
+        dplyr::summarise(
+          xmin = min(x),
+          xmax = max(x),
+          ymin = min(y),
+          ymax = max(y)
+        )
+      ob_rectangle(
+        southwest = ob_point(d_rect$xmin, d_rect$ymin),
+        northeast = ob_point(d_rect$xmax, d_rect$ymax)
+      )
+    }),
+    length = S7::new_property(getter = function(self) {
+      length(self@f)
+    }),
+    path = S7::new_property(getter = function(self) {
+      fn_path(self)
+    }),
+    polygon = S7::new_property(getter = function(self) {
+      get_tibble(self) |>
+        dplyr::select(group, x, y)
+    }),
+    style = S7::new_property(
+      getter = function(self) {
+        pr <- purrr::map(fn_styles, prop, object = self) |>
+          `names<-`(fn_styles)
+        rlang::inject(ob_style(!!!get_non_empty_list(pr)))
+      },
+      setter = function(self, value) {
+        s <- self@style + value
+        s_list <- get_non_empty_props(s)
+        s_list <- s_list[names(s_list) %in% fn_styles]
+        rlang::inject(S7::set_props(self, !!!s_list))
+      }
+    ),
+    tibble = S7::new_property(getter = function(self) {
+      d <- list(
+        f = self@f,
+        xlim = self@xlim,
+        x = self@origin@x,
+        y = self@origin@y,
+        x_scale = self@x_scale,
+        y_scale = self@y_scale,
+        angle = c(self@angle) * 360,
+        alpha = self@alpha,
+        arrow_head = self@arrow_head,
+        arrow_fins = self@arrow_fins,
+        arrowhead_length = self@arrowhead_length,
+        distort = self@distort,
+        force_arrow = self@force_arrow,
+        gradient = self@gradient,
+        length_head = self@length_head,
+        length_fins = self@length_fins,
+        color = self@color,
+        fill = self@fill,
+        lineend = self@lineend,
+        linejoin = self@linejoin,
+        linewidth = self@linewidth,
+        linewidth_fins = self@linewidth_fins,
+        linewidth_head = self@linewidth_head,
+        linetype = self@linetype,
+        resect = self@resect,
+        resect_fins = self@resect_fins,
+        resect_head = self@resect_head,
+        stroke_color = self@stroke_color,
+        stroke_width = self@stroke_width,
+        n = self@n,
+        id = self@id
+      )
+      get_non_empty_tibble(d)
+    })
+  ),
+  # functions ----
+  funs = list(
+    geom = S7::new_property(S7::class_function, getter = function(self) {
+      \(...) {
+        as.geom(self, ...)
+      }
+    })
+  ),
+  # info ----
+  info = list(
+    aesthetics = path_props$info$aesthetics
+  )
+)
+
+# ob_function ----
+
+#' The ob_function class
+#'
+#' A curve traced from a function, \eqn{y = f(x)}, over a domain, such as a
+#' normal density. Unlike [ggplot2::stat_function()], the curve is an object
+#' that can be moved, stretched, and turned without changing the plot's
+#' scales: `origin` says where the point \eqn{(0, 0)} of the function goes in
+#' the plot, `x_scale` and `y_scale` stretch the curve, and `angle` turns it
+#' about `origin`.
+#'
+#' The curve is drawn as an [`ob_path`] (see the `path` property), so it takes
+#' the same styles, arrowheads, and labels. Where the function is not finite
+#' (e.g., \eqn{1/x} at 0), the curve is drawn in pieces.
+#' @param f a function of one argument, `x`, or a list of functions (one curve
+#'   each). A function that does not take a vector of `x` values is wrapped
+#'   with [Vectorize()], with a message.
+#' @param xlim the domain of `f`: two numbers (the first and last values of
+#'   `x`), or a list of them (one for each curve)
+#' @param origin the point in the plot ([`ob_point`]) where the function's
+#'   point \eqn{(0, 0)} goes
+#' @param x_scale,y_scale numbers that stretch the curve along the function's
+#'   x and y directions. The point \eqn{(x, f(x))} is drawn at \eqn{(x \cdot
+#'   x\_scale, f(x) \cdot y\_scale)} from `origin`, before it is turned by
+#'   `angle`.
+#' @param angle the angle by which the curve is turned about `origin`, in
+#'   degrees, or an [`ob_angle`]
+#' @param label A character, angle, or [`ob_label`] object, set along the
+#'   curve at its `position`
+#' @param label_sloped A logical value indicating whether the label should
+#'   be sloped. Defaults to `TRUE`
+#' @param n Number of points used to draw each curve (default 101)
+#' @param fill Stored with the curve but not drawn.
+#' @param style a style list
+#' @param x overrides the x-coordinate of `origin`
+#' @param y overrides the y-coordinate of `origin`
+#' @inherit ob_style params
+#' @param ... <[`dynamic-dots`][rlang::dyn-dots]> properties passed to style
+#' @prop aesthetics A list of information about the curve's aesthetic
+#'   properties
+#' @prop bounding_box A rectangle that contains all the curves
+#' @prop geom A function that converts the object to a geom. Any additional
+#'   parameters are passed to `ggarrow::geom_arrow`.
+#' @prop length The number of curves in the object
+#' @prop path The curves as an [`ob_path`], one path for each unbroken piece
+#' @prop polygon A [`tibble::tibble`] of the points used to draw the curves,
+#'   with a `group` column for each curve
+#' @prop tibble Gets a [`tibble::tibble`] containing the functions, domains,
+#'   origins, scales, angles, and styles of each curve
+#' @examples
+#' # A normal density with mean 50 and sd 10, 4 units high, with its peak
+#' # over the mean
+#' mu <- 50
+#' sigma <- 10
+#' ggdiagram(font_size = 14) +
+#'   ob_function(
+#'     \(x) dnorm(x, mean = mu, sd = sigma),
+#'     xlim = mu + c(-4, 4) * sigma,
+#'     y_scale = 4 / dnorm(0, sd = sigma),
+#'     linewidth = 1,
+#'     color = "dodgerblue"
+#'   )
+#'
+#' # The same function, turned and moved, and a sine curve with a label
+#' ggdiagram(font_size = 14) +
+#'   ob_function(
+#'     list(dnorm, sin),
+#'     xlim = list(c(-3, 3), c(0, 2 * pi)),
+#'     origin = ob_point(c(0, 4), c(0, 0)),
+#'     y_scale = c(3, 1),
+#'     angle = c(90, 0),
+#'     label = c("Normal", "Sine"),
+#'     color = c("dodgerblue", "firebrick")
+#'   )
+#' @export
+#' @returns ob_function object
+#' @template properties
+ob_function <- S7::new_class(
+  name = "ob_function",
+  parent = shape,
+  package = "ggdiagram",
+  properties = rlang::list2(
+    !!!fn_props$primary,
+    !!!fn_props$extra,
+    !!!fn_props$styles,
+    !!!fn_props$derived,
+    !!!fn_props$funs,
+    !!!fn_props$info
+  ),
+  constructor = function(
+    f = S7::class_missing,
+    xlim = c(-1, 1),
+    origin = ob_point(0, 0),
+    x_scale = 1,
+    y_scale = 1,
+    angle = 0,
+    label = character(0),
+    label_sloped = TRUE,
+    n = 101,
+    alpha = numeric(0),
+    arrow_head = S7::class_missing,
+    arrow_fins = S7::class_missing,
+    arrowhead_length = 7,
+    distort = character(0),
+    force_arrow = logical(0),
+    gradient = list(),
+    length_head = numeric(0),
+    length_fins = numeric(0),
+    color = character(0),
+    fill = character(0),
+    lineend = numeric(0),
+    linejoin = numeric(0),
+    linewidth = numeric(0),
+    linewidth_fins = numeric(0),
+    linewidth_head = numeric(0),
+    linetype = numeric(0),
+    resect = numeric(0),
+    resect_fins = numeric(0),
+    resect_head = numeric(0),
+    stroke_color = character(0),
+    stroke_width = numeric(0),
+    style = S7::class_missing,
+    x = numeric(0),
+    y = numeric(0),
+    id = character(0),
+    ...
+  ) {
+    style <- style_with_defaults(style, fn_styles)
+    id <- as.character(id)
+
+    if (is.function(f)) {
+      f <- list(f)
+    }
+    if (!is.list(f) || length(f) == 0) {
+      cli::cli_abort(
+        "{.arg f} must be a function or a list of functions, not {.obj_type_friendly {f}}."
+      )
+    }
+    xlim <- fn_xlim(xlim)
+    if ((length(x) > 0) || (length(y) > 0)) {
+      origin <- ob_point(
+        if (length(x) > 0) x else 0,
+        if (length(y) > 0) y else 0
+      )
+    }
+    if (!S7::S7_inherits(origin, ob_point) || origin@length == 0) {
+      cli::cli_abort(
+        "{.arg origin} must be an {.cls ob_point} object with one or more points."
+      )
+    }
+    for (nm in c("x_scale", "y_scale")) {
+      v <- get(nm)
+      if (!is.numeric(v) || length(v) == 0 || !all(is.finite(v))) {
+        cli::cli_abort(
+          "{.arg {nm}} must be one or more finite numbers, not {.obj_type_friendly {v}}."
+        )
+      }
+    }
+    if (!S7::S7_inherits(angle, ob_angle)) {
+      angle <- degree(angle)
+    }
+
+    # The origin's style, then `style`, then supplied arguments, then `...`
+    # (ARG-2a)
+    fn_style <- origin@style +
+      style +
+      ob_style(
+        alpha = alpha,
+        arrow_head = arrow_head,
+        arrow_fins = arrow_fins,
+        arrowhead_length = arrowhead_length,
+        distort = distort,
+        force_arrow = force_arrow,
+        gradient = gradient,
+        length_head = length_head,
+        length_fins = length_fins,
+        color = color,
+        fill = fill,
+        lineend = lineend,
+        linejoin = linejoin,
+        linewidth = linewidth,
+        linewidth_fins = linewidth_fins,
+        linewidth_head = linewidth_head,
+        linetype = linetype,
+        resect = resect,
+        resect_fins = resect_fins,
+        resect_head = resect_head,
+        stroke_color = stroke_color,
+        stroke_width = stroke_width,
+        n = n,
+        id = id
+      ) +
+      ob_style(...)
+
+    d <- get_non_empty_tibble(list(
+      f = f,
+      xlim = xlim,
+      x = origin@x,
+      y = origin@y,
+      x_scale = x_scale,
+      y_scale = y_scale,
+      angle = c(angle) * 360
+    ))
+
+    non_empty_list <- get_non_empty_props(fn_style)
+    non_empty_list <- non_empty_list[
+      names(non_empty_list) %in% c(fn_styles, "id")
+    ]
+    if (length(non_empty_list) > 0) {
+      d <- fast_bind_cols(d, non_empty_list)
+    }
+
+    if (
+      is.character(label) ||
+        is.numeric(label) ||
+        S7::S7_inherits(label, ob_angle)
+    ) {
+      if (length(label) > 0) {
+        label <- ob_label(label)
+        label@style <- fn_style + label@style
+      }
+    }
+    if (length(label) == 0) {
+      label <- character(0)
+    }
+    # If there is one object but many labels, make multiple objects
+    if (S7::S7_inherits(label, ob_label)) {
+      if (label@length > 1 && nrow(d) == 1) {
+        d <- dplyr::mutate(d, k = label@length) |>
+          tidyr::uncount(.data$k)
+      }
+    }
+
+    d$f <- fn_check(d$f, d$xlim)
+    origin <- set_props(origin, x = d$x, y = d$y)
+
+    S7::new_object(
+      S7::S7_object(),
+      f = d$f,
+      xlim = d$xlim,
+      origin = origin,
+      x_scale = d$x_scale,
+      y_scale = d$y_scale,
+      angle = degree(d$angle),
+      label = label,
+      label_sloped = label_sloped,
+      alpha = d[["alpha"]] %||% alpha,
+      arrow_head = d[["arrow_head"]] %||% arrow_head,
+      arrow_fins = d[["arrow_fins"]] %||% arrow_fins,
+      arrowhead_length = d[["arrowhead_length"]] %||% arrowhead_length,
+      distort = d[["distort"]] %||% distort,
+      force_arrow = d[["force_arrow"]] %||% force_arrow,
+      gradient = d[["gradient"]] %||% gradient,
+      length_head = d[["length_head"]] %||% length_head,
+      length_fins = d[["length_fins"]] %||% length_fins,
+      color = d[["color"]] %||% color,
+      fill = d[["fill"]] %||% fill,
+      lineend = d[["lineend"]] %||% lineend,
+      linejoin = d[["linejoin"]] %||% linejoin,
+      linewidth = d[["linewidth"]] %||% linewidth,
+      linewidth_fins = d[["linewidth_fins"]] %||% linewidth_fins,
+      linewidth_head = d[["linewidth_head"]] %||% linewidth_head,
+      linetype = d[["linetype"]] %||% linetype,
+      resect = d[["resect"]] %||% resect,
+      resect_fins = d[["resect_fins"]] %||% resect_fins,
+      resect_head = d[["resect_head"]] %||% resect_head,
+      stroke_color = d[["stroke_color"]] %||% stroke_color,
+      stroke_width = d[["stroke_width"]] %||% stroke_width,
+      n = d[["n"]] %||% n,
+      id = d[["id"]] %||% id
+    )
+  }
+)
+
+# The drawn points of each curve, one row per point, with `group` for the
+# curve and `piece` for its unbroken runs
+fn_get_points <- function(x) {
+  d <- x@tibble
+  k <- nrow(d)
+  n <- rep_len(d[["n"]] %||% 101, k)
+  purrr::map(seq_len(k), \(i) {
+    p <- fn_points(
+      d$f[[i]],
+      d$xlim[[i]],
+      d$x[i],
+      d$y[i],
+      d$x_scale[i],
+      d$y_scale[i],
+      d$angle[i] * pi / 180,
+      n[i]
+    )
+    p$group <- rep(i, nrow(p))
+    p
+  }) |>
+    dplyr::bind_rows()
+}
+
+# The curves as an ob_path, with one path for each unbroken piece. A label
+# goes on the longest piece of its curve.
+fn_path <- function(x) {
+  pts <- fn_get_points(x)
+  if (nrow(pts) == 0) {
+    cli::cli_abort(
+      "{.fn ob_function} has no finite values to draw.",
+      call = NULL
+    )
+  }
+  pieces <- unique(pts[c("group", "piece")])
+  p <- purrr::map2(pieces$group, pieces$piece, \(g, pc) {
+    pp <- pts[pts$group == g & pts$piece == pc, ]
+    ob_point(pp$x, pp$y)
+  })
+  sizes <- purrr::map_int(p, \(pp) pp@length)
+  d <- fast_slice(x@tibble, pieces$group)
+  d <- d[setdiff(colnames(d), c("f", "xlim", "x", "y", "x_scale",
+                                "y_scale", "angle", "n"))]
+  d$p <- p
+  o <- data2shape(d, ob_path)
+  if (S7::S7_inherits(x@label, ob_label)) {
+    longest <- purrr::map_lgl(seq_len(nrow(pieces)), \(j) {
+      same <- pieces$group == pieces$group[j]
+      j == which(same)[which.max(sizes[same])]
+    })
+    l <- x@label[pieces$group]
+    if (!all(longest)) {
+      l@label[!longest] <- NA_character_
+    }
+    o@label <- l
+  }
+  o@label_sloped <- rep_len(pick_label_sloped(x), x@length)[pieces$group]
+  o
+}
+
+S7::method(str, ob_function) <- function(
+  object,
+  nest.lev = 0,
+  additional = FALSE,
+  omit = omit_props(
+    object,
+    include = c("xlim", "origin", "x_scale", "y_scale", "angle")
+  ),
+  ...
+) {
+  str_properties(object, omit = omit, nest.lev = nest.lev, additional = FALSE)
+}
+
+S7::method(get_tibble, ob_function) <- function(x) {
+  pts <- fn_get_points(x)
+  d <- x@tibble
+  d <- d[setdiff(colnames(d), c("f", "xlim", "x", "y", "x_scale",
+                                "y_scale", "angle", "n"))]
+  d$group <- seq_len(nrow(d))
+  dplyr::left_join(
+    pts[c("x", "y", "group")],
+    d,
+    by = "group"
+  )
+}
+
+S7::method(get_tibble_defaults, ob_function) <- function(x) {
+  get_tibble_defaults_helper(
+    x = x,
+    default_style = default_style_geom_arrow(),
+    required_aes = c("x", "y", "group")
+  )
+}
+
+S7::method(as.geom, ob_function) <- function(x, ...) {
+  as.geom(x@path, ...)
+}
+
+S7::method(`[`, ob_function) <- function(x, i) {
+  i <- character_index(i, x@id)
+  z <- data2shape(fast_slice(x@tibble, i), ob_function)
+  z@label <- na2zero(x@label[i])
+  z@label_sloped <- pick_label_sloped(x, i)
+  z
+}
