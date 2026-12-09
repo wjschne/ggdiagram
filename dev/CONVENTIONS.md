@@ -192,6 +192,7 @@ other objects let arguments win, and defaults such as `n = 360` and
 |---|---|---|
 | Direction from an object | `where` | depends on the function (`"right"` in `place()`, `"east"` in `ob_array()`, `"north"` in `ob_variance()`) |
 | Distance between objects | `sep` | `1` |
+| Objects a shape is drawn around, and the padding | `fit`, `fit_sep` | `NULL`, `0.25` (in `ob_rectangle()`, `ob_ellipse()`, and `ob_circle()`) |
 | Number of copies | `k` | `2` |
 | Anchor point of a bounding box | `anchor` | `"center"` |
 | Number of points used to draw a curve | `n` | per shape (360 for circles and ellipses, 101 for Béziers) |
@@ -253,7 +254,9 @@ properties under `@prop` are computed and can only be read. Only the
 exceptions are marked: an argument that cannot be changed after the object
 is made is marked *Read-only after creation.* (e.g., the compass points of
 `ob_rectangle`), and a computed property that can be set is marked
-*Settable.* (e.g., `@rectangle` of `ob_latex`). *Why:* of about 265
+*Settable.* (e.g., `@rectangle` of `ob_latex`). An argument that is used only
+when the object is made and is not kept as a property is marked *Used when
+the object is made, not kept as a property.* (e.g., `fit`). *Why:* of about 265
 non-style values, the arguments are nearly all settable and the computed
 properties nearly all read-only, so marking every property would repeat
 one marker on almost every line.

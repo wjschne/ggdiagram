@@ -856,6 +856,144 @@ collapse_vertex_radius <- function(l) {
 }
 
 
+# Fitting shapes around objects ----
+
+#' The bounding box of the objects a shape is fitted around
+#'
+#' @param fit an object, an `ob_shape_list`, or a list of objects. Labels
+#'   count as their centers (their size in plot units is not known), and
+#'   LaTeX equations as their rectangles.
+#' @param fit_sep padding added on every side
+#' @returns a list with `center` (an `ob_point`), `width`, and `height`
+#' @keywords internal
+#' @noRd
+fit_box <- function(fit, fit_sep, call = rlang::caller_env()) {
+  if (
+    !is.numeric(fit_sep) ||
+      length(fit_sep) != 1 ||
+      !is.finite(fit_sep)
+  ) {
+    cli::cli_abort(
+      "{.arg fit_sep} must be a single finite number, not {.obj_type_friendly {fit_sep}}.",
+      call = call
+    )
+  }
+  xy <- fit_extremes(fit, call = call)
+  xr <- range(xy$x)
+  yr <- range(xy$y)
+  width <- diff(xr) + 2 * fit_sep
+  height <- diff(yr) + 2 * fit_sep
+  if (width <= 0 || height <= 0) {
+    cli::cli_abort(
+      c(
+        "The shape fitted around {.arg fit} would have no width or height.",
+        i = "Give {.arg fit_sep} a positive value."
+      ),
+      call = call
+    )
+  }
+  list(
+    center = ob_point(mean(xr), mean(yr)),
+    width = width,
+    height = height
+  )
+}
+
+#' The x and y extremes of the objects in `fit`
+#' @keywords internal
+#' @noRd
+fit_extremes <- function(fit, call) {
+  objs <- if (S7::S7_inherits(fit, ob_shape_list)) {
+    S7::S7_data(fit)
+  } else if (is.list(fit) && !S7::S7_inherits(fit)) {
+    fit
+  } else {
+    list(fit)
+  }
+  if (length(objs) == 0) {
+    cli::cli_abort("{.arg fit} must hold at least one object.", call = call)
+  }
+  xs <- ys <- numeric(0)
+  for (o in objs) {
+    if (is.list(o) && !S7::S7_inherits(o)) {
+      xy <- fit_extremes(o, call = call)
+      xs <- c(xs, xy$x)
+      ys <- c(ys, xy$y)
+      next
+    }
+    if (S7::S7_inherits(o, ob_line)) {
+      cli::cli_abort(
+        "A shape cannot be fitted around an {.cls ob_line}, which has no ends.",
+        call = call
+      )
+    }
+    if (S7::S7_inherits(o, ob_label)) {
+      xs <- c(xs, o@center@x)
+      ys <- c(ys, o@center@y)
+      next
+    }
+    bb <- if (S7::S7_inherits(o, ob_latex)) {
+      o@rectangle@bounding_box
+    } else if (S7::S7_inherits(o) && S7::prop_exists(o, "bounding_box")) {
+      o@bounding_box
+    } else {
+      cli::cli_abort(
+        "{.arg fit} must hold ggdiagram objects, not {.obj_type_friendly {o}}.",
+        call = call
+      )
+    }
+    xs <- c(xs, bb@southwest@x, bb@northeast@x)
+    ys <- c(ys, bb@southwest@y, bb@northeast@y)
+  }
+  if (length(xs) == 0 || !all(is.finite(c(xs, ys)))) {
+    cli::cli_abort(
+      "{.arg fit} must hold objects with finite coordinates.",
+      call = call
+    )
+  }
+  list(x = xs, y = ys)
+}
+
+#' Stop when `fit` is given with the arguments it sets
+#'
+#' @param given a named logical vector: which of the arguments that `fit`
+#'   sets were supplied
+#' @keywords internal
+#' @noRd
+fit_check_conflicts <- function(given, call) {
+  if (any(given)) {
+    nms <- names(given)[given]
+    cli::cli_abort(
+      c(
+        "Give {.arg fit} or {.arg {nms}}, not both.",
+        i = "{.arg fit} sets the position and size of the shape."
+      ),
+      call = call
+    )
+  }
+  invisible()
+}
+
+#' How much larger than half a box a superellipse through its corners is
+#'
+#' A superellipse |x/a|^m1 + |y/b|^m2 = 1 with `a = k * w / 2` and
+#' `b = k * h / 2` passes through the corners of a `w` by `h` box when
+#' k^-m1 + k^-m2 = 1: sqrt(2) for an ellipse, nearer 1 as the shape
+#' becomes a rectangle.
+#' @keywords internal
+#' @noRd
+superellipse_fit_ratio <- function(m1, m2) {
+  if (isTRUE(all.equal(m1, m2))) {
+    return(2^(1 / m1))
+  }
+  stats::uniroot(
+    \(k) k^-m1 + k^-m2 - 1,
+    lower = 1,
+    upper = 2^(1 / min(m1, m2)),
+    tol = 1e-12
+  )$root
+}
+
 # lavaan models ----
 
 #' A lavaan parameter table from a fit, model syntax, or a parameter table

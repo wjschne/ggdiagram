@@ -478,3 +478,37 @@ test_that("ob_ellipse data2shape", {
   expect_equal(e@a, 3)
   expect_equal(e@b, 2)
 })
+
+test_that("fit draws an ellipse or superellipse through the corners of the padded box", {
+  nodes <- ob_circle(ob_point(c(0, 3), c(0, 1)), radius = 0.5)
+  # the padded box is 4.5 by 2.5, centered at (1.5, 0.5)
+  corners <- ob_point(1.5 + c(-1, 1, 1, -1) * 2.25, 0.5 + c(-1, -1, 1, 1) * 1.25)
+  on_curve <- \(s, m1, m2) {
+    abs((corners@x - s@center@x) / s@a)^m1 + abs((corners@y - s@center@y) / s@b)^m2
+  }
+  e <- ob_ellipse(fit = nodes)
+  expect_equal(e@center@xy, ob_point(1.5, 0.5)@xy)
+  expect_equal(c(e@a, e@b), sqrt(2) * c(2.25, 1.25))
+  expect_equal(on_curve(e, 2, 2), rep(1, 4))
+  # superellipses keep the box's proportions and still pass through its
+  # corners, so they are smaller the squarer they are
+  s4 <- ob_ellipse(fit = nodes, m1 = 4)
+  s10 <- ob_ellipse(fit = nodes, m1 = 10)
+  expect_equal(on_curve(s4, 4, 4), rep(1, 4))
+  expect_equal(on_curve(s10, 10, 10), rep(1, 4))
+  expect_equal(s4@a / s4@b, 4.5 / 2.5)
+  expect_lt(s10@a, s4@a)
+  expect_lt(s4@a, e@a)
+  s36 <- ob_ellipse(fit = nodes, m1 = 3, m2 = 6)
+  expect_equal(on_curve(s36, 3, 6), rep(1, 4))
+  # the drawn curve encloses the objects
+  built <- ggplot2::ggplot_build(ggplot2::ggplot() + e)$data[[1]]
+  expect_lte(min(built$x), -0.5)
+  expect_gte(max(built$y), 1.5)
+  # presets take fit too
+  o <- ob_observed(fit = nodes)
+  expect_equal(o@m1, 15)
+  expect_equal(o@a / o@b, 4.5 / 2.5)
+  expect_error(ob_ellipse(fit = nodes, a = 2, x = 1), "Give `fit` or `a` and `x`")
+  expect_error(ob_ellipse(fit = nodes, angle = 30), "Give `fit` or `angle`")
+})

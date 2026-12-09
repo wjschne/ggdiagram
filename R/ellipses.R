@@ -322,6 +322,13 @@ el_props <- list(
 #' @param m1 exponent of semi-major axis. Controls roundedness of superellipse
 #' @param m2 exponent of semi-minor axis. By default equal to `m1`. If different, some functions may not work as expected (e.g., `point_at`).
 #' @param angle ellipse rotation.
+#' @param fit an object, an [`ob_shape_list`], or a list of objects to
+#'   draw the shape around. The shape is centered on their bounding box,
+#'   grown by `fit_sep` on every side, and sets its own center and size (`a` and `b`, in the box's proportions, passing through its corners, also for superellipses), so it cannot be given with `center`, `a`, `b`, `x`, `y`, or an `angle`.
+#'   Labels count as their centers. *Used when the object is made, not
+#'   kept as a property.*
+#' @param fit_sep with `fit`, the padding between the objects' bounding
+#'   box and the box the ellipse passes through at its corners. Defaults to 0.25.
 #' @param label A character, angle, or label object
 #' @param n number of points in ellipse (default = 360).
 #' @param x x-coordinate of center point. If specified, overrides x-coordinate of `@center`.
@@ -347,6 +354,13 @@ el_props <- list(
 #' @examples
 #' # specify center point and semi-major axes
 #' ob_ellipse(center = ob_point(0,0), a = 2, b = 3)
+#'
+#' # an ellipse and a superellipse around a group of objects
+#' x <- ob_rectangle(ob_point(c(0, 2, 4), 0), width = 1.5, height = 1)
+#' ggdiagram() +
+#'   x +
+#'   ob_ellipse(fit = x, color = "gray50") +
+#'   ob_ellipse(fit = x, m1 = 6, color = "firebrick")
 #' @export
 #' @returns ob_ellipse object
 #' @template properties
@@ -369,6 +383,8 @@ ob_ellipse <- S7::new_class(
     angle = 0,
     m1 = numeric(0),
     m2 = numeric(0),
+    fit = NULL,
+    fit_sep = 0.25,
     label = character(0),
     alpha = numeric(0),
     color = character(0),
@@ -394,6 +410,30 @@ ob_ellipse <- S7::new_class(
 
     if (length(m2) == 0) {
       m2 <- m1
+    }
+
+    if (!is.null(fit)) {
+      fit_check_conflicts(
+        c(
+          center = !missing(center),
+          a = !missing(a),
+          b = !missing(b),
+          x = length(x) > 0,
+          y = length(y) > 0,
+          angle = !missing(angle) && any(c(angle) != 0)
+        ),
+        call = rlang::current_env()
+      )
+      if (length(m1) != 1 || length(m2) != 1) {
+        cli::cli_abort(
+          "With {.arg fit}, {.arg m1} and {.arg m2} must be single numbers."
+        )
+      }
+      box <- fit_box(fit, fit_sep, call = rlang::current_env())
+      k <- superellipse_fit_ratio(m1, m2)
+      center <- box$center
+      a <- k * box$width / 2
+      b <- k * box$height / 2
     }
 
     el_style <- center@style +

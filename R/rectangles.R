@@ -405,6 +405,13 @@ rc_props <- list(
 #' @param southeast lower right point ([`ob_point`]) *Read-only after creation.*
 #' @param label A character, angle, or [`ob_label`] object
 #' @param angle Rectangle rotation.
+#' @param fit an object, an [`ob_shape_list`], or a list of objects to
+#'   draw the shape around. The shape is centered on their bounding box,
+#'   grown by `fit_sep` on every side, and sets its own center and size, so it cannot be given with `center`, `width`, `height`, the compass points, `x`, `y`, or an `angle`.
+#'   Labels count as their centers. *Used when the object is made, not
+#'   kept as a property.*
+#' @param fit_sep with `fit`, the padding between the objects' bounding
+#'   box and the rectangle's edges. Defaults to 0.25.
 #' @param x overrides x-coordinate in `center@x`
 #' @param y overrides y-coordinate in `center@x`
 #' @param vertex_radius A numeric or unit vector of length one, specifying the corner radius for rounded corners. A number is in plot units, as for the radius of a circle (it is scaled to the panel width, so it is exact when the axes have the same scale, as with `coord_equal()`); a [grid::unit()] such as `grid::unit(3, "mm")` is used as given. Larger than the shape, it erases the shape.
@@ -428,6 +435,12 @@ rc_props <- list(
 #'
 #' @examples
 #' ob_rectangle(center = ob_point(0,0), width = 3, height = 2)
+#'
+#' # a rounded rectangle around a group of objects
+#' x <- ob_circle(ob_point(c(0, 2.5, 5), 0), radius = 0.75, label = subscript("X", 1:3))
+#' ggdiagram(font_size = 14) +
+#'   ob_rectangle(fit = x, vertex_radius = 0.3, color = "gray50") +
+#'   x
 #' @template properties
 ob_rectangle <- S7::new_class(
   name = "ob_rectangle",
@@ -454,6 +467,8 @@ ob_rectangle <- S7::new_class(
     southwest = S7::class_missing,
     southeast = S7::class_missing,
     angle = numeric(0),
+    fit = NULL,
+    fit_sep = 0.25,
     vertex_radius = numeric(0),
     label = character(0),
     alpha = numeric(0),
@@ -469,6 +484,32 @@ ob_rectangle <- S7::new_class(
   ) {
     style <- style_with_defaults(style, rc_styles)
     id <- as.character(id)
+
+    if (!is.null(fit)) {
+      fit_check_conflicts(
+        c(
+          center = !missing(center),
+          width = length(width) > 0,
+          height = length(height) > 0,
+          east = !missing(east),
+          north = !missing(north),
+          west = !missing(west),
+          south = !missing(south),
+          northeast = !missing(northeast),
+          northwest = !missing(northwest),
+          southwest = !missing(southwest),
+          southeast = !missing(southeast),
+          x = length(x) > 0,
+          y = length(y) > 0,
+          angle = length(angle) > 0 && any(c(angle) != 0)
+        ),
+        call = rlang::current_env()
+      )
+      box <- fit_box(fit, fit_sep, call = rlang::current_env())
+      center <- box$center
+      width <- box$width
+      height <- box$height
+    }
 
     if (length(angle) == 0) {
       angle <- degree(0)

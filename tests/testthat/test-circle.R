@@ -212,3 +212,13 @@ test_that("== compares the centers and radii of circles", {
     c(TRUE, FALSE, TRUE)
   )
 })
+
+test_that("fit draws a circle through the corners of the padded box", {
+  nodes <- ob_circle(ob_point(c(0, 3), c(0, 1)), radius = 0.5)
+  cc <- ob_circle(fit = nodes)
+  expect_equal(cc@center@xy, ob_point(1.5, 0.5)@xy)
+  expect_equal(cc@radius, sqrt(4.5^2 + 2.5^2) / 2)
+  expect_equal(distance(cc@center, ob_point(3.75, 1.75)), cc@radius)
+  expect_equal(ob_latent(fit = nodes)@radius, cc@radius)
+  expect_error(ob_circle(fit = nodes, radius = 2), "Give `fit` or `radius`")
+})

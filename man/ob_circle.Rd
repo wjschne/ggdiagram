@@ -7,6 +7,8 @@
 ob_circle(
   center = ob_point(0, 0),
   radius = 1,
+  fit = NULL,
+  fit_sep = 0.25,
   label = character(0),
   alpha = numeric(0),
   color = character(0),
@@ -25,6 +27,15 @@ ob_circle(
 \item{center}{Point at center of the circle}
 
 \item{radius}{Distance between center and edge circle}
+
+\item{fit}{an object, an \code{\link{ob_shape_list}}, or a list of objects to
+draw the shape around. The shape is centered on their bounding box,
+grown by \code{fit_sep} on every side, and sets its own center and size (a radius reaching its corners), so it cannot be given with \code{center}, \code{radius}, \code{x}, or \code{y}.
+Labels count as their centers. \emph{Used when the object is made, not
+kept as a property.}}
+
+\item{fit_sep}{with \code{fit}, the padding between the objects' bounding
+box and the box whose corners the circle passes through. Defaults to 0.25.}
 
 \item{label}{A character, angle, or label object}
 
@@ -69,6 +80,10 @@ read, except those marked \emph{Settable.}
 \examples{
 # specify center point and radius
 ob_circle(center = ob_point(0,0), radius = 6)
+
+# a circle around a group of points
+p <- ob_point(c(0, 1, 2), c(0, 1, 0))
+ggdiagram() + p + ob_circle(fit = p, fit_sep = 0)
 }
 \section{Additional properties}{
 

@@ -17,6 +17,8 @@ ob_rectangle(
   southwest = S7::class_missing,
   southeast = S7::class_missing,
   angle = numeric(0),
+  fit = NULL,
+  fit_sep = 0.25,
   vertex_radius = numeric(0),
   label = character(0),
   alpha = numeric(0),
@@ -55,6 +57,15 @@ ob_rectangle(
 \item{southeast}{lower right point (\code{\link{ob_point}}) \emph{Read-only after creation.}}
 
 \item{angle}{Rectangle rotation.}
+
+\item{fit}{an object, an \code{\link{ob_shape_list}}, or a list of objects to
+draw the shape around. The shape is centered on their bounding box,
+grown by \code{fit_sep} on every side, and sets its own center and size, so it cannot be given with \code{center}, \code{width}, \code{height}, the compass points, \code{x}, \code{y}, or an \code{angle}.
+Labels count as their centers. \emph{Used when the object is made, not
+kept as a property.}}
+
+\item{fit_sep}{with \code{fit}, the padding between the objects' bounding
+box and the rectangle's edges. Defaults to 0.25.}
 
 \item{vertex_radius}{A numeric or unit vector of length one, specifying the corner radius for rounded corners. A number is in plot units, as for the radius of a circle (it is scaled to the panel width, so it is exact when the axes have the same scale, as with \code{coord_equal()}); a \code{\link[grid:unit]{grid::unit()}} such as \code{grid::unit(3, "mm")} is used as given. Larger than the shape, it erases the shape.}
 
@@ -98,6 +109,12 @@ read, except those marked \emph{Settable.}
 
 \examples{
 ob_rectangle(center = ob_point(0,0), width = 3, height = 2)
+
+# a rounded rectangle around a group of objects
+x <- ob_circle(ob_point(c(0, 2.5, 5), 0), radius = 0.75, label = subscript("X", 1:3))
+ggdiagram(font_size = 14) +
+  ob_rectangle(fit = x, vertex_radius = 0.3, color = "gray50") +
+  x
 }
 \section{Additional properties}{
 

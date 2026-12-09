@@ -232,6 +232,13 @@ cr_props <- list(
 #' ob_circle class
 #' @param center Point at center of the circle
 #' @param radius Distance between center and edge circle
+#' @param fit an object, an [`ob_shape_list`], or a list of objects to
+#'   draw the shape around. The shape is centered on their bounding box,
+#'   grown by `fit_sep` on every side, and sets its own center and size (a radius reaching its corners), so it cannot be given with `center`, `radius`, `x`, or `y`.
+#'   Labels count as their centers. *Used when the object is made, not
+#'   kept as a property.*
+#' @param fit_sep with `fit`, the padding between the objects' bounding
+#'   box and the box whose corners the circle passes through. Defaults to 0.25.
 #' @param label A character, angle, or label object
 #' @param x x-coordinate of center point. If specified, overrides x-coordinate of `@center`.
 #' @param y x-coordinate of center point. If specified, overrides y-coordinate of `@center`.
@@ -267,6 +274,10 @@ cr_props <- list(
 #' @examples
 #' # specify center point and radius
 #' ob_circle(center = ob_point(0,0), radius = 6)
+#'
+#' # a circle around a group of points
+#' p <- ob_point(c(0, 1, 2), c(0, 1, 0))
+#' ggdiagram() + p + ob_circle(fit = p, fit_sep = 0)
 #' @template properties
 ob_circle <- S7::new_class(
   name = "ob_circle",
@@ -283,6 +294,8 @@ ob_circle <- S7::new_class(
   constructor = function(
     center = ob_point(0, 0),
     radius = 1,
+    fit = NULL,
+    fit_sep = 0.25,
     label = character(0),
     alpha = numeric(0),
     color = character(0),
@@ -298,6 +311,20 @@ ob_circle <- S7::new_class(
   ) {
     style <- style_with_defaults(style, cr_styles)
     id <- as.character(id)
+    if (!is.null(fit)) {
+      fit_check_conflicts(
+        c(
+          center = !missing(center),
+          radius = !missing(radius),
+          x = length(x) > 0,
+          y = length(y) > 0
+        ),
+        call = rlang::current_env()
+      )
+      box <- fit_box(fit, fit_sep, call = rlang::current_env())
+      center <- box$center
+      radius <- sqrt(box$width^2 + box$height^2) / 2
+    }
     c_style <- style +
       ob_style(
         alpha = alpha,

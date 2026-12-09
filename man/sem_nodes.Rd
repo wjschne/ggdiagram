@@ -14,6 +14,8 @@ ob_observed(
   angle = 0,
   m1 = 15,
   m2 = numeric(0),
+  fit = NULL,
+  fit_sep = 0.25,
   label = character(0),
   alpha = numeric(0),
   color = character(0),
@@ -31,6 +33,8 @@ ob_observed(
 ob_latent(
   center = ob_point(0, 0),
   radius = 1.43532047264781,
+  fit = NULL,
+  fit_sep = 0.25,
   label = character(0),
   alpha = numeric(0),
   color = character(0),
@@ -48,6 +52,8 @@ ob_latent(
 ob_error(
   center = ob_point(0, 0),
   radius = 0.5,
+  fit = NULL,
+  fit_sep = 0.25,
   label = character(0),
   alpha = numeric(0),
   color = character(0),
@@ -74,6 +80,15 @@ ob_error(
 \item{m1}{exponent of semi-major axis. Controls roundedness of superellipse}
 
 \item{m2}{exponent of semi-minor axis. By default equal to \code{m1}. If different, some functions may not work as expected (e.g., \code{point_at}).}
+
+\item{fit}{an object, an \code{\link{ob_shape_list}}, or a list of objects to
+draw the shape around. The shape is centered on their bounding box,
+grown by \code{fit_sep} on every side, and sets its own center and size (\code{a} and \code{b}, in the box's proportions, passing through its corners, also for superellipses), so it cannot be given with \code{center}, \code{a}, \code{b}, \code{x}, \code{y}, or an \code{angle}.
+Labels count as their centers. \emph{Used when the object is made, not
+kept as a property.}}
+
+\item{fit_sep}{with \code{fit}, the padding between the objects' bounding
+box and the box the ellipse passes through at its corners. Defaults to 0.25.}
 
 \item{label}{A character, angle, or label object}
 

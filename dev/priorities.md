@@ -78,6 +78,7 @@ The articles rebuild the same structural equation model shapes with `redefault()
   - [ ] Known limits to improve: in path models (no latent variables), a path that skips a layer can cross a node between (e.g., `x7 ~ x1 + x4` with `x4 ~ x1`); wide labels (e.g., unstandardized estimates with stars) crowd unless `spacing` is raised; intercepts (`~1`) are not drawn.
   - [x] Help page, and replace the manual `fig-lavaan` code in `automation.qmd`. Done 2026-12-07, with a new article, `vignettes/articles/lavaan-diagrams.qmd`. Writing it led to layout changes: factors in one row ordered by their regressions, arcs over skipped nodes, wider and looser covariances that skip nodes (`theta` in `ob_covariance()`), names (`id`s) in lavaan syntax for every part, and connectors made from style-free nodes so node styles (e.g., `color = NA`) do not hide arrows.
   - [x] `align_labels()`: line up path labels, layer by layer, and keep the alignment through `restyle()` and `place()`. Done 2026-12-07. On 2026-12-08: loadings aligned by default (`path_diagram(align_loadings = TRUE)`), and `position = NULL` removes an alignment. Not yet: aligning variance or covariance labels.
+  - [ ] Long-term (added 2026-12-09; not started): an option to show proportions of variance, as `fig-wedge` in `causalpaths.qmd` does by hand: nodes sized by their variance, and pie wedges (or stacked bars) in each node showing the shares of its variance explained by each source, colored to match the source. Decide which proportions are shown (R-squared, or the share from each predictor, which needs a decomposition when predictors correlate), how sources get colors, and whether node sizes follow variances.
 
 ## 6. Major TikZ features (long-term)
 
@@ -109,7 +110,7 @@ Ordered by value for the diagrams ggdiagram is used for (path diagrams, flowchar
 
 *Tier 1: common in diagrams, and fit the existing design*
 
-- [ ] **Fit** (TikZ `fit` library): a rectangle, rounded rectangle, or ellipse drawn around a set of objects, with padding (e.g., to group the indicators of a factor, or the steps of a stage in a flowchart). Bounding boxes already exist, so this is mostly a constructor.
+- [x] **Fit** (TikZ `fit` library): a rectangle, rounded rectangle, or ellipse drawn around a set of objects, with padding (e.g., to group the indicators of a factor, or the steps of a stage in a flowchart). Bounding boxes already exist, so this is mostly a constructor. Done 2026-12-09: a `fit` argument (and `fit_sep` padding, default 0.25) on `ob_rectangle()`, `ob_ellipse()` (superellipses too), and `ob_circle()`. A label outside the fitted shape is placed with `place()`; labels beside nodes in general are a separate item below.
 - [ ] **Two-dimensional arrays** (TikZ `matrix`): shapes in rows and columns, with `sep` in each direction, and access by row and column. `ob_array()` is one-dimensional. Relates to `ob_grid()` (section 2), which is for lines, not shapes.
 - [ ] **More node shapes** (TikZ `shapes` libraries), for flowcharts: cylinders (databases), arrow shapes (single and double), trapezoids, clouds, callouts, and stars (`ob_star()`, section 2). Diamonds are already `ob_ngon(n = 4)`.
 - [ ] **Multipart nodes** (TikZ `rectangle split`): a rectangle divided into parts, each with its own text, as in class diagrams and record-style boxes.

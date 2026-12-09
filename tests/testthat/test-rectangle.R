@@ -409,3 +409,35 @@ test_that("a numeric vertex_radius of a rectangle is in plot units", {
   expect_s3_class(content, "polygon")
   expect_gt(length(content$x), 4)
 })
+
+test_that("fit draws a rectangle around objects", {
+  nodes <- ob_circle(ob_point(c(0, 3), c(0, 1)), radius = 0.5)
+  # their bounding box runs from (-0.5, -0.5) to (3.5, 1.5)
+  r <- ob_rectangle(fit = nodes)
+  expect_equal(r@center@xy, ob_point(1.5, 0.5)@xy)
+  expect_equal(c(r@width, r@height), c(4.5, 2.5))
+  r0 <- ob_rectangle(fit = nodes, fit_sep = 0)
+  expect_equal(c(r0@west@x, r0@east@x, r0@south@y, r0@north@y), c(-0.5, 3.5, -0.5, 1.5))
+  # a list of objects; labels count as their centers
+  r2 <- ob_rectangle(
+    fit = list(nodes, ob_label("A", center = ob_point(-2, 0))),
+    fit_sep = 0
+  )
+  expect_equal(r2@west@x, -2)
+  expect_equal(
+    ob_rectangle(fit = ob_shape_list(list(nodes, ob_point(5, 5))), fit_sep = 0)@northeast@xy,
+    ob_point(5, 5)@xy
+  )
+  # styles and labels work as usual
+  r3 <- ob_rectangle(fit = nodes, vertex_radius = 0.2, color = "red", label = "S")
+  expect_equal(r3@color, "red")
+  expect_equal(r3@label@center@xy, r@center@xy)
+  # errors
+  expect_error(ob_rectangle(fit = nodes, width = 2), "Give `fit` or `width`, not both")
+  expect_error(ob_rectangle(fit = nodes, angle = 30), "Give `fit` or `angle`")
+  expect_error(ob_rectangle(fit = nodes, north = ob_point(0, 3)), "`north`")
+  expect_error(ob_rectangle(fit = ob_line(slope = 1, intercept = 0)), "has no ends")
+  expect_error(ob_rectangle(fit = 1:3), "must hold ggdiagram objects")
+  expect_error(ob_rectangle(fit = nodes, fit_sep = "a"), "single finite number")
+  expect_error(ob_rectangle(fit = ob_point(1, 1), fit_sep = 0), "no width or height")
+})
