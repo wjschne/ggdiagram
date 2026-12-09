@@ -327,18 +327,17 @@ test_that("ob_ellipse connect", {
   expect_equal(c(s@p1@xy, s@p2@xy), c(-1, 0, 2, 0))
   s <- connect(ob_point(-2, 0), e2)
   expect_equal(c(s@p1@xy, s@p2@xy), c(-2, 0, 1, 0))
-  ## arc: starts and ends at the edges (to within the spacing of the arc's
-  ## points), or at a point
+  ## arc: starts and ends at the edges, or at a point
   a <- connect(e1, e2, arc_bend = 0.1)
   expect_true(S7::S7_inherits(a, ob_arc))
-  expect_equal(ellipse_eq(a@start_point, e1), 1, tolerance = 0.05)
-  expect_equal(ellipse_eq(a@end_point, e2), 1, tolerance = 0.05)
+  expect_equal(ellipse_eq(a@start_point, e1), 1, tolerance = 1e-10)
+  expect_equal(ellipse_eq(a@end_point, e2), 1, tolerance = 1e-10)
   a <- connect(e1, e2@center, arc_bend = 0.1)
-  expect_equal(ellipse_eq(a@start_point, e1), 1, tolerance = 0.05)
+  expect_equal(ellipse_eq(a@start_point, e1), 1, tolerance = 1e-10)
   expect_equal(a@end_point@xy, e2@center@xy)
   a <- connect(e1@center, e2, arc_bend = 0.1)
   expect_equal(a@start_point@xy, e1@center@xy)
-  expect_equal(ellipse_eq(a@end_point, e2), 1, tolerance = 0.05)
+  expect_equal(ellipse_eq(a@end_point, e2), 1, tolerance = 1e-10)
   ## bezier: a path with no points inside the ellipses it connects
   bz <- connect(
     e1,
@@ -349,6 +348,10 @@ test_that("ob_ellipse connect", {
   expect_true(S7::S7_inherits(bz, ob_path))
   expect_false(any(inside(bz@p[[1]], e1) == 1))
   expect_false(any(inside(bz@p[[1]], e2) == 1))
+  ## and ends on the edges
+  n <- bz@p[[1]]@length
+  expect_equal(ellipse_eq(bz@p[[1]][1], e1), 1, tolerance = 1e-10)
+  expect_equal(ellipse_eq(bz@p[[1]][n], e2), 1, tolerance = 1e-10)
   bz <- connect(
     e1,
     e2@center,

@@ -824,48 +824,140 @@ S7::method(intersection, list(ob_bezier, ob_point)) <- function(x, y, ...) {
   intersection(y, x, ...)
 }
 
+# Arcs and Bezier curves are solved along their own parameter (the angle of
+# an arc, t of a Bezier curve): the drawn points find where a curve crosses
+# an edge, and bisection on inside() puts the crossing on the edge.
+
+#' Each curve of an arc or Bezier object, as a function of its parameter
+#'
+#' Returns a list with one element per curve: `f`, which maps parameter
+#' values to a two-column matrix of points, and `t`, the parameter values of
+#' the drawn points. A wedge's sides are not included.
+#' @keywords internal
+#' @noRd
+curve_params <- function(x) {
+  if (S7::S7_inherits(x, ob_arc)) {
+    d <- x@tibble
+    n <- d[["n"]] %||% rep(360L, nrow(d))
+    purrr::map(seq_len(nrow(d)), \(i) {
+      X <- d$x[i]
+      Y <- d$y[i]
+      R <- d$radius[i]
+      list(
+        f = \(th) cbind(X + cospi(th / 180) * R, Y + sinpi(th / 180) * R),
+        t = seq(c(d$start[i]), c(d$end[i]), length.out = n[i])
+      )
+    })
+  } else {
+    n <- rep_len(x@n, length(x@p))
+    purrr::map2(x@p, n, \(p, nn) {
+      cp <- p@xy
+      list(
+        f = \(tt) bezier::bezier(tt, p = cp),
+        t = seq(0, 1, length.out = nn)
+      )
+    })
+  }
+}
+
+#' Parameter values where a curve crosses the edge of a shape
+#'
+#' Drawn points on the edge are kept as they are; between drawn points on
+#' either side of the edge, the crossing is found by bisection on
+#' `inside()`, taking the side of the final bracket outside the shape (so
+#' that a trimmed connector has no points inside it). The crossing is as
+#' exact as `inside()` is: polygons and n-gons count points within about
+#' 1.5e-8 of an edge as on it. Values are in order along the curve.
+#' @param cp an element of `curve_params()`
+#' @param shape one shape with an inside
+#' @keywords internal
+#' @noRd
+curve_crossings <- function(cp, shape) {
+  side <- \(tt) {
+    m <- cp$f(tt)
+    inside(ob_point(m[, 1], m[, 2]), shape)
+  }
+  tt <- cp$t
+  s <- side(tt)
+  k <- length(tt)
+  on <- which(s == 0)
+  flip <- which(s[-k] * s[-1] == -1)
+  roots <- purrr::map_dbl(flip, \(i) {
+    a <- tt[i]
+    b <- tt[i + 1]
+    sa <- s[i]
+    for (j in 1:60) {
+      m <- (a + b) / 2
+      sm <- side(m)
+      if (sm == 0) {
+        return(m)
+      }
+      if (sm == sa) a <- m else b <- m
+    }
+    # the end of the (now tiny) bracket outside the shape
+    if (sa == -1) a else b
+  })
+  c(tt[on], roots)[order(c(on, flip + 0.5))]
+}
+
 S7::method(intersection, list(ob_arc_or_bezier, centerpoint)) <- function(
   x,
   y,
   ...
 ) {
-  d_x <- x@polygon |>
-    tidyr::nest(.by = group)
+  curve_shape_crossings(x, y, call = rlang::caller_env())
+}
 
-  d_y <- tibble::tibble(group = factor(seq(y@length)), e = unbind(y))
+S7::method(intersection, list(ob_bezier, ob_polygon)) <- function(x, y, ...) {
+  curve_shape_crossings(x, y, call = rlang::caller_env())
+}
 
-  if (x@length == 1 && y@length > 1) {
-    d_x <- d_x |>
-      dplyr::mutate(k = y@length) |>
-      tidyr::uncount(k)
+S7::method(intersection, list(ob_arc, ob_polygon)) <- function(x, y, ...) {
+  curve_shape_crossings(x, y, call = rlang::caller_env())
+}
+
+S7::method(intersection, list(centerpoint, ob_bezier)) <- function(x, y, ...) {
+  intersection(y, x, ...)
+}
+
+S7::method(intersection, list(ob_polygon, ob_arc_or_bezier)) <- function(
+  x,
+  y,
+  ...
+) {
+  intersection(y, x, ...)
+}
+
+#' Crossings of each curve with its shape, as one ob_point
+#'
+#' One curve is paired with every shape and one shape with every curve;
+#' otherwise curves and shapes are paired in order.
+#' @keywords internal
+#' @noRd
+curve_shape_crossings <- function(x, y, call = rlang::caller_env()) {
+  cps <- curve_params(x)
+  shapes <- unbind(y)
+  if (length(cps) == 1 && length(shapes) > 1) {
+    cps <- rep(cps, length(shapes))
   }
-
-  if (y@length == 1 && x@length > 1) {
-    d_y <- d_y |>
-      dplyr::mutate(k = x@length) |>
-      tidyr::uncount(k)
+  if (length(shapes) == 1 && length(cps) > 1) {
+    shapes <- rep(shapes, length(cps))
   }
-
-  if (nrow(d_x) != nrow(d_y)) {
+  if (length(cps) != length(shapes)) {
     cli::cli_abort(
-      "Objects have incompatible lengths ({nrow(d_x)} and {nrow(d_y)}).",
-      call = rlang::caller_env()
+      "Objects have incompatible lengths ({length(cps)} and {length(shapes)}).",
+      call = call
     )
   }
-
-  d_x$e <- d_y$e
-
-  d_x |>
-    dplyr::mutate(
-      p = purrr::map2(data, e, \(d, ee) {
-        inside(ob_point(d), ee)
-      })
-    ) |>
-    dplyr::select(-e) |>
-    tidyr::unnest(c(data, p)) |>
-    dplyr::filter(abs(p - dplyr::lag(p)) == 2 | p == 0, .by = group) |>
-    dplyr::select(-p, -group) |>
-    data2shape(ob_point)
+  m <- purrr::map2(cps, shapes, \(cp, sh) {
+    tt <- curve_crossings(cp, sh)
+    if (length(tt) == 0) NULL else cp$f(tt)
+  })
+  m <- do.call(rbind, m)
+  if (is.null(m)) {
+    return(ob_point(double(0), double(0)))
+  }
+  ob_point(m[, 1], m[, 2])
 }
 
 ## ob_function by x ----

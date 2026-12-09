@@ -819,12 +819,81 @@ test_that("intersection: arc - centerpoint", {
   a <- ob_arc(end = 180)
   r <- ob_rectangle(height = 2)
   # the upper half of the unit circle crosses the sides x = -0.5 and x = 0.5
-  # at y = sqrt(0.75); the crossings are found among the arc's drawn points,
-  # so they are close but not exact
+  # at y = sqrt(0.75), in order along the arc
   i <- intersection(a, r)
+  expect_equal(i@x, c(0.5, -0.5), tolerance = 1e-10)
+  expect_equal(i@y, rep(sqrt(0.75), 2), tolerance = 1e-10)
+})
+
+test_that("intersection: arc × ellipse is exact", {
+  a <- ob_arc(radius = 2, start = 0, end = 180)
+  e <- ob_ellipse(ob_point(2, 0), a = 1, b = 0.5)
+  i <- intersection(a, e)
+  expect_equal(i@length, 1)
+  expect_equal(((i@x - 2) / 1)^2 + (i@y / 0.5)^2, 1, tolerance = 1e-10)
+  expect_equal(i@x^2 + i@y^2, 4, tolerance = 1e-10)
+})
+
+test_that("intersection: arc × polygon", {
+  a <- ob_arc(radius = 2, start = 0, end = 180)
+  pg <- ob_polygon(ob_point(c(-1, 1, 1, -1), c(1, 1, 3, 3)))
+  i <- intersection(a, pg)
+  # the circle x^2 + y^2 = 4 crosses x = 1 and x = -1 at y = sqrt(3);
+  # inside() counts points within about 1.5e-8 of a polygon's edge as on it
+  expect_equal(i@x, c(1, -1), tolerance = 1e-7)
+  expect_equal(i@y, rep(sqrt(3), 2), tolerance = 1e-7)
+  expect_identical(intersection(pg, a), i)
+})
+
+# bezier-shape ----
+
+test_that("intersection: bezier × circle is exact, either way round", {
+  b <- ob_bezier(ob_point(c(-3, 0, 3), c(0, 3, 0)))
+  c1 <- ob_circle(ob_point(0, 1.5), radius = 1)
+  i <- intersection(b, c1)
   expect_equal(i@length, 2)
-  expect_equal(sort(i@x), c(-0.5, 0.5), tolerance = 0.02)
-  expect_equal(i@y, rep(sqrt(0.75), 2), tolerance = 0.02)
+  expect_equal(distance(i, c1@center), c(1, 1), tolerance = 1e-10)
+  # the quadratic curve is y = 1.5 * (1 - (x / 3)^2)
+  expect_equal(i@y, 1.5 * (1 - (i@x / 3)^2), tolerance = 1e-10)
+  expect_equal(i@x, sort(i@x))
+  expect_identical(intersection(c1, b), i)
+})
+
+test_that("intersection: bezier × polygon, rectangle, and no crossing", {
+  b <- ob_bezier(ob_point(c(-3, 0, 3), c(0, 3, 0)))
+  pg <- ob_polygon(ob_point(c(-1, 1, 0), c(1, 1, 3)))
+  i <- intersection(b, pg)
+  # the sides y = 1 + 2 * (1 - |x|) meet the curve
+  expect_equal(i@length, 2)
+  expect_equal(i@y, 1 + 2 * (1 - abs(i@x)), tolerance = 1e-7)
+  expect_equal(i@y, 1.5 * (1 - (i@x / 3)^2), tolerance = 1e-10)
+  expect_identical(intersection(pg, b), i)
+  r <- ob_rectangle(ob_point(0, 1), width = 2, height = 2)
+  # the curve crosses the sides, x = -1 and x = 1, at y = 4 / 3
+  i <- intersection(b, r)
+  expect_equal(i@x, c(-1, 1), tolerance = 1e-10)
+  expect_equal(i@y, c(4, 4) / 3, tolerance = 1e-10)
+  expect_length(intersection(b, ob_circle(ob_point(10, 10))), 0)
+})
+
+test_that("intersection: bezier curves pair with shapes", {
+  b <- ob_bezier(list(
+    ob_point(c(-3, 0, 3), c(0, 3, 0)),
+    ob_point(c(-3, 0, 3), c(0, -3, 0))
+  ))
+  c1 <- ob_circle(radius = 2)
+  # each curve starts and ends outside the circle and dips inside it
+  i <- intersection(b, c1)
+  expect_equal(i@length, 4)
+  expect_equal(distance(i, c1@center), rep(2, 4), tolerance = 1e-10)
+  c2 <- ob_circle(ob_point(c(0, 0), c(1.5, -1.5)), radius = 1)
+  i <- intersection(b, c2)
+  expect_equal(i@length, 4)
+  expect_equal(distance(i, c2@center[c(1, 1, 2, 2)]), rep(1, 4), tolerance = 1e-10)
+  expect_error(
+    intersection(b, ob_circle(ob_point(1:3, 0))),
+    "incompatible lengths"
+  )
 })
 
 # polygon-segment ----

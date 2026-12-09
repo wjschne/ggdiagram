@@ -449,8 +449,9 @@ connects_straight <- function(args) {
 #' Cut an arc or Bezier connector where it enters the shapes it connects
 #'
 #' An arc gets new start and end angles where it crosses `from` and `to`; a
-#' Bezier curve becomes a path without the points inside them. A point at
-#' either end is left as it is. Segments are returned unchanged.
+#' Bezier curve becomes a path without the points inside them, ending where
+#' it crosses their edges. A point at either end is left as it is. Segments
+#' are returned unchanged.
 #' @param s the connector
 #' @param from,to the objects connected (shapes or points)
 #' @param arc_bend the `arc_bend` of the connector, for the direction of arcs
@@ -468,8 +469,7 @@ trim_connector <- function(s, from, to, arc_bend) {
     s@end <- ee
   } else if (S7::S7_inherits(s, ob_bezier)) {
     pp <- s@path
-    pp@p <- drop_points_inside(pp@p, from)
-    pp@p <- drop_points_inside(pp@p, to)
+    pp@p <- trim_bezier_points(s, from, to)
     pp@label <- s@label
     s <- pp
   }
@@ -493,21 +493,40 @@ connector_crossing <- function(s, x) {
   }
 }
 
-#' Drop the points of paths that are inside a shape (none, for a point)
+#' The points of Bezier connectors outside the shapes they connect
 #'
-#' Each path is paired with its own shape when there are as many paths as
-#' shapes.
+#' Each curve keeps its drawn points that are not inside `from` or `to`, and
+#' gains the points where it crosses their edges (`curve_crossings()`), so
+#' that it ends on them. A point at either end trims nothing. Each curve is
+#' paired with its own shape when there are as many curves as shapes.
+#' @returns a list of `ob_point`, one per curve
 #' @keywords internal
 #' @noRd
-drop_points_inside <- function(p, x) {
-  if (S7::S7_inherits(x, ob_point)) {
-    return(p)
+trim_bezier_points <- function(s, from, to) {
+  cps <- curve_params(s)
+  k <- length(cps)
+  shapes_for <- \(x) {
+    if (S7::S7_inherits(x, ob_point)) {
+      return(vector("list", k))
+    }
+    xs <- unbind(x)
+    if (length(xs) == k) xs else rep(list(x), k)
   }
-  if (length(p) == x@length) {
-    purrr::map2(p, unbind(x), \(pp, xx) pp[inside(pp, xx) != 1])
-  } else {
-    purrr::map(p, \(pp) pp[inside(pp, x) != 1])
-  }
+  purrr::pmap(list(cps, shapes_for(from), shapes_for(to)), \(cp, f, t) {
+    tt <- cp$t
+    m <- cp$f(tt)
+    keep <- rep(TRUE, length(tt))
+    cross <- double(0)
+    for (sh in list(f, t)) {
+      if (!is.null(sh)) {
+        keep <- keep & inside(ob_point(m[, 1], m[, 2]), sh) != 1
+        cross <- c(cross, curve_crossings(cp, sh))
+      }
+    }
+    tt <- sort(unique(c(tt[keep], cross)))
+    m <- cp$f(tt)
+    ob_point(m[, 1], m[, 2])
+  })
 }
 
 # Replacing connectors by index ----
