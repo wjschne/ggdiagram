@@ -62,17 +62,20 @@ ob_variance <- S7::new_generic(
 #' @param theta when `where` is `NULL`, the angle between the line from `x` to `y` and the direction in which the curve leaves `x` (and, mirrored, enters `y`). Larger angles make a rounder curve that meets the objects farther from the line between them. Defaults to 45 degrees. Can be numeric (degrees), [degree], [radian], or [turn].
 #' @param looseness distance of control points as a ratio of the distance to the object's center (e.g., in a circle of radius 1, looseness = 1.5 means that that the control points will be 1.5 units from the start and end points.)
 #' @param bend Angle by which the control points are rotated. Can be numeric (degrees), [degree], [radian], [turn], or named direction (e.g., "northwest", "east", "below", "left"). Defaults to 0
-#' @param curve the kind of curve: `"bezier"` (the default), a Bézier curve
-#'   shaped by `looseness` and `bend`, or `"arc"`, a circular arc that leaves
-#'   `x` in the direction set by `theta` (or `where`) and reaches `y`. Between
-#'   objects of the same size, the arc meets both at `theta`, so the default
-#'   of 45 degrees makes a quarter circle. `looseness` and `bend` do not
-#'   apply to arcs.
+#' @param arc_bend If specified, the covariance is a circular arc (an
+#'   [`ob_arc`]) instead of a Bézier curve: the arc that [connect()] draws
+#'   between `x` and `y`, with a sagitta (its largest distance from the line
+#'   between the objects' centers) of `arc_bend` times half that distance. 1
+#'   makes a semicircle, and about 0.41 (`tan(22.5°)`) matches the
+#'   roundness of the default `theta` of 45 degrees. Positive values bulge to
+#'   the same side as the default Bézier curve (to the left, going from `x` to
+#'   `y`), which is the opposite of the sign in [connect()]. `where`, `theta`,
+#'   `bend`, and `looseness` do not apply to arcs.
 #' @inherit ob_style params
 #' @param style an [ob_style] object. Supplied arguments and `...` override it, and it overrides the defaults.
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> properties passed to style
-#' @returns An [`ob_bezier`] object, or an [`ob_arc`] object with
-#'   `curve = "arc"`
+#' @returns An [`ob_bezier`] object, or an [`ob_arc`] object when
+#'   `arc_bend` is given
 #' @export
 ob_covariance <- S7::new_generic(
   "ob_covariance",
@@ -84,7 +87,7 @@ ob_covariance <- S7::new_generic(
     theta = 45,
     bend = 0,
     looseness = 1,
-    curve = c("bezier", "arc"),
+    arc_bend = NULL,
     arrow_head = the$arrow_head,
     arrowhead_length = 7,
     resect = 2,
@@ -878,18 +881,33 @@ label_object <- S7::new_generic("label_object", "object")
 
 #' Arrow connect one shape to another
 #'
-#' By default, will create an [`ob_segment`] with an arrowhead on the end. If `arc_bend` is specified, an [`ob_arc`] with an arrowhead will be created instead. If `from_offset` or `to_offset` are specified, an [`ob_bezier`] with an arrowhead will be created.
+#' By default, will create an [`ob_segment`] with an arrowhead on the end. If `arc_bend` is specified, an [`ob_arc`] with an arrowhead will be created instead. If `from_offset` or `to_offset` are specified, an [`ob_bezier`] with an arrowhead will be created. If `route` is `"hv"`, `"vh"`, `"hvh"`, or `"vhv"`, an [`ob_path`] made of horizontal and vertical legs (an elbow connector) will be created.
+#'
+#' `connect_elbow()` is `connect()` with `route = "hv"`.
 #' @param from first shape object
 #' @param to second shape object
 #' @param arc_bend If specified, the arrow will be an arc with a sagitta sized in proportion to the distance between points. The sagitta is is the largest distance from the arc's chord to the arc itself. Negative values bend left. Positive values bend right. 1 and -1 create semi-circles. 0 is a straight segment. If specified, will override `from_offset` and `to_offset`.
 #' @param from_offset If specified, arrow will be a bezier curve. The `from_offset` is a point (ob_point or ob_polar) that is added to `from` to act as a control point in the bezier curve.
 #' @param to_offset If specified, arrow will be a bezier curve. The `to_offset` is a point (ob_point or ob_polar) that is added to `to` to act as a control point in the bezier curve.
+#' @param route How the connector runs: `"straight"` (the default), or in
+#'   horizontal (h) and vertical (v) legs, as with TikZ's `-|` and `|-`:
+#'   `"hv"` runs horizontally and then vertically, with one corner, `"vh"`
+#'   vertically and then horizontally, `"hvh"` horizontally, vertically
+#'   halfway between the objects, and horizontally again, and `"vhv"`
+#'   vertically, horizontally, and vertically. The route runs between the
+#'   objects' centers (a brace's tip, or a point), and is cut where it leaves
+#'   `from` and enters `to`, so the legs meet the shapes' sides. Legs of zero
+#'   length are dropped, so objects in line give a straight connector. Cannot
+#'   be combined with `arc_bend`, `from_offset`, or `to_offset`. Labels on
+#'   elbow connectors are upright unless `label_sloped` is given.
 #' @details If `color` and `gradient` are not specified, the connector is drawn with a color gradient from the color of the `from` object to the color of the `to` object. The color of an object is its `color`, or its `fill` if `color` is `NA`, or black if both are `NA`. If the two colors are identical, no gradient is used and the connector has that color.
 #'
 #' @inheritParams ob_bezier
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> Arguments passed to [ob_style] (e.g., `distort`, `force_arrow`, or `gradient`), which apply whether the connector is a segment, an arc, or a Bezier curve.
 #' @export
-#' @returns ob_segment
+#' @returns An [`ob_segment`], or an [`ob_arc`], [`ob_bezier`] (or, between
+#'   shapes, the [`ob_path`] left when it is cut at their edges), or
+#'   [`ob_path`], as described above
 #' @examples
 #' c1 <- ob_circle(x = 0, label = "A")
 #' c2 <- ob_circle(x = 4, label = "B")
@@ -901,6 +919,15 @@ label_object <- S7::new_generic("label_object", "object")
 #'   c2 +
 #'   connect(c1, c2, arc_bend = 0.5, color = "steelblue") +
 #'   connect(c1, c2, from_offset = ob_polar(degree(90), 2), color = "firebrick")
+#' # Elbow connectors
+#' a <- ob_rectangle(ob_point(0, 2), width = 2, height = 1, label = "A")
+#' b <- ob_rectangle(ob_point(c(3, 3), c(0, 4)), width = 1.5, height = 1,
+#'                   label = c("B", "C"))
+#' ggdiagram() +
+#'   a +
+#'   b +
+#'   connect_elbow(a, b[1]) +
+#'   connect(a, b[2], route = "vhv")
 connect <- S7::new_generic(
   "connect",
   c("from", "to"),
@@ -913,6 +940,7 @@ connect <- S7::new_generic(
     arc_bend = NULL,
     from_offset = NULL,
     to_offset = NULL,
+    route = c("straight", "hv", "vh", "hvh", "vhv"),
     alpha = numeric(0),
     arrow_head = the$arrow_head,
     arrow_fins = list(),
@@ -937,6 +965,22 @@ connect <- S7::new_generic(
     # S7 passes every argument to the method as supplied, so the defaults of
     # unsupplied style arguments are put beneath `style` here (ARG-2a)
     style <- style_with_defaults(style)
+    # the choices are given, because presets such as connect_elbow() change
+    # the default
+    route <- rlang::arg_match(route, connect_routes)
+    if (
+      route != "straight" &&
+        !(is.null(arc_bend) && is.null(from_offset) && is.null(to_offset))
+    ) {
+      cli::cli_abort(
+        "{.arg route} cannot be combined with {.arg arc_bend}, {.arg from_offset}, or {.arg to_offset}.",
+        call = rlang::current_env()
+      )
+    }
+    # text set along an elbow would bend around its corners
+    if (route != "straight" && missing(label_sloped)) {
+      label_sloped <- FALSE
+    }
     s <- S7::S7_dispatch()
     connect_default_gradient(
       s,

@@ -688,15 +688,13 @@ S7::method(ob_covariance, list(ob_point, ob_point)) <- function(
   theta = 45,
   bend = 0,
   looseness = 1,
-  curve = c("bezier", "arc"),
+  arc_bend = NULL,
   arrow_head = the$arrow_head,
   arrowhead_length = 7,
   resect = 2,
   style = S7::class_missing,
   ...
 ) {
-  curve <- rlang::arg_match(curve, error_call = rlang::caller_env())
-  covariance_arc_check(curve, bend, looseness, call = rlang::caller_env())
   if (!S7::S7_inherits(where, ob_angle) && !is.null(where)) {
     where <- degree(where)
   }
@@ -720,9 +718,6 @@ S7::method(ob_covariance, list(ob_point, ob_point)) <- function(
       }
       s <- xx
       e <- yy
-      if (curve == "arc") {
-        return(list(s = s, e = e, dir = x_angle))
-      }
       m_dist <- looseness * (s - e)@r / 2
 
       bind(c(
@@ -754,9 +749,15 @@ S7::method(ob_covariance, list(ob_point, ob_point)) <- function(
     dots$label <- NULL
   }
 
-  if (curve == "arc") {
-    return(covariance_arc(
-      p,
+  if (!is.null(arc_bend)) {
+    return(covariance_connect(
+      x,
+      y,
+      arc_bend = arc_bend,
+      where = where,
+      theta = theta,
+      bend = bend,
+      looseness = looseness,
       label = l,
       arrow_head = arrow_head,
       arrowhead_length = arrowhead_length,

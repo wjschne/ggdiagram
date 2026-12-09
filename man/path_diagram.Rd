@@ -69,7 +69,7 @@ of it}
 
 \item{variance, covariance}{functions that make variances and
 covariances, such as \code{\link[=ob_variance]{ob_variance()}} and \code{\link[=ob_covariance]{ob_covariance()}} or
-\code{\link[=redefault]{redefault()}}s of them (e.g., \code{covariance = redefault(ob_covariance, curve = "arc")} for covariances drawn as circular arcs)}
+\code{\link[=redefault]{redefault()}}s of them (e.g., \code{covariance = redefault(ob_covariance, arc_bend = 0.4)} for covariances drawn as circular arcs)}
 
 \item{spacing}{distance between the centers of neighboring variables in a
 layer}

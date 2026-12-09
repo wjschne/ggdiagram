@@ -11,7 +11,7 @@ ob_covariance(
   theta = 45,
   bend = 0,
   looseness = 1,
-  curve = c("bezier", "arc"),
+  arc_bend = NULL,
   arrow_head = the$arrow_head,
   arrowhead_length = 7,
   resect = 2,
@@ -27,7 +27,7 @@ ob_covariance(
   theta = 45,
   bend = 0,
   looseness = 1,
-  curve = c("bezier", "arc"),
+  arc_bend = NULL,
   arrow_head = the$arrow_head,
   arrowhead_length = 7,
   resect = 2,
@@ -48,12 +48,15 @@ ob_covariance(
 
 \item{looseness}{distance of control points as a ratio of the distance to the object's center (e.g., in a circle of radius 1, looseness = 1.5 means that that the control points will be 1.5 units from the start and end points.)}
 
-\item{curve}{the kind of curve: \code{"bezier"} (the default), a Bézier curve
-shaped by \code{looseness} and \code{bend}, or \code{"arc"}, a circular arc that leaves
-\code{x} in the direction set by \code{theta} (or \code{where}) and reaches \code{y}. Between
-objects of the same size, the arc meets both at \code{theta}, so the default
-of 45 degrees makes a quarter circle. \code{looseness} and \code{bend} do not
-apply to arcs.}
+\item{arc_bend}{If specified, the covariance is a circular arc (an
+\code{\link{ob_arc}}) instead of a Bézier curve: the arc that \code{\link[=connect]{connect()}} draws
+between \code{x} and \code{y}, with a sagitta (its largest distance from the line
+between the objects' centers) of \code{arc_bend} times half that distance. 1
+makes a semicircle, and about 0.41 (\verb{tan(22.5°)}) matches the
+roundness of the default \code{theta} of 45 degrees. Positive values bulge to
+the same side as the default Bézier curve (to the left, going from \code{x} to
+\code{y}), which is the opposite of the sign in \code{\link[=connect]{connect()}}. \code{where}, \code{theta},
+\code{bend}, and \code{looseness} do not apply to arcs.}
 
 \item{arrow_head}{A 2-column matrix of polygon points}
 
@@ -66,8 +69,8 @@ apply to arcs.}
 \item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> properties passed to style}
 }
 \value{
-An \code{\link{ob_bezier}} object, or an \code{\link{ob_arc}} object with
-\code{curve = "arc"}
+An \code{\link{ob_bezier}} object, or an \code{\link{ob_arc}} object when
+\code{arc_bend} is given
 }
 \description{
 Creates double-headed arrow paths indicating variance
@@ -91,5 +94,5 @@ ggdiagram() +
 # A circular arc instead of a Bezier curve
 ggdiagram() +
   x +
-  ob_covariance(x[1], x[2], curve = "arc", label = ob_label("A"))
+  ob_covariance(x[1], x[2], arc_bend = 0.4, label = ob_label("A"))
 }

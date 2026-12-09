@@ -553,7 +553,7 @@ path_variable_roles <- function(x) {
 #' @param variance,covariance functions that make variances and
 #'   covariances, such as [ob_variance()] and [ob_covariance()] or
 #'   [redefault()]s of them (e.g., `covariance = redefault(ob_covariance,
-#'   curve = "arc")` for covariances drawn as circular arcs)
+#'   arc_bend = 0.4)` for covariances drawn as circular arcs)
 #' @param spacing distance between the centers of neighboring variables in a
 #'   layer
 #' @param rank_spacing distance between layers
