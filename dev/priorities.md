@@ -79,9 +79,64 @@ The articles rebuild the same structural equation model shapes with `redefault()
   - [x] Help page, and replace the manual `fig-lavaan` code in `automation.qmd`. Done 2026-12-07, with a new article, `vignettes/articles/lavaan-diagrams.qmd`. Writing it led to layout changes: factors in one row ordered by their regressions, arcs over skipped nodes, wider and looser covariances that skip nodes (`theta` in `ob_covariance()`), names (`id`s) in lavaan syntax for every part, and connectors made from style-free nodes so node styles (e.g., `color = NA`) do not hide arrows.
   - [x] `align_labels()`: line up path labels, layer by layer, and keep the alignment through `restyle()` and `place()`. Done 2026-12-07. On 2026-12-08: loadings aligned by default (`path_diagram(align_loadings = TRUE)`), and `position = NULL` removes an alignment. Not yet: aligning variance or covariance labels.
 
+## 6. Major TikZ features (long-term)
+
+Compared on 2026-12-09: TikZ's main features against ggdiagram 0.3.0.9000. TikZ's domain libraries (circuits, mindmaps, calendars, 3-D, animations, pgfplots) are left out: ggplot2 already covers plotting, and the others are outside what ggdiagram is for.
+
+**What ggdiagram already has**
+
+| TikZ feature | ggdiagram |
+|---|---|
+| Nodes with shapes | circles, ellipses and superellipses, rectangles (rounded), regular polygons, Reuleaux polygons, polygons, wedges, circular segments, intercepts, SEM presets |
+| Anchors | compass points (`@north`, ...), `@point_at()`, `@normal_at()`, bounding boxes |
+| Relative placement (positioning) | `place()` with `where` and `sep`, `ob_array()` |
+| Paths | segments, polylines (`ob_path()`), Bézier curves, arcs, lines, function curves (`ob_function()`), rounded corners (`vertex_radius`) |
+| Edges between nodes (`to`, `bend`, `loop`) | `connect()` (with `arc_bend`, offsets, resect), `ob_covariance()`, `ob_variance()` |
+| Arrow tips | ggarrow heads, fins, and mid arrows; gradients along arrows; `set_default_arrowhead()` |
+| Labels on paths (`pos`, `sloped`) | `position`, `label_sloped`, text set along curves |
+| Coordinate calculations (calc) | point arithmetic, polar coordinates, `midpoint()`, `projection()`, `perpendicular_point()`, the `%\|-%` and `%-\|%` operators (TikZ's `\|-` and `-\|`), `distance()` |
+| Intersections | `intersection()` for most pairs of shapes |
+| Decorations | braces (`ob_brace()`), hatch marks (`@hatch()`), ggarrow distortions (e.g., sine waves) |
+| Styles | `ob_style()`, `redefault()` presets, `restyle()` for path diagrams |
+| Transformations | `nudge()`, `rotate()`, `rescale()` |
+| Text | markdown labels (ggtext), LaTeX (`ob_latex()`) |
+| Loops (`foreach`) | vectorized objects, `map_ob()`, `bind()` |
+| Layered layouts | `path_diagram()` (lavaan models only) |
+
+**Gaps, as roadmap items**
+
+Ordered by value for the diagrams ggdiagram is used for (path diagrams, flowcharts, teaching figures) and by fit with its design.
+
+*Tier 1: common in diagrams, and fit the existing design*
+
+- [ ] **Fit** (TikZ `fit` library): a rectangle, rounded rectangle, or ellipse drawn around a set of objects, with padding (e.g., to group the indicators of a factor, or the steps of a stage in a flowchart). Bounding boxes already exist, so this is mostly a constructor.
+- [ ] **Two-dimensional arrays** (TikZ `matrix`): shapes in rows and columns, with `sep` in each direction, and access by row and column. `ob_array()` is one-dimensional. Relates to `ob_grid()` (section 2), which is for lines, not shapes.
+- [ ] **More node shapes** (TikZ `shapes` libraries), for flowcharts: cylinders (databases), arrow shapes (single and double), trapezoids, clouds, callouts, and stars (`ob_star()`, section 2). Diamonds are already `ob_ngon(n = 4)`.
+- [ ] **Multipart nodes** (TikZ `rectangle split`): a rectangle divided into parts, each with its own text, as in class diagrams and record-style boxes.
+- [ ] **Labels with a set width** (TikZ `text width` and `align`): text that wraps to a width, aligned left, center, or right. ggtext's `geom_textbox()` or marquee could provide it; decide together with the marquee item in the backlog.
+- [ ] **Labels beside nodes** (TikZ `label=` and `pin=`): a label placed at an angle outside a node, optionally with a line to it, without making a separate label by hand. `polar_just` covers part of this.
+- [ ] **Orthogonal connectors** (TikZ `|-` and `-|` paths): `connect()` routes with right angles, optionally with rounded corners, as in flowcharts and org charts. The `%|-%` and `%-|%` operators give the corner point, but no connector uses them.
+- [ ] **Reflection and stretching** (TikZ `xscale`, `yscale`, `xslant`, `yslant`, and `scale=-1`): mirror an object about a line or point, and scale it differently in x and y. `rotate()` and `rescale()` exist; reflection is the most useful missing one. Decide which shapes stay in their class when stretched (a circle stretched is an ellipse).
+
+*Tier 2: valuable, but larger or less common*
+
+- [ ] **Shading** (TikZ `shade`, `left color`, `ball color`): linear and radial gradient fills for shapes. Grid gradients (R 4.1 or later) are already used for arrow gradients.
+- [ ] **Patterns** (TikZ `patterns` library): hatched, dotted, and crosshatched fills for shapes, through `grid::pattern()` or ggpattern.
+- [ ] **General graph layouts** (TikZ `trees` and `graphdrawing`): lay out any graph (from an edge list, a data frame, or an igraph object) as trees, layers, circles, or by force-directed placement, generalizing the layout engine of `path_diagram()`.
+- [ ] **Grouped objects** (TikZ `pic` and `scope`): an object made of several shapes that is moved, rotated, rescaled, and styled as one, with anchors of its own. `ob_shape_list` holds several shapes, but has no anchors or shared style.
+- [ ] **Decorations along paths** (TikZ `decorations`): zigzags, coils, and snakes on any path, and markings that place shapes or text at positions along a path, turned with it. ggarrow distortions and `arrow_mid` cover part of this.
+- [ ] **Double lines and shadows** (TikZ `double` and `shadows` library): lines drawn as two parallel strokes, and drop shadows under shapes.
+- [ ] **Holes in polygons** (TikZ `even odd rule`): polygons with holes, such as rings or frames.
+
+*Tier 3: niche, or better left to other tools*
+
+- [ ] **Clipping and layers** (TikZ `clip` and `pgfonlayer`): clip objects to a shape, and draw objects on background or foreground layers regardless of the order they are added. ggplot2 layer order covers most uses.
+- [ ] **Magnified insets** (TikZ `spy` library).
+- Not planned: 3-D drawing, animations, and TikZ's domain libraries (circuits, mindmaps, calendars, chains), unless a use case appears.
+
 ## Ideas / backlog
 
-- [ ] Long-term goal (added 2026-12-09; not started): give ggdiagram most of the major features of TikZ. First step: survey TikZ's major features (e.g., node placement and anchors, paths and path operations, arrows, decorations, patterns and shadings, coordinate calculations, matrices, trees and graph layouts, scopes and styles) against what ggdiagram has, and turn the gaps into roadmap items.
+- [ ] Long-term goal (added 2026-12-09): give ggdiagram most of the major features of TikZ. The survey of TikZ's features against ggdiagram's was done on 2026-12-09; the gaps are roadmap items in section 6.
 - [ ] Let `ob_label()` draw with marquee (`marquee::geom_marquee()`) instead of ggtext (`ggtext::geom_richtext()`), as an option (added 2026-12-09; not started). Decide how it is chosen (an argument, a style property, or a package option), which label properties map to marquee's (e.g., `label.padding`, `label.r`, `fill`, `angle`, and text along curves), and whether markdown that works in ggtext renders the same.
 - Rounded corners (`vertex_radius`) for `ob_ellipse`-like shapes is not needed: superellipses (`m1`) already cover it.
 - More polygon variants and separate arrow-shape objects are not needed: `ob_ngon`, `ob_reuleaux`, `ob_polygon`, and `connect()` with ggarrow arrowheads cover them.
