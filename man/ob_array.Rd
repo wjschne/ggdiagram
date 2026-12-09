@@ -9,11 +9,12 @@ ob_array(x, k = 2, sep = 1, where = "east", anchor = "center", ...)
 \arguments{
 \item{x}{shape}
 
-\item{k}{number of duplicate shapes to make}
+\item{k}{number of duplicate shapes to make, or \code{c(rows, columns)} for a
+grid}
 
-\item{sep}{separation distance between shapes: between the edges of neighboring shapes (for polygons, between their bounding boxes), or between the centers of neighboring points and labels}
+\item{sep}{separation distance between shapes: between the edges of neighboring shapes (for polygons, between their bounding boxes), or between the centers of neighboring points and labels. For a grid, \verb{c(between rows, between columns)}, or one value for both.}
 
-\item{where}{angle or named direction (e.g.,northwest, east, below, left)}
+\item{where}{angle or named direction (e.g.,northwest, east, below, left) in which the shapes are placed (along each row, in a grid)}
 
 \item{anchor}{bounding box anchor}
 
@@ -23,7 +24,17 @@ ob_array(x, k = 2, sep = 1, where = "east", anchor = "center", ...)
 An array of shapes of the same class as object passed to x
 }
 \description{
-Make an array of shapes along a line
+Make an array of shapes along a line, or a grid of shapes in rows and
+columns
+
+With \code{k = c(rows, columns)}, the shapes are laid out in a grid. Each row
+runs in the direction \code{where}, and each new row starts 90 degrees
+clockwise from it, so the default (\code{"east"}) gives rows from left to
+right, stacked from top to bottom, as in a matrix. Each shape gets an
+\code{id} of the form \code{"r{row}c{column}"} (e.g., \code{"r2c3"}) unless \code{id} is
+given, so a cell can be picked out with \code{g["r2c3"]} or \code{g[2, 3]}, a row
+with \code{g[2, ]}, and a column with \code{g[, 3]}. A label is numbered by row and
+column (e.g., X~1,2~).
 }
 \section{Methods}{
 \code{ob_array} is an S7 generic with methods available for the following classes:
@@ -43,4 +54,8 @@ Make an array of shapes along a line
 \examples{
 ggdiagram() + ob_array(ob_circle(radius = 0.5, label = "X"), k = 4, sep = 0.25)
 ggdiagram() + ob_array(ob_rectangle(width = 1, height = 0.5), k = 3, where = "north")
+# A grid of 2 rows and 3 columns, with cells picked out by row and column
+g <- ob_array(ob_circle(radius = 0.5, label = "X"), k = c(2, 3), sep = 0.5)
+g@id
+ggdiagram() + g + connect(g[1, 1], g[2, 3])
 }

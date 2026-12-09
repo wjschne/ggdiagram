@@ -121,6 +121,11 @@ shape uses those geoms), `[`, and
 `as.geom()` (or the `has_style` method), with `@geom()` calling `as.geom()`.
 It also has `place()`, `connect()`, `ob_array()`, `rotate()`, and `rescale()`
 methods where they make sense, either its own or inherited (CLASS-1).
+A shape with an `ob_array()` method has a `[` method of the form
+`function(x, i, j)` that, when given two indices (`nargs() > 2`), turns
+them into positions with `grid_index()`, so that grids made with
+`ob_array(k = c(rows, columns))` (whose cells have ids `"r{i}c{j}"`) can be
+indexed as `x[i, j]`.
 
 **CLASS-7: A shape that differs only in its defaults is a `redefault()`
 preset, not a new class.** `ob_wedge` and `ob_circular_segment` are

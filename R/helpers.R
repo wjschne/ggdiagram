@@ -514,6 +514,111 @@ ob_array_helper <- function(
   )
 }
 
+#' Make a grid of shapes with ob_array()
+#'
+#' The cells are made by the class's own `ob_array()` method, as one row of
+#' `rows * columns` shapes (so that `...`, labels, and styles are handled as
+#' in other arrays), and then moved to their places. The offsets of the
+#' columns come from an array along `where`, and those of the rows from an
+#' array 90 degrees clockwise from it, so neighboring shapes are spaced as in
+#' an array of one row or column. The grid is then moved so that its
+#' bounding box's `anchor` is at the shape's center, as for other arrays.
+#' @keywords internal
+#' @noRd
+ob_array_grid <- function(
+  x,
+  k,
+  sep = 1,
+  where = "east",
+  anchor = "center",
+  ...,
+  call = rlang::caller_env()
+) {
+  if (any(k < 1) || any(k != round(k)) || prod(k) < 2) {
+    cli::cli_abort(
+      c(
+        "{.arg k} must be whole numbers of rows and columns that make at least 2 shapes.",
+        x = "{.arg k} is {.val {k}}."
+      ),
+      call = call
+    )
+  }
+  if (!is.numeric(sep) || !(length(sep) %in% 1:2)) {
+    cli::cli_abort(
+      "{.arg sep} must be one number, or two (between rows and between columns).",
+      call = call
+    )
+  }
+  if (x@length > 1) {
+    cli::cli_abort(
+      "{.fn ob_array} needs a shape of length 1, not {x@length}.",
+      call = call
+    )
+  }
+  sep <- rep_len(sep, 2)
+  n_row <- k[1]
+  n_col <- k[2]
+  row <- rep(seq_len(n_row), each = n_col)
+  col <- rep(seq_len(n_col), times = n_row)
+
+  position <- \(o) if (S7::S7_inherits(o, ob_point)) o else o@center
+  x0 <- position(x)
+  offsets <- \(kk, s, w) {
+    if (kk == 1) {
+      return(ob_point(0, 0))
+    }
+    p <- position(ob_array(x, k = kk, sep = s, where = w)) - x0
+    ob_point(p@x, p@y)
+  }
+  where_rows <- degree(where) - degree(90)
+  o_col <- offsets(n_col, sep[2], degree(where))
+  o_row <- offsets(n_row, sep[1], where_rows)
+
+  dots <- rlang::list2(...)
+  if (
+    is.null(dots$label) &&
+      !S7::S7_inherits(x, ob_label) &&
+      S7::prop_exists(x, "label") &&
+      S7::S7_inherits(x@label, ob_label) &&
+      x@label@length == 1
+  ) {
+    dots$label <- ob_label(
+      subscript(x@label@label, paste0(row, ",", col)),
+      style = x@label@style
+    )
+  }
+  id <- dots$id
+  dots$id <- NULL
+
+  g <- rlang::inject(ob_array(
+    x,
+    k = n_row * n_col,
+    sep = sep[2],
+    where = where,
+    !!!dots
+  ))
+  target <- ob_point(
+    x0@x + o_row@x[row] + o_col@x[col],
+    x0@y + o_row@y[row] + o_col@y[col]
+  )
+  now <- position(g)
+  g <- nudge(g, ob_point(target@x - now@x, target@y - now@y))
+
+  bb <- if (S7::S7_inherits(g, ob_label)) {
+    g@center@bounding_box
+  } else {
+    g@bounding_box
+  }
+  p_anchor <- if (anchor == "center") bb@center else bb@point_at(anchor)
+  g <- nudge(g, ob_point(x0@x - p_anchor@x, x0@y - p_anchor@y))
+  g@id <- if (is.null(id)) {
+    paste0("r", row, "c", col)
+  } else {
+    rep_len(as.character(id), n_row * n_col)
+  }
+  g
+}
+
 
 # Formatting text and numbers ----
 

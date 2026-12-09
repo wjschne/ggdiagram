@@ -373,7 +373,15 @@ S7::method(get_tibble, ob_polygon) <- function(x) {
   d
 }
 
-S7::method(`[`, ob_polygon) <- function(x, i) {
+S7::method(`[`, ob_polygon) <- function(x, i, j) {
+  if (nargs() > 2) {
+    i <- grid_index(
+      x,
+      if (!missing(i)) i,
+      if (!missing(j)) j,
+      call = rlang::caller_env()
+    )
+  }
   i <- character_index(i, x@id)
   z <- data2shape(fast_slice(x@tibble, i), ob_polygon)
   z@label <- na2zero(x@label[i])
@@ -984,7 +992,15 @@ S7::method(str, ob_ngon) <- function(
   str_properties(object, omit = omit, nest.lev = nest.lev)
 }
 
-S7::method(`[`, ob_ngon) <- function(x, i) {
+S7::method(`[`, ob_ngon) <- function(x, i, j) {
+  if (nargs() > 2) {
+    i <- grid_index(
+      x,
+      if (!missing(i)) i,
+      if (!missing(j)) j,
+      call = rlang::caller_env()
+    )
+  }
   i <- character_index(i, x@id)
   z <- fast_slice(x@tibble, i) |>
     data2shape(ob_ngon)
@@ -1173,7 +1189,15 @@ S7::method(get_tibble, ob_intercept) <- function(x) {
   ngon_tibble_points(d)
 }
 
-S7::method(`[`, ob_intercept) <- function(x, i) {
+S7::method(`[`, ob_intercept) <- function(x, i, j) {
+  if (nargs() > 2) {
+    i <- grid_index(
+      x,
+      if (!missing(i)) i,
+      if (!missing(j)) j,
+      call = rlang::caller_env()
+    )
+  }
   i <- character_index(i, x@id)
   z <- fast_slice(x@tibble, i) |>
     data2shape(ob_intercept)

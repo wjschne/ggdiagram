@@ -555,7 +555,15 @@ S7::method(get_tibble_defaults, ob_ellipse) <- function(x) {
   )
 }
 
-S7::method(`[`, ob_ellipse) <- function(x, i) {
+S7::method(`[`, ob_ellipse) <- function(x, i, j) {
+  if (nargs() > 2) {
+    i <- grid_index(
+      x,
+      if (!missing(i)) i,
+      if (!missing(j)) j,
+      call = rlang::caller_env()
+    )
+  }
   i <- character_index(i, x@id)
   d <- fast_slice(x@tibble, i)
 

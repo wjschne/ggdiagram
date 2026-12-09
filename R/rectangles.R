@@ -692,7 +692,15 @@ S7::method(`==`, list(ob_rectangle, ob_rectangle)) <- function(e1, e2) {
     (e1@angle == e2@angle)
 } # nocov end
 
-S7::method(`[`, ob_rectangle) <- function(x, i) {
+S7::method(`[`, ob_rectangle) <- function(x, i, j) {
+  if (nargs() > 2) {
+    i <- grid_index(
+      x,
+      if (!missing(i)) i,
+      if (!missing(j)) j,
+      call = rlang::caller_env()
+    )
+  }
   i <- character_index(i, x@id)
 
   d <- list(

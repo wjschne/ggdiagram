@@ -421,7 +421,15 @@ S7::method(get_tibble_defaults, ob_circle) <- function(x) {
   get_tibble_defaults_helper(x, sp, required_aes = c("x0", "y0", "r", "n"))
 }
 
-S7::method(`[`, ob_circle) <- function(x, i) {
+S7::method(`[`, ob_circle) <- function(x, i, j) {
+  if (nargs() > 2) {
+    i <- grid_index(
+      x,
+      if (!missing(i)) i,
+      if (!missing(j)) j,
+      call = rlang::caller_env()
+    )
+  }
   i <- character_index(i, x@id)
   z <- data2shape(fast_slice(x@tibble, i), ob_circle)
   z@label <- na2zero(x@label[i])

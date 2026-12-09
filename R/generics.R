@@ -111,16 +111,27 @@ ob_covariance <- S7::new_generic(
 #' Object Arrays
 #'
 #' @description
-#' Make an array of shapes along a line
+#' Make an array of shapes along a line, or a grid of shapes in rows and
+#' columns
+#'
+#' With `k = c(rows, columns)`, the shapes are laid out in a grid. Each row
+#' runs in the direction `where`, and each new row starts 90 degrees
+#' clockwise from it, so the default (`"east"`) gives rows from left to
+#' right, stacked from top to bottom, as in a matrix. Each shape gets an
+#' `id` of the form `"r{row}c{column}"` (e.g., `"r2c3"`) unless `id` is
+#' given, so a cell can be picked out with `g["r2c3"]` or `g[2, 3]`, a row
+#' with `g[2, ]`, and a column with `g[, 3]`. A label is numbered by row and
+#' column (e.g., X~1,2~).
 #'
 #' # Methods
 #' `ob_array` is an S7 generic with methods available for the following classes:
 #'
 #' `r doclisting::methods_list("ob_array", "ggdiagram")`
 #' @param x shape
-#' @param k number of duplicate shapes to make
-#' @param sep separation distance between shapes: between the edges of neighboring shapes (for polygons, between their bounding boxes), or between the centers of neighboring points and labels
-#' @param where angle or named direction (e.g.,northwest, east, below, left)
+#' @param k number of duplicate shapes to make, or `c(rows, columns)` for a
+#'   grid
+#' @param sep separation distance between shapes: between the edges of neighboring shapes (for polygons, between their bounding boxes), or between the centers of neighboring points and labels. For a grid, `c(between rows, between columns)`, or one value for both.
+#' @param where angle or named direction (e.g.,northwest, east, below, left) in which the shapes are placed (along each row, in a grid)
 #' @param anchor bounding box anchor
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> properties passed to shape
 #' @returns An array of shapes of the same class as object passed to x
@@ -128,10 +139,31 @@ ob_covariance <- S7::new_generic(
 #' @examples
 #' ggdiagram() + ob_array(ob_circle(radius = 0.5, label = "X"), k = 4, sep = 0.25)
 #' ggdiagram() + ob_array(ob_rectangle(width = 1, height = 0.5), k = 3, where = "north")
+#' # A grid of 2 rows and 3 columns, with cells picked out by row and column
+#' g <- ob_array(ob_circle(radius = 0.5, label = "X"), k = c(2, 3), sep = 0.5)
+#' g@id
+#' ggdiagram() + g + connect(g[1, 1], g[2, 3])
 ob_array <- S7::new_generic(
   name = "ob_array",
   dispatch_args = "x",
   fun = function(x, k = 2, sep = 1, where = "east", anchor = "center", ...) {
+    if (!is.numeric(k) || length(k) > 2 || length(k) == 0) {
+      cli::cli_abort(
+        "{.arg k} must be one number, or two (rows and columns), not {.obj_type_friendly {k}}.",
+        call = rlang::current_env()
+      )
+    }
+    if (length(k) == 2) {
+      return(ob_array_grid(
+        x,
+        k = k,
+        sep = sep,
+        where = where,
+        anchor = anchor,
+        ...,
+        call = rlang::current_env()
+      ))
+    }
     S7::S7_dispatch()
   }
 )

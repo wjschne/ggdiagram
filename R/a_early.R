@@ -45,6 +45,52 @@ character_index <- function(i, id, call = rlang::caller_env()) {
   i
 }
 
+#' Positions of grid cells picked out by row and column
+#'
+#' `x[i, j]` on a grid made by `ob_array(k = c(rows, columns))` looks up the
+#' ids `"r{i}c{j}"`. A missing `i` or `j` means every row or column that the
+#' ids have. Cells come row by row.
+#' @param i,j row and column numbers, or `NULL` for all
+#' @returns integer positions
+#' @keywords internal
+#' @noRd
+grid_index <- function(x, i, j, call = rlang::caller_env()) {
+  id <- x@id
+  m <- regmatches(id, regexec("^r([0-9]+)c([0-9]+)$", id))
+  is_cell <- lengths(m) == 3
+  if (!any(is_cell)) {
+    cli::cli_abort(
+      c(
+        "{.code x[i, j]} needs a grid made by {.fn ob_array} with {.code k = c(rows, columns)}.",
+        i = "Its cells have ids such as {.val r1c2}; use {.code x[i]} or {.code x[id]} for other objects."
+      ),
+      call = call
+    )
+  }
+  rows <- as.integer(vapply(m[is_cell], `[`, character(1), 2))
+  cols <- as.integer(vapply(m[is_cell], `[`, character(1), 3))
+  for (nm in c("i", "j")) {
+    v <- get(nm)
+    if (!is.null(v) && (!is.numeric(v) || any(v < 1) || any(v != round(v)))) {
+      cli::cli_abort(
+        "{.arg {nm}} must be row or column numbers.",
+        call = call
+      )
+    }
+  }
+  i <- i %||% sort(unique(rows))
+  j <- j %||% sort(unique(cols))
+  wanted <- paste0("r", rep(i, each = length(j)), "c", rep(j, times = length(i)))
+  pos <- match(wanted, id)
+  if (anyNA(pos)) {
+    cli::cli_abort(
+      "There {?is/are} no cell{?s} {.val {wanted[is.na(pos)]}}.",
+      call = call
+    )
+  }
+  pos
+}
+
 # classes ----
 ## class_aesthetics_list ----
 #' class_aesthetics_list
@@ -300,7 +346,15 @@ shape <- S7::new_class(
   abstract = TRUE
 )
 
-S7::method(`[`, shape) <- function(x, i) {
+S7::method(`[`, shape) <- function(x, i, j) {
+  if (nargs() > 2) {
+    i <- grid_index(
+      x,
+      if (!missing(i)) i,
+      if (!missing(j)) j,
+      call = rlang::caller_env()
+    )
+  }
   i <- character_index(i, x@id)
   z <- data2shape(fast_slice(x@tibble, i), S7::S7_class(x))
   z@label <- na2zero(x@label[i])
