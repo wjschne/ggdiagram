@@ -81,6 +81,7 @@ The articles rebuild the same structural equation model shapes with `redefault()
 
 ## Ideas / backlog
 
+- [ ] Long-term goal (added 2026-12-09; not started): give ggdiagram most of the major features of TikZ. First step: survey TikZ's major features (e.g., node placement and anchors, paths and path operations, arrows, decorations, patterns and shadings, coordinate calculations, matrices, trees and graph layouts, scopes and styles) against what ggdiagram has, and turn the gaps into roadmap items.
 - [ ] Let `ob_label()` draw with marquee (`marquee::geom_marquee()`) instead of ggtext (`ggtext::geom_richtext()`), as an option (added 2026-12-09; not started). Decide how it is chosen (an argument, a style property, or a package option), which label properties map to marquee's (e.g., `label.padding`, `label.r`, `fill`, `angle`, and text along curves), and whether markdown that works in ggtext renders the same.
 - Rounded corners (`vertex_radius`) for `ob_ellipse`-like shapes is not needed: superellipses (`m1`) already cover it.
 - More polygon variants and separate arrow-shape objects are not needed: `ob_ngon`, `ob_reuleaux`, `ob_polygon`, and `connect()` with ggarrow arrowheads cover them.
