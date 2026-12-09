@@ -87,7 +87,8 @@ S7::method(rotate, list(ob_point, ob_angle_or_numeric)) <- function(
     )
   }
 
-  ob_point(x = d$xr, y = d$yr, style = x@style, ...)
+  id <- if (length(x@id) == length(d$xr)) x@id else character(0)
+  ob_point(x = d$xr, y = d$yr, style = x@style, id = id, ...)
 }
 
 

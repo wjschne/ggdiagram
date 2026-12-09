@@ -136,6 +136,19 @@ S7::method(inside, list(ob_point, ob_ngon)) <- function(x, y) {
 }
 
 
+S7::method(inside, list(ob_point, ob_star)) <- function(x, y) {
+  if (!(x@length == 1 || y@length == 1 || x@length == y@length)) {
+    cli::cli_abort(
+      "{.arg x} ({x@length} points) and {.arg y} ({y@length} stars) must have the same length, or one of them must have length 1.",
+      call = rlang::caller_env()
+    )
+  }
+  purrr::map2_dbl(unbind(x), unbind(y), \(p, s) {
+    point_in_polygon(p@x, p@y, s@vertices@tibble)
+  })
+}
+
+
 S7::method(inside, list(ob_point, ob_reuleaux)) <- function(x, y) {
   if (!(x@length == 1 || y@length == 1 || x@length == y@length)) {
     cli::cli_abort(

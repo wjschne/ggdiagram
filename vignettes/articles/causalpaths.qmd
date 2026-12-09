@@ -114,11 +114,10 @@ A regression model can be stated very simply: *X* predicts *Y*. Most of the time
 #| code-fold: true
 #| fig-width: 2.5
 #| fig-height: 1
-observed <- ob_observed
 lb_observed <- redefault(
   ob_label, 
   size = 48, 
-  nudge_y = -0.15, 
+  nudge_y = -0.15,
   fill = NA)
 direct <- redefault(
   connect, 
@@ -128,9 +127,9 @@ lb_direct <- redefault(
   angle = 0, 
   position = 0.47)
 
-ggdiagram(font_family = my_font, font_size = 16) + 
-  {X <- observed(label = lb_observed("X"))} +
-  {Y <- observed(label = lb_observed("Y")) |> 
+ggdiagram(font_family = my_font, font_size = 16) +
+  {X <- ob_observed(label = lb_observed("X"))} +
+  {Y <- ob_observed(label = lb_observed("Y")) |>
     place(X,where = "right")} +
   direct(X,Y)
 ```
@@ -434,16 +433,16 @@ ggdiagram(font_family = my_font, font_size = 16) +
           arrowhead_length = 7,
           arrow_head = arrowhead(),
           arrow_fins = arrowhead(),
-          label = ob_label("&phi;~12~",
+          label = ob_label("*\u03C6*~12~",
                            color = my_fills[2],
                            vjust = 0.5,
                            size = 14))} +
-  {ob_label(paste0("*&lambda;*~2", 1:6, "~"), 
+  {ob_label(paste0("*\u03bb*~2", 1:6, "~"), 
             intersection(f1x[6] + ob_point(1.2,0), f2x), 
             size = 14,
             label.padding = margin(),
             color = my_fills[3])} +
-  {ob_label(paste0("*&lambda;*~1", 1:6, "~"), 
+  {ob_label(paste0("*\u03bb*~1", 1:6, "~"), 
             intersection(f2x[1] + ob_point(-1.2,0), f1x), 
             size = 14,
             label.padding = margin(t = 2, l = 2),
@@ -451,12 +450,12 @@ ggdiagram(font_family = my_font, font_size = 16) +
   ob_variance(
     x = f1,
     color = my_fills[1],
-    label = ob_label("&phi;~11~", color = my_fills[1], size = 14)
+    label = ob_label("*\u03C6*~11~", color = my_fills[1], size = 14)
   ) +
   ob_variance(
     x = f2,
     color = my_fills[3],
-    label = ob_label("&phi;~22~", color = my_fills[3], size = 14)
+    label = ob_label("*\u03C6*~22~", color = my_fills[3], size = 14)
   ) +
   {u <- ob_circle(
     radius = 0.75,
@@ -478,7 +477,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
     theta = 65,
     looseness = 2.3,
     label = ob_label(
-      paste0("*&theta;*~", 1:6 * 11, "~"),
+      paste0("*\u03B8*~", 1:6 * 11, "~"),
       color = my_fills[2],
       label.margin = margin(),
       size = 12

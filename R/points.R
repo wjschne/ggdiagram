@@ -485,6 +485,23 @@ S7::method(`==`, list(ob_point, ob_point)) <- function(e1, e2) {
 
 
 # arithmetic ----
+
+#' The ids of the result of arithmetic on two sets of points
+#'
+#' The ids of the left-hand points when there is one for each result, else
+#' those of the right-hand points, else none. So `p + ob_point(1, 1)` and
+#' `ob_point(1, 1) + p` both keep the ids of `p`.
+#' @keywords internal
+#' @noRd
+point_ids <- function(e1, e2, n) {
+  if (length(e1@id) == n) {
+    e1@id
+  } else if (length(e2@id) == n) {
+    e2@id
+  } else {
+    character(0)
+  }
+}
 purrr::walk(list(base::`+`, `-`, `*`, `/`, `^`), \(operator) {
   # method<- replaces this binding; keep operator callable in the methods.
   generic <- operator
@@ -493,8 +510,7 @@ purrr::walk(list(base::`+`, `-`, `*`, `/`, `^`), \(operator) {
   S7::method(generic, list(ob_point, ob_point)) <- function(e1, e2) {
     x <- operator(e1@x, e2@x)
     y <- operator(e1@y, e2@y)
-    e2@x <- x
-    e2@y <- y
+    e2 <- S7::set_props(e2, x = x, y = y, id = point_ids(e1, e2, length(x)))
     e2@style <- e1@style + e2@style
     e2
   } # nocov end

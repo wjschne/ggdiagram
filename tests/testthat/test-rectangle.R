@@ -441,3 +441,9 @@ test_that("fit draws a rectangle around objects", {
   expect_error(ob_rectangle(fit = nodes, fit_sep = "a"), "single finite number")
   expect_error(ob_rectangle(fit = ob_point(1, 1), fit_sep = 0), "no width or height")
 })
+
+test_that("ob_array() takes the rectangle's own arguments in ...", {
+  r <- ob_array(ob_rectangle(), k = 3, width = c(1, 2, 3), angle = 10)
+  expect_equal(r@width, c(1, 2, 3))
+  expect_equal(c(r@angle) * 360, rep(10, 3))
+})

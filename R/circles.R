@@ -471,12 +471,14 @@ S7::method(ob_array, ob_circle) <- function(
     call = rlang::caller_env()
   )
 
-  rlang::inject(ob_circle(
-    center = sa$p_center,
-    radius = x@radius,
-    style = x@style,
-    !!!sa$dots
-  ))
+  rlang::inject(ob_circle(!!!array_args(
+    list(
+      center = sa$p_center,
+      radius = x@radius,
+      style = x@style
+    ),
+    sa$dots
+  )))
 }
 
 S7::method(equation, ob_circle) <- function(

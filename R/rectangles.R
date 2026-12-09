@@ -778,15 +778,17 @@ S7::method(ob_array, ob_rectangle) <- function(
     call = rlang::caller_env()
   )
 
-  rlang::inject(ob_rectangle(
-    center = sa$p_center,
-    width = x@width,
-    height = x@height,
-    angle = x@angle@degree,
-    style = x@style,
-    vertex_radius = x@vertex_radius,
-    !!!sa$dots
-  ))
+  rlang::inject(ob_rectangle(!!!array_args(
+    list(
+      center = sa$p_center,
+      width = x@width,
+      height = x@height,
+      angle = x@angle@degree,
+      style = x@style,
+      vertex_radius = x@vertex_radius
+    ),
+    sa$dots
+  )))
 }
 
 # Sizes and centers from anchors ----

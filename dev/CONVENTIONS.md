@@ -42,7 +42,7 @@ Each class sets `name` and `package = "ggdiagram"`, and inherits from the
 abstract classes in `R/a_early.R`: `has_style` (anything with a style and an
 `id`), `shape` (anything that can be subset and made unique), `xy` (shapes
 defined by points), and `centerpoint` (shapes defined by a center: circles,
-ellipses, rectangles, regular polygons, Reuleaux polygons, labels). A shape
+ellipses, rectangles, regular polygons, Reuleaux polygons, stars, labels). A shape
 with a center inherits from `centerpoint`, so that it gets `connect()`,
 `place()`, `rotate()`, `ob_variance()`, and `ob_covariance()` without
 methods of its own. Other classes are named `class_<noun>` (e.g.,

@@ -312,3 +312,31 @@ test_that("ob_array() of a point keeps its style", {
   expect_equal(b@x, c(1, 1, 1))
   expect_equal(b@y, c(0, 1, 2))
 })
+
+# ids under arithmetic and moves ----
+
+test_that("arithmetic, nudge, rotate, and rescale keep point ids", {
+  a <- ob_point(1:3, 1, id = c("a", "b", "c"))
+  b <- ob_point(1, 1)
+  expect_equal((a + b)@id, c("a", "b", "c"))
+  expect_equal((b + a)@id, c("a", "b", "c"))
+  expect_equal((a - b)@id, c("a", "b", "c"))
+  expect_equal((a * b)@id, c("a", "b", "c"))
+  expect_equal((a + 1)@id, c("a", "b", "c"))
+  expect_equal(nudge(a, 1, 1)@id, c("a", "b", "c"))
+  expect_equal(nudge(a, ob_point(1, 1))@id, c("a", "b", "c"))
+  expect_equal(rotate(a, 90)@id, c("a", "b", "c"))
+  expect_equal(rescale(a, 2, origin = ob_point(1, 2))@id, c("a", "b", "c"))
+  # the ids are kept by name, not just carried along
+  expect_equal(nudge(a, 1, 1)["b"]@xy, ob_point(3, 2)@xy)
+})
+
+test_that("point arithmetic takes the left-hand ids when both have them", {
+  r <- ob_point(1, 1, id = "z") + ob_point(2, 2, id = "w")
+  expect_equal(r@id, "z")
+  expect_equal(r@xy, ob_point(3, 3)@xy)
+  # one id cannot name several points
+  expect_equal((ob_point(1, 1, id = "z") + ob_point(1:2, 1))@id, character(0))
+  expect_equal(rotate(ob_point(1, 0, id = "q"), c(0, 90))@id, character(0))
+})
+

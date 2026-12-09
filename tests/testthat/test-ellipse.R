@@ -512,3 +512,9 @@ test_that("fit draws an ellipse or superellipse through the corners of the padde
   expect_error(ob_ellipse(fit = nodes, a = 2, x = 1), "Give `fit` or `a` and `x`")
   expect_error(ob_ellipse(fit = nodes, angle = 30), "Give `fit` or `angle`")
 })
+
+test_that("ob_array() takes the ellipse's own arguments in ...", {
+  e <- ob_array(ob_ellipse(), k = 3, b = c(1, 2, 3), m1 = 2:4)
+  expect_equal(e@b, c(1, 2, 3))
+  expect_equal(e@m1, 2:4)
+})

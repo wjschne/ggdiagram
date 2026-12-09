@@ -42,7 +42,7 @@ S7::method(intersection_angle, list(ob_segment, ob_line)) <- function(x, y) {
 # intersection helpers ----
 
 ob_arc_or_bezier <- S7::new_union(ob_arc, ob_bezier)
-segmented <- S7::new_union(ob_path, ob_ngon, ob_polygon)
+segmented <- S7::new_union(ob_path, ob_ngon, ob_polygon, ob_star)
 
 #' @keywords internal
 arc_overlap <- function(x, y) {
@@ -967,7 +967,8 @@ curve_shape_crossings <- function(x, y, call = rlang::caller_env()) {
 # with an inside
 
 has_inside <- S7::new_union(
-  ob_circle, ob_ellipse, ob_rectangle, ob_polygon, ob_ngon, ob_reuleaux
+  ob_circle, ob_ellipse, ob_rectangle, ob_polygon, ob_ngon, ob_reuleaux,
+  ob_star
 )
 
 S7::method(intersection, list(ob_function, ob_line)) <- function(x, y, ...) {

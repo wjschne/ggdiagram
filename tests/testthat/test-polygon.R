@@ -1078,3 +1078,15 @@ test_that("a polygon with a numeric vertex_radius is still drawn", {
   expect_s3_class(content, "polygon")
   expect_gt(length(content$x), 3)
 })
+
+test_that("ob_array() takes the shape's own arguments in ...", {
+  ng <- ob_array(ob_ngon(), k = 3, n = 3:5, radius = c(1, 2, 3), angle = 30)
+  expect_equal(ng@n, 3:5)
+  expect_equal(ng@radius, c(1, 2, 3))
+  expect_equal(c(ng@angle) * 360, rep(30, 3))
+  ru <- ob_array(ob_reuleaux(), k = 3, n = c(3, 5, 7), radius = c(1, 2, 3))
+  expect_equal(ru@n, c(3, 5, 7))
+  expect_equal(ru@radius, c(1, 2, 3))
+  it <- ob_array(ob_intercept(), k = 2, width = 2)
+  expect_equal(it@width, c(2, 2))
+})

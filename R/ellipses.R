@@ -609,16 +609,18 @@ S7::method(ob_array, ob_ellipse) <- function(
     call = rlang::caller_env()
   )
 
-  rlang::inject(ob_ellipse(
-    sa$p_center,
-    a = x@a,
-    b = x@b,
-    m1 = x@m1,
-    m2 = x@m2,
-    angle = x@angle,
-    style = x@style,
-    !!!sa$dots
-  ))
+  rlang::inject(ob_ellipse(!!!array_args(
+    list(
+      center = sa$p_center,
+      a = x@a,
+      b = x@b,
+      m1 = x@m1,
+      m2 = x@m2,
+      angle = x@angle,
+      style = x@style
+    ),
+    sa$dots
+  )))
 }
 
 #' @export

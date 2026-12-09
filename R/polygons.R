@@ -946,23 +946,27 @@ S7::method(ob_array, ob_ngon) <- function(
   )
 
   if (S7::S7_inherits(x, ob_intercept)) {
-    return(rlang::inject(ob_intercept(
-      center = sa$p_center,
-      width = x@width,
-      vertex_radius = x@vertex_radius,
-      style = x@style,
-      !!!sa$dots
-    )))
+    return(rlang::inject(ob_intercept(!!!array_args(
+      list(
+        center = sa$p_center,
+        width = x@width,
+        vertex_radius = x@vertex_radius,
+        style = x@style
+      ),
+      sa$dots
+    ))))
   }
-  rlang::inject(ob_ngon(
-    center = sa$p_center,
-    n = x@n,
-    radius = x@radius,
-    angle = x@angle,
-    vertex_radius = x@vertex_radius,
-    style = x@style,
-    !!!sa$dots
-  ))
+  rlang::inject(ob_ngon(!!!array_args(
+    list(
+      center = sa$p_center,
+      n = x@n,
+      radius = x@radius,
+      angle = x@angle,
+      vertex_radius = x@vertex_radius,
+      style = x@style
+    ),
+    sa$dots
+  )))
 }
 
 S7::method(get_tibble_defaults, ob_ngon) <- function(x) {
@@ -1594,15 +1598,17 @@ S7::method(ob_array, ob_reuleaux) <- function(
     call = rlang::caller_env()
   )
 
-  rlang::inject(ob_reuleaux(
-    center = sa$p_center,
-    n = x@n,
-    radius = x@radius,
-    angle = x@angle,
-    vertex_radius = x@vertex_radius,
-    style = x@style,
-    !!!sa$dots
-  ))
+  rlang::inject(ob_reuleaux(!!!array_args(
+    list(
+      center = sa$p_center,
+      n = x@n,
+      radius = x@radius,
+      angle = x@angle,
+      vertex_radius = x@vertex_radius,
+      style = x@style
+    ),
+    sa$dots
+  )))
 }
 
 S7::method(get_tibble_defaults, ob_reuleaux) <- function(x) {

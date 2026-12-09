@@ -441,6 +441,19 @@ na2zero <- function(x) {
 
 # Arrays of shapes ----
 
+#' The arguments that make the copies in an array
+#'
+#' `own` holds the copied shape's geometry and style, which `ob_array()`
+#' passes to the constructor; `dots` holds what the caller passed in `...`.
+#' An argument given in both is taken from `dots`, so that, e.g.,
+#' `ob_array(ob_star(), k = 3, inner_radius = c(0.2, 0.4, 0.6))` makes stars
+#' with those inner radii instead of failing with an argument given twice.
+#' @keywords internal
+#' @noRd
+array_args <- function(own, dots) {
+  c(own[!names(own) %in% names(dots)], dots)
+}
+
 #' @keywords internal
 #' @noRd
 ob_array_helper <- function(

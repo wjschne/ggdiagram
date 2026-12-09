@@ -222,3 +222,7 @@ test_that("fit draws a circle through the corners of the padded box", {
   expect_equal(ob_latent(fit = nodes)@radius, cc@radius)
   expect_error(ob_circle(fit = nodes, radius = 2), "Give `fit` or `radius`")
 })
+
+test_that("ob_array() takes a radius in ...", {
+  expect_equal(ob_array(ob_circle(), k = 3, radius = c(1, 2, 3))@radius, c(1, 2, 3))
+})

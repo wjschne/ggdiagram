@@ -29,6 +29,7 @@ reference:
       - ob_rectangle
       - ob_reuleaux
       - ob_segment
+      - ob_star
       - ob_variance
   - title: "Alter shapes"
     desc: "Functions that alter shapes"

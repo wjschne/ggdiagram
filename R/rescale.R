@@ -48,6 +48,19 @@ S7::method(rescale, ob_radius) <- function(
   x
 }
 
+## Rescale star ----
+S7::method(rescale, ob_star) <- function(
+  x,
+  scale = 1,
+  origin = ob_point(0, 0)
+) {
+  x <- move_label(x, \(p) rescale(p, scale = scale, origin = origin))
+  x@center <- (x@center - origin) * scale + origin
+  x@radius <- x@radius * scale
+  x@inner_radius <- x@inner_radius * scale
+  x
+}
+
 ## Rescale ellipse ----
 S7::method(rescale, ob_ellipse) <- function(
   x,

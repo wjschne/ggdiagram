@@ -214,6 +214,58 @@ bp +
            family = my_font)
 ```
 
+# Stars
+
+An `ob_star` is made with a center, the number of points `n`, the `radius` (from the center to each tip), and the `inner_radius` (from the center to each notch between the tips). The `inner_radius` defaults to half the `radius`. Stars point up unless given another `angle`. In @fig-stars, the points and the depth of the notches vary.
+
+```{r}
+#| label: fig-stars
+#| fig-cap: Stars with 4 to 8 points, and with deeper notches in the bottom row
+ggdiagram() +
+  ob_star(color = NA, radius = 1) |>
+    ob_array(
+      k = c(3, 5),
+      sep = 1,
+      inner_radius = rep(c(.382, .577, .692), each = 5),
+      n = rep(4:8, 3),
+      fill = rep(c(my_colors, "orchid4"), each = 5)
+    )
+
+n <- 5
+ggdiagram() + 
+  ob_star(n = n)
+```
+
+An `inner_radius` of about 0.382 times the `radius` gives the classic five-pointed star, whose edges line up (@fig-starradii). As with other shapes, `@point_at()`, `@normal_at()`, [intersection()], and [connect()] find the star's edge, and `vertex_radius` rounds its corners.
+
+```{r}
+#| label: fig-starradii
+#| fig-cap: The `radius` and `inner_radius` of a star, and connectors that meet its edge
+st <- ob_star(
+  radius = 3,
+  inner_radius = 3 * 0.382,
+  vertex_radius = 0.1,
+  fill = my_colors[1],
+  color = NA
+)
+bp +
+  st +
+  ob_segment(st@center, st@vertices[1:2], color = "white") +
+  ob_label(
+    c("radius", "inner<br>radius"),
+    center = bind(c(
+      st@tips[1] + ob_point(0.35, -0.5),
+      st@center + ob_polar(st@angle_at(st@vertices[2]), 2.3)
+    )),
+    hjust = c(0, 0.5),
+    color = my_colors[1],
+    fill = NA,
+    family = my_font
+  ) +
+  connect(ob_point(-4, -2.5), st, color = my_colors[2]) +
+  connect(ob_point(4, -2.5), st, color = my_colors[2])
+```
+
 
 # Reuleaux Polygons
 
