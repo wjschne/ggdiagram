@@ -2,6 +2,9 @@
 
 #' Rotate an object in 2 dimensions
 #'
+#' Turns an object about `origin`. Its label moves with it. A label rotated
+#' on its own (an [`ob_label`]) moves its center and keeps its angle, so its
+#' text reads as before.
 #' @param x object
 #' @param theta angle
 #' @param origin length 2 vector  or point about which rotation occurs
@@ -167,6 +170,20 @@ S7::method(rotate, list(centerpoint, ob_angle_or_numeric)) <- function(
     x@end <- x@end + theta
   }
 
+  s <- rlang::list2(...)
+  rlang::inject(set_props(x, !!!s))
+}
+
+## Rotate label ----
+# A label moves with its center but keeps its angle, so its text stays as
+# it was set (decided 2026-12-09).
+S7::method(rotate, list(ob_label, ob_angle_or_numeric)) <- function(
+  x,
+  theta,
+  origin = ob_point(0, 0),
+  ...
+) {
+  x@center <- rotate(x@center, theta, origin = origin)
   s <- rlang::list2(...)
   rlang::inject(set_props(x, !!!s))
 }

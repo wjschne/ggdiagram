@@ -9,7 +9,8 @@ nudge(object, x, y, ...)
 \arguments{
 \item{object}{object}
 
-\item{x}{nudge right and left}
+\item{x}{nudge right and left, or an \code{\link{ob_point}} giving both
+distances (then omit \code{y})}
 
 \item{y}{nudge up and down}
 
@@ -19,10 +20,14 @@ nudge(object, x, y, ...)
 object of same class as \code{object}
 }
 \description{
-Move an object
+Moves a shape, with its label, by \code{x} and \code{y}, or by an \code{\link{ob_point}}.
+Polygons, paths, and Bézier curves move every point. For an object
+holding several shapes, give one distance for all of them or one per
+shape (e.g., \code{nudge(p, x = c(0, 2))}).
 }
 \examples{
 ob_circle() |> nudge(x = 2)
+ob_circle() |> nudge(ob_point(2, 1))
 # Alternative to nudge:
 ob_circle() + ob_point(2, 0)
 }

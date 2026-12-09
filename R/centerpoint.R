@@ -398,6 +398,14 @@ S7::method(
   move_label(object, \(p) p + d)
 }
 
+S7::method(
+  nudge,
+  list(centerpoint, ob_point, S7::class_missing)
+) <- function(object, x, y) {
+  object@center <- object@center + x
+  move_label(object, \(p) p + x)
+}
+
 # Labels of shapes with a center ----
 
 #' Make the label of a shape with a center

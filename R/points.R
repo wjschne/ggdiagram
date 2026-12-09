@@ -652,6 +652,13 @@ S7::method(
   object + ob_point(0, y)
 }
 
+S7::method(
+  nudge,
+  list(ob_point, ob_point, S7::class_missing)
+) <- function(object, x, y) {
+  object + x
+}
+
 S7::method(ob_array, ob_point) <- function(
   x,
   k = 2,

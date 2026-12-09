@@ -817,6 +817,69 @@ ob_point_list <- S7::new_union(
   ob_polygon
 )
 
+# Nudging polygons, paths, and Bézier curves ----
+
+#' Move every point of a polygon, path, or Bézier curve by `d`
+#'
+#' `d` holds one point for all the shapes or one point per shape.
+#' @keywords internal
+#' @noRd
+point_list_nudge <- function(object, d, call = rlang::caller_env()) {
+  n <- length(object@p)
+  if (!(d@length %in% c(1L, n))) {
+    cli::cli_abort(
+      c(
+        "The distance to move must have 1 point or 1 per shape ({n}), not {d@length}.",
+        i = "Give {.arg x} and {.arg y} (or the {.cls ob_point}) one value, or one per shape."
+      ),
+      call = call
+    )
+  }
+  ds <- if (d@length == 1L) rep(list(d), n) else unbind(d)
+  object@p <- purrr::map2(object@p, ds, \(pp, dd) pp + dd)
+  move_label(object, \(p) p + d)
+}
+
+S7::method(
+  nudge,
+  list(ob_point_list, S7::class_numeric, S7::class_numeric)
+) <- function(object, x, y) {
+  point_list_nudge(object, ob_point(x, y), call = rlang::caller_env())
+}
+
+S7::method(
+  nudge,
+  list(ob_point_list, S7::class_numeric, S7::class_missing)
+) <- function(object, x, y) {
+  point_list_nudge(object, ob_point(x, 0), call = rlang::caller_env())
+}
+
+S7::method(
+  nudge,
+  list(ob_point_list, S7::class_missing, S7::class_numeric)
+) <- function(object, x, y) {
+  point_list_nudge(object, ob_point(0, y), call = rlang::caller_env())
+}
+
+S7::method(
+  nudge,
+  list(ob_point_list, ob_point, S7::class_missing)
+) <- function(object, x, y) {
+  point_list_nudge(object, x, call = rlang::caller_env())
+}
+
+S7::method(`+`, list(ob_point_list, ob_point)) <- function(e1, e2) {
+  point_list_nudge(e1, e2, call = rlang::caller_env())
+}
+
+S7::method(`-`, list(ob_point_list, ob_point)) <- function(e1, e2) {
+  point_list_nudge(e1, e2 * -1, call = rlang::caller_env())
+}
+
+S7::method(`+`, list(ob_point, ob_point_list)) <- function(e1, e2) {
+  point_list_nudge(e2, e1, call = rlang::caller_env())
+}
+
 S7::method(get_tibble, ob_ngon) <- function(x) {
   d <- x@tibble |>
     dplyr::rename(x0 = x, y0 = y)

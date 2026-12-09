@@ -77,3 +77,20 @@ test_that("a sloped segment label turns with the segment", {
   # a label that is not sloped keeps its angle
   expect_equal(rotate(s, 45)@label@angle, s@label@angle)
 })
+
+test_that("rotate() moves a label's center and keeps its angle and size", {
+  l <- ob_label(
+    c("a", "b"),
+    center = ob_point(c(1, 3), c(0, 2)),
+    angle = 30,
+    size = 20
+  )
+  o <- ob_point(1, 2)
+  r <- rotate(l, 90, origin = o)
+  expect_equal(r@center@xy, rotate(l@center, 90, origin = o)@xy)
+  expect_equal(r@center@xy, ob_point(c(3, 1), c(2, 4))@xy)
+  expect_equal(r@angle, l@angle)
+  expect_equal(r@size, l@size)
+  expect_equal(r@label, l@label)
+  expect_equal(rotate(l, 90, color = "red")@color, "red")
+})

@@ -171,15 +171,52 @@ test_that("inside", {
 
 test_that("labels move with nudged shapes", {
   shapes <- labeled_shapes()
-  # nudge() has no methods for polygons, paths, and Bezier curves
-  keep <- !names(shapes) %in% c("polygon", "bezier", "path")
-  for (nm in names(shapes)[keep]) {
+  for (nm in names(shapes)) {
     s <- shapes[[nm]]
     l0 <- drawn_label_xy(s)
     expect_equal(drawn_label_xy(nudge(s, 1, 2)), l0 + c(1, 2), label = nm)
     expect_equal(drawn_label_xy(nudge(s, x = 1)), l0 + c(1, 0), label = nm)
     expect_equal(drawn_label_xy(nudge(s, y = 2)), l0 + c(0, 2), label = nm)
+    expect_equal(
+      drawn_label_xy(nudge(s, ob_point(1, 2))),
+      l0 + c(1, 2),
+      label = nm
+    )
+    expect_equal(drawn_label_xy(s + ob_point(1, 2)), l0 + c(1, 2), label = nm)
   }
+})
+
+test_that("nudge() moves every point of polygons, paths, and Bezier curves", {
+  pts <- ob_point(c(0, 1, 1), c(0, 0, 1))
+  for (s in list(ob_polygon(pts), ob_path(pts), ob_bezier(pts))) {
+    expect_equal(nudge(s, 1, 2)@p[[1]]@xy, (pts + ob_point(1, 2))@xy)
+    expect_equal(nudge(s, x = 1)@p[[1]]@xy, (pts + ob_point(1, 0))@xy)
+    expect_equal(nudge(s, y = 2)@p[[1]]@xy, (pts + ob_point(0, 2))@xy)
+    expect_equal(nudge(s, ob_point(1, 2))@p[[1]]@xy, (pts + ob_point(1, 2))@xy)
+    expect_equal((s + ob_point(1, 2))@p[[1]]@xy, (pts + ob_point(1, 2))@xy)
+    expect_equal((ob_point(1, 2) + s)@p[[1]]@xy, (pts + ob_point(1, 2))@xy)
+    expect_equal((s - ob_point(1, 2))@p[[1]]@xy, (pts - ob_point(1, 2))@xy)
+  }
+  # one distance per shape
+  two <- ob_polygon(list(pts, pts + ob_point(5, 0)))
+  moved <- nudge(two, x = c(0, 10))
+  expect_equal(moved@p[[1]]@xy, pts@xy)
+  expect_equal(moved@p[[2]]@xy, (pts + ob_point(15, 0))@xy)
+  expect_error(nudge(two, x = 1:3), "1 point or 1 per shape")
+})
+
+test_that("nudge() takes an ob_point for shapes with a center, labels, and points", {
+  p <- ob_point(1, 2)
+  c1 <- nudge(ob_circle(ob_point(3, 4), label = "L"), p)
+  expect_equal(c1@center@xy, ob_point(4, 6)@xy)
+  expect_equal(c1@label@center@xy, ob_point(4, 6)@xy)
+  expect_equal(nudge(ob_point(3, 4), p)@xy, ob_point(4, 6)@xy)
+  l <- ob_label("a", center = ob_point(3, 4), angle = 30)
+  expect_equal(nudge(l, p)@center@xy, ob_point(4, 6)@xy)
+  expect_equal((l + p)@center@xy, ob_point(4, 6)@xy)
+  expect_equal((p + l)@center@xy, ob_point(4, 6)@xy)
+  expect_equal((l - p)@center@xy, ob_point(2, 2)@xy)
+  expect_equal((l + p)@angle, l@angle)
 })
 
 test_that("adding a point to a segment keeps its label and id", {

@@ -447,12 +447,18 @@ S7::method(get_tibble_defaults, S7::class_any) <- function(x) {
 
 #' Move an object
 #'
+#' Moves a shape, with its label, by `x` and `y`, or by an [`ob_point`].
+#' Polygons, paths, and Bézier curves move every point. For an object
+#' holding several shapes, give one distance for all of them or one per
+#' shape (e.g., `nudge(p, x = c(0, 2))`).
 #' @param object object
-#' @param x nudge right and left
+#' @param x nudge right and left, or an [`ob_point`] giving both
+#'   distances (then omit `y`)
 #' @param y nudge up and down
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> properties passed to style
 #' @examples
 #' ob_circle() |> nudge(x = 2)
+#' ob_circle() |> nudge(ob_point(2, 1))
 #' # Alternative to nudge:
 #' ob_circle() + ob_point(2, 0)
 #' @export

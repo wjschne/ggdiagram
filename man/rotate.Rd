@@ -19,7 +19,9 @@ rotate(x, theta, ..., origin = ob_point(0, 0))
 shape object
 }
 \description{
-Rotate an object in 2 dimensions
+Turns an object about \code{origin}. Its label moves with it. A label rotated
+on its own (an \code{\link{ob_label}}) moves its center and keeps its angle, so its
+text reads as before.
 }
 \examples{
 r <- ob_rectangle(x = 2, width = 2, height = 1)

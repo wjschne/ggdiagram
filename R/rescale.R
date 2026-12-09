@@ -2,6 +2,9 @@
 
 #' Rescale an object in 2 dimensions
 #'
+#' Scales an object's size and its distance from `origin`, which stays
+#' fixed. Its label moves with it. A label rescaled on its own (an
+#' [`ob_label`]) moves its center and keeps its font size.
 #' @param x object
 #' @param scale numeric value by which the object is rescaled
 #' @param origin length 2 vector or point from which scaling occurs
@@ -132,6 +135,17 @@ S7::method(rescale, ob_function) <- function(
   x@origin <- rescale(x@origin, scale = scale, origin = origin)
   x@x_scale <- x@x_scale * scale
   x@y_scale <- x@y_scale * scale
+  x
+}
+
+## Rescale ob_label ----
+# A label moves with its center but keeps its size (decided 2026-12-09).
+S7::method(rescale, ob_label) <- function(
+  x,
+  scale = 1,
+  origin = ob_point(0, 0)
+) {
+  x@center <- rescale(x@center, scale = scale, origin = origin)
   x
 }
 

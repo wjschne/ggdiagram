@@ -17,7 +17,9 @@ rescale(x, scale = 1, origin = ob_point(0, 0))
 shape object
 }
 \description{
-Rescale an object in 2 dimensions
+Scales an object's size and its distance from \code{origin}, which stays
+fixed. Its label moves with it. A label rescaled on its own (an
+\code{\link{ob_label}}) moves its center and keeps its font size.
 }
 \examples{
 r <- ob_rectangle(width = 2, height = 1, fill = NA, color = "black")

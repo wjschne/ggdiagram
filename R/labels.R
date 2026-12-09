@@ -648,6 +648,29 @@ S7::method(
   object
 }
 
+S7::method(
+  nudge,
+  list(ob_label, ob_point, S7::class_missing)
+) <- function(object, x, y) {
+  object@center <- object@center + x
+  object
+}
+
+S7::method(`+`, list(ob_label, ob_point)) <- function(e1, e2) {
+  e1@center <- e1@center + e2
+  e1
+}
+
+S7::method(`-`, list(ob_label, ob_point)) <- function(e1, e2) {
+  e1@center <- e1@center - e2
+  e1
+}
+
+S7::method(`+`, list(ob_point, ob_label)) <- function(e1, e2) {
+  e2@center <- e2@center + e1
+  e2
+}
+
 
 # Arrays of labels ----
 

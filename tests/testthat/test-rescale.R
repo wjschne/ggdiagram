@@ -222,3 +222,12 @@ test_that("labels move with their shapes", {
     \(p) rescale(p, 2, origin = o)
   )
 })
+
+test_that("rescale() moves a label's center and keeps its size and angle", {
+  l <- ob_label("a", center = ob_point(3, 4), angle = 30, size = 20)
+  r <- rescale(l, 2, origin = ob_point(1, 2))
+  expect_equal(r@center@xy, ob_point(5, 6)@xy)
+  expect_equal(r@size, l@size)
+  expect_equal(r@angle, l@angle)
+  expect_equal(rescale(l, 2)@center@xy, ob_point(6, 8)@xy)
+})
