@@ -553,6 +553,11 @@ S7::method(as.geom, ob_label) <- function(x, ...) {
   # NA labels are placeholders for unlabeled objects (e.g., from binding
   # labeled and unlabeled segments); drawing them would only make ggplot2
   # warn about missing values
+  # a label with no text (e.g., a covariance without an estimate) has no
+  # `label` column
+  if (!("label" %in% names(d))) {
+    return(list())
+  }
   d <- d[!is.na(d$label), , drop = FALSE]
   if (nrow(d) == 0) {
     return(list())

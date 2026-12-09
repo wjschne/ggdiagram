@@ -11,6 +11,7 @@ ob_covariance(
   theta = 45,
   bend = 0,
   looseness = 1,
+  curve = c("bezier", "arc"),
   arrow_head = the$arrow_head,
   arrowhead_length = 7,
   resect = 2,
@@ -26,6 +27,7 @@ ob_covariance(
   theta = 45,
   bend = 0,
   looseness = 1,
+  curve = c("bezier", "arc"),
   arrow_head = the$arrow_head,
   arrowhead_length = 7,
   resect = 2,
@@ -46,6 +48,13 @@ ob_covariance(
 
 \item{looseness}{distance of control points as a ratio of the distance to the object's center (e.g., in a circle of radius 1, looseness = 1.5 means that that the control points will be 1.5 units from the start and end points.)}
 
+\item{curve}{the kind of curve: \code{"bezier"} (the default), a Bézier curve
+shaped by \code{looseness} and \code{bend}, or \code{"arc"}, a circular arc that leaves
+\code{x} in the direction set by \code{theta} (or \code{where}) and reaches \code{y}. Between
+objects of the same size, the arc meets both at \code{theta}, so the default
+of 45 degrees makes a quarter circle. \code{looseness} and \code{bend} do not
+apply to arcs.}
+
 \item{arrow_head}{A 2-column matrix of polygon points}
 
 \item{arrowhead_length}{Determines the size of the arrow ornaments. This parameter becomes the \code{length} parameter in ggarrow functions. Numeric values set the ornament size relative to the linewidth. A \link[grid:unit]{grid::unit} value sets the ornament size in an absolute manner. Segments, paths, Bezier curves, arcs, and connectors default to 7.}
@@ -57,7 +66,8 @@ ob_covariance(
 \item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> properties passed to style}
 }
 \value{
-An \code{\link{ob_bezier}} object
+An \code{\link{ob_bezier}} object, or an \code{\link{ob_arc}} object with
+\code{curve = "arc"}
 }
 \description{
 Creates double-headed arrow paths indicating variance
@@ -77,4 +87,9 @@ ggdiagram() +
   ob_covariance(x = x[1],
                 y = x[2],
                 label = ob_label("A"))
+
+# A circular arc instead of a Bezier curve
+ggdiagram() +
+  x +
+  ob_covariance(x[1], x[2], curve = "arc", label = ob_label("A"))
 }

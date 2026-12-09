@@ -201,6 +201,7 @@ other objects let arguments win, and defaults such as `n = 360` and
 | Distortion of an arrow (ggarrow) | `distort` | empty |
 | Draw the arrowhead on an arrow that is too short | `force_arrow` | empty (`FALSE`) |
 | Control-point distance of a curve | `looseness` | `1` |
+| Kind of curve a function draws | `curve` | `c("bezier", "arc")` in `ob_covariance()` |
 | Rotation of control points | `bend` | `0` |
 | Identifier of each shape | `id` | `character(0)` |
 | Length of each hatch mark, centered on the line | `height` in `@hatch()` | `0.1` |

@@ -223,6 +223,92 @@ S7::method(ob_variance, centerpoint) <- function(
   ))
 }
 
+# Covariances drawn as arcs ----
+
+#' Warn about Bezier settings given to a covariance arc
+#' @keywords internal
+#' @noRd
+covariance_arc_check <- function(curve, bend, looseness, call) {
+  if (curve != "arc") {
+    return(invisible())
+  }
+  given <- c(
+    bend = any(c(bend) != 0),
+    looseness = any(looseness != 1)
+  )
+  if (any(given)) {
+    ignored <- names(given)[given]
+    cli::cli_warn(
+      c(
+        "{.arg {ignored}} {cli::qty(length(ignored))}do{?es/} not apply to arcs, so {?it is/they are} ignored.",
+        i = "Use {.arg theta} (or {.arg where}) to set how round the arc is."
+      ),
+      call = call
+    )
+  }
+  invisible()
+}
+
+#' The arc of a covariance from its end points and starting direction
+#'
+#' A circular arc from `s` to `e` that leaves `s` in direction `dir` meets
+#' the chord at the same angle (`phi`) at both ends, and its central angle
+#' is `2 * phi`.
+#' @param p a list with, for each covariance, `s` and `e` (`ob_point`s) and
+#'   `dir` (an `ob_angle`)
+#' @keywords internal
+#' @noRd
+covariance_arc <- function(
+  p,
+  label,
+  arrow_head,
+  arrowhead_length,
+  resect,
+  style,
+  dots,
+  call
+) {
+  # lapply(), not purrr::map(), which would wrap the error below (CODE-2)
+  parts <- lapply(p, \(pp) {
+    chord <- pp$e - pp$s
+    # signed angle (in turns) from the chord to the direction of departure
+    phi <- ((c(degree(pp$dir)) - c(degree(chord@theta)) + 0.5) %% 1) - 0.5
+    if (abs(phi) < 1e-9 || abs(abs(phi) - 0.5) < 1e-9) {
+      cli::cli_abort(
+        c(
+          "A covariance arc cannot leave along the line between the objects.",
+          i = "Give {.arg theta} a value between 0 and 180 degrees, not 0 or 180."
+        ),
+        call = call
+      )
+    }
+    r <- chord@r / (2 * abs(sinpi(2 * phi)))
+    # the center is beside s, on the side toward which the arc turns
+    center <- pp$s + ob_polar(degree(pp$dir) - sign(phi) * degree(90), r = r)
+    start <- c(degree((pp$s - center)@theta))
+    end <- c(degree((pp$e - center)@theta))
+    # an arc that leaves to the left of the chord turns clockwise
+    if (phi > 0 && end > start) end <- end - 1
+    if (phi < 0 && end < start) end <- end + 1
+    list(x = center@x, y = center@y, r = r, start = start, end = end)
+  })
+  get <- \(nm) vapply(parts, \(pp) pp[[nm]], numeric(1))
+  rlang::inject(ob_arc(
+    center = ob_point(get("x"), get("y")),
+    radius = get("r"),
+    start = turn(get("start")),
+    end = turn(get("end")),
+    label = label,
+    label_sloped = FALSE,
+    arrow_head = arrow_head,
+    arrow_fins = arrow_head,
+    arrowhead_length = arrowhead_length,
+    resect = resect,
+    style = style,
+    !!!dots
+  ))
+}
+
 #' @name ob_covariance
 #' @export
 #' @rdname ob_covariance
@@ -232,6 +318,11 @@ S7::method(ob_variance, centerpoint) <- function(
 #'   ob_covariance(x = x[1],
 #'                 y = x[2],
 #'                 label = ob_label("A"))
+#'
+#' # A circular arc instead of a Bezier curve
+#' ggdiagram() +
+#'   x +
+#'   ob_covariance(x[1], x[2], curve = "arc", label = ob_label("A"))
 S7::method(ob_covariance, list(centerpoint, centerpoint)) <- function(
   x,
   y,
@@ -239,12 +330,15 @@ S7::method(ob_covariance, list(centerpoint, centerpoint)) <- function(
   theta = 45,
   bend = 0,
   looseness = 1,
+  curve = c("bezier", "arc"),
   arrow_head = the$arrow_head,
   arrowhead_length = 7,
   resect = 2,
   style = S7::class_missing,
   ...
 ) {
+  curve <- rlang::arg_match(curve, error_call = rlang::caller_env())
+  covariance_arc_check(curve, bend, looseness, call = rlang::caller_env())
   if (!S7::S7_inherits(where, ob_angle) && !is.null(where)) {
     where <- degree(where)
   }
@@ -272,6 +366,11 @@ S7::method(ob_covariance, list(centerpoint, centerpoint)) <- function(
       }
       s <- xx@point_at(x_angle)
       e <- yy@point_at(y_angle)
+      if (curve == "arc") {
+        # the arc leaves along the normal at s, as the Bezier curve does
+        dir <- (xx@normal_at(theta = x_angle, distance = 1) - s)@theta
+        return(list(s = s, e = e, dir = dir))
+      }
       m_dist <- looseness * (s - e)@r / 2
 
       bind(c(
@@ -300,6 +399,19 @@ S7::method(ob_covariance, list(centerpoint, centerpoint)) <- function(
       l <- ob_label(l)
     }
     dots$label <- NULL
+  }
+
+  if (curve == "arc") {
+    return(covariance_arc(
+      p,
+      label = l,
+      arrow_head = arrow_head,
+      arrowhead_length = arrowhead_length,
+      resect = resect,
+      style = style,
+      dots = dots,
+      call = rlang::caller_env()
+    ))
   }
 
   # The generic has put the defaults of unsupplied arguments (and fins that

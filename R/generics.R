@@ -62,10 +62,17 @@ ob_variance <- S7::new_generic(
 #' @param theta when `where` is `NULL`, the angle between the line from `x` to `y` and the direction in which the curve leaves `x` (and, mirrored, enters `y`). Larger angles make a rounder curve that meets the objects farther from the line between them. Defaults to 45 degrees. Can be numeric (degrees), [degree], [radian], or [turn].
 #' @param looseness distance of control points as a ratio of the distance to the object's center (e.g., in a circle of radius 1, looseness = 1.5 means that that the control points will be 1.5 units from the start and end points.)
 #' @param bend Angle by which the control points are rotated. Can be numeric (degrees), [degree], [radian], [turn], or named direction (e.g., "northwest", "east", "below", "left"). Defaults to 0
+#' @param curve the kind of curve: `"bezier"` (the default), a Bézier curve
+#'   shaped by `looseness` and `bend`, or `"arc"`, a circular arc that leaves
+#'   `x` in the direction set by `theta` (or `where`) and reaches `y`. Between
+#'   objects of the same size, the arc meets both at `theta`, so the default
+#'   of 45 degrees makes a quarter circle. `looseness` and `bend` do not
+#'   apply to arcs.
 #' @inherit ob_style params
 #' @param style an [ob_style] object. Supplied arguments and `...` override it, and it overrides the defaults.
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> properties passed to style
-#' @returns An [`ob_bezier`] object
+#' @returns An [`ob_bezier`] object, or an [`ob_arc`] object with
+#'   `curve = "arc"`
 #' @export
 ob_covariance <- S7::new_generic(
   "ob_covariance",
@@ -77,6 +84,7 @@ ob_covariance <- S7::new_generic(
     theta = 45,
     bend = 0,
     looseness = 1,
+    curve = c("bezier", "arc"),
     arrow_head = the$arrow_head,
     arrowhead_length = 7,
     resect = 2,

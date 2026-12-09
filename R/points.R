@@ -688,12 +688,15 @@ S7::method(ob_covariance, list(ob_point, ob_point)) <- function(
   theta = 45,
   bend = 0,
   looseness = 1,
+  curve = c("bezier", "arc"),
   arrow_head = the$arrow_head,
   arrowhead_length = 7,
   resect = 2,
   style = S7::class_missing,
   ...
 ) {
+  curve <- rlang::arg_match(curve, error_call = rlang::caller_env())
+  covariance_arc_check(curve, bend, looseness, call = rlang::caller_env())
   if (!S7::S7_inherits(where, ob_angle) && !is.null(where)) {
     where <- degree(where)
   }
@@ -717,6 +720,9 @@ S7::method(ob_covariance, list(ob_point, ob_point)) <- function(
       }
       s <- xx
       e <- yy
+      if (curve == "arc") {
+        return(list(s = s, e = e, dir = x_angle))
+      }
       m_dist <- looseness * (s - e)@r / 2
 
       bind(c(
@@ -746,6 +752,19 @@ S7::method(ob_covariance, list(ob_point, ob_point)) <- function(
       l <- ob_label(l)
     }
     dots$label <- NULL
+  }
+
+  if (curve == "arc") {
+    return(covariance_arc(
+      p,
+      label = l,
+      arrow_head = arrow_head,
+      arrowhead_length = arrowhead_length,
+      resect = resect,
+      style = style,
+      dots = dots,
+      call = rlang::caller_env()
+    ))
   }
 
   # The generic has put the defaults of unsupplied arguments (and fins that

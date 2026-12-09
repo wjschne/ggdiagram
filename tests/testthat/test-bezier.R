@@ -383,3 +383,76 @@ test_that("ob_covariance uses arrowhead_length", {
   cv_d <- ob_covariance(ob_circle(), ob_circle(x = 3), distort = "sinewave")
   expect_equal(arrow_geom_params(cv_d)$distort, "sinewave")
 })
+
+test_that("ob_covariance(curve = \"arc\") draws a circular arc", {
+  x <- ob_circle(ob_point(c(-2, 2), 0))
+  a <- ob_covariance(x[1], x[2], curve = "arc")
+  b <- ob_covariance(x[1], x[2])
+  expect_true(S7::S7_inherits(a, ob_arc))
+  # it starts and ends where the Bezier curve does
+  expect_equal(a@start_point@xy, b@p[[1]][1]@xy)
+  expect_equal(a@end_point@xy, b@p[[1]][4]@xy)
+  # it leaves at theta (45 degrees) from the line between the circles, so
+  # it is a quarter circle
+  expect_equal(a@tangent_at(a@start_point)@slope, 1)
+  expect_equal(abs(a@end@degree - a@start@degree), 90)
+  expect_equal(
+    abs(ob_covariance(x[1], x[2], curve = "arc", theta = 90)@end@degree -
+      ob_covariance(x[1], x[2], curve = "arc", theta = 90)@start@degree),
+    180
+  )
+  # it bulges to the same side as the Bezier curve, and a negative theta
+  # turns it over
+  expect_gt(midpoint(a)@y, 0)
+  expect_lt(midpoint(ob_covariance(x[1], x[2], curve = "arc", theta = -45))@y, 0)
+  # between points
+  pa <- ob_covariance(ob_point(0, 0), ob_point(2, 0), curve = "arc")
+  expect_equal(pa@center@xy, ob_point(1, -1)@xy)
+  expect_equal(pa@radius, sqrt(2))
+  # vectorized, with labels, styles, and the covariance defaults
+  v <- ob_covariance(
+    x[c(1, 1)],
+    ob_circle(ob_point(c(2, 0), c(0, 3))),
+    curve = "arc",
+    label = c("a", "b"),
+    color = "red",
+    style = ob_style(color = "blue", linewidth = 2)
+  )
+  expect_equal(v@length, 2)
+  expect_equal(v@label@label, c("a", "b"))
+  expect_equal(unique(v@color), "red")
+  expect_equal(unique(v@linewidth), 2)
+  expect_equal(unique(v@arrowhead_length), 7)
+  expect_equal(unique(v@resect), 2)
+  expect_equal(v@arrow_fins, v@arrow_head)
+})
+
+test_that("ob_covariance(curve = \"arc\") warns and errors clearly", {
+  x <- ob_circle(ob_point(c(-2, 2), 0))
+  expect_warning(
+    ob_covariance(x[1], x[2], curve = "arc", looseness = 2, bend = 10),
+    "`bend` and `looseness` do not apply to arcs"
+  )
+  expect_warning(
+    ob_covariance(x[1], x[2], curve = "arc", looseness = 2),
+    "`looseness` does not apply to arcs, so it is ignored"
+  )
+  expect_error(
+    ob_covariance(x[1], x[2], curve = "arc", theta = 0),
+    "cannot leave along the line"
+  )
+  expect_error(ob_covariance(x[1], x[2], curve = "arcs"), "must be one of")
+})
+
+test_that("path diagrams can draw covariances as arcs", {
+  dg <- path_diagram(
+    "visual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6\nvisual ~~ .3*textual",
+    covariance = redefault(ob_covariance, curve = "arc")
+  )
+  expect_true(S7::S7_inherits(dg@covariances, ob_arc))
+  dg2 <- restyle(dg, "covariances", theta = 60)
+  expect_lt(dg2@covariances@radius, dg@covariances@radius)
+  # the arc is drawn with its label
+  built <- ggplot2::ggplot_build(ggdiagram() + dg2)$data
+  expect_true(any(vapply(built, \(d) any(d$label %in% "0.30"), logical(1))))
+})
