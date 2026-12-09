@@ -549,19 +549,16 @@ purrr::walk(list(base::`+`, `-`, `*`, `/`, `^`), \(operator) {
   } # nocov end
 })
 
+# Moving a segment by a point keeps its label, id, and other properties
 S7::method(`+`, list(ob_segment, ob_point)) <- function(e1, e2) {
-  # nocov start
-  e1p1 <- e1@p1 + e2
-  e1p2 <- e1@p2 + e2
-  ob_segment(e1p1, e1p2, style = e1@style)
-} # nocov end
+  e1 <- set_props(e1, p1 = e1@p1 + e2, p2 = e1@p2 + e2)
+  move_label(e1, \(p) p + e2)
+}
 
 S7::method(`-`, list(ob_segment, ob_point)) <- function(e1, e2) {
-  # nocov start
-  e1p1 <- e1@p1 - e2
-  e1p2 <- e1@p2 - e2
-  ob_segment(e1p1, e1p2, style = e1@style)
-} # nocov end
+  e1 <- set_props(e1, p1 = e1@p1 - e2, p2 = e1@p2 - e2)
+  move_label(e1, \(p) p - e2)
+}
 
 S7::method(`+`, list(ob_point, ob_segment)) <- function(e1, e2) {
   e2 + e1 # nocov

@@ -102,6 +102,11 @@ S7::method(rotate, list(ob_segment, ob_angle_or_numeric)) <- function(
   p2r <- rotate(x@p2, theta, origin = origin)
   style <- ob_style(...)
   x <- set_props(x, p1 = p1r, p2 = p2r)
+  x <- move_label(x, \(p) rotate(p, theta, origin = origin))
+  # a sloped label turns with the segment
+  if (S7::S7_inherits(x@label, ob_label) && isTRUE(all(x@label_sloped))) {
+    x@label@angle <- x@label@angle + theta
+  }
   x@style <- style
   x
 }
@@ -151,9 +156,15 @@ S7::method(rotate, list(centerpoint, ob_angle_or_numeric)) <- function(
     theta <- degree(theta)
   }
   x@center <- rotate(x@center, theta, origin = origin, ...)
+  x <- move_label(x, \(p) rotate(p, theta, origin = origin))
 
   if (S7::prop_exists(x, "angle")) {
     x@angle <- x@angle + theta
+  }
+  # an arc turns about its center as its center turns about `origin`
+  if (S7::S7_inherits(x, ob_arc)) {
+    x@start <- x@start + theta
+    x@end <- x@end + theta
   }
 
   s <- rlang::list2(...)
@@ -180,6 +191,7 @@ S7::method(rotate, list(ob_point_list, ob_angle_or_numeric)) <- function(
     xx
   }) |>
     bind()
+  x <- move_label(x, \(p) rotate(p, theta, origin = origin))
 
   s <- rlang::list2(...)
   rlang::inject(set_props(x, !!!s))

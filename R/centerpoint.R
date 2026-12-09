@@ -375,24 +375,27 @@ S7::method(
   nudge,
   list(centerpoint, S7::class_numeric, S7::class_numeric)
 ) <- function(object, x, y) {
-  object@center <- object@center + ob_point(x, y)
-  object
+  d <- ob_point(x, y)
+  object@center <- object@center + d
+  move_label(object, \(p) p + d)
 }
 
 S7::method(
   nudge,
   list(centerpoint, S7::class_numeric, S7::class_missing)
 ) <- function(object, x, y) {
-  object@center <- object@center + ob_point(x, 0)
-  object
+  d <- ob_point(x, 0)
+  object@center <- object@center + d
+  move_label(object, \(p) p + d)
 }
 
 S7::method(
   nudge,
   list(centerpoint, S7::class_missing, S7::class_numeric)
 ) <- function(object, x, y) {
-  object@center <- object@center + ob_point(0, y)
-  object
+  d <- ob_point(0, y)
+  object@center <- object@center + d
+  move_label(object, \(p) p + d)
 }
 
 # Labels of shapes with a center ----

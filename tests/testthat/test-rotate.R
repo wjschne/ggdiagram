@@ -44,3 +44,36 @@ test_that("rotate", {
 
 
 })
+
+# labels ----
+
+test_that("labels turn with their shapes", {
+  o <- ob_point(1, 2)
+  expect_labels_follow(
+    \(s) rotate(s, 90, origin = o),
+    \(p) rotate(p, 90, origin = o)
+  )
+})
+
+test_that("rotate turns an arc's start and end with its center", {
+  a <- ob_arc(ob_point(3, 4), radius = 1, start = 0, end = 90)
+  o <- ob_point(1, 2)
+  r <- rotate(a, 90, origin = o)
+  expect_equal(r@center@xy, ob_point(-1, 4)@xy)
+  expect_equal(c(r@start@degree, r@end@degree), c(90, 180))
+  expect_equal(midpoint(r)@xy, rotate(midpoint(a), 90, origin = o)@xy)
+  expect_equal(r@end_point@xy, rotate(a@end_point, 90, origin = o)@xy)
+})
+
+test_that("a sloped segment label turns with the segment", {
+  s <- ob_segment(ob_point(0, 0), ob_point(2, 2), label = "L")
+  expect_equal(rotate(s, 45)@label@angle@degree, 90)
+  s <- ob_segment(
+    ob_point(0, 0),
+    ob_point(2, 2),
+    label = ob_label("L", angle = 10),
+    label_sloped = FALSE
+  )
+  # a label that is not sloped keeps its angle
+  expect_equal(rotate(s, 45)@label@angle, s@label@angle)
+})

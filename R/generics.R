@@ -459,6 +459,21 @@ S7::method(get_tibble_defaults, S7::class_any) <- function(x) {
 #' @returns object of same class as `object`
 nudge <- S7::new_generic("nudge", c("object", "x", "y"))
 
+#' Move the stored position of an object's label
+#'
+#' Shapes such as circles, segments, arcs, and polygons store where their
+#' label goes when they are made. When the shape is moved, turned, or
+#' rescaled, `f` (a function of an `ob_point`) moves the label the same way.
+#' Objects without an `ob_label` are returned unchanged.
+#' @keywords internal
+#' @noRd
+move_label <- function(x, f) {
+  if (S7::prop_exists(x, "label") && S7::S7_inherits(x@label, ob_label)) {
+    x@label@center <- f(x@label@center)
+  }
+  x
+}
+
 # unions ----
 class_numeric_or_character <- S7::new_union(
   S7::class_numeric,

@@ -167,3 +167,30 @@ test_that("inside", {
 
 })
 
+# labels ----
+
+test_that("labels move with nudged shapes", {
+  shapes <- labeled_shapes()
+  # nudge() has no methods for polygons, paths, and Bezier curves
+  keep <- !names(shapes) %in% c("polygon", "bezier", "path")
+  for (nm in names(shapes)[keep]) {
+    s <- shapes[[nm]]
+    l0 <- drawn_label_xy(s)
+    expect_equal(drawn_label_xy(nudge(s, 1, 2)), l0 + c(1, 2), label = nm)
+    expect_equal(drawn_label_xy(nudge(s, x = 1)), l0 + c(1, 0), label = nm)
+    expect_equal(drawn_label_xy(nudge(s, y = 2)), l0 + c(0, 2), label = nm)
+  }
+})
+
+test_that("adding a point to a segment keeps its label and id", {
+  s <- ob_segment(ob_point(0, 0), ob_point(2, 2), label = "L", id = "q")
+  for (n in list(s + ob_point(1, 1), nudge(s, 1, 1))) {
+    expect_equal(n@id, "q")
+    expect_equal(n@label@label, "L")
+    expect_equal(n@label@center@xy, ob_point(2, 2)@xy)
+    expect_equal(c(n@p1@xy, n@p2@xy), c(1, 1, 3, 3))
+  }
+  m <- s - ob_point(1, 1)
+  expect_equal(m@label@center@xy, ob_point(0, 0)@xy)
+  expect_equal(m@id, "q")
+})

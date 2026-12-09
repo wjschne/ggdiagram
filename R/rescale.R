@@ -39,6 +39,7 @@ S7::method(rescale, ob_radius) <- function(
   scale = 1,
   origin = ob_point(0, 0)
 ) {
+  x <- move_label(x, \(p) rescale(p, scale = scale, origin = origin))
   x@center <- (x@center - origin) * scale + origin
   x@radius <- x@radius * scale
   x
@@ -50,6 +51,7 @@ S7::method(rescale, ob_ellipse) <- function(
   scale = 1,
   origin = ob_point(0, 0)
 ) {
+  x <- move_label(x, \(p) rescale(p, scale = scale, origin = origin))
   x@center <- (x@center - origin) * scale + origin
   x@a <- x@a * scale
   x@b <- x@b * scale
@@ -57,12 +59,24 @@ S7::method(rescale, ob_ellipse) <- function(
 }
 
 
+## Rescale arc ----
+S7::method(rescale, ob_arc) <- function(
+  x,
+  scale = 1,
+  origin = ob_point(0, 0)
+) {
+  x@center <- rescale(x@center, scale = scale, origin = origin)
+  x@radius <- x@radius * scale
+  move_label(x, \(p) rescale(p, scale = scale, origin = origin))
+}
+
 ## Rescale rectangle ----
 S7::method(rescale, ob_rectangle) <- function(
   x,
   scale = 1,
   origin = ob_point(0, 0)
 ) {
+  x <- move_label(x, \(p) rescale(p, scale = scale, origin = origin))
   x@center <- (x@center - origin) * scale + origin
   x@width <- x@width * scale
   x@height <- x@height * scale
@@ -81,7 +95,7 @@ S7::method(rescale, ob_point_list) <- function(
       rescale(x = pp, scale = s, origin = o)
     }
   )
-  x
+  move_label(x, \(p) rescale(p, scale = scale, origin = origin))
 }
 
 ## Rescale ob_segment ----
@@ -92,6 +106,7 @@ S7::method(rescale, ob_segment) <- function(
 ) {
   x@p1 <- rescale(x@p1, scale = scale, origin = origin)
   x@p2 <- rescale(x@p2, scale = scale, origin = origin)
+  x <- move_label(x, \(p) rescale(p, scale = scale, origin = origin))
   x
 }
 
