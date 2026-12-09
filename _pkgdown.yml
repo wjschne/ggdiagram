@@ -43,6 +43,7 @@ reference:
     contents:
       - circle_from_3_points
       - connect
+      - connect_elbow
       - distance
       - get_tibble
       - intersection

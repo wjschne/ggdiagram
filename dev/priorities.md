@@ -116,7 +116,9 @@ Ordered by value for the diagrams ggdiagram is used for (path diagrams, flowchar
 - [ ] **Multipart nodes** (TikZ `rectangle split`): a rectangle divided into parts, each with its own text, as in class diagrams and record-style boxes.
 - [ ] **Labels with a set width** (TikZ `text width` and `align`): text that wraps to a width, aligned left, center, or right. ggtext's `geom_textbox()` or marquee could provide it; decide together with the marquee item in the backlog.
 - [ ] **Labels beside nodes** (TikZ `label=` and `pin=`): a label placed at an angle outside a node, optionally with a line to it, without making a separate label by hand. `polar_just` covers part of this.
-- [ ] **Orthogonal connectors** (TikZ `|-` and `-|` paths): `connect()` routes with right angles, optionally with rounded corners, as in flowcharts and org charts. The `%|-%` and `%-|%` operators give the corner point, but no connector uses them.
+- [x] **Orthogonal connectors** (TikZ `|-` and `-|` paths): `connect(route = )` with `"hv"`, `"vh"`, `"hvh"`, and `"vhv"`, and the `connect_elbow()` preset (2026-12-09).
+- [ ] **Rounded corners on elbow connectors**: a corner radius for `connect(route = )`, as `vertex_radius` rounds polygons.
+- [ ] **Bézier covariances take a color from the shapes**: `ob_covariance()` without `arc_bend` gets the color of `y` (its control points carry the shapes' styles into `ob_bezier()`), while arcs get `connect()`'s default gradient. Decide which is intended and make them agree.
 - [ ] **Reflection and stretching** (TikZ `xscale`, `yscale`, `xslant`, `yslant`, and `scale=-1`): mirror an object about a line or point, and scale it differently in x and y. `rotate()` and `rescale()` exist; reflection is the most useful missing one. Decide which shapes stay in their class when stretched (a circle stretched is an ellipse).
 
 *Tier 2: valuable, but larger or less common*

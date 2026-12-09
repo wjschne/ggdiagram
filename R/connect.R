@@ -13,15 +13,23 @@
 #' every other argument (including `...`), to be passed on with
 #' `connect_points()`, and `call` is the frame of the `connect()` call, for
 #' errors.
+#' An elbow connector (a `route` other than `"straight"`) between objects
+#' that `route_anchors()` takes is made by `connect_route()` instead of `fn`.
 #' @param fn a function of `from`, `to`, `args`, and `call`
 #' @returns a function with the arguments of `connect()`
 #' @keywords internal
 #' @noRd
 connect_method <- function(fn) {
   # `from` and `to` are named here for R CMD check; formals() then gives the
-  # method all of the generic's arguments
+  # method all of the generic's arguments. Elbow connectors between objects
+  # with a center (or points) are made the same way for every method.
   method <- function(from, to) {
-    fn(from, to, connect_args(), call = rlang::caller_env())
+    args <- connect_args()
+    call <- rlang::caller_env()
+    if (routes_elbow(args) && route_anchors(from) && route_anchors(to)) {
+      return(connect_route(from, to, args, call))
+    }
+    fn(from, to, args, call = call)
   }
   formals(method) <- formals(connect)
   method
@@ -57,6 +65,7 @@ S7::method(connect, list(ob_point, ob_point)) <- function(
   arc_bend = NULL,
   from_offset = NULL,
   to_offset = NULL,
+  route = c("straight", "hv", "vh", "hvh", "vhv"),
   alpha = numeric(0),
   arrow_head = the$arrow_head,
   arrow_fins = list(),
@@ -79,7 +88,35 @@ S7::method(connect, list(ob_point, ob_point)) <- function(
   id = character(0),
   ...
 ) {
-  if (
+  route <- rlang::arg_match(route, connect_routes)
+  if (route != "straight") {
+    s <- ob_path(
+      p = route_vertices(from, to, route),
+      label = label,
+      alpha = alpha,
+      arrow_head = arrow_head,
+      arrow_fins = arrow_fins,
+      arrowhead_length = arrowhead_length,
+      length_head = length_head,
+      length_fins = length_fins,
+      color = color,
+      lineend = lineend,
+      linejoin = linejoin,
+      linewidth = linewidth,
+      linewidth_fins = linewidth_fins,
+      linewidth_head = linewidth_head,
+      linetype = linetype,
+      resect = resect,
+      resect_fins = resect_fins,
+      resect_head = resect_head,
+      stroke_color = stroke_color,
+      stroke_width = stroke_width,
+      style = style,
+      label_sloped = label_sloped,
+      id = id,
+      ...
+    )
+  } else if (
     is.null(from_offset) &&
       is.null(to_offset) &&
       (is.null(arc_bend) || all(arc_bend == 0))
@@ -433,6 +470,145 @@ S7::method(connect, list(ob_point, ob_ngon)) <-
 S7::method(connect, list(centerpoint, ob_ngon)) <-
   connect_method(connect_centerpoint_polygon)
 
+# Elbow connectors ----
+
+# An elbow connector runs in horizontal and vertical legs (`route`) between
+# the objects' centers (a brace's tip, or a point), and is cut where it
+# leaves `from` and enters `to`. The cut ends are then joined again with the
+# same route, which keeps the corners where they were (the middle leg of
+# "hvh" and "vhv" goes halfway between the cut ends).
+
+connect_routes <- c("straight", "hv", "vh", "hvh", "vhv")
+
+#' Is the connector an elbow connector?
+#' @keywords internal
+#' @noRd
+routes_elbow <- function(args) {
+  !is.null(args$route) && args$route[1] != "straight"
+}
+
+#' Can an elbow connector start or end at the object?
+#'
+#' Points, braces (at their tips), and shapes with a center and a way to find
+#' their edge.
+#' @keywords internal
+#' @noRd
+route_anchors <- function(o) {
+  S7::S7_inherits(o, ob_point) ||
+    S7::S7_inherits(o, ob_brace) ||
+    S7::S7_inherits(o, centerpoint) ||
+    S7::S7_inherits(o, ob_polygon) ||
+    S7::S7_inherits(o, ob_ngon)
+}
+
+#' Where an elbow connector starts or ends on an object
+#' @keywords internal
+#' @noRd
+route_anchor <- function(o) {
+  if (S7::S7_inherits(o, ob_point)) {
+    o
+  } else if (S7::S7_inherits(o, ob_brace)) {
+    o@tip
+  } else {
+    o@center
+  }
+}
+
+#' The points of elbow connectors, without styles
+#'
+#' @param from,to `ob_point`s, recycled to the same length
+#' @param route one of `connect_routes` other than `"straight"`
+#' @returns a list with an `ob_point` of vertices for each connector. Legs of
+#'   zero length are dropped.
+#' @keywords internal
+#' @noRd
+route_vertices <- function(from, to, route) {
+  n <- max(from@length, to@length)
+  ax <- rep_len(from@x, n)
+  ay <- rep_len(from@y, n)
+  bx <- rep_len(to@x, n)
+  by <- rep_len(to@y, n)
+  lapply(seq_len(n), \(i) {
+    a <- c(ax[i], ay[i])
+    b <- c(bx[i], by[i])
+    mx <- (a[1] + b[1]) / 2
+    my <- (a[2] + b[2]) / 2
+    v <- switch(
+      route,
+      hv = rbind(a, c(b[1], a[2]), b),
+      vh = rbind(a, c(a[1], b[2]), b),
+      hvh = rbind(a, c(mx, a[2]), c(mx, b[2]), b),
+      vhv = rbind(a, c(a[1], my), c(b[1], my), b)
+    )
+    tol <- 1e-12 * max(1, abs(v))
+    keep <- c(TRUE, abs(diff(v[, 1])) > tol | abs(diff(v[, 2])) > tol)
+    v <- v[keep, , drop = FALSE]
+    if (nrow(v) == 1L) {
+      v <- rbind(v, v)
+    }
+    ob_point(unname(v[, 1]), unname(v[, 2]))
+  })
+}
+
+#' Where a route leaves a shape
+#'
+#' @param shape a shape, or a point or brace (which are not cut)
+#' @param v the route's vertices (an `ob_point`), starting inside `shape`
+#' @returns an `ob_point`: where the route crosses the shape's edge, found
+#'   with `inside()` (by bisection along the leg that leaves it), or along
+#'   the first leg with `@point_at()` for shapes without an `inside()`
+#'   method. A route that never leaves the shape keeps its last vertex.
+#' @keywords internal
+#' @noRd
+route_exit <- function(shape, v) {
+  if (S7::S7_inherits(shape, ob_point) || S7::S7_inherits(shape, ob_brace)) {
+    return(v[1])
+  }
+  n <- v@length
+  ins <- tryCatch(inside(v, shape), error = \(e) NULL)
+  if (is.null(ins)) {
+    leg <- v[2] - v[1]
+    return(shape@point_at(leg@theta))
+  }
+  k <- which(ins < 0)[1]
+  if (is.na(k)) {
+    return(v[n])
+  }
+  lo <- c(v@x[k - 1], v@y[k - 1])
+  hi <- c(v@x[k], v@y[k])
+  for (j in seq_len(60)) {
+    mid <- (lo + hi) / 2
+    if (inside(ob_point(mid[1], mid[2]), shape) >= 0) lo <- mid else hi <- mid
+  }
+  ob_point(lo[1], lo[2])
+}
+
+#' Make an elbow connector between objects
+#' @keywords internal
+#' @noRd
+connect_route <- function(from, to, args, call) {
+  route <- args$route[1]
+  a <- route_anchor(from)
+  b <- route_anchor(to)
+  n <- max(a@length, b@length)
+  v <- route_vertices(a, b, route)
+  pieces <- \(o) if (o@length == 1L) list(o) else unbind(o)
+  from_i <- rep_len(pieces(from), n)
+  to_i <- rep_len(pieces(to), n)
+  ends <- lapply(seq_len(n), \(i) {
+    vi <- v[[i]]
+    s <- route_exit(from_i[[i]], vi)
+    e <- route_exit(to_i[[i]], vi[rev(seq_len(vi@length))])
+    c(s@x, s@y, e@x, e@y)
+  })
+  ends <- do.call(rbind, ends)
+  connect_points(
+    ob_point(ends[, 1], ends[, 2]),
+    ob_point(ends[, 3], ends[, 4]),
+    args
+  )
+}
+
 # Trimming connectors at shapes ----
 
 #' Does a connector run straight between edges?
@@ -573,3 +749,9 @@ assign_connectors <- function(x, i, value) {
 `[<-.ggdiagram::ob_arc` <- function(x, i, value) {
   assign_connectors(x, i, value)
 }
+
+# Presets ----
+
+#' @rdname connect
+#' @export
+connect_elbow <- redefault(connect, route = "hv")

@@ -129,6 +129,11 @@ parent's help page (`@rdname`) or has a short page of its own that names
 the parent.
 *Why:* a preset gets every property and method of its parent, and fixes to
 the parent reach it.
+Functions can have presets too, when the new default is meaningful with no
+other arguments: `connect_elbow()` is `connect()` with `route = "hv"`, on
+`connect()`'s help page. Choices checked with `rlang::arg_match()` in a
+function that has presets give the choices explicitly, because the preset
+changes the default.
 
 ## Arguments
 
@@ -158,7 +163,8 @@ the parent reach it.
 only when they have values. `label_sloped` follows `label`, also in
 `connect()`. Exception: `label_sloped` defaults to `TRUE` for segments,
 paths, Bezier curves, and connectors, but to `FALSE` for arcs, because
-labels along a curve read better upright.
+labels along a curve read better upright, and for elbow connectors
+(`connect(route = )`), whose labels would bend around the corners.
 
 **ARG-2: Style arguments default to empty.**
 `numeric(0)`, `character(0)`, `logical(0)`, or `list()` mean "not set":
@@ -202,7 +208,8 @@ other objects let arguments win, and defaults such as `n = 360` and
 | Distortion of an arrow (ggarrow) | `distort` | empty |
 | Draw the arrowhead on an arrow that is too short | `force_arrow` | empty (`FALSE`) |
 | Control-point distance of a curve | `looseness` | `1` |
-| Kind of curve a function draws | `curve` | `c("bezier", "arc")` in `ob_covariance()` |
+| Bulge of an arc, as a proportion of half the chord | `arc_bend` | `NULL` (no arc) in `connect()` and `ob_covariance()` |
+| How a connector runs | `route` | `c("straight", "hv", "vh", "hvh", "vhv")` in `connect()` |
 | Rotation of control points | `bend` | `0` |
 | Identifier of each shape | `id` | `character(0)` |
 | Length of each hatch mark, centered on the line | `height` in `@hatch()` | `0.1` |
