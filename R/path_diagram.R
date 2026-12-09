@@ -422,6 +422,16 @@ path_node_setter <- function(part) {
 #'   diagrams with [path_diagram()] rather than with this constructor.
 #' @seealso [path_diagram()], [restyle()], [align_labels()],
 #'   [place_path_diagram]
+#' @examples
+#' dg <- path_diagram("visual =~ .7*x1 + .8*x2 + .6*x3")
+#' dg
+#' dg@latent
+#' dg@variables
+#'
+#' # change a part with @
+#' dg@paths@color <- "gray40"
+#' dg@latent["visual"]@fill <- "gray90"
+#' ggdiagram(font_size = 14) + dg
 #' @export
 ob_path_diagram <- S7::new_class(
   name = "ob_path_diagram",
@@ -1339,7 +1349,13 @@ S7::method(
   # then a direction given unnamed fills `sep`), `sep` if `where` was.
   # `sep` is a number, so a character `sep` is the name.
   if (length(unnamed) == 0) {
-    if (is.character(where) && length(where) == 1 && where %in% x@layout$id) {
+    # A string in `where` that is no direction is taken as the name, so that
+    # a misspelled name gets the error that lists the variables.
+    if (
+      is.character(where) &&
+        length(where) == 1 &&
+        (where %in% x@layout$id || !(where %in% names(.namedpositions)))
+    ) {
       dots <- list(where)
       if (is.character(sep)) {
         where <- sep

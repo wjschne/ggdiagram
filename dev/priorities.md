@@ -6,7 +6,7 @@ Last reviewed: 2026-12-03
 
 ## Before the next CRAN release
 
-- [ ] Review `dev/CONVENTIONS.md` against the code, and decide or fix its open inconsistencies (every release).
+- [ ] Review `dev/CONVENTIONS.md` against the code, and decide or fix its open inconsistencies (every release). Reviewed 2026-12-08 for the functions added since 0.3.0: inconsistencies 15 to 17 found and resolved. Review again if more functions are added before the release.
 - [x] (Done 2026-12-03, with tests.) Fix `==` for `ob_circle`, which compares `e1@radius` with itself (`R/circles.R`), so circles with the same center and different radii are reported as equal. Add a test.
 - [x] (Done 2026-12-03, with tests.) Fix the consistency checks in `ob_line()` (`R/lines.R`): they compare `slope` with `-b / a` and `intercept` with `-c / a`, but `@slope` is `-a / b` and `@intercept` is `-c / b`, so consistent values are rejected (e.g., `ob_line(a = 1, b = 2, c = 0, slope = -0.5)`) and inconsistent ones can pass. They also use `all()`, so they flag only when every value is inconsistent. Add tests.
 - [x] (Done 2026-12-03, with clearer arguments and an example.) Fix the `@returns` of `circle_from_3_points()`, which says "ob_point object" but returns an `ob_circle`.
@@ -29,7 +29,7 @@ The articles rebuild the same structural equation model shapes with `redefault()
 
 - [x] `ob_brace()`: a curly brace between two points, with a `bend` (depth) and an optional label at its tip, for grouping indicators or marking a span. Done 2026-12-05: a class of its own (`depth`, `position` for the tip, `curvature` as the curved share of the shorter section, from all curls to square, `radius` for curls of a fixed size, `pointed = FALSE` for a bracket, `offset` to move it toward or away from its tip, label beyond the tip), drawn as a path; `connect()` uses the tip.
   - [x] Show `ob_brace()` in an article (New-object checklist, DOC-5). Done 2026-12-06: "Braces" and "Grouping objects with a brace" sections in `vignettes/articles/paths.qmd`.
-- [ ] `ob_function()` (or `ob_curve()`): a path traced from a function `f(x)` over a range, so that curves such as normal densities (now drawn with `stat_function()` and a hand-computed rescaling ratio in `gallery.qmd`) can be placed, rotated, rescaled, connected, and labeled like other objects. Decide whether it is a class of its own or a constructor that returns an `ob_path`.
+- [x] `ob_function()` (or `ob_curve()`): a path traced from a function `f(x)` over a range, so that curves such as normal densities (now drawn with `stat_function()` and a hand-computed rescaling ratio in `gallery.qmd`) can be placed, rotated, rescaled, connected, and labeled like other objects. Decide whether it is a class of its own or a constructor that returns an `ob_path`.
   - Decided 2026-12-08: a class of its own, `ob_function()` (in `R/function.R`), which keeps `f`, `xlim`, `origin`, `x_scale`, `y_scale`, and `angle`, and draws through `@path` (an `ob_path`). `@area()` returns an `ob_polygon` for shading rather than a `fill` on the curve.
   - Order (decided 2026-12-08): phases 2, 3, then 5 (the article rewrite, to test the design on a real figure), then 4.
   - [x] Phase 1 (done 2026-12-08, with tests in `test-function.R`): class, constructor, `@path`, drawing (in pieces where `f` is not finite), `str`, `[`, `bind`.

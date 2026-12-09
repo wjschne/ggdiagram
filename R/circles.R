@@ -453,8 +453,8 @@ S7::method(equation, ob_circle) <- function(
   if (length(type) == 3) {
     type <- "general"
   }
-  type <- match.arg(type)
-  output <- match.arg(output)
+  type <- rlang::arg_match(type, error_call = rlang::caller_env())
+  output <- rlang::arg_match(output, error_call = rlang::caller_env())
   myrounder <- redefault(rounder, digits = digits, output = output)
   myemphasis <- redefault(emphasis, output = output)
   mysuperscript <- redefault(superscript, output = output)

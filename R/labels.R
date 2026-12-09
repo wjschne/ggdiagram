@@ -174,7 +174,7 @@ lb_props <- list(
     }),
     place = pr_place
   ),
-  extras = list(
+  extra = list(
     plot_point = S7::new_property(
       S7::class_logical,
       validator = function(value) {
@@ -263,7 +263,7 @@ ob_label <- S7::new_class(
   properties = rlang::list2(
     !!!lb_props$primary,
     !!!lb_props$styles,
-    !!!lb_props$extras,
+    !!!lb_props$extra,
     !!!lb_props$derived,
     !!!lb_props$funs,
     !!!lb_props$info

@@ -743,10 +743,12 @@ S7::method(equation, ob_segment) <- function(
   output = c("markdown", "latex"),
   digits = 2
 ) {
+  type <- rlang::arg_match(type, error_call = rlang::caller_env())
+  output <- rlang::arg_match(output, error_call = rlang::caller_env())
   equation(
     x@line,
-    type = match.arg(type),
-    output = match.arg(output),
+    type = type,
+    output = output,
     digits = digits
   )
 }

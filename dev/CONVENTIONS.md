@@ -23,7 +23,7 @@ For a new shape (or a new preset of an existing one):
 
 - [ ] If only defaults differ from an existing shape, make it with `redefault()` instead of a new class ([CLASS-7](#classes))
 - [ ] S7 class named `ob_<noun>`, `package = "ggdiagram"`, parent from the hierarchy ([CLASS-1](#classes))
-- [ ] Properties built from a `<prefix>_props` list with primary, styles, derived, funs, and info parts ([CLASS-2](#classes))
+- [ ] Properties built from a `<prefix>_props` list with primary, extra (if any), styles, derived, funs, and info parts ([CLASS-2](#classes))
 - [ ] Constructor arguments in the standard order, with empty style defaults ([ARG](#arguments))
 - [ ] Vectorized: one object holds many shapes ([CLASS-5](#classes))
 - [ ] Methods: `str`, `get_tibble`, `get_tibble_defaults`, `[`, `as.geom` (or a `@geom` that calls it), and `place`, `connect`, `ob_array`, `rotate`, and `rescale` where they make sense ([CLASS-6](#classes))
@@ -64,6 +64,7 @@ parts, in this order, spliced into `properties` with `rlang::list2(!!!...)`:
 | Part | Holds |
 |---|---|
 | `primary` | The geometry the user sets (e.g., `radius`) |
+| `extra` | Other arguments that are neither geometry nor style, such as `label` and `label_sloped` (only in shapes that have them) |
 | `styles` | `ob_style@properties[<prefix>_styles]` (CLASS-3) |
 | `derived` | Computed values with getters (e.g., `area`, `bounding_box`, `length`, `polygon`, `style`, `tibble`) |
 | `funs` | Functions of the object (CLASS-4) |
@@ -226,8 +227,14 @@ A `where` or angle argument accepts a number (degrees), an `ob_angle`
 `"northwest"`), or a relative name (`"right"`, `"above"`, `"below"`,
 `"left"`).
 
-**ARG-5: Choices are character vectors resolved with `match.arg()`.**
+**ARG-5: Choices are character vectors resolved with `rlang::arg_match()`.**
 The first element is the default (e.g., `output = c("markdown", "latex")`).
+Pass `error_call` as CODE-2 says for errors: `rlang::caller_env()` in an
+S7 method, and the helper's `call` argument in an internal helper.
+*Why:* `match.arg()` errors with base `stop()` and names `match.arg()`,
+not the user's function. Unlike `match.arg()`, `rlang::arg_match()` does
+not accept partial names (`"gen"` for `"general"`); it suggests the full
+one.
 
 **ARG-6: Argument and property names are snake_case.**
 Exceptions: ggplot2 and ggtext names kept as those packages spell them
@@ -389,6 +396,8 @@ Resolved on 2026-12-05, later: 13 (`ob_label()` read a number given as `polar_ju
 Resolved on 2026-12-05, later still: 14 (a Bézier curve's `midpoint()` read `position` as the curve's parameter; it now measures along the length, as paths, segments, arcs, and labels do, recorded under CLASS-5).
 
 Resolved on 2026-12-05, last: 12 (`height` in `@hatch()` was the length of each mark for arcs but half of it for segments; it is now the length for both, default 0.1, recorded under ARG-3).
+
+Resolved in the release review on 2026-12-08, which checked the functions added since 0.3.0 (`ob_brace()`, `ob_function()`, the SEM presets, `path_diagram()`, `ob_path_diagram`, `restyle()`, `align_labels()`, and `place()` for diagrams) and swept the code for the rules that can be searched for (`stop()`, `%>%`, `package = "ggdiagram"`, non-ASCII code, examples, `_pkgdown.yml`): 15 (the `extra` part of the property lists, recorded under CLASS-2, and `ob_label`'s `extras` renamed to `extra`), 16 (choices resolved with `rlang::arg_match()`, recorded under ARG-5; the 17 `match.arg()` calls were converted), and 17 (examples on the `ob_path_diagram` help page, as DOC-3 asks).
 
 No inconsistencies are open. Add new ones to this table.
 

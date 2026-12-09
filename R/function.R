@@ -153,7 +153,7 @@ fn_points_at_u <- function(d, i, u) {
 # by curve, then value by value, in order along the curve
 fn_point_at <- function(object, value, axis = c("x", "y"),
                         call = rlang::caller_env()) {
-  axis <- match.arg(axis)
+  axis <- rlang::arg_match(axis, error_call = call)
   if (!is.numeric(value)) {
     cli::cli_abort(
       "{.arg {axis}} must be numeric, not {.obj_type_friendly {value}}.",

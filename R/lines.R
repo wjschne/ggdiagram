@@ -96,8 +96,8 @@ abline_aesthetics <-
           output = c("markdown", "latex"),
           digits = 2
         ) {
-          type <- match.arg(type)
-          output <- match.arg(output)
+          type <- rlang::arg_match(type)
+          output <- rlang::arg_match(output)
           equation(self, type = type, output = output, digits = digits)
         }
       }),
@@ -403,8 +403,8 @@ S7::method(equation, ob_line) <- function(
   output = c("markdown", "latex"),
   digits = 2
 ) {
-  type <- match.arg(type)
-  output <- match.arg(output)
+  type <- rlang::arg_match(type, error_call = rlang::caller_env())
+  output <- rlang::arg_match(output, error_call = rlang::caller_env())
   ex <- emphasis("x", output)
   ey <- emphasis("y", output)
   et <- emphasis("t", output)

@@ -438,6 +438,7 @@ test_that("place() takes a shape as from, and stops for bad input", {
   expect_equal(a@observed["x1"]@center@xy, b@observed["x1"]@center@xy)
   expect_lt(a@observed["x1"]@center@x, dg@latent["visual"]@center@x)
   expect_error(place(dg, "x99", from = "visual", where = "left"), "name of a variable")
+  expect_error(place(dg, "x99", from = "visual"), "not \"x99\"")
   expect_error(place(dg, "x1", from = "nope"), "must be the name of a variable")
   expect_error(place(dg, from = "visual"), "one variable to move")
 })

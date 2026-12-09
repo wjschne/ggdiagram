@@ -534,7 +534,7 @@ subscript <- function(
   subscript = seq_along(x),
   output = c("markdown", "latex")
 ) {
-  output <- match.arg(output)
+  output <- rlang::arg_match(output)
   if (output == "markdown") {
     paste0(x, "<sub>", subscript, "</sub>")
   } else {
@@ -556,7 +556,7 @@ superscript <- function(
   superscript = seq_along(x),
   output = c("markdown", "latex")
 ) {
-  output <- match.arg(output)
+  output <- rlang::arg_match(output)
   if (output == "markdown") {
     paste0(x, "<sup>", superscript, "</sup>")
   } else {
@@ -1095,7 +1095,7 @@ geom_arrow_segment_maybe_gradient <- function(..., gradient = NULL) {
 #' @noRd
 expand_gradient <- function(colors, stops, space = NULL, n = 32L) {
   space <- space %||% getOption("ggdiagram.gradient_space", "oklab")
-  space <- match.arg(space, c("oklab", "oklch", "lab", "lch", "rgb"))
+  space <- rlang::arg_match(space, c("oklab", "oklch", "lab", "lch", "rgb"))
   if (space == "rgb" || length(colors) < 2L) {
     return(list(colours = colors, stops = stops))
   }
@@ -1175,7 +1175,7 @@ path_gradient_stops <- function(
   end = 0
 ) {
   space <- space %||% getOption("ggdiagram.gradient_space", "oklab")
-  space <- match.arg(space, c("oklab", "oklch", "lab", "lch", "rgb"))
+  space <- rlang::arg_match(space, c("oklab", "oklch", "lab", "lch", "rgb"))
   np <- length(x)
   if (np < 2L || length(colors) < 2L) {
     return(NULL)

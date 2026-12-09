@@ -674,7 +674,7 @@ rounder <- function(
     add = FALSE,
     output = c("markdown", "latex")
 ) {
-  output <- match.arg(output)
+  output <- rlang::arg_match(output)
   minus <- ifelse(output == "markdown", "\u2212", "-")
   # zero takes no minus sign
   if (add) {

@@ -432,7 +432,7 @@ S7::method(polar2just, S7::class_numeric) <- function(
   if (length(multiplier) == 0 || is.null(multiplier)) {
     multiplier <- 1.2
   }
-  axis <- match.arg(axis)
+  axis <- rlang::arg_match(axis, error_call = rlang::caller_env())
   if (axis == "h") {
     (((cos(x + pi) + 1) / 2) - 0.5) * multiplier + 0.5
   } else {

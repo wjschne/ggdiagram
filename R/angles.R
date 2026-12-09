@@ -1,7 +1,7 @@
 num2turn <- function(x, object_name) {
-  e2_class <- match.arg(
-    arg = object_name,
-    choices = c("degree", "radian", "turn", "ob_angle")
+  e2_class <- rlang::arg_match(
+    object_name,
+    c("degree", "radian", "turn", "ob_angle")
   )
   denominator <- switch(
     e2_class,

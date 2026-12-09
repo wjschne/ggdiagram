@@ -1,6 +1,6 @@
 # Design proposal: path diagrams from lavaan models
 
-Status: decided, 2026-12-07 (see "Decisions made" at the end). Roadmap item: `dev/priorities.md`,
+Status: decided, 2026-12-07, and built (see "Decisions made" at the end, which records later changes; the options below are kept as proposed). Roadmap item: `dev/priorities.md`,
 section 5.
 
 ## Goal
@@ -28,8 +28,8 @@ dg <- path_diagram(fit)        # build the objects
 ggdiagram() + dg              # plot them
 
 # change anything before plotting
-dg$latent["Gv"] <- nudge(dg$latent["Gv"], x = -1)
-dg$paths@color <- "gray40"
+dg <- place(dg, "x1", from = "Gv", where = "left")
+dg@paths@color <- "gray40"
 ggdiagram() + dg
 ```
 
@@ -163,7 +163,7 @@ Asking for a group or level the first version doesn't support gives a clear erro
 
 On 2026-12-07 the maintainer accepted every recommendation above, with one change: the function is named `path_diagram()` (not `sem_diagram()`). The settled design:
 
-1. **Return value:** `path_diagram()` returns a named list of objects (class `ggdiagram_path_diagram`) that is added to a plot with `+`.
+1. **Return value:** `path_diagram()` returns a named list of objects (class `ggdiagram_path_diagram`) that is added to a plot with `+`. Changed on 2026-12-08 to option C: it returns an S7 `ob_path_diagram` object, whose parts are properties read and changed with `@` (e.g., `dg@latent["Gv"]@fill <- "gray90"`). Moving a node (with `place()` or by setting its `@center`) redraws what is attached to it, and `restyle()` and `align_labels()` change parts by `id` (see CLASS-1 in `dev/CONVENTIONS.md`).
 2. **Input:** a fit, model syntax, or a parameter table.
 3. **Layout:**
    - Layers come from loadings and regressions. Changed while writing the article (2026-12-07): in models with latent variables, layers come from loadings only, and regressions order the row of factors (predictors first), because stacking each outcome a layer above its predictor made a staircase with paths through nodes. A regression or covariance that passes over nodes in its row curves around them (`arc_bend` for paths; a wider `theta`, a new `ob_covariance()` argument, and more looseness for covariances). Models without latent variables keep layers by longest path.

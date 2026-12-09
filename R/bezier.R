@@ -29,7 +29,7 @@ bz_styles <- c(
 # ob_point with every crossing: curve by curve, value by value, in order along
 # each curve. It is empty when nothing crosses, as intersection() is.
 bezier_point_at <- function(object, value, axis = c("x", "y"), call = rlang::caller_env()) {
-  axis <- match.arg(axis)
+  axis <- rlang::arg_match(axis, error_call = call)
   if (!is.numeric(value)) {
     cli::cli_abort("{.arg {axis}} must be numeric, not {.obj_type_friendly {value}}.", call = call)
   }

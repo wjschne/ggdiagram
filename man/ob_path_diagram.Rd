@@ -33,6 +33,17 @@ are ordinary ggdiagram objects, so they can be read and changed with \code{@}
 \verb{@center}) redraws the paths, variances, covariances, and error node
 attached to it. Add the diagram to a plot with \code{ggdiagram() + dg}.
 }
+\examples{
+dg <- path_diagram("visual =~ .7*x1 + .8*x2 + .6*x3")
+dg
+dg@latent
+dg@variables
+
+# change a part with @
+dg@paths@color <- "gray40"
+dg@latent["visual"]@fill <- "gray90"
+ggdiagram(font_size = 14) + dg
+}
 \seealso{
 \code{\link[=path_diagram]{path_diagram()}}, \code{\link[=restyle]{restyle()}}, \code{\link[=align_labels]{align_labels()}},
 \link{place_path_diagram}
