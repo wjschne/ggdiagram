@@ -298,6 +298,21 @@ bp +
   place(ob_line(), c7, where = degree(45), sep = 1)
 ```
 
+## Fitting circles around other objects
+
+With `fit`, a circle is drawn around other objects (one object, a list of objects, or an `ob_shape_list`). Its center is the center of their bounding box, and its radius reaches the corners of that box grown by `fit_sep` (0.25 by default). With `fit_sep = 0`, the circle passes through the corners of the bounding box itself.
+
+```{r}
+#| label: fig-fitcircle
+#| fig-cap: A circle fitted around three points, with no padding
+p <- ob_point(c(-2, 0, 2), c(-1, 1.5, -1))
+
+bp +
+  p +
+  ob_rectangle(fit = p, fit_sep = 0, linetype = "dashed", color = "gray60") +
+  ob_circle(fit = p, fit_sep = 0)
+```
+
 
 # Drawing path connectors between circles
 

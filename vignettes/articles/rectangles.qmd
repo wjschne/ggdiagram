@@ -329,7 +329,50 @@ r1 == ob_rectangle(
 rc_plot + rc_height + rc_ne + rc_nw
 ```
 
+## Fit a rectangle around other objects
 
+With `fit`, a rectangle is drawn around other objects: one object, several objects in a list, or an `ob_shape_list`. The rectangle is the objects' bounding box with `fit_sep` (0.25 by default) added on every side, so `fit` sets the center, width, and height, and cannot be given with them. Styles, rounded corners, and labels work as usual.
+
+```{r}
+#| label: fig-fit
+#| fig-cap: Rectangles fitted around a group of circles, with the default padding (solid) and with more padding and rounded corners (dashed)
+#| fig-height: 4.75
+x <- ob_circle(
+  ob_point(c(-2, 0, 2), c(0, 1, 0)),
+  radius = 0.6,
+  label = subscript("X", 1:3)
+)
+
+bp +
+  x +
+  ob_rectangle(fit = x) +
+  ob_rectangle(
+    fit = x,
+    fit_sep = 0.75,
+    vertex_radius = 0.4,
+    linetype = "dashed",
+    color = my_colors$secondary
+  )
+```
+
+A fitted rectangle can hold a group of different shapes, and other objects can be placed by its sides like any other rectangle. Here a label is put just above it.
+
+```{r}
+#| label: fig-fitlabel
+#| fig-cap: A labeled rectangle around a circle, a square, and a segment
+#| fig-height: 4.75
+group <- list(
+  ob_circle(ob_point(-2, -1), radius = 0.75),
+  ob_rectangle(ob_point(1.5, 0), width = 1.5, height = 1.5),
+  ob_segment(ob_point(-2, 1), ob_point(0, 2))
+)
+r <- ob_rectangle(fit = group, vertex_radius = 0.3)
+
+bp +
+  group +
+  r +
+  ob_label("Stage 1", center = r@north, vjust = 0)
+```
 
 # Rectangle points
 

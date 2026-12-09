@@ -343,6 +343,28 @@ bp +
   )
 ```
 
+# Fit an ellipse around other objects
+
+With `fit`, an ellipse is drawn around other objects (one object, a list of objects, or an `ob_shape_list`). The ellipse keeps the proportions of their bounding box, grown by `fit_sep` (0.25 by default) on every side, and passes through its corners. A superellipse does the same, so the higher its *m*~1~, the closer it hugs the objects.
+
+```{r}
+#| label: fig-fitellipse
+#| fig-cap: An ellipse (gray), and superellipses with *m*~1~ = 4 (blue) and *m*~1~ = 10 (red), fitted around the same rectangles. The dashed rectangle is the bounding box grown by `fit_sep`.
+#| fig-height: 5
+x <- ob_rectangle(
+  ob_point(c(-1.5, 0, 1.5), c(0, 0.5, 0)),
+  width = 1,
+  height = 0.75
+)
+
+bp +
+  x +
+  ob_rectangle(fit = x, linetype = "dashed", color = "gray60") +
+  ob_ellipse(fit = x, color = "gray40") +
+  ob_ellipse(fit = x, m1 = 4, color = "royalblue4") +
+  ob_ellipse(fit = x, m1 = 10, color = "firebrick4")
+```
+
 # Connection Paths Among Ellipses
 
 ```{r}

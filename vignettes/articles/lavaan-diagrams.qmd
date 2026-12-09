@@ -330,6 +330,27 @@ ggdiagram(font_family = my_font, font_size = 16) +
   )
 ```
 
+A rectangle (or ellipse) can be drawn around a group of nodes with `fit`. Here a shaded, rounded box frames the indicators of `textual`, behind the diagram, with a label below it.
+
+```{r}
+#| label: fig-fitnodes
+#| fig-cap: A path diagram with the indicators of one factor framed
+#| fig-width: 10
+#| fig-height: 7
+verbal <- ob_rectangle(
+  fit = dg@observed[c("x4", "x5", "x6")],
+  fit_sep = 0.15,
+  vertex_radius = 0.25,
+  color = NA,
+  fill = "gray90"
+)
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  verbal +
+  dg +
+  ob_label("Verbal tests", center = verbal@south, vjust = 1, color = "gray30")
+```
+
 # Current limits
 
 `path_diagram` draws models with one group and one level. It stops with a clear message for models with several groups or levels, composites (`<~`), or feedback loops, and it does not draw intercepts, thresholds, or defined parameters. In large models, labels of neighboring paths can crowd each other; change `spacing` (between neighbors in a layer) and `rank_spacing` (between layers), or move the labels as you would on any other connector.
