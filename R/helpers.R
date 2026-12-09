@@ -825,12 +825,34 @@ usable_arg_names <- function(nms, fn) {
 #'
 #' data2shape(d, ob_circle)
 data2shape <- function(data, shape) {
-  l <- as.list(data)
+  l <- collapse_vertex_radius(data)
   # data can hold other columns (e.g., `group`, or a user's own variables),
   # which are dropped rather than passed on, where they would be ignored
   # with a warning
   l <- l[usable_arg_names(names(l), shape)]
   rlang::inject(shape(!!!l))
+}
+
+#' One `vertex_radius` for shapes rebuilt from a tibble
+#'
+#' Polygons hold one `vertex_radius` for all their shapes, which a tibble
+#' repeats on every row. A column whose values are all the same becomes one
+#' value, so that `bind()`, `[`, and `data2shape()` can rebuild the shapes.
+#' Different values are left for the constructor to refuse.
+#' @param l a list of columns
+#' @keywords internal
+#' @noRd
+collapse_vertex_radius <- function(l) {
+  # a list, not a tibble, which would recycle one value to every row
+  l <- as.list(l)
+  v <- l[["vertex_radius"]]
+  if (length(v) > 1) {
+    key <- if (inherits(v, "unit")) as.character(v) else v
+    if (length(unique(key)) == 1) {
+      l[["vertex_radius"]] <- v[1]
+    }
+  }
+  l
 }
 
 

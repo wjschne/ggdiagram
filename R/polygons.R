@@ -881,7 +881,17 @@ S7::method(`+`, list(ob_point, ob_point_list)) <- function(e1, e2) {
 }
 
 S7::method(get_tibble, ob_ngon) <- function(x) {
-  d <- x@tibble |>
+  ngon_tibble_points(x@tibble)
+}
+
+#' The points drawn for regular polygons
+#'
+#' @param d a tibble with `x`, `y`, `radius`, `n`, and `angle` (degrees),
+#'   one row per polygon, and their styles
+#' @keywords internal
+#' @noRd
+ngon_tibble_points <- function(d) {
+  d <- d |>
     dplyr::rename(x0 = x, y0 = y)
   if ("radius" %in% colnames(d)) {
     d <- dplyr::rename(d, r = radius)
@@ -917,12 +927,6 @@ S7::method(ob_array, ob_ngon) <- function(
   anchor = "center",
   ...
 ) {
-  if (S7::S7_inherits(x, ob_intercept)) {
-    cli::cli_abort(
-      "{.fn ob_array} does not support {.cls ob_intercept} objects yet.",
-      call = rlang::caller_env()
-    )
-  }
   sa <- ob_array_helper(
     x = x,
     k = k,
@@ -933,6 +937,15 @@ S7::method(ob_array, ob_ngon) <- function(
     call = rlang::caller_env()
   )
 
+  if (S7::S7_inherits(x, ob_intercept)) {
+    return(rlang::inject(ob_intercept(
+      center = sa$p_center,
+      width = x@width,
+      vertex_radius = x@vertex_radius,
+      style = x@style,
+      !!!sa$dots
+    )))
+  }
   rlang::inject(ob_ngon(
     center = sa$p_center,
     n = x@n,
@@ -1027,6 +1040,26 @@ ob_intercept <- S7::new_class(
       self@center +
         ob_polar(degree(330), r = self@width * 0.5 / cos(degree(30)))
     }),
+    # the arguments of ob_intercept() (`width`, not the `radius`, `n`, and
+    # `angle` of its parent), so that bind(), `[`, and data2shape() can
+    # rebuild it from its tibble
+    tibble = S7::new_property(
+      getter = function(self) {
+        d <- list(
+          x = self@center@x,
+          y = self@center@y,
+          width = self@width,
+          vertex_radius = self@vertex_radius,
+          alpha = self@alpha,
+          color = self@color,
+          fill = self@fill,
+          linewidth = self@linewidth,
+          linetype = self@linetype,
+          id = self@id
+        )
+        get_non_empty_tibble(d)
+      }
+    )
   ),
   constructor = function(
     center = ob_point(0, 0),
@@ -1128,6 +1161,25 @@ ob_intercept <- S7::new_class(
   }
 )
 
+
+# Methods for intercepts ----
+
+S7::method(get_tibble, ob_intercept) <- function(x) {
+  d <- x@tibble
+  d$width <- NULL
+  d$radius <- x@radius
+  d$n <- 3L
+  d$angle <- 90
+  ngon_tibble_points(d)
+}
+
+S7::method(`[`, ob_intercept) <- function(x, i) {
+  i <- character_index(i, x@id)
+  z <- fast_slice(x@tibble, i) |>
+    data2shape(ob_intercept)
+  z@label <- na2zero(x@label[i])
+  z
+}
 
 # ob_reuleaux ----
 #' Reuleaux polygon

@@ -863,12 +863,67 @@ test_that("bound shapes without a style get the geom's defaults", {
   check_defaults(bind(c(ob_reuleaux(color = "red", linewidth = 2), ob_reuleaux(x = 3))))
   # ob_intercept uses the ob_ngon method
   expect_true(all(c("x", "y", "group") %in% names(get_tibble_defaults(ob_intercept()))))
-  # bind() names the class it does not support
-  expect_error(
-    bind(c(ob_intercept(), ob_intercept(x = 3))),
-    "does not support <ob_intercept> objects",
-    fixed = TRUE
+  check_defaults(bind(c(ob_intercept(color = "red", linewidth = 2), ob_intercept(x = 3))))
+})
+
+test_that("intercepts can be bound, subset, and rebuilt from their tibble", {
+  i <- ob_intercept(
+    center = ob_point(c(0, 3), 0),
+    width = c(1, 2),
+    label = c("a", "b"),
+    fill = "red",
+    vertex_radius = 0.1,
+    id = c("p", "q")
   )
+  # the tibble holds the constructor's arguments
+  expect_equal(
+    names(i@tibble),
+    c("x", "y", "width", "vertex_radius", "fill", "id")
+  )
+  expect_equal(i@tibble$width, c(1, 2))
+  for (z in list(
+    bind(c(i[1], i[2])),
+    data2shape(i@tibble, ob_intercept),
+    i[1:2]
+  )) {
+    expect_true(S7::S7_inherits(z, ob_intercept))
+    expect_equal(z@width, c(1, 2))
+    expect_equal(z@radius, i@radius)
+    expect_equal(z@center@xy, i@center@xy)
+    expect_equal(z@fill, c("red", "red"))
+    expect_equal(z@vertex_radius, 0.1)
+    expect_equal(z@id, c("p", "q"))
+  }
+  expect_equal(bind(c(i[1], i[2]))@label@label, c("a", "b"))
+  q <- i["q"]
+  expect_true(S7::S7_inherits(q, ob_intercept))
+  expect_equal(q@width, 2)
+  expect_equal(q@label@label, "b")
+  expect_equal(q@top@xy, i@top[2]@xy)
+  # drawn as triangles of the right size
+  built <- built_data(i)
+  expect_equal(length(unique(built$group)), 2L)
+  g2 <- built[built$group == 2, ]
+  expect_equal(max(g2$x) - min(g2$x), 2)
+})
+
+test_that("bind() and [ keep one vertex_radius shared by every shape", {
+  pts1 <- ob_point(c(0, 1, 1), c(0, 0, 1))
+  pts2 <- ob_point(c(3, 4, 4), c(0, 0, 1))
+  shapes <- list(
+    ob_polygon(list(pts1, pts2), vertex_radius = 0.1),
+    ob_ngon(center = ob_point(c(0, 3), 0), vertex_radius = 0.1),
+    ob_reuleaux(center = ob_point(c(0, 3), 0), vertex_radius = 0.1),
+    ob_ngon(center = ob_point(c(0, 3), 0), vertex_radius = grid::unit(2, "mm"))
+  )
+  for (s in shapes) {
+    expect_equal(s[1:2]@vertex_radius, s@vertex_radius)
+  }
+  # bind() of a unit vertex_radius fails earlier, in dplyr::bind_rows()
+  # (see dev/priorities.md)
+  for (s in shapes[1:3]) {
+    expect_equal(bind(c(s[1], s[2]))@vertex_radius, s@vertex_radius)
+  }
 })
 
 test_that("ob_array makes arrays of regular polygons", {
@@ -890,10 +945,21 @@ test_that("ob_array makes arrays of regular polygons", {
     "needs a shape of length 1, not 2",
     fixed = TRUE
   )
-  expect_error(
-    ob_array(ob_intercept()),
-    "does not support <ob_intercept> objects yet",
-    fixed = TRUE
+})
+
+test_that("ob_array makes arrays of intercepts", {
+  a <- ob_array(ob_intercept(width = 2, fill = "blue", label = "1"), k = 3)
+  expect_true(S7::S7_inherits(a, ob_intercept))
+  expect_equal(a@length, 3)
+  expect_equal(a@width, rep(2, 3))
+  expect_equal(a@fill, rep("blue", 3))
+  expect_equal(a@label@label, subscript("1", 1:3))
+  # centered on the original, with neighbors `sep` apart along the line
+  # between their centers, as place() measures
+  expect_equal(mean(a@center@x), 0)
+  expect_equal(
+    distance(a[1]@point_at(0), a[2]@point_at(180)),
+    1
   )
 })
 

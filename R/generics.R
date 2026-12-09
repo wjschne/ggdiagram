@@ -187,6 +187,7 @@ S7::method(bind, S7::class_list) <- function(x, ...) {
     ob_circle = ob_circle,
     ob_ellipse = ob_ellipse,
     ob_function = ob_function,
+    ob_intercept = ob_intercept,
     ob_label = ob_label,
     ob_line = ob_line,
     ob_ngon = ob_ngon,
@@ -202,8 +203,9 @@ S7::method(bind, S7::class_list) <- function(x, ...) {
   )
   # drop columns the constructor cannot take (e.g., `group`), which it
   # would ignore with a warning
-  d <- d[usable_arg_names(names(d), .fn)]
-  o <- rlang::inject(.fn(!!!d))
+  args <- collapse_vertex_radius(d)
+  args <- args[usable_arg_names(names(args), .fn)]
+  o <- rlang::inject(.fn(!!!args))
   if (S7::prop_exists(o, "label_sloped")) {
     ls <- unlist(purrr::map(x, pick_label_sloped))
     if (length(ls) == o@length || length(ls) == length(x)) {

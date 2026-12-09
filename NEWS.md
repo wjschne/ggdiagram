@@ -20,6 +20,7 @@
 
 ## New features
 
+* `bind()`, `[`, and `data2shape()` work with `ob_intercept()`, and `ob_array()` takes intercepts. `bind()` and `ob_array()` said they did not support the class, and `[` returned an `ob_ngon`. An intercept's `@tibble` now holds its own arguments (`width`, not the `radius`, `n`, and `angle` of `ob_ngon`), so it can be rebuilt from it.
 * `nudge()` moves polygons, paths, and Bézier curves (it had no method for them), and takes an `ob_point` for the distance (e.g., `nudge(ob_circle(), ob_point(1, 2))`) for every shape, as it already did for segments and braces. `rotate()` and `rescale()` take labels: a label's center moves, and its angle and font size stay as they were.
 * `rescale()` takes arcs, including wedges and circular segments (it had no method for them). The center and radius are scaled, the angles are kept, and a label moves with the arc.
 * `[` subsets an `ob_shape_list()` by position or by `id`, as it does other objects. An `id` can name one shape inside an object that holds several (e.g., `dg@paths["dem65 ~ ind60"]` for one path of a `path_diagram()` whose paths are an `ob_shape_list` because some are arcs). The result is one object when every piece has the same class (e.g., an `ob_segment` of the chosen segments), and an `ob_shape_list` otherwise. Before, `[` on a shape list was the base list method: an `id` returned `list(NULL)`, and positions returned a plain list.
@@ -38,6 +39,7 @@
 
 ## Bug fixes
 
+* `bind()` and `[` of several polygons, `ob_ngon()`s, or `ob_reuleaux()`s with a `vertex_radius` (e.g., `ob_ngon(x = 1:2, vertex_radius = 0.1)[1:2]`) failed, because their tibble repeats the one `vertex_radius` on every row. They now keep the one value.
 * Adding or subtracting a point from a polygon, path, Bézier curve, or label (e.g., `ob_polygon(p) + ob_point(1, 1)`) recursed until R stopped with "evaluation nested too deeply". It now moves the shape, as it does for shapes with a center and for segments.
 * Labels now move with their shapes. After `nudge()`, `rotate()`, or `rescale()`, labels on circles, ellipses, rectangles, `ob_ngon()`, `ob_reuleaux()`, arcs, and segments, and after `rotate()` or `rescale()` labels on polygons, were drawn where they had been, because these shapes store their label's position when they are made. A sloped segment label also turns with its segment. `nudge()` of a segment (and adding or subtracting a point) dropped its label, `id`, and other properties; it keeps them now.
 * `rotate()` of an arc (or wedge or circular segment) about a point other than its center moved the center but did not turn the start and end angles, so the arc pointed the wrong way. It now turns as a whole.
