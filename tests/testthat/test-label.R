@@ -88,8 +88,8 @@ test_that(desc = "label", {
   expect_identical(nudge(ob_label("A"), y = 1),
                    ob_label("A", x = 0, y = 1))
   l <- ob_label("A")
-  expect_identical(place(x = l, from = ob_point(1,2), where = "left", sep = 1), ob_label("A", x = 0, y = 2))
-  expect_identical(place(x = l, from = l, where = "left", sep = 1), ob_label("A", x = -1, y = 0))
+  expect_identical(place(x = l, from = ob_point(1,2), where = "left", sep = 1), ob_label("A", x = 0, y = 2, hjust = 1, vjust = 0.5))
+  expect_identical(place(x = l, from = l, where = "left", sep = 1), ob_label("A", x = -1, y = 0, hjust = 1, vjust = 0.5))
 
   l2 <- ob_label(c("A", "B"), id = c("A", "B"))
   expect_identical(l2["A"], ob_label("A", id = "A"))
@@ -279,4 +279,63 @@ test_that("ob_array makes arrays of labels", {
     "needs a shape of length 1, not 2",
     fixed = TRUE
   )
+})
+
+test_that("place() puts labels beside points, labels, and shapes, justified away", {
+  # beside a point: sep from it, with the text on the far side
+  l <- place(ob_label("A"), ob_point(1, 1), where = "north", sep = 0.5)
+  expect_equal(l@center@xy, ob_point(1, 1.5)@xy, ignore_attr = TRUE)
+  expect_equal(c(l@hjust, l@vjust), c(0.5, 0))
+  expect_equal(
+    c(place(ob_label("A"), ob_point(), where = "west")@hjust,
+      place(ob_label("A"), ob_point(), where = "west")@vjust),
+    c(1, 0.5)
+  )
+  # on the diagonals, a corner faces the object
+  ne <- place(ob_label("A"), ob_point(), where = "northeast")
+  expect_equal(c(ne@hjust, ne@vjust), c(0, 0))
+  sw <- place(ob_label("A"), ob_point(), where = 225)
+  expect_equal(c(sw@hjust, sw@vjust), c(1, 1))
+  # in between, the text slides along the side
+  l30 <- place(ob_label("A"), ob_point(), where = 30)
+  expect_equal(l30@hjust, 0)
+  expect_equal(l30@vjust, 0.5 - 0.5 * tan(pi / 6), tolerance = 1e-10)
+  # turned text is justified in its own frame
+  expect_equal(place(ob_label("A", angle = 90), ob_point(), "north")@hjust, 0)
+  # beside a label: sep from its center
+  lb <- place(ob_label("A"), ob_label("B", center = ob_point(1, 1)), "east", 1)
+  expect_equal(lb@center@xy, ob_point(2, 1)@xy, ignore_attr = TRUE)
+  expect_equal(lb@hjust, 0)
+  # beside shapes: sep beyond the edge
+  r <- ob_rectangle(width = 3, height = 1.5)
+  expect_equal(
+    place(ob_label("A"), r, where = "north", sep = 0.1)@center@xy,
+    ob_point(0, 0.85)@xy,
+    ignore_attr = TRUE,
+    tolerance = 1e-8
+  )
+  two <- place(ob_label(c("in", "out")), r, where = c("west", "east"), sep = 0.1)
+  expect_equal(two@center@x, c(-1.6, 1.6))
+  expect_equal(two@hjust, c(1, 0))
+  expect_equal(
+    place(ob_label("A"), ob_circle(radius = 2), where = "south", sep = 0.5)@center@y,
+    -2.5
+  )
+  expect_equal(
+    place(ob_label("A"), ob_ngon(n = 6, radius = 1), "north", 0)@center@y,
+    sqrt(3) / 2
+  )
+  pg <- ob_polygon(ob_point(c(0, 2, 1), c(0, 0, 2)))
+  expect_equal(
+    place(ob_label("A"), pg, "north", 0)@center@xy,
+    ob_point(1, 2)@xy,
+    ignore_attr = TRUE,
+    tolerance = 1e-8
+  )
+  expect_equal(
+    place(ob_label("A"), ob_star(), "south", 0)@center@y,
+    ob_star()@point_at(degree(270))@y
+  )
+  # it draws
+  expect_no_error(ggplot2::ggplot_build(ggdiagram() + r + two))
 })

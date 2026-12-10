@@ -723,6 +723,51 @@ S7::method(ob_array, ob_label) <- function(
   ))
 }
 
+# Placing labels ----
+
+# A label placed in a direction from a point, a label, or a shape is
+# justified so that its text lies on the far side: its box is anchored at the
+# point of its edge that faces back toward `from`, as with TikZ's `label=`.
+# The text has no size in data units, so the anchor is found on a square:
+# straight above, the text is centered over the point (hjust 0.5, vjust 0);
+# at 45 degrees, its lower-left corner is at the point; and in between, it
+# slides along the side.
+
+#' Justification of labels placed in a direction
+#' @param x an `ob_label`
+#' @param where an `ob_angle`, the direction from the object to the label
+#' @returns `x` with `hjust` and `vjust` set (in the frame of its text, which
+#'   is turned by its `angle`)
+#' @keywords internal
+#' @noRd
+place_label_just <- function(x, where) {
+  a <- x@angle
+  a <- if (length(a) == 0) {
+    0
+  } else if (S7::S7_inherits(a, ob_angle)) {
+    a@degree
+  } else {
+    replace(as.numeric(a), is.na(a), 0)
+  }
+  th <- (where@degree - a) * pi / 180
+  cs <- cos(th)
+  sn <- sin(th)
+  m <- pmax(abs(cs), abs(sn))
+  n <- max(x@length, length(th))
+  # rounded, so that the compass directions give exactly 0, 0.5, and 1
+  x@hjust <- rep_len(round(0.5 - 0.5 * cs / m, 12), n)
+  x@vjust <- rep_len(round(0.5 - 0.5 * sn / m, 12), n)
+  x
+}
+
+#' Move a label to points, and justify it away from them
+#' @keywords internal
+#' @noRd
+place_label_at <- function(x, p, where) {
+  x@center <- ob_point(p@x, p@y)
+  place_label_just(x, where)
+}
+
 S7::method(place, list(ob_label, ob_point)) <- function(
   x,
   from,
@@ -730,10 +775,7 @@ S7::method(place, list(ob_label, ob_point)) <- function(
   sep = 1
 ) {
   where <- degree(where)
-  p <- ob_polar(where, sep)
-  x@center@x <- from@x + p@x
-  x@center@y <- from@y + p@y
-  x
+  place_label_at(x, from + ob_polar(where, sep), where)
 }
 
 S7::method(place, list(ob_label, ob_label)) <- function(
@@ -743,8 +785,5 @@ S7::method(place, list(ob_label, ob_label)) <- function(
   sep = 1
 ) {
   where <- degree(where)
-  p <- ob_polar(where, sep)
-  x@center@x <- from@center@x + p@x
-  x@center@y <- from@center@y + p@y
-  x
+  place_label_at(x, from@center + ob_polar(where, sep), where)
 }

@@ -389,6 +389,19 @@ S7::method(`[`, ob_polygon) <- function(x, i, j) {
 }
 
 
+# A label beside a polygon starts `sep` beyond the point of its edge in the
+# direction `where` from its center (see place_label_just() in labels.R).
+
+S7::method(place, list(ob_label, ob_polygon)) <- function(
+  x,
+  from,
+  where = "right",
+  sep = 1
+) {
+  where <- degree(where)
+  place_label_at(x, from@point_at(where) + ob_polar(where, sep), where)
+}
+
 # Arrays of polygons ----
 
 S7::method(ob_array, ob_polygon) <- function(

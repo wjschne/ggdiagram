@@ -412,6 +412,20 @@ S7::method(ob_covariance, list(centerpoint, centerpoint)) <- function(
 
 # Placing shapes with a center ----
 
+# A label beside a shape starts `sep` beyond the point of the shape's edge
+# in the direction `where` from its center (see place_label_just() in
+# labels.R).
+
+S7::method(place, list(ob_label, centerpoint)) <- function(
+  x,
+  from,
+  where = "right",
+  sep = 1
+) {
+  where <- degree(where)
+  place_label_at(x, from@point_at(where) + ob_polar(where, sep), where)
+}
+
 S7::method(place, list(centerpoint, centerpoint)) <- function(
   x,
   from,

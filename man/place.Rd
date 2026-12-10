@@ -23,9 +23,24 @@ object of same class as \code{x}
 \description{
 Place an object a specified distance from another object
 }
+\details{
+A label (\code{\link[=ob_label]{ob_label()}}) can be placed beside a point, another label, or a
+shape, as TikZ's \verb{label=} option does. Beside a shape, it goes \code{sep}
+beyond the point of the shape's edge in the direction \code{where}; beside a
+point or a label, \code{sep} from its center. Its \code{hjust} and \code{vjust} are set so
+that the text lies on the far side: centered above or below, beside on the
+left or right, and with a corner toward the object on the diagonals.
+}
 \examples{
 a <- ob_circle(radius = 1, label = "A")
 b <- place(ob_circle(radius = 0.5, label = "B"), a, where = "east", sep = 1)
 c3 <- place(ob_rectangle(width = 1, height = 0.5, label = "C"), a, where = "south")
 ggdiagram() + a + b + c3 + connect(a, b) + connect(a, c3)
+# Labels beside a shape
+r <- ob_rectangle(width = 3, height = 1.5)
+ggdiagram() +
+  r +
+  place(ob_label("Stage 1"), r, where = "north", sep = 0.1) +
+  place(ob_label("note"), r, where = 30, sep = 0.1) +
+  place(ob_label(c("in", "out")), r, where = c("west", "east"), sep = 0.1)
 }
