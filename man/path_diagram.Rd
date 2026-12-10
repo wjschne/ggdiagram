@@ -39,7 +39,9 @@ latent variables and \code{"right"} for models without them.}
 \item{estimates}{which estimates label the paths, variances, and
 covariances: \code{"std.all"} (standardized), \code{"est"} (unstandardized),
 \code{"std.lv"} (latent variables standardized), or \code{"none"}. The default is
-\code{"std.all"} when \code{model} has estimates and \code{"none"} when it does not.}
+\code{"std.all"} when \code{model} has estimates and \code{"none"} when it does not.
+Where no number is shown, a parameter named in the model syntax (e.g.,
+\code{a} in \code{y ~ a*x}) is labeled with its name.}
 
 \item{residuals}{how residual variances are drawn: \code{"variance"} (a
 double-headed arrow on the variable), \code{"error"} (an error node with a

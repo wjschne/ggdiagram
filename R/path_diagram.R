@@ -529,6 +529,8 @@ path_variable_roles <- function(x) {
 #'   covariances: `"std.all"` (standardized), `"est"` (unstandardized),
 #'   `"std.lv"` (latent variables standardized), or `"none"`. The default is
 #'   `"std.all"` when `model` has estimates and `"none"` when it does not.
+#'   Where no number is shown, a parameter named in the model syntax (e.g.,
+#'   `a` in `y ~ a*x`) is labeled with its name.
 #' @param residuals how residual variances are drawn: `"variance"` (a
 #'   double-headed arrow on the variable), `"error"` (an error node with a
 #'   path to each variable that has predictors or is an indicator, labeled
@@ -1148,7 +1150,7 @@ path_estimate_labels <- function(
   }
   estimates <- rlang::arg_match(estimates, choices, error_call = call)
   if (estimates == "none") {
-    return(rep("", nrow(pt)))
+    return(path_name_labels(pt, rep("", nrow(pt))))
   }
   if (!(estimates %in% names(pt))) {
     cli::cli_abort(
@@ -1179,6 +1181,19 @@ path_estimate_labels <- function(
     )
     out <- paste0(out, stars)
   }
+  path_name_labels(pt, out)
+}
+
+#' Where a parameter has no number to show, its label in the model syntax
+#' (e.g., `a` in `y ~ a*x`), if it has one
+#' @keywords internal
+#' @noRd
+path_name_labels <- function(pt, out) {
+  if (!"label" %in% names(pt)) {
+    return(out)
+  }
+  named <- !is.na(pt$label) & nzchar(pt$label) & !nzchar(out)
+  out[named] <- pt$label[named]
   out
 }
 

@@ -369,13 +369,14 @@ S7::method(ob_covariance, list(centerpoint, centerpoint)) <- function(
   dots <- rlang::list2(...)
   l <- character(0)
 
-  if (!is.null(dots$label)) {
+  if (length(dots$label) > 0) {
     l <- dots$label
     if (!S7::S7_inherits(l, ob_label)) {
       l <- ob_label(l)
     }
-    dots$label <- NULL
   }
+  # an empty label (e.g., character(0)) means no label
+  dots$label <- NULL
 
   if (!is.null(arc_bend)) {
     return(covariance_connect(

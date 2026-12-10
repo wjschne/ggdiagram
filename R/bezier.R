@@ -560,7 +560,11 @@ S7::method(as.geom, ob_bezier) <- function(x, ...) {
     aesthetics = x@aesthetics
   )
 
-  if (S7::S7_inherits(x@label, ob_label)) {
+  # a label with no text (e.g., ob_label(character(0))) is not drawn
+  if (
+    S7::S7_inherits(x@label, ob_label) &&
+      "label" %in% colnames(x@label@tibble)
+  ) {
     if (all(x@label_sloped)) {
       d_label <- tidyr::nest(dplyr::select(d, p_unnest, group), .by = group) |>
         dplyr::bind_cols(

@@ -23,6 +23,7 @@
 
 ## New features
 
+* `path_diagram()` labels a parameter with its name from the model syntax (e.g., `a` in `V3 ~ a*V1`) where there is no number to show, as in syntax without coefficients, or with coefficients for only some parameters.
 * Styles can set the `label.margin` and `label.padding` of `ob_label()` and the `color` of `ob_reuleaux()` (e.g., `ob_reuleaux(style = ob_style(color = "red"))`). Their defaults (margins of 1 and 2 points, a black outline) now lie beneath `style` rather than being argument defaults that a style could not override.
 * `ob_polar()` takes `...`, so it accepts any style property, as `ob_point()` does.
 * `place()` puts a label beside a shape (any shape with a center, and polygons), as TikZ's `label=` option does: `place(ob_label("Stage 1"), box, where = "north", sep = 0.1)` puts it `sep` beyond the shape's edge in the direction `where`. Before, it failed with an error, though labels could be placed beside points and other labels.
@@ -51,6 +52,7 @@
 
 ## Bug fixes
 
+* `path_diagram()` of model syntax with a covariance that has no coefficient (e.g., `V2 ~~ V3`) failed when drawn ("Can't subset rows with `!is.na(d_label$label)`"). `ob_covariance()` took an empty `label` (`character(0)`) as a label with no text rather than as no label, and a Bezier with such a label could not be drawn. An empty label is now no label, and a Bezier with a label that has no text is drawn without it.
 * A variance moved to another side with `restyle()` (e.g., `restyle(dg, "dem60 ~~ dem60", where = "west")`) has its label beside the loop on that side. Before, the loop moved, but its label stayed justified for the old side, so it sat beside the loop's end.
 * The label of an arc covariance (`ob_covariance()` with `arc_bend`) is centered on the arc, as the label of a Bezier covariance is on its curve. Before, it was set beside the arc, on its outer side. Set `hjust` or `vjust` for another placement.
 * In `path_diagram()`, covariances between variables of the same rank with no variances or error nodes (e.g., with `residuals = "none"`) leave from the variables' outer sides, and covariances that share a side are spread along it, nested so they do not cross, rather than meeting at one point. Before, they kept to the corners, as if making room for variances that were not drawn, so covariances between neighbors were squeezed into the gap between them. Arc covariances (e.g., `covariance = redefault(ob_covariance, arc_bend = 0.6)`) now end where Bezier covariances do; before, they were aimed at the centers of the variables, so arcs between neighbors were hidden inside them and longer arcs ran along the variables in between.

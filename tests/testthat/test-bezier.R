@@ -470,3 +470,15 @@ test_that("labels of arc covariances are centered on the arc, as on Beziers", {
   a2 <- ob_covariance(c1, c2, arc_bend = 0.4, label = ob_label("A", vjust = 0))
   expect_identical(a2@label@vjust, 0)
 })
+
+test_that("an empty label is no label", {
+  c1 <- ob_circle(ob_point(-2, 0), 0.5)
+  c2 <- ob_circle(ob_point(2, 0), 0.5)
+  expect_false(S7::S7_inherits(ob_covariance(c1, c2, label = character(0))@label, ob_label))
+  expect_false(S7::S7_inherits(ob_covariance(c1@center, c2@center, label = character(0))@label, ob_label))
+  # a Bezier given a label with no text draws only the curve
+  bz <- ob_bezier(ob_point(c(0, 1, 2), c(0, 1, 0)), label = ob_label(character(0)))
+  expect_length(as.geom(bz), 1)
+  bz@label_sloped <- FALSE
+  expect_length(as.geom(bz), 1)
+})

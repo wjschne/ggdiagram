@@ -880,3 +880,39 @@ test_that("a variance moved with restyle() has its label beside the loop", {
     )
   }
 })
+
+test_that("covariances without coefficients are drawn without labels", {
+  dg <- path_diagram("
+   V3 ~ V1
+   V2 ~ V1
+   V4 ~ V1 + V2 + V3
+   V2 ~~ V3
+  ")
+  expect_false(S7::S7_inherits(dg@covariances@label, ob_label))
+  b <- ggplot2::ggplot_build(ggdiagram() + dg)
+  expect_gt(length(b$data), 0)
+})
+
+test_that("named parameters are labeled with their names when there is no number", {
+  label_of <- function(dg, part, id) {
+    lb <- S7::prop(dg, part)[id]@label
+    if (S7::S7_inherits(lb, ob_label)) lb@label else ""
+  }
+  dg <- path_diagram("
+   V3 ~ a * V1
+   V2 ~ V1
+   V4 ~ V1 + V2 + V3
+   V2 ~~ c*V3
+  ")
+  expect_identical(label_of(dg, "paths", "V3 ~ V1"), "a")
+  expect_identical(label_of(dg, "paths", "V2 ~ V1"), "")
+  expect_identical(label_of(dg, "covariances", "V3 ~~ V2"), "c")
+  # with some coefficients: numbers where given, names elsewhere
+  dg <- path_diagram("y ~ .5*x1 + b*x2")
+  expect_identical(label_of(dg, "paths", "y ~ x1"), "0.50")
+  expect_identical(label_of(dg, "paths", "y ~ x2"), "b")
+  # a fitted model shows its estimates, not the names
+  skip_if_not_installed("lavaan")
+  fit <- lavaan::sem("x4 ~ a*x1 + x2", data = lavaan::HolzingerSwineford1939)
+  expect_match(label_of(path_diagram(fit), "paths", "x4 ~ x1"), "^\\.[0-9]+$")
+})
