@@ -267,6 +267,16 @@ covariance_connect <- function(
       call = call
     )
   }
+  # An unsloped arc label is set beside the arc; a covariance's label is
+  # centered on its line, as on a Bezier covariance
+  if (
+    S7::S7_inherits(label, ob_label) &&
+      length(label@hjust) == 0 &&
+      length(label@vjust) == 0
+  ) {
+    label@hjust <- 0.5
+    label@vjust <- 0.5
+  }
   rlang::inject(connect(
     x,
     y,

@@ -809,32 +809,49 @@ path_geometry <- function(x, r) {
   } else if (r$role == "variance") {
     v <- r$vars
     args$x <- path_node(x, v)
-    args$where <- x@outward[[v]]
-    args$label <- path_label(args$label, outward = x@outward[[v]])
-  } else if (r$role == "covariance") {
-    a <- r$vars[1]
-    b <- r$vars[2]
-    pa <- unlist(lay[lay$id == a, c("x", "y")])
-    pb <- unlist(lay[lay$id == b, c("x", "y")])
-    v <- pb - pa
-    w <- c(mean(lay$x), mean(lay$y)) - (pa + pb) / 2
-    # the curve bulges to the left of a -> b; swap if the middle is there
-    if (-v[[2]] * w[[1]] + v[[1]] * w[[2]] > 0) {
-      tmp <- a
-      a <- b
-      b <- tmp
+    # the side given with restyle(), if any, or the outer side
+    where <- r$settings$where %||% x@outward[[v]]
+    if (!S7::S7_inherits(where, ob_angle)) {
+      where <- degree(where)
     }
-    args$x <- path_node(x, a)
-    args$y <- path_node(x, b)
-    skipped <- path_skipped(lay, a, b)
-    # theta and looseness shape Bezier curves; an arc covariance ignores them
-    # (and warns), so they are left out when the maker draws arcs
-    if (skipped > 0 && !path_draws_arc(x, r)) {
-      # leave at a wider angle, so the arrowheads do not land where those
-      # of neighboring covariances do, and rise above the variances of the
-      # nodes in between
-      theta <- min(45 + 15 * skipped, 75)
-      span <- sqrt(sum(v^2))
+    args$where <- x@outward[[v]]
+    args$label <- path_label(args$label, outward = where@degree)
+  } else if (r$role == "covariance") {
+    e <- path_cov_ends(x, r)
+    args$x <- path_node(x, e$a)
+    args$y <- path_node(x, e$b)
+    # The angle, from the line between the nodes, at which the curve leaves
+    # them: 45 degrees, to leave room for variances on the outer sides;
+    # wider over skipped nodes, so the arrowheads do not land where those of
+    # neighboring covariances do, and the curve rises above the variances of
+    # the nodes in between; 90 degrees (the outer sides) when the sides are
+    # free
+    widened <- !e$free && e$skipped > 0
+    theta <- if (e$free) {
+      90
+    } else if (widened) {
+      min(45 + 15 * e$skipped, 75)
+    } else {
+      45
+    }
+    if (e$free) {
+      # ends spread along the free sides, so that covariances sharing a
+      # side do not meet there
+      side <- atan2(e$v[[2]], e$v[[1]]) * 180 / pi + 90
+      args$x <- path_side_point(x, e$a, e$b, side)
+      args$y <- path_side_point(x, e$b, e$a, side)
+      if (!path_draws_arc(x, r)) {
+        args$theta <- theta
+      }
+    } else if (path_draws_arc(x, r)) {
+      # An arc ignores theta and looseness (and warns), and would aim at the
+      # centers of the nodes, so it is drawn between the points where a
+      # Bezier curve would leave and enter them
+      d <- (args$y@center - args$x@center)@theta@degree
+      args$x <- args$x@point_at(degree(d + theta))
+      args$y <- args$y@point_at(degree(d + 180 - theta))
+    } else if (widened) {
+      span <- sqrt(sum(e$v^2))
       args$theta <- theta
       args$looseness <- max(
         1,
@@ -846,6 +863,79 @@ path_geometry <- function(x, r) {
   # settings given with restyle() win over the computed ones
   args[names(r$settings)] <- r$settings
   args
+}
+
+#' The ends of a covariance, in the order in which it is drawn
+#'
+#' The curve bulges to the left of `a` -> `b`, away from the middle of the
+#' layout. `v` is the vector from `a` to `b` in the layout, `skipped` the
+#' number of nodes between them, and `free` whether they are of the same
+#' rank and neither has a variance or error node on its outer side.
+#' @keywords internal
+#' @noRd
+path_cov_ends <- function(x, r) {
+  lay <- x@layout
+  a <- r$vars[1]
+  b <- r$vars[2]
+  pa <- unlist(lay[lay$id == a, c("x", "y")])
+  pb <- unlist(lay[lay$id == b, c("x", "y")])
+  v <- pb - pa
+  w <- c(mean(lay$x), mean(lay$y)) - (pa + pb) / 2
+  if (-v[[2]] * w[[1]] + v[[1]] * w[[2]] > 0) {
+    tmp <- a
+    a <- b
+    b <- tmp
+    v <- -v
+  }
+  same_rank <- lay$rank[lay$id == a] == lay$rank[lay$id == b]
+  occupied <- c(
+    paste(c(a, b), "~~", c(a, b)),
+    paste0("e_", c(a, b), " -> ", c(a, b))
+  )
+  list(
+    a = a,
+    b = b,
+    v = v,
+    skipped = path_skipped(lay, a, b),
+    free = same_rank && !any(occupied %in% names(x@recipes))
+  )
+}
+
+#' Where a covariance with a free side meets node `v`
+#'
+#' The covariances that meet `v` on its free side (at angle `side`, in
+#' degrees) are spread evenly along it. They are ordered so that the curves
+#' nest: the nearer the other node, the nearer the end is to it.
+#' @keywords internal
+#' @noRd
+path_side_point <- function(x, v, partner, side) {
+  lay <- x@layout
+  partners <- character(0)
+  for (r in x@recipes) {
+    if (r$role == "covariance" && v %in% r$vars && path_cov_ends(x, r)$free) {
+      partners <- c(partners, setdiff(r$vars, v))
+    }
+  }
+  node <- path_node(x, v)
+  mid <- node@point_at(degree(side))
+  if (length(partners) < 2) {
+    return(mid)
+  }
+  # along the side
+  t <- c(cos((side - 90) * pi / 180), sin((side - 90) * pi / 180))
+  pv <- unlist(lay[lay$id == v, c("x", "y")])
+  key <- vapply(
+    partners,
+    \(p) sum((unlist(lay[lay$id == p, c("x", "y")]) - pv) * t),
+    numeric(1)
+  )
+  partners <- partners[order(1 / key)]
+  k <- length(partners)
+  extent <- (node@point_at(degree(side + 90)) -
+    node@point_at(degree(side - 90)))@r
+  offset <- (match(partner, partners) - (k + 1) / 2) * extent / (k + 1)
+  target <- mid + ob_point(offset * t[1], offset * t[2])
+  node@point_at((target - node@center)@theta)
 }
 
 #' Does a covariance's recipe draw an arc?

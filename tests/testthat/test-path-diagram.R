@@ -791,3 +791,92 @@ test_that("arc covariances over skipped nodes do not warn about theta", {
   expect_null(path_geometry(bz, r)$theta)
 })
 
+
+test_that("without variances, covariances leave from free sides, spread apart", {
+  model <- "
+  x4 ~ .3*x1 + .2*x2 + .1*x3
+  x1 ~~ .4*x2 + .3*x3
+  x2 ~~ .2*x3
+  "
+  none <- path_diagram(model, residuals = "none")
+  for (id in c("x1 ~~ x2", "x2 ~~ x3", "x1 ~~ x3")) {
+    expect_equal(path_geometry(none, none@recipes[[id]])$theta, 90)
+  }
+  # each end is on a node's west side
+  p <- none@covariances["x1 ~~ x2"]@p[[1]]
+  ends <- p[c(1, length(p@x))]
+  nodes <- none@observed[c("x1", "x2")]
+  expect_equal(ends@x, nodes@west@x)
+  # two covariances on a side are spread, nested: on x1 (top), the end
+  # toward its neighbor x2 is below the end toward x3; on x2, the ends of
+  # x1 ~~ x2 and x2 ~~ x3 are above and below the middle
+  end_on <- function(dg, id, v) {
+    g <- path_geometry(dg, dg@recipes[[id]])
+    e <- path_cov_ends(dg, dg@recipes[[id]])
+    if (e$a == v) g$x else g$y
+  }
+  x1 <- none@observed["x1"]
+  x2 <- none@observed["x2"]
+  expect_lt(end_on(none, "x1 ~~ x2", "x1")@y, x1@center@y)
+  expect_gt(end_on(none, "x1 ~~ x3", "x1")@y, x1@center@y)
+  expect_gt(end_on(none, "x1 ~~ x2", "x2")@y, x2@center@y)
+  expect_lt(end_on(none, "x2 ~~ x3", "x2")@y, x2@center@y)
+  # one covariance on a side: the middle
+  one <- path_diagram("x4 ~ .3*x1 + .2*x2\nx1 ~~ .4*x2", residuals = "none")
+  expect_equal(
+    end_on(one, "x1 ~~ x2", "x1")@y,
+    one@observed["x1"]@center@y
+  )
+  # with variances on those sides, covariances keep to the corners
+  with_var <- path_diagram(model)
+  expect_null(path_geometry(with_var, with_var@recipes[["x1 ~~ x2"]])$theta)
+  expect_gt(path_geometry(with_var, with_var@recipes[["x1 ~~ x3"]])$theta, 45)
+})
+
+test_that("arc covariances end where Bezier covariances would", {
+  model <- "
+  x4 ~ .3*x1 + .2*x2 + .1*x3
+  x1 ~~ .4*x2 + .3*x3
+  x2 ~~ .2*x3
+  "
+  arc <- redefault(ob_covariance, arc_bend = 0.6)
+  # free sides: the same ends as Bezier covariances, on the west sides
+  none <- path_diagram(model, residuals = "none", covariance = arc)
+  bz <- path_diagram(model, residuals = "none")
+  g <- path_geometry(none, none@recipes[["x1 ~~ x2"]])
+  gb <- path_geometry(bz, bz@recipes[["x1 ~~ x2"]])
+  nodes <- none@observed[c("x1", "x2")]
+  ends <- bind(c(g$x, g$y))
+  expect_equal(ends@x, nodes@west@x)
+  expect_equal(c(g$x@y, g$y@y), c(gb$x@y, gb$y@y))
+  expect_null(g$theta)
+  expect_s7_class(none@covariances["x1 ~~ x2"], ob_arc)
+  # with variances: 45 degrees from the line between the nodes (corners)
+  with_var <- path_diagram(model, covariance = arc)
+  g <- path_geometry(with_var, with_var@recipes[["x1 ~~ x2"]])
+  n1 <- with_var@observed["x1"]
+  n2 <- with_var@observed["x2"]
+  expect_equal(c(g$x@x, g$x@y, g$y@x, g$y@y),
+    c(n2@northwest@x, n2@northwest@y, n1@southwest@x, n1@southwest@y),
+    ignore_attr = TRUE
+  )
+})
+
+test_that("a variance moved with restyle() has its label beside the loop", {
+  dg <- path_diagram("x2 ~ .5*x1")
+  just <- function(d, id) {
+    lb <- d@variances[id]@label
+    c(lb@hjust, lb@vjust)
+  }
+  # x1's variance is on its west side by default; its label is to the left
+  expect_equal(just(dg, "x1 ~~ x1"), c(polar2just(degree(180), 1.2, "h"), polar2just(degree(180), 1.2, "v")))
+  # moved to the north: the label is above the loop, for names, numbers,
+  # and angles
+  for (w in list("north", 90, degree(90))) {
+    moved <- restyle(dg, "x1 ~~ x1", where = w)
+    expect_equal(
+      just(moved, "x1 ~~ x1"),
+      c(polar2just(degree(90), 1.2, "h"), polar2just(degree(90), 1.2, "v"))
+    )
+  }
+})

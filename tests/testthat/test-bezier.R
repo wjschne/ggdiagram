@@ -456,3 +456,17 @@ test_that("path diagrams can draw covariances as arcs", {
   built <- ggplot2::ggplot_build(ggdiagram() + dg2)$data
   expect_true(any(vapply(built, \(d) any(d$label %in% "0.30"), logical(1))))
 })
+
+test_that("labels of arc covariances are centered on the arc, as on Beziers", {
+  c1 <- ob_circle(ob_point(-2, 0), 0.5)
+  c2 <- ob_circle(ob_point(2, 0), 0.5)
+  a <- ob_covariance(c1, c2, arc_bend = 0.4, label = "A")
+  b <- ob_covariance(c1, c2, label = "B")
+  expect_identical(c(a@label@hjust, a@label@vjust), c(0.5, 0.5))
+  expect_equal(c(a@label@center@x, a@label@center@y), c(a@midpoint()@x, a@midpoint()@y))
+  # a Bezier label is centered by default (no justification set)
+  expect_identical(c(b@label@hjust, b@label@vjust), numeric(0))
+  # justification given by the user is kept
+  a2 <- ob_covariance(c1, c2, arc_bend = 0.4, label = ob_label("A", vjust = 0))
+  expect_identical(a2@label@vjust, 0)
+})
