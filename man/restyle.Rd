@@ -42,6 +42,15 @@ properties, such as \code{looseness}, \code{color}, \code{linetype}, or \code{la
 \details{
 Changes made by hand to the chosen parts (e.g., with \verb{@color}) are
 replaced, because the parts are rebuilt. Other parts keep them.
+
+The ends of paths and covariances can be set with \code{from} and \code{to} as
+anchors of their nodes: a named point of the node, such as \code{"north"} or
+\code{"northeast"}, or an angle, as a number of degrees, a \code{\link[=degree]{degree()}},
+\code{\link[=radian]{radian()}}, or \code{\link[=turn]{turn()}}, or a name such as \code{"left"}. Anchors are found
+on the node whenever the part is rebuilt, so they follow the node when
+it is moved with \code{\link[=place]{place()}}. (A point, such as \code{dg@observed["x1"]@north},
+can be given too, but stays where it is.) For a covariance, \code{from} is
+the first variable of its \code{id} and \code{to} the second.
 }
 \examples{
 model <- "
@@ -59,6 +68,11 @@ dg <- restyle(dg, "visual =~ x2", linewidth = 1)
 
 # the loadings of textual, with a tidyselect helper
 dg <- restyle(dg, starts_with("textual =~"), color = "firebrick")
+
+# a loading that ends at the north anchor of x1, and a covariance that
+# leaves visual at 30 degrees
+dg <- restyle(dg, "visual =~ x1", to = "north")
+dg <- restyle(dg, "visual ~~ textual", from = degree(30))
 ggdiagram(font_size = 14) + dg
 }
 \seealso{

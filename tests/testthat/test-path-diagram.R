@@ -965,3 +965,43 @@ test_that("omit() frees a side for covariances", {
   free <- omit(dg, c("x1 ~~ x1", "x2 ~~ x2"))
   expect_equal(path_geometry(free, free@recipes[["x1 ~~ x2"]])$theta, 90)
 })
+
+test_that("restyle() sets path and covariance ends at anchors that follow nodes", {
+  skip_if_not_installed("lavaan")
+  fit <- lavaan::cfa(
+    "visual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6",
+    data = lavaan::HolzingerSwineford1939
+  )
+  dg <- path_diagram(fit)
+  end_xy <- function(d, id) {
+    p2 <- d@paths[id]@p2
+    c(p2@x, p2@y)
+  }
+  # a named anchor
+  d1 <- restyle(dg, "visual =~ x1", to = "north")
+  n1 <- d1@observed["x1"]@north
+  expect_equal(end_xy(d1, "visual =~ x1"), c(n1@x, n1@y))
+  # it follows the node
+  d2 <- place(d1, "x1", from = "x2", where = "left", sep = 2)
+  n2 <- d2@observed["x1"]@north
+  expect_equal(end_xy(d2, "visual =~ x1"), c(n2@x, n2@y))
+  # angles in any unit, or as numbers of degrees
+  ends <- lapply(
+    list(45, degree(45), radian(pi / 4), turn(1 / 8)),
+    \(a) end_xy(restyle(dg, "visual =~ x1", to = a), "visual =~ x1")
+  )
+  expect_true(all(vapply(ends, \(e) isTRUE(all.equal(e, ends[[1]])), logical(1))))
+  p45 <- dg@observed["x1"]@point_at(degree(45))
+  expect_equal(ends[[1]], c(p45@x, p45@y))
+  # `from` of a covariance is the first variable of its id
+  d3 <- restyle(dg, "visual ~~ textual", from = "east")
+  pts <- d3@covariances@p[[1]]
+  e <- dg@latent["visual"]@east
+  first_last <- pts[c(1, length(pts@x))]
+  expect_true(any(abs(first_last@x - e@x) < 1e-8 & abs(first_last@y - e@y) < 1e-8))
+  # unknown anchors fail, naming restyle()
+  expect_error(
+    restyle(dg, "visual =~ x1", to = "nowhere"),
+    "anchor of the node"
+  )
+})

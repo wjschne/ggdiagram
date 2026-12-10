@@ -798,7 +798,7 @@ path_node <- function(x, v) {
 #' and the side, angle, and looseness of a covariance
 #' @keywords internal
 #' @noRd
-path_geometry <- function(x, r) {
+path_geometry <- function(x, r, call = rlang::caller_env()) {
   lay <- x@layout
   args <- r$args
   if (r$role %in% c("loading", "regression")) {
@@ -874,7 +874,91 @@ path_geometry <- function(x, r) {
       args[[cl]] <- rep("transparent", length(v))
     }
   }
+  path_anchor_ends(x, r, args, call = call)
+}
+
+#' Ends of a connector set with restyle() as anchors
+#'
+#' `from` and `to` given as an anchor (a name such as `"north"`, or an
+#' angle) are looked up on the node each time the connector is made, so
+#' they follow the node when it moves. For a covariance, `from` is the
+#' first variable of its id and `to` the second; when only one end is
+#' anchored, the other is where the curve would otherwise leave its node.
+#' @keywords internal
+#' @noRd
+path_anchor_ends <- function(x, r, args, call = rlang::caller_env()) {
+  ends <- switch(
+    r$role,
+    loading = ,
+    regression = list(from = r$vars[1], to = r$vars[2]),
+    error = list(from = paste0("e_", r$vars), to = r$vars),
+    covariance = list(from = r$vars[1], to = r$vars[2]),
+    NULL
+  )
+  if (is.null(ends)) {
+    return(args)
+  }
+  is_anchor <- \(a) {
+    is.character(a) || is.numeric(a) || S7::S7_inherits(a, ob_angle)
+  }
+  anchored <- Filter(\(e) is_anchor(r$settings[[e]]), c("from", "to"))
+  if (length(anchored) == 0) {
+    return(args)
+  }
+  points <- lapply(stats::setNames(anchored, anchored), \(e) {
+    path_anchor(path_node(x, ends[[e]]), r$settings[[e]], e, call)
+  })
+  if (r$role != "covariance") {
+    args[anchored] <- points
+    return(args)
+  }
+  # a covariance is made from `x` and `y`, in the order it is drawn
+  args$from <- NULL
+  args$to <- NULL
+  slot <- \(e) if (ends[[e]] == path_cov_ends(x, r)$a) "x" else "y"
+  for (e in anchored) {
+    args[[slot(e)]] <- points[[e]]
+  }
+  # the other end, if still a node, becomes the point the curve leaves from
+  for (k in c("x", "y")) {
+    if (!S7::S7_inherits(args[[k]], ob_point)) {
+      other <- if (k == "x") args$y else args$x
+      theta <- args$theta %||% 45
+      d <- (other - args[[k]]@center)@theta@degree
+      args[[k]] <- args[[k]]@point_at(
+        degree(if (k == "x") d + theta else d + theta * -1)
+      )
+    }
+  }
   args
+}
+
+#' A point on a node at an anchor: a named point of the node (e.g.,
+#' `"north"` or `"northeast"` of a rectangle), or the point at an angle
+#' (a name such as `"left"`, a number of degrees, or an `ob_angle`)
+#' @keywords internal
+#' @noRd
+path_anchor <- function(node, a, arg, call) {
+  if (is.character(a) && length(a) == 1 && S7::prop_exists(node, a)) {
+    p <- S7::prop(node, a)
+    if (S7::S7_inherits(p, ob_point)) {
+      return(p)
+    }
+  }
+  angle <- tryCatch(
+    if (S7::S7_inherits(a, ob_angle)) a else degree(a),
+    error = function(e) NULL
+  )
+  if (is.null(angle) || length(angle) != 1) {
+    cli::cli_abort(
+      c(
+        "{.arg {arg}} must be an anchor of the node, such as {.val north}, or an angle, not {.val {a}}.",
+        i = "Or give a point (e.g., {.code dg@observed[\"x1\"]@north}), which does not follow the node when it moves."
+      ),
+      call = call
+    )
+  }
+  node@point_at(angle)
 }
 
 path_color_settings <- c(
@@ -993,7 +1077,10 @@ path_rebuild <- function(x, ids, call = rlang::caller_env()) {
     old_ids <- vapply(objects, \(o) o@id, character(1))
     for (pid in in_part) {
       r <- x@recipes[[pid]]
-      made <- rlang::exec(x@makers[[r$maker]], !!!path_geometry(x, r))
+      made <- rlang::exec(
+        x@makers[[r$maker]],
+        !!!path_geometry(x, r, call = call)
+      )
       k <- match(pid, old_ids)
       if (is.na(k)) {
         objects[[length(objects) + 1]] <- made
@@ -1302,6 +1389,15 @@ S7::method(print, ob_path_diagram) <- function(x, ...) {
 #'
 #' Changes made by hand to the chosen parts (e.g., with `@color`) are
 #' replaced, because the parts are rebuilt. Other parts keep them.
+#'
+#' The ends of paths and covariances can be set with `from` and `to` as
+#' anchors of their nodes: a named point of the node, such as `"north"` or
+#' `"northeast"`, or an angle, as a number of degrees, a [degree()],
+#' [radian()], or [turn()], or a name such as `"left"`. Anchors are found
+#' on the node whenever the part is rebuilt, so they follow the node when
+#' it is moved with [place()]. (A point, such as `dg@observed["x1"]@north`,
+#' can be given too, but stays where it is.) For a covariance, `from` is
+#' the first variable of its `id` and `to` the second.
 #' @param x a diagram made by [path_diagram()]
 #' @param id which parts to change, as one of:
 #'
@@ -1338,6 +1434,11 @@ S7::method(print, ob_path_diagram) <- function(x, ...) {
 #'
 #' # the loadings of textual, with a tidyselect helper
 #' dg <- restyle(dg, starts_with("textual =~"), color = "firebrick")
+#'
+#' # a loading that ends at the north anchor of x1, and a covariance that
+#' # leaves visual at 30 degrees
+#' dg <- restyle(dg, "visual =~ x1", to = "north")
+#' dg <- restyle(dg, "visual ~~ textual", from = degree(30))
 #' ggdiagram(font_size = 14) + dg
 restyle <- function(x, id, ...) {
   if (!S7::S7_inherits(x, ob_path_diagram)) {

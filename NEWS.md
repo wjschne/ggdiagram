@@ -23,6 +23,7 @@
 
 ## New features
 
+* `restyle()` sets the ends of paths and covariances of a `path_diagram()` at anchors of their nodes, with `from` and `to`: a named point (e.g., `restyle(dg, "visual =~ x1", to = "north")`) or an angle (degrees, `degree()`, `radian()`, `turn()`, or a name such as `"left"`). Anchors follow their nodes when they are moved with `place()`.
 * `omit()` removes chosen paths, variances, or covariances from a diagram made by `path_diagram()` (e.g., `omit(dg, c("visual ~~ textual", "x1 ~~ x1"))`), chosen as in `restyle()`. Other parts keep their changes, removed parts stay removed when nodes are moved, and covariances can use sides freed by removed variances.
 * `path_diagram()` labels a parameter with its name from the model syntax (e.g., `a` in `V3 ~ a*V1`) where there is no number to show, as in syntax without coefficients, or with coefficients for only some parameters.
 * Styles can set the `label.margin` and `label.padding` of `ob_label()` and the `color` of `ob_reuleaux()` (e.g., `ob_reuleaux(style = ob_style(color = "red"))`). Their defaults (margins of 1 and 2 points, a black outline) now lie beneath `style` rather than being argument defaults that a style could not override.
