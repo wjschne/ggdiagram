@@ -8,9 +8,14 @@ entries, and reviews can refer to.
 
 * A change that sets or changes a convention updates this file in the same
   commit.
-* Rules marked *Checked* are enforced by `tests/testthat/test-conventions.R`.
-  Others rely on review. Prefer adding a check over adding prose. (No rule is
-  checked yet; see `dev/priorities.md`.)
+* Rules marked *Checked* are enforced by `tests/testthat/test-conventions.R`
+  (in part, where the marker says which part). Others rely on review. Prefer
+  adding a check over adding prose. A check compares the departures it
+  finds with the known ones, listed under [Open
+  inconsistencies](#open-inconsistencies), so a new departure fails it, and
+  so does fixing a known one until it is taken off the list in the test.
+  Checks of the source files (CODE-1, CODE-2, ARG-5, DOC-5) are skipped
+  where the source is not available, as in `R CMD check`.
 * Before each CRAN release, review this file against the code (see
   `dev/priorities.md`).
 * Known departures from a rule are listed under [Open
@@ -37,7 +42,9 @@ For a new shape (or a new preset of an existing one):
 
 ## Classes
 
-**CLASS-1: Shapes are S7 classes named `ob_<noun>`.**
+**CLASS-1: Shapes are S7 classes named `ob_<noun>`.** *Checked:* every S7
+class has `package = "ggdiagram"`, and every exported constructor of a class
+with a style is named `ob_<noun>`.
 Each class sets `name` and `package = "ggdiagram"`, and inherits from the
 abstract classes in `R/a_early.R`: `has_style` (anything with a style and an
 `id`), `shape` (anything that can be subset and made unique), `xy` (shapes
@@ -142,7 +149,13 @@ changes the default.
 
 ## Arguments
 
-**ARG-1: Constructor arguments come in a standard order.**
+**ARG-1: Constructor arguments come in a standard order.** *Checked,* for
+the exported constructors of classes with a style: `...` comes last, `id`
+just before it, and only `x`, `y`, `xend`, and `yend` between `style` and
+`id`; the style arguments form one run just before `style` (with `n` and
+`angle` allowed among them); `label` comes before them; and `label_sloped`
+follows `label`. Not checked: the order within the geometry and within the
+style arguments.
 
 1. The geometry, starting with what defines the shape (`center`, `p`, `p1`
    and `p2`, `x` and `y` for points), then its size and orientation
@@ -171,7 +184,9 @@ paths, Bezier curves, and connectors, but to `FALSE` for arcs, because
 labels along a curve read better upright, and for elbow connectors
 (`connect(route = )`), whose labels would bend around the corners.
 
-**ARG-2: Style arguments default to empty.**
+**ARG-2: Style arguments default to empty.** *Checked* for the exported
+constructors of classes with a style, allowing presets their own defaults
+(CLASS-7) and the arrowhead defaults of ARG-3 and ARG-3a.
 `numeric(0)`, `character(0)`, `logical(0)`, or `list()` mean "not set":
 the value comes from `style`, then from `...`, then from the geom's
 defaults (`get_tibble_defaults()`). Geometry arguments have real defaults
@@ -198,6 +213,8 @@ other objects let arguments win, and defaults such as `n = 360` and
 `arrowhead_length = 7` could not be changed with a style.
 
 **ARG-3: The same idea has the same name, and the same default, everywhere.**
+*Checked* for `id`: every exported constructor of a class with a style has
+`id = character(0)`.
 
 | Idea | Name | Default |
 |---|---|---|
@@ -243,6 +260,7 @@ A `where` or angle argument accepts a number (degrees), an `ob_angle`
 `"left"`).
 
 **ARG-5: Choices are character vectors resolved with `rlang::arg_match()`.**
+*Checked:* no `match.arg()` calls in `R/`.
 The first element is the default (e.g., `output = c("markdown", "latex")`).
 Pass `error_call` as CODE-2 says for errors: `rlang::caller_env()` in an
 S7 method, and the helper's `call` argument in an internal helper.
@@ -278,7 +296,9 @@ one marker on almost every line.
 not written again in each class.
 
 **DOC-3: Every exported help page has examples, and they run without
-`library()` calls** and use `pkg::fun()` for other packages. They draw
+`library()` calls** (*Checked:* every exported object's help page, except
+re-exports and internal pages, has examples without `library()` or
+`require()`) and use `pkg::fun()` for other packages. They draw
 realistic diagrams, each in a few seconds at most. R CMD check draws them
 with `pdf()`, which cannot show some Unicode characters (e.g., the minus
 sign and figure space of `signs_centered()`), so examples do not plot such
@@ -288,7 +308,8 @@ check for it, write files only to `tempdir()`, and go in `\donttest{}`.
 **DOC-4: Non-ASCII characters are written as `\u` escapes in R code**
 (e.g., `"−"` for the minus sign). Roxygen comments may contain UTF-8.
 
-**DOC-5: Every exported function is listed in `_pkgdown.yml`** under the
+**DOC-5: Every exported function is listed in `_pkgdown.yml`** (*Checked:*
+by its help page's name or an alias) under the
 section for what it does (Shapes, Alter shapes, Get information about
 shapes, Automation, Angles, Color, Labels).
 
@@ -321,10 +342,11 @@ for each part of the shape.
 ## Code
 
 **CODE-1:** tidyverse style, roxygen2 with markdown, and the native pipe
-(`|>`). The package re-exports magrittr's `%>%` for users, but its code
+(`|>`) (*Checked:* no `%>%` in `R/`). The package re-exports magrittr's `%>%` for users, but its code
 does not use it.
 
-**CODE-2: Errors, warnings, and messages use cli**
+**CODE-2: Errors, warnings, and messages use cli** (*Checked:* no
+`stop()`, `warning()`, or `message()` calls in `R/`)
 (`cli::cli_abort()`, `cli::cli_warn()`, and `cli::cli_inform()`), not
 `stop()`, `warning()`, or `message()`. Name arguments with `{.arg}`,
 functions with `{.fn}`, classes with `{.cls}`, and values with `{.val}`;
@@ -416,7 +438,14 @@ Resolved on 2026-12-05, last: 12 (`height` in `@hatch()` was the length of each 
 
 Resolved in the release review on 2026-12-08, which checked the functions added since 0.3.0 (`ob_brace()`, `ob_function()`, the SEM presets, `path_diagram()`, `ob_path_diagram`, `restyle()`, `align_labels()`, and `place()` for diagrams) and swept the code for the rules that can be searched for (`stop()`, `%>%`, `package = "ggdiagram"`, non-ASCII code, examples, `_pkgdown.yml`): 15 (the `extra` part of the property lists, recorded under CLASS-2, and `ob_label`'s `extras` renamed to `extra`), 16 (choices resolved with `rlang::arg_match()`, recorded under ARG-5; the 17 `match.arg()` calls were converted), and 17 (examples on the `ob_path_diagram` help page, as DOC-3 asks).
 
-No inconsistencies are open. Add new ones to this table.
+Found on 2026-12-10 by the first run of `tests/testthat/test-conventions.R`: 18 to 22 below. The test lists them as known departures.
+
+Add new ones to this table.
 
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
+| 18 | ARG-1 | `ob_label()` puts `plot_point`, `position`, and `spacing` after `style`, where only `x` and `y` should be. | Move them before the style arguments, after `label` options; positional calls beyond `center` are unlikely, but check the articles. |
+| 19 | ARG-1 | `ob_polar()` has no `...`, so style properties other than its arguments cannot be passed. | Add `...`, passed to `ob_style()`, as `ob_point()` does. |
+| 20 | ARG-2 | `ob_label()` defaults `label.margin` and `label.padding` to `class_margin(ggplot2::margin(...))` rather than empty, so a style cannot set them (ARG-2a). | Default them to empty and apply the margins in `get_tibble_defaults()`, or record them as an exception (they are ggtext's own defaults). |
+| 21 | ARG-2 | `ob_reuleaux()` defaults `color` to `"black"` rather than empty, unlike `ob_ngon()` and `ob_star()`. | Default it to empty; the geom default is already black. |
+| 22 | DOC-3 | The examples of `as.geom()`, `geom_arrow_gradient()`, and `geom_arrow_segment_gradient()` call `library(ggplot2)`. | Use `ggplot2::` in the examples. |

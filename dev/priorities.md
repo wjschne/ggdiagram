@@ -59,7 +59,7 @@ The articles rebuild the same structural equation model shapes with `redefault()
 
 ## 4. Testing
 
-- [ ] Add `tests/testthat/test-conventions.R` to check the rules that can be checked (constructor argument order, `package = "ggdiagram"`, `id` and `style` arguments, examples on exported help pages, no `stop()`). Mark those rules *Checked* in `dev/CONVENTIONS.md`.
+- [x] Add `tests/testthat/test-conventions.R` to check the rules that can be checked (constructor argument order, `package = "ggdiagram"`, `id` and `style` arguments, examples on exported help pages, no `stop()`). Mark those rules *Checked* in `dev/CONVENTIONS.md`. Done 2026-12-10: checks of CLASS-1, ARG-1, ARG-2, ARG-3 (`id`), ARG-5, DOC-3, DOC-5, CODE-1, and CODE-2; they found open inconsistencies 18 to 22.
 - [x] Replace `expect_no_error()` checks with value checks (CONVENTIONS open inconsistency 10, TEST-1). Done 2026-12-05: every test file, one at a time; the bugs found are listed in NEWS and under the resolved inconsistencies in CONVENTIONS.
 - [x] Decide what Bézier `point_at_x()` and `point_at_y()` return. Done 2026-12-05: one `ob_point` with every crossing, empty when none, as `intersection()` returns (CLASS-4).
 - [x] Decide whether a labeled Bézier should store its label's real center rather than a (0, 0) placeholder. Done 2026-12-05: it stores the center when the curve is made, as segments and arcs do (CLASS-5).
