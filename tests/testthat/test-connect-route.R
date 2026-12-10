@@ -101,3 +101,63 @@ test_that("elbow connectors give clear errors", {
     "cannot be combined with"
   )
 })
+
+test_that("every route meets the edges of superellipses (ob_observed)", {
+  # x3 above and left of x4, as in fig-place of lavaan-diagrams.qmd
+  a <- ob_observed(ob_point(-11.6, 2.9))
+  b <- ob_observed(ob_point(-2.4, 0))
+  want <- list(
+    hv = cbind(x = c(-10.6, -2.4, -2.4), y = c(2.9, 2.9, 1)),
+    vh = cbind(x = c(-11.6, -11.6, -3.4), y = c(1.9, 0, 0)),
+    hvh = cbind(x = c(-10.6, -7, -7, -3.4), y = c(2.9, 2.9, 0, 0)),
+    vhv = cbind(x = c(-11.6, -11.6, -2.4, -2.4), y = c(1.9, 1.45, 1.45, 1))
+  )
+  for (rt in names(want)) {
+    k <- connect(a, b, route = rt)
+    p <- k@p[[1]]
+    expect_equal(p@xy, want[[rt]], tolerance = 1e-8, label = rt)
+    expect_equal(inside(p[1], a), 0, label = rt)
+    expect_equal(inside(p[p@length], b), 0, label = rt)
+  }
+})
+
+test_that("vertex_radius rounds the corners of elbow connectors", {
+  a <- ob_rectangle(ob_point(0, 2), width = 2, height = 1)
+  b <- ob_rectangle(ob_point(3, 0), width = 1.5, height = 1)
+  k <- connect(a, b, route = "hv", vertex_radius = 0.3)
+  p <- k@p[[1]]
+  # same ends as the square route, and the corner cut back by the radius
+  expect_equal(p[1]@xy, cbind(x = 1, y = 2))
+  expect_equal(p[p@length]@xy, cbind(x = 3, y = 0.5))
+  expect_equal(p[2]@xy, cbind(x = 2.7, y = 2))
+  expect_equal(p[p@length - 1]@xy, cbind(x = 3, y = 1.7))
+  # every point of the corner is 0.3 from its center
+  ctr <- ob_point(2.7, 1.7)
+  expect_equal(distance(p[2:(p@length - 1)], ctr), rep(0.3, p@length - 2))
+  # a radius too large for the legs is made smaller
+  big <- connect(a, b, route = "hvh", vertex_radius = 5)@p[[1]]
+  expect_equal(big[1]@xy, cbind(x = 1, y = 2))
+  expect_equal(big[big@length]@xy, cbind(x = 2.25, y = 0))
+  expect_true(all(diff(big@x) >= -1e-12))
+  # 0 keeps square corners; one radius per connector
+  expect_equal(
+    connect(a, b, route = "hv", vertex_radius = 0)@p[[1]]@xy,
+    connect(a, b, route = "hv")@p[[1]]@xy
+  )
+  bb <- ob_rectangle(ob_point(c(3, 3), c(0, 4)), width = 1.5, height = 1)
+  kk <- connect(a, bb, route = "hv", vertex_radius = c(0.2, 0))
+  expect_equal(vapply(kk@p, \(q) q@length, integer(1)), c(18L, 3L))
+  # objects in line give a straight connector, with nothing to round
+  expect_equal(
+    connect(a, ob_rectangle(ob_point(4, 2)), route = "hv", vertex_radius = 0.3)@p[[1]]@length,
+    2L
+  )
+})
+
+test_that("vertex_radius gives clear errors", {
+  a <- ob_circle()
+  b <- ob_circle(ob_point(3, 3))
+  expect_error(connect(a, b, vertex_radius = 0.3), "route")
+  expect_error(connect(a, b, route = "hv", vertex_radius = -1), "non-negative")
+  expect_error(connect(a, b, route = "hv", vertex_radius = grid::unit(2, "mm")), "plot units")
+})

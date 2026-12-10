@@ -32,8 +32,10 @@ ob_star(
 \item{radius}{Distance from the center to each tip}
 
 \item{inner_radius}{Distance from the center to each notch between the
-tips. Defaults to half the \code{radius}. About \code{0.382 * radius} gives the
-classic five-pointed star, whose edges line up.}
+tips. Defaults to the classic star, whose edges line up across the
+notches: \code{radius * cos(360 / n) / cos(180 / n)} (in degrees; about
+\code{0.382 * radius} for five points), or \code{radius / 3} when that is not
+positive (\code{n} of 4 or fewer).}
 
 \item{angle}{Direction of the first tip. Defaults to 90 degrees, so that
 the star points up.}

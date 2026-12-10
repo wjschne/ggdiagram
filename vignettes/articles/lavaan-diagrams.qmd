@@ -56,7 +56,7 @@ speed   =~ x7 + x8 + x9
 fit <- cfa(model, data = HolzingerSwineford1939)
 
 ggdiagram(font_family = my_font, font_size = 16) +
-  path_diagram(fit) 
+  path_diagram(fit, covariance = redefault(ob_covariance, arc_bend = .6)) 
 ```
 
 Observed variables are rounded squares (made with `ob_observed`), and latent variables are circles (made with `ob_latent`). The paths are labeled with standardized estimates. Each variable has a variance, and each pair of latent variables that lavaan allows to correlate has a covariance.
@@ -116,12 +116,8 @@ dem65 ~ ind60 + dem60
 
 fit_sem <- sem(model, data = PoliticalDemocracy)
 
-dg <- path_diagram(fit_sem)
-
-dg@paths["dem65 ~ ind60"]
-
 ggdiagram(font_family = my_font, font_size = 14) +
-  dg
+  path_diagram(fit_sem)
 ```
 
 # Hierarchical models
@@ -237,7 +233,7 @@ dg <- path_diagram(
   ),
   observed = redefault(ob_observed, fill = "#DEEFEC", color = NA),
   latent = redefault(ob_latent, fill = "#3B528B", color = NA),
-  path = redefault(connect, color = "gray30")
+  path = redefault(connect, color = "gray30", resect = 2)
 )
 
 # The node maker sets the shape; the label is an object of its own
@@ -270,12 +266,11 @@ To move a variable, use `place` with the diagram, the name of the variable, and 
 #| fig-cap: The indicators of one factor beside it
 #| fig-width: 10
 #| fig-height: 6
-dg <- path_diagram(fit) |> 
+ggdiagram(font_family = my_font, font_size = 16) + 
+  path_diagram(fit) |> 
   place("x2", from = "visual", where = "left", sep = 2) |> 
-  place("x1", from = "x2", where = "above", sep = 0.1) |> 
-  place("x3", from = "x2", where = "below", sep = 0.1)
-
-ggdiagram(font_family = my_font, font_size = 16) + dg
+  place("x1", from = "x2", where = "above", sep = 0.35) |> 
+  place("x3", from = "x2", where = "below", sep = 0.35)
 ```
 
 The labels of loadings are lined up by default: `align_labels` slides each along its path until the labels of paths between the same two layers sit at the same height. Use `align_labels` to choose other paths, or to move the labels: `position` sets where along the paths they go (from 0 at the start to 1 at the end), and `value` sets the coordinate directly. The alignment stays with the diagram, so `restyle` and `place` keep it. To leave each label at the middle of its path, use `path_diagram(align_loadings = FALSE)`, or `align_labels(dg, "loadings", position = NULL)` to remove the alignment later.

@@ -4,7 +4,7 @@
 \alias{ob_array}
 \title{Object Arrays}
 \usage{
-ob_array(x, k = 2, sep = 1, where = "east", anchor = "center", ...)
+ob_array(x, k = 2, sep = 1, where = "east", ..., anchor = "center")
 }
 \arguments{
 \item{x}{shape}
@@ -16,9 +16,9 @@ grid}
 
 \item{where}{angle or named direction (e.g.,northwest, east, below, left) in which the shapes are placed (along each row, in a grid)}
 
-\item{anchor}{bounding box anchor}
-
 \item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> properties passed to shape}
+
+\item{anchor}{bounding box anchor. It comes after \code{...}, so it must be named in full (\code{anchor = "west"}); a shape's own arguments, such as the \code{a} of an ellipse, go in \code{...}.}
 }
 \value{
 An array of shapes of the same class as object passed to x

@@ -765,8 +765,8 @@ S7::method(ob_array, ob_rectangle) <- function(
   k = 2,
   sep = 1,
   where = "east",
-  anchor = "center",
-  ...
+  ...,
+  anchor = "center"
 ) {
   sa <- ob_array_helper(
     x = x,

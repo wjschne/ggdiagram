@@ -215,6 +215,7 @@ other objects let arguments win, and defaults such as `n = 360` and
 | Control-point distance of a curve | `looseness` | `1` |
 | Bulge of an arc, as a proportion of half the chord | `arc_bend` | `NULL` (no arc) in `connect()` and `ob_covariance()` |
 | How a connector runs | `route` | `c("straight", "hv", "vh", "hvh", "vhv")` in `connect()` |
+| Corner radius | `vertex_radius` | empty (square corners); a number or `grid::unit()` in polygons, rectangles, and stars, a number in `connect(route = )` |
 | Rotation of control points | `bend` | `0` |
 | Identifier of each shape | `id` | `character(0)` |
 | Length of each hatch mark, centered on the line | `height` in `@hatch()` | `0.1` |

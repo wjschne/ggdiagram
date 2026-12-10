@@ -406,6 +406,34 @@ fast_bind_rows <- function(dl) {
   tibble::new_tibble(cols, nrow = sum(vapply(dl, nrow, integer(1))))
 }
 
+#' Bind tibbles whose columns may be grid units
+#'
+#' `dplyr::bind_rows()` cannot combine `grid::unit()` columns (e.g., a
+#' `vertex_radius` of `grid::unit(2, "mm")`), so they are taken out, joined
+#' with `grid::unit.c()`, and put back. A tibble without a unit column that
+#' others have gets `NA` units there, so that shapes with and without the
+#' value stay different, as they do for numbers.
+#' @keywords internal
+#' @noRd
+bind_rows_units <- function(dl) {
+  is_unit_col <- \(d) names(d)[vapply(d, inherits, logical(1), what = "unit")]
+  unit_cols <- unique(unlist(lapply(dl, is_unit_col)))
+  if (length(unit_cols) == 0) {
+    return(fast_bind_rows(dl))
+  }
+  units <- lapply(unit_cols, \(nm) {
+    do.call(grid::unit.c, lapply(dl, \(d) {
+      v <- d[[nm]]
+      if (is.null(v)) grid::unit(rep(NA_real_, nrow(d)), "mm") else v
+    }))
+  })
+  out <- fast_bind_rows(lapply(dl, \(d) d[setdiff(names(d), unit_cols)]))
+  for (i in seq_along(unit_cols)) {
+    out[[unit_cols[i]]] <- units[[i]]
+  }
+  out
+}
+
 # Same as dplyr::bind_cols(d, tibble::tibble(!!!l)) for a tibble d
 #' @keywords internal
 #' @noRd
@@ -461,8 +489,8 @@ ob_array_helper <- function(
   k = 2,
   sep = 1,
   where = "east",
-  anchor = "center",
   ...,
+  anchor = "center",
   call = rlang::caller_env()
 ) {
   if (x@length > 1) {
@@ -543,8 +571,8 @@ ob_array_grid <- function(
   k,
   sep = 1,
   where = "east",
-  anchor = "center",
   ...,
+  anchor = "center",
   call = rlang::caller_env()
 ) {
   if (any(k < 1) || any(k != round(k)) || prod(k) < 2) {

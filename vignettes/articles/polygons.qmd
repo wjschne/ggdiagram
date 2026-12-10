@@ -216,7 +216,7 @@ bp +
 
 # Stars
 
-An `ob_star` is made with a center, the number of points `n`, the `radius` (from the center to each tip), and the `inner_radius` (from the center to each notch between the tips). The `inner_radius` defaults to half the `radius`. Stars point up unless given another `angle`. In @fig-stars, the points and the depth of the notches vary.
+An `ob_star` is made with a center, the number of points `n`, the `radius` (from the center to each tip), and the `inner_radius` (from the center to each notch between the tips). The `inner_radius` defaults to the classic star, whose edges line up across the notches. Stars point up unless given another `angle`. In @fig-stars, the points and the depth of the notches vary.
 
 ```{r}
 #| label: fig-stars
@@ -230,13 +230,9 @@ ggdiagram() +
       n = rep(4:8, 3),
       fill = rep(c(my_colors, "orchid4"), each = 5)
     )
-
-n <- 5
-ggdiagram() + 
-  ob_star(n = n)
 ```
 
-An `inner_radius` of about 0.382 times the `radius` gives the classic five-pointed star, whose edges line up (@fig-starradii). As with other shapes, `@point_at()`, `@normal_at()`, [intersection()], and [connect()] find the star's edge, and `vertex_radius` rounds its corners.
+For five points, the default `inner_radius` is about 0.382 times the `radius` (@fig-starradii). As with other shapes, `@point_at()`, `@normal_at()`, [intersection()], and [connect()] find the star's edge, and `vertex_radius` rounds its corners.
 
 ```{r}
 #| label: fig-starradii

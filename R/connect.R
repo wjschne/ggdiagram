@@ -66,6 +66,7 @@ S7::method(connect, list(ob_point, ob_point)) <- function(
   from_offset = NULL,
   to_offset = NULL,
   route = c("straight", "hv", "vh", "hvh", "vhv"),
+  vertex_radius = numeric(0),
   alpha = numeric(0),
   arrow_head = the$arrow_head,
   arrow_fins = list(),
@@ -91,7 +92,7 @@ S7::method(connect, list(ob_point, ob_point)) <- function(
   route <- rlang::arg_match(route, connect_routes)
   if (route != "straight") {
     s <- ob_path(
-      p = route_vertices(from, to, route),
+      p = round_route_corners(route_vertices(from, to, route), vertex_radius),
       label = label,
       alpha = alpha,
       arrow_head = arrow_head,
@@ -547,6 +548,60 @@ route_vertices <- function(from, to, route) {
       v <- rbind(v, v)
     }
     ob_point(unname(v[, 1]), unname(v[, 2]))
+  })
+}
+
+#' Round the corners of elbow connectors
+#'
+#' Each corner becomes a quarter circle of radius `r`, made smaller where a leg
+#' is too short: a leg between two corners gives each at most half its
+#' length, and the first and last legs give their one corner all of theirs.
+#' @param v a list of `ob_point`s, as from `route_vertices()`, whose legs are
+#'   horizontal or vertical
+#' @param r corner radius in plot units, recycled to the length of `v`;
+#'   `numeric(0)` or 0 leaves the corners square
+#' @param n number of points drawn along each corner
+#' @returns a list of `ob_point`s
+#' @keywords internal
+#' @noRd
+round_route_corners <- function(v, r, n = 16) {
+  if (length(r) == 0) {
+    return(v)
+  }
+  r <- rep_len(r, length(v))
+  phi <- seq(0, pi / 2, length.out = n)
+  purrr::map2(v, r, \(p, ri) {
+    m <- p@length
+    if (ri <= 0 || m < 3) {
+      return(p)
+    }
+    xy <- cbind(p@x, p@y)
+    leg <- sqrt(rowSums(diff(xy)^2))
+    # how much of each leg a corner may use
+    room <- leg / 2
+    room[1] <- leg[1]
+    room[m - 1] <- leg[m - 1]
+    if (m == 3) room <- leg
+    out <- xy[1, , drop = FALSE]
+    for (k in 2:(m - 1)) {
+      rk <- min(ri, room[k - 1], room[k])
+      u1 <- (xy[k, ] - xy[k - 1, ]) / leg[k - 1]
+      u2 <- (xy[k + 1, ] - xy[k, ]) / leg[k]
+      # the center lies back along the leg in and over toward the leg out
+      ctr <- xy[k, ] - rk * u1 + rk * u2
+      arc <- t(vapply(
+        phi,
+        \(a) ctr - rk * cos(a) * u2 + rk * sin(a) * u1,
+        numeric(2)
+      ))
+      out <- rbind(out, arc)
+    }
+    out <- rbind(out, xy[m, , drop = FALSE])
+    # where a corner used a whole leg, the leg's end repeats
+    tol <- 1e-12 * max(1, abs(out))
+    keep <- c(TRUE, abs(diff(out[, 1])) > tol | abs(diff(out[, 2])) > tol)
+    out <- out[keep, , drop = FALSE]
+    ob_point(unname(out[, 1]), unname(out[, 2]))
   })
 }
 

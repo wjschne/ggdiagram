@@ -1090,3 +1090,31 @@ test_that("ob_array() takes the shape's own arguments in ...", {
   it <- ob_array(ob_intercept(), k = 2, width = 2)
   expect_equal(it@width, c(2, 2))
 })
+
+test_that("bind() and ob_array() keep a vertex_radius given as a unit", {
+  u <- grid::unit(2, "mm")
+  pts <- ob_point(c(0, 1, 0), c(0, 0, 1))
+  b <- bind(c(ob_polygon(pts, vertex_radius = u), ob_polygon(pts + ob_point(2, 0), vertex_radius = u)))
+  expect_equal(length(b@p), 2)
+  expect_equal(as.character(b@vertex_radius), "2mm")
+  for (s in list(ob_ngon(vertex_radius = u), ob_reuleaux(vertex_radius = u), ob_star(vertex_radius = u))) {
+    b <- bind(c(s, nudge(s, 3, 0)))
+    expect_equal(b@length, 2)
+    expect_equal(as.character(b@vertex_radius), "2mm")
+    a <- ob_array(s, k = 3)
+    expect_equal(a@length, 3)
+    expect_equal(as.character(a@vertex_radius), "2mm")
+  }
+  # different corner radii cannot be combined, as for numbers
+  expect_error(
+    bind(c(ob_ngon(vertex_radius = u), ob_ngon(x = 3, vertex_radius = grid::unit(1, "mm")))),
+    "length 1"
+  )
+  expect_error(bind(c(ob_ngon(vertex_radius = u), ob_ngon(x = 3))), "length 1")
+})
+
+test_that("ob_reuleaux() takes integer radii", {
+  r <- ob_reuleaux(radius = 1:3)
+  expect_equal(r@radius, 1:3)
+  expect_equal(r@length, 3)
+})

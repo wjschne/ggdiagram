@@ -45,7 +45,9 @@ S7::method(inside, list(ob_point, ob_circle)) <- function(x, y) {
 S7::method(inside, list(ob_point, ob_ellipse)) <- function(x, y) {
   rx <- rotate(x, theta = -1 * y@angle, origin = y@center)
   xc <- rx - y@center
-  -1 * sign((xc@x / y@a)^y@m1 + (xc@y / y@b)^y@m2 - 1)
+  # abs(): with an odd exponent (e.g., m1 = 15 in ob_observed()), a point
+  # left of or below the center would give a negative term
+  -1 * sign(abs(xc@x / y@a)^y@m1 + abs(xc@y / y@b)^y@m2 - 1)
 }
 
 point_in_polygon <- function(x, y, vertices) {

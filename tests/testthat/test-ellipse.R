@@ -518,3 +518,13 @@ test_that("ob_array() takes the ellipse's own arguments in ...", {
   expect_equal(e@b, c(1, 2, 3))
   expect_equal(e@m1, 2:4)
 })
+
+test_that("ob_array() passes `a` to the ellipse, not to `anchor`", {
+  e <- ob_array(ob_ellipse(), k = 3, a = c(1, 2, 3))
+  expect_equal(e@a, c(1, 2, 3))
+  expect_equal(ob_array(ob_ellipse(), k = c(2, 2), a = 2)@a, rep(2, 4))
+  # anchor still works by name, and k, sep, and where by position
+  c3 <- ob_array(ob_circle(), 3, 0.5, "north", anchor = "west")
+  expect_equal(c3@center@x, rep(1, 3))
+  expect_equal(diff(c3@center@y), c(2.5, 2.5))
+})

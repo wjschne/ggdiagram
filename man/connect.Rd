@@ -15,6 +15,7 @@ connect(
   from_offset = NULL,
   to_offset = NULL,
   route = c("straight", "hv", "vh", "hvh", "vhv"),
+  vertex_radius = numeric(0),
   alpha = numeric(0),
   arrow_head = the$arrow_head,
   arrow_fins = list(),
@@ -47,6 +48,7 @@ connect_elbow(
   from_offset = NULL,
   to_offset = NULL,
   route = "hv",
+  vertex_radius = numeric(0),
   alpha = numeric(0),
   arrow_head = the$arrow_head,
   arrow_fins = list(),
@@ -97,6 +99,12 @@ objects' centers (a brace's tip, or a point), and is cut where it leaves
 length are dropped, so objects in line give a straight connector. Cannot
 be combined with \code{arc_bend}, \code{from_offset}, or \code{to_offset}. Labels on
 elbow connectors are upright unless \code{label_sloped} is given.}
+
+\item{vertex_radius}{Corner radius of an elbow connector (a \code{route} other
+than \code{"straight"}), in plot units, as for the radius of a circle. Each
+corner becomes a quarter circle, made smaller where a leg is too short
+for it. Empty (the default) or 0 gives square corners. One value, or one
+per connector.}
 
 \item{alpha}{numeric value for alpha transparency}
 
@@ -171,4 +179,10 @@ ggdiagram() +
   b +
   connect_elbow(a, b[1]) +
   connect(a, b[2], route = "vhv")
+# Rounded corners
+ggdiagram() +
+  a +
+  b +
+  connect_elbow(a, b[1], vertex_radius = 0.3) +
+  connect(a, b[2], route = "vhv", vertex_radius = 0.3)
 }

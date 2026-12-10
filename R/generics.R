@@ -132,7 +132,7 @@ ob_covariance <- S7::new_generic(
 #'   grid
 #' @param sep separation distance between shapes: between the edges of neighboring shapes (for polygons, between their bounding boxes), or between the centers of neighboring points and labels. For a grid, `c(between rows, between columns)`, or one value for both.
 #' @param where angle or named direction (e.g.,northwest, east, below, left) in which the shapes are placed (along each row, in a grid)
-#' @param anchor bounding box anchor
+#' @param anchor bounding box anchor. It comes after `...`, so it must be named in full (`anchor = "west"`); a shape's own arguments, such as the `a` of an ellipse, go in `...`.
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> properties passed to shape
 #' @returns An array of shapes of the same class as object passed to x
 #' @export
@@ -146,7 +146,7 @@ ob_covariance <- S7::new_generic(
 ob_array <- S7::new_generic(
   name = "ob_array",
   dispatch_args = "x",
-  fun = function(x, k = 2, sep = 1, where = "east", anchor = "center", ...) {
+  fun = function(x, k = 2, sep = 1, where = "east", ..., anchor = "center") {
     if (!is.numeric(k) || length(k) > 2 || length(k) == 0) {
       cli::cli_abort(
         "{.arg k} must be one number, or two (rows and columns), not {.obj_type_friendly {k}}.",
@@ -209,7 +209,7 @@ S7::method(bind, S7::class_list) <- function(x, ...) {
   }
 
   d <- get_non_empty_list(
-    fast_bind_rows(
+    bind_rows_units(
       purrr::map(
         x,
         \(o) {
@@ -933,6 +933,11 @@ label_object <- S7::new_generic("label_object", "object")
 #'   length are dropped, so objects in line give a straight connector. Cannot
 #'   be combined with `arc_bend`, `from_offset`, or `to_offset`. Labels on
 #'   elbow connectors are upright unless `label_sloped` is given.
+#' @param vertex_radius Corner radius of an elbow connector (a `route` other
+#'   than `"straight"`), in plot units, as for the radius of a circle. Each
+#'   corner becomes a quarter circle, made smaller where a leg is too short
+#'   for it. Empty (the default) or 0 gives square corners. One value, or one
+#'   per connector.
 #' @details If `color` and `gradient` are not specified, the connector is drawn with a color gradient from the color of the `from` object to the color of the `to` object. The color of an object is its `color`, or its `fill` if `color` is `NA`, or black if both are `NA`. If the two colors are identical, no gradient is used and the connector has that color.
 #'
 #' @inheritParams ob_bezier
@@ -961,6 +966,12 @@ label_object <- S7::new_generic("label_object", "object")
 #'   b +
 #'   connect_elbow(a, b[1]) +
 #'   connect(a, b[2], route = "vhv")
+#' # Rounded corners
+#' ggdiagram() +
+#'   a +
+#'   b +
+#'   connect_elbow(a, b[1], vertex_radius = 0.3) +
+#'   connect(a, b[2], route = "vhv", vertex_radius = 0.3)
 connect <- S7::new_generic(
   "connect",
   c("from", "to"),
@@ -974,6 +985,7 @@ connect <- S7::new_generic(
     from_offset = NULL,
     to_offset = NULL,
     route = c("straight", "hv", "vh", "hvh", "vhv"),
+    vertex_radius = numeric(0),
     alpha = numeric(0),
     arrow_head = the$arrow_head,
     arrow_fins = list(),
@@ -1009,6 +1021,20 @@ connect <- S7::new_generic(
         "{.arg route} cannot be combined with {.arg arc_bend}, {.arg from_offset}, or {.arg to_offset}.",
         call = rlang::current_env()
       )
+    }
+    if (length(vertex_radius) > 0) {
+      if (route == "straight") {
+        cli::cli_abort(
+          "{.arg vertex_radius} rounds the corners of elbow connectors, so it needs a {.arg route} other than {.val straight}.",
+          call = rlang::current_env()
+        )
+      }
+      if (inherits(vertex_radius, "unit") || !is.numeric(vertex_radius) || anyNA(vertex_radius) || any(vertex_radius < 0)) {
+        cli::cli_abort(
+          "{.arg vertex_radius} must be a non-negative number in plot units, not {.obj_type_friendly {vertex_radius}}.",
+          call = rlang::current_env()
+        )
+      }
     }
     # text set along an elbow would bend around its corners
     if (route != "straight" && missing(label_sloped)) {

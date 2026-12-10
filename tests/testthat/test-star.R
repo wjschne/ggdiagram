@@ -7,7 +7,8 @@ test_that("ob_star() has defaults and stores its geometry", {
   expect_equal(s@center@xy, ob_point(0, 0)@xy)
   expect_equal(s@n, 5)
   expect_equal(s@radius, 1)
-  expect_equal(s@inner_radius, 0.5)
+  # the classic five-pointed star
+  expect_equal(s@inner_radius, cospi(2 / 5) / cospi(1 / 5))
   expect_equal(c(s@angle) * 360, 90)
   expect_equal(s@length, 1)
 })
@@ -17,8 +18,15 @@ test_that("ob_star() is vectorized and recycles its arguments", {
   expect_equal(s@length, 3)
   expect_equal(s@n, 5:7)
   expect_equal(s@radius, rep(2, 3))
-  # inner_radius defaults to half of each radius
-  expect_equal(ob_star(radius = c(1, 4))@inner_radius, c(0.5, 2))
+  # inner_radius defaults to the classic star of each radius and n
+  r5 <- cospi(2 / 5) / cospi(1 / 5)
+  expect_equal(ob_star(radius = c(1, 4))@inner_radius, c(1, 4) * r5)
+  expect_equal(
+    ob_star(n = 5:6)@inner_radius,
+    c(r5, cospi(2 / 6) / cospi(1 / 6))
+  )
+  # a third of the radius when the classic ratio is not positive
+  expect_equal(ob_star(n = 2:4, radius = 3)@inner_radius, c(1, 1, 1))
   expect_equal(ob_star(radius = 1:2, inner_radius = 0.3)@inner_radius, c(0.3, 0.3))
 })
 

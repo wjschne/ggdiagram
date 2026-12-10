@@ -771,3 +771,23 @@ test_that("paths of a diagram with arcs can be chosen by id", {
   expect_true(S7::S7_inherits(ld, ob_segment))
   expect_equal(ld@id, c("ind60 =~ x1", "ind60 =~ x2"))
 })
+
+test_that("arc covariances over skipped nodes do not warn about theta", {
+  skip_if_not_installed("lavaan")
+  fit <- lavaan::cfa(
+    "visual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6\nspeed =~ x7 + x8 + x9",
+    data = lavaan::HolzingerSwineford1939
+  )
+  # visual ~~ speed skips textual; arc_bend given as a default of the maker
+  expect_no_warning(
+    dg <- path_diagram(fit, covariance = redefault(ob_covariance, arc_bend = 0.6))
+  )
+  # Bezier covariances still leave at a wider angle over skipped nodes
+  bz <- path_diagram(fit)
+  r <- bz@recipes[["visual ~~ speed"]]
+  expect_gt(path_geometry(bz, r)$theta, 45)
+  # arc_bend set with restyle() also drops the computed theta
+  r$settings$arc_bend <- 0.5
+  expect_null(path_geometry(bz, r)$theta)
+})
+

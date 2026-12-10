@@ -102,3 +102,29 @@ test_that("presets do not take over their parent's class", {
   expect_equal(ob_latent()@radius, latent_r)
   expect_equal(ob_wedge(end = 90)@type, "wedge")
 })
+
+test_that("Bezier covariances take color from x and y, as arc covariances do", {
+  x <- ob_circle(ob_point(c(-2, 2), 0), color = c("red", "blue"))
+  for (ab in list(NULL, 0.4)) {
+    k <- ob_covariance(x[1], x[2], arc_bend = ab)
+    expect_equal(k@color, "red")
+    expect_equal(k@gradient, list(c("red", "blue")))
+    # a color given, directly or in a style, wins
+    k <- ob_covariance(x[1], x[2], arc_bend = ab, color = "green")
+    expect_equal(k@color, "green")
+    expect_equal(k@gradient, list())
+    k <- ob_covariance(x[1], x[2], arc_bend = ab, style = ob_style(color = "green"))
+    expect_equal(k@color, "green")
+    # one color when both ends match
+    same <- ob_circle(ob_point(c(-2, 2), 0), color = "purple")
+    k <- ob_covariance(same[1], same[2], arc_bend = ab)
+    expect_equal(k@color, "purple")
+    expect_equal(k@gradient, list())
+  }
+  # between points too
+  p <- ob_point(c(-2, 2), 0, color = c("red", "blue"))
+  expect_equal(ob_covariance(p[1], p[2])@gradient, list(c("red", "blue")))
+  # a gradient Bezier draws
+  expect_no_error(ggplot2::ggplot_build(ggdiagram() + x + ob_covariance(x[1], x[2])))
+})
+

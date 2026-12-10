@@ -396,8 +396,8 @@ S7::method(ob_array, ob_polygon) <- function(
   k = 2,
   sep = 1,
   where = "east",
-  anchor = "center",
-  ...
+  ...,
+  anchor = "center"
 ) {
   if (x@length > 1) {
     cli::cli_abort(
@@ -932,8 +932,8 @@ S7::method(ob_array, ob_ngon) <- function(
   k = 2,
   sep = 1,
   where = "east",
-  anchor = "center",
-  ...
+  ...,
+  anchor = "center"
 ) {
   sa <- ob_array_helper(
     x = x,
@@ -1249,7 +1249,7 @@ ob_reuleaux <- S7::new_class(
   package = "ggdiagram",
   properties = list(
     n = S7::class_integer,
-    radius = S7::class_double,
+    radius = S7::class_numeric,
     angle = ob_angle_or_numeric,
     label = label_or_character_or_angle,
     vertex_radius = S7::new_property(
@@ -1585,8 +1585,8 @@ S7::method(ob_array, ob_reuleaux) <- function(
   k = 2,
   sep = 1,
   where = "east",
-  anchor = "center",
-  ...
+  ...,
+  anchor = "center"
 ) {
   sa <- ob_array_helper(
     x = x,

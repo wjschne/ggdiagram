@@ -239,8 +239,10 @@ ob_star_props <- list(
 #' @param n Number of points (at least 2)
 #' @param radius Distance from the center to each tip
 #' @param inner_radius Distance from the center to each notch between the
-#'   tips. Defaults to half the `radius`. About `0.382 * radius` gives the
-#'   classic five-pointed star, whose edges line up.
+#'   tips. Defaults to the classic star, whose edges line up across the
+#'   notches: `radius * cos(360 / n) / cos(180 / n)` (in degrees; about
+#'   `0.382 * radius` for five points), or `radius / 3` when that is not
+#'   positive (`n` of 4 or fewer).
 #' @param angle Direction of the first tip. Defaults to 90 degrees, so that
 #'   the star points up.
 #' @param label A character, angle, or label object
@@ -507,8 +509,8 @@ S7::method(ob_array, ob_star) <- function(
   k = 2,
   sep = 1,
   where = "east",
-  anchor = "center",
-  ...
+  ...,
+  anchor = "center"
 ) {
   sa <- ob_array_helper(
     x = x,

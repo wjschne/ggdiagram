@@ -447,3 +447,10 @@ test_that("ob_array() takes the rectangle's own arguments in ...", {
   expect_equal(r@width, c(1, 2, 3))
   expect_equal(c(r@angle) * 360, rep(10, 3))
 })
+
+test_that("bind() keeps a vertex_radius given as a unit", {
+  u <- grid::unit(2, "mm")
+  b <- bind(c(ob_rectangle(vertex_radius = u), ob_rectangle(x = 3, vertex_radius = u)))
+  expect_equal(b@length, 2)
+  expect_equal(as.character(b@vertex_radius), "2mm")
+})

@@ -124,3 +124,17 @@ test_that("inside helpers", {
 
 
 })
+
+test_that("inside: superellipses with odd exponents, on every side", {
+  # m1 = 15 is ob_observed()'s; an odd power of a negative number is
+  # negative, so points left of or below the center counted as inside
+  p <- ob_point(c(0, 0, 0, 3, -3, 0.5, -0.5, 1, -1), c(0, 3, -3, 0, 0, -0.5, -0.5, 0, 0))
+  want <- c(1, -1, -1, -1, -1, 1, 1, 0, 0)
+  for (m in c(2, 3, 4, 15)) {
+    expect_equal(inside(p, ob_ellipse(m1 = m, m2 = m)), want, label = paste("m =", m))
+  }
+  expect_equal(inside(p, ob_observed()), want)
+  # rotated and moved
+  e <- ob_ellipse(ob_point(2, 1), a = 2, b = 1, m1 = 15, m2 = 15, angle = 90)
+  expect_equal(inside(ob_point(c(2, 2, 2, 0.5), c(1, -0.5, 3.5, 1)), e), c(1, 1, -1, -1))
+})

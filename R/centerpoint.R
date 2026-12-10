@@ -388,7 +388,7 @@ S7::method(ob_covariance, list(centerpoint, centerpoint)) <- function(
 
   # The generic has put the defaults of unsupplied arguments (and fins that
   # match the default head) beneath `style` (ARG-2a)
-  rlang::inject(ob_bezier(
+  s <- rlang::inject(ob_bezier(
     p = p,
     label = l,
     label_sloped = FALSE,
@@ -399,6 +399,15 @@ S7::method(ob_covariance, list(centerpoint, centerpoint)) <- function(
     style = style,
     !!!dots
   ))
+  # colored from x to y unless a color is given, as arcs are by connect()
+  connect_default_gradient(
+    s,
+    x,
+    y,
+    color_given = "color" %in% names(dots),
+    style = style,
+    dots = dots
+  )
 }
 
 # Placing shapes with a center ----

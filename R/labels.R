@@ -694,8 +694,8 @@ S7::method(ob_array, ob_label) <- function(
   k = 2,
   sep = 1,
   where = "east",
-  anchor = "center",
-  ...
+  ...,
+  anchor = "center"
 ) {
   if (x@length > 1) {
     cli::cli_abort(

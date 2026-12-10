@@ -688,8 +688,8 @@ S7::method(ob_array, ob_point) <- function(
   k = 2,
   sep = 1,
   where = "east",
-  anchor = "center",
-  ...
+  ...,
+  anchor = "center"
 ) {
   s <- seq(0, sep * (k - 1), sep)
   px <- cos(degree(where)) * s
@@ -794,7 +794,7 @@ S7::method(ob_covariance, list(ob_point, ob_point)) <- function(
 
   # The generic has put the defaults of unsupplied arguments (and fins that
   # match the default head) beneath `style` (ARG-2a)
-  rlang::inject(ob_bezier(
+  s <- rlang::inject(ob_bezier(
     p = p,
     label = l,
     label_sloped = FALSE,
@@ -805,6 +805,15 @@ S7::method(ob_covariance, list(ob_point, ob_point)) <- function(
     style = style,
     !!!dots
   ))
+  # colored from x to y unless a color is given, as arcs are by connect()
+  connect_default_gradient(
+    s,
+    x,
+    y,
+    color_given = "color" %in% names(dots),
+    style = style,
+    dots = dots
+  )
 }
 
 S7::method(unique, ob_point) <- function(x, incomparables = FALSE, ...) {

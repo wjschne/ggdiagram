@@ -827,7 +827,9 @@ path_geometry <- function(x, r) {
     args$x <- path_node(x, a)
     args$y <- path_node(x, b)
     skipped <- path_skipped(lay, a, b)
-    if (skipped > 0) {
+    # theta and looseness shape Bezier curves; an arc covariance ignores them
+    # (and warns), so they are left out when the maker draws arcs
+    if (skipped > 0 && !path_draws_arc(x, r)) {
       # leave at a wider angle, so the arrowheads do not land where those
       # of neighboring covariances do, and rise above the variances of the
       # nodes in between
@@ -844,6 +846,22 @@ path_geometry <- function(x, r) {
   # settings given with restyle() win over the computed ones
   args[names(r$settings)] <- r$settings
   args
+}
+
+#' Does a covariance's recipe draw an arc?
+#'
+#' It does when `arc_bend` is set with `restyle()`, given to the connector, or
+#' made a default of its maker (e.g., with `redefault()`).
+#' @keywords internal
+#' @noRd
+path_draws_arc <- function(x, r) {
+  ab <- r$settings$arc_bend %||% r$args$arc_bend
+  if (is.null(ab)) {
+    maker <- x@makers[[r$maker]]
+    f <- formals(maker)$arc_bend
+    ab <- tryCatch(eval(f, environment(maker)), error = \(e) NULL)
+  }
+  !is.null(ab)
 }
 
 #' Rebuild the connectors with the given ids from their recipes, and put
