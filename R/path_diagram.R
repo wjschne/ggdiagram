@@ -864,8 +864,26 @@ path_geometry <- function(x, r) {
   args <- Filter(Negate(is.null), args)
   # settings given with restyle() win over the computed ones
   args[names(r$settings)] <- r$settings
+  # A color set to NA (none) is drawn as "transparent". In the bound part,
+  # NA stands for a color that is not set, which is filled with the
+  # default when other connectors have colors, and hides them all when
+  # none does.
+  for (cl in intersect(path_color_settings, names(r$settings))) {
+    v <- args[[cl]]
+    if (is.atomic(v) && length(v) > 0 && all(is.na(v))) {
+      args[[cl]] <- rep("transparent", length(v))
+    }
+  }
   args
 }
+
+path_color_settings <- c(
+  "color",
+  "fill",
+  "stroke_color",
+  "label.color",
+  "text.color"
+)
 
 #' The ends of a covariance, in the order in which it is drawn
 #'
@@ -1337,6 +1355,78 @@ restyle <- function(x, id, ...) {
     x@recipes[[pid]]$settings[names(settings)] <- settings
   }
   path_rebuild(x, chosen)
+}
+
+#' Remove parts of a path diagram
+#'
+#' Removes chosen paths, variances, or covariances from a diagram made by
+#' [path_diagram()], keeping everything else, including changes made with
+#' [restyle()], [place()], and [align_labels()]. Removed parts stay removed
+#' when nodes are moved later. Removing a path from an error node also
+#' removes the error node and its label. Covariances are redrawn, so that
+#' they can use a side freed by a removed variance.
+#'
+#' To leave parts out from the start, leave them out of the model syntax
+#' or the parameter table given to [path_diagram()] (e.g., with
+#' `residuals = "none"` for all variances).
+#' @param x a diagram made by [path_diagram()]
+#' @param id which parts to remove, chosen as in [restyle()]: their `id`s
+#'   (e.g., `"x1 ~~ x1"` or `"visual ~~ textual"`), keywords such as
+#'   `"observed variances"` or `"covariances"`, or a
+#'   <[`tidy-select`][dplyr::dplyr_tidy_select]> selection of the `id`s
+#' @returns the diagram, without the chosen parts
+#' @seealso [restyle()] to change parts instead
+#' @export
+#' @examples
+#' model <- "
+#' visual  =~ x1 + x2 + x3
+#' textual =~ x4 + x5 + x6
+#' "
+#' fit <- lavaan::cfa(model, data = lavaan::HolzingerSwineford1939)
+#' dg <- path_diagram(fit)
+#'
+#' # one covariance and one variance, by their ids
+#' ggdiagram(font_size = 14) +
+#'   omit(dg, c("visual ~~ textual", "x1 ~~ x1"))
+#'
+#' # all variances of the observed variables
+#' ggdiagram(font_size = 14) +
+#'   omit(dg, "observed variances")
+omit <- function(x, id) {
+  if (!S7::S7_inherits(x, ob_path_diagram)) {
+    cli::cli_abort(
+      "{.arg x} must be a diagram made by {.fn path_diagram}, not {.obj_type_friendly {x}}."
+    )
+  }
+  chosen <- path_select(x, rlang::enquo(id))
+  removed <- x@recipes[chosen]
+  x@recipes <- x@recipes[setdiff(names(x@recipes), chosen)]
+  for (part in c("paths", "variances", "covariances")) {
+    objects <- path_objects(S7::prop(x, part))
+    kept <- Filter(\(o) !(o@id %in% chosen), objects)
+    S7::prop(x, part) <- path_bind(kept)
+  }
+  # error nodes of removed error paths
+  gone <- unlist(lapply(removed, \(r) if (r$role == "error") r$vars))
+  if (length(gone) > 0) {
+    errors <- path_objects(x@errors)
+    x@errors <- path_bind(
+      Filter(\(o) !(o@id %in% paste0("e_", gone)), errors)
+    )
+    x@error_text <- x@error_text[setdiff(names(x@error_text), gone)]
+    x@error_labels <- path_error_labels(x)
+  }
+  # covariances may have sides freed by removed variances
+  covariances <- names(x@recipes)[vapply(
+    x@recipes,
+    \(r) r$role == "covariance",
+    logical(1)
+  )]
+  if (length(covariances) > 0) {
+    path_rebuild(x, covariances)
+  } else {
+    path_realign(x)
+  }
 }
 
 #' The ids chosen by restyle()'s `id`: a character vector of ids and

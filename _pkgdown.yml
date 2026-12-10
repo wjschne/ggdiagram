@@ -67,6 +67,7 @@ reference:
       - align_labels
       - place_path_diagram
       - restyle
+      - omit
       - ob_style
       - redefault
       - unbind

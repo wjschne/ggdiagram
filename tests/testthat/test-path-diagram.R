@@ -916,3 +916,52 @@ test_that("named parameters are labeled with their names when there is no number
   fit <- lavaan::sem("x4 ~ a*x1 + x2", data = lavaan::HolzingerSwineford1939)
   expect_match(label_of(path_diagram(fit), "paths", "x4 ~ x1"), "^\\.[0-9]+$")
 })
+
+test_that("restyle() with color = NA hides only the chosen parts", {
+  dg <- path_diagram("y ~ .5*x1 + .3*x2\nx1 ~~ .2*x2")
+  hidden <- restyle(dg, "x1 ~~ x1", color = NA)
+  colors <- get_tibble_defaults(hidden@variances)$color
+  ids <- hidden@variances@id
+  expect_identical(colors[ids == "x1 ~~ x1"], "transparent")
+  expect_false(anyNA(colors))
+  expect_true(all(colors[ids != "x1 ~~ x1"] != "transparent"))
+})
+
+test_that("omit() removes parts and keeps them removed", {
+  skip_if_not_installed("lavaan")
+  fit <- lavaan::cfa(
+    "visual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6",
+    data = lavaan::HolzingerSwineford1939
+  )
+  dg <- path_diagram(fit)
+  d2 <- omit(dg, c("visual ~~ textual", "x1 ~~ x1"))
+  expect_false(any(c("visual ~~ textual", "x1 ~~ x1") %in% names(d2@recipes)))
+  expect_null(d2@covariances)
+  expect_false("x1 ~~ x1" %in% d2@variances@id)
+  expect_length(d2@variances@id, length(dg@variances@id) - 1)
+  # keywords and tidyselect
+  expect_false(any(grepl("^x", omit(dg, "observed variances")@variances@id)))
+  expect_identical(
+    omit(dg, starts_with("visual =~"))@paths@id,
+    c("textual =~ x4", "textual =~ x5", "textual =~ x6")
+  )
+  # moving a node does not bring them back
+  moved <- place(d2, "x1", from = "visual", where = "left", sep = 3)
+  expect_false("x1 ~~ x1" %in% moved@variances@id)
+  # an error path takes its error node and label with it
+  de <- omit(path_diagram(fit, residuals = "error"), "e_x1 -> x1")
+  expect_false("e_x1" %in% de@errors@id)
+  expect_false("e_x1" %in% de@error_labels@id)
+  expect_false("x1" %in% names(de@error_text))
+  # unknown ids and other objects fail
+  expect_error(omit(dg, "x9 ~~ x9"), "does not have")
+  expect_error(omit(ob_circle(), "x"), "path_diagram")
+})
+
+test_that("omit() frees a side for covariances", {
+  dg <- path_diagram("y ~ .5*x1 + .3*x2\nx1 ~~ .2*x2")
+  r <- dg@recipes[["x1 ~~ x2"]]
+  expect_null(path_geometry(dg, r)$theta)
+  free <- omit(dg, c("x1 ~~ x1", "x2 ~~ x2"))
+  expect_equal(path_geometry(free, free@recipes[["x1 ~~ x2"]])$theta, 90)
+})
