@@ -6,11 +6,11 @@
 ^LICENSE\.md$
 ^docs$
 ^dev$
-^vignettes/*_files$
+^vignettes/.*_files$
 ^README\.Rmd$
 ^README\.qmd$
 ^vignettes/articles/\.quarto$
-^vignettes/articles/*_files$
+^vignettes/articles/.*_files$
 ^vignettes/articles$
 vignettes/.quarto/
 ^vignettes/\.quarto$

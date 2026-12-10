@@ -912,29 +912,29 @@ S7::method(get_tibble, ob_ngon) <- function(x) {
 #' @keywords internal
 #' @noRd
 ngon_tibble_points <- function(d) {
-  d <- d |>
-    dplyr::rename(x0 = x, y0 = y)
+  # columns are named with strings and .data, for R CMD check
+  d <- dplyr::rename(d, x0 = "x", y0 = "y")
   if ("radius" %in% colnames(d)) {
-    d <- dplyr::rename(d, r = radius)
+    d <- dplyr::rename(d, r = "radius")
   }
 
   if ("vertex_radius" %in% colnames(d)) {
-    d <- dplyr::rename(d, radius = vertex_radius)
+    d <- dplyr::rename(d, radius = "vertex_radius")
   }
 
   d |>
     dplyr::mutate(
       group = dplyr::row_number(),
-      theta = purrr::map2(n, angle, \(nn, aa) {
+      theta = purrr::map2(.data$n, .data$angle, \(nn, aa) {
         seq(0, 360, length.out = nn + 1) + aa
       })
     ) |>
-    tidyr::unnest(theta) |>
+    tidyr::unnest("theta") |>
     dplyr::mutate(
-      x = cospi(theta / 180) * r + x0,
-      y = sinpi(theta / 180) * r + y0
+      x = cospi(.data$theta / 180) * .data$r + .data$x0,
+      y = sinpi(.data$theta / 180) * .data$r + .data$y0
     ) |>
-    dplyr::select(-x0, -y0, -r, -theta)
+    dplyr::select(-dplyr::all_of(c("x0", "y0", "r", "theta")))
 }
 
 
