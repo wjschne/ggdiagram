@@ -1439,7 +1439,7 @@ ob_reuleaux <- S7::new_class(
     label = character(0),
     vertex_radius = numeric(0),
     alpha = numeric(0),
-    color = "black",
+    color = character(0),
     fill = character(0),
     linewidth = numeric(0),
     linetype = numeric(0),
@@ -1467,8 +1467,10 @@ ob_reuleaux <- S7::new_class(
       center <- ob_point(x = x, y = y)
     }
 
+    # a black outline by default, beneath `style` (ARG-2a)
     ob_polygon_style <- ob_style() +
       center@style +
+      ob_style(color = "black") +
       style +
       ob_style(
         alpha = alpha,

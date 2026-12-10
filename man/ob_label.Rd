@@ -8,6 +8,9 @@ ob_label(
   label = character(0),
   center = S7::class_missing,
   angle = numeric(0),
+  plot_point = FALSE,
+  position = 0.5,
+  spacing = numeric(0),
   alpha = numeric(0),
   color = character(0),
   family = character(0),
@@ -15,8 +18,8 @@ ob_label(
   fontface = character(0),
   hjust = numeric(0),
   label.color = character(0),
-  label.margin = class_margin(ggplot2::margin(1, 1, 1, 1, "pt")),
-  label.padding = class_margin(ggplot2::margin(2, 2, 2, 2, "pt")),
+  label.margin = list(),
+  label.padding = list(),
   label.r = numeric(0),
   label.size = numeric(0),
   lineheight = numeric(0),
@@ -28,9 +31,6 @@ ob_label(
   text.color = character(0),
   vjust = numeric(0),
   style = S7::class_missing,
-  plot_point = FALSE,
-  position = 0.5,
-  spacing = numeric(0),
   x = numeric(0),
   y = numeric(0),
   id = character(0),
@@ -43,6 +43,12 @@ ob_label(
 \item{center}{\link{ob_point} indicating the center of the label}
 
 \item{angle}{angle of text}
+
+\item{plot_point}{plot center \link{ob_point} (default = FALSE)}
+
+\item{position}{position (0 to 1). Used to position a label on an \link{ob_segment}, \link{ob_arc}, \link{ob_path}, or \link{ob_bezier} that is not given a \code{center}. \code{NA} means the middle (0.5).}
+
+\item{spacing}{letter spacing for labels used with ob_path and ob_bezier}
 
 \item{alpha}{numeric value for alpha transparency}
 
@@ -83,12 +89,6 @@ ob_label(
 \item{vjust}{vertical justification. 0 means bottom aligned, 1 means top aligned, 0.5 means vertically centered}
 
 \item{style}{a style list}
-
-\item{plot_point}{plot center \link{ob_point} (default = FALSE)}
-
-\item{position}{position (0 to 1). Used to position a label on an \link{ob_segment}, \link{ob_arc}, \link{ob_path}, or \link{ob_bezier} that is not given a \code{center}. \code{NA} means the middle (0.5).}
-
-\item{spacing}{letter spacing for labels used with ob_path and ob_bezier}
 
 \item{x}{x-coordinate of center point. If specified, overrides x-coordinate of \verb{@center}}
 

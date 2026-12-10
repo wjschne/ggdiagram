@@ -1282,11 +1282,10 @@ get_depth_helper <- function(
 #' @return A ggplot2 layer
 #' @export
 #' @examples
-#' library(ggplot2)
 #' d <- data.frame(x = c(0, 0), y = c(0, 1), xend = c(1, 1), yend = c(0.3, 0.9))
-#' ggplot(d) +
+#' ggplot2::ggplot(d) +
 #'   geom_arrow_segment_gradient(
-#'     aes(x, y, xend = xend, yend = yend),
+#'     ggplot2::aes(x, y, xend = xend, yend = yend),
 #'     gradient = c("#DEEFEC", "#AD7422", "#a41e35"),
 #'     linewidth = 6,
 #'     stroke_colour = NA
@@ -1727,11 +1726,10 @@ makeContent.ggdiagram_gradient_arrow <- function(x) {
 #' @return A ggplot2 layer
 #' @export
 #' @examples
-#' library(ggplot2)
 #' d <- data.frame(x = c(0, 1, 2), y = c(0, 1, 0))
-#' ggplot(d) +
+#' ggplot2::ggplot(d) +
 #'   geom_arrow_gradient(
-#'     aes(x, y),
+#'     ggplot2::aes(x, y),
 #'     gradient = c("#DEEFEC", "#a41e35"),
 #'     linewidth = 6,
 #'     stroke_colour = NA

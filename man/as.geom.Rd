@@ -21,10 +21,9 @@ Converts a ggdiagram shape to a ggplot2 geom
 Usually the \code{as.geom} function is not necessary to call explicitly because it is called whenever a ggdiagram shape is added to a ggplot. However, in complex situations (e.g., making a function that assembles many objects), it is sometimes necessary to make the call explicitly.
 }
 \examples{
-library(ggplot2)
 c1 <- ob_circle(radius = 3)
-ggplot() +
+ggplot2::ggplot() +
   as.geom(c1, fill = "black") +
-  coord_equal()
+  ggplot2::coord_equal()
 
 }

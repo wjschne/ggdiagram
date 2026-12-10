@@ -438,14 +438,9 @@ Resolved on 2026-12-05, last: 12 (`height` in `@hatch()` was the length of each 
 
 Resolved in the release review on 2026-12-08, which checked the functions added since 0.3.0 (`ob_brace()`, `ob_function()`, the SEM presets, `path_diagram()`, `ob_path_diagram`, `restyle()`, `align_labels()`, and `place()` for diagrams) and swept the code for the rules that can be searched for (`stop()`, `%>%`, `package = "ggdiagram"`, non-ASCII code, examples, `_pkgdown.yml`): 15 (the `extra` part of the property lists, recorded under CLASS-2, and `ob_label`'s `extras` renamed to `extra`), 16 (choices resolved with `rlang::arg_match()`, recorded under ARG-5; the 17 `match.arg()` calls were converted), and 17 (examples on the `ob_path_diagram` help page, as DOC-3 asks).
 
-Found on 2026-12-10 by the first run of `tests/testthat/test-conventions.R`: 18 to 22 below. The test lists them as known departures.
+Found and resolved on 2026-12-10 by the first run of `tests/testthat/test-conventions.R`: 18 (`ob_label()`'s `plot_point`, `position`, and `spacing` moved before the style arguments, ARG-1), 19 (`ob_polar()` takes `...`, ARG-1), 20 (`ob_label()`'s `label.margin` and `label.padding` default to empty, and the margins are applied beneath `style`, ARG-2 and ARG-2a), 21 (`ob_reuleaux()`'s `color` defaults to empty, with black beneath `style`, ARG-2), and 22 (examples use `ggplot2::` rather than `library(ggplot2)`, DOC-3).
 
-Add new ones to this table.
+No inconsistencies are open. Add new ones to this table.
 
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
-| 18 | ARG-1 | `ob_label()` puts `plot_point`, `position`, and `spacing` after `style`, where only `x` and `y` should be. | Move them before the style arguments, after `label` options; positional calls beyond `center` are unlikely, but check the articles. |
-| 19 | ARG-1 | `ob_polar()` has no `...`, so style properties other than its arguments cannot be passed. | Add `...`, passed to `ob_style()`, as `ob_point()` does. |
-| 20 | ARG-2 | `ob_label()` defaults `label.margin` and `label.padding` to `class_margin(ggplot2::margin(...))` rather than empty, so a style cannot set them (ARG-2a). | Default them to empty and apply the margins in `get_tibble_defaults()`, or record them as an exception (they are ggtext's own defaults). |
-| 21 | ARG-2 | `ob_reuleaux()` defaults `color` to `"black"` rather than empty, unlike `ob_ngon()` and `ob_star()`. | Default it to empty; the geom default is already black. |
-| 22 | DOC-3 | The examples of `as.geom()`, `geom_arrow_gradient()`, and `geom_arrow_segment_gradient()` call `library(ggplot2)`. | Use `ggplot2::` in the examples. |

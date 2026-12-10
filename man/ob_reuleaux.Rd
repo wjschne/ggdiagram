@@ -12,7 +12,7 @@ ob_reuleaux(
   label = character(0),
   vertex_radius = numeric(0),
   alpha = numeric(0),
-  color = "black",
+  color = character(0),
   fill = character(0),
   linewidth = numeric(0),
   linetype = numeric(0),

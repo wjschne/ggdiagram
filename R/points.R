@@ -325,7 +325,8 @@ ob_polar <- S7::new_class(
     size = numeric(0),
     stroke = numeric(0),
     style = S7::class_missing,
-    id = character(0)
+    id = character(0),
+    ...
   ) {
     style <- style_with_defaults(style, pt_styles)
     id <- as.character(id)
@@ -350,7 +351,8 @@ ob_polar <- S7::new_class(
       size = size,
       stroke = stroke,
       style = style,
-      id = id
+      id = id,
+      ...
     )
 
     S7::new_object(p)

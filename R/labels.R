@@ -272,6 +272,9 @@ ob_label <- S7::new_class(
     label = character(0),
     center = S7::class_missing,
     angle = numeric(0),
+    plot_point = FALSE,
+    position = 0.5,
+    spacing = numeric(0),
     alpha = numeric(0),
     color = character(0),
     family = character(0),
@@ -279,8 +282,8 @@ ob_label <- S7::new_class(
     fontface = character(0),
     hjust = numeric(0),
     label.color = character(0),
-    label.margin = class_margin(ggplot2::margin(1, 1, 1, 1, "pt")),
-    label.padding = class_margin(ggplot2::margin(2, 2, 2, 2, "pt")),
+    label.margin = list(),
+    label.padding = list(),
     label.r = numeric(0),
     label.size = numeric(0),
     lineheight = numeric(0),
@@ -292,9 +295,6 @@ ob_label <- S7::new_class(
     text.color = character(0),
     vjust = numeric(0),
     style = S7::class_missing,
-    plot_point = FALSE,
-    position = 0.5,
-    spacing = numeric(0),
     x = numeric(0),
     y = numeric(0),
     id = character(0),
@@ -397,6 +397,8 @@ ob_label <- S7::new_class(
       ob_style(
         size = ggtext::GeomRichText$default_aes$size * ggplot2::.pt,
         label.color = NA,
+        label.margin = class_margin(ggplot2::margin(1, 1, 1, 1, "pt")),
+        label.padding = class_margin(ggplot2::margin(2, 2, 2, 2, "pt")),
         fill = "white"
       ) +
       style +

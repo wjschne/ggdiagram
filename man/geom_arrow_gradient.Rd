@@ -127,11 +127,10 @@ The idea of drawing color gradients along arrows was inspired by \code{\link[ggf
 }
 
 \examples{
-library(ggplot2)
 d <- data.frame(x = c(0, 1, 2), y = c(0, 1, 0))
-ggplot(d) +
+ggplot2::ggplot(d) +
   geom_arrow_gradient(
-    aes(x, y),
+    ggplot2::aes(x, y),
     gradient = c("#DEEFEC", "#a41e35"),
     linewidth = 6,
     stroke_colour = NA

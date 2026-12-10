@@ -571,11 +571,10 @@ redefault <- function(.f, ...) {
 #' @returns geom
 #' @export
 #' @examples
-#' library(ggplot2)
 #' c1 <- ob_circle(radius = 3)
-#' ggplot() +
+#' ggplot2::ggplot() +
 #'   as.geom(c1, fill = "black") +
-#'   coord_equal()
+#'   ggplot2::coord_equal()
 #'
 as.geom <- S7::new_generic("as.geom", "x")
 

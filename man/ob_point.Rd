@@ -29,7 +29,8 @@ ob_polar(
   size = numeric(0),
   stroke = numeric(0),
   style = S7::class_missing,
-  id = character(0)
+  id = character(0),
+  ...
 )
 }
 \arguments{

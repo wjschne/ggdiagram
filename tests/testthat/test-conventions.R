@@ -127,12 +127,7 @@ arg_order_departures <- function(n) {
 
 test_that("ARG-1: constructor arguments come in the standard order", {
   found <- unlist(lapply(shape_constructors, arg_order_departures))
-  known <- c(
-    # Open inconsistency 18
-    "ob_label: `style` is followed by `plot_point`, `position`, `spacing`, not only by `x`, `y`, `xend`, and `yend`",
-    # Open inconsistency 19
-    "ob_polar: has no `...`"
-  )
+  known <- character(0)
   expect_setequal(found, known)
 })
 
@@ -166,13 +161,7 @@ default_departures <- function(n) {
 
 test_that("ARG-2: style arguments of constructors default to empty", {
   found <- unlist(lapply(shape_constructors, default_departures))
-  known <- c(
-    # Open inconsistency 20
-    "ob_label: `label.margin` defaults to `class_margin(ggplot2::margin(1, 1, 1, 1, \"pt\"))`",
-    "ob_label: `label.padding` defaults to `class_margin(ggplot2::margin(2, 2, 2, 2, \"pt\"))`",
-    # Open inconsistency 21
-    "ob_reuleaux: `color` defaults to `\"black\"`"
-  )
+  known <- character(0)
   expect_setequal(found, known)
 })
 
@@ -232,11 +221,7 @@ test_that("DOC-3: every exported help page has examples, without library()", {
     character(1),
     "name"
   ))
-  # Open inconsistency 22
-  expect_setequal(
-    with_library,
-    c("as.geom", "geom_arrow_gradient", "geom_arrow_segment_gradient")
-  )
+  expect_equal(with_library, character(0))
 })
 
 test_that("DOC-5: every exported function is listed in _pkgdown.yml", {
