@@ -30,6 +30,9 @@
 #' @param spacing distance between the centers of neighboring variables in a
 #'   layer
 #' @param rank_spacing distance between layers
+#' @param side_room extra distance between the centers of neighboring
+#'   variables in a middle layer with three or more, so that the variances
+#'   (or error nodes) of those between its ends, drawn to the side, fit
 #' @returns a tibble with one row per variable: `id` (name), `type`
 #'   (`"observed"` or `"latent"`), `rank` (layer, from 1), `order` (place in
 #'   its layer, from 1), and `x` and `y` (center)
@@ -39,7 +42,8 @@ path_layout <- function(
   model,
   direction = NULL,
   spacing = 2.75,
-  rank_spacing = 3.5
+  rank_spacing = 3.5,
+  side_room = 0
 ) {
   call <- rlang::current_env()
   pt <- path_partable(model, call = call)
@@ -102,6 +106,7 @@ path_layout <- function(
   )
   first <- first[order(key, match(first, vars))]
   u[first] <- (seq_along(first) - 1) * spacing
+  last_rank <- max(rnk)
   for (r in sort(unique(rnk[rnk > 1]))) {
     layer <- vars[rnk == r]
     layer <- layer[order(reading[layer])]
@@ -125,7 +130,15 @@ path_layout <- function(
         wanted[i] <- wanted[i + 1] - spacing
       }
     }
-    u[layer] <- path_spread(wanted, spacing)
+    # in a middle layer, the variances of the variables between its ends go
+    # to the side, between neighbors
+    layer_spacing <- spacing
+    if (r < last_rank && length(layer) >= 3) {
+      # latent variables (circles) are wider than observed ones
+      layer_spacing <- spacing + side_room +
+        if (any(layer %in% latents)) 0.5 else 0
+    }
+    u[layer] <- path_spread(wanted, layer_spacing)
   }
 
   # order within each layer, and center the whole diagram on 0
@@ -559,7 +572,9 @@ path_variable_roles <- function(x) {
 #'   [redefault()]s of them (e.g., `covariance = redefault(ob_covariance,
 #'   arc_bend = 0.4)` for covariances drawn as circular arcs)
 #' @param spacing distance between the centers of neighboring variables in a
-#'   layer
+#'   layer. A middle layer with three or more variables gets more (1.75
+#'   with variances, 2.25 with error nodes), so that the variances of those
+#'   between its ends fit between them.
 #' @param rank_spacing distance between layers
 #' @returns An [`ob_path_diagram`] object. Its parts are properties, read
 #'   and changed with `@` (e.g., `dg@paths@color <- "gray40"`), each `NULL`
@@ -634,7 +649,8 @@ path_diagram <- function(
     pt,
     direction = direction,
     spacing = spacing,
-    rank_spacing = rank_spacing
+    rank_spacing = rank_spacing,
+    side_room = switch(residuals, variance = 1.75, error = 2.25, none = 0)
   )
   direction <- path_direction(lay)
   est <- path_estimate_labels(pt, estimates, signif, call = call)
@@ -816,7 +832,8 @@ path_geometry <- function(x, r, call = rlang::caller_env()) {
   if (r$role %in% c("loading", "regression")) {
     args$from <- path_node(x, r$vars[1])
     args$to <- path_node(x, r$vars[2])
-    args$arc_bend <- path_skip_bend(lay, r$vars[1], r$vars[2], x@direction)
+    args$arc_bend <- path_skip_bend(lay, r$vars[1], r$vars[2], x@direction) %||%
+      path_cross_bend(x, r$vars[1], r$vars[2])
   } else if (r$role == "error") {
     args$from <- path_node(x, paste0("e_", r$vars))
     args$to <- path_node(x, r$vars)
@@ -1004,17 +1021,39 @@ path_cov_ends <- function(x, r) {
     v <- -v
   }
   same_rank <- lay$rank[lay$id == a] == lay$rank[lay$id == b]
-  occupied <- c(
-    paste(c(a, b), "~~", c(a, b)),
-    paste0("e_", c(a, b), " -> ", c(a, b))
-  )
+  # the side the curve bulges toward, and whether a variance or error node
+  # of either variable is there
+  side <- atan2(v[[2]], v[[1]]) * 180 / pi + 90
+  occupied <- vapply(c(a, b), \(n) {
+    at <- path_residual_side(x, n)
+    !is.null(at) && abs(((at - side + 180) %% 360) - 180) < 45
+  }, logical(1))
   list(
     a = a,
     b = b,
     v = v,
     skipped = path_skipped(lay, a, b),
-    free = same_rank && !any(occupied %in% names(x@recipes))
+    free = same_rank && !any(occupied)
   )
+}
+
+#' The side (degrees) of a variable's variance or error node, or `NULL` if
+#' it has neither
+#' @keywords internal
+#' @noRd
+path_residual_side <- function(x, v) {
+  variance <- x@recipes[[paste(v, "~~", v)]]
+  if (!is.null(variance)) {
+    where <- variance$settings$where %||% x@outward[[v]]
+    if (!S7::S7_inherits(where, ob_angle)) {
+      where <- degree(where)
+    }
+    return(where@degree)
+  }
+  if (!is.null(x@recipes[[paste0("e_", v, " -> ", v)]])) {
+    return(x@outward[[v]])
+  }
+  NULL
 }
 
 #' Where a covariance with a free side meets node `v`
@@ -1183,6 +1222,66 @@ path_skip_bend <- function(lay, f, t, direction) {
   if (sum(left * forward) > 0) -size else size
 }
 
+#' The `arc_bend` for a path from `f` to `t` whose straight line would cross
+#' other nodes, so that it bends around them; `NULL` if it crosses none, or
+#' if it passes between nodes on both sides (a lane between them). It
+#' bulges away from the nodes it crosses (from a node it crosses through
+#' the middle, away from that node's variance), far enough to clear them.
+#' @keywords internal
+#' @noRd
+path_cross_bend <- function(x, f, t) {
+  lay <- x@layout
+  pf <- unlist(lay[lay$id == f, c("x", "y")])
+  pt <- unlist(lay[lay$id == t, c("x", "y")])
+  v <- pt - pf
+  span <- sqrt(sum(v^2))
+  if (span == 0) {
+    return(NULL)
+  }
+  along <- v / span
+  right <- c(along[[2]], -along[[1]])
+  # room for the path's label, too
+  margin <- 0.4
+  hits <- NULL
+  for (n in setdiff(lay$id, c(f, t))) {
+    w <- unlist(lay[lay$id == n, c("x", "y")]) - pf
+    pos <- sum(w * along) / span
+    if (pos <= 0.05 || pos >= 0.95) {
+      next
+    }
+    d <- sum(w * right)
+    node <- path_node(x, n)
+    reach <- max(
+      (node@point_at(degree(0)) - node@center)@r,
+      (node@point_at(degree(90)) - node@center)@r
+    ) + margin
+    if (abs(d) < reach) {
+      hits <- rbind(hits, data.frame(id = n, pos = pos, d = d, reach = reach))
+    }
+  }
+  if (is.null(hits)) {
+    return(NULL)
+  }
+  tol <- 1e-6
+  if (any(hits$d > tol) && any(hits$d < -tol)) {
+    return(NULL)
+  }
+  side <- if (any(hits$d > tol)) {
+    # nodes to the right: bulge left
+    -1
+  } else if (any(hits$d < -tol)) {
+    1
+  } else {
+    # through the middle: away from the first crossed node's variance
+    o <- x@outward[[hits$id[1]]] * pi / 180
+    if (sum(c(cos(o), sin(o)) * right) > 0) -1 else 1
+  }
+  # a circular arc's distance from its chord at position p is about
+  # 4 * p * (1 - p) times its sagitta
+  sagitta <- max((hits$reach - abs(hits$d)) / (4 * hits$pos * (1 - hits$pos)))
+  side * min(2 * sagitta / span, 1)
+}
+
 #' A copy of a node with its geometry but none of its style, for making
 #' connectors (which would otherwise take on the node's style, ARG-2a)
 #' @keywords internal
@@ -1225,22 +1324,29 @@ path_direction <- function(lay) {
 }
 
 #' Where each variable's variance (or error node) goes: back for the first
-#' layer, forward for the last, and to the side in between
+#' layer, forward for the last, and to the side in between. In a middle
+#' layer, the variables at its ends point away from it (`start` for the
+#' first, `side` for the last), and those between them to the side.
 #' @keywords internal
 #' @noRd
 path_outward <- function(lay, direction) {
   angles <- switch(
     direction,
-    up = c(back = 270, forward = 90, side = 0),
-    down = c(back = 90, forward = 270, side = 0),
-    right = c(back = 180, forward = 0, side = 270),
-    left = c(back = 0, forward = 180, side = 270)
+    up = c(back = 270, forward = 90, side = 0, start = 180),
+    down = c(back = 90, forward = 270, side = 0, start = 180),
+    right = c(back = 180, forward = 0, side = 270, start = 90),
+    left = c(back = 0, forward = 180, side = 270, start = 90)
   )
   last <- max(lay$rank)
+  n_in_rank <- stats::ave(lay$order, lay$rank, FUN = length)
   a <- ifelse(
     lay$rank == 1,
     angles[["back"]],
-    ifelse(lay$rank == last, angles[["forward"]], angles[["side"]])
+    ifelse(
+      lay$rank == last,
+      angles[["forward"]],
+      ifelse(n_in_rank > 1 & lay$order == 1, angles[["start"]], angles[["side"]])
+    )
   )
   stats::setNames(as.list(a), lay$id)
 }

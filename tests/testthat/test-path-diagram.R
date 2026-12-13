@@ -515,10 +515,16 @@ test_that("align_labels() groups paths by the layers they join", {
   # and 3 are aligned apart, on x
   p <- path_diagram(lavaan::sem("x4 ~ x1 + x2\nx7 ~ x4 + x1", data = hs), align_loadings = FALSE)
   al <- align_labels(p, position = 0.3)
-  x <- stats::setNames(al@paths@label@center@x, al@paths@id)
+  # x7 ~ x1 arcs around x4, so the paths are a list of segments and an arc
+  objs <- ggdiagram:::path_objects(al@paths)
+  x <- stats::setNames(
+    vapply(objs, \(o) o@label@center@x, numeric(1)),
+    vapply(objs, \(o) o@id, character(1))
+  )
   expect_equal(x[["x4 ~ x1"]], x[["x4 ~ x2"]])
-  mids <- vapply(unbind(p@paths), \(o) o@midpoint(0.3)@x, numeric(1))
-  names(mids) <- p@paths@id
+  p_objs <- ggdiagram:::path_objects(p@paths)
+  mids <- vapply(p_objs, \(o) o@midpoint(0.3)@x, numeric(1))
+  names(mids) <- vapply(p_objs, \(o) o@id, character(1))
   expect_equal(x[["x4 ~ x1"]], mean(mids[c("x4 ~ x1", "x4 ~ x2")]))
   expect_equal(x[["x7 ~ x4"]], mids[["x7 ~ x4"]])
   expect_equal(x[["x7 ~ x1"]], mids[["x7 ~ x1"]])
@@ -1017,4 +1023,69 @@ test_that("residuals and estimates take FALSE for \"none\", and refuse TRUE", {
   expect_error(path_diagram(model, residuals = TRUE), "cannot be `TRUE`")
   expect_error(path_diagram(model, estimates = TRUE), "cannot be `TRUE`")
   expect_error(path_diagram(model, residuals = "nope"), "residuals")
+})
+
+test_that("variables at the ends of a middle layer point their variances outward", {
+  # left to right: the top of a middle layer points north, the bottom south,
+  # and those between them south (to the side)
+  dg <- path_diagram("y1 ~ .3*x\ny2 ~ .3*x\ny3 ~ .3*x\nz ~ .2*y1 + .2*y2 + .2*y3")
+  expect_identical(
+    unlist(dg@outward[c("x", "y1", "y2", "y3", "z")]),
+    c(x = 180, y1 = 90, y2 = 270, y3 = 270, z = 0)
+  )
+  # bottom to top: the left end of a middle layer points west
+  skip_if_not_installed("lavaan")
+  fit <- lavaan::cfa(
+    "g =~ visual + textual + speed\nvisual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6\nspeed =~ x7 + x8 + x9",
+    data = lavaan::HolzingerSwineford1939
+  )
+  out <- path_diagram(fit)@outward
+  expect_identical(
+    unlist(out[c("visual", "textual", "speed")]),
+    c(visual = 180, textual = 0, speed = 0)
+  )
+})
+
+test_that("middle layers with three or more variables leave room for side variances", {
+  model <- "y1 ~ .3*x\ny2 ~ .3*x\ny3 ~ .3*x\nz ~ .2*y1 + .2*y2 + .2*y3"
+  gap <- function(dg) {
+    y <- dg@layout$y[match(c("y1", "y2"), dg@layout$id)]
+    abs(diff(y))
+  }
+  expect_equal(gap(path_diagram(model, residuals = "none")), 2.4)
+  expect_equal(gap(path_diagram(model)), 2.4 + 1.75)
+  expect_equal(gap(path_diagram(model, residuals = "error")), 2.4 + 2.25)
+  # two variables in a middle layer have no variable between them
+  two <- path_diagram("y1 ~ .3*x\ny2 ~ .3*x\nz ~ .2*y1 + .2*y2")
+  expect_equal(gap(two), 2.4)
+})
+
+test_that("a path that would cross a variable bends around it", {
+  dg <- path_diagram("x4 ~ .4*x1\nx7 ~ .2*x1 + .2*x4")
+  r <- dg@recipes[["x7 ~ x1"]]
+  bend <- path_geometry(dg, r)$arc_bend
+  expect_false(is.null(bend))
+  # away from x4's variance (south): x1 -> x7 runs east, so north is left
+  expect_lt(bend, 0)
+  p <- path_objects(dg@paths)
+  arc <- p[[match("x7 ~ x1", vapply(p, \(o) o@id, character(1)))]]
+  expect_s7_class(arc, ob_arc)
+  x4 <- dg@observed["x4"]
+  expect_gt(arc@midpoint()@y, x4@north@y)
+  # a path between variables on both sides of it stays straight
+  lane <- path_diagram("V3 ~ V1\nV2 ~ V1\nV4 ~ V1 + V2 + V3")
+  expect_null(path_geometry(lane, lane@recipes[["V4 ~ V1"]])$arc_bend)
+  # neighbors are not crossed
+  expect_null(path_geometry(dg, dg@recipes[["x4 ~ x1"]])$arc_bend)
+})
+
+test_that("covariances use sides without variances", {
+  # V3 (top) and V2 (bottom) of a middle layer have their variances north
+  # and south, so the side between them toward V4 is free
+  dg <- path_diagram("V3 ~ V1\nV2 ~ V1\nV4 ~ V1 + V2 + V3\nV2 ~~ V3")
+  e <- path_cov_ends(dg, dg@recipes[["V3 ~~ V2"]])
+  expect_true(e$free)
+  # the variance moved onto that side takes it
+  moved <- restyle(dg, "V3 ~~ V3", where = "east")
+  expect_false(path_cov_ends(moved, moved@recipes[["V3 ~~ V2"]])$free)
 })

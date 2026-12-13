@@ -75,7 +75,9 @@ covariances, such as \code{\link[=ob_variance]{ob_variance()}} and \code{\link[=
 \code{\link[=redefault]{redefault()}}s of them (e.g., \code{covariance = redefault(ob_covariance, arc_bend = 0.4)} for covariances drawn as circular arcs)}
 
 \item{spacing}{distance between the centers of neighboring variables in a
-layer}
+layer. A middle layer with three or more variables gets more (1.75
+with variances, 2.25 with error nodes), so that the variances of those
+between its ends fit between them.}
 
 \item{rank_spacing}{distance between layers}
 }

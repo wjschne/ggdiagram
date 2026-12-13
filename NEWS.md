@@ -55,6 +55,11 @@
 
 ## Bug fixes
 
+* In `path_diagram()`, middle layers are laid out with room for variances:
+  * The variables at the ends of a middle layer point their variances (or error nodes) away from it (e.g., the top one north and the bottom one south in a diagram that runs right), rather than all to one side, where the top one's pointed into its neighbor.
+  * A middle layer with three or more variables is spaced wider (by 1.75 with variances, 2.25 with error nodes), so that the variances of those between its ends fit between them.
+  * A path whose straight line would cross a variable (e.g., `x7 ~ x1` with `x4 ~ x1` and `x7 ~ x4`) bends around it, away from that variable's variance. A path that passes between variables on both sides stays straight.
+  * A covariance can use a side of its variables that has no variance on it; before, any variance on the variables kept it to their corners.
 * `restyle()` with `color = NA` (or another color set to `NA`) hid every variance, covariance, or path of the diagram rather than the chosen ones, because the others' colors were also `NA` when the parts were bound together. A color set to `NA` is now drawn as `"transparent"`.
 * `path_diagram()` of model syntax with a covariance that has no coefficient (e.g., `V2 ~~ V3`) failed when drawn ("Can't subset rows with `!is.na(d_label$label)`"). `ob_covariance()` took an empty `label` (`character(0)`) as a label with no text rather than as no label, and a Bezier with such a label could not be drawn. An empty label is now no label, and a Bezier with a label that has no text is drawn without it.
 * A variance moved to another side with `restyle()` (e.g., `restyle(dg, "dem60 ~~ dem60", where = "west")`) has its label beside the loop on that side. Before, the loop moved, but its label stayed justified for the old side, so it sat beside the loop's end.
