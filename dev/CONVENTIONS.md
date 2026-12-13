@@ -268,6 +268,11 @@ S7 method, and the helper's `call` argument in an internal helper.
 not the user's function. Unlike `match.arg()`, `rlang::arg_match()` does
 not accept partial names (`"gen"` for `"general"`); it suggests the full
 one.
+A choice that includes `"none"` also takes `FALSE` for it, and `TRUE` is
+an error, since it names no choice. Map it with `false_to_none()` before
+`rlang::arg_match()` (e.g., `residuals` and `estimates` of
+`path_diagram()`). *Why:* `FALSE` is how many R users say "none" first
+(as in ggplot2's `show.legend = FALSE`).
 
 **ARG-6: Argument and property names are snake_case.**
 Exceptions: ggplot2 and ggtext names kept as those packages spell them

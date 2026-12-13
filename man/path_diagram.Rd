@@ -38,16 +38,17 @@ latent variables and \code{"right"} for models without them.}
 
 \item{estimates}{which estimates label the paths, variances, and
 covariances: \code{"std.all"} (standardized), \code{"est"} (unstandardized),
-\code{"std.lv"} (latent variables standardized), or \code{"none"}. The default is
-\code{"std.all"} when \code{model} has estimates and \code{"none"} when it does not.
+\code{"std.lv"} (latent variables standardized), or \code{"none"} (or \code{FALSE}).
+The default is \code{"std.all"} when \code{model} has estimates and \code{"none"} when
+it does not.
 Where no number is shown, a parameter named in the model syntax (e.g.,
 \code{a} in \code{y ~ a*x}) is labeled with its name.}
 
 \item{residuals}{how residual variances are drawn: \code{"variance"} (a
 double-headed arrow on the variable), \code{"error"} (an error node with a
 path to each variable that has predictors or is an indicator, labeled
-with the residual variance just beyond it), or \code{"none"}. Variables with
-no predictors get variance arrows unless \code{residuals = "none"}.}
+with the residual variance just beyond it), or \code{"none"} (or \code{FALSE}).
+Variables with no predictors get variance arrows unless \code{residuals = "none"}.}
 
 \item{signif}{if \code{TRUE}, stars mark estimates by their p-values (\code{*}
 below .05, \verb{**} below .01, \verb{***} below .001).}

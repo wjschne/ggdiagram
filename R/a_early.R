@@ -45,6 +45,32 @@ character_index <- function(i, id, call = rlang::caller_env()) {
   i
 }
 
+#' `FALSE` for a choice that includes `"none"` (ARG-5)
+#'
+#' Returns `"none"` for `FALSE`, fails for `TRUE`, which names no choice,
+#' and returns other values as they are, for `rlang::arg_match()`.
+#' @param x the value given
+#' @param arg the name of the argument
+#' @param choices the choices, for the error message
+#' @keywords internal
+#' @noRd
+false_to_none <- function(x, arg, choices, call = rlang::caller_env()) {
+  if (isFALSE(x)) {
+    return("none")
+  }
+  if (isTRUE(x)) {
+    others <- setdiff(choices, "none")
+    cli::cli_abort(
+      c(
+        "{.arg {arg}} cannot be {.code TRUE}, which names no choice.",
+        i = "Use {.code FALSE} (or {.val none}), or one of {.or {.val {others}}}."
+      ),
+      call = call
+    )
+  }
+  x
+}
+
 #' Positions of grid cells picked out by row and column
 #'
 #' `x[i, j]` on a grid made by `ob_array(k = c(rows, columns))` looks up the

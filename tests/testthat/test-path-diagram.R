@@ -1005,3 +1005,16 @@ test_that("restyle() sets path and covariance ends at anchors that follow nodes"
     "anchor of the node"
   )
 })
+
+test_that("residuals and estimates take FALSE for \"none\", and refuse TRUE", {
+  model <- "y ~ .5*x1 + .3*x2\nx1 ~~ .2*x2"
+  expect_identical(
+    names(path_diagram(model, residuals = FALSE)@recipes),
+    names(path_diagram(model, residuals = "none")@recipes)
+  )
+  no_est <- path_diagram(model, estimates = FALSE)
+  expect_false(S7::S7_inherits(no_est@paths["y ~ x1"]@label, ob_label))
+  expect_error(path_diagram(model, residuals = TRUE), "cannot be `TRUE`")
+  expect_error(path_diagram(model, estimates = TRUE), "cannot be `TRUE`")
+  expect_error(path_diagram(model, residuals = "nope"), "residuals")
+})

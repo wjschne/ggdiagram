@@ -527,15 +527,17 @@ path_variable_roles <- function(x) {
 #'   latent variables and `"right"` for models without them.
 #' @param estimates which estimates label the paths, variances, and
 #'   covariances: `"std.all"` (standardized), `"est"` (unstandardized),
-#'   `"std.lv"` (latent variables standardized), or `"none"`. The default is
-#'   `"std.all"` when `model` has estimates and `"none"` when it does not.
+#'   `"std.lv"` (latent variables standardized), or `"none"` (or `FALSE`).
+#'   The default is `"std.all"` when `model` has estimates and `"none"` when
+#'   it does not.
 #'   Where no number is shown, a parameter named in the model syntax (e.g.,
 #'   `a` in `y ~ a*x`) is labeled with its name.
 #' @param residuals how residual variances are drawn: `"variance"` (a
 #'   double-headed arrow on the variable), `"error"` (an error node with a
 #'   path to each variable that has predictors or is an indicator, labeled
-#'   with the residual variance just beyond it), or `"none"`. Variables with
-#'   no predictors get variance arrows unless `residuals = "none"`.
+#'   with the residual variance just beyond it), or `"none"` (or `FALSE`).
+#'   Variables with no predictors get variance arrows unless `residuals =
+#'   "none"`.
 #' @param signif if `TRUE`, stars mark estimates by their p-values (`*`
 #'   below .05, `**` below .01, `***` below .001).
 #' @param labels a named character vector of node labels (e.g.,
@@ -616,7 +618,17 @@ path_diagram <- function(
   rank_spacing = 5
 ) {
   call <- rlang::current_env()
-  residuals <- rlang::arg_match(residuals, error_call = call)
+  residuals <- false_to_none(
+    residuals,
+    "residuals",
+    c("variance", "error", "none"),
+    call = call
+  )
+  residuals <- rlang::arg_match(
+    residuals,
+    c("variance", "error", "none"),
+    error_call = call
+  )
   pt <- path_partable(model, call = call)
   lay <- path_layout(
     pt,
@@ -1243,6 +1255,7 @@ path_estimate_labels <- function(
   call = rlang::caller_env()
 ) {
   choices <- c("std.all", "est", "std.lv", "none")
+  estimates <- false_to_none(estimates, "estimates", choices, call = call)
   if (is.null(estimates)) {
     estimates <- if ("std.all" %in% names(pt)) {
       "std.all"
