@@ -1,0 +1,39 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' class='svglite' data-engine-version='2.0' width='720.00pt' height='576.00pt' viewBox='0 0 720.00 576.00'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: #FFFFFF;'/>
+<defs>
+  <clipPath id='cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA='>
+    <rect x='0.00' y='0.00' width='720.00' height='576.00' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA=)'>
+</g>
+<defs>
+  <clipPath id='cpODAuNjV8NjM5LjM1fDAuMDB8NTc2LjAw'>
+    <rect x='80.65' y='0.00' width='558.70' height='576.00' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpODAuNjV8NjM5LjM1fDAuMDB8NTc2LjAw)'>
+<rect x='80.65' y='0.00' width='558.70' height='576.00' style='stroke-width: 0.00; stroke: none;' />
+</g>
+<g clip-path='url(#cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA=)'>
+<circle cx='106.05' cy='296.65' r='3.56' style='stroke-width: 0.71; fill: #000000;' />
+<circle cx='360.00' cy='42.70' r='3.56' style='stroke-width: 0.71; stroke: #B22222; fill: #B22222;' />
+<circle cx='613.95' cy='296.65' r='3.56' style='stroke-width: 0.71; stroke: #4169E1; fill: #4169E1;' />
+<path d='M 614.09 424.14 L 613.95 423.63 L 613.83 423.11 L 105.92 550.09 L 106.18 551.12 Z' style='fill-rule: evenodd; fill: #000000; stroke-width: 0.53; stroke: none; stroke-linecap: butt;' />
+<text transform='translate(338.25,487.12) rotate(-14)' style='font-size: 11.00px; font-family: sans;' textLength='42.20px' lengthAdjust='spacingAndGlyphs'>segment</text>
+<line x1='80.65' y1='436.33' x2='639.35' y2='156.98' style='stroke-width: 1.07; stroke: #7F7F7F; stroke-linecap: butt;' />
+<text x='80.65' y='14.56' style='font-size: 13.20px; font-family: sans;' textLength='126.96px' lengthAdjust='spacingAndGlyphs'>points segments lines</text>
+</g>
+</svg>

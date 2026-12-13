@@ -344,6 +344,16 @@ for each part of the shape.
 **TEST-4: Check cadence.** Targeted tests after each change; the full
 `R CMD check --as-cran` before a push or a CRAN submission.
 
+**TEST-5: Drawing is checked by snapshot.** `tests/testthat/test-visual.R`
+draws one plot of each kind of shape and connector, and the main kinds of
+path diagram, with `vdiffr::expect_doppelganger()`. It is the one test file
+not tied to a shape (TEST-3). A new shape or a new way of drawing adds a
+plot there. When a change to drawing is intended, the changed snapshots are
+looked at (`testthat::snapshot_review()`) before they are accepted; a
+snapshot that changes without such a change is a bug. vdiffr skips these
+tests on CRAN, and its SVG engine does not draw gradients, so gradients
+are checked by value (TEST-1).
+
 ## Code
 
 **CODE-1:** tidyverse style, roxygen2 with markdown, and the native pipe

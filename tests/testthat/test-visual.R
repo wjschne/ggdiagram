@@ -1,0 +1,216 @@
+# Visual regression tests (TEST-5). Each plot is compared with its snapshot
+# in _snaps/visual/. When a change to drawing is intended, review the new
+# snapshots with testthat::snapshot_review() and accept them. vdiffr skips
+# these tests on CRAN. Snapshots record drawing as it is, defaults included
+# (e.g., the dark default fill of regular polygons).
+
+skip_if_not_installed("vdiffr")
+
+vis <- function(title, p) {
+  vdiffr::expect_doppelganger(title, p)
+}
+
+# Shapes ----
+
+test_that("points, segments, and lines are drawn", {
+  vis(
+    "points segments lines",
+    ggdiagram() +
+      ob_point(c(0, 1, 2), c(0, 1, 0), color = c("black", "firebrick", "royalblue"), size = 3) +
+      ob_segment(ob_point(0, -1), ob_point(2, -0.5), label = "segment") +
+      ob_line(slope = 0.5, intercept = -0.5, color = "gray50")
+  )
+})
+
+test_that("circles, ellipses, and rectangles are drawn", {
+  vis(
+    "circles ellipses rectangles",
+    ggdiagram() +
+      ob_circle(ob_point(0, 0), radius = 1, label = "circle", fill = "gray90") +
+      ob_ellipse(ob_point(3, 0), a = 1.2, b = 0.6, angle = 30, label = "ellipse") +
+      ob_ellipse(ob_point(6, 0), a = 1, m1 = 4, label = "superellipse") +
+      ob_rectangle(ob_point(9, 0), width = 2, height = 1.2, vertex_radius = 0.2, label = "rectangle")
+  )
+})
+
+test_that("polygons, regular polygons, stars, and Reuleaux polygons are drawn", {
+  vis(
+    "polygons",
+    ggdiagram() +
+      ob_polygon(ob_point(c(0, 1.5, 1, -0.5), c(0, 0, 1.5, 1)), label = "polygon", fill = "gray90") +
+      ob_ngon(ob_point(3.5, 0.5), n = 6, radius = 1, label = "hexagon") +
+      ob_star(ob_point(6.5, 0.5), n = 5, radius = 1, label = "star", fill = "gold") +
+      ob_reuleaux(ob_point(9.5, 0.5), n = 3, radius = 1, label = "Reuleaux") +
+      ob_intercept(ob_point(12, 0.5), label = "1")
+  )
+})
+
+test_that("arcs, wedges, and circular segments are drawn", {
+  vis(
+    "arcs",
+    ggdiagram() +
+      ob_arc(ob_point(0, 0), radius = 1, start = 0, end = 135, label = "arc") +
+      ob_wedge(ob_point(3, 0), radius = 1, start = 30, end = 150, fill = "steelblue") +
+      ob_circular_segment(ob_point(6, 0), radius = 1, start = 200, end = 340, fill = "gray60")
+  )
+})
+
+test_that("paths, Bezier curves, braces, and functions are drawn", {
+  vis(
+    "paths curves braces functions",
+    ggdiagram() +
+      ob_path(ob_point(c(0, 1, 2, 3), c(0, 1, 0, 1)), label = "path") +
+      ob_bezier(ob_point(c(4, 5, 6, 7), c(0, 2, -1, 1)), label = "Bezier") +
+      ob_brace(ob_point(0, -1), ob_point(3, -1), label = "brace") +
+      ob_function(\(x) sin(x * pi), xlim = c(4, 7), origin = ob_point(0, -2), label = "sine")
+  )
+})
+
+test_that("labels are drawn with their styles and placements", {
+  p <- ob_point(0, 0)
+  vis(
+    "labels",
+    ggdiagram() +
+      p +
+      ob_label("**bold** and *italic*", center = ob_point(0, 2)) +
+      ob_label("angled", center = ob_point(3, 2), angle = 30, fill = "gray90") +
+      ob_label("north") |> place(p, where = "north", sep = 0.2) +
+      ob_label("east") |> place(p, where = "east", sep = 0.2) +
+      ob_label("southwest") |> place(p, where = "southwest", sep = 0.2) +
+      ggplot2::expand_limits(x = c(-3, 5), y = c(-2, 3))
+  )
+})
+
+test_that("arrays and grids of shapes are drawn", {
+  vis(
+    "arrays and grids",
+    ggdiagram() +
+      ob_array(ob_circle(radius = 0.5), k = 4, sep = 0.3, label = paste0("c", 1:4)) +
+      ob_array(ob_rectangle(ob_point(0, -3), width = 1, height = 0.6), k = c(2, 3), sep = 0.2)
+  )
+})
+
+# Connectors ----
+
+# vdiffr's SVG engine does not draw grid gradients, so gradients are checked
+# by value in test-connect-gradient.R
+test_that("connectors are drawn straight, as arcs, and as elbows", {
+  a <- ob_circle(ob_point(0, 0), radius = 0.5, label = "A")
+  b <- ob_rectangle(ob_point(4, 2), width = 1.2, height = 0.8, label = "B")
+  c <- ob_circle(ob_point(4, -2), radius = 0.5, label = "C")
+  vis(
+    "connectors",
+    ggdiagram() +
+      a + b + c +
+      connect(a, b, label = "straight") +
+      connect(a, c, arc_bend = 0.4, label = "arc") +
+      connect_elbow(b, c, label = "elbow")
+  )
+})
+
+test_that("variances and covariances are drawn as Beziers and arcs", {
+  x <- ob_rectangle(ob_point(c(0, 0, 0), c(3, 0, -3)), width = 1.2, height = 1.2, label = c("x1", "x2", "x3"))
+  vis(
+    "variances covariances",
+    ggdiagram() +
+      x +
+      ob_variance(x[1], where = "north", label = ".5") +
+      ob_covariance(x[2], x[1], label = ".3") +
+      ob_covariance(x[3], x[2], arc_bend = 0.4, label = ".2") +
+      ob_covariance(x[3], x[1], theta = 60, looseness = 1.5, label = ".1")
+  )
+})
+
+# Path diagrams ----
+
+skip_if_not_installed("lavaan")
+
+hs <- lavaan::HolzingerSwineford1939
+
+test_that("a factor model is drawn", {
+  fit <- lavaan::cfa(
+    "visual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6\nspeed =~ x7 + x8 + x9",
+    data = hs
+  )
+  vis("path cfa", ggdiagram(font_size = 14) + path_diagram(fit))
+  vis(
+    "path cfa errors signif",
+    ggdiagram(font_size = 14) +
+      path_diagram(fit, residuals = "error", estimates = "est", signif = TRUE)
+  )
+})
+
+test_that("a hierarchical model is drawn", {
+  fit <- lavaan::cfa(
+    "g =~ visual + textual + speed\nvisual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6\nspeed =~ x7 + x8 + x9",
+    data = hs
+  )
+  vis("path hierarchical", ggdiagram(font_size = 14) + path_diagram(fit))
+})
+
+test_that("a structural model is drawn, moved, and restyled", {
+  fit <- lavaan::sem(
+    "ind60 =~ x1 + x2 + x3
+     dem60 =~ y1 + y2 + y3 + y4
+     dem65 =~ y5 + y6 + y7 + y8
+     dem60 ~ ind60
+     dem65 ~ ind60 + dem60",
+    data = lavaan::PoliticalDemocracy
+  )
+  dg <- path_diagram(fit)
+  vis("path sem", ggdiagram(font_size = 14) + dg)
+  moved <- dg |>
+    place("ind60", from = "dem60", where = "above", sep = 4) |>
+    place("x2", from = "ind60", where = "left", sep = 4) |>
+    place("x1", from = "x2", where = "above", sep = 0.3) |>
+    place("x3", from = "x2", where = "below", sep = 0.3) |>
+    restyle("dem60 ~~ dem60", where = "west") |>
+    restyle("ind60 =~ x1", to = "east", color = "firebrick")
+  vis("path sem moved restyled", ggdiagram(font_size = 14) + moved)
+})
+
+test_that("path models are drawn with covariances, crossings, and middle layers", {
+  fit <- lavaan::sem("x4 ~ x1 + x2 + x3\nx7 ~ x4", data = hs)
+  vis(
+    "path model no residuals",
+    ggdiagram(font_size = 14) + path_diagram(fit, residuals = FALSE)
+  )
+  vis(
+    "path model arc covariances",
+    ggdiagram(font_size = 14) +
+      path_diagram(
+        fit,
+        residuals = "none",
+        covariance = redefault(ob_covariance, arc_bend = 0.6)
+      )
+  )
+  vis(
+    "path model crossing",
+    ggdiagram(font_size = 14) +
+      path_diagram(lavaan::sem("x4 ~ x1\nx7 ~ x1 + x4", data = hs))
+  )
+  vis(
+    "path model middle layer",
+    ggdiagram(font_size = 14) +
+      path_diagram("y1 ~ .3*x\ny2 ~ .3*x\ny3 ~ .3*x\nz ~ .2*y1 + .2*y2 + .2*y3")
+  )
+  vis(
+    "path model named parameters",
+    ggdiagram(font_size = 14) +
+      path_diagram("V3 ~ a * V1\nV2 ~ V1\nV4 ~ V1 + V2 + V3\nV2 ~~ V3")
+  )
+})
+
+test_that("parts of path diagrams are omitted and hidden", {
+  fit <- lavaan::cfa("visual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6", data = hs)
+  dg <- path_diagram(fit)
+  vis(
+    "path omit",
+    ggdiagram(font_size = 14) + omit(dg, c("visual ~~ textual", "x1 ~~ x1"))
+  )
+  vis(
+    "path hidden with NA color",
+    ggdiagram(font_size = 14) +
+      restyle(dg, "x2 ~~ x2", color = NA, label = character(0))
+  )
+})
