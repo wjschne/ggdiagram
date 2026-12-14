@@ -2267,6 +2267,13 @@ path_after_move <- function(x, id) {
 #' run side by side (`"left"` or `"right"`). Each label stays on its own
 #' path, whether the path is straight or curved.
 #'
+#' Where labels of paths from different nodes would overlap at the shared
+#' coordinate, as where the loadings of the intercept and slope of a growth
+#' model cross on their way to the same indicators, each node's labels get a
+#' coordinate of their own, a label apart and centered on the shared one.
+#' The node first in reading order (leftmost, or topmost) has its labels
+#' nearest the nodes.
+#'
 #' The alignment is kept with the diagram: when [restyle()] or [place()]
 #' redraws a path, its label is lined up again, so the order of these steps
 #' does not matter. Aligning a path again replaces its earlier alignment.
@@ -2423,9 +2430,11 @@ path_align <- function(x, a, call) {
         numeric(1)
       ))
     }
-    for (i in kg) {
+    targets <- path_stack_targets(x, objects[kg], ids[kg], axis, target)
+    for (j in seq_along(kg)) {
+      i <- kg[j]
       o <- objects[[i]]
-      p <- path_point_at(o, axis, target)
+      p <- path_point_at(o, axis, targets[j])
       if (is.null(p)) {
         missed <- c(missed, ids[i])
         next
@@ -2451,6 +2460,72 @@ path_align <- function(x, a, call) {
   }
   x@paths <- path_bind(objects)
   x
+}
+
+#' Where along the axis each label of a group of aligned paths goes. All at
+#' `target`, unless labels of paths from different nodes would overlap
+#' there, as where the loadings of two factors cross on their way to the
+#' same indicators (e.g., in growth models). Then the labels of each source
+#' node get a height of their own, a label's height (and a margin) apart and
+#' centered on `target`; the source first in reading order (leftmost, or
+#' topmost) is nearest the sources.
+#' @keywords internal
+#' @noRd
+path_stack_targets <- function(x, objects, ids, axis, target) {
+  n <- length(objects)
+  targets <- rep(target, n)
+  across <- if (axis == "y") "x" else "y"
+  from <- vapply(ids, \(id) {
+    r <- x@recipes[[id]]
+    if (r$role == "error") paste0("e_", r$vars) else r$vars[1]
+  }, character(1))
+  if (length(unique(from)) < 2) {
+    return(targets)
+  }
+  em <- max(path_label_em, path_layout_side(x@layout) * path_label_share)
+  size <- path_text_size(
+    vapply(objects, \(o) paste(o@label@label, collapse = ""), character(1)),
+    em = em
+  )
+  pts <- lapply(objects, path_point_at, axis = axis, value = target)
+  at <- vapply(pts, \(p) {
+    if (is.null(p)) NA_real_ else S7::prop(p, across)
+  }, numeric(1))
+  # the box of a label is its width across the axis and its height along it
+  # when the layers are stacked, and the other way when they run side by
+  # side
+  half_across <- if (axis == "y") size$width / 2 else size$height / 2
+  half_along <- if (axis == "y") size$height / 2 else size$width / 2
+  crowded <- FALSE
+  for (i in seq_len(n - 1)) {
+    for (j in (i + 1):n) {
+      if (from[i] != from[j] && !is.na(at[i]) && !is.na(at[j]) &&
+        size$width[i] > 0 && size$width[j] > 0 &&
+        abs(at[i] - at[j]) < half_across[i] + half_across[j]) {
+        crowded <- TRUE
+      }
+    }
+  }
+  if (!crowded) {
+    return(targets)
+  }
+  sources <- unique(from)
+  source_at <- vapply(
+    sources,
+    \(v) S7::prop(path_node(x, v)@center, across),
+    numeric(1)
+  )
+  # reading order: left to right, or top to bottom
+  sources <- sources[order(if (axis == "y") source_at else -source_at)]
+  source_level <- S7::prop(path_node(x, sources[1])@center, axis)
+  toward <- sign(source_level - target)
+  if (toward == 0) {
+    toward <- 1
+  }
+  step <- 2 * max(half_along) + path_label_margin
+  m <- length(sources)
+  offset <- ((m + 1) / 2 - seq_len(m)) * step * toward
+  target + offset[match(from, sources)]
 }
 
 #' The point on one path where its `axis` coordinate is `value`, or NULL if

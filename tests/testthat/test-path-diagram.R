@@ -494,6 +494,36 @@ test_that("align_labels() chooses paths by id and works sideways", {
   expect_equal(x, rep(x[1], 6))
 })
 
+test_that("align_labels() stacks crossing labels of different factors", {
+  m <- "i =~ 1*t1 + 1*t2 + 1*t3 + 1*t4\ns =~ 0*t1 + 1*t2 + 2*t3 + 3*t4"
+  dg <- path_diagram(m)
+  ids <- dg@paths@id
+  y <- dg@paths@label@center@y
+  yi <- unique(round(y[startsWith(ids, "i =~")], 6))
+  ys <- unique(round(y[startsWith(ids, "s =~")], 6))
+  # each factor's labels at one height of their own, i's nearer the factors
+  expect_length(yi, 1)
+  expect_length(ys, 1)
+  expect_gt(yi - ys, 1.45 * path_label_em)
+  # centered on where they would all have been
+  mids <- vapply(unbind(dg@paths), \(o) o@midpoint(0.5)@y, numeric(1))
+  expect_equal((yi + ys) / 2, mean(mids), tolerance = 1e-6)
+  for (o in unbind(dg@paths)) {
+    expect_equal(on_segment(o)[["d"]], 0, tolerance = 1e-8)
+  }
+  # side by side, they are stacked in x, i's nearer the factors
+  side <- path_diagram(m, direction = "right")
+  x <- side@paths@label@center@x
+  xi <- unique(round(x[startsWith(ids, "i =~")], 6))
+  xs <- unique(round(x[startsWith(ids, "s =~")], 6))
+  expect_length(xi, 1)
+  expect_length(xs, 1)
+  expect_gt(xi, xs)
+  # factors whose labels do not crowd share one height
+  two <- path_diagram(two_factor)
+  expect_length(unique(round(two@paths@label@center@y, 6)), 1)
+})
+
 test_that("align_labels() groups paths by the layers they join", {
   m <- "ind60 =~ x1 + x2 + x3\ndem60 =~ y1 + y2 + y3 + y4\ndem65 =~ y5 + y6 + y7 + y8\ndem60 ~ ind60\ndem65 ~ ind60 + dem60"
   fit <- lavaan::sem(m, data = lavaan::PoliticalDemocracy)

@@ -38,6 +38,13 @@ stacked (\code{direction = "up"} or \code{"down"}), or at the same \code{x} when
 run side by side (\code{"left"} or \code{"right"}). Each label stays on its own
 path, whether the path is straight or curved.
 
+Where labels of paths from different nodes would overlap at the shared
+coordinate, as where the loadings of the intercept and slope of a growth
+model cross on their way to the same indicators, each node's labels get a
+coordinate of their own, a label apart and centered on the shared one.
+The node first in reading order (leftmost, or topmost) has its labels
+nearest the nodes.
+
 The alignment is kept with the diagram: when \code{\link[=restyle]{restyle()}} or \code{\link[=place]{place()}}
 redraws a path, its label is lined up again, so the order of these steps
 does not matter. Aligning a path again replaces its earlier alignment.
