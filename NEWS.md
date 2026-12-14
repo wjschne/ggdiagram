@@ -55,6 +55,8 @@
 
 ## Bug fixes
 
+* `connect()` with `arc_bend` drew an empty arc between shapes at some distances (e.g., two `ob_latent()` circles 29.1 apart), because `intersection()` of a circle and a point used a fixed tolerance that rounding exceeds on large circles. The tolerance is now relative to the radius.
+* In `path_diagram()`, wide labels of paths (e.g., `estimates = "est"` with `signif = TRUE`) no longer crowd their neighbors as much. Their widths are estimated, aligned labels of loadings that would overlap move toward the indicators (up to 70% of the way), and the layer is widened (up to 1.5 times `spacing`) for what is left. Diagrams whose labels fit, such as standardized estimates without stars, are unchanged. In large models at small figure sizes labels can still crowd; a wider figure or a smaller `font_size` helps.
 * In `path_diagram()`, middle layers are laid out with room for variances:
   * The variables at the ends of a middle layer point their variances (or error nodes) away from it (e.g., the top one north and the bottom one south in a diagram that runs right), rather than all to one side, where the top one's pointed into its neighbor.
   * A middle layer with three or more variables is spaced wider (by 1.75 with variances, 2.25 with error nodes), so that the variances of those between its ends fit between them.

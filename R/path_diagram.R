@@ -33,6 +33,15 @@
 #' @param side_room extra distance between the centers of neighboring
 #'   variables in a middle layer with three or more, so that the variances
 #'   (or error nodes) of those between its ends, drawn to the side, fit
+#' @param path_labels `NULL`, or a data frame of the labels of paths:
+#'   `from`, `to`, their estimated `width` and `height` (see
+#'   [path_text_size()]), and optionally their `position` along the visible
+#'   part of the path, from `from` (0.5 if not given). Neighbors in a layer
+#'   whose paths meet the same variable are spread so that their labels do
+#'   not overlap; if any are, the result has the attribute `widened =
+#'   TRUE`.
+#' @param max_spacing the most that labels of paths can widen a layer's
+#'   spacing to
 #' @returns a tibble with one row per variable: `id` (name), `type`
 #'   (`"observed"` or `"latent"`), `rank` (layer, from 1), `order` (place in
 #'   its layer, from 1), and `x` and `y` (center)
@@ -43,7 +52,9 @@ path_layout <- function(
   direction = NULL,
   spacing = 2.75,
   rank_spacing = 3.5,
-  side_room = 0
+  side_room = 0,
+  path_labels = NULL,
+  max_spacing = Inf
 ) {
   call <- rlang::current_env()
   pt <- path_partable(model, call = call)
@@ -105,7 +116,59 @@ path_layout <- function(
     reading[primary[first]]
   )
   first <- first[order(key, match(first, vars))]
-  u[first] <- (seq_along(first) - 1) * spacing
+  # the room the labels of paths need between neighbors (along the layer,
+  # a label takes its width if the layers are rows, its height if columns)
+  label_gap <- function(layer, base) {
+    if (is.null(path_labels) || nrow(path_labels) == 0 || length(layer) < 2) {
+      return(rep(base, max(length(layer) - 1, 0)))
+    }
+    extent <- if (direction %in% c("up", "down")) {
+      path_labels$width
+    } else {
+      path_labels$height
+    }
+    half <- ifelse(vars %in% latents, path_latent_half, path_observed_half)
+    names(half) <- vars
+    position <- path_labels$position %||% rep(0.5, nrow(path_labels))
+    # for each path of `v`: the node at its other end, the label's extent,
+    # and where the label is along the visible part of the path, as a share
+    # from that other node
+    ends <- function(v) {
+      hit <- which(path_labels$from == v | path_labels$to == v)
+      from_other <- path_labels$to[hit] == v
+      data.frame(
+        other = ifelse(from_other, path_labels$from[hit], path_labels$to[hit]),
+        extent = extent[hit],
+        q = ifelse(from_other, position[hit], 1 - position[hit])
+      )
+    }
+    need <- vapply(seq_len(length(layer) - 1), \(i) {
+      a <- layer[i]
+      b <- layer[i + 1]
+      ea <- ends(a)
+      eb <- ends(b)
+      shared <- intersect(ea$other, eb$other)
+      shared <- shared[rnk[shared] != rnk[a]]
+      need <- vapply(shared, \(p) {
+        gap <- abs(rnk[[p]] - rnk[[a]]) * rank_spacing
+        visible <- gap - half[[p]] - max(half[[a]], half[[b]])
+        ia <- match(p, ea$other)
+        ib <- match(p, eb$other)
+        # the labels' share of the way from p to the layer, along which they
+        # spread apart as the paths do
+        t <- (half[[p]] + min(ea$q[ia], eb$q[ib]) * visible) / gap
+        ((ea$extent[ia] + eb$extent[ib]) / 2 + path_label_margin) / t
+      }, numeric(1))
+      max(c(base, need))
+    }, numeric(1))
+    if (any(need > base)) {
+      widened <<- TRUE
+    }
+    # one spacing for the whole layer, so that it stays even
+    rep(max(base, min(max(need), max_spacing)), length(layer) - 1)
+  }
+  widened <- FALSE
+  u[first] <- cumsum(c(0, label_gap(first, spacing)))
   last_rank <- max(rnk)
   for (r in sort(unique(rnk[rnk > 1]))) {
     layer <- vars[rnk == r]
@@ -138,7 +201,9 @@ path_layout <- function(
       layer_spacing <- spacing + side_room +
         if (any(layer %in% latents)) 0.5 else 0
     }
-    u[layer] <- path_spread(wanted, layer_spacing)
+    o <- order(wanted)
+    gaps <- label_gap(layer[o], layer_spacing)
+    u[layer] <- path_spread(wanted, gaps)
   }
 
   # order within each layer, and center the whole diagram on 0
@@ -161,7 +226,8 @@ path_layout <- function(
     x = unname(xy$x),
     y = unname(xy$y)
   ) |>
-    dplyr::arrange(.data$rank, .data$order)
+    dplyr::arrange(.data$rank, .data$order) |>
+    structure(widened = widened)
 }
 
 #' The parameter table a path diagram is drawn from
@@ -344,20 +410,79 @@ path_primary_parents <- function(pt, vars) {
 }
 
 #' Spread positions so neighbors are at least `spacing` apart, keeping their
-#' order and their mean
+#' order and their mean. `spacing` is one distance, or one for each pair of
+#' neighbors, in order.
 #' @keywords internal
 #' @noRd
 path_spread <- function(wanted, spacing) {
   o <- order(wanted)
   w <- wanted[o]
   placed <- w
+  spacing <- rep_len(spacing, max(length(w) - 1, 1))
   for (i in seq_along(placed)[-1]) {
-    placed[i] <- max(placed[i], placed[i - 1] + spacing)
+    placed[i] <- max(placed[i], placed[i - 1] + spacing[i - 1])
   }
   placed <- placed - mean(placed) + mean(w)
   out <- wanted
   out[o] <- placed
   out
+}
+
+#' Sizes used to estimate how much room path labels need
+#'
+#' The layout is made before the diagram is drawn, so the size of text in
+#' diagram units is not known. A diagram is drawn to fit its figure, so the
+#' wider it is, the larger its text is in diagram units. The text size (an
+#' em) is taken to be `path_label_share` of the diagram's width (its larger
+#' side, laid out without regard to labels), and at least `path_label_em`
+#' units: 11 points in a figure 7 inches wide, or 16 points in one 10
+#' inches wide, is about 1/45.
+#' Half-sizes of nodes are those of [ob_observed()] and [ob_latent()].
+#' @keywords internal
+#' @noRd
+path_label_em <- 0.45
+path_label_share <- 1 / 45
+path_label_margin <- 0.1
+path_observed_half <- 1
+path_latent_half <- sqrt(.5 + sqrt(5) / 2) * sqrt(4 / pi)
+
+#' Estimated width and height of label text, in diagram units, for text
+#' whose size (an em) is `em` units
+#'
+#' Widths of characters are those of Helvetica (Arial), in ems; tags are
+#' dropped. Height is one line. Both include half the padding of the
+#' label.
+#' @keywords internal
+#' @noRd
+path_text_size <- function(x, em = path_label_em) {
+  x <- gsub("<[^>]+>", "", x)
+  w <- vapply(strsplit(x, ""), \(ch) {
+    sum(vapply(ch, \(c) {
+      if (grepl("[0-9]", c)) {
+        0.556
+      } else if (c %in% c(".", ",", ":", ";", " ", "i", "l", "j", "'", "|")) {
+        0.278
+      } else if (c %in% c("-", "(", ")", "[", "]", "f", "t", "r")) {
+        0.333
+      } else if (c == "*") {
+        0.389
+      } else if (c %in% c("\u2212", "+", "=", "<", ">")) {
+        0.584
+      } else if (grepl("[A-Z]", c)) {
+        0.667
+      } else if (c %in% c("m", "w", "M", "W")) {
+        0.833
+      } else {
+        0.556
+      }
+    }, numeric(1)))
+  }, numeric(1))
+  data.frame(
+    # with half the label's padding (a quarter line on each side): the
+    # boxes of neighboring labels may touch, but not their text
+    width = ifelse(nzchar(x), (unname(w) + 0.25) * em, 0),
+    height = ifelse(nzchar(x), 1.45 * em, 0)
+  )
 }
 
 # ob_path_diagram class ----
@@ -560,7 +685,13 @@ path_variable_roles <- function(x) {
 #'   are lined up with [align_labels()], so that those between the same two
 #'   layers sit at the same height (or the same `x` when the layers run side
 #'   by side). Use `FALSE`, or later `align_labels(dg, "loadings", position
-#'   = NULL)`, to leave each label at the middle of its path.
+#'   = NULL)`, to leave each label at the middle of its path. Aligned labels
+#'   that would crowd their neighbors (e.g., `estimates = "est"` with
+#'   `signif = TRUE`) are moved toward the indicators, up to 70% of the
+#'   way, where the paths are further apart. How much room labels need is
+#'   estimated for text at about 11 points in a figure 7 inches wide; in a
+#'   large model, labels can still crowd. Then use a wider figure, a
+#'   smaller `font_size` in [ggdiagram()], or [align_labels()].
 #' @param observed,latent,error functions that make the nodes, called with
 #'   `center`, `label`, and `id`. Use [redefault()] to style them (e.g.,
 #'   `latent = redefault(ob_latent, fill = "gray90")`).
@@ -574,7 +705,9 @@ path_variable_roles <- function(x) {
 #' @param spacing distance between the centers of neighboring variables in a
 #'   layer. A middle layer with three or more variables gets more (1.75
 #'   with variances, 2.25 with error nodes), so that the variances of those
-#'   between its ends fit between them.
+#'   between its ends fit between them. A layer whose path labels would
+#'   crowd (e.g., estimates with stars) gets up to half again as much; see
+#'   `align_loadings`.
 #' @param rank_spacing distance between layers
 #' @returns An [`ob_path_diagram`] object. Its parts are properties, read
 #'   and changed with `@` (e.g., `dg@paths@color <- "gray40"`), each `NULL`
@@ -645,15 +778,46 @@ path_diagram <- function(
     error_call = call
   )
   pt <- path_partable(model, call = call)
-  lay <- path_layout(
+  est <- path_estimate_labels(pt, estimates, signif, call = call)
+  side_room <- switch(residuals, variance = 1.75, error = 2.25, none = 0)
+  # laid out once without regard to labels, to estimate the size of text
+  plain <- path_layout(
     pt,
     direction = direction,
     spacing = spacing,
     rank_spacing = rank_spacing,
-    side_room = switch(residuals, variance = 1.75, error = 2.25, none = 0)
+    side_room = side_room
   )
+  # aligned labels of loadings that would crowd move toward the indicators
+  # (up to 70% of the way, short of the arrowheads), where their paths are
+  # further apart; the layout is widened only for what is left, to at most
+  # half again `spacing`. Widening helps less than it seems: a wider
+  # diagram is drawn smaller to fit its figure, so its text is larger
+  # relative to it. Where a layer's variables fill the figure's width, the
+  # room between their labels depends on the figure, not the spacing, and
+  # the largest models need a larger figure or smaller text.
+  is_loading <- pt$op[pt$op %in% c("=~", "~")] == "=~"
+  movable <- isTRUE(align_loadings) && any(is_loading)
+  sizes <- path_label_sizes(pt, est, plain)
+  loading_position <- 0.5
+  repeat {
+    sizes$position <- ifelse(is_loading, loading_position, 0.5)
+    lay <- path_layout(
+      pt,
+      direction = direction,
+      spacing = spacing,
+      rank_spacing = rank_spacing,
+      side_room = side_room,
+      path_labels = sizes,
+      max_spacing = 1.5 * spacing
+    )
+    if (!movable || !isTRUE(attr(lay, "widened")) || loading_position >= 0.7) {
+      break
+    }
+    loading_position <- round(loading_position + 0.05, 2)
+  }
+  attr(lay, "widened") <- NULL
   direction <- path_direction(lay)
-  est <- path_estimate_labels(pt, estimates, signif, call = call)
 
   if (!is.null(labels) && (!is.character(labels) || is.null(names(labels)))) {
     cli::cli_abort(
@@ -793,7 +957,7 @@ path_diagram <- function(
   }
   has_loadings <- any(vapply(recipes, \(r) r$role == "loading", logical(1)))
   if (align_loadings && has_loadings) {
-    x <- align_labels(x, "loadings")
+    x <- align_labels(x, "loadings", position = loading_position)
   }
   x
 }
@@ -1406,6 +1570,26 @@ path_estimate_labels <- function(
     out <- paste0(out, stars)
   }
   path_name_labels(pt, out)
+}
+
+#' The larger side of a layout, nodes included
+#' @keywords internal
+#' @noRd
+path_layout_side <- function(lay) {
+  max(diff(range(lay$x)), diff(range(lay$y))) + 2 * path_latent_half
+}
+
+#' Labels of paths, with their estimated sizes, for the layout
+#' @keywords internal
+#' @noRd
+path_label_sizes <- function(pt, est, lay) {
+  is_edge <- pt$op %in% c("=~", "~")
+  d <- data.frame(
+    from = ifelse(pt$op == "=~", pt$lhs, pt$rhs)[is_edge],
+    to = ifelse(pt$op == "=~", pt$rhs, pt$lhs)[is_edge]
+  )
+  em <- max(path_label_em, path_layout_side(lay) * path_label_share)
+  cbind(d, path_text_size(est[is_edge], em = em))
 }
 
 #' Where a parameter has no number to show, its label in the model syntax

@@ -1023,3 +1023,19 @@ test_that("intersection_angle(segment, line)", {
 #
 # ggdiagram() + o1 + o2 + i
 
+
+test_that("points on large circles are found despite rounding", {
+  # the crossings of an arc with circles 29.1 apart are on the arc's circle,
+  # within rounding
+  z <- connect(
+    ob_circle(ob_point(0, 5), radius = 1.44),
+    ob_circle(ob_point(29.1, 5), radius = 1.44),
+    arc_bend = -0.275
+  )
+  expect_length(z@start@degree, 1)
+  expect_equal(distance(z@center, z@point_at(z@start)), z@radius)
+  cc <- ob_circle(ob_point(1, 2), radius = 30)
+  p <- cc@point_at(degree(37))
+  expect_equal(intersection(cc, p)@length, 1)
+  expect_equal(intersection(cc, ob_point(p@x + 1e-3, p@y))@length, 0)
+})

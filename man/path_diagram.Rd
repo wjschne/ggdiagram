@@ -60,7 +60,13 @@ names. Labels can use markdown, as in \code{\link[=ob_label]{ob_label()}}.}
 \item{align_loadings}{if \code{TRUE} (the default), the labels of loadings
 are lined up with \code{\link[=align_labels]{align_labels()}}, so that those between the same two
 layers sit at the same height (or the same \code{x} when the layers run side
-by side). Use \code{FALSE}, or later \code{align_labels(dg, "loadings", position = NULL)}, to leave each label at the middle of its path.}
+by side). Use \code{FALSE}, or later \code{align_labels(dg, "loadings", position = NULL)}, to leave each label at the middle of its path. Aligned labels
+that would crowd their neighbors (e.g., \code{estimates = "est"} with
+\code{signif = TRUE}) are moved toward the indicators, up to 70\% of the
+way, where the paths are further apart. How much room labels need is
+estimated for text at about 11 points in a figure 7 inches wide; in a
+large model, labels can still crowd. Then use a wider figure, a
+smaller \code{font_size} in \code{\link[=ggdiagram]{ggdiagram()}}, or \code{\link[=align_labels]{align_labels()}}.}
 
 \item{observed, latent, error}{functions that make the nodes, called with
 \code{center}, \code{label}, and \code{id}. Use \code{\link[=redefault]{redefault()}} to style them (e.g.,
@@ -77,7 +83,9 @@ covariances, such as \code{\link[=ob_variance]{ob_variance()}} and \code{\link[=
 \item{spacing}{distance between the centers of neighboring variables in a
 layer. A middle layer with three or more variables gets more (1.75
 with variances, 2.25 with error nodes), so that the variances of those
-between its ends fit between them.}
+between its ends fit between them. A layer whose path labels would
+crowd (e.g., estimates with stars) gets up to half again as much; see
+\code{align_loadings}.}
 
 \item{rank_spacing}{distance between layers}
 }

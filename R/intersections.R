@@ -634,7 +634,10 @@ S7::method(intersection, list(ob_segment, segmented)) <- function(x, y, ...) {
 ## circle by x ----
 
 S7::method(intersection, list(ob_circle, ob_point)) <- function(x, y, ...) {
-  is_on <- abs(distance(x@center, y) - x@radius) < 10 * .Machine$double.eps
+  # relative to the radius, so that rounding in points computed on large
+  # circles does not put them off the circle
+  tol <- sqrt(.Machine$double.eps) * pmax(1, x@radius)
+  is_on <- abs(distance(x@center, y) - x@radius) < tol
   y[is_on]
 }
 

@@ -1089,3 +1089,40 @@ test_that("covariances use sides without variances", {
   moved <- restyle(dg, "V3 ~~ V3", where = "east")
   expect_false(path_cov_ends(moved, moved@recipes[["V3 ~~ V2"]])$free)
 })
+
+test_that("label sizes are estimated from their characters", {
+  sz <- path_text_size(c(".77", "0.55***", ""), em = 1)
+  expect_equal(sz$width, c(0.278 + 2 * 0.556, 3 * 0.556 + 0.278 + 3 * 0.389, 0) + c(0.25, 0.25, 0))
+  expect_equal(sz$height, c(1.45, 1.45, 0))
+  # tags are not counted
+  expect_equal(path_text_size("<i>a</i>", em = 1)$width, path_text_size("a", em = 1)$width)
+})
+
+test_that("wide loading labels move toward the indicators and widen the layer", {
+  skip_if_not_installed("lavaan")
+  fit <- lavaan::cfa(
+    "visual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6\nspeed =~ x7 + x8 + x9",
+    data = lavaan::HolzingerSwineford1939
+  )
+  gaps <- function(dg) {
+    x <- sort(dg@layout$x[dg@layout$rank == 1])
+    unique(round(diff(x), 6))
+  }
+  # labels that fit are left as they were
+  plain <- path_diagram(fit)
+  expect_equal(gaps(plain), 2.4)
+  expect_equal(plain@alignments[[1]]$position, 0.5)
+  # wide labels move, then the layer widens, evenly and by at most half
+  wide <- path_diagram(fit, estimates = "est", signif = TRUE)
+  expect_equal(wide@alignments[[1]]$position, 0.7)
+  expect_length(gaps(wide), 1)
+  expect_gt(gaps(wide), 2.4)
+  expect_lte(gaps(wide), 3.6)
+  # unaligned labels stay in the middle, so only the layer widens
+  unaligned <- path_diagram(fit, estimates = "est", signif = TRUE, align_loadings = FALSE)
+  expect_length(unaligned@alignments, 0)
+  expect_gte(gaps(unaligned), gaps(wide))
+  # a layer of paths that run side by side has room for their heights
+  right <- path_diagram("y1 ~ .3*x\ny2 ~ .3*x\nz ~ .2*y1 + .2*y2")
+  expect_equal(diff(sort(right@layout$y[right@layout$rank == 2])), 2.4)
+})
