@@ -23,6 +23,7 @@
 
 ## New features
 
+* `path_diagram()` draws intercepts (`~1`) as triangles labeled `1`, each with a path to its variable labeled with the estimate. By default it draws those written in the model syntax (e.g., `i ~ 1` and `s ~ 1` in a growth model), not those lavaan adds with `meanstructure = TRUE`; `intercepts = TRUE` draws all of them and `FALSE` none. A triangle goes on the variable's outer side, or diagonally beside its variance or error node, and layers whose variables have both are spaced wider to fit them. The triangles are in `dg@intercepts` (made by the new `intercept` argument, white by default), and their paths (e.g., `"y ~1"`) work with `restyle()` (also with the keyword `"intercepts"`), `omit()`, and `place()` like other paths.
 * `path_diagram()` takes `FALSE` for `"none"` in `residuals` and `estimates` (e.g., `residuals = FALSE`). `TRUE` is an error, since it names no choice.
 * `restyle()` sets the ends of paths and covariances of a `path_diagram()` at anchors of their nodes, with `from` and `to`: a named point (e.g., `restyle(dg, "visual =~ x1", to = "north")`) or an angle (degrees, `degree()`, `radian()`, `turn()`, or a name such as `"left"`). Anchors follow their nodes when they are moved with `place()`.
 * `omit()` removes chosen paths, variances, or covariances from a diagram made by `path_diagram()` (e.g., `omit(dg, c("visual ~~ textual", "x1 ~~ x1"))`), chosen as in `restyle()`. Other parts keep their changes, removed parts stay removed when nodes are moved, and covariances can use sides freed by removed variances.

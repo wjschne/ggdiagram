@@ -214,3 +214,22 @@ test_that("parts of path diagrams are omitted and hidden", {
       restyle(dg, "x2 ~~ x2", color = NA, label = character(0))
   )
 })
+
+test_that("intercepts are drawn in growth and path models", {
+  m <- "i =~ 1*t1 + 1*t2 + 1*t3\ns =~ 0*t1 + 1*t2 + 2*t3\ni ~ 1\ns ~ 1"
+  d <- lavaan::simulateData(
+    "i =~ 1*t1 + 1*t2 + 1*t3\ns =~ 0*t1 + 1*t2 + 2*t3\ni ~ 5*1\ns ~ .5*1",
+    sample.nobs = 200,
+    seed = 1
+  )
+  fit <- lavaan::growth(m, d)
+  vis(
+    "path growth intercepts",
+    ggdiagram(font_size = 14) + path_diagram(fit, estimates = "est")
+  )
+  vis(
+    "path model intercepts",
+    ggdiagram(font_size = 14) +
+      path_diagram("y ~ .4*x\ny ~ 2*1\nx ~ 1", residuals = "none")
+  )
+})

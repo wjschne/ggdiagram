@@ -146,7 +146,8 @@ test_that("path_diagram() makes the parts of a CFA diagram", {
   expect_equal(
     S7::prop_names(dg),
     c(
-      "observed", "latent", "errors", "error_labels", "paths", "variances",
+      "observed", "latent", "errors", "error_labels", "intercepts", "paths",
+      "variances",
       "covariances", "layout", "data", "variables", "recipes", "makers",
       "outward", "direction", "error_text", "alignments"
     )
@@ -1125,4 +1126,116 @@ test_that("wide loading labels move toward the indicators and widen the layer", 
   # a layer of paths that run side by side has room for their heights
   right <- path_diagram("y1 ~ .3*x\ny2 ~ .3*x\nz ~ .2*y1 + .2*y2")
   expect_equal(diff(sort(right@layout$y[right@layout$rank == 2])), 2.4)
+})
+
+test_that("intercepts written in the syntax are drawn as triangles", {
+  dg <- path_diagram("y ~ .4*x\ny ~ 2*1", residuals = "none")
+  expect_s7_class(dg@intercepts, ob_intercept)
+  expect_equal(dg@intercepts@id, "1_y")
+  expect_equal(dg@intercepts@label@label, "1")
+  expect_equal(dg@intercepts@fill, "white")
+  expect_true("y ~1" %in% names(dg@recipes))
+  p <- path_objects(dg@paths)
+  ids <- vapply(p, \(o) o@id, character(1))
+  path <- p[[match("y ~1", ids)]]
+  expect_equal(path@label@label, "2.00")
+  # with no variance, the triangle is on the outer side, the given distance
+  # from the edge
+  y <- dg@observed["y"]
+  expect_equal(dg@intercepts@center@y, y@center@y)
+  expect_gt(dg@intercepts@center@x, y@center@x)
+  expect_equal(
+    distance(y@east, dg@intercepts@point_at(degree(180))),
+    path_intercept_sep
+  )
+  # the path runs from the triangle to the variable
+  expect_equal(path@p2@x, y@east@x, tolerance = 0.05)
+  # intercepts lavaan adds are not drawn unless asked for
+  skip_if_not_installed("lavaan")
+  fit <- lavaan::cfa(
+    "visual =~ x1 + x2 + x3",
+    data = lavaan::HolzingerSwineford1939,
+    meanstructure = TRUE
+  )
+  expect_null(path_diagram(fit)@intercepts)
+  all <- path_diagram(fit, intercepts = TRUE)
+  expect_equal(sort(all@intercepts@id), sort(paste0("1_", c("x1", "x2", "x3", "visual"))))
+  expect_null(path_diagram("y ~ x\ny ~ 1", intercepts = FALSE)@intercepts)
+  expect_error(path_diagram("y ~ x", intercepts = "yes"), "intercepts")
+})
+
+test_that("intercepts of growth models are drawn from a fit", {
+  skip_if_not_installed("lavaan")
+  m <- "i =~ 1*t1 + 1*t2 + 1*t3\ns =~ 0*t1 + 1*t2 + 2*t3\ni ~ 1\ns ~ 1"
+  d <- lavaan::simulateData(
+    "i =~ 1*t1 + 1*t2 + 1*t3\ns =~ 0*t1 + 1*t2 + 2*t3\ni ~ 5*1\ns ~ .5*1",
+    sample.nobs = 200,
+    seed = 1
+  )
+  fit <- lavaan::growth(m, d)
+  dg <- path_diagram(fit, estimates = "est")
+  expect_equal(sort(dg@intercepts@id), c("1_i", "1_s"))
+  # beside the variances (north), away from the middle of the diagram
+  lat <- dg@latent
+  tri <- dg@intercepts
+  expect_gt(tri["1_i"]@center@y, lat["i"]@center@y)
+  expect_lt(tri["1_i"]@center@x, lat["i"]@center@x)
+  expect_gt(tri["1_s"]@center@x, lat["s"]@center@x)
+  est <- lavaan::parameterEstimates(fit)
+  lb <- vapply(path_objects(dg@paths), \(o) if (o@id == "i ~1") o@label@label else NA_character_, character(1))
+  expect_equal(
+    stats::na.omit(lb)[[1]],
+    scales::number(est$est[est$lhs == "i" & est$op == "~1"], accuracy = 0.01)
+  )
+})
+
+test_that("layers with intercepts beside variances are spaced for them", {
+  skip_if_not_installed("lavaan")
+  fit <- lavaan::cfa(
+    "visual =~ x1 + x2 + x3",
+    data = lavaan::HolzingerSwineford1939,
+    meanstructure = TRUE
+  )
+  gap <- function(dg) unique(round(diff(sort(dg@layout$x[dg@layout$rank == 1])), 6))
+  expect_equal(gap(path_diagram(fit)), 2.4)
+  expect_equal(gap(path_diagram(fit, intercepts = TRUE)), 3.4)
+  # with no variances, the triangles go on the outer side, below
+  expect_equal(gap(path_diagram(fit, intercepts = TRUE, residuals = "none")), 2.4)
+})
+
+test_that("intercepts are restyled, omitted, and moved with their variables", {
+  dg <- path_diagram("y ~ .4*x\ny ~ 2*1\nx ~ 1")
+  ids <- \(o) vapply(path_objects(o@paths), \(p) p@id, character(1))
+  colors <- \(o) stats::setNames(
+    vapply(path_objects(o@paths), \(p) p@color, character(1)),
+    ids(o)
+  )
+  # the keyword chooses every intercept
+  r <- restyle(dg, "intercepts", color = "firebrick")
+  expect_equal(unname(colors(r)[c("y ~1", "x ~1")]), c("firebrick", "firebrick"))
+  expect_false(identical(colors(r)[["y ~ x"]], "firebrick"))
+  # omitting a path removes its triangle
+  o <- omit(dg, "y ~1")
+  expect_equal(o@intercepts@id, "1_x")
+  expect_false("y ~1" %in% ids(o))
+  # the triangle follows its variable, beside its turned variance
+  m <- place(dg, "y", from = "x", where = "below", sep = 3)
+  y <- m@observed["y"]
+  tri <- m@intercepts["1_y"]
+  expect_equal(m@outward$y, 270)
+  expect_lt(tri@center@y, y@center@y)
+  path <- path_objects(m@paths)[[match("y ~1", ids(m))]]
+  expect_equal(path@p1@x, tri@center@x, tolerance = 1)
+  # anchors work for intercepts
+  a <- restyle(dg, "y ~1", to = "north")
+  path <- path_objects(a@paths)[[match("y ~1", ids(a))]]
+  expect_equal(path@p2, dg@observed["y"]@north)
+})
+
+test_that("intercepts in standardized syntax are kept apart from completion", {
+  skip_if_not_installed("simstandard")
+  pt <- path_partable("y ~ .4*x\ny ~ 2*1")
+  expect_equal(pt$est[pt$lhs == "y" & pt$op == "~~" & pt$rhs == "y"], 0.84)
+  ints <- attr(pt, "intercepts")
+  expect_equal(ints$est[ints$lhs == "y"], 2)
 })

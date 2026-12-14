@@ -9,12 +9,14 @@ path_diagram(
   direction = NULL,
   estimates = NULL,
   residuals = c("variance", "error", "none"),
+  intercepts = NULL,
   signif = FALSE,
   labels = NULL,
   align_loadings = TRUE,
   observed = ob_observed,
   latent = ob_latent,
   error = ob_error,
+  intercept = redefault(ob_intercept, fill = "white", color = "black"),
   path = redefault(connect, resect = 2),
   variance = ob_variance,
   covariance = ob_covariance,
@@ -50,6 +52,11 @@ path to each variable that has predictors or is an indicator, labeled
 with the residual variance just beyond it), or \code{"none"} (or \code{FALSE}).
 Variables with no predictors get variance arrows unless \code{residuals = "none"}.}
 
+\item{intercepts}{which intercepts (\code{~1}) are drawn: \code{NULL} (the default)
+draws those written in the model syntax (e.g., \code{i ~ 1} in a growth
+model), not those lavaan adds (e.g., with \code{meanstructure = TRUE});
+\code{TRUE} draws all of them, and \code{FALSE} none.}
+
 \item{signif}{if \code{TRUE}, stars mark estimates by their p-values (\code{*}
 below .05, \verb{**} below .01, \verb{***} below .001).}
 
@@ -71,6 +78,10 @@ smaller \code{font_size} in \code{\link[=ggdiagram]{ggdiagram()}}, or \code{\lin
 \item{observed, latent, error}{functions that make the nodes, called with
 \code{center}, \code{label}, and \code{id}. Use \code{\link[=redefault]{redefault()}} to style them (e.g.,
 \code{latent = redefault(ob_latent, fill = "gray90")}).}
+
+\item{intercept}{function that makes the triangles of intercepts, called
+with \code{label} (\code{"1"}) and \code{id}, such as \code{\link[=ob_intercept]{ob_intercept()}} or a
+\code{\link[=redefault]{redefault()}} of it (the default is white with a black border)}
 
 \item{path}{function that makes loadings and regressions, called with
 \code{from}, \code{to}, \code{label}, and \code{id}, such as \code{\link[=connect]{connect()}} or a \code{\link[=redefault]{redefault()}}
@@ -135,9 +146,12 @@ variables, the layers run from the variables with no predictors to the
 last outcome. Each latent variable is centered over the indicators that
 load on it most, and each indicator group stays together.
 
+Intercepts (\code{~1}) are drawn as triangles labeled \code{1}, each with a path to
+its variable, beside the variable's variance (see \code{intercepts}).
+
 Models with several groups or levels, composites (\verb{<~}), or feedback
-loops are not supported yet. Thresholds (\code{|}), defined parameters
-(\verb{:=}), and intercepts are not drawn.
+loops are not supported yet. Thresholds (\code{|}) and defined parameters
+(\verb{:=}) are not drawn.
 }
 \examples{
 model <- "

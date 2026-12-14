@@ -9,6 +9,7 @@ ob_path_diagram(
   latent = NULL,
   errors = NULL,
   error_labels = NULL,
+  intercepts = NULL,
   paths = NULL,
   variances = NULL,
   covariances = NULL,
@@ -23,7 +24,7 @@ ob_path_diagram(
 )
 }
 \arguments{
-\item{observed, latent, errors, error_labels, paths, variances, covariances, layout, data, recipes, makers, outward, direction, error_text, alignments}{The parts and settings of the diagram (see the properties below). Make
+\item{observed, latent, errors, error_labels, intercepts, paths, variances, covariances, layout, data, recipes, makers, outward, direction, error_text, alignments}{The parts and settings of the diagram (see the properties below). Make
 diagrams with \code{\link[=path_diagram]{path_diagram()}} rather than with this constructor.}
 }
 \description{
@@ -62,9 +63,12 @@ as \code{id}, or \code{NULL}}
 \item{\code{@error_labels}}{An \code{\link{ob_label}} of the residual variances, beside the
 error nodes, or \code{NULL}}
 
-\item{\code{@paths}}{Loadings, regressions, and paths from error nodes, with \code{id}s
-in lavaan syntax (e.g., \code{"visual =~ x1"}); an \code{\link{ob_shape_list}} if some
-are arcs}
+\item{\code{@intercepts}}{An \code{\link{ob_intercept}} of the triangles of intercepts, with
+\code{id}s such as \code{"1_x1"}, or \code{NULL}}
+
+\item{\code{@paths}}{Loadings, regressions, and paths from error nodes and
+intercepts, with \code{id}s in lavaan syntax (e.g., \code{"visual =~ x1"} or
+\code{"x1 ~1"}); an \code{\link{ob_shape_list}} if some are arcs}
 
 \item{\code{@variances}}{Variances and residual variances, with \code{id}s such as
 \code{"x1 ~~ x1"}}

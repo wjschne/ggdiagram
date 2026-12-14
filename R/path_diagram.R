@@ -42,6 +42,9 @@
 #'   TRUE`.
 #' @param max_spacing the most that labels of paths can widen a layer's
 #'   spacing to
+#' @param roomy,roomy_spacing variables whose layers are spaced at least
+#'   `roomy_spacing` apart (variables with intercepts beside their
+#'   variances)
 #' @returns a tibble with one row per variable: `id` (name), `type`
 #'   (`"observed"` or `"latent"`), `rank` (layer, from 1), `order` (place in
 #'   its layer, from 1), and `x` and `y` (center)
@@ -54,7 +57,9 @@ path_layout <- function(
   rank_spacing = 3.5,
   side_room = 0,
   path_labels = NULL,
-  max_spacing = Inf
+  max_spacing = Inf,
+  roomy = character(0),
+  roomy_spacing = 0
 ) {
   call <- rlang::current_env()
   pt <- path_partable(model, call = call)
@@ -168,7 +173,10 @@ path_layout <- function(
     rep(max(base, min(max(need), max_spacing)), length(layer) - 1)
   }
   widened <- FALSE
-  u[first] <- cumsum(c(0, label_gap(first, spacing)))
+  base_spacing <- function(layer, s) {
+    if (any(layer %in% roomy)) max(s, roomy_spacing) else s
+  }
+  u[first] <- cumsum(c(0, label_gap(first, base_spacing(first, spacing))))
   last_rank <- max(rnk)
   for (r in sort(unique(rnk[rnk > 1]))) {
     layer <- vars[rnk == r]
@@ -202,7 +210,7 @@ path_layout <- function(
         if (any(layer %in% latents)) 0.5 else 0
     }
     o <- order(wanted)
-    gaps <- label_gap(layer[o], layer_spacing)
+    gaps <- label_gap(layer[o], base_spacing(layer, layer_spacing))
     u[layer] <- path_spread(wanted, gaps)
   }
 
@@ -242,6 +250,13 @@ path_partable <- function(model, call = rlang::caller_env()) {
   } else {
     as.data.frame(as_partable(model, arg = "model", call = call))
   }
+  # whether each parameter was written in the model syntax (lavaan's
+  # `user`), which the estimates of a fit do not record
+  if (inherits(model, "lavaan") && !("user" %in% names(pt))) {
+    full <- as.data.frame(lavaan::parTable(model))
+    key <- \(d) paste(d$lhs, d$op, d$rhs)
+    pt$user <- full$user[match(key(pt), key(full))]
+  }
   if ("group" %in% names(pt) && length(setdiff(unique(pt$group), 0)) > 1) {
     cli::cli_abort(
       c(
@@ -263,7 +278,10 @@ path_partable <- function(model, call = rlang::caller_env()) {
       call = call
     )
   }
+  intercepts <- pt[pt$op == "~1", , drop = FALSE]
   pt <- pt[pt$op %in% c("=~", "~", "~~"), , drop = FALSE]
+  # intercepts are kept apart, so that they do not enter the layout
+  attr(pt, "intercepts") <- intercepts
   if (nrow(pt) == 0) {
     cli::cli_abort(
       "{.arg model} has no loadings ({.code =~}), regressions ({.code ~}), or covariances ({.code ~~}) to draw.",
@@ -300,13 +318,16 @@ path_syntax_partable <- function(model, call = rlang::caller_env()) {
   }
   pt <- parse_syntax(model)
   structural <- pt$op %in% c("=~", "~") | (pt$op == "~~" & pt$lhs != pt$rhs)
+  # intercepts written in the syntax (e.g., `y ~ 2*1`) show their values,
+  # but do not decide whether the model is standardized
+  written <- pt$op == "~1" & pt$user == 1
   values <- pt$ustart[structural]
   if (length(values) == 0 || all(is.na(values))) {
     return(pt)
   }
   standardized <- !anyNA(values) && all(abs(values) <= 1)
   if (!standardized) {
-    pt$est <- ifelse(structural, pt$ustart, NA_real_)
+    pt$est <- ifelse(structural | written, pt$ustart, NA_real_)
     attr(pt, "fixed_coefficients") <- TRUE
     return(pt)
   }
@@ -317,6 +338,18 @@ path_syntax_partable <- function(model, call = rlang::caller_env()) {
     pt$est <- pt$ustart
     pt$std.all <- pt$ustart
     return(pt)
+  }
+  # simstandard completes models without intercepts, so the syntax is
+  # written again without them, and they are added back after
+  intercepts <- pt[written, , drop = FALSE]
+  if (any(pt$op == "~1")) {
+    kept <- pt$user == 1 & pt$op != "~1"
+    model <- paste0(
+      pt$lhs[kept], " ", pt$op[kept], " ",
+      ifelse(is.na(pt$ustart[kept]), "", paste0(pt$ustart[kept], "*")),
+      pt$rhs[kept],
+      collapse = "\n"
+    )
   }
   rlang::check_installed(
     "simstandard",
@@ -337,6 +370,9 @@ path_syntax_partable <- function(model, call = rlang::caller_env()) {
     }
   )
   pt <- parse_syntax(completed)
+  if (nrow(intercepts) > 0) {
+    pt <- dplyr::bind_rows(pt, intercepts)
+  }
   pt$est <- pt$ustart
   pt$std.all <- pt$ustart
   pt
@@ -493,6 +529,7 @@ path_diagram_part_names <- c(
   "variances",
   "paths",
   "errors",
+  "intercepts",
   "observed",
   "latent",
   "error_labels"
@@ -539,9 +576,11 @@ path_node_setter <- function(part) {
 #'   "error"`), with `id`s such as `"e_x1"`, or `NULL`
 #' @prop error_labels An [`ob_label`] of the residual variances, beside the
 #'   error nodes, or `NULL`
-#' @prop paths Loadings, regressions, and paths from error nodes, with `id`s
-#'   in lavaan syntax (e.g., `"visual =~ x1"`); an [`ob_shape_list`] if some
-#'   are arcs
+#' @prop intercepts An [`ob_intercept`] of the triangles of intercepts, with
+#'   `id`s such as `"1_x1"`, or `NULL`
+#' @prop paths Loadings, regressions, and paths from error nodes and
+#'   intercepts, with `id`s in lavaan syntax (e.g., `"visual =~ x1"` or
+#'   `"x1 ~1"`); an [`ob_shape_list`] if some are arcs
 #' @prop variances Variances and residual variances, with `id`s such as
 #'   `"x1 ~~ x1"`
 #' @prop covariances Covariances, with `id`s such as `"visual ~~ textual"`
@@ -555,7 +594,7 @@ path_node_setter <- function(part) {
 #' @prop recipes,makers,outward,direction,error_text,alignments Internal:
 #'   how each connector is made, and settings from [restyle()] and
 #'   [align_labels()]
-#' @param observed,latent,errors,error_labels,paths,variances,covariances,layout,data,recipes,makers,outward,direction,error_text,alignments
+#' @param observed,latent,errors,error_labels,intercepts,paths,variances,covariances,layout,data,recipes,makers,outward,direction,error_text,alignments
 #'   The parts and settings of the diagram (see the properties below). Make
 #'   diagrams with [path_diagram()] rather than with this constructor.
 #' @seealso [path_diagram()], [restyle()], [align_labels()],
@@ -585,6 +624,7 @@ ob_path_diagram <- S7::new_class(
     ),
     errors = S7::class_any,
     error_labels = S7::class_any,
+    intercepts = S7::class_any,
     paths = S7::class_any,
     variances = S7::class_any,
     covariances = S7::class_any,
@@ -649,9 +689,12 @@ path_variable_roles <- function(x) {
 #' last outcome. Each latent variable is centered over the indicators that
 #' load on it most, and each indicator group stays together.
 #'
+#' Intercepts (`~1`) are drawn as triangles labeled `1`, each with a path to
+#' its variable, beside the variable's variance (see `intercepts`).
+#'
 #' Models with several groups or levels, composites (`<~`), or feedback
-#' loops are not supported yet. Thresholds (`|`), defined parameters
-#' (`:=`), and intercepts are not drawn.
+#' loops are not supported yet. Thresholds (`|`) and defined parameters
+#' (`:=`) are not drawn.
 #' @param model a lavaan fit object, lavaan model syntax, or a lavaan
 #'   parameter table. Estimates are shown only when it has them: a fit, a
 #'   table with estimate columns, or syntax with coefficients. Syntax whose
@@ -676,6 +719,10 @@ path_variable_roles <- function(x) {
 #'   with the residual variance just beyond it), or `"none"` (or `FALSE`).
 #'   Variables with no predictors get variance arrows unless `residuals =
 #'   "none"`.
+#' @param intercepts which intercepts (`~1`) are drawn: `NULL` (the default)
+#'   draws those written in the model syntax (e.g., `i ~ 1` in a growth
+#'   model), not those lavaan adds (e.g., with `meanstructure = TRUE`);
+#'   `TRUE` draws all of them, and `FALSE` none.
 #' @param signif if `TRUE`, stars mark estimates by their p-values (`*`
 #'   below .05, `**` below .01, `***` below .001).
 #' @param labels a named character vector of node labels (e.g.,
@@ -695,6 +742,9 @@ path_variable_roles <- function(x) {
 #' @param observed,latent,error functions that make the nodes, called with
 #'   `center`, `label`, and `id`. Use [redefault()] to style them (e.g.,
 #'   `latent = redefault(ob_latent, fill = "gray90")`).
+#' @param intercept function that makes the triangles of intercepts, called
+#'   with `label` (`"1"`) and `id`, such as [ob_intercept()] or a
+#'   [redefault()] of it (the default is white with a black border)
 #' @param path function that makes loadings and regressions, called with
 #'   `from`, `to`, `label`, and `id`, such as [connect()] or a [redefault()]
 #'   of it
@@ -753,12 +803,14 @@ path_diagram <- function(
   direction = NULL,
   estimates = NULL,
   residuals = c("variance", "error", "none"),
+  intercepts = NULL,
   signif = FALSE,
   labels = NULL,
   align_loadings = TRUE,
   observed = ob_observed,
   latent = ob_latent,
   error = ob_error,
+  intercept = redefault(ob_intercept, fill = "white", color = "black"),
   path = redefault(connect, resect = 2),
   variance = ob_variance,
   covariance = ob_covariance,
@@ -780,13 +832,20 @@ path_diagram <- function(
   pt <- path_partable(model, call = call)
   est <- path_estimate_labels(pt, estimates, signif, call = call)
   side_room <- switch(residuals, variance = 1.75, error = 2.25, none = 0)
+  # variables whose intercepts go beside their variances (or error nodes),
+  # diagonally, need room for them between their neighbors
+  ints <- path_chosen_intercepts(pt, path_variables(pt), intercepts, call = call)
+  roomy <- if (residuals == "none") character(0) else ints$lhs
+  roomy_spacing <- spacing + 1
   # laid out once without regard to labels, to estimate the size of text
   plain <- path_layout(
     pt,
     direction = direction,
     spacing = spacing,
     rank_spacing = rank_spacing,
-    side_room = side_room
+    side_room = side_room,
+    roomy = roomy,
+    roomy_spacing = roomy_spacing
   )
   # aligned labels of loadings that would crowd move toward the indicators
   # (up to 70% of the way, short of the arrowheads), where their paths are
@@ -809,7 +868,9 @@ path_diagram <- function(
       rank_spacing = rank_spacing,
       side_room = side_room,
       path_labels = sizes,
-      max_spacing = 1.5 * spacing
+      max_spacing = 1.5 * max(spacing, if (length(roomy) > 0) roomy_spacing),
+      roomy = roomy,
+      roomy_spacing = roomy_spacing
     )
     if (!movable || !isTRUE(attr(lay, "widened")) || loading_position >= 0.7) {
       break
@@ -897,6 +958,22 @@ path_diagram <- function(
   )
   x@error_labels <- path_error_labels(x)
 
+  # intercepts: a triangle beside each variable, placed once its variance
+  # or error node is known (path_place_intercepts(), from path_rebuild())
+  int_est <- character(0)
+  if (nrow(ints) > 0) {
+    both <- path_estimate_labels(
+      structure(dplyr::bind_rows(pt, ints), fixed_coefficients = attr(pt, "fixed_coefficients")),
+      estimates,
+      signif,
+      call = call
+    )
+    int_est <- utils::tail(both, nrow(ints))
+    x@intercepts <- path_bind(purrr::map(ints$lhs, \(v) {
+      intercept(label = "1", id = paste0("1_", v))
+    }))
+  }
+
   # Each connector is kept as a recipe: its maker, its label and id, what it
   # connects, and settings given later with restyle(). Its geometry (the
   # nodes, and directions and curvature that depend on the layout) is
@@ -928,6 +1005,11 @@ path_diagram <- function(
   for (v in self$lhs[has_error]) {
     pid <- paste0("e_", v, " -> ", v)
     recipes[[pid]] <- recipe("path", "error", v, character(0), pid)
+  }
+  for (i in seq_len(nrow(ints))) {
+    v <- ints$lhs[i]
+    pid <- paste(v, "~1")
+    recipes[[pid]] <- recipe("path", "intercept", v, path_label(int_est[i]), pid)
   }
   for (i in which(residuals != "none" & !has_error)) {
     v <- self$lhs[i]
@@ -981,6 +1063,9 @@ path_node <- function(x, v) {
   if (startsWith(v, "e_") && !(v %in% x@layout$id)) {
     return(path_bare(x@errors[v]))
   }
+  if (startsWith(v, "1_") && !(v %in% x@layout$id)) {
+    return(path_bare(x@intercepts[v]))
+  }
   type <- x@layout$type[match(v, x@layout$id)]
   path_bare(if (type == "latent") x@latent[v] else x@observed[v])
 }
@@ -1000,6 +1085,9 @@ path_geometry <- function(x, r, call = rlang::caller_env()) {
       path_cross_bend(x, r$vars[1], r$vars[2])
   } else if (r$role == "error") {
     args$from <- path_node(x, paste0("e_", r$vars))
+    args$to <- path_node(x, r$vars)
+  } else if (r$role == "intercept") {
+    args$from <- path_node(x, paste0("1_", r$vars))
     args$to <- path_node(x, r$vars)
   } else if (r$role == "variance") {
     v <- r$vars
@@ -1085,6 +1173,7 @@ path_anchor_ends <- function(x, r, args, call = rlang::caller_env()) {
     loading = ,
     regression = list(from = r$vars[1], to = r$vars[2]),
     error = list(from = paste0("e_", r$vars), to = r$vars),
+    intercept = list(from = paste0("1_", r$vars), to = r$vars),
     covariance = list(from = r$vars[1], to = r$vars[2]),
     NULL
   )
@@ -1279,6 +1368,16 @@ path_draws_arc <- function(x, r) {
 #' @keywords internal
 #' @noRd
 path_rebuild <- function(x, ids, call = rlang::caller_env()) {
+  # the intercepts of the variables touched go beside them again, as their
+  # variances may have moved, and so are redrawn
+  touched <- unique(unlist(lapply(x@recipes[ids], \(r) r$vars)))
+  int_ids <- names(x@recipes)[vapply(
+    x@recipes,
+    \(r) r$role == "intercept" && r$vars %in% touched,
+    logical(1)
+  )]
+  x <- path_place_intercepts(x, vapply(x@recipes[int_ids], \(r) r$vars, character(1)))
+  ids <- union(ids, int_ids)
   for (part in c("paths", "variances", "covariances")) {
     in_part <- ids[vapply(
       ids,
@@ -1340,6 +1439,72 @@ path_error_labels <- function(x) {
       id = paste0("e_", v)
     )
   }))
+}
+
+#' The intercepts to draw: those of variables in the diagram, chosen by
+#' `intercepts` (`NULL` for those written in the syntax, `TRUE` for all, or
+#' `FALSE` for none)
+#' @keywords internal
+#' @noRd
+path_chosen_intercepts <- function(pt, vars, intercepts, call = rlang::caller_env()) {
+  if (!is.null(intercepts) && !rlang::is_bool(intercepts)) {
+    cli::cli_abort(
+      "{.arg intercepts} must be {.code NULL}, {.code TRUE}, or {.code FALSE}, not {.obj_type_friendly {intercepts}}.",
+      call = call
+    )
+  }
+  ints <- attr(pt, "intercepts")
+  if (is.null(ints) || isFALSE(intercepts)) {
+    return(pt[0, , drop = FALSE])
+  }
+  ints <- ints[ints$lhs %in% vars & !duplicated(ints$lhs), , drop = FALSE]
+  if (is.null(intercepts) && "user" %in% names(ints)) {
+    ints <- ints[!is.na(ints$user) & ints$user == 1, , drop = FALSE]
+  }
+  ints
+}
+
+# Distance from a variable's edge to its intercept's triangle
+path_intercept_sep <- 1.75
+
+#' The side (degrees) of a variable on which its intercept goes: its outer
+#' side, or, if its variance (or error node) is there, beside it (45 degrees
+#' either way, toward the outside of the diagram)
+#' @keywords internal
+#' @noRd
+path_intercept_side <- function(x, v) {
+  outward <- x@outward[[v]]
+  side <- path_residual_side(x, v)
+  if (is.null(side)) {
+    return(outward)
+  }
+  lay <- x@layout
+  k <- match(v, lay$id)
+  away <- c(lay$x[k] - mean(range(lay$x)), lay$y[k] - mean(range(lay$y)))
+  sides <- side + c(45, -45)
+  score <- round(cos(sides * pi / 180) * away[1] + sin(sides * pi / 180) * away[2], 6)
+  sides[which.max(score)] %% 360
+}
+
+#' Place the triangles of the intercepts of variables `vars` beside them
+#' @keywords internal
+#' @noRd
+path_place_intercepts <- function(x, vars) {
+  if (is.null(x@intercepts) || length(vars) == 0) {
+    return(x)
+  }
+  for (v in vars) {
+    id <- paste0("1_", v)
+    if (id %in% x@intercepts@id) {
+      x@intercepts[id] <- place(
+        x@intercepts[id],
+        from = path_node(x, v),
+        where = path_intercept_side(x, v),
+        sep = path_intercept_sep
+      )
+    }
+  }
+  x
 }
 
 # How far a curve that passes over nodes rises above them: a node's
@@ -1669,6 +1834,7 @@ S7::method(print, ob_path_diagram) <- function(x, ...) {
     latent = count(x@latent),
     errors = count(x@errors),
     "error labels" = count(x@error_labels),
+    intercepts = count(x@intercepts),
     paths = count(x@paths),
     variances = count(x@variances),
     covariances = count(x@covariances)
@@ -1820,6 +1986,14 @@ omit <- function(x, id) {
     x@error_text <- x@error_text[setdiff(names(x@error_text), gone)]
     x@error_labels <- path_error_labels(x)
   }
+  # triangles of removed intercepts
+  gone <- unlist(lapply(removed, \(r) if (r$role == "intercept") r$vars))
+  if (length(gone) > 0) {
+    x@intercepts <- path_bind(Filter(
+      \(o) !(o@id %in% paste0("1_", gone)),
+      path_objects(x@intercepts)
+    ))
+  }
   # covariances may have sides freed by removed variances
   covariances <- names(x@recipes)[vapply(
     x@recipes,
@@ -1897,6 +2071,7 @@ path_restyle_ids <- function(x, id, call = rlang::caller_env()) {
     loadings = names(recipes)[roles == "loading"],
     regressions = names(recipes)[roles == "regression"],
     "error paths" = names(recipes)[roles == "error"],
+    intercepts = names(recipes)[roles == "intercept"],
     variances = names(recipes)[roles == "variance"],
     "latent variances" = names(recipes)[roles == "variance" & first_var %in% latent],
     "observed variances" = names(recipes)[roles == "variance" & !(first_var %in% latent)],
