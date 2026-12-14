@@ -88,7 +88,8 @@ style_with_defaults <- function(
   for (nm in arg_names) {
     if (eval(call("missing", as.name(nm)), env)) {
       value <- get(nm, envir = env)
-      if (length(value) > 0) {
+      # a shade is built on an empty list, so it has length 0
+      if (length(value) > 0 || S7::S7_inherits(value, class_shade)) {
         defaults[[nm]] <- value
         # empty of the type the style property takes, not the default's
         # type: a ggplot2 margin given as a default (e.g., with

@@ -86,7 +86,9 @@ is_valid_color <- function(x) {
 #' Shade shapes with color gradients
 #'
 #' `shade_linear()` and `shade_radial()` make color gradients that fill
-#' shapes. Give them to the `shade` property of circles, ellipses,
+#' shapes. `shade_ball()` is a radial shade that makes a shape look like a
+#' lit ball (as TikZ's `ball color` does): a highlight near the upper left,
+#' the shape's color, and a darker edge. Give them to the `shade` property of circles, ellipses,
 #' rectangles, polygons, regular polygons, stars, Reuleaux polygons, and
 #' intercepts (or to [ob_style()]). A shade takes the place of the shape's
 #' `fill`, and the border is drawn with `color` as before. A character
@@ -105,7 +107,9 @@ is_valid_color <- function(x) {
 #'
 #' Shades are drawn as grid gradient fills (R 4.1 or later), so they need a
 #' graphics device that can draw them, such as ragg, svg, cairo, or pdf.
-#' Other devices draw the shape without a fill. The angle of a linear shade
+#' A device that does not report that it can (e.g., the default `png()`
+#' device on Windows) fills each shape with the middle color of its shade
+#' instead, with a warning once per session. The angle of a linear shade
 #' is exact when the plot's axes have the same scale, as in [ggdiagram()].
 #' @param colors A character vector of 2 or more colors, from the start of
 #'   the shade to its end
@@ -121,6 +125,10 @@ is_valid_color <- function(x) {
 #'   color, as a proportion of the distance from `center` to the farthest
 #'   point of the shape. The default, 1, reaches the last color at that
 #'   point.
+#' @param color The color of a ball shade
+#' @param highlight The color of the ball's highlight
+#' @param darken How much darker the ball's edge is than `color`, from 0
+#'   (the same) to 1 (black)
 #' @returns A shade, to give to the `shade` property of a shape
 #' @export
 #' @examples
@@ -133,7 +141,8 @@ is_valid_color <- function(x) {
 #'   ob_circle(
 #'     ob_point(3.5, 0),
 #'     shade = shade_radial(c("white", "firebrick4"), center = c(0.35, 0.65))
-#'   )
+#'   ) +
+#'   ob_circle(ob_point(6, 0), shade = shade_ball("orchid"))
 shade_linear <- function(colors, angle = 0, stops = NULL) {
   stops <- shade_check(colors, stops)
   if (S7::S7_inherits(angle, ob_angle)) {
@@ -173,6 +182,34 @@ shade_radial <- function(colors, center = c(0.5, 0.5), radius = 1, stops = NULL)
     angle = 0,
     center = as.double(center),
     radius = as.double(radius)
+  )
+}
+
+#' @rdname shade_linear
+#' @export
+shade_ball <- function(
+  color,
+  highlight = "white",
+  center = c(0.35, 0.65),
+  radius = 1,
+  darken = 0.5
+) {
+  if (S7::S7_inherits(color, class_color)) {
+    color <- c(color)
+  }
+  if (!is.character(color) || length(color) != 1 || !is_valid_color(color)) {
+    cli::cli_abort("{.arg color} must be one color, not {.obj_type_friendly {color}}.")
+  }
+  if (!is.numeric(darken) || length(darken) != 1 || is.na(darken) ||
+    darken < 0 || darken > 1) {
+    cli::cli_abort("{.arg darken} must be one number between 0 and 1.")
+  }
+  edge <- gradient_colours_at(c(color, "black"), c(0, 1), darken, "oklab")
+  shade_radial(
+    c(highlight, color, edge),
+    center = center,
+    radius = radius,
+    stops = c(0, 0.5, 1)
   )
 }
 
@@ -406,8 +443,64 @@ makeContent.ggdiagram_shade <- function(x) {
     alpha
   )
   names(fills) <- NULL
+  if (!shade_device_ok(spec$shade@type)) {
+    shade_device_warn()
+    fills <- unlist(lapply(fills, shade_flat_color))
+  }
   g$gp$fill <- if (length(fills) == 1L) fills[[1]] else fills
   grid::setChildren(x, grid::gList(g))
+}
+
+#' Can the current device draw a gradient of this type?
+#'
+#' Devices that draw gradients list them. A device that does not say
+#' (`NA`), such as the Windows `png()` device, draws no fill, so it is
+#' treated as one that cannot.
+#' @param type `"linear"` or `"radial"`
+#' @keywords internal
+#' @noRd
+shade_device_ok <- function(type) {
+  patterns <- grDevices::dev.capabilities("patterns")$patterns
+  if (!is.character(patterns)) {
+    return(FALSE)
+  }
+  wanted <- if (type == "linear") "LinearGradient" else "RadialGradient"
+  wanted %in% patterns
+}
+
+#' Warn once per session that shades are drawn as solid fills
+#' @keywords internal
+#' @noRd
+shade_device_warn <- function() {
+  cli::cli_warn(
+    c(
+      "This graphics device cannot draw color gradients, so shades are drawn as solid fills.",
+      i = "Use a device that can, such as {.fn ragg::agg_png}, {.fn grDevices::svg}, or {.fn grDevices::pdf}."
+    ),
+    class = "ggdiagram_shade_device",
+    .frequency = "once",
+    .frequency_id = "ggdiagram_shade_device"
+  )
+}
+
+#' The middle color of a gradient, to fill a shape where gradients cannot
+#' be drawn
+#' @param g a grid gradient
+#' @keywords internal
+#' @noRd
+shade_flat_color <- function(g) {
+  colours <- g$colours
+  stops <- g$stops
+  if (length(colours) == 1) {
+    return(colours)
+  }
+  out <- gradient_colours_at(colours, stops, 0.5, "rgb")
+  alpha <- farver::decode_colour(colours, alpha = TRUE)[, "alpha"]
+  a <- stats::approx(stops, alpha, xout = 0.5, rule = 2)$y
+  if (a < 1) {
+    out <- ggplot2::alpha(out, a)
+  }
+  out
 }
 
 #' Which shape each point of a polygon or path grob belongs to

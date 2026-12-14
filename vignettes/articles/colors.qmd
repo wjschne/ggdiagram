@@ -145,3 +145,70 @@ my_color@blue
 
 
 
+
+# Shading
+
+The `shade` property fills a shape with a color gradient in place of its `fill`. It works with circles, ellipses, rectangles, polygons, regular polygons, stars, Reuleaux polygons, and intercepts. The border is still drawn with `color`.
+
+A linear shade runs across the shape from one edge to the other. `shade_linear()` takes 2 or more colors and an `angle`: 0 (the default) runs left to right, and 90 runs bottom to top. A character vector of colors given as `shade` is the same as `shade_linear()` with those colors.
+
+```{r}
+#| label: fig-shade-linear
+#| fig-cap: Linear shades
+#| fig-height: 2.5
+ggdiagram() +
+  ob_rectangle(
+    width = 3,
+    height = 2,
+    shade = c("white", my_color@color)
+  ) +
+  ob_rectangle(
+    ob_point(3.5, 0),
+    width = 3,
+    height = 2,
+    vertex_radius = 0.3,
+    shade = shade_linear(c("white", my_color@color), angle = 90)
+  ) +
+  ob_ellipse(
+    ob_point(7, 0),
+    a = 1.5,
+    b = 1,
+    shade = shade_linear(c("navy", "white", "navy"))
+  )
+```
+
+A radial shade runs out from a `center`, given as proportions of the width and height of the shape's bounding box (`c(0.5, 0.5)`, the default, is the middle). It reaches its last color at the farthest point of the shape, or at a fraction of that distance set with `radius`. `shade_ball()` is a radial shade with a highlight near the upper left and a darker edge, so that circles look like lit balls.
+
+```{r}
+#| label: fig-shade-radial
+#| fig-cap: Radial shades
+#| fig-height: 2.5
+ggdiagram() +
+  ob_circle(shade = shade_radial(c("white", my_color@color))) +
+  ob_star(
+    ob_point(2.5, 0),
+    shade = shade_radial(c("yellow", "orange", "red"))
+  ) +
+  ob_circle(
+    ob_point(c(5, 7.5), 0),
+    shade = list(shade_ball(my_color), shade_ball("steelblue"))
+  )
+```
+
+Each shape gets a shade of its own, as the list of two balls above shows. When a shape is turned with `rotate()` or mirrored with `reflect()`, its shade turns with it, so a ball's highlight stays in the same place on the ball.
+
+```{r}
+#| label: fig-shade-rotate
+#| fig-cap: A triangle, turned 180 degrees, and mirrored left to right
+#| fig-height: 2
+tri <- ob_polygon(
+  ob_point(c(0, 2, 2), c(0, 0, 1.5)),
+  shade = shade_linear(c("gold", "firebrick4"), angle = 20)
+)
+ggdiagram() +
+  tri +
+  rotate(tri, 180, origin = ob_point(3, 0.75)) +
+  reflect(tri, ob_line(xintercept = 5))
+```
+
+Shades are blended in the OKLab color space, as arrow gradients are, which keeps the middle colors from turning gray. They need a graphics device that can draw gradients, such as ragg, svg, or pdf. On a device that cannot (e.g., the default `png()` device on Windows), each shape is filled with the middle color of its shade.

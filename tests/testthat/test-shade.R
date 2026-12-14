@@ -220,3 +220,69 @@ test_that("shapes without a shade are drawn as before", {
   ))
   expect_length(as.geom(b), 2)
 })
+
+# Ball shades ----
+
+test_that("shade_ball() makes a highlighted radial shade", {
+  b <- shade_ball("red")
+  expect_equal(b@type, "radial")
+  expect_equal(b@center, c(0.35, 0.65))
+  expect_equal(b@stops, c(0, 0.5, 1))
+  expect_equal(b@colors[1:2], c("white", "red"))
+  # the edge is darker than the color
+  lum <- \(x) farver::decode_colour(x, to = "lab")[, "l"]
+  expect_lt(lum(b@colors[3]), lum("red"))
+  expect_equal(shade_ball("red", darken = 0)@colors[3], "#FF0000FF")
+  expect_equal(shade_ball(class_color("blue"))@colors[2], "#0000FFFF")
+  expect_equal(shade_ball("red", highlight = "gold")@colors[1], "gold")
+  expect_error(shade_ball(c("red", "blue")), "one color")
+  expect_error(shade_ball("red", darken = 2), "darken")
+})
+
+# Defaults ----
+
+test_that("a shade set with redefault() yields to a style", {
+  ball_circle <- redefault(ob_circle, shade = shade_ball("red"))
+  expect_equal(ball_circle()@shade, list(shade_ball("red")))
+  expect_equal(
+    ball_circle(style = ob_style(shade = c("white", "blue")))@shade,
+    list(shade_linear(c("white", "blue")))
+  )
+  expect_equal(
+    ball_circle(shade = c("white", "gold"))@shade,
+    list(shade_linear(c("white", "gold")))
+  )
+})
+
+# Devices without gradients ----
+
+test_that("devices without gradients draw shades as solid fills", {
+  local_mocked_bindings(shade_device_ok = function(type) FALSE)
+  withr::local_options(rlib_warning_verbosity = "verbose")
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off(), add = TRUE)
+  expect_warning(
+    print(ggdiagram() + ob_rectangle(
+      ob_point(c(0, 3), 0),
+      shade = c("white", "black"),
+      alpha = 0.5
+    )),
+    class = "ggdiagram_shade_device"
+  )
+  suppressWarnings(grid::grid.force())
+  g <- grid::grid.get(grid::gPath("ggdiagram_shade"), grep = TRUE)
+  fill <- g$children[[1]]$gp$fill
+  expect_type(fill, "character")
+  expect_length(fill, 2)
+  # the middle of white and black, half transparent
+  m <- farver::decode_colour(fill[1], alpha = TRUE)
+  expect_equal(unname(m[1, "alpha"]), 0.5, tolerance = 0.01)
+  expect_equal(unname(m[1, "r"]), unname(m[1, "b"]))
+})
+
+test_that("shade_device_ok() reads the device's capabilities", {
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off())
+  expect_true(shade_device_ok("linear"))
+  expect_true(shade_device_ok("radial"))
+})

@@ -3,11 +3,20 @@
 \name{shade_linear}
 \alias{shade_linear}
 \alias{shade_radial}
+\alias{shade_ball}
 \title{Shade shapes with color gradients}
 \usage{
 shade_linear(colors, angle = 0, stops = NULL)
 
 shade_radial(colors, center = c(0.5, 0.5), radius = 1, stops = NULL)
+
+shade_ball(
+  color,
+  highlight = "white",
+  center = c(0.35, 0.65),
+  radius = 1,
+  darken = 0.5
+)
 }
 \arguments{
 \item{colors}{A character vector of 2 or more colors, from the start of
@@ -28,13 +37,22 @@ default, is the middle of the box, and \code{c(0, 1)} its upper left corner.}
 color, as a proportion of the distance from \code{center} to the farthest
 point of the shape. The default, 1, reaches the last color at that
 point.}
+
+\item{color}{The color of a ball shade}
+
+\item{highlight}{The color of the ball's highlight}
+
+\item{darken}{How much darker the ball's edge is than \code{color}, from 0
+(the same) to 1 (black)}
 }
 \value{
 A shade, to give to the \code{shade} property of a shape
 }
 \description{
 \code{shade_linear()} and \code{shade_radial()} make color gradients that fill
-shapes. Give them to the \code{shade} property of circles, ellipses,
+shapes. \code{shade_ball()} is a radial shade that makes a shape look like a
+lit ball (as TikZ's \verb{ball color} does): a highlight near the upper left,
+the shape's color, and a darker edge. Give them to the \code{shade} property of circles, ellipses,
 rectangles, polygons, regular polygons, stars, Reuleaux polygons, and
 intercepts (or to \code{\link[=ob_style]{ob_style()}}). A shade takes the place of the shape's
 \code{fill}, and the border is drawn with \code{color} as before. A character
@@ -54,7 +72,9 @@ which avoids the dull middle colors of blending in RGB. Set the
 
 Shades are drawn as grid gradient fills (R 4.1 or later), so they need a
 graphics device that can draw them, such as ragg, svg, cairo, or pdf.
-Other devices draw the shape without a fill. The angle of a linear shade
+A device that does not report that it can (e.g., the default \code{png()}
+device on Windows) fills each shape with the middle color of its shade
+instead, with a warning once per session. The angle of a linear shade
 is exact when the plot's axes have the same scale, as in \code{\link[=ggdiagram]{ggdiagram()}}.
 }
 \examples{
@@ -67,5 +87,6 @@ ggdiagram() +
   ob_circle(
     ob_point(3.5, 0),
     shade = shade_radial(c("white", "firebrick4"), center = c(0.35, 0.65))
-  )
+  ) +
+  ob_circle(ob_point(6, 0), shade = shade_ball("orchid"))
 }
