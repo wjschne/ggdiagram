@@ -66,6 +66,26 @@ test_that("paths, Bezier curves, braces, and functions are drawn", {
   )
 })
 
+test_that("shapes are reflected across lines and through points", {
+  m <- ob_line(slope = 1, intercept = -1)
+  shapes <- ob_shape_list(list(
+    ob_polygon(ob_point(c(0, 2, 1), c(2, 2, 4)), fill = "steelblue", label = "P"),
+    ob_star(ob_point(-1, 4), radius = 0.8, angle = 10, fill = "gold"),
+    ob_arc(ob_point(1, 6), radius = 1, start = 0, end = 120, arrow_head = arrowhead()),
+    ob_brace(ob_point(-2, 1), ob_point(0, 0)),
+    ob_segment(ob_point(-2, 6), ob_point(-1, 7.5), label = "s", arrow_head = arrowhead())
+  ))
+  vis(
+    "reflect",
+    ggdiagram() +
+      m +
+      shapes +
+      reflect(shapes, m, color = "firebrick") +
+      ob_point(4, 2) +
+      reflect(shapes[[2]], ob_point(4, 2), fill = "orange")
+  )
+})
+
 test_that("labels are drawn with their styles and placements", {
   p <- ob_point(0, 0)
   vis(

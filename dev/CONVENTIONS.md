@@ -31,7 +31,7 @@ For a new shape (or a new preset of an existing one):
 - [ ] Properties built from a `<prefix>_props` list with primary, extra (if any), styles, derived, funs, and info parts ([CLASS-2](#classes))
 - [ ] Constructor arguments in the standard order, with empty style defaults ([ARG](#arguments))
 - [ ] Vectorized: one object holds many shapes ([CLASS-5](#classes))
-- [ ] Methods: `str`, `get_tibble`, `get_tibble_defaults`, `[`, `as.geom` (or a `@geom` that calls it), and `place`, `connect`, `ob_array`, `rotate`, and `rescale` where they make sense ([CLASS-6](#classes))
+- [ ] Methods: `str`, `get_tibble`, `get_tibble_defaults`, `[`, `as.geom` (or a `@geom` that calls it), and `place`, `connect`, `ob_array`, `rotate`, `rescale`, and `reflect` where they make sense ([CLASS-6](#classes))
 - [ ] Help page: every argument and every property documented, examples that run ([DOC](#documentation))
 - [ ] Listed in `_pkgdown.yml` and, if it is a new kind of shape, in an article ([DOC-5](#documentation))
 - [ ] Placed under a descriptive heading in its file ([CODE-4](#code))
@@ -126,8 +126,9 @@ that `str()` of a list that holds the object works), `get_tibble()`, `get_tibble
 from `default_style_geom_shape()` or `default_style_geom_arrow()` where the
 shape uses those geoms), `[`, and
 `as.geom()` (or the `has_style` method), with `@geom()` calling `as.geom()`.
-It also has `place()`, `connect()`, `ob_array()`, `rotate()`, and `rescale()`
-methods where they make sense, either its own or inherited (CLASS-1).
+It also has `place()`, `connect()`, `ob_array()`, `rotate()`, `rescale()`,
+and `reflect()` methods where they make sense, either its own or inherited
+(CLASS-1).
 A shape with an `ob_array()` method has a `[` method of the form
 `function(x, i, j)` that, when given two indices (`nargs() > 2`), turns
 them into positions with `grid_index()`, so that grids made with
