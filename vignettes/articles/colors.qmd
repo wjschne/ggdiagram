@@ -242,3 +242,42 @@ ggdiagram() +
 ```
 
 The spacing of lines and dots (in mm) and the width of lines stay the same however large the shape is. A pattern is cut to the shape's edge, drawn over its fill or shade, and covered by its border. Like shades, patterns turn when their shapes are turned with `rotate()` or mirrored with `reflect()`. They need a graphics device that supports clipping paths, such as ragg, svg, or pdf; other devices draw the shapes without their patterns.
+
+# Shadows
+
+The `shadow` property draws a drop shadow under a shape. `shadow = TRUE` makes one with the defaults: black at 30% opacity, moved 1 mm right and 1 mm down. `shadow_drop()` sets how far the shadow moves (`x_offset` and `y_offset`, in mm), its `color` and `alpha`, and how far its edge fades out (`blur`, in mm). Shadows work with the same shapes as shades and patterns.
+
+```{r}
+#| label: fig-shadows
+#| fig-cap: Shadows
+#| fig-height: 2.5
+ggdiagram() +
+  ob_rectangle(
+    width = 2,
+    height = 1.2,
+    vertex_radius = 0.15,
+    fill = "white",
+    shadow = TRUE
+  ) +
+  ob_circle(
+    ob_point(2.75, 0),
+    radius = 0.7,
+    fill = "lightyellow",
+    shadow = shadow_drop(x_offset = 1.5, y_offset = -1.5, blur = 1.5)
+  ) +
+  ob_ngon(
+    ob_point(5.25, 0),
+    n = 6,
+    radius = 0.7,
+    shade = shade_ball("skyblue"),
+    shadow = shadow_drop(blur = 1)
+  ) +
+  ob_star(
+    ob_point(7.75, 0),
+    radius = 0.8,
+    fill = my_color@color,
+    shadow = shadow_drop(color = "gray20", alpha = 0.5)
+  )
+```
+
+Shadows stay put when their shapes are turned with `rotate()` or mirrored with `reflect()`, because the light that casts them does not move. The shapes in a layer cast their shadows under all of the layer's shapes, so to cast one shape's shadow onto another, add the shapes in separate layers.

@@ -129,7 +129,7 @@ Ordered by value for the diagrams ggdiagram is used for (path diagrams, flowchar
 
 *Tier 2: valuable, but larger or less common*
 
-- [ ] **Shading** (TikZ `shade`, `left color`, `ball color`): linear and radial gradient fills for shapes. Grid gradients (R 4.1 or later) are already used for arrow gradients.
+- [x] **Shading** (TikZ `shade`, `left color`, `ball color`): linear and radial gradient fills for shapes. Grid gradients (R 4.1 or later) are already used for arrow gradients. Done 2026-12-13: `shade_linear()`, `shade_radial()`, and `shade_ball()` (`R/shade.R`).
   - [x] Phase 1 (done 2026-12-14): a `shade` style property on circles, ellipses, rectangles, polygons, regular polygons, stars, Reuleaux polygons, and intercepts, made with `shade_linear()` and `shade_radial()` (`R/shade.R`). Each shaded grob is wrapped in a gTree whose `makeContent()` fills each shape with its own gradient; `rotate()` and `reflect()` turn and mirror shades.
   - [x] Phase 2 (done 2026-12-14): a `shade_ball()` preset (TikZ `ball color`); a solid fill (the shade's middle color) with a once-per-session warning on devices that do not list gradients in `dev.capabilities()$patterns` (the Windows `png()` device reports `NA` and draws no fill); a shade set with `redefault()` now yields to `style` (ARG-2a; `style_with_defaults()` had read a shade, which has length 0, as unset); and a "Shading" section in the colors article.
   - [x] Phase 3 (done 2026-12-14): shades for wedges and circular segments (`ob_arc()` of type `"wedge"` or `"segment"`, drawn with `geom_polygon`). Arcs drawn as lines keep a `shade` but do not draw it, as paths keep `fill` (ARG-3a). The other classes with a `fill` are points (symbols) and labels (the text box, drawn by ggtext), which are not shaded.
@@ -138,7 +138,7 @@ Ordered by value for the diagrams ggdiagram is used for (path diagrams, flowchar
 - [ ] **General graph layouts** (TikZ `trees` and `graphdrawing`): lay out any graph (from an edge list, a data frame, or an igraph object) as trees, layers, circles, or by force-directed placement, generalizing the layout engine of `path_diagram()`.
 - [ ] **Grouped objects** (TikZ `pic` and `scope`): an object made of several shapes that is moved, rotated, rescaled, and styled as one, with anchors of its own. `ob_shape_list` holds several shapes, but has no anchors or shared style.
 - [ ] **Decorations along paths** (TikZ `decorations`): zigzags, coils, and snakes on any path, and markings that place shapes or text at positions along a path, turned with it. ggarrow distortions and `arrow_mid` cover part of this.
-- [ ] **Double lines and shadows** (TikZ `double` and `shadows` library): lines drawn as two parallel strokes, and drop shadows under shapes.
+- [ ] **Double lines and shadows** (TikZ `double` and `shadows` library): lines drawn as two parallel strokes, and drop shadows under shapes. Shadows done 2026-12-14: a `shadow` style property on the shapes that take a `shade`, made with `shadow_drop()` (`R/shadow.R`), drawn first in the `ggdiagram_fill` gTree as offset copies of the shapes (in mm). A blurred shadow is many faint copies spread over a circle, their alphas chosen so that rounding to 255 steps does not lighten it, rather than a grid filter, which few devices support. Shadows of shapes on arrows and lines, and double lines, are not started.
 - [ ] **Holes in polygons** (TikZ `even odd rule`): polygons with holes, such as rings or frames.
 
 *Tier 3: niche, or better left to other tools*

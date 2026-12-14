@@ -344,28 +344,28 @@ shade_reflect <- function(s, m) {
   )
 }
 
-# Drawing shades and patterns ----
+# Drawing shades, patterns, and shadows ----
 
-#' A geom function that takes a `shade` and a `pattern`
+#' A geom function that takes a `shade`, a `pattern`, and a `shadow`
 #'
 #' The layer is drawn by its own geom, whose grobs are then marked to be
-#' filled with the shade (one gradient per shape) and covered with the
-#' pattern when they are drawn.
+#' filled with the shade (one gradient per shape), covered with the
+#' pattern, and drawn over the shadow when they are drawn.
 #' @param geom a geom function, such as `ggforce::geom_circle`
 #' @keywords internal
 #' @noRd
 shade_geom <- function(geom) {
   force(geom)
-  function(..., shade = NULL, pattern = NULL) {
-    shade_layer(geom(...), shade, pattern)
+  function(..., shade = NULL, pattern = NULL, shadow = NULL) {
+    shade_layer(geom(...), shade, pattern, shadow)
   }
 }
 
-#' Give a layer a shade, a pattern, or both
+#' Give a layer a shade, a pattern, a shadow, or any of them together
 #' @keywords internal
 #' @noRd
-shade_layer <- function(layer, shade = NULL, pattern = NULL) {
-  if (is.null(shade) && is.null(pattern)) {
+shade_layer <- function(layer, shade = NULL, pattern = NULL, shadow = NULL) {
+  if (is.null(shade) && is.null(pattern) && is.null(shadow)) {
     return(layer)
   }
   parent <- layer$geom
@@ -395,7 +395,10 @@ shade_layer <- function(layer, shade = NULL, pattern = NULL) {
             first <- d[!duplicated(d$group), , drop = FALSE]
             alpha <- first$alpha[order(first$group)]
           }
-          shade_grob(g, list(shade = shade, pattern = pattern, alpha = alpha))
+          shade_grob(
+            g,
+            list(shade = shade, pattern = pattern, shadow = shadow, alpha = alpha)
+          )
         },
         grobs,
         panels
@@ -413,7 +416,7 @@ shade_layer <- function(layer, shade = NULL, pattern = NULL) {
 #' parameters before it calls `makeContent()`, so a fill made there would
 #' not be used by the grob itself, but it is used by a child the gTree's
 #' `makeContent()` returns.
-#' @param spec a list with `shade`, `pattern`, and `alpha`
+#' @param spec a list with `shade`, `pattern`, `shadow`, and `alpha`
 #' @keywords internal
 #' @noRd
 shade_grob <- function(g, spec) {
@@ -431,13 +434,14 @@ shade_grob <- function(g, spec) {
   g
 }
 
-#' Shade and pattern each shape of a grob
+#' Shade, pattern, and cast a shadow from each shape of a grob
 #'
 #' Grid places a gradient relative to the bounding box of the shape it
 #' fills (with `group = FALSE`, of each shape), and the shapes are known
 #' only when they are drawn (ggforce rounds corners then), so the gradients
 #' and patterns are made here. A shape with a pattern is drawn in three
 #' layers: its fill, then the pattern cut to the shape, then its border.
+#' Shadows are drawn first, under all of the grob's shapes.
 #' @param x a gTree made by `shade_grob()`, holding one polygon, shape, or
 #'   path grob
 #' @keywords internal
@@ -475,28 +479,33 @@ makeContent.ggdiagram_fill <- function(x) {
     }
     g$gp$fill <- if (length(fills) == 1L) fills[[1]] else fills
   }
-  if (is.null(spec$pattern)) {
-    return(grid::setChildren(x, grid::gList(g)))
+  shadows <- list()
+  if (!is.null(spec$shadow)) {
+    shadows <- shadow_grobs(spec$shadow, g, px, py, alpha)
   }
-  if (!pattern_device_ok()) {
-    pattern_device_warn()
-    return(grid::setChildren(x, grid::gList(g)))
+  layers <- list(g)
+  if (!is.null(spec$pattern)) {
+    if (pattern_device_ok()) {
+      # children of a gTree need names of their own
+      body <- g
+      body$gp$col <- NA
+      body$name <- paste0(g$name, ".fill")
+      border <- g
+      border$gp$fill <- NA
+      border$name <- paste0(g$name, ".border")
+      marks <- Map(
+        \(sx, sy, a) pattern_grob(spec$pattern, sx, sy, a),
+        xs,
+        ys,
+        alpha
+      )
+      names(marks) <- NULL
+      layers <- c(list(body), marks, list(border))
+    } else {
+      pattern_device_warn()
+    }
   }
-  # children of a gTree need names of their own
-  body <- g
-  body$gp$col <- NA
-  body$name <- paste0(g$name, ".fill")
-  border <- g
-  border$gp$fill <- NA
-  border$name <- paste0(g$name, ".border")
-  marks <- Map(
-    \(sx, sy, a) pattern_grob(spec$pattern, sx, sy, a),
-    xs,
-    ys,
-    alpha
-  )
-  names(marks) <- NULL
-  grid::setChildren(x, do.call(grid::gList, c(list(body), marks, list(border))))
+  grid::setChildren(x, do.call(grid::gList, c(shadows, layers)))
 }
 
 #' Can the current device draw a gradient of this type?

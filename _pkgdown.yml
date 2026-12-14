@@ -85,6 +85,7 @@ reference:
       - mean_color
       - shade_linear
       - pattern_lines
+      - shadow_drop
   - title: "Labels"
     desc: "Functions making and altering labels"
     contents:

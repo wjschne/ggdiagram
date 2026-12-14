@@ -24,6 +24,7 @@ ob_observed(
   linetype = numeric(0),
   pattern = list(),
   shade = list(),
+  shadow = list(),
   n = numeric(0),
   style = S7::class_missing,
   x = numeric(0),
@@ -45,6 +46,7 @@ ob_latent(
   linetype = numeric(0),
   pattern = list(),
   shade = list(),
+  shadow = list(),
   n = numeric(0),
   style = S7::class_missing,
   x = numeric(0),
@@ -66,6 +68,7 @@ ob_error(
   linetype = numeric(0),
   pattern = list(),
   shade = list(),
+  shadow = list(),
   n = numeric(0),
   style = S7::class_missing,
   x = numeric(0),
@@ -111,6 +114,8 @@ box and the box the ellipse passes through at its corners. Defaults to 0.25.}
 \item{pattern}{Lines or dots drawn over a shape's fill, made with \code{\link[=pattern_lines]{pattern_lines()}}, \code{\link[=pattern_crosshatch]{pattern_crosshatch()}}, or \code{\link[=pattern_dots]{pattern_dots()}} (or a list of them, one per object). The name of a pattern (\code{"lines"}, \code{"crosshatch"}, or \code{"dots"}) makes that pattern with its defaults. Used by the same shapes as \code{shade}. Requires a graphics device that supports clipping paths (e.g., ragg, svg, pdf).}
 
 \item{shade}{A color gradient that fills a shape in place of \code{fill}, made with \code{\link[=shade_linear]{shade_linear()}} or \code{\link[=shade_radial]{shade_radial()}} (or a list of them, one per object). A character vector of colors is the same as \code{shade_linear(colors)}. Used by circles, ellipses, rectangles, polygons, regular polygons, stars, Reuleaux polygons, intercepts, wedges, and circular segments (not by arcs drawn as lines). Requires a graphics device that supports gradients (e.g., ragg, svg, pdf).}
+
+\item{shadow}{A shadow drawn under a shape, made with \code{\link[=shadow_drop]{shadow_drop()}} (or a list of them, one per object). \code{TRUE} makes a drop shadow with the defaults. Used by the same shapes as \code{shade}.}
 
 \item{n}{number of points in ellipse (default = 360).}
 

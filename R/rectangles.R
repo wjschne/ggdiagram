@@ -37,7 +37,8 @@ rc_styles <- c(
   "linewidth",
   "linetype",
   "pattern",
-  "shade"
+  "shade",
+  "shadow"
 )
 
 #' @keywords internal
@@ -55,7 +56,8 @@ rc_aesthetics_list <- class_aesthetics_list(
   not_mappable = c(
     "radius",
     "pattern",
-    "shade"
+    "shade",
+    "shadow"
   ),
   required_aes = c(
     "x",
@@ -252,6 +254,7 @@ rc_props <- list(
         linetype = self@linetype,
         pattern = self@pattern,
         shade = self@shade,
+        shadow = self@shadow,
         id = self@id
       )
       get_non_empty_tibble(d)
@@ -484,6 +487,7 @@ ob_rectangle <- S7::new_class(
     linetype = numeric(0),
     pattern = list(),
     shade = list(),
+    shadow = list(),
     style = S7::class_missing,
     x = numeric(0),
     y = numeric(0),
@@ -594,6 +598,7 @@ ob_rectangle <- S7::new_class(
         linetype = linetype,
         pattern = pattern,
         shade = shade,
+        shadow = shadow,
         id = id
       ) +
       ob_style(...)
@@ -642,6 +647,7 @@ ob_rectangle <- S7::new_class(
       linetype = d[["linetype"]] %||% linetype,
       pattern = d[["pattern"]] %||% pattern,
       shade = d[["shade"]] %||% shade,
+      shadow = d[["shadow"]] %||% shadow,
       id = d[["id"]] %||% id
     )
   }
@@ -677,6 +683,7 @@ S7::method(get_tibble, ob_rectangle) <- function(x) {
     linetype = xx@linetype,
     pattern = xx@pattern,
     shade = xx@shade,
+    shadow = xx@shadow,
     radius = xx@vertex_radius
   )
   get_non_empty_tibble(d) |>
@@ -729,6 +736,7 @@ S7::method(`[`, ob_rectangle) <- function(x, i, j) {
     linetype = x@linetype,
     pattern = x@pattern,
     shade = x@shade,
+    shadow = x@shadow,
     angle = x@angle@radian,
     id = x@id
   ) |>

@@ -198,6 +198,7 @@ columns_compatible <- function(l) {
 #' @param resect_fins A numeric(1) denoting millimeters or [grid::unit] to shorten the arrow fins
 #' @param resect_head A numeric(1) denoting millimeters or [grid::unit] to shorten the arrow head.
 #' @param shade A color gradient that fills a shape in place of `fill`, made with [shade_linear()] or [shade_radial()] (or a list of them, one per object). A character vector of colors is the same as `shade_linear(colors)`. Used by circles, ellipses, rectangles, polygons, regular polygons, stars, Reuleaux polygons, intercepts, wedges, and circular segments (not by arcs drawn as lines). Requires a graphics device that supports gradients (e.g., ragg, svg, pdf).
+#' @param shadow A shadow drawn under a shape, made with [shadow_drop()] (or a list of them, one per object). `TRUE` makes a drop shadow with the defaults. Used by the same shapes as `shade`.
 #' @param shape Point shape type. Can be specified with an integer (between 0 and 25), a single character (which uses that character as the plotting symbol), a . to draw the smallest rectangle that is visible (i.e., about one pixel), an NA to draw nothing, or a mapping to a discrete variable.
 #' @param size numeric size
 #' @param size.unit How the size aesthetic is interpreted: as points (`"pt"`), millimeters (`"mm"`), centimeters (`"cm"`), inches (`"in"`), or picas (`"pc"`).
@@ -287,6 +288,7 @@ ob_style <- S7::new_class(
     resect_fins = class_numeric_or_unit,
     resect_head = class_numeric_or_unit,
     shade = S7::class_list,
+    shadow = S7::class_list,
     shape = class_numeric_or_character,
     size = class_numeric_or_unit,
     size.unit = class_numeric_or_unit,
@@ -338,6 +340,7 @@ ob_style <- S7::new_class(
     resect_fins = numeric(0),
     resect_head = numeric(0),
     shade = list(),
+    shadow = list(),
     shape = numeric(0),
     size = numeric(0),
     size.unit = numeric(0),
@@ -397,6 +400,7 @@ ob_style <- S7::new_class(
     }
 
     shade <- as_shade_list(shade)
+    shadow <- as_shadow_list(shadow)
     pattern <- as_pattern_list(pattern)
 
     if (is.character(angle)) {
@@ -448,6 +452,7 @@ ob_style <- S7::new_class(
       resect_fins = resect_fins,
       resect_head = resect_head,
       shade = shade,
+      shadow = shadow,
       shape = shape,
       size = size,
       size.unit = size.unit,
@@ -514,6 +519,7 @@ ob_style <- S7::new_class(
       resect_fins = resect_fins,
       resect_head = resect_head,
       shade = shade,
+      shadow = shadow,
       shape = shape,
       size = size,
       size.unit = size.unit,

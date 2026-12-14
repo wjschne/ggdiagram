@@ -6,6 +6,7 @@ el_styles <- c(
   "linetype",
   "pattern",
   "shade",
+  "shadow",
   "n"
 )
 
@@ -142,6 +143,7 @@ el_props <- list(
         linetype = self@linetype,
         pattern = self@pattern,
         shade = self@shade,
+        shadow = self@shadow,
         n = self@n,
         id = self@id
       )
@@ -294,7 +296,7 @@ el_props <- list(
           "color",
           "fill"
         ),
-        not_mappable = c("n", "pattern", "shade"),
+        not_mappable = c("n", "pattern", "shade", "shadow"),
         required_aes = c(
           "x0",
           "y0",
@@ -397,6 +399,7 @@ ob_ellipse <- S7::new_class(
     linetype = numeric(0),
     pattern = list(),
     shade = list(),
+    shadow = list(),
     n = numeric(0),
     style = S7::class_missing,
     x = numeric(0),
@@ -452,6 +455,7 @@ ob_ellipse <- S7::new_class(
         linetype = linetype,
         pattern = pattern,
         shade = shade,
+        shadow = shadow,
         n = n
       ) +
       ob_style(...)
@@ -512,6 +516,7 @@ ob_ellipse <- S7::new_class(
       linetype = d[["linetype"]] %||% linetype,
       pattern = d[["pattern"]] %||% pattern,
       shade = d[["shade"]] %||% shade,
+      shadow = d[["shadow"]] %||% shadow,
       n = d[["n"]] %||% n,
       id = d[["id"]] %||% id
     )

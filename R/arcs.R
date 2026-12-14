@@ -22,6 +22,7 @@ arc_styles <- c(
   "resect_head",
   "pattern",
   "shade",
+  "shadow",
   "stroke_color",
   "stroke_width"
 )
@@ -33,7 +34,8 @@ wedge_styles <- c(
   "linewidth",
   "linetype",
   "pattern",
-  "shade"
+  "shade",
+  "shadow"
 )
 
 wedge_aesthetics <- class_aesthetics_list(
@@ -48,7 +50,8 @@ wedge_aesthetics <- class_aesthetics_list(
   ),
   not_mappable = c(
     "pattern",
-    "shade"
+    "shade",
+    "shadow"
   ),
   required_aes = c(
     "x",
@@ -274,6 +277,7 @@ arc_props <- list(
           linetype = self@linetype,
           pattern = self@pattern,
           shade = self@shade,
+          shadow = self@shadow,
           n = self@n,
           type = self@type,
           id = self@id
@@ -304,6 +308,7 @@ arc_props <- list(
           linetype = self@linetype,
           pattern = self@pattern,
           shade = self@shade,
+          shadow = self@shadow,
           n = self@n,
           resect = self@resect,
           resect_fins = self@resect_fins,
@@ -574,6 +579,7 @@ ob_arc <- S7::new_class(
     resect_head = numeric(0),
     pattern = list(),
     shade = list(),
+    shadow = list(),
     stroke_color = character(0),
     stroke_width = numeric(0),
     style = S7::class_missing,
@@ -639,6 +645,7 @@ ob_arc <- S7::new_class(
         resect_head = resect_head,
         pattern = pattern,
         shade = shade,
+        shadow = shadow,
         stroke_color = stroke_color,
         stroke_width = stroke_width,
         id = id
@@ -760,6 +767,7 @@ ob_arc <- S7::new_class(
       resect_head = d[["resect_head"]] %||% resect_head,
       pattern = d[["pattern"]] %||% pattern,
       shade = d[["shade"]] %||% shade,
+      shadow = d[["shadow"]] %||% shadow,
       stroke_color = d[["stroke_color"]] %||% stroke_color,
       stroke_width = d[["stroke_width"]] %||% stroke_width,
       id = d[["id"]] %||% id
