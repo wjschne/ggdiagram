@@ -88,9 +88,10 @@ is_valid_color <- function(x) {
 #' `shade_linear()` and `shade_radial()` make color gradients that fill
 #' shapes. `shade_ball()` is a radial shade that makes a shape look like a
 #' lit ball (as TikZ's `ball color` does): a highlight near the upper left,
-#' the shape's color, and a darker edge. Give them to the `shade` property of circles, ellipses,
-#' rectangles, polygons, regular polygons, stars, Reuleaux polygons, and
-#' intercepts (or to [ob_style()]). A shade takes the place of the shape's
+#' the shape's color, and a darker edge. Give them to the `shade` property
+#' of circles, ellipses, rectangles, polygons, regular polygons, stars,
+#' Reuleaux polygons, intercepts, wedges ([ob_wedge()]), and circular
+#' segments ([ob_circular_segment()]), or to [ob_style()]. A shade takes the place of the shape's
 #' `fill`, and the border is drawn with `color` as before. A character
 #' vector of colors given as `shade` is the same as `shade_linear(colors)`.
 #'

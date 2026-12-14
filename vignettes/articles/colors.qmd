@@ -148,7 +148,7 @@ my_color@blue
 
 # Shading
 
-The `shade` property fills a shape with a color gradient in place of its `fill`. It works with circles, ellipses, rectangles, polygons, regular polygons, stars, Reuleaux polygons, and intercepts. The border is still drawn with `color`.
+The `shade` property fills a shape with a color gradient in place of its `fill`. It works with circles, ellipses, rectangles, polygons, regular polygons, stars, Reuleaux polygons, intercepts, wedges, and circular segments. The border is still drawn with `color`.
 
 A linear shade runs across the shape from one edge to the other. `shade_linear()` takes 2 or more colors and an `angle`: 0 (the default) runs left to right, and 90 runs bottom to top. A character vector of colors given as `shade` is the same as `shade_linear()` with those colors.
 

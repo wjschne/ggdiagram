@@ -1,3 +1,14 @@
+# Drawn fills of shaded grobs, one list element per shaded layer
+forced_fill <- function(x) {
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off())
+  print(ggdiagram() + x)
+  grid::grid.force()
+  g <- grid::grid.get(grid::gPath("ggdiagram_shade"), grep = TRUE, global = TRUE)
+  if (inherits(g, "gTree")) g <- list(g)
+  lapply(g, \(gg) gg$children[[1]]$gp$fill)
+}
+
 # Making shades ----
 
 test_that("shade_linear() and shade_radial() make shades", {
@@ -169,15 +180,6 @@ test_that("shades run across each shape", {
 
 test_that("each shaded shape is filled with its own gradient", {
   s <- shade_linear(c("white", "steelblue"))
-  forced_fill <- function(x) {
-    grDevices::pdf(NULL)
-    on.exit(grDevices::dev.off())
-    print(ggdiagram() + x)
-    grid::grid.force()
-    g <- grid::grid.get(grid::gPath("ggdiagram_shade"), grep = TRUE, global = TRUE)
-    if (inherits(g, "gTree")) g <- list(g)
-    lapply(g, \(gg) gg$children[[1]]$gp$fill)
-  }
 
   f <- forced_fill(ob_rectangle(ob_point(c(0, 3), 0), shade = s))
   expect_length(f, 1)
@@ -285,4 +287,49 @@ test_that("shade_device_ok() reads the device's capabilities", {
   on.exit(grDevices::dev.off())
   expect_true(shade_device_ok("linear"))
   expect_true(shade_device_ok("radial"))
+})
+
+# Wedges and circular segments ----
+
+test_that("wedges and circular segments take shades", {
+  s <- shade_linear(c("white", "steelblue"))
+  w <- ob_wedge(
+    ob_point(c(0, 3), 0),
+    start = 20,
+    end = 160,
+    shade = list(s, shade_radial(c("white", "red")))
+  )
+  expect_equal(w@shade[[1]], s)
+  expect_equal(w@tibble$shade[[2]]@type, "radial")
+  expect_equal(w[2]@shade[[1]]@type, "radial")
+  # different shades are drawn in separate layers
+  f <- forced_fill(w)
+  expect_length(f, 2)
+  expect_true(inherits(f[[1]], "GridLinearGradient"))
+  expect_true(inherits(f[[2]], "GridRadialGradient"))
+  # one shade for both wedges: one layer, a gradient for each
+  f <- forced_fill(ob_wedge(ob_point(c(0, 3), 0), start = 20, end = 160, shade = s))
+  expect_length(f[[1]], 2)
+  expect_true(inherits(f[[1]][[2]], "GridLinearGradient"))
+
+  cs <- ob_circular_segment(start = 30, end = 210, shade = shade_ball("gold"))
+  expect_equal(cs@shade, list(shade_ball("gold")))
+  expect_true(inherits(forced_fill(cs)[[1]], "GridRadialGradient"))
+  # turned with the shape
+  expect_equal(
+    rotate(cs, 180)@shade[[1]]@center,
+    c(0.65, 0.35)
+  )
+})
+
+test_that("arcs drawn as lines keep a shade but do not draw it", {
+  a <- ob_arc(start = 0, end = 270, shade = c("red", "blue"))
+  expect_equal(a@shade, list(shade_linear(c("red", "blue"))))
+  g <- ggplot2::ggplotGrob(ggdiagram() + a)
+  panel <- g$grobs[[which(g$layout$name == "panel")]]
+  has_shade <- function(x) {
+    inherits(x, "ggdiagram_shade") ||
+      (inherits(x, "gTree") && any(vapply(x$children, has_shade, logical(1))))
+  }
+  expect_false(has_shade(panel))
 })

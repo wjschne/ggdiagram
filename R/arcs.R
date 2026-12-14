@@ -20,6 +20,7 @@ arc_styles <- c(
   "resect",
   "resect_fins",
   "resect_head",
+  "shade",
   "stroke_color",
   "stroke_width"
 )
@@ -29,11 +30,12 @@ wedge_styles <- c(
   "color",
   "fill",
   "linewidth",
-  "linetype"
+  "linetype",
+  "shade"
 )
 
 wedge_aesthetics <- class_aesthetics_list(
-  geom = ggplot2::geom_polygon,
+  geom = shade_geom(ggplot2::geom_polygon),
   mappable_bare = character(0),
   mappable_identity = c(
     "color",
@@ -43,7 +45,7 @@ wedge_aesthetics <- class_aesthetics_list(
     "alpha"
   ),
   not_mappable = c(
-    character(0)
+    "shade"
   ),
   required_aes = c(
     "x",
@@ -267,6 +269,7 @@ arc_props <- list(
           fill = self@fill,
           linewidth = self@linewidth,
           linetype = self@linetype,
+          shade = self@shade,
           n = self@n,
           type = self@type,
           id = self@id
@@ -295,6 +298,7 @@ arc_props <- list(
           linewidth_fins = self@linewidth_fins,
           linewidth_head = self@linewidth_head,
           linetype = self@linetype,
+          shade = self@shade,
           n = self@n,
           resect = self@resect,
           resect_fins = self@resect_fins,
@@ -563,6 +567,7 @@ ob_arc <- S7::new_class(
     resect = numeric(0),
     resect_fins = numeric(0),
     resect_head = numeric(0),
+    shade = list(),
     stroke_color = character(0),
     stroke_width = numeric(0),
     style = S7::class_missing,
@@ -626,6 +631,7 @@ ob_arc <- S7::new_class(
         resect = resect,
         resect_fins = resect_fins,
         resect_head = resect_head,
+        shade = shade,
         stroke_color = stroke_color,
         stroke_width = stroke_width,
         id = id
@@ -745,6 +751,7 @@ ob_arc <- S7::new_class(
       resect = d[["resect"]] %||% resect,
       resect_fins = d[["resect_fins"]] %||% resect_fins,
       resect_head = d[["resect_head"]] %||% resect_head,
+      shade = d[["shade"]] %||% shade,
       stroke_color = d[["stroke_color"]] %||% stroke_color,
       stroke_width = d[["stroke_width"]] %||% stroke_width,
       id = d[["id"]] %||% id

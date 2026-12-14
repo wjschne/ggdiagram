@@ -196,7 +196,7 @@ columns_compatible <- function(l) {
 #' @param resect A numeric(1) denoting millimeters or [grid::unit] to shorten the arrow head and fins.
 #' @param resect_fins A numeric(1) denoting millimeters or [grid::unit] to shorten the arrow fins
 #' @param resect_head A numeric(1) denoting millimeters or [grid::unit] to shorten the arrow head.
-#' @param shade A color gradient that fills a shape in place of `fill`, made with [shade_linear()] or [shade_radial()] (or a list of them, one per object). A character vector of colors is the same as `shade_linear(colors)`. Used by circles, ellipses, rectangles, polygons, regular polygons, stars, Reuleaux polygons, and intercepts. Requires a graphics device that supports gradients (e.g., ragg, svg, pdf).
+#' @param shade A color gradient that fills a shape in place of `fill`, made with [shade_linear()] or [shade_radial()] (or a list of them, one per object). A character vector of colors is the same as `shade_linear(colors)`. Used by circles, ellipses, rectangles, polygons, regular polygons, stars, Reuleaux polygons, intercepts, wedges, and circular segments (not by arcs drawn as lines). Requires a graphics device that supports gradients (e.g., ragg, svg, pdf).
 #' @param shape Point shape type. Can be specified with an integer (between 0 and 25), a single character (which uses that character as the plotting symbol), a . to draw the smallest rectangle that is visible (i.e., about one pixel), an NA to draw nothing, or a mapping to a discrete variable.
 #' @param size numeric size
 #' @param size.unit How the size aesthetic is interpreted: as points (`"pt"`), millimeters (`"mm"`), centimeters (`"cm"`), inches (`"in"`), or picas (`"pc"`).

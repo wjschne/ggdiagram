@@ -263,7 +263,9 @@ circle with a black border, and a slice of an unset color drew none.
 `...`. Their default `arrowhead_length` is 7, a formal default that yields
 to a style (ARG-2a).
 `fill` is kept on paths and Bezier curves, where it is not drawn, and
-is used by arcs for wedges and circular segments.
+is used by arcs for wedges and circular segments. Likewise `shade` is kept
+on arcs drawn as lines, where it is not drawn, and fills wedges and
+circular segments.
 *Why:* until 2026-12, `distort` and `force_arrow` were silently dropped by
 most arrows, and `ob_arc()` and `connect(arc_bend = )` drew different
 arrowheads.

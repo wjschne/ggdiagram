@@ -52,9 +52,10 @@ A shade, to give to the \code{shade} property of a shape
 \code{shade_linear()} and \code{shade_radial()} make color gradients that fill
 shapes. \code{shade_ball()} is a radial shade that makes a shape look like a
 lit ball (as TikZ's \verb{ball color} does): a highlight near the upper left,
-the shape's color, and a darker edge. Give them to the \code{shade} property of circles, ellipses,
-rectangles, polygons, regular polygons, stars, Reuleaux polygons, and
-intercepts (or to \code{\link[=ob_style]{ob_style()}}). A shade takes the place of the shape's
+the shape's color, and a darker edge. Give them to the \code{shade} property
+of circles, ellipses, rectangles, polygons, regular polygons, stars,
+Reuleaux polygons, intercepts, wedges (\code{\link[=ob_wedge]{ob_wedge()}}), and circular
+segments (\code{\link[=ob_circular_segment]{ob_circular_segment()}}), or to \code{\link[=ob_style]{ob_style()}}. A shade takes the place of the shape's
 \code{fill}, and the border is drawn with \code{color} as before. A character
 vector of colors given as \code{shade} is the same as \code{shade_linear(colors)}.
 }

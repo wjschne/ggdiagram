@@ -37,6 +37,7 @@ ob_arc(
   resect = numeric(0),
   resect_fins = numeric(0),
   resect_head = numeric(0),
+  shade = list(),
   stroke_color = character(0),
   stroke_width = numeric(0),
   style = S7::class_missing,
@@ -77,6 +78,7 @@ ob_wedge(
   resect = numeric(0),
   resect_fins = numeric(0),
   resect_head = numeric(0),
+  shade = list(),
   stroke_color = character(0),
   stroke_width = numeric(0),
   style = S7::class_missing,
@@ -117,6 +119,7 @@ ob_circular_segment(
   resect = numeric(0),
   resect_fins = numeric(0),
   resect_head = numeric(0),
+  shade = list(),
   stroke_color = character(0),
   stroke_width = numeric(0),
   style = S7::class_missing,
@@ -186,6 +189,8 @@ ob_circular_segment(
 \item{resect_fins}{A numeric(1) denoting millimeters or \link[grid:unit]{grid::unit} to shorten the arrow fins}
 
 \item{resect_head}{A numeric(1) denoting millimeters or \link[grid:unit]{grid::unit} to shorten the arrow head.}
+
+\item{shade}{A color gradient that fills a shape in place of \code{fill}, made with \code{\link[=shade_linear]{shade_linear()}} or \code{\link[=shade_radial]{shade_radial()}} (or a list of them, one per object). A character vector of colors is the same as \code{shade_linear(colors)}. Used by circles, ellipses, rectangles, polygons, regular polygons, stars, Reuleaux polygons, intercepts, wedges, and circular segments (not by arcs drawn as lines). Requires a graphics device that supports gradients (e.g., ragg, svg, pdf).}
 
 \item{stroke_color}{Color of point border line}
 
