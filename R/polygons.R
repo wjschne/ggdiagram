@@ -383,7 +383,7 @@ S7::method(`[`, ob_polygon) <- function(x, i, j) {
     )
   }
   i <- character_index(i, x@id)
-  z <- data2shape(fast_slice(x@tibble, i), ob_polygon)
+  z <- data2shape(slice_styles(x@tibble, i), ob_polygon)
   z@label <- na2zero(x@label[i])
   z
 }
@@ -1019,7 +1019,7 @@ S7::method(`[`, ob_ngon) <- function(x, i, j) {
     )
   }
   i <- character_index(i, x@id)
-  z <- fast_slice(x@tibble, i) |>
+  z <- slice_styles(x@tibble, i) |>
     data2shape(ob_ngon)
   z@label <- na2zero(x@label[i])
   z
@@ -1216,7 +1216,7 @@ S7::method(`[`, ob_intercept) <- function(x, i, j) {
     )
   }
   i <- character_index(i, x@id)
-  z <- fast_slice(x@tibble, i) |>
+  z <- slice_styles(x@tibble, i) |>
     data2shape(ob_intercept)
   z@label <- na2zero(x@label[i])
   z

@@ -622,12 +622,12 @@ S7::method(`[`, ob_point) <- function(x, i, j) {
     )
   }
   i <- character_index(i, x@id)
-  d <- fast_slice(x@tibble, i)
+  d <- slice_styles(x@tibble, i)
 
   if (nrow(d) == 0) {
     ob_point(double(0), double(0))
   } else {
-    data2shape(fast_slice(x@tibble, i), ob_point)
+    data2shape(slice_styles(x@tibble, i), ob_point)
   }
 }
 

@@ -1145,16 +1145,6 @@ path_geometry <- function(x, r, call = rlang::caller_env()) {
   args <- Filter(Negate(is.null), args)
   # settings given with restyle() win over the computed ones
   args[names(r$settings)] <- r$settings
-  # A color set to NA (none) is drawn as "transparent". In the bound part,
-  # NA stands for a color that is not set, which is filled with the
-  # default when other connectors have colors, and hides them all when
-  # none does.
-  for (cl in intersect(path_color_settings, names(r$settings))) {
-    v <- args[[cl]]
-    if (is.atomic(v) && length(v) > 0 && all(is.na(v))) {
-      args[[cl]] <- rep("transparent", length(v))
-    }
-  }
   path_anchor_ends(x, r, args, call = call)
 }
 
@@ -1242,14 +1232,6 @@ path_anchor <- function(node, a, arg, call) {
   }
   node@point_at(angle)
 }
-
-path_color_settings <- c(
-  "color",
-  "fill",
-  "stroke_color",
-  "label.color",
-  "text.color"
-)
 
 #' The ends of a covariance, in the order in which it is drawn
 #'

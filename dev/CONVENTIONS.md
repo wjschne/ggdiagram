@@ -212,6 +212,19 @@ count), as in 0.3.0. *Why:* until 2026-12, `ob_segment` let styles win while
 other objects let arguments win, and defaults such as `n = 360` and
 `arrowhead_length = 7` could not be changed with a style.
 
+**ARG-2b: A style that is `NA` everywhere is none; `NA` beside set values
+is unset.** `color = NA` draws no border, as in ggplot2. In a vector with
+other values, `NA` is a style left unset, drawn with the geom's default
+(`get_tibble_defaults_helper()`). `bind()` keeps the two apart by giving a
+color an object set to none (`NA` in every row of that object) as
+`"transparent"` when other objects set it or leave it unset
+(`bind_none_colors()`); `[` drops a style that was set in some rows but is
+`NA` in every chosen row, so the slice leaves it unset, and turns colors that
+are `"transparent"` in every chosen row back into `NA` (`slice_styles()`).
+Every `[` method slices with `slice_styles()`. *Why:* until 2026-12,
+`bind(c(ob_circle(color = NA), ob_circle(color = "red")))` drew the first
+circle with a black border, and a slice of an unset color drew none.
+
 **ARG-3: The same idea has the same name, and the same default, everywhere.**
 *Checked* for `id`: every exported constructor of a class with a style has
 `id = character(0)`.

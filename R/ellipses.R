@@ -565,7 +565,7 @@ S7::method(`[`, ob_ellipse) <- function(x, i, j) {
     )
   }
   i <- character_index(i, x@id)
-  d <- fast_slice(x@tibble, i)
+  d <- slice_styles(x@tibble, i)
 
   z <- data2shape(d, ob_ellipse)
   z@label <- na2zero(x@label[i])

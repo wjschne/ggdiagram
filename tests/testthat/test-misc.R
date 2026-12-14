@@ -410,3 +410,33 @@ test_that("bind() and [ keep label_sloped, and unlabeled parts draw no labels", 
   expect_no_warning(ggplot2::ggplot_build(ggdiagram() + u))
   expect_length(as.geom(ob_label(NA)), 0)
 })
+
+test_that("bind() and [ keep colors set to none apart from unset ones", {
+  none <- ob_circle(color = NA)
+  red <- ob_circle(x = 3, color = "red")
+  unset <- ob_circle(x = 6)
+  b <- bind(c(none, red, unset))
+  # none is drawn as transparent, and unset with the default
+  expect_identical(b@color, c("transparent", "red", NA))
+  d <- get_tibble_defaults(b)
+  expect_identical(d$color, c("transparent", "red", "black"))
+  # a slice of an unset color is unset, and of none is none again
+  expect_length(b[3]@color, 0)
+  expect_identical(b[1]@color, NA_character_)
+  expect_identical(b[2:3]@color, c("red", NA))
+  # none and unset only
+  expect_identical(bind(c(none, unset))@color, c("transparent", NA))
+  expect_identical(
+    get_tibble_defaults(bind(c(none, unset)))$color,
+    c("transparent", "black")
+  )
+  # all none stays NA
+  expect_identical(bind(c(none, ob_circle(x = 2, color = NA)))@color, c(NA_character_, NA))
+  # an unset color in a vector stays unset when sliced
+  m <- ob_circle(x = 1:3, color = c("red", NA, "blue"))
+  expect_length(m[2]@color, 0)
+  # an unfilled rectangle (NA by default) bound with a filled one
+  r <- bind(c(ob_rectangle(), ob_rectangle(x = 3, fill = "blue")))
+  expect_identical(r@fill, c("transparent", "blue"))
+  expect_no_warning(ggplot2::ggplot_build(ggdiagram() + b + r))
+})

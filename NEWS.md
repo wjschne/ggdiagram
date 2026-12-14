@@ -57,6 +57,8 @@
 
 ## Bug fixes
 
+* `bind()` and `[` keep colors set to none (`NA`) apart from colors left unset. `bind(c(ob_circle(color = NA), ob_circle(x = 3, color = "red")))` drew the first circle with a black border, a slice of a bound object whose color was unset was drawn with none, and an unfilled rectangle bound with a filled one was filled black. In a bound object, a color set to none is now `"transparent"`, and a slice gives it back as `NA`.
+
 * `connect()` with `arc_bend` drew an empty arc between shapes at some distances (e.g., two `ob_latent()` circles 29.1 apart), because `intersection()` of a circle and a point used a fixed tolerance that rounding exceeds on large circles. The tolerance is now relative to the radius.
 * In `path_diagram()`, wide labels of paths (e.g., `estimates = "est"` with `signif = TRUE`) no longer crowd their neighbors as much. Their widths are estimated, aligned labels of loadings that would overlap move toward the indicators (up to 70% of the way), and the layer is widened (up to 1.5 times `spacing`) for what is left. Diagrams whose labels fit, such as standardized estimates without stars, are unchanged. In large models at small figure sizes labels can still crowd; a wider figure or a smaller `font_size` helps.
 * In `path_diagram()`, middle layers are laid out with room for variances:

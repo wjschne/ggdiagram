@@ -380,6 +380,66 @@ fast_slice <- function(d, i) {
   d[i, ]
 }
 
+# NA in styles ----
+#
+# In a style property, NA means "none" (e.g., no border) when every value is
+# NA, and "not set" (drawn with the default) when other values are set:
+# get_tibble_defaults_helper() fills NA with the geom's default only in a
+# column that has other values. bind() and `[` keep the two apart.
+
+#' Style properties that take "transparent" for none
+#' @keywords internal
+#' @noRd
+style_color_names <- c("color", "fill", "label.color", "stroke_color", "text.color")
+
+#' Rows of a tibble, as fast_slice(), with style columns that were set for
+#' some rows but are NA (not set) in every chosen row dropped, so that the
+#' shape rebuilt from them leaves those styles unset rather than none.
+#' Colors that are "transparent" in every chosen row (as bind() gives none)
+#' become NA again.
+#' @keywords internal
+#' @noRd
+slice_styles <- function(d, i) {
+  out <- fast_slice(d, i)
+  if (nrow(out) == 0) {
+    return(out)
+  }
+  unset <- vapply(names(out), \(n) {
+    n %in% style_all_prop_names && is.atomic(out[[n]]) &&
+      all(is.na(out[[n]])) && !all(is.na(d[[n]]))
+  }, logical(1))
+  out <- out[!unset]
+  for (n in intersect(style_color_names, names(out))) {
+    v <- out[[n]]
+    if (is.character(v) && all(!is.na(v) & v == "transparent")) {
+      out[[n]] <- rep(NA_character_, length(v))
+    }
+  }
+  out
+}
+
+#' Tibbles of objects to bind, with colors set to none (NA in every row of
+#' an object) given as "transparent" where other objects set or leave
+#' unset the same color, in which NA would be filled with the default
+#' @keywords internal
+#' @noRd
+bind_none_colors <- function(dl) {
+  cols <- intersect(style_color_names, unique(unlist(lapply(dl, names))))
+  for (n in cols) {
+    none <- vapply(dl, \(d) {
+      v <- d[[n]]
+      nrow(d) > 0 && !is.null(v) && is.atomic(v) && all(is.na(v))
+    }, logical(1))
+    if (any(none) && !all(none)) {
+      dl[none] <- lapply(dl[none], \(d) {
+        d[[n]] <- rep("transparent", nrow(d))
+        d
+      })
+    }
+  }
+  dl
+}
+
 # Same as dplyr::bind_rows(dl) for a list of tibbles with the same columns
 # of the same types
 #' @keywords internal

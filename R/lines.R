@@ -468,7 +468,7 @@ S7::method(projection, list(ob_point, ob_line)) <- function(p, object, ...) {
 
 S7::method(`[`, ob_line) <- function(x, i) {
   i <- character_index(i, x@id)
-  fast_slice(x@tibble, i) |>
+  slice_styles(x@tibble, i) |>
     dplyr::select(-c(slope, intercept, xintercept)) |>
     data2shape(ob_line)
 }

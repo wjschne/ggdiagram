@@ -210,12 +210,12 @@ S7::method(bind, S7::class_list) <- function(x, ...) {
 
   d <- get_non_empty_list(
     bind_rows_units(
-      purrr::map(
+      bind_none_colors(purrr::map(
         x,
         \(o) {
           if (S7::S7_inherits(o, ob_style)) get_tibble(o) else o@tibble
         }
-      )
+      ))
     )
   )
 

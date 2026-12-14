@@ -546,7 +546,7 @@ S7::method(as.geom, ob_brace) <- function(x, ...) {
 
 S7::method(`[`, ob_brace) <- function(x, i) {
   i <- character_index(i, x@id)
-  d <- as.list(fast_slice(x@tibble, i))
+  d <- as.list(slice_styles(x@tibble, i))
   l <- na2zero(x@label[i])
   rlang::inject(ob_brace(label = l, !!!d))
 }

@@ -723,7 +723,7 @@ S7::method(nudge, list(ob_segment, ob_segment, S7::class_missing)) <- function(
 
 S7::method(`[`, ob_segment) <- function(x, i) {
   i <- character_index(i, x@id)
-  d <- as.list(fast_slice(x@tibble, i))
+  d <- as.list(slice_styles(x@tibble, i))
   l <- na2zero(x@label[i])
 
   z <- rlang::inject(ob_segment(label = l, !!!d))

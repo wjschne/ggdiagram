@@ -382,7 +382,7 @@ S7::method(`[`, shape) <- function(x, i, j) {
     )
   }
   i <- character_index(i, x@id)
-  z <- data2shape(fast_slice(x@tibble, i), S7::S7_class(x))
+  z <- data2shape(slice_styles(x@tibble, i), S7::S7_class(x))
   z@label <- na2zero(x@label[i])
   z
 }

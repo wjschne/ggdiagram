@@ -597,7 +597,7 @@ S7::method(`[`, ob_label) <- function(x, i, j) {
     )
   }
   i <- character_index(i, x@id)
-  d <- fast_slice(x@tibble, i)
+  d <- slice_styles(x@tibble, i)
 
   if (all(is.na(d[["label"]]))) {
     return(character(0))

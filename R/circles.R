@@ -431,7 +431,7 @@ S7::method(`[`, ob_circle) <- function(x, i, j) {
     )
   }
   i <- character_index(i, x@id)
-  z <- data2shape(fast_slice(x@tibble, i), ob_circle)
+  z <- data2shape(slice_styles(x@tibble, i), ob_circle)
   z@label <- na2zero(x@label[i])
   z
 }

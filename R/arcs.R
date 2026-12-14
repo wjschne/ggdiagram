@@ -908,7 +908,7 @@ S7::method(midpoint, list(ob_arc, S7::class_missing)) <- function(
 
 S7::method(`[`, ob_arc) <- function(x, i) {
   i <- character_index(i, x@id)
-  z <- data2shape(fast_slice(x@tibble, i), ob_arc)
+  z <- data2shape(slice_styles(x@tibble, i), ob_arc)
   z@start <- x@start[i]
   z@end <- x@end[i]
   z@label <- na2zero(x@label[i])
