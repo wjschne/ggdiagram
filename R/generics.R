@@ -648,7 +648,7 @@ make_geom_helper <- function(d = NULL, aesthetics, user_overrides, ...) {
     not_mapped <- as.list(unmappable)
 
     not_mapped <- purrr::map2(not_mapped, names(not_mapped), \(x, name) {
-      if (name %in% c("label.margin", "label.padding", "gradient", "shade")) {
+      if (name %in% c("label.margin", "label.padding", "gradient", "shade", "pattern")) {
         x <- x[[1]]
       }
       x

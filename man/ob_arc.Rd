@@ -37,6 +37,7 @@ ob_arc(
   resect = numeric(0),
   resect_fins = numeric(0),
   resect_head = numeric(0),
+  pattern = list(),
   shade = list(),
   stroke_color = character(0),
   stroke_width = numeric(0),
@@ -78,6 +79,7 @@ ob_wedge(
   resect = numeric(0),
   resect_fins = numeric(0),
   resect_head = numeric(0),
+  pattern = list(),
   shade = list(),
   stroke_color = character(0),
   stroke_width = numeric(0),
@@ -119,6 +121,7 @@ ob_circular_segment(
   resect = numeric(0),
   resect_fins = numeric(0),
   resect_head = numeric(0),
+  pattern = list(),
   shade = list(),
   stroke_color = character(0),
   stroke_width = numeric(0),
@@ -189,6 +192,8 @@ ob_circular_segment(
 \item{resect_fins}{A numeric(1) denoting millimeters or \link[grid:unit]{grid::unit} to shorten the arrow fins}
 
 \item{resect_head}{A numeric(1) denoting millimeters or \link[grid:unit]{grid::unit} to shorten the arrow head.}
+
+\item{pattern}{Lines or dots drawn over a shape's fill, made with \code{\link[=pattern_lines]{pattern_lines()}}, \code{\link[=pattern_crosshatch]{pattern_crosshatch()}}, or \code{\link[=pattern_dots]{pattern_dots()}} (or a list of them, one per object). The name of a pattern (\code{"lines"}, \code{"crosshatch"}, or \code{"dots"}) makes that pattern with its defaults. Used by the same shapes as \code{shade}. Requires a graphics device that supports clipping paths (e.g., ragg, svg, pdf).}
 
 \item{shade}{A color gradient that fills a shape in place of \code{fill}, made with \code{\link[=shade_linear]{shade_linear()}} or \code{\link[=shade_radial]{shade_radial()}} (or a list of them, one per object). A character vector of colors is the same as \code{shade_linear(colors)}. Used by circles, ellipses, rectangles, polygons, regular polygons, stars, Reuleaux polygons, intercepts, wedges, and circular segments (not by arcs drawn as lines). Requires a graphics device that supports gradients (e.g., ragg, svg, pdf).}
 

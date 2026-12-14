@@ -80,6 +80,7 @@ Collate:
     'colors.R'
     'angles.R'
     'shade.R'
+    'pattern.R'
     'style.R'
     'points.R'
     'labels.R'

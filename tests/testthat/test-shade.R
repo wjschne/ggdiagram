@@ -4,7 +4,7 @@ forced_fill <- function(x) {
   on.exit(grDevices::dev.off())
   print(ggdiagram() + x)
   grid::grid.force()
-  g <- grid::grid.get(grid::gPath("ggdiagram_shade"), grep = TRUE, global = TRUE)
+  g <- grid::grid.get(grid::gPath("ggdiagram_fill"), grep = TRUE, global = TRUE)
   if (inherits(g, "gTree")) g <- list(g)
   lapply(g, \(gg) gg$children[[1]]$gp$fill)
 }
@@ -211,7 +211,7 @@ test_that("shapes without a shade are drawn as before", {
   g <- ggplot2::ggplotGrob(ggdiagram() + ob_circle(fill = "red"))
   panel <- g$grobs[[which(g$layout$name == "panel")]]
   has_shade <- function(x) {
-    inherits(x, "ggdiagram_shade") ||
+    inherits(x, "ggdiagram_fill") ||
       (inherits(x, "gTree") && any(vapply(x$children, has_shade, logical(1))))
   }
   expect_false(has_shade(panel))
@@ -272,7 +272,7 @@ test_that("devices without gradients draw shades as solid fills", {
     class = "ggdiagram_shade_device"
   )
   suppressWarnings(grid::grid.force())
-  g <- grid::grid.get(grid::gPath("ggdiagram_shade"), grep = TRUE)
+  g <- grid::grid.get(grid::gPath("ggdiagram_fill"), grep = TRUE)
   fill <- g$children[[1]]$gp$fill
   expect_type(fill, "character")
   expect_length(fill, 2)
@@ -328,7 +328,7 @@ test_that("arcs drawn as lines keep a shade but do not draw it", {
   g <- ggplot2::ggplotGrob(ggdiagram() + a)
   panel <- g$grobs[[which(g$layout$name == "panel")]]
   has_shade <- function(x) {
-    inherits(x, "ggdiagram_shade") ||
+    inherits(x, "ggdiagram_fill") ||
       (inherits(x, "gTree") && any(vapply(x$children, has_shade, logical(1))))
   }
   expect_false(has_shade(panel))

@@ -4,6 +4,7 @@ cr_styles <- c(
   "fill",
   "linewidth",
   "linetype",
+  "pattern",
   "shade",
   "n",
   "id"
@@ -101,6 +102,7 @@ cr_props <- list(
         fill = self@fill,
         linewidth = self@linewidth,
         linetype = self@linetype,
+        pattern = self@pattern,
         shade = self@shade,
         n = self@n,
         id = self@id
@@ -219,7 +221,7 @@ cr_props <- list(
           "color",
           "fill"
         ),
-        not_mappable = c("n", "shade"),
+        not_mappable = c("n", "pattern", "shade"),
         required_aes = c("x0", "y0", "r", "group"),
         omit_names = c("linejoin", "rule", "id"),
         inherit.aes = FALSE,
@@ -304,6 +306,7 @@ ob_circle <- S7::new_class(
     fill = character(0),
     linewidth = numeric(0),
     linetype = numeric(0),
+    pattern = list(),
     shade = list(),
     n = numeric(0),
     style = S7::class_missing,
@@ -335,6 +338,7 @@ ob_circle <- S7::new_class(
         fill = fill,
         linewidth = linewidth,
         linetype = linetype,
+        pattern = pattern,
         shade = shade,
         n = n
       ) +
@@ -387,6 +391,7 @@ ob_circle <- S7::new_class(
       fill = d[["fill"]] %||% fill,
       linewidth = d[["linewidth"]] %||% linewidth,
       linetype = d[["linetype"]] %||% linetype,
+      pattern = d[["pattern"]] %||% pattern,
       shade = d[["shade"]] %||% shade,
       n = d[["n"]] %||% n,
       id = d[["id"]] %||% id

@@ -1,5 +1,5 @@
 ---
-title: "Colors"
+title: "Colors, Shadings, and Patterns"
 knitr:
   opts_chunk: 
     collapse: true
@@ -212,3 +212,33 @@ ggdiagram() +
 ```
 
 Shades are blended in the OKLab color space, as arrow gradients are, which keeps the middle colors from turning gray. They need a graphics device that can draw gradients, such as ragg, svg, or pdf. On a device that cannot (e.g., the default `png()` device on Windows), each shape is filled with the middle color of its shade.
+
+# Patterns
+
+The `pattern` property draws lines or dots over a shape's fill, which keeps shapes apart in diagrams printed in black and white. `pattern_lines()` draws evenly spaced lines at an `angle`, `pattern_crosshatch()` adds a second set at right angles, and `pattern_dots()` draws a grid of dots. The name of a pattern (`"lines"`, `"crosshatch"`, or `"dots"`) makes that pattern with its defaults. Patterns work with the same shapes as shades.
+
+```{r}
+#| label: fig-patterns
+#| fig-cap: Patterns
+#| fig-height: 2.5
+ggdiagram() +
+  ob_rectangle(width = 2, height = 2, pattern = "lines") +
+  ob_circle(
+    ob_point(2.5, 0),
+    fill = "lightyellow",
+    pattern = pattern_crosshatch(spacing = 3, color = "gray40")
+  ) +
+  ob_ellipse(
+    ob_point(5.25, 0),
+    a = 1.25,
+    b = 0.8,
+    pattern = pattern_dots(spacing = 1.5, color = my_color@color)
+  ) +
+  ob_circle(
+    ob_point(8, 0),
+    shade = shade_ball("skyblue"),
+    pattern = pattern_lines(angle = 0, color = "white")
+  )
+```
+
+The spacing of lines and dots (in mm) and the width of lines stay the same however large the shape is. A pattern is cut to the shape's edge, drawn over its fill or shade, and covered by its border. Like shades, patterns turn when their shapes are turned with `rotate()` or mirrored with `reflect()`. They need a graphics device that supports clipping paths, such as ragg, svg, or pdf; other devices draw the shapes without their patterns.

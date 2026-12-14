@@ -243,6 +243,7 @@ circle with a black border, and a slice of an unset color drew none.
 | Size of the arrowheads | `arrowhead_length` (`length_head` and `length_fins` for one end) | `7` |
 | Distortion of an arrow (ggarrow) | `distort` | empty |
 | Color gradient that fills a shape | `shade` (made with `shade_linear()` or `shade_radial()`) | empty (filled with `fill`) |
+| Lines or dots drawn over a shape's fill | `pattern` (made with `pattern_lines()`, `pattern_crosshatch()`, or `pattern_dots()`) | empty (no pattern) |
 | Draw the arrowhead on an arrow that is too short | `force_arrow` | empty (`FALSE`) |
 | Control-point distance of a curve | `looseness` | `1` |
 | Bulge of an arc, as a proportion of half the chord | `arc_bend` | `NULL` (no arc) in `connect()` and `ob_covariance()` |
@@ -263,9 +264,9 @@ circle with a black border, and a slice of an unset color drew none.
 `...`. Their default `arrowhead_length` is 7, a formal default that yields
 to a style (ARG-2a).
 `fill` is kept on paths and Bezier curves, where it is not drawn, and
-is used by arcs for wedges and circular segments. Likewise `shade` is kept
-on arcs drawn as lines, where it is not drawn, and fills wedges and
-circular segments.
+is used by arcs for wedges and circular segments. Likewise `shade` and `pattern`
+are kept on arcs drawn as lines, where they are not drawn, and fill wedges
+and circular segments.
 *Why:* until 2026-12, `distort` and `force_arrow` were silently dropped by
 most arrows, and `ob_arc()` and `connect(arc_bend = )` drew different
 arrowheads.

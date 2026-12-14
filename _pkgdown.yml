@@ -84,6 +84,7 @@ reference:
       - latex_color
       - mean_color
       - shade_linear
+      - pattern_lines
   - title: "Labels"
     desc: "Functions making and altering labels"
     contents:

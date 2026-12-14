@@ -88,8 +88,9 @@ style_with_defaults <- function(
   for (nm in arg_names) {
     if (eval(call("missing", as.name(nm)), env)) {
       value <- get(nm, envir = env)
-      # a shade is built on an empty list, so it has length 0
-      if (length(value) > 0 || S7::S7_inherits(value, class_shade)) {
+      # a shade or pattern is built on an empty list, so it has length 0
+      if (length(value) > 0 || S7::S7_inherits(value, class_shade) ||
+        S7::S7_inherits(value, class_pattern)) {
         defaults[[nm]] <- value
         # empty of the type the style property takes, not the default's
         # type: a ggplot2 margin given as a default (e.g., with
@@ -1992,8 +1993,8 @@ GeomShapeDiagram <- ggplot2::ggproto(
 #' `ggforce::geom_shape()` with `GeomShapeDiagram` as its geom
 #' @keywords internal
 #' @noRd
-geom_shape_diagram <- function(..., shade = NULL) {
+geom_shape_diagram <- function(..., shade = NULL, pattern = NULL) {
   layer <- ggforce::geom_shape(...)
   layer$geom <- GeomShapeDiagram
-  shade_layer(layer, shade)
+  shade_layer(layer, shade, pattern)
 }

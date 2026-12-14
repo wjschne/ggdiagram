@@ -39,6 +39,7 @@ ob_style(
   n = numeric(0),
   nudge_x = numeric(0),
   nudge_y = numeric(0),
+  pattern = list(),
   polar_just = numeric(0),
   resect = numeric(0),
   resect_fins = numeric(0),
@@ -124,6 +125,8 @@ ob_style(
 \item{nudge_x}{Horizontal adjustment to nudge labels by.}
 
 \item{nudge_y}{Vertical adjustment to nudge labels by.}
+
+\item{pattern}{Lines or dots drawn over a shape's fill, made with \code{\link[=pattern_lines]{pattern_lines()}}, \code{\link[=pattern_crosshatch]{pattern_crosshatch()}}, or \code{\link[=pattern_dots]{pattern_dots()}} (or a list of them, one per object). The name of a pattern (\code{"lines"}, \code{"crosshatch"}, or \code{"dots"}) makes that pattern with its defaults. Used by the same shapes as \code{shade}. Requires a graphics device that supports clipping paths (e.g., ragg, svg, pdf).}
 
 \item{polar_just}{an angle, polar point, or point that alters hjust and vjust (polar polar_just not stored in style). A number is read as degrees.}
 

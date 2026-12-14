@@ -252,34 +252,55 @@ as_shade_list <- function(shade, call = rlang::caller_env()) {
   })
 }
 
-# Turning shades with their shapes ----
+# Turning shades and patterns with their shapes ----
 
-#' Apply a function to each shade of an object
-#' @keywords internal
-#' @noRd
-shade_map <- function(x, f) {
-  if (!S7::prop_exists(x, "shade") || length(x@shade) == 0) {
-    return(x)
-  }
-  x@shade <- lapply(x@shade, \(s) {
-    if (S7::S7_inherits(s, class_shade)) f(s) else s
-  })
-  x
-}
-
-#' Turn the shades of an object by `theta` degrees, one angle per object
+#' Turn the shades and patterns of an object by `theta` degrees, one angle
+#' per object
 #' @keywords internal
 #' @noRd
 shade_turn <- function(x, theta) {
-  if (!S7::prop_exists(x, "shade") || length(x@shade) == 0) {
-    return(x)
+  for (prop in c("shade", "pattern")) {
+    if (!S7::prop_exists(x, prop) || length(S7::prop(x, prop)) == 0) {
+      next
+    }
+    v <- S7::prop(x, prop)
+    n <- max(length(v), length(theta))
+    S7::prop(x, prop) <- Map(
+      \(s, th) {
+        if (S7::S7_inherits(s, class_shade)) {
+          shade_rotate(s, th)
+        } else if (S7::S7_inherits(s, class_pattern)) {
+          pattern_rotate(s, th)
+        } else {
+          s
+        }
+      },
+      rep_len(v, n),
+      rep_len(theta, n)
+    )
   }
-  n <- max(length(x@shade), length(theta))
-  x@shade <- Map(
-    \(s, th) if (S7::S7_inherits(s, class_shade)) shade_rotate(s, th) else s,
-    rep_len(x@shade, n),
-    rep_len(theta, n)
-  )
+  x
+}
+
+#' Mirror the shades and patterns of an object as `reflect()` mirrors it
+#' @param m a mirror from `reflect_mirror()`
+#' @keywords internal
+#' @noRd
+shade_mirror <- function(x, m) {
+  for (prop in c("shade", "pattern")) {
+    if (!S7::prop_exists(x, prop) || length(S7::prop(x, prop)) == 0) {
+      next
+    }
+    S7::prop(x, prop) <- lapply(S7::prop(x, prop), \(s) {
+      if (S7::S7_inherits(s, class_shade)) {
+        shade_reflect(s, m)
+      } else if (S7::S7_inherits(s, class_pattern)) {
+        pattern_reflect(s, m)
+      } else {
+        s
+      }
+    })
+  }
   x
 }
 
@@ -323,27 +344,28 @@ shade_reflect <- function(s, m) {
   )
 }
 
-# Drawing shades ----
+# Drawing shades and patterns ----
 
-#' A geom function that takes a `shade`
+#' A geom function that takes a `shade` and a `pattern`
 #'
 #' The layer is drawn by its own geom, whose grobs are then marked to be
-#' filled with the shade, one gradient per shape, when they are drawn.
+#' filled with the shade (one gradient per shape) and covered with the
+#' pattern when they are drawn.
 #' @param geom a geom function, such as `ggforce::geom_circle`
 #' @keywords internal
 #' @noRd
 shade_geom <- function(geom) {
   force(geom)
-  function(..., shade = NULL) {
-    shade_layer(geom(...), shade)
+  function(..., shade = NULL, pattern = NULL) {
+    shade_layer(geom(...), shade, pattern)
   }
 }
 
-#' Give a layer a shade
+#' Give a layer a shade, a pattern, or both
 #' @keywords internal
 #' @noRd
-shade_layer <- function(layer, shade) {
-  if (is.null(shade)) {
+shade_layer <- function(layer, shade = NULL, pattern = NULL) {
+  if (is.null(shade) && is.null(pattern)) {
     return(layer)
   }
   parent <- layer$geom
@@ -373,7 +395,7 @@ shade_layer <- function(layer, shade) {
             first <- d[!duplicated(d$group), , drop = FALSE]
             alpha <- first$alpha[order(first$group)]
           }
-          shade_grob(g, shade, alpha)
+          shade_grob(g, list(shade = shade, pattern = pattern, alpha = alpha))
         },
         grobs,
         panels
@@ -385,42 +407,44 @@ shade_layer <- function(layer, shade) {
   layer
 }
 
-#' Mark the polygons in a grob to be filled with a shade
+#' Mark the polygons in a grob to be shaded or patterned
 #'
 #' Each polygon grob is wrapped in a gTree. Grid sets a grob's graphical
 #' parameters before it calls `makeContent()`, so a fill made there would
 #' not be used by the grob itself, but it is used by a child the gTree's
 #' `makeContent()` returns.
+#' @param spec a list with `shade`, `pattern`, and `alpha`
 #' @keywords internal
 #' @noRd
-shade_grob <- function(g, shade, alpha = NULL) {
+shade_grob <- function(g, spec) {
   if (inherits(g, c("polygon", "shape", "pathgrob"))) {
     return(grid::gTree(
       children = grid::gList(g),
-      ggdiagram_shade = list(shade = shade, alpha = alpha),
-      name = paste0("ggdiagram_shade.", g$name),
-      cl = "ggdiagram_shade"
+      ggdiagram_fill = spec,
+      name = paste0("ggdiagram_fill.", g$name),
+      cl = "ggdiagram_fill"
     ))
   }
   if (inherits(g, "gTree")) {
-    g$children[] <- lapply(g$children, shade_grob, shade = shade, alpha = alpha)
+    g$children[] <- lapply(g$children, shade_grob, spec = spec)
   }
   g
 }
 
-#' Fill a shaded grob with one gradient per shape
+#' Shade and pattern each shape of a grob
 #'
-#' Grid places a pattern relative to the bounding box of the shape it
+#' Grid places a gradient relative to the bounding box of the shape it
 #' fills (with `group = FALSE`, of each shape), and the shapes are known
 #' only when they are drawn (ggforce rounds corners then), so the gradients
-#' are made here.
+#' and patterns are made here. A shape with a pattern is drawn in three
+#' layers: its fill, then the pattern cut to the shape, then its border.
 #' @param x a gTree made by `shade_grob()`, holding one polygon, shape, or
 #'   path grob
 #' @keywords internal
 #' @noRd
 #' @exportS3Method grid::makeContent
-makeContent.ggdiagram_shade <- function(x) {
-  spec <- x$ggdiagram_shade
+makeContent.ggdiagram_fill <- function(x) {
+  spec <- x$ggdiagram_fill
   g <- grid::makeContent(x$children[[1]])
   if (!inherits(g, c("polygon", "pathgrob"))) {
     return(x)
@@ -437,19 +461,42 @@ makeContent.ggdiagram_shade <- function(x) {
   if (length(alpha) != length(xs)) {
     alpha <- rep(NA_real_, length(xs))
   }
-  fills <- Map(
-    \(sx, sy, a) shade_pattern(spec$shade, sx, sy, a),
+  if (!is.null(spec$shade)) {
+    fills <- Map(
+      \(sx, sy, a) shade_pattern(spec$shade, sx, sy, a),
+      xs,
+      ys,
+      alpha
+    )
+    names(fills) <- NULL
+    if (!shade_device_ok(spec$shade@type)) {
+      shade_device_warn()
+      fills <- unlist(lapply(fills, shade_flat_color))
+    }
+    g$gp$fill <- if (length(fills) == 1L) fills[[1]] else fills
+  }
+  if (is.null(spec$pattern)) {
+    return(grid::setChildren(x, grid::gList(g)))
+  }
+  if (!pattern_device_ok()) {
+    pattern_device_warn()
+    return(grid::setChildren(x, grid::gList(g)))
+  }
+  # children of a gTree need names of their own
+  body <- g
+  body$gp$col <- NA
+  body$name <- paste0(g$name, ".fill")
+  border <- g
+  border$gp$fill <- NA
+  border$name <- paste0(g$name, ".border")
+  marks <- Map(
+    \(sx, sy, a) pattern_grob(spec$pattern, sx, sy, a),
     xs,
     ys,
     alpha
   )
-  names(fills) <- NULL
-  if (!shade_device_ok(spec$shade@type)) {
-    shade_device_warn()
-    fills <- unlist(lapply(fills, shade_flat_color))
-  }
-  g$gp$fill <- if (length(fills) == 1L) fills[[1]] else fills
-  grid::setChildren(x, grid::gList(g))
+  names(marks) <- NULL
+  grid::setChildren(x, do.call(grid::gList, c(list(body), marks, list(border))))
 }
 
 #' Can the current device draw a gradient of this type?

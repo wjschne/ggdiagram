@@ -192,6 +192,7 @@ columns_compatible <- function(l) {
 #' @param n Number of points in a polygon, circle, arc, or ellipse
 #' @param nudge_x Horizontal adjustment to nudge labels by.
 #' @param nudge_y Vertical adjustment to nudge labels by.
+#' @param pattern Lines or dots drawn over a shape's fill, made with [pattern_lines()], [pattern_crosshatch()], or [pattern_dots()] (or a list of them, one per object). The name of a pattern (`"lines"`, `"crosshatch"`, or `"dots"`) makes that pattern with its defaults. Used by the same shapes as `shade`. Requires a graphics device that supports clipping paths (e.g., ragg, svg, pdf).
 #' @param polar_just an angle, polar point, or point that alters hjust and vjust (polar polar_just not stored in style). A number is read as degrees.
 #' @param resect A numeric(1) denoting millimeters or [grid::unit] to shorten the arrow head and fins.
 #' @param resect_fins A numeric(1) denoting millimeters or [grid::unit] to shorten the arrow fins
@@ -260,6 +261,7 @@ ob_style <- S7::new_class(
     n = S7::class_numeric,
     nudge_x = S7::class_numeric,
     nudge_y = S7::class_numeric,
+    pattern = S7::class_list,
     polar_just = S7::new_property(
       S7::class_numeric,
       setter = function(self, value) {
@@ -330,6 +332,7 @@ ob_style <- S7::new_class(
     n = numeric(0),
     nudge_x = numeric(0),
     nudge_y = numeric(0),
+    pattern = list(),
     polar_just = numeric(0),
     resect = numeric(0),
     resect_fins = numeric(0),
@@ -394,6 +397,7 @@ ob_style <- S7::new_class(
     }
 
     shade <- as_shade_list(shade)
+    pattern <- as_pattern_list(pattern)
 
     if (is.character(angle)) {
       angle <- degree(angle)
@@ -438,6 +442,7 @@ ob_style <- S7::new_class(
       n = n,
       nudge_x = nudge_x,
       nudge_y = nudge_y,
+      pattern = pattern,
       polar_just = S7::class_missing,
       resect = resect,
       resect_fins = resect_fins,
@@ -503,6 +508,7 @@ ob_style <- S7::new_class(
       n = n,
       nudge_x = nudge_x,
       nudge_y = nudge_y,
+      pattern = pattern,
       polar_just = S7::class_missing,
       resect = resect,
       resect_fins = resect_fins,

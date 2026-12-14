@@ -141,6 +141,7 @@ ob_star_props <- list(
         fill = self@fill,
         linewidth = self@linewidth,
         linetype = self@linetype,
+        pattern = self@pattern,
         shade = self@shade,
         id = self@id
       )
@@ -331,6 +332,7 @@ ob_star <- S7::new_class(
     fill = character(0),
     linewidth = numeric(0),
     linetype = numeric(0),
+    pattern = list(),
     shade = list(),
     style = S7::class_missing,
     x = numeric(0),
@@ -363,6 +365,7 @@ ob_star <- S7::new_class(
         fill = fill,
         linewidth = linewidth,
         linetype = linetype,
+        pattern = pattern,
         shade = shade,
         id = id
       ) +
@@ -418,6 +421,7 @@ ob_star <- S7::new_class(
       fill = d[["fill"]] %||% fill,
       linewidth = d[["linewidth"]] %||% linewidth,
       linetype = d[["linetype"]] %||% linetype,
+      pattern = d[["pattern"]] %||% pattern,
       shade = d[["shade"]] %||% shade,
       id = d[["id"]] %||% id
     )
