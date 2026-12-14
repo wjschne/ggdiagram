@@ -40,6 +40,7 @@ Once a shape is made, it can be moved, turned, resized, mirrored, stretched, or 
 | `reflect()` | Mirror a shape across a line or through a point |
 | `stretch()` | Scale a shape by different amounts in *x* and *y* |
 | `slant()` | Shear a shape |
+| `transform_shape()` | Apply any 2 by 2 matrix to a shape |
 
 # Setup
 
@@ -304,11 +305,39 @@ bp +
 
 A negative scale mirrors the shape, so `stretch(x, x_scale = -1)` is the same as `reflect(x)`.
 
+# Any linear transformation
+
+The `transform_shape` function applies a 2 by 2 matrix to a shape, keeping `origin` fixed, as TikZ's `cm` option does. A point at (*x*, *y*) from `origin` goes to the matrix times (*x*, *y*). Stretching, slanting, turning, and mirroring are all special cases: `stretch(x, a, b)` is `transform_shape(x, diag(c(a, b)))`. A matrix can combine several of them at once, applied right to left. Here a square is stretched to twice its width and then turned 30 degrees:
+
+```{r}
+#| label: fig-transform_shape
+#| fig-cap: A square stretched and turned by one matrix
+
+theta <- 1 / 6
+turn_30 <- matrix(c(cospi(theta), sinpi(theta), 
+                    -sinpi(theta), cospi(theta)), 2)
+
+m <- turn_30 %*% diag(c(2, .5))
+
+sq <- ob_rectangle(
+  width = 2,
+  height = 2,
+  fill = NA,
+  linetype = "dashed"
+)
+
+bp +
+  transform_shape(sq, m, fill = my_colors[2], linetype = "solid") +
+  sq
+```
+
+The shape keeps its class when the result is one of its kind, as with `stretch`: the stretched and turned square is still a rectangle.
+
 # What transformations keep
 
 Shapes keep their style through every transformation. Other properties fare differently:
 
-| | Moved | Turned | Resized | Mirrored | Stretched or slanted |
+| | Moved | Turned | Resized | Mirrored | Stretched, slanted, or transformed |
 |:---|:---|:---|:---|:---|:---|
 | Class | kept | kept | kept | kept | kept when the result is one of its kind; otherwise an ellipse, polygon, or path |
 | Label | moves, keeps its angle and size | moves, keeps its angle and size | moves, keeps its size | moves, keeps its angle and size | moves, keeps its angle and size |

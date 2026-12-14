@@ -3,11 +3,14 @@
 \name{stretch}
 \alias{stretch}
 \alias{slant}
-\title{Stretch or slant an object in 2 dimensions}
+\alias{transform_shape}
+\title{Stretch, slant, or transform an object in 2 dimensions}
 \usage{
 stretch(x, x_scale = 1, y_scale = 1, origin = ob_point(0, 0), ...)
 
 slant(x, x_slant = 0, y_slant = 0, origin = ob_point(0, 0), ...)
+
+transform_shape(x, matrix, origin = ob_point(0, 0), ...)
 }
 \arguments{
 \item{x}{object}
@@ -22,6 +25,9 @@ numeric vector)}
 stretched or slanted object (e.g., \code{color})}
 
 \item{x_slant, y_slant}{how much x changes with y, and y with x}
+
+\item{matrix}{a 2 by 2 numeric matrix that can be inverted (a nonzero
+determinant)}
 }
 \value{
 An object of the same class as \code{x}, or of the class that can
@@ -30,8 +36,9 @@ draw it (see Details)
 \description{
 \code{stretch()} scales an object by different amounts in x and y, as TikZ's
 \code{xscale} and \code{yscale} do, and \code{slant()} shears it, as \code{xslant} and
-\code{yslant} do. Both keep \code{origin} fixed, and move the object's label with
-it. A label stretched or slanted on its own (an \code{\link{ob_label}}) moves its
+\code{yslant} do. \code{transform_shape()} applies any 2 by 2 matrix, as TikZ's
+\code{cm} option does. All of them keep \code{origin} fixed, and move the object's
+label with it. A label transformed on its own (an \code{\link{ob_label}}) moves its
 center and keeps its size and angle, as with \code{\link[=rescale]{rescale()}} and \code{\link[=rotate]{rotate()}}.
 }
 \details{
@@ -39,7 +46,11 @@ With \code{stretch()}, a point at (x, y) from \code{origin} goes to
 (\code{x_scale * x}, \code{y_scale * y}). A negative scale also mirrors the object,
 so \code{stretch(x, x_scale = -1)} is the same as \code{\link[=reflect]{reflect()}} across the
 vertical line through \code{origin}. With \code{slant()}, it goes to
-(\code{x + x_slant * y}, \code{y + y_slant * x}).
+(\code{x + x_slant * y}, \code{y + y_slant * x}). With \code{transform_shape()}, it goes
+to \code{matrix \%*\% c(x, y)}: \code{stretch(x, a, b)} is
+\code{transform_shape(x, diag(c(a, b)))}, and \code{slant(x, s, t)} is
+\code{transform_shape(x, matrix(c(1, t, s, 1), 2))}. To move the object as
+well, add a point to the result or use \code{\link[=nudge]{nudge()}}.
 
 A shape keeps its class when the stretched shape is still one of its
 kind, and otherwise becomes the class that can draw it:
@@ -86,6 +97,13 @@ ggdiagram() +
 ggdiagram() +
   r +
   slant(r, x_slant = 0.5, origin = ob_point(-2, 0), fill = "firebrick")
+
+# any matrix: here a rotation of 30 degrees and a stretch in x
+m <- matrix(c(cospi(1 / 6), sinpi(1 / 6), -sinpi(1 / 6), cospi(1 / 6)), 2) \%*\%
+  diag(c(2, 1))
+ggdiagram() +
+  r +
+  transform_shape(r, m, origin = ob_point(2, 0), fill = "firebrick")
 }
 \seealso{
 \code{\link[=rescale]{rescale()}}, \code{\link[=rotate]{rotate()}}, \code{\link[=reflect]{reflect()}}

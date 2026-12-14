@@ -1,18 +1,23 @@
-# Stretch and slant ----
+# Stretch, slant, and transform ----
 
-#' Stretch or slant an object in 2 dimensions
+#' Stretch, slant, or transform an object in 2 dimensions
 #'
 #' `stretch()` scales an object by different amounts in x and y, as TikZ's
 #' `xscale` and `yscale` do, and `slant()` shears it, as `xslant` and
-#' `yslant` do. Both keep `origin` fixed, and move the object's label with
-#' it. A label stretched or slanted on its own (an [`ob_label`]) moves its
+#' `yslant` do. `transform_shape()` applies any 2 by 2 matrix, as TikZ's
+#' `cm` option does. All of them keep `origin` fixed, and move the object's
+#' label with it. A label transformed on its own (an [`ob_label`]) moves its
 #' center and keeps its size and angle, as with [rescale()] and [rotate()].
 #'
 #' With `stretch()`, a point at (x, y) from `origin` goes to
 #' (`x_scale * x`, `y_scale * y`). A negative scale also mirrors the object,
 #' so `stretch(x, x_scale = -1)` is the same as [reflect()] across the
 #' vertical line through `origin`. With `slant()`, it goes to
-#' (`x + x_slant * y`, `y + y_slant * x`).
+#' (`x + x_slant * y`, `y + y_slant * x`). With `transform_shape()`, it goes
+#' to `matrix %*% c(x, y)`: `stretch(x, a, b)` is
+#' `transform_shape(x, diag(c(a, b)))`, and `slant(x, s, t)` is
+#' `transform_shape(x, matrix(c(1, t, s, 1), 2))`. To move the object as
+#' well, add a point to the result or use [nudge()].
 #'
 #' A shape keeps its class when the stretched shape is still one of its
 #' kind, and otherwise becomes the class that can draw it:
@@ -48,6 +53,8 @@
 #' @param x_scale,y_scale how much to stretch the object in x and in y. Not
 #'   0.
 #' @param x_slant,y_slant how much x changes with y, and y with x
+#' @param matrix a 2 by 2 numeric matrix that can be inverted (a nonzero
+#'   determinant)
 #' @param origin the point that stays fixed (an [`ob_point`] or a length 2
 #'   numeric vector)
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> properties of the
@@ -69,6 +76,13 @@
 #' ggdiagram() +
 #'   r +
 #'   slant(r, x_slant = 0.5, origin = ob_point(-2, 0), fill = "firebrick")
+#'
+#' # any matrix: here a rotation of 30 degrees and a stretch in x
+#' m <- matrix(c(cospi(1 / 6), sinpi(1 / 6), -sinpi(1 / 6), cospi(1 / 6)), 2) %*%
+#'   diag(c(2, 1))
+#' ggdiagram() +
+#'   r +
+#'   transform_shape(r, m, origin = ob_point(2, 0), fill = "firebrick")
 stretch <- function(
   x,
   x_scale = 1,
@@ -114,6 +128,30 @@ slant <- function(
     )
   }
   o <- affine_origin(origin)
+  affine(x, A, o, ...)
+}
+
+#' @rdname stretch
+#' @export
+transform_shape <- function(x, matrix, origin = ob_point(0, 0), ...) {
+  if (
+    !is.matrix(matrix) ||
+      !is.numeric(matrix) ||
+      !identical(dim(matrix), c(2L, 2L)) ||
+      anyNA(matrix) ||
+      !all(is.finite(matrix))
+  ) {
+    cli::cli_abort(
+      "{.arg matrix} must be a 2 by 2 numeric matrix, not {.obj_type_friendly {matrix}}."
+    )
+  }
+  if (abs(det(matrix)) < sqrt(.Machine$double.eps) * max(1, abs(matrix))^2) {
+    cli::cli_abort(
+      "{.arg matrix} must have a nonzero determinant; this one would flatten the object onto a line or a point."
+    )
+  }
+  o <- affine_origin(origin)
+  A <- matrix(as.double(matrix), 2, 2)
   affine(x, A, o, ...)
 }
 

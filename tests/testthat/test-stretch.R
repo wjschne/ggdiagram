@@ -257,3 +257,36 @@ test_that("nudge() and rescale() set the properties given in ...", {
   sl <- rescale(ob_shape_list(list(ob_circle(), ob_rectangle())), 2, color = "red")
   expect_equal(sl[[2]]@color, "red")
 })
+
+# Any matrix ----
+
+test_that("transform_shape() applies a matrix, as stretch() and slant() do", {
+  r <- ob_rectangle(ob_point(1, 1), width = 2, height = 1, label = "r")
+  expect_equal(
+    transform_shape(r, diag(c(2, 3)), origin = ob_point(1, 0)),
+    stretch(r, 2, 3, origin = ob_point(1, 0))
+  )
+  expect_equal(
+    transform_shape(r, matrix(c(1, 0.2, 0.5, 1), 2)),
+    slant(r, 0.5, 0.2)
+  )
+  # a rotation keeps a circle a circle, turned about the origin
+  th <- pi / 6
+  rot <- matrix(c(cos(th), sin(th), -sin(th), cos(th)), 2)
+  cc <- transform_shape(ob_circle(ob_point(2, 0), radius = 1), rot)
+  expect_true(S7::S7_inherits(cc, ob_circle))
+  expect_equal(c(cc@center@x, cc@center@y), c(2 * cos(th), 2 * sin(th)))
+  p <- transform_shape(ob_point(1, 2), matrix(1:4, 2), color = "red")
+  expect_equal(c(p@x, p@y), c(7, 10))
+  expect_equal(p@color, "red")
+  # an integer matrix works too
+  expect_equal(transform_shape(ob_point(1, 1), diag(2L))@x, 1)
+})
+
+test_that("transform_shape() checks its matrix", {
+  expect_error(transform_shape(ob_point(), 1:4), "2 by 2")
+  expect_error(transform_shape(ob_point(), diag(3)), "2 by 2")
+  expect_error(transform_shape(ob_point(), matrix(c(1, NA, 0, 1), 2)), "2 by 2")
+  expect_error(transform_shape(ob_point(), matrix(c(1, 2, 2, 4), 2)), "nonzero determinant")
+  expect_error(transform_shape(ob_point(), diag(2), origin = "a"), "origin")
+})
