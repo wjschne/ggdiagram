@@ -749,6 +749,8 @@ S7::method(`[`, ob_rectangle) <- function(x, i, j) {
   if (!is.null(d$angle)) {
     z@angle <- x@angle[i]
   }
+  # one vertex radius for all of the rectangles
+  z@vertex_radius <- x@vertex_radius
   z
 }
 

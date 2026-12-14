@@ -4,7 +4,7 @@
 \alias{rescale}
 \title{Rescale an object in 2 dimensions}
 \usage{
-rescale(x, scale = 1, origin = ob_point(0, 0))
+rescale(x, scale = 1, origin = ob_point(0, 0), ...)
 }
 \arguments{
 \item{x}{object}
@@ -12,6 +12,9 @@ rescale(x, scale = 1, origin = ob_point(0, 0))
 \item{scale}{numeric value by which the object is rescaled}
 
 \item{origin}{length 2 vector or point from which scaling occurs}
+
+\item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> properties of the
+rescaled object (e.g., \code{color})}
 }
 \value{
 shape object
@@ -24,7 +27,6 @@ fixed. Its label moves with it. A label rescaled on its own (an
 \examples{
 r <- ob_rectangle(width = 2, height = 1, fill = NA, color = "black")
 # Twice as large, scaled from the origin
-r2 <- rescale(r, scale = 2)
-r2@color <- "red"
+r2 <- rescale(r, scale = 2, color = "red")
 ggdiagram() + r + r2
 }

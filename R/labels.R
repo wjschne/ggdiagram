@@ -642,7 +642,7 @@ S7::method(unbind, ob_label) <- function(x) {
 S7::method(
   nudge,
   list(ob_label, S7::class_numeric, S7::class_numeric)
-) <- function(object, x, y) {
+) <- function(object, x, y, ...) {
   object@center <- object@center + ob_point(x, y)
   object
 }
@@ -650,7 +650,7 @@ S7::method(
 S7::method(
   nudge,
   list(ob_label, S7::class_numeric, S7::class_missing)
-) <- function(object, x, y) {
+) <- function(object, x, y, ...) {
   object@center <- object@center + ob_point(x, 0)
   object
 }
@@ -658,7 +658,7 @@ S7::method(
 S7::method(
   nudge,
   list(ob_label, S7::class_missing, S7::class_numeric)
-) <- function(object, x, y) {
+) <- function(object, x, y, ...) {
   object@center <- object@center + ob_point(0, y)
   object
 }
@@ -666,7 +666,7 @@ S7::method(
 S7::method(
   nudge,
   list(ob_label, ob_point, S7::class_missing)
-) <- function(object, x, y) {
+) <- function(object, x, y, ...) {
   object@center <- object@center + x
   object
 }

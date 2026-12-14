@@ -8,19 +8,21 @@
 #' @param x object
 #' @param scale numeric value by which the object is rescaled
 #' @param origin length 2 vector or point from which scaling occurs
+#' @param ... <[`dynamic-dots`][rlang::dyn-dots]> properties of the
+#'   rescaled object (e.g., `color`)
 #' @export
 #' @returns shape object
 #' @examples
 #' r <- ob_rectangle(width = 2, height = 1, fill = NA, color = "black")
 #' # Twice as large, scaled from the origin
-#' r2 <- rescale(r, scale = 2)
-#' r2@color <- "red"
+#' r2 <- rescale(r, scale = 2, color = "red")
 #' ggdiagram() + r + r2
 rescale <- S7::new_generic(
   name = "rescale",
   dispatch_args = "x",
-  fun = function(x, scale = 1, origin = ob_point(0, 0)) {
-    S7::S7_dispatch()
+  fun = function(x, scale = 1, origin = ob_point(0, 0), ...) {
+    out <- S7::S7_dispatch()
+    transform_set(out, ...)
   }
 )
 
@@ -29,7 +31,8 @@ rescale <- S7::new_generic(
 S7::method(rescale, ob_point) <- function(
   x,
   scale = 1,
-  origin = ob_point(0, 0)
+  origin = ob_point(0, 0),
+  ...
 ) {
   (x - origin) * scale + origin
 }
@@ -40,7 +43,8 @@ ob_radius <- S7::new_union(ob_circle, ob_ngon, ob_reuleaux)
 S7::method(rescale, ob_radius) <- function(
   x,
   scale = 1,
-  origin = ob_point(0, 0)
+  origin = ob_point(0, 0),
+  ...
 ) {
   x <- move_label(x, \(p) rescale(p, scale = scale, origin = origin))
   x@center <- (x@center - origin) * scale + origin
@@ -52,7 +56,8 @@ S7::method(rescale, ob_radius) <- function(
 S7::method(rescale, ob_star) <- function(
   x,
   scale = 1,
-  origin = ob_point(0, 0)
+  origin = ob_point(0, 0),
+  ...
 ) {
   x <- move_label(x, \(p) rescale(p, scale = scale, origin = origin))
   x@center <- (x@center - origin) * scale + origin
@@ -65,7 +70,8 @@ S7::method(rescale, ob_star) <- function(
 S7::method(rescale, ob_ellipse) <- function(
   x,
   scale = 1,
-  origin = ob_point(0, 0)
+  origin = ob_point(0, 0),
+  ...
 ) {
   x <- move_label(x, \(p) rescale(p, scale = scale, origin = origin))
   x@center <- (x@center - origin) * scale + origin
@@ -79,7 +85,8 @@ S7::method(rescale, ob_ellipse) <- function(
 S7::method(rescale, ob_arc) <- function(
   x,
   scale = 1,
-  origin = ob_point(0, 0)
+  origin = ob_point(0, 0),
+  ...
 ) {
   x@center <- rescale(x@center, scale = scale, origin = origin)
   x@radius <- x@radius * scale
@@ -90,7 +97,8 @@ S7::method(rescale, ob_arc) <- function(
 S7::method(rescale, ob_rectangle) <- function(
   x,
   scale = 1,
-  origin = ob_point(0, 0)
+  origin = ob_point(0, 0),
+  ...
 ) {
   x <- move_label(x, \(p) rescale(p, scale = scale, origin = origin))
   x@center <- (x@center - origin) * scale + origin
@@ -103,7 +111,8 @@ S7::method(rescale, ob_rectangle) <- function(
 S7::method(rescale, ob_point_list) <- function(
   x,
   scale = 1,
-  origin = ob_point(0, 0)
+  origin = ob_point(0, 0),
+  ...
 ) {
   x@p <- purrr::pmap(
     list(pp = x@p, s = scale, o = unbind(origin)),
@@ -118,7 +127,8 @@ S7::method(rescale, ob_point_list) <- function(
 S7::method(rescale, ob_segment) <- function(
   x,
   scale = 1,
-  origin = ob_point(0, 0)
+  origin = ob_point(0, 0),
+  ...
 ) {
   x@p1 <- rescale(x@p1, scale = scale, origin = origin)
   x@p2 <- rescale(x@p2, scale = scale, origin = origin)
@@ -130,7 +140,8 @@ S7::method(rescale, ob_segment) <- function(
 S7::method(rescale, ob_brace) <- function(
   x,
   scale = 1,
-  origin = ob_point(0, 0)
+  origin = ob_point(0, 0),
+  ...
 ) {
   x <- brace_move(x, \(p) rescale(p, scale = scale, origin = origin))
   x@depth <- x@depth * scale
@@ -143,7 +154,8 @@ S7::method(rescale, ob_brace) <- function(
 S7::method(rescale, ob_function) <- function(
   x,
   scale = 1,
-  origin = ob_point(0, 0)
+  origin = ob_point(0, 0),
+  ...
 ) {
   x@origin <- rescale(x@origin, scale = scale, origin = origin)
   x@x_scale <- x@x_scale * scale
@@ -156,7 +168,8 @@ S7::method(rescale, ob_function) <- function(
 S7::method(rescale, ob_label) <- function(
   x,
   scale = 1,
-  origin = ob_point(0, 0)
+  origin = ob_point(0, 0),
+  ...
 ) {
   x@center <- rescale(x@center, scale = scale, origin = origin)
   x
@@ -166,8 +179,9 @@ S7::method(rescale, ob_label) <- function(
 S7::method(rescale, ob_shape_list) <- function(
   x,
   scale = 1,
-  origin = ob_point(0, 0)
+  origin = ob_point(0, 0),
+  ...
 ) {
-  purrr::map(x, \(xx) rescale(xx, scale = scale, origin = origin)) |>
+  purrr::map(x, \(xx) rescale(xx, scale = scale, origin = origin, ...)) |>
     ob_shape_list()
 }

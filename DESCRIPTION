@@ -108,4 +108,5 @@ Collate:
     'rotate.R'
     'rescale.R'
     'reflect.R'
+    'stretch.R'
     'zzz.R'

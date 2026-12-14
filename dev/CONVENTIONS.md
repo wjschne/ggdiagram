@@ -431,7 +431,7 @@ segment, arc, or Bezier curve, lists the arguments itself. A new argument of
 `R/a_early.R` (e.g., `the$arrow_head`), and options are named
 `ggdiagram.<name>` (e.g., `ggdiagram.gradient_space`).
 
-## NEWS
+## NEWS and versions
 
 **NEWS-1:** Entries go under these headings, in this order: "Breaking
 changes", "New features", "Bug fixes", "Documentation and internal
@@ -440,6 +440,43 @@ changes", "Dependency changes".
 **NEWS-2:** An entry says what changed, what happened before, and how to
 get the old behavior if it changed. Each breaking change is listed under
 "Breaking changes".
+
+**NEWS-3: The version lives in `DESCRIPTION`, and NEWS.md follows it.**
+Between releases the version ends in `.9000` (e.g., 0.3.0.9000), set with
+`usethis::use_dev_version()` right after a release, and NEWS.md's top
+heading is "ggdiagram (development version)". At release, set the version
+with `usethis::use_version()` and change the heading to the version and the
+date (`# ggdiagram 0.4.0 _2026-12-20_`).
+
+**NEWS-4: The version says what an existing script will notice.** Compare
+the release with the one before it, and take the largest that applies:
+
+- **Major** (1.0.0 to 2.0.0): code that worked may now fail, or draw
+  something different without being asked to. Examples: a function,
+  argument, or property removed or renamed; an argument's meaning or units
+  changed; a default changed so that existing diagrams look different; a
+  class that a shape returns changed; the oldest supported R or ggplot2
+  raised.
+- **Minor** (0.3.0 to 0.4.0): code that worked still works and draws the
+  same diagram, but new things can be drawn. Examples: a new function,
+  class, argument, or style property; a new value an argument accepts; a new
+  article.
+- **Patch** (0.3.0 to 0.3.1): the same code draws the same diagram, or the
+  one its documentation already described. Bug fixes, error messages,
+  documentation, and speed. No new argument and no default changed.
+
+A fix that changes how many diagrams look (e.g., a corrected anchor or label
+position) is still a patch, because the diagram moves to what the
+documentation said it would be. A changed default is a breaking change even
+when the new default is better, because a script that did not set the
+argument draws something different.
+
+While the version is below 1.0.0, the first number stays 0, and a breaking
+change raises the minor version instead (0.2.0 to 0.3.0), as R packages
+commonly do; its NEWS entries still go under "Breaking changes" (NEWS-1).
+The move to 1.0.0 is the maintainer's call: it says that the names of
+functions, arguments, and properties are settled, so that later breaking
+changes are rare and raise the major version.
 
 ---
 
@@ -473,6 +510,8 @@ Resolved on 2026-12-05, last: 12 (`height` in `@hatch()` was the length of each 
 Resolved in the release review on 2026-12-08, which checked the functions added since 0.3.0 (`ob_brace()`, `ob_function()`, the SEM presets, `path_diagram()`, `ob_path_diagram`, `restyle()`, `align_labels()`, and `place()` for diagrams) and swept the code for the rules that can be searched for (`stop()`, `%>%`, `package = "ggdiagram"`, non-ASCII code, examples, `_pkgdown.yml`): 15 (the `extra` part of the property lists, recorded under CLASS-2, and `ob_label`'s `extras` renamed to `extra`), 16 (choices resolved with `rlang::arg_match()`, recorded under ARG-5; the 17 `match.arg()` calls were converted), and 17 (examples on the `ob_path_diagram` help page, as DOC-3 asks).
 
 Found and resolved on 2026-12-10 by the first run of `tests/testthat/test-conventions.R`: 18 (`ob_label()`'s `plot_point`, `position`, and `spacing` moved before the style arguments, ARG-1), 19 (`ob_polar()` takes `...`, ARG-1), 20 (`ob_label()`'s `label.margin` and `label.padding` default to empty, and the margins are applied beneath `style`, ARG-2 and ARG-2a), 21 (`ob_reuleaux()`'s `color` defaults to empty, with black beneath `style`, ARG-2), and 22 (examples use `ggplot2::` rather than `library(ggplot2)`, DOC-3).
+
+Found and resolved on 2026-12-14, while writing the Transformations article: 23 (`nudge()` documented `...` for style properties, but its methods had none, so `nudge(r, x = 1, fill = "red")` failed) and 24 (`rescale()` took no `...`). Both generics now set the properties given in `...` after dispatch, as `rotate()`, `reflect()`, `stretch()`, and `slant()` do, so every transformation takes the style properties of its result (ARG-3).
 
 No inconsistencies are open. Add new ones to this table.
 

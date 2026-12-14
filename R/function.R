@@ -1085,7 +1085,7 @@ S7::method(midpoint, list(ob_function, S7::class_missing)) <- function(
 S7::method(
   nudge,
   list(ob_function, S7::class_numeric, S7::class_numeric)
-) <- function(object, x, y) {
+) <- function(object, x, y, ...) {
   object@origin <- object@origin + ob_point(x, y)
   object
 }
@@ -1093,7 +1093,7 @@ S7::method(
 S7::method(
   nudge,
   list(ob_function, S7::class_numeric, S7::class_missing)
-) <- function(object, x, y) {
+) <- function(object, x, y, ...) {
   object@origin <- object@origin + ob_point(x, 0)
   object
 }
@@ -1101,7 +1101,7 @@ S7::method(
 S7::method(
   nudge,
   list(ob_function, S7::class_missing, S7::class_numeric)
-) <- function(object, x, y) {
+) <- function(object, x, y, ...) {
   object@origin <- object@origin + ob_point(0, y)
   object
 }
@@ -1109,14 +1109,15 @@ S7::method(
 S7::method(
   nudge,
   list(ob_function, S7::class_missing, S7::class_missing)
-) <- function(object, x, y) {
+) <- function(object, x, y, ...) {
   object
 }
 
 S7::method(nudge, list(ob_function, ob_point, S7::class_missing)) <- function(
   object,
   x,
-  y
+  y,
+  ...
 ) {
   object@origin <- object@origin + x
   object

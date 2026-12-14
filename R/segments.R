@@ -670,21 +670,21 @@ S7::method(resect, list(ob_segment, S7::class_numeric)) <- function(
 S7::method(
   nudge,
   list(ob_segment, S7::class_numeric, S7::class_numeric)
-) <- function(object, x, y) {
+) <- function(object, x, y, ...) {
   object + ob_point(x, y)
 }
 
 S7::method(
   nudge,
   list(ob_segment, S7::class_missing, S7::class_numeric)
-) <- function(object, x, y) {
+) <- function(object, x, y, ...) {
   object + ob_point(0, y)
 }
 
 S7::method(
   nudge,
   list(ob_segment, S7::class_missing, S7::class_missing)
-) <- function(object, x, y) {
+) <- function(object, x, y, ...) {
   object
 }
 
@@ -692,14 +692,15 @@ S7::method(
 S7::method(
   nudge,
   list(ob_segment, S7::class_numeric, S7::class_missing)
-) <- function(object, x, y) {
+) <- function(object, x, y, ...) {
   object + ob_point(x, 0)
 }
 
 S7::method(nudge, list(ob_segment, ob_point, S7::class_missing)) <- function(
   object,
   x,
-  y
+  y,
+  ...
 ) {
   object + x
 }
@@ -707,7 +708,8 @@ S7::method(nudge, list(ob_segment, ob_point, S7::class_missing)) <- function(
 S7::method(nudge, list(ob_segment, ob_point, S7::class_numeric)) <- function(
   object,
   x,
-  y
+  y,
+  ...
 ) {
   object + (x + y)
 }
@@ -715,7 +717,8 @@ S7::method(nudge, list(ob_segment, ob_point, S7::class_numeric)) <- function(
 S7::method(nudge, list(ob_segment, ob_segment, S7::class_missing)) <- function(
   object,
   x,
-  y
+  y,
+  ...
 ) {
   object + x
 }

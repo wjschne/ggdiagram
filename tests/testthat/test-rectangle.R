@@ -454,3 +454,9 @@ test_that("bind() keeps a vertex_radius given as a unit", {
   expect_equal(b@length, 2)
   expect_equal(as.character(b@vertex_radius), "2mm")
 })
+
+test_that("[ keeps the vertex radius of rectangles", {
+  r <- ob_rectangle(ob_point(c(0, 2), 0), vertex_radius = 0.2)
+  expect_equal(r[2]@vertex_radius, 0.2)
+  expect_equal(unbind(r)[[1]]@vertex_radius, 0.2)
+})

@@ -894,28 +894,28 @@ point_list_nudge <- function(object, d, call = rlang::caller_env()) {
 S7::method(
   nudge,
   list(ob_point_list, S7::class_numeric, S7::class_numeric)
-) <- function(object, x, y) {
+) <- function(object, x, y, ...) {
   point_list_nudge(object, ob_point(x, y), call = rlang::caller_env())
 }
 
 S7::method(
   nudge,
   list(ob_point_list, S7::class_numeric, S7::class_missing)
-) <- function(object, x, y) {
+) <- function(object, x, y, ...) {
   point_list_nudge(object, ob_point(x, 0), call = rlang::caller_env())
 }
 
 S7::method(
   nudge,
   list(ob_point_list, S7::class_missing, S7::class_numeric)
-) <- function(object, x, y) {
+) <- function(object, x, y, ...) {
   point_list_nudge(object, ob_point(0, y), call = rlang::caller_env())
 }
 
 S7::method(
   nudge,
   list(ob_point_list, ob_point, S7::class_missing)
-) <- function(object, x, y) {
+) <- function(object, x, y, ...) {
   point_list_nudge(object, x, call = rlang::caller_env())
 }
 

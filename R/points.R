@@ -660,28 +660,28 @@ point_or_list <- S7::new_union(ob_point, S7::class_list)
 S7::method(
   nudge,
   list(ob_point, S7::class_numeric, S7::class_numeric)
-) <- function(object, x, y) {
+) <- function(object, x, y, ...) {
   object + ob_point(x, y)
 }
 
 S7::method(
   nudge,
   list(ob_point, S7::class_numeric, S7::class_missing)
-) <- function(object, x, y) {
+) <- function(object, x, y, ...) {
   object + ob_point(x, 0)
 }
 
 S7::method(
   nudge,
   list(ob_point, S7::class_missing, S7::class_numeric)
-) <- function(object, x, y) {
+) <- function(object, x, y, ...) {
   object + ob_point(0, y)
 }
 
 S7::method(
   nudge,
   list(ob_point, ob_point, S7::class_missing)
-) <- function(object, x, y) {
+) <- function(object, x, y, ...) {
   object + x
 }
 

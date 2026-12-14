@@ -37,6 +37,7 @@ reference:
       - nudge
       - place
       - reflect
+      - stretch
       - rescale
       - resect
       - rotate

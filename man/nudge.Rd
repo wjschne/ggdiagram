@@ -14,7 +14,8 @@ distances (then omit \code{y})}
 
 \item{y}{nudge up and down}
 
-\item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> properties passed to style}
+\item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> properties of the moved
+object (e.g., \code{color})}
 }
 \value{
 object of same class as \code{object}
@@ -27,7 +28,7 @@ shape (e.g., \code{nudge(p, x = c(0, 2))}).
 }
 \examples{
 ob_circle() |> nudge(x = 2)
-ob_circle() |> nudge(ob_point(2, 1))
+ob_circle() |> nudge(ob_point(2, 1), fill = "gold")
 # Alternative to nudge:
 ob_circle() + ob_point(2, 0)
 }

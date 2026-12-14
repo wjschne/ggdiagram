@@ -501,15 +501,38 @@ S7::method(get_tibble_defaults, S7::class_any) <- function(x) {
 #' @param x nudge right and left, or an [`ob_point`] giving both
 #'   distances (then omit `y`)
 #' @param y nudge up and down
-#' @param ... <[`dynamic-dots`][rlang::dyn-dots]> properties passed to style
+#' @param ... <[`dynamic-dots`][rlang::dyn-dots]> properties of the moved
+#'   object (e.g., `color`)
 #' @examples
 #' ob_circle() |> nudge(x = 2)
-#' ob_circle() |> nudge(ob_point(2, 1))
+#' ob_circle() |> nudge(ob_point(2, 1), fill = "gold")
 #' # Alternative to nudge:
 #' ob_circle() + ob_point(2, 0)
 #' @export
 #' @returns object of same class as `object`
-nudge <- S7::new_generic("nudge", c("object", "x", "y"))
+nudge <- S7::new_generic(
+  "nudge",
+  c("object", "x", "y"),
+  function(object, x, y, ...) {
+    # S7_dispatch() must be called here, not in a lazy argument
+    out <- S7::S7_dispatch()
+    transform_set(out, ...)
+  }
+)
+
+#' Set the properties given in `...` of a transformed object
+#'
+#' The transformations (`nudge()`, `rescale()`, ...) take style properties
+#' of the result in `...`. A shape list passes them on to its shapes.
+#' @keywords internal
+#' @noRd
+transform_set <- function(x, ...) {
+  s <- rlang::list2(...)
+  if (length(s) == 0 || S7::S7_inherits(x, ob_shape_list)) {
+    return(x)
+  }
+  rlang::inject(S7::set_props(x, !!!s))
+}
 
 #' Move the stored position of an object's label
 #'
