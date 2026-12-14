@@ -35,7 +35,7 @@
 #'   (or error nodes) of those between its ends, drawn to the side, fit
 #' @param path_labels `NULL`, or a data frame of the labels of paths:
 #'   `from`, `to`, their estimated `width` and `height` (see
-#'   [path_text_size()]), and optionally their `position` along the visible
+#'   `path_text_size()`), and optionally their `position` along the visible
 #'   part of the path, from `from` (0.5 if not given). Neighbors in a layer
 #'   whose paths meet the same variable are spread so that their labels do
 #'   not overlap; if any are, the result has the attribute `widened =

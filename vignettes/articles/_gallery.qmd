@@ -1,0 +1,513 @@
+---
+title: "Gallery"
+execute:
+  cache: true
+knitr:
+  opts_chunk: 
+    collapse: true
+    comment: '#>'
+    dev: "ragg_png"
+format: 
+  html:
+    toc: true
+    html-math-method: katex
+    fig-width:  7.5
+    fig-height: 7.5
+    out-width: 100%
+    code-fold: true
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(dplyr)
+library(ggdiagram)
+library(lavaan)
+temple <- list(
+  cherry = "#a41e35",
+  gold   = "#AD7422",
+  gray   = "#9E9597",
+  black  = "#222222",
+  yellow = "#fecb00",
+  skies  = "#ceecf9",
+  nook   = "#FFF2E8",
+  silver = "#C1C6C8",
+  metallic = "#8a8d8f",
+  taupe = "#bca685",
+  lime = "#c7d733",
+  eggshell = "#f2eee8",
+  ochre = "#fcb813",
+  darkblue = "#2e297b",
+  geranium = "#e82c2a"
+)
+my_font <- "Roboto Condensed"
+my_fills <- class_color(
+  viridis::viridis(3, begin = .2, end = .7),
+  saturation = .5,
+  brightness = .75
+)@darken(.2)
+
+# Diagram helpers
+lb   <- redefault(ob_label, size = 15, fill = NA, color = "white", lineheight = 1)
+plb  <- redefault(ob_label, size = 14, fill = "white", color = "black")
+# Diagram defaults
+node <- redefault(ob_observed, color = NA, fill = temple$cherry)
+node_lb <- redefault(ob_label, size = 13, fill = NA, color = "white")
+path <- redefault(connect, resect = 2, label_sloped = FALSE, 
+                  linewidth = .75)
+path_lb <- redefault(ob_label, size = 13, fill = "white", color = temple$black)
+
+covariance <- redefault(connect, arc_bend = .6, arrow_fins = arrowhead(), resect = 2, linewidth = .75)
+
+latent <- redefault(ob_latent, radius = 1, color = NA, fill = "dodgerblue4")
+latent_lb <- redefault(ob_label, color = "white", fill = NA, size = 16)
+# ggdiagram::set_default_arrowhead(arrowheadr::arrowheads$spade)
+
+
+
+```
+
+```{r}
+#| label: setup2
+<<setup>>
+```
+
+
+
+```{r}
+#| label: fig-lgc
+#| fig-cap: Polynomial Growth Curve Model
+#| fig-width: 6.5
+
+ggdiagram(font_family = my_font, font_size = 15) +
+  {
+    # Indicators
+    y <- ob_observed(a = .8, color = NA) |>
+      ob_array(
+        6,
+        sep = .2,
+        fill = paste0("gray", c(65, 60, 55, 50, 45, 40)),
+        label = lb(paste0(
+          "Reading<br>Grade ", c("K", 1:5)
+        ))
+      )
+  } +
+  {
+    # latent variables
+    lv <- ob_latent(
+      radius = 1.1,
+      fill = c(temple$cherry, temple$gold, temple$darkblue),
+      color = NA,
+      label = lb(c("Initial<br>Status", "Growth<br>Rate", "Acceleration<br>Rate"))
+    ) |> place(bind(c(y[1:2]@bounding_box, y[3:4]@bounding_box, y[5:6]@bounding_box)), where = "above", sep = 4)
+  } +
+  {
+    # Inital Status Loadings
+    li <- connect(
+      lv[1],
+      y@point_at(105),
+      resect = 2,
+      color = temple$cherry,
+      label_sloped = FALSE
+    )
+  } +
+  {
+    # Growth Loadings
+    lg <- connect(
+      lv[2],
+      y[seq(length(y), 1L)]@point_at(90),
+      resect = 2,
+      color = temple$gold,
+      label_sloped = FALSE
+    )
+  } +
+  {
+    # Acceleration Loadings
+    la <- connect(
+      lv[3],
+      y[seq(length(y), 1L)]@point_at(75),
+      resect = 2,
+      color = temple$darkblue,
+      label_sloped = FALSE
+    )
+  } +
+  plb(center = intersection(lg, lv[2] |> set_props(radius = 1.7)), label = as.character(seq(length(li), 1) - 1L), color = temple$gold) +
+  # Growth Rate Loading Labels
+  plb(
+    center = intersection(la, connect(lv[2], place(ob_observed(a = .8, color = NA), from = y[6], where = "right",sep = .25))),
+    label = as.character((seq(length(li), 1) - 1L) ^ 2),
+    color = temple$darkblue
+  ) +
+  # Initial Status Loading Labels
+  plb(
+    center = intersection(li, connect(lv[2], place(ob_observed(a = .8, color = NA), from = y[1], where = "left",sep = .25))),
+    label = rep("1", length(li)),
+    color = temple$cherry
+  ) +
+  # Covariance
+  connect(
+    lv[c(1,1, 2)],
+    lv[c(2,3, 3)],
+    arc_bend = -.8,
+    arrow_fins = arrowhead(),
+    resect = 2
+  ) +
+  # Indicator Variances
+  ob_variance(y,
+              where = "south",
+              color = y@fill, 
+              theta = degree(45),
+              looseness = 1.1,
+              bend = -15) +
+  # Latent Variances
+  ob_variance(lv, 
+              where = "north", 
+              theta = degree(32.5),
+              looseness = .85,
+              bend = -5,
+              color = temple[c("cherry", "gold", "darkblue")])
+```
+
+
+```{r}
+#| label: fig-cfa
+#| fig-cap: Confirmatory Factor Analysis
+ggdiagram(font_family = my_font) +
+  {
+    o <- latent(center = ob_polar(degree(c(90, 210, 330)), r = 2), 
+            fill = temple[c("cherry", "gold", "darkblue")],
+            label = node_lb(
+              c(
+                "Reading<br>Decoding",
+                "Language<br>Comprehension",
+                "Reading<br>Comprehension"
+              ),
+              size = 12
+            ),
+            id = c("RD", "LC", "RC"))
+  } +
+  map_ob(o, \(oo) {
+    a <- ob_array(
+      node(
+        ob_polar(oo@center@theta, r = 4.6),
+        a = .5,
+        angle = oo@center@theta
+      ),
+      k = 3,
+      sep = .2,
+      where = oo@center@theta + turn(.25),
+      fill = oo@fill,
+      label = node_lb(
+        subscript(oo@id, 1:3),
+        angle = (oo@center@theta + turn(.25))@upright,
+        nudge_y = -.06,
+        nudge_x = .01
+      )
+    )
+    list(a, connect(oo, a, resect = 2))
+  }) + covariance(o[c(1, 2, 3)], o[c(2, 3, 1)]) 
+```
+
+```{r}
+# Number of ellipses
+k <- 12
+
+# Colors
+e_fills <- hsv(h = seq(0, 1 - 1 / k, length.out = k), 
+               s = .4, 
+               v = .6)
+
+ggdiagram(my_font) +
+  {e_0 <- ob_ellipse(m1 = 6, 
+                 label = ob_label("*A*", 
+                               size = 45, 
+                               color = "white", 
+                               fill = "gray20"),
+                 color = NA,
+                 fill = "gray20")} + 
+  {e_x <- place(
+    x = ob_ellipse(a = .4, 
+                b = .4, 
+                m1 = 6, 
+                label = ob_label(paste0("*a*~", seq(k), "~"), 
+                              color = "white", 
+                              fill = e_fills,
+                              size = 18),
+                color = NA,
+                fill = e_fills),
+    from = e_0,
+    where = degree(seq(0, 360 - 360 / k, 360 / k)),
+    sep = .85
+  )} +
+  connect(e_0, 
+          e_x, 
+          resect = 2, 
+          color = e_fills) +
+  purrr::map(unbind(e_x), \(e) {
+    exx <- ob_ellipse(color = NA, fill = e@fill, a = .15, b = .15, m1 = 6) %>% 
+      place(from = e_0,
+            where = degree(e@center@theta) + degree(c(-10, 0, 10)),
+            sep = 2.35)
+    list(as.geom(exx),
+         as.geom(connect(e, exx, color = e@fill, resect = 1, length_head = 6)))}) 
+```
+
+From https://yifengedms.github.io/SEM/mlr-example.html
+
+```{r}
+mlr.lower <- '
+1.623
+-.308 1.951
+.198 .290 1.627'
+
+(mlr.cov <- getCov(mlr.lower, names = c("ReadSC1", "MathSC1", "Goals2")))
+
+mlr.model <- '
+
+# regression
+Goals2 ~ ReadSC1 + MathSC1
+
+# variance and covariances
+Goals2 ~~ Goals2
+ReadSC1 ~~ ReadSC1
+MathSC1 ~~ MathSC1
+ReadSC1 ~~ MathSC1
+'
+
+mlr.fit <- sem(mlr.model, sample.cov = mlr.cov, sample.nobs = 1000)
+
+ggdiagram() + 
+  path_diagram(mlr.fit)
+
+```
+
+https://yifengedms.github.io/SEM/mvpa-example.html
+
+```{r}
+cormat <- '
+1.000
+-.173 1.000
+.122 .163 1.000
+-.049 .556 .385 1.000'
+
+# convert to a symmetric correaltion matrix
+Cmat <- getCov(cormat)
+
+# sample standard deviations
+dat.sdev <- c(1.274, 1.397, 1.276, 37.087)
+Dmat <- diag(dat.sdev)
+covmat <- Dmat %*% Cmat %*% Dmat      # compute the covariance matrix
+
+# assign row and column names to the covariance matrix
+rownames(covmat) <- c("ReadSC1", "MathSC1", "Goals2", "SATmath")
+colnames(covmat) <- rownames(covmat)
+mvpa.model1 <- '
+# regressions
+Goals2 ~ ReadSC1 + MathSC1
+SATmath ~ Goals2 + ReadSC1 + MathSC1
+# variances and covariances
+ReadSC1 ~~ ReadSC1 + MathSC1
+MathSC1 ~~ MathSC1
+'
+mvpa.fit.1 <- sem(mvpa.model1, sample.cov = covmat, sample.nobs = 1000)
+ggdiagram() + 
+  path_diagram(mvpa.fit.1, spacing = 7) |> 
+  restyle("Goals2 ~~ Goals2", where = "west")
+```
+
+```{r}
+
+mvpa.model2 <- '
+MathSC1 ~ ReadSC1
+SATmath ~ MathSC1
+'
+mvpa.fit.2 <- sem(mvpa.model2, sample.cov = covmat, sample.nobs = 1000)
+ggdiagram() + 
+  path_diagram(mvpa.fit.2) 
+```
+
+https://yifengedms.github.io/SEM/MVPA-mediation.html
+
+```{r}
+m <- '
+ V3 ~ a * V1
+ V2 ~ b* V1
+ V4 ~ c * V1 + d * V2 + e * V3
+ V2 ~~ V3
+'
+
+ggdiagram() + 
+  path_diagram(m, spacing = 5) |> 
+  restyle("V3 ~~ V3", where = "north")
+```
+
+https://yifengedms.github.io/SEM/mtmm-example.html
+
+
+```{r}
+# lower half of the correlation matrix
+cormat <- '
+1.00               
+.09 1.00              
+.26 .29 1.00             
+-.03 .54 .01 1.00            
+.12 .12 .12 .01 1.00           
+.00 .43 .07 .43 .26 1.00          
+.03 .35 .07 .28 .41 .51 1.00         
+-.09 .42 .03 .48 .15 .72 .42 1.00        
+.35 .08 .12 -.02 .14 .08 .04 -.02 1.00       
+.12 .43 .24 .30 .18 .34 .31 .46 .18 1.00      
+.13 .26 .43 -.01 .07 .15 .17 .20 .29 .47 1.00     
+.05 .43 .05 .57 .13 .46 .37 .64 .07 .52 .20 1.00    
+.28 .19 .01 .14 .09 .06 -.03 .11 .18 .12 .02 .13 1.00   
+.11 .35 .07 .33 .13 .30 .17 .40 .13 .37 .28 .32 .62 1.00  
+.29 .17 .09 .09 .21 .05 .03 .09 .20 .15 .14 .10 .73 .64 1.00 
+.07 .40 .32 .32 .07 .32 .17 .41 .03 .28 .13 .35 .46 .66 .47 1.00 
+'
+
+# standard deviations
+sdev <- c(2.46, 1.76, 2.74, 2.04, 2.13, 4.30, 1.90, 1.90, 2.63, 1.89, 2.84, 2.34, 2.27, 4.86, 2.66, 1.94)
+
+Cmat <- getCov(cormat)
+Dmat <- diag(sdev)
+covmat <- Dmat %*% Cmat %*% Dmat
+
+# assign row and column names to the covariance matrix
+colnames(covmat) <- rownames(covmat) <- c("SCself", "ACself", "ECself", "MCself", 
+                     "SCteach", "ACteach", "ECteach", "MCteach", 
+                     "SCpar", "ACpar", "ECpar", "MCpar", 
+                     "SCpeer", "ACpeer", "ECpeer", "MCpeer")
+
+
+mtmm.model <- '
+
+# Trait factors
+
+SC =~ NA*SCself + SCteach + SCpar + SCpeer
+AC =~ NA*ACself + ACteach + ACpar + ACpeer
+EC =~ NA*ECself + ECteach + ECpar + ECpeer
+MC =~ NA*MCself + MCteach + MCpar + MCpeer
+
+# Methods factors
+
+self =~ NA*SCself + ACself + ECself + MCself
+teach =~ NA*SCteach + ACteach + ECteach + MCteach
+par =~ NA*SCpar + ACpar + ECpar + MCpar
+peer =~ NA*SCpeer + ACpeer + ECpeer + MCpeer
+
+# Variances of the latent factors
+
+SC~~1*SC
+AC~~1*AC
+EC~~1*EC
+MC~~1*MC
+
+self~~1*self
+teach~~1*teach
+par~~1*par
+peer~~1*peer
+
+# Covariances among the latent factors
+
+SC ~~ 0*self + 0*teach + 0*par + 0*peer
+AC ~~ 0*self + 0*teach + 0*par + 0*peer
+EC ~~ 0*self + 0*teach + 0*par + 0*peer
+MC ~~ 0*self + 0*teach + 0*par + 0*peer
+
+'
+
+mtmm.fit <- sem(mtmm.model, sample.cov = covmat, sample.nobs = 158)
+
+ggdiagram() + 
+  path_diagram(mtmm.fit,rank_spacing = 13) |> 
+  omit(paste0("SC ~~ ", c("self", "teach", "par", "peer"))) |> 
+  omit(paste0("AC ~~ ", c("self", "teach", "par", "peer"))) |> 
+  omit(paste0("EC ~~ ", c("self", "teach", "par", "peer"))) |> 
+  omit(paste0("MC ~~ ", c("self", "teach", "par", "peer"))) |> 
+  restyle("self =~ SCself", to = 45) |> 
+  restyle(paste0("par =~ ", c("SCpar", "ACpar", "ECpar")), to = 45)
+```
+
+
+```{r}
+DD.model4 <- '
+
+# measurement model
+
+SOCSUP1 =~ ss1t1 + a*ss2t1 + b*ss3t1
+SELFEFF1 =~ se1t1 + c*se2t1
+EXBEH1 =~ eb1t1 + eb2t1 + e*eb3t1
+SOCSUP2 =~ ss1t2 + a*ss2t2 + b*ss3t2
+SELFEFF2 =~ se1t2 + c*se2t2
+EXBEH2 =~ eb1t2 + eb2t2 + e*eb3t2
+
+ss1t1~~ss1t2
+ss2t1~~ss2t2
+ss3t1~~ss3t2
+se1t1~~se1t2
+se2t1~~se2t2
+eb1t1~~eb1t2
+eb2t1~~eb2t2
+eb3t1~~eb3t2
+
+
+# structural model
+
+EXBEH2 ~ EXBEH1 + SELFEFF1 + SELFEFF2
+SELFEFF2 ~ SELFEFF1 + SOCSUP1 + SOCSUP2
+SOCSUP2 ~ SOCSUP1
+
+'
+
+DD.fit4 <- sem(DD.model4, sample.cov = covmat, sample.nobs = 84)
+ggdiagram() + 
+  path_diagram(mtmm.fit) 
+```
+
+
+
+```{r}
+library(ggdiagram)
+library(lavaan)
+
+m <- '
+TIC_Practice ~ TIC_Belief + Org_Support + Self_Efficacy
+Self_Efficacy ~ TIC_Belief + Org_Support
+TIC_Belief ~ Org_Support
+'
+
+ggdiagram() + 
+  {p <- ob_observed(label = "TIC<br>Practice")} + 
+  {b <- ob_observed(label = "TIC<br>Beliefs") |> place(p, "left", 8)} + 
+  { b_p <- connect(b, p, resect = 2)} + 
+  {se <- ob_observed(label = "Self-<br>Efficacy") |> place(b_p@midpoint(), "above", 2)} + 
+  {os <- ob_observed(label = "Org<br>Support") |> place(se, "above", 5)} +
+
+  connect(os, b, resect = 2) + 
+  connect(os, se, resect = 2) + 
+  {se_p <- connect(se, p, resect = 2)} + 
+  connect(os, p, resect = 2) +
+  connect(b, se, resect = 2) +
+  connect(os, se_p@midpoint(position = .5), resect = 2) +
+  connect(os, b_p@midpoint(position = .75), resect = 2) +
+  connect(b, se_p@midpoint(position = .5), resect = 2)
+```
+
+```{r}
+ggdiagram() + 
+  {se <- ob_observed(label = "Self-<br>Efficacy")} + 
+  {p <- ob_observed(label = "TIC<br>Practice") |> place(se@center, -30, sep = 4)}  + 
+  {b <- ob_observed(label = "TIC<br>Beliefs") |> place(se@center, 210, 4)}  +
+  {os <- ob_observed(label = "Org<br>Support") |> place(se@center, 90, 4)} + 
+  {b_p <- connect(b, p, resect = 2)} + 
+  connect(os, b, resect = 2) + 
+  {os_se <- connect(os, se, resect = 2)} + 
+  {se_p <- connect(se, p, resect = 2)} + 
+  connect(os, p, resect = 2) +
+  {b_se <- connect(b, se, resect = 2)} +
+  connect(os, se_p@midpoint(position = .75), resect = 2, color = "gray") +
+  connect(os, b_p@midpoint(position = .85), resect = 2, color = "gray") +
+  connect(b, se_p@midpoint(position = .75), resect = 2, color = "gray") +
+  connect(os, b_se@midpoint(position = .5), resect = 2, color = "gray")
+```
+
