@@ -1991,8 +1991,8 @@ GeomShapeDiagram <- ggplot2::ggproto(
 #' `ggforce::geom_shape()` with `GeomShapeDiagram` as its geom
 #' @keywords internal
 #' @noRd
-geom_shape_diagram <- function(...) {
+geom_shape_diagram <- function(..., shade = NULL) {
   layer <- ggforce::geom_shape(...)
   layer$geom <- GeomShapeDiagram
-  layer
+  shade_layer(layer, shade)
 }

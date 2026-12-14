@@ -79,6 +79,7 @@ Collate:
     'str.R'
     'colors.R'
     'angles.R'
+    'shade.R'
     'style.R'
     'points.R'
     'labels.R'

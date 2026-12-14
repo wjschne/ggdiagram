@@ -4,6 +4,7 @@ cr_styles <- c(
   "fill",
   "linewidth",
   "linetype",
+  "shade",
   "n",
   "id"
 )
@@ -100,6 +101,7 @@ cr_props <- list(
         fill = self@fill,
         linewidth = self@linewidth,
         linetype = self@linetype,
+        shade = self@shade,
         n = self@n,
         id = self@id
       )
@@ -208,7 +210,7 @@ cr_props <- list(
   info = list(
     aesthetics = S7::new_property(getter = function(self) {
       class_aesthetics_list(
-        geom = ggforce::geom_circle,
+        geom = geom_circle_shaded,
         mappable_bare = character(0),
         mappable_identity = c(
           "linewidth",
@@ -217,7 +219,7 @@ cr_props <- list(
           "color",
           "fill"
         ),
-        not_mappable = c("n"),
+        not_mappable = c("n", "shade"),
         required_aes = c("x0", "y0", "r", "group"),
         omit_names = c("linejoin", "rule", "id"),
         inherit.aes = FALSE,
@@ -302,6 +304,7 @@ ob_circle <- S7::new_class(
     fill = character(0),
     linewidth = numeric(0),
     linetype = numeric(0),
+    shade = list(),
     n = numeric(0),
     style = S7::class_missing,
     x = numeric(0),
@@ -332,6 +335,7 @@ ob_circle <- S7::new_class(
         fill = fill,
         linewidth = linewidth,
         linetype = linetype,
+        shade = shade,
         n = n
       ) +
       ob_style(...)
@@ -383,6 +387,7 @@ ob_circle <- S7::new_class(
       fill = d[["fill"]] %||% fill,
       linewidth = d[["linewidth"]] %||% linewidth,
       linetype = d[["linetype"]] %||% linetype,
+      shade = d[["shade"]] %||% shade,
       n = d[["n"]] %||% n,
       id = d[["id"]] %||% id
     )

@@ -28,7 +28,8 @@ and keeps its angle, so its text reads as before, as with \code{\link[=rotate]{r
 Each shape keeps its class: the center of a circle, ellipse, rectangle,
 regular polygon, star, or Reuleaux polygon is reflected and its angle
 mirrored; the start and end of an arc are mirrored, so its arrows stay at
-the same ends; a brace points to the other side; a function's graph is
+the same ends; an intercept (\code{\link[=ob_intercept]{ob_intercept()}}) moves but stays upright,
+as it always is; a brace points to the other side; a function's graph is
 turned and flipped (\code{y_scale} changes sign). Reflection through a point
 is the same as a rotation of 180 degrees about it.
 }

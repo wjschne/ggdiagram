@@ -23,6 +23,7 @@
 
 ## New features
 
+* Shading: circles, ellipses, rectangles, polygons, regular polygons, stars, Reuleaux polygons, and intercepts gain a `shade` style property that fills the shape with a color gradient in place of `fill`. `shade_linear()` makes a gradient that runs across the shape at an `angle`, and `shade_radial()` one that runs out from a `center`; a character vector of colors is the same as `shade_linear(colors)`. Each shape is shaded on its own, and `rotate()` and `reflect()` turn or mirror its shade with it. Colors are blended in OKLab, as in arrow gradients. Shades need a graphics device that supports gradients (e.g., ragg, svg, or pdf).
 * `reflect()` mirrors an object across a line (an `ob_line`, or the line through an `ob_segment`) or through a point; the default mirror is the y-axis. Every shape keeps its class: angles of ellipses, rectangles, regular polygons, stars, and Reuleaux polygons are mirrored, arcs keep their arrows at the same ends, braces point to the other side, and functions are flipped (`y_scale` changes sign). Intercepts and labels move but keep their angle, and sloped segment labels stay upright.
 
 * `align_labels()` (and so the aligned loadings of `path_diagram()`) gives each factor's labels a height of their own when labels from different factors would overlap at one, as where the loadings of the intercept and slope of a growth model cross. The heights are a label apart, centered where the labels would have been, and the first factor (leftmost, or topmost) is nearest the factors.

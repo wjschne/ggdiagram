@@ -15,6 +15,7 @@ ob_circle(
   fill = character(0),
   linewidth = numeric(0),
   linetype = numeric(0),
+  shade = list(),
   n = numeric(0),
   style = S7::class_missing,
   x = numeric(0),
@@ -48,6 +49,8 @@ box and the box whose corners the circle passes through. Defaults to 0.25.}
 \item{linewidth}{Width of lines}
 
 \item{linetype}{type of lines}
+
+\item{shade}{A color gradient that fills a shape in place of \code{fill}, made with \code{\link[=shade_linear]{shade_linear()}} or \code{\link[=shade_radial]{shade_radial()}} (or a list of them, one per object). A character vector of colors is the same as \code{shade_linear(colors)}. Used by circles, ellipses, rectangles, polygons, regular polygons, stars, Reuleaux polygons, and intercepts. Requires a graphics device that supports gradients (e.g., ragg, svg, pdf).}
 
 \item{n}{Number of points in circle (default = 360)}
 

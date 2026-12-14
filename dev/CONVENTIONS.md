@@ -242,6 +242,7 @@ circle with a black border, and a slice of an unset color drew none.
 | Arrowheads | `arrow_head`, `arrow_fins`, `arrow_mid` | per shape |
 | Size of the arrowheads | `arrowhead_length` (`length_head` and `length_fins` for one end) | `7` |
 | Distortion of an arrow (ggarrow) | `distort` | empty |
+| Color gradient that fills a shape | `shade` (made with `shade_linear()` or `shade_radial()`) | empty (filled with `fill`) |
 | Draw the arrowhead on an arrow that is too short | `force_arrow` | empty (`FALSE`) |
 | Control-point distance of a curve | `looseness` | `1` |
 | Bulge of an arc, as a proportion of half the chord | `arc_bend` | `NULL` (no arc) in `connect()` and `ob_covariance()` |

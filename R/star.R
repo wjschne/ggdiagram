@@ -141,6 +141,7 @@ ob_star_props <- list(
         fill = self@fill,
         linewidth = self@linewidth,
         linetype = self@linetype,
+        shade = self@shade,
         id = self@id
       )
       get_non_empty_tibble(d)
@@ -330,6 +331,7 @@ ob_star <- S7::new_class(
     fill = character(0),
     linewidth = numeric(0),
     linetype = numeric(0),
+    shade = list(),
     style = S7::class_missing,
     x = numeric(0),
     y = numeric(0),
@@ -361,6 +363,7 @@ ob_star <- S7::new_class(
         fill = fill,
         linewidth = linewidth,
         linetype = linetype,
+        shade = shade,
         id = id
       ) +
       ob_style(...)
@@ -415,6 +418,7 @@ ob_star <- S7::new_class(
       fill = d[["fill"]] %||% fill,
       linewidth = d[["linewidth"]] %||% linewidth,
       linetype = d[["linetype"]] %||% linetype,
+      shade = d[["shade"]] %||% shade,
       id = d[["id"]] %||% id
     )
   }

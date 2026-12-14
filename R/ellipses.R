@@ -4,6 +4,7 @@ el_styles <- c(
   "fill",
   "linewidth",
   "linetype",
+  "shade",
   "n"
 )
 
@@ -138,6 +139,7 @@ el_props <- list(
         fill = self@fill,
         linewidth = self@linewidth,
         linetype = self@linetype,
+        shade = self@shade,
         n = self@n,
         id = self@id
       )
@@ -278,7 +280,7 @@ el_props <- list(
   info = list(
     aesthetics = S7::new_property(getter = function(self) {
       class_aesthetics_list(
-        geom = ggforce::geom_ellipse,
+        geom = geom_ellipse_shaded,
         mappable_bare = c(
           "m1",
           "m2"
@@ -290,7 +292,7 @@ el_props <- list(
           "color",
           "fill"
         ),
-        not_mappable = c("n"),
+        not_mappable = c("n", "shade"),
         required_aes = c(
           "x0",
           "y0",
@@ -391,6 +393,7 @@ ob_ellipse <- S7::new_class(
     fill = character(0),
     linewidth = numeric(0),
     linetype = numeric(0),
+    shade = list(),
     n = numeric(0),
     style = S7::class_missing,
     x = numeric(0),
@@ -444,6 +447,7 @@ ob_ellipse <- S7::new_class(
         fill = fill,
         linewidth = linewidth,
         linetype = linetype,
+        shade = shade,
         n = n
       ) +
       ob_style(...)
@@ -502,6 +506,7 @@ ob_ellipse <- S7::new_class(
       fill = d[["fill"]] %||% fill,
       linewidth = d[["linewidth"]] %||% linewidth,
       linetype = d[["linetype"]] %||% linetype,
+      shade = d[["shade"]] %||% shade,
       n = d[["n"]] %||% n,
       id = d[["id"]] %||% id
     )

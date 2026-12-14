@@ -196,6 +196,7 @@ columns_compatible <- function(l) {
 #' @param resect A numeric(1) denoting millimeters or [grid::unit] to shorten the arrow head and fins.
 #' @param resect_fins A numeric(1) denoting millimeters or [grid::unit] to shorten the arrow fins
 #' @param resect_head A numeric(1) denoting millimeters or [grid::unit] to shorten the arrow head.
+#' @param shade A color gradient that fills a shape in place of `fill`, made with [shade_linear()] or [shade_radial()] (or a list of them, one per object). A character vector of colors is the same as `shade_linear(colors)`. Used by circles, ellipses, rectangles, polygons, regular polygons, stars, Reuleaux polygons, and intercepts. Requires a graphics device that supports gradients (e.g., ragg, svg, pdf).
 #' @param shape Point shape type. Can be specified with an integer (between 0 and 25), a single character (which uses that character as the plotting symbol), a . to draw the smallest rectangle that is visible (i.e., about one pixel), an NA to draw nothing, or a mapping to a discrete variable.
 #' @param size numeric size
 #' @param size.unit How the size aesthetic is interpreted: as points (`"pt"`), millimeters (`"mm"`), centimeters (`"cm"`), inches (`"in"`), or picas (`"pc"`).
@@ -283,6 +284,7 @@ ob_style <- S7::new_class(
     resect = class_numeric_or_unit,
     resect_fins = class_numeric_or_unit,
     resect_head = class_numeric_or_unit,
+    shade = S7::class_list,
     shape = class_numeric_or_character,
     size = class_numeric_or_unit,
     size.unit = class_numeric_or_unit,
@@ -332,6 +334,7 @@ ob_style <- S7::new_class(
     resect = numeric(0),
     resect_fins = numeric(0),
     resect_head = numeric(0),
+    shade = list(),
     shape = numeric(0),
     size = numeric(0),
     size.unit = numeric(0),
@@ -390,6 +393,8 @@ ob_style <- S7::new_class(
       gradient <- list(gradient)
     }
 
+    shade <- as_shade_list(shade)
+
     if (is.character(angle)) {
       angle <- degree(angle)
     }
@@ -437,6 +442,7 @@ ob_style <- S7::new_class(
       resect = resect,
       resect_fins = resect_fins,
       resect_head = resect_head,
+      shade = shade,
       shape = shape,
       size = size,
       size.unit = size.unit,
@@ -501,6 +507,7 @@ ob_style <- S7::new_class(
       resect = resect,
       resect_fins = resect_fins,
       resect_head = resect_head,
+      shade = shade,
       shape = shape,
       size = size,
       size.unit = size.unit,

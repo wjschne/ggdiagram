@@ -3,7 +3,8 @@ ob_polygon_styles <- c(
   "color",
   "fill",
   "linewidth",
-  "linetype"
+  "linetype",
+  "shade"
 )
 
 ob_polygon_aesthetics <- class_aesthetics_list(
@@ -17,7 +18,8 @@ ob_polygon_aesthetics <- class_aesthetics_list(
     "alpha"
   ),
   not_mappable = c(
-    "radius"
+    "radius",
+    "shade"
   ),
   required_aes = c(
     "x",
@@ -148,6 +150,7 @@ ob_polygon_props <- list(
         fill = self@fill,
         linewidth = self@linewidth,
         linetype = self@linetype,
+        shade = self@shade,
         vertex_radius = self@vertex_radius,
         id = self@id
       )
@@ -241,6 +244,7 @@ ob_polygon <- S7::new_class(
     fill = character(0),
     linewidth = numeric(0),
     linetype = numeric(0),
+    shade = list(),
     style = S7::class_missing,
 
     id = character(0),
@@ -256,6 +260,7 @@ ob_polygon <- S7::new_class(
         fill = fill,
         linewidth = linewidth,
         linetype = linetype,
+        shade = shade,
         id = id
       ) +
       ob_style(...)
@@ -326,6 +331,7 @@ ob_polygon <- S7::new_class(
       fill = d[["fill"]] %||% fill,
       linewidth = d[["linewidth"]] %||% linewidth,
       linetype = d[["linetype"]] %||% linetype,
+      shade = d[["shade"]] %||% shade,
       id = d[["id"]] %||% id
     )
   }
@@ -549,6 +555,7 @@ ob_ngon_props <- list(
           fill = self@fill,
           linewidth = self@linewidth,
           linetype = self@linetype,
+          shade = self@shade,
           id = self@id
         )
         get_non_empty_tibble(d)
@@ -731,6 +738,7 @@ ob_ngon <- S7::new_class(
     fill = character(0),
     linewidth = numeric(0),
     linetype = numeric(0),
+    shade = list(),
     style = S7::class_missing,
     x = numeric(0),
     y = numeric(0),
@@ -774,6 +782,7 @@ ob_ngon <- S7::new_class(
         fill = fill,
         linewidth = linewidth,
         linetype = linetype,
+        shade = shade,
         id = id
       ) +
       ob_style(...)
@@ -826,6 +835,7 @@ ob_ngon <- S7::new_class(
       fill = d[["fill"]] %||% fill,
       linewidth = d[["linewidth"]] %||% linewidth,
       linetype = d[["linetype"]] %||% linetype,
+      shade = d[["shade"]] %||% shade,
       id = d[["id"]] %||% id
     )
   }
@@ -1088,6 +1098,7 @@ ob_intercept <- S7::new_class(
           fill = self@fill,
           linewidth = self@linewidth,
           linetype = self@linetype,
+          shade = self@shade,
           id = self@id
         )
         get_non_empty_tibble(d)
@@ -1104,6 +1115,7 @@ ob_intercept <- S7::new_class(
     fill = character(0),
     linewidth = numeric(0),
     linetype = numeric(0),
+    shade = list(),
     style = S7::class_missing,
     x = numeric(0),
     y = numeric(0),
@@ -1135,6 +1147,7 @@ ob_intercept <- S7::new_class(
         fill = fill,
         linewidth = linewidth,
         linetype = linetype,
+        shade = shade,
         id = id
       ) +
       ob_style(...)
@@ -1188,6 +1201,7 @@ ob_intercept <- S7::new_class(
         fill = d[["fill"]] %||% fill,
         linewidth = d[["linewidth"]] %||% linewidth,
         linetype = d[["linetype"]] %||% linetype,
+        shade = d[["shade"]] %||% shade,
         id = d[["id"]] %||% id
       )
     )
@@ -1278,6 +1292,7 @@ ob_reuleaux <- S7::new_class(
     ob_style@properties$fill,
     ob_style@properties$linewidth,
     ob_style@properties$linetype,
+    ob_style@properties$shade,
     ob_polygon@properties$style,
     arc_radius = S7::new_property(getter = \(self) {
       purrr::map_dbl(unbind(self), \(s) {
@@ -1357,6 +1372,7 @@ ob_reuleaux <- S7::new_class(
           fill = self@fill,
           linewidth = self@linewidth,
           linetype = self@linetype,
+          shade = self@shade,
           id = self@id
         )
         get_non_empty_tibble(d)
@@ -1443,6 +1459,7 @@ ob_reuleaux <- S7::new_class(
     fill = character(0),
     linewidth = numeric(0),
     linetype = numeric(0),
+    shade = list(),
     style = S7::class_missing,
     x = numeric(0),
     y = numeric(0),
@@ -1478,6 +1495,7 @@ ob_reuleaux <- S7::new_class(
         fill = fill,
         linewidth = linewidth,
         linetype = linetype,
+        shade = shade,
         id = id
       ) +
       ob_style(...)
@@ -1530,6 +1548,7 @@ ob_reuleaux <- S7::new_class(
       fill = d[["fill"]] %||% fill,
       linewidth = d[["linewidth"]] %||% linewidth,
       linetype = d[["linetype"]] %||% linetype,
+      shade = d[["shade"]] %||% shade,
       id = d[["id"]] %||% id
     )
   }

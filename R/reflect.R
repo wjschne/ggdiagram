@@ -218,6 +218,7 @@ S7::method(reflect, centerpoint) <- function(
     !S7::S7_inherits(x, ob_intercept)) {
     x@angle <- reflect_angle(x@angle, m)
   }
+  x <- shade_map(x, \(s) shade_reflect(s, m))
   # an arc runs the other way around its center, from the image of its
   # start to the image of its end, so its arrows stay at the same ends
   if (S7::S7_inherits(x, ob_arc)) {
@@ -247,8 +248,10 @@ S7::method(reflect, ob_point_list) <- function(
   mirror = ob_line(xintercept = 0),
   ...
 ) {
-  mo <- m_object(reflect_mirror(mirror))
+  m <- reflect_mirror(mirror)
+  mo <- m_object(m)
   x@p <- lapply(x@p, \(pp) reflect(pp, mo))
+  x <- shade_map(x, \(s) shade_reflect(s, m))
   x <- move_label(x, \(p) reflect(p, mo))
   reflect_set(x, ...)
 }

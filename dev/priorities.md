@@ -130,6 +130,9 @@ Ordered by value for the diagrams ggdiagram is used for (path diagrams, flowchar
 *Tier 2: valuable, but larger or less common*
 
 - [ ] **Shading** (TikZ `shade`, `left color`, `ball color`): linear and radial gradient fills for shapes. Grid gradients (R 4.1 or later) are already used for arrow gradients.
+  - [x] Phase 1 (done 2026-12-14): a `shade` style property on circles, ellipses, rectangles, polygons, regular polygons, stars, Reuleaux polygons, and intercepts, made with `shade_linear()` and `shade_radial()` (`R/shade.R`). Each shaded grob is wrapped in a gTree whose `makeContent()` fills each shape with its own gradient; `rotate()` and `reflect()` turn and mirror shades.
+  - [ ] Phase 2: a `shade_ball()` preset (TikZ `ball color`), a fallback fill with a warning on devices without gradients (`dev.capabilities()$patterns`), `redefault()` checks, and a "Shading" section in the colors article.
+  - [ ] Phase 3: shades for wedges and circular segments (`ob_arc()` drawn with `geom_polygon`) and other filled shapes.
 - [ ] **Patterns** (TikZ `patterns` library): hatched, dotted, and crosshatched fills for shapes, through `grid::pattern()` or ggpattern.
 - [ ] **General graph layouts** (TikZ `trees` and `graphdrawing`): lay out any graph (from an edge list, a data frame, or an igraph object) as trees, layers, circles, or by force-directed placement, generalizing the layout engine of `path_diagram()`.
 - [ ] **Grouped objects** (TikZ `pic` and `scope`): an object made of several shapes that is moved, rotated, rescaled, and styled as one, with anchors of its own. `ob_shape_list` holds several shapes, but has no anchors or shared style.

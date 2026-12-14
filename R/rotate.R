@@ -165,6 +165,7 @@ S7::method(rotate, list(centerpoint, ob_angle_or_numeric)) <- function(
   if (S7::prop_exists(x, "angle")) {
     x@angle <- x@angle + theta
   }
+  x <- shade_turn(x, theta@degree)
   # an arc turns about its center as its center turns about `origin`
   if (S7::S7_inherits(x, ob_arc)) {
     x@start <- x@start + theta
@@ -210,6 +211,7 @@ S7::method(rotate, list(ob_point_list, ob_angle_or_numeric)) <- function(
   }) |>
     bind()
   x <- move_label(x, \(p) rotate(p, theta, origin = origin))
+  x <- shade_turn(x, theta@degree)
 
   s <- rlang::list2(...)
   rlang::inject(set_props(x, !!!s))

@@ -43,6 +43,7 @@ ob_style(
   resect = numeric(0),
   resect_fins = numeric(0),
   resect_head = numeric(0),
+  shade = list(),
   shape = numeric(0),
   size = numeric(0),
   size.unit = numeric(0),
@@ -131,6 +132,8 @@ ob_style(
 \item{resect_fins}{A numeric(1) denoting millimeters or \link[grid:unit]{grid::unit} to shorten the arrow fins}
 
 \item{resect_head}{A numeric(1) denoting millimeters or \link[grid:unit]{grid::unit} to shorten the arrow head.}
+
+\item{shade}{A color gradient that fills a shape in place of \code{fill}, made with \code{\link[=shade_linear]{shade_linear()}} or \code{\link[=shade_radial]{shade_radial()}} (or a list of them, one per object). A character vector of colors is the same as \code{shade_linear(colors)}. Used by circles, ellipses, rectangles, polygons, regular polygons, stars, Reuleaux polygons, and intercepts. Requires a graphics device that supports gradients (e.g., ragg, svg, pdf).}
 
 \item{shape}{Point shape type. Can be specified with an integer (between 0 and 25), a single character (which uses that character as the plotting symbol), a . to draw the smallest rectangle that is visible (i.e., about one pixel), an NA to draw nothing, or a mapping to a discrete variable.}
 

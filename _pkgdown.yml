@@ -83,6 +83,7 @@ reference:
       - class_color
       - latex_color
       - mean_color
+      - shade_linear
   - title: "Labels"
     desc: "Functions making and altering labels"
     contents:
