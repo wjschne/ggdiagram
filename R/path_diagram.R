@@ -1258,8 +1258,11 @@ path_anchor <- function(node, a, arg, call) {
 #'
 #' The curve bulges to the left of `a` -> `b`, away from the middle of the
 #' layout. `v` is the vector from `a` to `b` in the layout, `skipped` the
-#' number of nodes between them, and `free` whether they are of the same
-#' rank and neither has a variance or error node on its outer side.
+#' number of nodes between them, and `free` whether they are observed
+#' variables of the same rank and neither has a variance or error node on
+#' its outer side. Covariances of latent variables are never free: they
+#' leave their nodes as they would beside variances, which suits the round
+#' nodes better than ends spread along a side.
 #' @keywords internal
 #' @noRd
 path_cov_ends <- function(x, r) {
@@ -1284,12 +1287,13 @@ path_cov_ends <- function(x, r) {
     at <- path_residual_side(x, n)
     !is.null(at) && abs(((at - side + 180) %% 360) - 180) < 45
   }, logical(1))
+  latent <- lay$type[match(c(a, b), lay$id)] == "latent"
   list(
     a = a,
     b = b,
     v = v,
     skipped = path_skipped(lay, a, b),
-    free = same_rank && !any(occupied)
+    free = same_rank && !any(occupied) && !any(latent)
   )
 }
 

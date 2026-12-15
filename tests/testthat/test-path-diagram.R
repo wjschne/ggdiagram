@@ -1495,3 +1495,34 @@ test_that("restyle() gives each chosen part its own gradient from a list", {
   d3 <- restyle(dg, c("i ~~ s", "i ~~ a"), gradient = c("red", "gold"))
   expect_equal(grad_of(d3)[1:2], list(c("red", "gold"), c("red", "gold")))
 })
+
+test_that("covariances of latent variables leave as beside variances without residuals", {
+  m <- "F1 =~ a + b\nF2 =~ c + d\nF3 =~ e + f\nF1 ~~ F2 + F3\nF2 ~~ F3"
+  leaves_at <- function(dg, id) {
+    cv <- dg@covariances[id]
+    xy <- cv@p[[1]]@xy
+    ends <- strsplit(id, " ~~ ")[[1]]
+    start <- dg@latent[ends]
+    # the angle from the line between the nodes at which the curve leaves
+    # the first node it is drawn from
+    k <- which.min(c(
+      sum((xy[1, ] - c(start[1]@center@x, start[1]@center@y))^2) - start[1]@radius^2,
+      sum((xy[1, ] - c(start[2]@center@x, start[2]@center@y))^2) - start[2]@radius^2
+    )^2)
+    from <- start[k]@center
+    to <- start[3 - k]@center
+    a <- atan2(xy[1, 2] - from@y, xy[1, 1] - from@x) * 180 / pi
+    line <- atan2(to@y - from@y, to@x - from@x) * 180 / pi
+    unname(abs(((a - line + 180) %% 360) - 180))
+  }
+  none <- path_diagram(m, residuals = "none")
+  with <- path_diagram(m)
+  # neighbors at 45 degrees, and the one over F2 wider, as with variances
+  expect_equal(leaves_at(none, "F1 ~~ F2"), 45, tolerance = 1e-6)
+  expect_equal(leaves_at(none, "F1 ~~ F3"), leaves_at(with, "F1 ~~ F3"), tolerance = 1e-6)
+  expect_gt(leaves_at(none, "F1 ~~ F3"), 45)
+  # observed variables without residuals still use their free sides
+  obs <- path_diagram("y ~ x1 + x2\nx1 ~~ x2", residuals = "none")
+  r <- obs@recipes[["x1 ~~ x2"]]
+  expect_true(path_cov_ends(obs, r)$free)
+})

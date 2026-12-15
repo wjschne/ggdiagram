@@ -5,6 +5,7 @@
 
 ## Breaking changes
 
+* In `path_diagram()` with `residuals = "none"`, covariances between latent variables leave them as they do beside variances (at 45 degrees, wider over variables in between), and no longer straight out of their outer sides with their ends spread along them. Covariances between observed variables still use the free sides.
 * `path_diagram()` draws covariances a little tighter by default (`covariance = redefault(ob_covariance, looseness = 0.8)`, before `ob_covariance` with a looseness of 1), including those between variables with others between them. For the old curves, give `covariance = ob_covariance`.
 * `path_diagram()` draws intercept triangles with slightly rounded corners (`vertex_radius = grid::unit(2, "pt")`). For sharp corners, give `intercept = redefault(ob_intercept, fill = "white", color = "black")`.
 * With `estimates = "est"`, `path_diagram()` labels a parameter fixed in the model with the value it was fixed to, as it would be written (`1`, `0.5`, `3`), and keeps two decimals for estimates (`0.78`). Before, fixed values had two decimals too (`1.00`), so the fixed loadings of a growth model read `0.00`, `1.00`, `2.00`, `3.00`, and a marker loading fixed at 1 looked like an estimate. Coefficients written in syntax that is not standardized (e.g., `y ~ 2*x`) also show as written (`2`, before `2.00`). Standardized labels are unchanged. To get the old labels, set them on the paths (e.g., `dg@paths["F =~ x1"]@label@label <- "1.00"`).
