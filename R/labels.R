@@ -616,14 +616,12 @@ S7::method(`[`, ob_label) <- function(x, i, j) {
     )
   }
   i <- character_index(i, x@id)
-  d <- x@tibble |>
-    dplyr::bind_rows(dplyr::filter(value@tibble, FALSE))
+  d <- add_missing_columns(x@tibble, value@tibble)
 
-  v <- value@tibble |>
-    dplyr::bind_rows(dplyr::filter(d, FALSE)) |>
+  v <- add_missing_columns(value@tibble, d) |>
     dplyr::select(colnames(d))
 
-  d[i, ] <- v
+  d <- replace_rows(d, i, v)
 
   if (all(is.na(d$label))) {
     return(character(0))

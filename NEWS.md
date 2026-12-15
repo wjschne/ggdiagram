@@ -5,6 +5,9 @@
 
 ## Breaking changes
 
+* `path_diagram()` draws covariances a little tighter by default (`covariance = redefault(ob_covariance, looseness = 0.8)`, before `ob_covariance` with a looseness of 1), including those between variables with others between them. For the old curves, give `covariance = ob_covariance`.
+* `path_diagram()` draws intercept triangles with slightly rounded corners (`vertex_radius = grid::unit(2, "pt")`). For sharp corners, give `intercept = redefault(ob_intercept, fill = "white", color = "black")`.
+* With `estimates = "est"`, `path_diagram()` labels a parameter fixed in the model with the value it was fixed to, as it would be written (`1`, `0.5`, `3`), and keeps two decimals for estimates (`0.78`). Before, fixed values had two decimals too (`1.00`), so the fixed loadings of a growth model read `0.00`, `1.00`, `2.00`, `3.00`, and a marker loading fixed at 1 looked like an estimate. Coefficients written in syntax that is not standardized (e.g., `y ~ 2*x`) also show as written (`2`, before `2.00`). Standardized labels are unchanged. To get the old labels, set them on the paths (e.g., `dg@paths["F =~ x1"]@label@label <- "1.00"`).
 * `place()` of a label (beside a point, a label, or now a shape) sets its `hjust` and `vjust` so that the text lies on the far side of the object: centered above or below, beside on the left or right, and with a corner toward the object on the diagonals (in the frame of the text, if it has an `angle`). Before, it moved the label's center and left the text centered on it, so the text overlapped what it was placed beside unless `sep` was large. Labels placed this way keep their position but are drawn on the far side of it; set `hjust` and `vjust` afterwards for the old look.
 * In `ob_array()`, `anchor` now comes after `...`, so it must be named in full (`anchor = "west"`). Before, it came before `...`, and R matched a shape's argument whose name starts it (the `a` of an ellipse) to `anchor`, so `ob_array(ob_ellipse(), k = 3, a = 1:3)` failed. `k`, `sep`, and `where` can still be given by position.
 * In `ob_label()`, `plot_point`, `position`, and `spacing` now come right after `angle`, before the style arguments, as in the other constructors. A call that gave `alpha` or a later style argument by position (none in the package or its articles) must name it.
@@ -65,6 +68,10 @@
 
 ## Bug fixes
 
+* `path_diagram()` is faster again (about 40% for a model with 18 loadings). Checking whether each path would pass through a node rebuilt every node for every path; the sizes of the nodes are now measured once.
+* In a diagram made by `path_diagram()`, moving a node (e.g., with `place()`) now also redraws loadings and regressions elsewhere that bent around it, or that would now pass through it. Before, only the paths attached to the moved node were redrawn, so moving several nodes one after another could leave a path curved around where a node used to be.
+* In `path_diagram()`, the `looseness` of the `covariance` maker (e.g., `covariance = redefault(ob_covariance, looseness = 0.4)`) now also changes covariances between variables with others between them. Their looseness, computed to clear the variances in between, was used as is; it is now multiplied by the given looseness.
+* Replacing part of a shape (`x[i] <- value`) no longer fails with "Cannot create zero-length unit vector" when its `vertex_radius` is a `grid::unit()` (e.g., rounded rectangles or intercept triangles).
 * `bind()` and `[` keep colors set to none (`NA`) apart from colors left unset. `bind(c(ob_circle(color = NA), ob_circle(x = 3, color = "red")))` drew the first circle with a black border, a slice of a bound object whose color was unset was drawn with none, and an unfilled rectangle bound with a filled one was filled black. In a bound object, a color set to none is now `"transparent"`, and a slice gives it back as `NA`.
 
 * `connect()` with `arc_bend` drew an empty arc between shapes at some distances (e.g., two `ob_latent()` circles 29.1 apart), because `intersection()` of a circle and a point used a fixed tolerance that rounding exceeds on large circles. The tolerance is now relative to the radius.
@@ -132,6 +139,7 @@
 
 ## Documentation and internal changes
 
+* The lavaan diagrams article has a new "Growth models" section: a latent growth model with the means of its intercept and slope. Its "Current limits" section no longer says that intercepts are not drawn.
 * Every class help page has a section on getting and setting properties: the arguments can be read and set with `@`, and the additional (computed) properties can only be read. The exceptions are marked: arguments that cannot be changed after the object is made (e.g., the compass points of `ob_rectangle()`, or the `slope` of `ob_line()`) and computed properties that can be set (e.g., `@radius` of `ob_intercept()`).
 * `ob_segment()` and `ob_label()` default `x` and `y` to `numeric(0)`, as the other shapes do, and `label_sloped` follows `label` in `connect()`. Results do not change.
 * Every exported help page now has examples, including `connect()`, `place()`, `ob_array()`, `ob_segment()`, `ob_line()`, `ob_polygon()`, `ob_label()`, `ob_style()`, `intersection()`, `projection()`, `rotate()`, and `rescale()` (25 pages in all).

@@ -454,7 +454,7 @@ test_that("path diagrams can draw covariances as arcs", {
   expect_lt(dg2@covariances@radius, dg@covariances@radius)
   # the arc is drawn with its label
   built <- ggplot2::ggplot_build(ggdiagram() + dg2)$data
-  expect_true(any(vapply(built, \(d) any(d$label %in% "0.30"), logical(1))))
+  expect_true(any(vapply(built, \(d) any(d$label %in% "0.3"), logical(1))))
 })
 
 test_that("labels of arc covariances are centered on the arc, as on Beziers", {

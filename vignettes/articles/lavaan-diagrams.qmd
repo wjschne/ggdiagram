@@ -193,6 +193,44 @@ ggdiagram(font_family = my_font, font_size = 16) +
 
 The `direction` argument (`"up"`, `"right"`, `"down"`, or `"left"`) sets the direction from the first layer to the last for any model.
 
+# Growth models
+
+A latent growth model describes how scores change over time. Each person's scores are fitted with a line, whose intercept (the level at the first occasion) and slope (the change from one occasion to the next) are latent variables. The loadings are fixed: 1 on every occasion for the intercept, and the time since the first occasion for the slope. The means of the intercept and slope, the average starting level and the average change, are often what the model is for, so they are written in the syntax (`i ~ 1` and `s ~ 1`), and `path_diagram` draws each as a triangle labeled `1` with a path to its variable, labeled with the mean.
+
+Because the loadings are fixed, the unstandardized estimates (`estimates = "est"`) are the ones to show: the loadings read as the model defines them, and the means and variances are in the units of the scores. Fixed values are shown as they are written in the syntax (`1`, `0`, `2`), and estimates with two decimals, so the two can be told apart. Every occasion loads on both the intercept and the slope, so the loadings cross; a wider `spacing` gives their labels room.
+
+```{r}
+#| label: fig-growth
+#| fig-cap: A latent growth model, with the means of its intercept and slope
+#| fig-width: 7
+#| fig-height: 7
+model <- "
+i =~ 1*t1 + 1*t2 + 1*t3 + 1*t4
+s =~ 0*t1 + 1*t2 + 2*t3 + 3*t4
+i ~ 1
+s ~ 1
+"
+fit_growth <- growth(model, data = Demo.growth)
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  path_diagram(
+    fit_growth,
+    estimates = "est",
+    spacing = 2.2,
+    rank_spacing = 5.5,
+    labels = c(
+      i = "Intercept",
+      s = "Slope",
+      t1 = "Time 1",
+      t2 = "Time 2",
+      t3 = "Time 3",
+      t4 = "Time 4"
+    )
+  )
+```
+
+Here scores start at `r scales::number(coef(fit_growth)[["i~1"]], accuracy = 0.01)` on average and rise by `r scales::number(coef(fit_growth)[["s~1"]], accuracy = 0.01)` per occasion. The intercepts that lavaan adds to the observed variables (fixed at 0 in a growth model) are not drawn, because they are not in the syntax; `intercepts = TRUE` draws them too, and `intercepts = FALSE` draws none. The intercept triangles are made by `ob_intercept`, and can be styled with the `intercept` argument, as the nodes are.
+
 # Models written as syntax
 
 `path_diagram` also takes lavaan model syntax, so you can draw a model before (or without) fitting it. Without coefficients, the paths have no labels. If every loading, regression, and covariance has a coefficient from −1 to 1, the coefficients are taken as standardized, and the model is completed with `model_complete` from the [simstandard](https://wjschne.github.io/simstandard/) package, which adds the residual variances that make them so.
@@ -376,9 +414,10 @@ verbal <- ob_rectangle(
 ggdiagram(font_family = my_font, font_size = 16) +
   verbal +
   dg +
-  ob_label("Verbal tests") |> place(verbal, where = "below", sep = .1)
+  ob_label("Verbal tests") |> 
+  place(verbal, where = "below", sep = .1)
 ```
 
 # Current limits
 
-`path_diagram` draws models with one group and one level. It stops with a clear message for models with several groups or levels, composites (`<~`), or feedback loops, and it does not draw intercepts, thresholds, or defined parameters. In large models, labels of neighboring paths can crowd each other; change `spacing` (between neighbors in a layer) and `rank_spacing` (between layers), or move the labels as you would on any other connector.
+`path_diagram` draws models with one group and one level. It stops with a clear message for models with several groups or levels, composites (`<~`), or feedback loops, and it does not draw thresholds or defined parameters. Intercepts are drawn when they are written in the model syntax (or with `intercepts = TRUE`). In large models, labels of neighboring paths can crowd each other; change `spacing` (between neighbors in a layer) and `rank_spacing` (between layers), or move the labels as you would on any other connector.

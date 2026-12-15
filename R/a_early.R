@@ -27,6 +27,33 @@ S7::props
 the <- new.env(parent = emptyenv())
 
 
+#' Add the columns of a template that a data frame lacks, as `NA`
+#'
+#' Used to line up the columns of two tibbles before rows are replaced.
+#' Binding a zero-row slice would do the same, but unit columns (e.g., a
+#' `vertex_radius` given with [grid::unit()]) cannot be sliced to length 0.
+#' @keywords internal
+#' @noRd
+add_missing_columns <- function(d, template) {
+  for (col in setdiff(colnames(template), colnames(d))) {
+    d[[col]] <- rep(NA, nrow(d))
+  }
+  d
+}
+
+#' Replace rows of a data frame, column by column
+#'
+#' `d[i, ] <- value` on a tibble goes through vctrs, which cannot assign
+#' into unit columns; base `[<-` on each column can.
+#' @keywords internal
+#' @noRd
+replace_rows <- function(d, i, value) {
+  for (col in colnames(d)) {
+    d[[col]][i] <- value[[col]]
+  }
+  d
+}
+
 #' @keywords internal
 #' @noRd
 character_index <- function(i, id, call = rlang::caller_env()) {

@@ -460,3 +460,23 @@ test_that("[ keeps the vertex radius of rectangles", {
   expect_equal(r[2]@vertex_radius, 0.2)
   expect_equal(unbind(r)[[1]]@vertex_radius, 0.2)
 })
+
+test_that("parts of shapes with unit corner radii can be replaced", {
+  # unit columns cannot be sliced to length 0 or assigned through vctrs
+  r <- ob_rectangle(
+    center = ob_point(c(0, 3), 0),
+    id = c("a", "b"),
+    vertex_radius = grid::unit(2, "pt")
+  )
+  r["b"] <- ob_rectangle(center = ob_point(5, 5), vertex_radius = grid::unit(2, "pt"))
+  expect_equal(r@center@x, c(0, 5))
+  expect_equal(as.numeric(r@vertex_radius), 2)
+  expect_identical(grid::unitType(r@vertex_radius), "points")
+  tri <- ob_intercept(
+    center = ob_point(c(0, 1), 0),
+    id = c("a", "b"),
+    vertex_radius = grid::unit(2, "pt")
+  )
+  tri["a"] <- ob_intercept(center = ob_point(5, 5), vertex_radius = grid::unit(2, "pt"))
+  expect_equal(tri@center@x, c(5, 1))
+})

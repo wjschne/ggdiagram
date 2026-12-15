@@ -212,7 +212,9 @@ test_that("estimates label the paths, variances, and covariances", {
   expect_equal(path_diagram(pt)@paths@label@label, c("1.00", "0"))
   # unstandardized, none, and stars
   est <- path_diagram(two_factor, estimates = "est")
-  expect_equal(est@paths[1]@label@label, "1.00")
+  # the marker loading is fixed at 1, so it shows as written
+  expect_equal(est@paths[1]@label@label, "1")
+  expect_match(est@paths[2]@label@label, "^[0-9]+\\.[0-9]{2}$")
   none <- path_diagram(two_factor, estimates = "none")
   expect_equal(length(none@paths@label), 0)
   stars <- path_diagram(two_factor, signif = TRUE)
@@ -298,6 +300,24 @@ test_that("paths and covariances that pass over nodes curve around them", {
   far <- cv@covariances[cv@covariances@id == "F1 ~~ F3"]
   near <- cv@covariances[cv@covariances@id == "F1 ~~ F2"]
   expect_gt(max(far@p[[1]]@y), max(near@p[[1]]@y))
+})
+
+test_that("the covariance maker's looseness scales covariances over other variables", {
+  m <- "F1 =~ a + b\nF2 =~ c + d\nF3 =~ e + f\nF1 ~~ F3\nF1 ~~ F2"
+  dg <- path_diagram(m)
+  tight <- path_diagram(m, covariance = redefault(ob_covariance, looseness = 0.4))
+  loose_of <- \(d) path_geometry(d, d@recipes[["F1 ~~ F3"]])$looseness
+  expect_equal(loose_of(tight), loose_of(dg) / 2)
+  plain <- path_diagram(m, covariance = ob_covariance)
+  expect_equal(loose_of(dg), loose_of(plain) * 0.8)
+  top <- \(d) max(d@covariances["F1 ~~ F3"]@p[[1]]@y)
+  expect_lt(top(tight), top(dg))
+  # a maker without a numeric default counts as 1
+  expect_equal(path_maker_looseness(function(looseness = NULL) NULL), 1)
+  expect_equal(path_maker_looseness(ob_covariance), 1)
+  # restyle() still sets it exactly
+  r <- restyle(tight, "F1 ~~ F3", looseness = 3)
+  expect_equal(path_geometry(r, r@recipes[["F1 ~~ F3"]])$looseness, 3)
 })
 
 test_that("ob_covariance() theta sets how far from the line the curve leaves", {
@@ -755,11 +775,12 @@ test_that("syntax with standardized coefficients is completed with simstandard",
 test_that("other coefficients in syntax are shown as given", {
   # values beyond 1 are not standardized, so the model is not completed
   dg <- path_diagram("F =~ 1*a + 2*b + 1.5*c")
-  expect_equal(dg@paths@label@label, c("1.00", "2.00", "1.50"))
+  # fixed coefficients show as written
+  expect_equal(dg@paths@label@label, c("1", "2", "1.5"))
   expect_length(dg@variances@label, 0)
   # only some paths with coefficients: those are labeled
   part <- path_diagram("F =~ .7*a + b")
-  expect_equal(part@paths["F =~ a"]@label@label, "0.70")
+  expect_equal(part@paths["F =~ a"]@label@label, "0.7")
   expect_length(part@paths["F =~ b"]@label, 0)
   # estimates = "none" still drops them
   expect_length(path_diagram("F =~ 1*a + 2*b", estimates = "none")@paths@label, 0)
@@ -946,7 +967,7 @@ test_that("named parameters are labeled with their names when there is no number
   expect_identical(label_of(dg, "covariances", "V3 ~~ V2"), "c")
   # with some coefficients: numbers where given, names elsewhere
   dg <- path_diagram("y ~ .5*x1 + b*x2")
-  expect_identical(label_of(dg, "paths", "y ~ x1"), "0.50")
+  expect_identical(label_of(dg, "paths", "y ~ x1"), "0.5")
   expect_identical(label_of(dg, "paths", "y ~ x2"), "b")
   # a fitted model shows its estimates, not the names
   skip_if_not_installed("lavaan")
@@ -1268,4 +1289,68 @@ test_that("intercepts in standardized syntax are kept apart from completion", {
   expect_equal(pt$est[pt$lhs == "y" & pt$op == "~~" & pt$rhs == "y"], 0.84)
   ints <- attr(pt, "intercepts")
   expect_equal(ints$est[ints$lhs == "y"], 2)
+})
+
+test_that("unstandardized labels show fixed values as written and estimates with two decimals", {
+  skip_if_not_installed("lavaan")
+  model <- "
+  i =~ 1*t1 + 1*t2 + 1*t3 + 1*t4
+  s =~ 0*t1 + 0.5*t2 + 1.5*t3 + 3*t4
+  i ~ 1
+  s ~ 1
+  "
+  fit <- lavaan::growth(model, data = lavaan::Demo.growth)
+  labels_by_id <- function(dg) {
+    p <- path_objects(dg@paths)
+    stats::setNames(
+      vapply(p, \(o) if (S7::S7_inherits(o@label, ob_label)) o@label@label else "", character(1)),
+      vapply(p, \(o) o@id, character(1))
+    )
+  }
+  lb <- labels_by_id(path_diagram(fit, estimates = "est", intercepts = TRUE))
+  loadings <- c(paste("i =~", paste0("t", 1:4)), paste("s =~", paste0("t", 1:4)))
+  expect_equal(unname(lb[loadings]), c("1", "1", "1", "1", "0", "0.5", "1.5", "3"))
+  # the free means keep two decimals
+  pe <- lavaan::parameterEstimates(fit)
+  expect_equal(
+    unname(lb["i ~1"]),
+    scales::number(pe$est[pe$lhs == "i" & pe$op == "~1"], accuracy = 0.01)
+  )
+  # the observed intercepts, fixed at 0, show as 0
+  expect_equal(unname(lb["t1 ~1"]), "0")
+  # free variances keep two decimals
+  v <- path_diagram(fit, estimates = "est")@variances@label@label
+  expect_true(all(grepl("^-?[0-9]+\\.[0-9]{2}$", v)))
+  # standardized labels are estimates, so they are not shown as fixed
+  std <- labels_by_id(path_diagram(fit))
+  expect_equal(unname(std["s =~ t1"]), "0")
+  expect_match(unname(std["s =~ t2"]), "^\\.[0-9]{2}$")
+})
+
+test_that("moving a node rechecks the bends of paths that are not attached to it", {
+  m <- "
+  i =~ r_0 + r_1 + r_2 + r_3 + r_4 + r_5
+  g =~ r_0 + r_1 + r_2 + r_3 + r_4 + r_5
+  a =~ r_0 + r_1 + r_2 + r_3 + r_4 + r_5
+  "
+  dg <- path_diagram(m, rank_spacing = 7.5)
+  arcs <- function(d) {
+    p <- unbind(d@paths)
+    ids <- vapply(p, \(o) o@id, character(1))
+    sort(ids[vapply(p, \(o) S7::S7_inherits(o, ob_arc), logical(1))])
+  }
+  # the latent variables start close together, so the outer loadings
+  # bend around the middle one
+  expect_equal(arcs(dg), c("a =~ r_0", "i =~ r_5"))
+  spread <- dg |>
+    place("i", from = dg@observed[c("r_0", "r_1")]@bounding_box, where = "above", sep = 6) |>
+    place("g", from = dg@observed[c("r_2", "r_3")]@bounding_box, where = "above", sep = 6) |>
+    place("a", from = dg@observed[c("r_4", "r_5")]@bounding_box, where = "above", sep = 6)
+  # g =~ r_5 bent around a where a was before it moved; once a moves, it
+  # is straight again
+  expect_length(arcs(spread), 0)
+  # moving a node into the way of a path bends that path
+  back <- spread
+  back@latent["a"] <- dg@latent["a"]
+  expect_true("g =~ r_5" %in% arcs(back))
 })

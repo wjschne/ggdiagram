@@ -16,10 +16,11 @@ path_diagram(
   observed = ob_observed,
   latent = ob_latent,
   error = ob_error,
-  intercept = redefault(ob_intercept, fill = "white", color = "black"),
+  intercept = redefault(ob_intercept, fill = "white", color = "black", vertex_radius =
+    grid::unit(2, units = "pt")),
   path = redefault(connect, resect = 2),
   variance = ob_variance,
-  covariance = ob_covariance,
+  covariance = redefault(ob_covariance, looseness = 0.8),
   spacing = 2.4,
   rank_spacing = 5
 )
@@ -44,7 +45,11 @@ covariances: \code{"std.all"} (standardized), \code{"est"} (unstandardized),
 The default is \code{"std.all"} when \code{model} has estimates and \code{"none"} when
 it does not.
 Where no number is shown, a parameter named in the model syntax (e.g.,
-\code{a} in \code{y ~ a*x}) is labeled with its name.}
+\code{a} in \code{y ~ a*x}) is labeled with its name. Unstandardized estimates
+have two decimals (\code{0.78}), but a parameter fixed in the model shows
+the value it was fixed to, as it would be written (\code{1}, \code{0.5}), so that
+set and estimated values can be told apart (e.g., the loadings of a
+growth model, or a marker loading fixed at 1).}
 
 \item{residuals}{how residual variances are drawn: \code{"variance"} (a
 double-headed arrow on the variable), \code{"error"} (an error node with a
@@ -89,7 +94,12 @@ of it}
 
 \item{variance, covariance}{functions that make variances and
 covariances, such as \code{\link[=ob_variance]{ob_variance()}} and \code{\link[=ob_covariance]{ob_covariance()}} or
-\code{\link[=redefault]{redefault()}}s of them (e.g., \code{covariance = redefault(ob_covariance, arc_bend = 0.4)} for covariances drawn as circular arcs)}
+\code{\link[=redefault]{redefault()}}s of them (e.g., \code{covariance = redefault(ob_covariance, arc_bend = 0.4)} for covariances drawn as circular arcs). A covariance
+between variables with others between them is made loose enough to
+clear their variances at a \code{looseness} of 1, and the \code{looseness} of
+\code{covariance} (e.g., \code{redefault(ob_covariance, looseness = 0.4)}) makes
+it looser or tighter in proportion. To set one covariance exactly, use
+\code{\link[=restyle]{restyle()}}.}
 
 \item{spacing}{distance between the centers of neighboring variables in a
 layer. A middle layer with three or more variables gets more (1.75

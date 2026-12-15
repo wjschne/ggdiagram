@@ -251,11 +251,16 @@ path_partable <- function(model, call = rlang::caller_env()) {
     as.data.frame(as_partable(model, arg = "model", call = call))
   }
   # whether each parameter was written in the model syntax (lavaan's
-  # `user`), which the estimates of a fit do not record
-  if (inherits(model, "lavaan") && !("user" %in% names(pt))) {
+  # `user`) and whether it was estimated (`free`), which the estimates of a
+  # fit do not record
+  if (inherits(model, "lavaan")) {
     full <- as.data.frame(lavaan::parTable(model))
     key <- \(d) paste(d$lhs, d$op, d$rhs)
-    pt$user <- full$user[match(key(pt), key(full))]
+    for (col in c("user", "free")) {
+      if (!(col %in% names(pt))) {
+        pt[[col]] <- full[[col]][match(key(pt), key(full))]
+      }
+    }
   }
   if ("group" %in% names(pt) && length(setdiff(unique(pt$group), 0)) > 1) {
     cli::cli_abort(
@@ -712,7 +717,11 @@ path_variable_roles <- function(x) {
 #'   The default is `"std.all"` when `model` has estimates and `"none"` when
 #'   it does not.
 #'   Where no number is shown, a parameter named in the model syntax (e.g.,
-#'   `a` in `y ~ a*x`) is labeled with its name.
+#'   `a` in `y ~ a*x`) is labeled with its name. Unstandardized estimates
+#'   have two decimals (`0.78`), but a parameter fixed in the model shows
+#'   the value it was fixed to, as it would be written (`1`, `0.5`), so that
+#'   set and estimated values can be told apart (e.g., the loadings of a
+#'   growth model, or a marker loading fixed at 1).
 #' @param residuals how residual variances are drawn: `"variance"` (a
 #'   double-headed arrow on the variable), `"error"` (an error node with a
 #'   path to each variable that has predictors or is an indicator, labeled
@@ -751,7 +760,12 @@ path_variable_roles <- function(x) {
 #' @param variance,covariance functions that make variances and
 #'   covariances, such as [ob_variance()] and [ob_covariance()] or
 #'   [redefault()]s of them (e.g., `covariance = redefault(ob_covariance,
-#'   arc_bend = 0.4)` for covariances drawn as circular arcs)
+#'   arc_bend = 0.4)` for covariances drawn as circular arcs). A covariance
+#'   between variables with others between them is made loose enough to
+#'   clear their variances at a `looseness` of 1, and the `looseness` of
+#'   `covariance` (e.g., `redefault(ob_covariance, looseness = 0.4)`) makes
+#'   it looser or tighter in proportion. To set one covariance exactly, use
+#'   [restyle()].
 #' @param spacing distance between the centers of neighboring variables in a
 #'   layer. A middle layer with three or more variables gets more (1.75
 #'   with variances, 2.25 with error nodes), so that the variances of those
@@ -810,10 +824,14 @@ path_diagram <- function(
   observed = ob_observed,
   latent = ob_latent,
   error = ob_error,
-  intercept = redefault(ob_intercept, fill = "white", color = "black"),
+  intercept = redefault(
+    ob_intercept,
+    fill = "white",
+    color = "black",
+    vertex_radius = grid::unit(2,units = "pt")),
   path = redefault(connect, resect = 2),
   variance = ob_variance,
-  covariance = ob_covariance,
+  covariance = redefault(ob_covariance, looseness = 0.8),
   spacing = 2.4,
   rank_spacing = 5
 ) {
@@ -1075,14 +1093,14 @@ path_node <- function(x, v) {
 #' and the side, angle, and looseness of a covariance
 #' @keywords internal
 #' @noRd
-path_geometry <- function(x, r, call = rlang::caller_env()) {
+path_geometry <- function(x, r, reach = NULL, call = rlang::caller_env()) {
   lay <- x@layout
   args <- r$args
   if (r$role %in% c("loading", "regression")) {
     args$from <- path_node(x, r$vars[1])
     args$to <- path_node(x, r$vars[2])
     args$arc_bend <- path_skip_bend(lay, r$vars[1], r$vars[2], x@direction) %||%
-      path_cross_bend(x, r$vars[1], r$vars[2])
+      path_cross_bend(x, r$vars[1], r$vars[2], reach = reach)
   } else if (r$role == "error") {
     args$from <- path_node(x, paste0("e_", r$vars))
     args$to <- path_node(x, r$vars)
@@ -1136,10 +1154,12 @@ path_geometry <- function(x, r, call = rlang::caller_env()) {
     } else if (widened) {
       span <- sqrt(sum(e$v^2))
       args$theta <- theta
+      # loose enough to clear the variances of the skipped nodes at a
+      # looseness of 1, times the looseness of the covariance maker
       args$looseness <- max(
         1,
         2 * path_clearance / (0.75 * sin(theta * pi / 180) * span)
-      )
+      ) * path_maker_looseness(x@makers[[r$maker]])
     }
   }
   args <- Filter(Negate(is.null), args)
@@ -1371,11 +1391,13 @@ path_rebuild <- function(x, ids, call = rlang::caller_env()) {
     }
     objects <- path_objects(S7::prop(x, part))
     old_ids <- vapply(objects, \(o) o@id, character(1))
+    # the sizes of the nodes, measured once for all the paths
+    reach <- if (part == "paths") path_reaches(x)
     for (pid in in_part) {
       r <- x@recipes[[pid]]
       made <- rlang::exec(
         x@makers[[r$maker]],
-        !!!path_geometry(x, r, call = call)
+        !!!path_geometry(x, r, reach = reach, call = call)
       )
       k <- match(pid, old_ids)
       if (is.na(k)) {
@@ -1493,6 +1515,25 @@ path_place_intercepts <- function(x, vars) {
 # half-width, its variance loop, and the loop's label
 path_clearance <- 4
 
+#' The default looseness of a covariance maker
+#'
+#' The `looseness` default of the function given as `covariance` (e.g.,
+#' `redefault(ob_covariance, looseness = 0.5)`), or 1 if it has none that
+#' is a positive number.
+#' @keywords internal
+#' @noRd
+path_maker_looseness <- function(maker) {
+  value <- tryCatch(
+    eval(formals(maker)$looseness, envir = environment(maker)),
+    error = function(e) NULL
+  )
+  if (is.numeric(value) && length(value) == 1 && is.finite(value) && value > 0) {
+    value
+  } else {
+    1
+  }
+}
+
 #' Number of nodes between two variables in the same layer (0 if they are
 #' neighbors or in different layers)
 #' @keywords internal
@@ -1540,7 +1581,8 @@ path_skip_bend <- function(lay, f, t, direction) {
 #' the middle, away from that node's variance), far enough to clear them.
 #' @keywords internal
 #' @noRd
-path_cross_bend <- function(x, f, t) {
+path_cross_bend <- function(x, f, t, reach = NULL) {
+  reach <- reach %||% path_reaches(x)
   lay <- x@layout
   pf <- unlist(lay[lay$id == f, c("x", "y")])
   pt <- unlist(lay[lay$id == t, c("x", "y")])
@@ -1561,13 +1603,9 @@ path_cross_bend <- function(x, f, t) {
       next
     }
     d <- sum(w * right)
-    node <- path_node(x, n)
-    reach <- max(
-      (node@point_at(degree(0)) - node@center)@r,
-      (node@point_at(degree(90)) - node@center)@r
-    ) + margin
-    if (abs(d) < reach) {
-      hits <- rbind(hits, data.frame(id = n, pos = pos, d = d, reach = reach))
+    reach_n <- reach[[n]] + margin
+    if (abs(d) < reach_n) {
+      hits <- rbind(hits, data.frame(id = n, pos = pos, d = d, reach = reach_n))
     }
   }
   if (is.null(hits)) {
@@ -1698,7 +1736,20 @@ path_estimate_labels <- function(
   }
   x <- pt[[estimates]]
   out <- if (estimates == "est") {
-    scales::number(x, accuracy = 0.01)
+    # a parameter fixed in the model (lavaan's `free` is 0) shows the value
+    # it was fixed to, as it would be written (`1`, `0.5`, `1.25`), so that
+    # set and estimated values can be told apart; estimates keep two
+    # decimals (`1.00`). Floating-point noise is rounded away first.
+    fixed <- if ("free" %in% names(pt)) {
+      !is.na(pt$free) & pt$free == 0
+    } else {
+      rep(FALSE, length(x))
+    }
+    ifelse(
+      fixed,
+      scales::number(round(x, 10), accuracy = 0.01, drop0trailing = TRUE),
+      scales::number(x, accuracy = 0.01)
+    )
   } else {
     # values fixed at 0 or 1 show without decimals (`1`), and estimates
     # that round to them keep them (`1.00`). Floating-point noise is
@@ -2194,6 +2245,7 @@ path_after_move <- function(x, id) {
   lay <- x@layout
   part <- if (lay$type[lay$id == id] == "latent") "latent" else "observed"
   moved <- S7::prop(x, part)[id]
+  bends_before <- path_bends(x)
   k <- match(id, lay$id)
   x@layout$x[k] <- moved@center@x
   x@layout$y[k] <- moved@center@y
@@ -2234,7 +2286,53 @@ path_after_move <- function(x, id) {
     \(r) id %in% r$vars,
     logical(1)
   )]
-  path_rebuild(x, touched)
+  # paths elsewhere that bent around the node where it was, or now would
+  # cross it where it is
+  bends_after <- path_bends(x)
+  rebent <- names(bends_after)[!vapply(
+    names(bends_after),
+    \(n) identical(bends_before[[n]], bends_after[[n]]),
+    logical(1)
+  )]
+  path_rebuild(x, union(touched, rebent))
+}
+
+#' The computed `arc_bend` of each loading and regression (`NULL` for a
+#' straight path), from the layout: what path_geometry() would give
+#' @keywords internal
+#' @noRd
+path_bends <- function(x) {
+  keep <- vapply(
+    x@recipes,
+    \(r) r$role %in% c("loading", "regression"),
+    logical(1)
+  )
+  reach <- path_reaches(x)
+  lapply(x@recipes[keep], \(r) {
+    path_skip_bend(x@layout, r$vars[1], r$vars[2], x@direction) %||%
+      path_cross_bend(x, r$vars[1], r$vars[2], reach = reach)
+  })
+}
+
+#' How far each variable of the layout reaches from its center: the larger
+#' of its extents to the right (0 degrees) and up (90 degrees). Measured for
+#' all the variables at once, because making each node again (path_node())
+#' for each path that might cross it is slow.
+#' @keywords internal
+#' @noRd
+path_reaches <- function(x) {
+  lay <- x@layout
+  out <- stats::setNames(rep(NA_real_, nrow(lay)), lay$id)
+  for (part in c("latent", "observed")) {
+    nodes <- S7::prop(x, part)
+    if (is.null(nodes) || length(nodes@id) == 0) {
+      next
+    }
+    r0 <- (nodes@point_at(degree(0)) - nodes@center)@r
+    r90 <- (nodes@point_at(degree(90)) - nodes@center)@r
+    out[nodes@id] <- pmax(r0, r90)
+  }
+  out
 }
 
 # align_labels ----

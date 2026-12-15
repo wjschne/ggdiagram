@@ -649,13 +649,11 @@ S7::method(ob_array, ob_ellipse) <- function(
 
   i <- character_index(i, x@id)
 
-  d <- x@tibble |>
-    dplyr::bind_rows(dplyr::filter(value@tibble, FALSE))
+  d <- add_missing_columns(x@tibble, value@tibble)
 
-  dv <- value@tibble |>
-    dplyr::bind_rows(dplyr::filter(d, FALSE)) |>
+  dv <- add_missing_columns(value@tibble, d) |>
     dplyr::select(dplyr::any_of(colnames(d)))
-  d[i, ] <- dv
+  d <- replace_rows(d, i, dv)
 
   z <- data2shape(d, S7::S7_class(x))
   z@label <- x@label
