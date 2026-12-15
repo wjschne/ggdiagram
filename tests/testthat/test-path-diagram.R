@@ -1334,6 +1334,8 @@ test_that("moving a node rechecks the bends of paths that are not attached to it
   a =~ r_0 + r_1 + r_2 + r_3 + r_4 + r_5
   "
   dg <- path_diagram(m, rank_spacing = 7.5)
+  # crowd the latent variables together (the layout keeps them apart)
+  dg@latent@center <- ob_point(c(-2.4, 0, 2.4), dg@latent@center@y)
   arcs <- function(d) {
     p <- unbind(d@paths)
     ids <- vapply(p, \(o) o@id, character(1))
@@ -1525,4 +1527,36 @@ test_that("covariances of latent variables leave as beside variances without res
   obs <- path_diagram("y ~ x1 + x2\nx1 ~~ x2", residuals = "none")
   r <- obs@recipes[["x1 ~~ x2"]]
   expect_true(path_cov_ends(obs, r)$free)
+})
+
+test_that("path_diagram() keeps large nodes apart, and sep and rank_sep set the gaps", {
+  m <- "F =~ a + b + c\nG =~ d + e"
+  wide <- redefault(ob_rectangle, width = 2.5, height = 1.5)
+  tall <- redefault(ob_ellipse, a = 1.5, b = 1)
+  gaps <- function(dg, ids) diff(sort(dg@layout$x[match(ids, dg@layout$id)]))
+  rank_gap <- function(dg) diff(sort(unique(dg@layout$y)))
+
+  # the default layout is unchanged
+  dg <- path_diagram(m, residuals = "none")
+  expect_equal(gaps(dg, c("a", "b", "c")), c(2.4, 2.4))
+  expect_equal(rank_gap(dg), 5)
+
+  # nodes too wide for spacing are spread to the least gap
+  dg <- path_diagram(m, residuals = "none", observed = wide)
+  expect_equal(gaps(dg, c("a", "b", "c")), c(2.7, 2.7))
+
+  # sep is the distance between edges; rank_sep between layers
+  dg <- path_diagram(m, residuals = "none", observed = wide, latent = tall, sep = 0.5, rank_sep = 2)
+  expect_equal(gaps(dg, c("a", "b", "c")), c(3, 3))
+  expect_equal(rank_gap(dg), 0.75 + 2 + 1)
+  expect_true(all(gaps(dg, c("F", "G")) >= 3 + 0.5))
+
+  # with layers as columns, heights are along the layer
+  dg <- path_diagram(m, residuals = "none", direction = "right", observed = wide, sep = 0.5, rank_sep = 2)
+  y <- sort(dg@layout$y[dg@layout$id %in% c("a", "b", "c")])
+  expect_equal(diff(y), c(2, 2))
+  expect_equal(diff(sort(unique(dg@layout$x))), 1.25 + 2 + path_latent_half)
+
+  expect_error(path_diagram(m, sep = -1), "sep")
+  expect_error(path_diagram(m, rank_sep = "a"), "rank_sep")
 })

@@ -45,6 +45,15 @@
 #' @param roomy,roomy_spacing variables whose layers are spaced at least
 #'   `roomy_spacing` apart (variables with intercepts beside their
 #'   variances)
+#' @param sizes `NULL`, or a data frame of the sizes of the nodes: `id`,
+#'   `width`, and `height`. With sizes, neighbors in a layer, and
+#'   neighboring layers, are spread so that their nodes do not overlap.
+#' @param sep,rank_sep `NULL`, or the distance between the edges of
+#'   neighbors in a layer, and between neighboring layers (with `sizes`).
+#'   Given, it replaces `spacing` (or `rank_spacing`): a layer is spaced by
+#'   its widest node plus `sep`. Not given, `spacing` is the least distance
+#'   between centers, widened where nodes would come closer than
+#'   `path_min_sep`.
 #' @returns a tibble with one row per variable: `id` (name), `type`
 #'   (`"observed"` or `"latent"`), `rank` (layer, from 1), `order` (place in
 #'   its layer, from 1), and `x` and `y` (center)
@@ -59,7 +68,10 @@ path_layout <- function(
   path_labels = NULL,
   max_spacing = Inf,
   roomy = character(0),
-  roomy_spacing = 0
+  roomy_spacing = 0,
+  sizes = NULL,
+  sep = NULL,
+  rank_sep = NULL
 ) {
   call <- rlang::current_env()
   pt <- path_partable(model, call = call)
@@ -99,6 +111,45 @@ path_layout <- function(
   # place in reading order: structural order, then the syntax
   reading <- stats::setNames(order(order(sr, seq_along(vars))), vars)
 
+  # the extents of the nodes along their layer and across it (toward the
+  # next layer): width and height if the layers are rows, the reverse if
+  # they are columns. Without sizes, the default nodes are assumed.
+  default_half <- ifelse(vars %in% latents, path_latent_half, path_observed_half)
+  along <- stats::setNames(rep(NA_real_, length(vars)), vars)
+  across <- stats::setNames(2 * default_half, vars)
+  if (!is.null(sizes)) {
+    k <- match(vars, sizes$id)
+    rows <- direction %in% c("up", "down")
+    along[] <- if (rows) sizes$width[k] else sizes$height[k]
+    measured <- if (rows) sizes$height[k] else sizes$width[k]
+    across[!is.na(measured)] <- measured[!is.na(measured)]
+  }
+  # the least distance between the centers of neighbors in a layer
+  fit_layer <- function(layer, s) {
+    widest <- suppressWarnings(max(along[layer], na.rm = TRUE))
+    if (!is.finite(widest)) {
+      return(s)
+    }
+    if (is.null(sep)) max(s, widest + path_min_sep) else widest + sep
+  }
+  # where each layer is, from the first: `rank_spacing` apart, or farther
+  # if the nodes of neighboring layers would come closer than the least
+  # gap; with `rank_sep`, the tallest nodes of neighboring layers are that
+  # far apart
+  ranks <- sort(unique(rnk))
+  rank_gap <- vapply(seq_along(ranks)[-1], \(i) {
+    reach <- max(across[rnk == ranks[i - 1]]) / 2 + max(across[rnk == ranks[i]]) / 2
+    if (!is.null(rank_sep)) {
+      reach + rank_sep
+    } else if (!is.null(sizes)) {
+      max(rank_spacing, reach + path_min_sep)
+    } else {
+      rank_spacing
+    }
+  }, numeric(1))
+  rank_pos <- stats::setNames(cumsum(c(0, rank_gap)), ranks)
+  pos_of <- \(v) rank_pos[[as.character(rnk[[v]])]]
+
   primary <- path_primary_parents(pt, vars)
   anchors <- lapply(stats::setNames(vars, vars), \(v) {
     if (v %in% latents) {
@@ -132,8 +183,7 @@ path_layout <- function(
     } else {
       path_labels$height
     }
-    half <- ifelse(vars %in% latents, path_latent_half, path_observed_half)
-    names(half) <- vars
+    half <- across / 2
     position <- path_labels$position %||% rep(0.5, nrow(path_labels))
     # for each path of `v`: the node at its other end, the label's extent,
     # and where the label is along the visible part of the path, as a share
@@ -155,7 +205,7 @@ path_layout <- function(
       shared <- intersect(ea$other, eb$other)
       shared <- shared[rnk[shared] != rnk[a]]
       need <- vapply(shared, \(p) {
-        gap <- abs(rnk[[p]] - rnk[[a]]) * rank_spacing
+        gap <- abs(pos_of(p) - pos_of(a))
         visible <- gap - half[[p]] - max(half[[a]], half[[b]])
         ia <- match(p, ea$other)
         ib <- match(p, eb$other)
@@ -173,8 +223,15 @@ path_layout <- function(
     rep(max(base, min(max(need), max_spacing)), length(layer) - 1)
   }
   widened <- FALSE
-  base_spacing <- function(layer, s) {
-    if (any(layer %in% roomy)) max(s, roomy_spacing) else s
+  # the spacing of a layer before labels: fitted to its nodes, with room
+  # for intercepts beside variances, and `extra` for the variances of a
+  # middle layer
+  base_spacing <- function(layer, s, extra = 0) {
+    fitted <- fit_layer(layer, s) + extra
+    if (!any(layer %in% roomy)) {
+      return(fitted)
+    }
+    if (is.null(sep)) max(fitted, roomy_spacing) else fitted + (roomy_spacing - spacing)
   }
   u[first] <- cumsum(c(0, label_gap(first, base_spacing(first, spacing))))
   last_rank <- max(rnk)
@@ -188,36 +245,38 @@ path_layout <- function(
     }, numeric(1))
     # variables with no placed anchors go beside their neighbors in reading
     # order
+    step <- fit_layer(layer, spacing)
     if (all(is.na(wanted))) {
-      wanted <- (seq_along(wanted) - 1) * spacing
+      wanted <- (seq_along(wanted) - 1) * step
     }
     for (i in seq_along(wanted)[-1]) {
       if (is.na(wanted[i]) && !is.na(wanted[i - 1])) {
-        wanted[i] <- wanted[i - 1] + spacing
+        wanted[i] <- wanted[i - 1] + step
       }
     }
     for (i in rev(seq_along(wanted))[-1]) {
       if (is.na(wanted[i]) && !is.na(wanted[i + 1])) {
-        wanted[i] <- wanted[i + 1] - spacing
+        wanted[i] <- wanted[i + 1] - step
       }
     }
     # in a middle layer, the variances of the variables between its ends go
     # to the side, between neighbors
-    layer_spacing <- spacing
+    extra <- 0
     if (r < last_rank && length(layer) >= 3) {
-      # latent variables (circles) are wider than observed ones
-      layer_spacing <- spacing + side_room +
-        if (any(layer %in% latents)) 0.5 else 0
+      # latent variables (circles) are wider than observed ones; measured
+      # nodes (with `sep`) need no allowance for that
+      extra <- side_room +
+        if (any(layer %in% latents) && is.null(sep)) 0.5 else 0
     }
     o <- order(wanted)
-    gaps <- label_gap(layer[o], base_spacing(layer, layer_spacing))
+    gaps <- label_gap(layer[o], base_spacing(layer, spacing, extra))
     u[layer] <- path_spread(wanted, gaps)
   }
 
   # order within each layer, and center the whole diagram on 0
   ord <- stats::ave(u, rnk, FUN = \(z) rank(z, ties.method = "first"))
   u <- u - mean(range(u))
-  v <- (rnk - 1) * rank_spacing
+  v <- unname(rank_pos[as.character(rnk)])
   xy <- switch(
     direction,
     up = list(x = u, y = v),
@@ -485,6 +544,9 @@ path_label_em <- 0.45
 path_label_share <- 1 / 45
 path_label_margin <- 0.1
 path_observed_half <- 1
+# the least gap between the nodes of neighboring variables, when `sep` (or
+# `rank_sep`) is not given
+path_min_sep <- 0.2
 path_latent_half <- sqrt(.5 + sqrt(5) / 2) * sqrt(4 / pi)
 
 #' Estimated width and height of label text, in diagram units, for text
@@ -772,8 +834,18 @@ path_variable_roles <- function(x) {
 #'   with variances, 2.25 with error nodes), so that the variances of those
 #'   between its ends fit between them. A layer whose path labels would
 #'   crowd (e.g., estimates with stars) gets up to half again as much; see
-#'   `align_loadings`.
-#' @param rank_spacing distance between layers
+#'   `align_loadings`. A layer whose nodes are too wide for `spacing` (e.g.,
+#'   larger shapes from `observed` or `latent`) is spread so that they are
+#'   at least 0.2 apart.
+#' @param rank_spacing distance between the centers of neighboring layers.
+#'   Layers whose nodes are too tall for it are spread so that they are at
+#'   least 0.2 apart.
+#' @param sep,rank_sep `NULL`, or the distance between the edges of
+#'   neighboring nodes in a layer (`sep`), and between neighboring layers
+#'   (`rank_sep`), as in [ob_array()]. Given, they replace `spacing` and
+#'   `rank_spacing`: each layer is spaced by its widest node plus `sep`, and
+#'   neighboring layers are `rank_sep` apart at their tallest nodes. The
+#'   extra room for variances and path labels is added as with `spacing`.
 #' @returns An [`ob_path_diagram`] object. Its parts are properties, read
 #'   and changed with `@` (e.g., `dg@paths@color <- "gray40"`), each `NULL`
 #'   if the model has none:
@@ -834,9 +906,20 @@ path_diagram <- function(
   variance = ob_variance,
   covariance = redefault(ob_covariance, looseness = 0.8),
   spacing = 2.4,
-  rank_spacing = 5
+  rank_spacing = 5,
+  sep = NULL,
+  rank_sep = NULL
 ) {
   call <- rlang::current_env()
+  for (arg in c("sep", "rank_sep")) {
+    v <- get(arg)
+    if (!is.null(v) && !(is.numeric(v) && length(v) == 1 && is.finite(v) && v >= 0)) {
+      cli::cli_abort(
+        "{.arg {arg}} must be {.code NULL} or a number of at least 0, not {.obj_type_friendly {v}}.",
+        call = call
+      )
+    }
+  }
   residuals <- false_to_none(
     residuals,
     "residuals",
@@ -856,6 +939,21 @@ path_diagram <- function(
   ints <- path_chosen_intercepts(pt, path_variables(pt), intercepts, call = call)
   roomy <- if (residuals == "none") character(0) else ints$lhs
   roomy_spacing <- spacing + 1
+  if (!is.null(labels) && (!is.character(labels) || is.null(names(labels)))) {
+    cli::cli_abort(
+      "{.arg labels} must be a named character vector, not {.obj_type_friendly {labels}}.",
+      call = call
+    )
+  }
+  node_label <- function(ids) {
+    out <- ids
+    hit <- ids %in% names(labels)
+    out[hit] <- labels[ids[hit]]
+    unname(out)
+  }
+  # the sizes of the nodes, made once with their makers, so that the layout
+  # keeps them from overlapping
+  node_sizes <- path_node_sizes(pt, observed, latent, node_label)
   # laid out once without regard to labels, to estimate the size of text
   plain <- path_layout(
     pt,
@@ -864,7 +962,10 @@ path_diagram <- function(
     rank_spacing = rank_spacing,
     side_room = side_room,
     roomy = roomy,
-    roomy_spacing = roomy_spacing
+    roomy_spacing = roomy_spacing,
+    sizes = node_sizes,
+    sep = sep,
+    rank_sep = rank_sep
   )
   # aligned labels of loadings that would crowd move toward the indicators
   # (up to 70% of the way, short of the arrowheads), where their paths are
@@ -889,7 +990,10 @@ path_diagram <- function(
       path_labels = sizes,
       max_spacing = 1.5 * max(spacing, if (length(roomy) > 0) roomy_spacing),
       roomy = roomy,
-      roomy_spacing = roomy_spacing
+      roomy_spacing = roomy_spacing,
+      sizes = node_sizes,
+      sep = sep,
+      rank_sep = rank_sep
     )
     if (!movable || !isTRUE(attr(lay, "widened")) || loading_position >= 0.7) {
       break
@@ -898,19 +1002,6 @@ path_diagram <- function(
   }
   attr(lay, "widened") <- NULL
   direction <- path_direction(lay)
-
-  if (!is.null(labels) && (!is.character(labels) || is.null(names(labels)))) {
-    cli::cli_abort(
-      "{.arg labels} must be a named character vector, not {.obj_type_friendly {labels}}.",
-      call = call
-    )
-  }
-  node_label <- function(ids) {
-    out <- ids
-    hit <- ids %in% names(labels)
-    out[hit] <- labels[ids[hit]]
-    unname(out)
-  }
 
   make_nodes <- function(fn, type) {
     d <- lay[lay$type == type, ]
@@ -1785,6 +1876,36 @@ path_estimate_labels <- function(
     out <- paste0(out, stars)
   }
   path_name_labels(pt, out)
+}
+
+#' The width and height of each variable's node, made at the origin with
+#' its maker and label
+#' @returns a data frame: `id`, `width`, `height`
+#' @keywords internal
+#' @noRd
+path_node_sizes <- function(pt, observed, latent, node_label) {
+  vars <- path_variables(pt)
+  latents <- unique(pt$lhs[pt$op == "=~"])
+  measure <- function(fn, ids) {
+    if (length(ids) == 0) {
+      return(NULL)
+    }
+    nodes <- fn(
+      center = ob_point(rep(0, length(ids)), 0),
+      label = node_label(ids),
+      id = ids
+    )
+    boxes <- lapply(unbind(nodes), \(o) o@bounding_box)
+    data.frame(
+      id = ids,
+      width = vapply(boxes, \(b) b@width, numeric(1)),
+      height = vapply(boxes, \(b) b@height, numeric(1))
+    )
+  }
+  rbind(
+    measure(observed, setdiff(vars, latents)),
+    measure(latent, intersect(vars, latents))
+  )
 }
 
 #' The larger side of a layout, nodes included

@@ -250,7 +250,7 @@ circle with a black border, and a slice of an unset color drew none.
 | Idea | Name | Default |
 |---|---|---|
 | Direction from an object | `where` | depends on the function (`"right"` in `place()`, `"east"` in `ob_array()`, `"north"` in `ob_variance()`) |
-| Distance between objects | `sep` | `1` |
+| Distance between objects | `sep` | `1` (`NULL` in `path_diagram()`, with `rank_sep` for the distance between layers: there `spacing` and `rank_spacing`, distances between centers, apply unless they are given) |
 | Objects a shape is drawn around, and the padding | `fit`, `fit_sep` | `NULL`, `0.25` (in `ob_rectangle()`, `ob_ellipse()`, and `ob_circle()`) |
 | Number of copies | `k` | `2` |
 | Anchor point of a bounding box | `anchor` | `"center"` |

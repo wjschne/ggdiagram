@@ -22,7 +22,9 @@ path_diagram(
   variance = ob_variance,
   covariance = redefault(ob_covariance, looseness = 0.8),
   spacing = 2.4,
-  rank_spacing = 5
+  rank_spacing = 5,
+  sep = NULL,
+  rank_sep = NULL
 )
 }
 \arguments{
@@ -106,9 +108,20 @@ layer. A middle layer with three or more variables gets more (1.75
 with variances, 2.25 with error nodes), so that the variances of those
 between its ends fit between them. A layer whose path labels would
 crowd (e.g., estimates with stars) gets up to half again as much; see
-\code{align_loadings}.}
+\code{align_loadings}. A layer whose nodes are too wide for \code{spacing} (e.g.,
+larger shapes from \code{observed} or \code{latent}) is spread so that they are
+at least 0.2 apart.}
 
-\item{rank_spacing}{distance between layers}
+\item{rank_spacing}{distance between the centers of neighboring layers.
+Layers whose nodes are too tall for it are spread so that they are at
+least 0.2 apart.}
+
+\item{sep, rank_sep}{\code{NULL}, or the distance between the edges of
+neighboring nodes in a layer (\code{sep}), and between neighboring layers
+(\code{rank_sep}), as in \code{\link[=ob_array]{ob_array()}}. Given, they replace \code{spacing} and
+\code{rank_spacing}: each layer is spaced by its widest node plus \code{sep}, and
+neighboring layers are \code{rank_sep} apart at their tallest nodes. The
+extra room for variances and path labels is added as with \code{spacing}.}
 }
 \value{
 An \code{\link{ob_path_diagram}} object. Its parts are properties, read
