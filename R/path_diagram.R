@@ -558,8 +558,9 @@ path_node_setter <- function(part) {
         (abs(value@center@x - lay$x[k]) > 1e-9 |
           abs(value@center@y - lay$y[k]) > 1e-9)
     ]
-    for (v in moved) {
-      self <- path_after_move(self, v)
+    # all the nodes that moved are redrawn together, once
+    if (length(moved) > 0) {
+      self <- path_after_move(self, moved)
     }
     self
   }
@@ -1399,6 +1400,10 @@ path_rebuild <- function(x, ids, call = rlang::caller_env()) {
         x@makers[[r$maker]],
         !!!path_geometry(x, r, reach = reach, call = call)
       )
+      # label styles given with restyle()
+      if (length(r$label_settings) > 0 && S7::S7_inherits(made@label, ob_label)) {
+        made@label <- path_set_label_props(made@label, r$label_settings, call)
+      }
       k <- match(pid, old_ids)
       if (is.na(k)) {
         objects[[length(objects) + 1]] <- made
@@ -1435,13 +1440,21 @@ path_error_labels <- function(x) {
   if (length(txt) == 0) {
     return(NULL)
   }
+  # labels drawn before keep their style (e.g., from restyle() or `@`),
+  # and only their text and place are made again
+  old <- x@error_labels
   path_bind(purrr::map2(names(txt), unname(txt), \(v, lb) {
-    ob_label(
-      lb,
-      center = x@errors[paste0("e_", v)]@point_at(degree(x@outward[[v]])),
-      polar_just = ob_polar(degree(x@outward[[v]]), r = 1.2),
-      id = paste0("e_", v)
-    )
+    id <- paste0("e_", v)
+    center <- x@errors[id]@point_at(degree(x@outward[[v]]))
+    polar_just <- ob_polar(degree(x@outward[[v]]), r = 1.2)
+    if (!is.null(old) && id %in% old@id) {
+      kept <- old[id]
+      kept@label <- lb
+      kept@center <- center
+      kept@polar_just <- polar_just
+      return(kept)
+    }
+    ob_label(lb, center = center, polar_just = polar_just, id = id)
   }))
 }
 
@@ -1892,6 +1905,36 @@ S7::method(print, ob_path_diagram) <- function(x, ...) {
 #' Changes made by hand to the chosen parts (e.g., with `@color`) are
 #' replaced, because the parts are rebuilt. Other parts keep them.
 #'
+#' A setting that is a vector with one value for each chosen part gives
+#' each part its own value, in the order the parts were chosen (e.g.,
+#' `restyle(dg, "latent variances", color = c("red", "gold", "blue"))`).
+#' For settings whose value for one part is itself a vector (`gradient`,
+#' `shade`, `pattern`, `shadow`, `label.margin`, and `label.padding`), give
+#' a list with one for each part (e.g., `gradient = list(c("red", "gold"),
+#' c("red", "blue"))`); a vector is one value for all.
+#'
+#' Variables (latent and observed variables, error nodes, and intercept
+#' triangles) can be chosen too, by name or with keywords such as
+#' `"latent"`. Their settings are set on them as `@` would set them (e.g.,
+#' `fill`, `color`, `linewidth`, or `label`), so they must be properties of
+#' the variables; a setting with one value for each chosen variable gives
+#' each its own, in the order they were chosen. Settings that change their
+#' size or shape (e.g., `radius`, or `a` and `b` for observed variables)
+#' redraw the paths, variances, and covariances attached to them. Variables
+#' are moved with [place()], not with `restyle()`. When variables and other
+#' parts are chosen together, every setting must be a property of the
+#' variables.
+#'
+#' Labels are chosen with label keywords: `"latent labels"`, `"observed
+#' labels"`, and `"node labels"` for the names of variables; `"path
+#' labels"`, `"loading labels"`, `"regression labels"`, `"intercept
+#' labels"`, `"variance labels"`, and `"covariance labels"` for estimates;
+#' and `"error labels"` for the residual variances beside error nodes. Their
+#' settings are properties of [ob_label()] (e.g., `color`, `size`, `fill`,
+#' or `fontface`), and are kept when the parts are redrawn (e.g., by
+#' [place()]). The text of a variable's label is changed by choosing the
+#' variable (e.g., `restyle(dg, "visual", label = "Visual")`).
+#'
 #' The ends of paths and covariances can be set with `from` and `to` as
 #' anchors of their nodes: a named point of the node, such as `"north"` or
 #' `"northeast"`, or an angle, as a number of degrees, a [degree()],
@@ -1906,17 +1949,24 @@ S7::method(print, ob_path_diagram) <- function(x, ...) {
 #'   * their `id`s, in lavaan syntax (e.g., `"visual =~ x1"`, `"x4 ~ x1"`,
 #'     `"visual ~~ visual"`, `"visual ~~ textual"`, or `"e_x1 -> x1"` for a
 #'     path from an error node), as a character vector;
+#'   * the names of variables (e.g., `"visual"`, `"x1"`, `"e_x1"` for an
+#'     error node, or `"1_x1"` for an intercept triangle);
 #'   * one or more of these keywords: `"paths"` (all loadings, regressions,
 #'     and paths from error nodes), `"loadings"`, `"regressions"`, `"error
-#'     paths"`, `"variances"`, `"latent variances"`, `"observed variances"`,
-#'     and `"covariances"`, which can be mixed with `id`s in a character
-#'     vector;
-#'   * a <[`tidy-select`][dplyr::dplyr_tidy_select]> selection of the `id`s,
-#'     such as `starts_with("speed =~")` (the loadings of `speed`),
+#'     paths"`, `"intercepts"` (the paths from intercept triangles),
+#'     `"variances"`, `"latent variances"`, `"observed variances"`,
+#'     `"covariances"`; for variables, `"latent"`, `"observed"`, `"error
+#'     nodes"`, `"intercept nodes"`, and `"nodes"` (all of them); and for
+#'     labels, the label keywords below. Keywords can be mixed with `id`s
+#'     in a character vector. A variable named like a keyword (e.g.,
+#'     `"latent"`) is changed with `@`;
+#'   * a <[`tidy-select`][dplyr::dplyr_tidy_select]> selection of the `id`s
+#'     of paths, variances, and covariances (not variables), such as
+#'     `starts_with("speed =~")` (the loadings of `speed`),
 #'     `ends_with("~~ x1")`, `contains("=~") & !starts_with("g =~")`, or
 #'     `all_of(my_ids)`. Keywords cannot be used inside a selection.
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> new settings, passed to
-#'   the function that makes each part
+#'   the function that makes each part, or set on the chosen variables
 #' @returns the diagram, with the chosen parts rebuilt
 #' @seealso [path_diagram()]
 #' @export
@@ -1941,6 +1991,14 @@ S7::method(print, ob_path_diagram) <- function(x, ...) {
 #' # leaves visual at 30 degrees
 #' dg <- restyle(dg, "visual =~ x1", to = "north")
 #' dg <- restyle(dg, "visual ~~ textual", from = degree(30))
+#'
+#' # variables: a fill for each latent variable, and a new label
+#' dg <- restyle(dg, "latent", fill = c("#DEEFEC", "#FFF2E8"))
+#' dg <- restyle(dg, "visual", label = "Visual")
+#'
+#' # labels: bold names, and gray estimates on the loadings
+#' dg <- restyle(dg, "latent labels", fontface = "bold")
+#' dg <- restyle(dg, "loading labels", color = "gray30")
 #' ggdiagram(font_size = 14) + dg
 restyle <- function(x, id, ...) {
   if (!S7::S7_inherits(x, ob_path_diagram)) {
@@ -1952,12 +2010,301 @@ restyle <- function(x, id, ...) {
   if (length(settings) > 0 && (is.null(names(settings)) || any(!nzchar(names(settings))))) {
     cli::cli_abort("Every setting in {.arg ...} must be named (e.g., {.code looseness = 2}).")
   }
-  chosen <- path_select(x, rlang::enquo(id))
-
-  for (pid in chosen) {
-    x@recipes[[pid]]$settings[names(settings)] <- settings
+  chosen <- path_select(x, rlang::enquo(id), nodes = TRUE)
+  is_label <- startsWith(chosen, path_label_mark) |
+    startsWith(chosen, path_error_label_mark)
+  if (any(is_label)) {
+    x <- path_restyle_labels(x, chosen[is_label], settings)
   }
-  path_rebuild(x, chosen)
+  chosen <- chosen[!is_label]
+  is_node <- chosen %in% unlist(path_node_ids(x), use.names = FALSE)
+  if (any(is_node)) {
+    x <- path_restyle_nodes(x, chosen[is_node], settings)
+  }
+  connectors <- chosen[!is_node]
+  if (length(connectors) == 0) {
+    return(x)
+  }
+  # one value for each chosen connector gives each its own, in the order
+  # they were chosen; anything else goes to each whole
+  n <- length(connectors)
+  each <- path_each_part(settings, n)
+  for (i in seq_len(n)) {
+    s <- settings
+    s[each] <- lapply(settings[each], \(v) v[[i]])
+    x@recipes[[connectors[i]]]$settings[names(s)] <- s
+  }
+  path_rebuild(x, connectors)
+}
+
+# Settings whose value for one object is itself a vector or list (e.g., a
+# gradient is two or more colors), so that only a list gives one value for
+# each of several parts
+path_list_settings <- c(
+  "gradient", "shade", "pattern", "shadow", "label.margin", "label.padding"
+)
+
+#' Which settings of restyle() give each of `n` chosen parts its own value
+#'
+#' A setting does when it has one value for each part: a vector or a list
+#' of length `n` (not a matrix, data frame, or other object). For settings
+#' whose value for one part is already a vector (`path_list_settings`, such
+#' as `gradient`), only a list does, so that `gradient = c("red", "blue")`
+#' is one gradient for all.
+#' @returns a logical vector, one for each setting
+#' @keywords internal
+#' @noRd
+path_each_part <- function(settings, n) {
+  vapply(
+    names(settings),
+    \(nm) {
+      v <- settings[[nm]]
+      if (n <= 1 || length(v) != n || !is.null(dim(v)) || is.object(v)) {
+        return(FALSE)
+      }
+      if (nm %in% path_list_settings) is.list(v) else is.atomic(v) || is.list(v)
+    },
+    logical(1),
+    USE.NAMES = FALSE
+  )
+}
+
+# Label keywords of restyle() stand for the ids of the labelled parts with
+# these marks in front, so that they are not taken for the parts themselves
+path_label_mark <- "<label>"
+path_error_label_mark <- "<error label>"
+
+#' Set properties of labels chosen with restyle()
+#'
+#' Labels of variables and error labels are set as `@` would set them.
+#' Labels of paths, variances, and covariances are made again whenever
+#' their connector is, so their settings are kept with the connector's
+#' recipe and applied each time (path_rebuild()). A setting with one value
+#' for each chosen label gives each its own, in the order chosen.
+#' @param targets marked ids (`path_label_mark` or `path_error_label_mark`
+#'   in front)
+#' @keywords internal
+#' @noRd
+path_restyle_labels <- function(x, targets, settings, call = rlang::caller_env()) {
+  if (length(settings) == 0) {
+    return(x)
+  }
+  fixed <- intersect(names(settings), c("label", "center", "id"))
+  if (length(fixed) > 0) {
+    cli::cli_abort(
+      c(
+        "{.arg {fixed}} cannot be set on labels with a label keyword.",
+        i = "Change the text of a variable's label with {.code restyle(dg, \"visual\", label = \"Visual\")}."
+      ),
+      call = call
+    )
+  }
+  props <- S7::prop_names(ob_label("a"))
+  unknown <- setdiff(names(settings), props)
+  if (length(unknown) > 0) {
+    cli::cli_abort(
+      c(
+        "{.arg {unknown}} {?is not a property/are not properties} of labels.",
+        i = "Labels ({.cls ob_label}) have properties such as {.arg color}, {.arg size}, {.arg fill}, and {.arg fontface}."
+      ),
+      call = call
+    )
+  }
+  n <- length(targets)
+  for (nm in names(settings)) {
+    v <- settings[[nm]]
+    if (!is.null(v) && !(length(v) %in% c(1, n))) {
+      cli::cli_abort(
+        c(
+          "{.arg {nm}} must have length 1 or one value for each of the {n} labels chosen.",
+          i = "It has length {length(v)}."
+        ),
+        call = call
+      )
+    }
+  }
+  each <- path_each_part(settings, n)
+  setting_for <- \(i) {
+    s <- settings
+    s[each] <- lapply(settings[each], \(v) v[i])
+    s
+  }
+  node_parts <- path_node_ids(x)
+  rebuild <- character(0)
+  for (i in seq_len(n)) {
+    s <- setting_for(i)
+    if (startsWith(targets[i], path_error_label_mark)) {
+      id <- substring(targets[i], nchar(path_error_label_mark) + 1)
+      x@error_labels[id] <- path_set_label_props(x@error_labels[id], s, call)
+      next
+    }
+    id <- substring(targets[i], nchar(path_label_mark) + 1)
+    if (id %in% names(x@recipes)) {
+      x@recipes[[id]]$label_settings[names(s)] <- s
+      rebuild <- c(rebuild, id)
+      next
+    }
+    part <- names(node_parts)[vapply(node_parts, \(ids) id %in% ids, logical(1))][1]
+    node <- S7::prop(x, part)[id]
+    if (S7::S7_inherits(node@label, ob_label)) {
+      node@label <- path_set_label_props(node@label, s, call)
+      S7::prop(x, part)[id] <- node
+    }
+  }
+  if (length(rebuild) > 0) {
+    x <- path_rebuild(x, unique(rebuild), call = call)
+  }
+  x
+}
+
+#' Set properties of a label, as `@` would, taking a plain `NA` as the type
+#' of the property
+#' @keywords internal
+#' @noRd
+path_set_label_props <- function(lbl, settings, call = rlang::caller_env()) {
+  for (nm in names(settings)) {
+    v <- settings[[nm]]
+    if (is.logical(v) && length(v) > 0 && all(is.na(v))) {
+      old <- S7::prop(lbl, nm)
+      if (is.character(old) || is.numeric(old)) {
+        v <- methods::as(v, class(old)[1])
+      }
+    }
+    lbl <- tryCatch(
+      {
+        S7::prop(lbl, nm) <- v
+        lbl
+      },
+      error = function(e) {
+        cli::cli_abort(
+          "{.arg {nm}} could not be set on the labels.",
+          parent = e,
+          call = call
+        )
+      }
+    )
+  }
+  lbl
+}
+
+#' The ids of the nodes of a path diagram, by the part they are in
+#' @keywords internal
+#' @noRd
+path_node_ids <- function(x) {
+  parts <- c("latent", "observed", "errors", "intercepts")
+  ids <- lapply(parts, \(part) {
+    o <- S7::prop(x, part)
+    if (is.null(o)) character(0) else o@id
+  })
+  stats::setNames(ids, parts)
+}
+
+#' Set properties of nodes chosen with restyle()
+#'
+#' Settings are set on the nodes as `@` would set them, so they must be
+#' properties of the nodes. A setting with one value per chosen node gives
+#' each its own, in the order they were chosen. Settings that are not style
+#' properties (e.g., `radius`, `a`, `b`) can move the edges of the nodes, so
+#' the connectors attached to them are redrawn.
+#' @keywords internal
+#' @noRd
+path_restyle_nodes <- function(x, ids, settings, call = rlang::caller_env()) {
+  if (length(settings) == 0) {
+    return(x)
+  }
+  moving <- intersect(names(settings), c("center", "x", "y"))
+  if (length(moving) > 0) {
+    cli::cli_abort(
+      c(
+        "Variables are moved with {.fn place}, not {.fn restyle}.",
+        i = "{.fn restyle} was given {.arg {moving}} for {.val {ids}}."
+      ),
+      call = call
+    )
+  }
+  n <- length(ids)
+  for (nm in names(settings)) {
+    v <- settings[[nm]]
+    if (!is.null(v) && !(length(v) %in% c(1, n))) {
+      cli::cli_abort(
+        c(
+          "{.arg {nm}} must have length 1 or one value for each of the {n} variables chosen.",
+          i = "It has length {length(v)}."
+        ),
+        call = call
+      )
+    }
+  }
+  parts <- path_node_ids(x)
+  for (part in names(parts)) {
+    k <- which(ids %in% parts[[part]])
+    if (length(k) == 0) {
+      next
+    }
+    obj <- S7::prop(x, part)[ids[k]]
+    for (nm in names(settings)) {
+      if (!(nm %in% S7::prop_names(obj))) {
+        cli::cli_abort(
+          c(
+            "{.arg {nm}} cannot be set on variables.",
+            i = "{.cls {class(obj)[1]}} objects, such as {.val {ids[k][1]}}, have no {.arg {nm}} property.",
+            i = "To change only paths, variances, or covariances, choose them alone."
+          ),
+          call = call
+        )
+      }
+      v <- settings[[nm]]
+      if (path_each_part(settings[nm], n)) {
+        v <- v[k]
+      }
+      # a plain NA (e.g., `color = NA`) takes the type of the property, as
+      # constructors allow
+      if (is.logical(v) && length(v) > 0 && all(is.na(v))) {
+        old <- S7::prop(obj, nm)
+        if (is.character(old) || is.numeric(old)) {
+          v <- methods::as(v, class(old)[1])
+        }
+      }
+      obj <- tryCatch(
+        {
+          if (nm == "label" && !S7::S7_inherits(v, ob_label)) {
+            # text replaces the text of the label, keeping its style
+            if (S7::S7_inherits(obj@label, ob_label)) {
+              obj@label@label <- as.character(v)
+            } else {
+              obj@label <- ob_label(as.character(v), center = obj@center)
+            }
+          } else {
+            S7::prop(obj, nm) <- v
+          }
+          obj
+        },
+        error = function(e) {
+          cli::cli_abort(
+            "{.arg {nm}} could not be set on {.val {ids[k]}}.",
+            parent = e,
+            call = call
+          )
+        }
+      )
+    }
+    S7::prop(x, part)[ids[k]] <- obj
+  }
+  # sizes and shapes move the edges of the nodes, so what is attached to
+  # them is drawn again
+  reshaped <- setdiff(names(settings), c(S7::prop_names(ob_style()), "label"))
+  if (length(reshaped) > 0) {
+    vars <- unique(sub("^(e|1)_", "", ids))
+    attached <- names(x@recipes)[vapply(
+      x@recipes,
+      \(r) any(r$vars %in% vars),
+      logical(1)
+    )]
+    if (length(attached) > 0) {
+      x <- path_rebuild(x, attached)
+    }
+  }
+  x
 }
 
 #' Remove parts of a path diagram
@@ -2045,7 +2392,7 @@ omit <- function(x, id) {
 #' the ids
 #' @keywords internal
 #' @noRd
-path_select <- function(x, quo, call = rlang::caller_env()) {
+path_select <- function(x, quo, nodes = FALSE, call = rlang::caller_env()) {
   ids <- names(x@recipes)
   expr <- rlang::quo_get_expr(quo)
   if (rlang::quo_is_missing(quo)) {
@@ -2056,12 +2403,12 @@ path_select <- function(x, quo, call = rlang::caller_env()) {
     (rlang::is_call(expr, "c") &&
       all(vapply(as.list(expr)[-1], is.character, logical(1))))
   if (is_strings) {
-    return(path_restyle_ids(x, rlang::eval_tidy(quo), call = call))
+    return(path_restyle_ids(x, rlang::eval_tidy(quo), nodes = nodes, call = call))
   }
   if (rlang::is_symbol(expr) && !(rlang::as_string(expr) %in% ids)) {
     value <- tryCatch(rlang::eval_tidy(quo), error = function(e) NULL)
     if (is.character(value)) {
-      return(path_restyle_ids(x, value, call = call))
+      return(path_restyle_ids(x, value, nodes = nodes, call = call))
     }
   }
   data <- rlang::set_names(as.list(ids), ids)
@@ -2094,7 +2441,7 @@ path_select <- function(x, quo, call = rlang::caller_env()) {
 #' stand for
 #' @keywords internal
 #' @noRd
-path_restyle_ids <- function(x, id, call = rlang::caller_env()) {
+path_restyle_ids <- function(x, id, nodes = FALSE, call = rlang::caller_env()) {
   recipes <- x@recipes
   roles <- vapply(recipes, \(r) r$role, character(1))
   first_var <- vapply(recipes, \(r) r$vars[1], character(1))
@@ -2110,15 +2457,60 @@ path_restyle_ids <- function(x, id, call = rlang::caller_env()) {
     "observed variances" = names(recipes)[roles == "variance" & !(first_var %in% latent)],
     covariances = names(recipes)[roles == "covariance"]
   )
+  node_ids <- path_node_ids(x)
+  label_ids <- character(0)
+  if (nodes) {
+    all_nodes <- unlist(node_ids, use.names = FALSE)
+    lab <- \(ids) paste0(path_label_mark, ids)
+    error_lab <- if (is.null(x@error_labels)) character(0) else x@error_labels@id
+    label_keywords <- list(
+      "latent labels" = lab(node_ids$latent),
+      "observed labels" = lab(node_ids$observed),
+      "node labels" = lab(all_nodes),
+      "path labels" = lab(keywords$paths),
+      "loading labels" = lab(keywords$loadings),
+      "regression labels" = lab(keywords$regressions),
+      "intercept labels" = lab(keywords$intercepts),
+      "variance labels" = lab(keywords$variances),
+      "covariance labels" = lab(keywords$covariances),
+      "error labels" = paste0(path_error_label_mark, error_lab)
+    )
+    label_ids <- unique(unlist(label_keywords, use.names = FALSE))
+    keywords <- c(keywords, list(
+      latent = node_ids$latent,
+      observed = node_ids$observed,
+      "error nodes" = node_ids$errors,
+      "intercept nodes" = node_ids$intercepts,
+      nodes = all_nodes
+    ), label_keywords)
+  }
   out <- unlist(lapply(id, \(i) {
     if (i %in% names(keywords)) keywords[[i]] else i
   }), use.names = FALSE)
-  unknown <- setdiff(out, names(recipes))
+  known <- names(recipes)
+  if (nodes) {
+    known <- c(known, unlist(node_ids, use.names = FALSE), label_ids)
+  }
+  unknown <- setdiff(out, known)
+  is_variable <- unknown %in% unlist(node_ids, use.names = FALSE)
+  if (any(is_variable)) {
+    cli::cli_abort(
+      c(
+        "{.arg id} chose {cli::qty(sum(is_variable))} {?a variable/variables}, {.val {unknown[is_variable]}}, but only paths, variances, and covariances can be chosen here.",
+        i = "Change variables with {.fn restyle} or {.code @}, and move them with {.fn place}."
+      ),
+      call = call
+    )
+  }
   if (length(unknown) > 0) {
     cli::cli_abort(
       c(
         "{.arg id} has {cli::qty(length(unknown))} {?an id/ids} the diagram does not have: {.val {unknown}}.",
-        i = "Its ids are in lavaan syntax (e.g., {.val {names(recipes)[1]}}); keywords are {.val {names(keywords)}}."
+        i = if (nodes) {
+          "Paths, variances, and covariances have ids in lavaan syntax (e.g., {.val {names(recipes)[1]}}), and variables have their names (e.g., {.val {unlist(node_ids)[1]}}); keywords are {.val {names(keywords)}}."
+        } else {
+          "Its ids are in lavaan syntax (e.g., {.val {names(recipes)[1]}}); keywords are {.val {names(keywords)}}."
+        }
       ),
       call = call
     )
@@ -2128,25 +2520,35 @@ path_restyle_ids <- function(x, id, call = rlang::caller_env()) {
 
 # place ----
 
-#' Move a variable in a path diagram
+#' Move variables in a path diagram
 #'
 #' @description
-#' `place(x, id, from = , where = , sep = )` moves the node named `id` in a
+#' `place(x, id, from = , where = , sep = )` moves the nodes named `id` in a
 #' diagram made by [path_diagram()] next to `from`, as [place()] does for
-#' any shape, and redraws everything attached to it: its paths, variance,
-#' covariances, and error node. Its variance turns to point away from the
-#' variables it is connected to. Settings given with [restyle()] are kept.
+#' any shape, and redraws everything attached to them: their paths,
+#' variances, covariances, and error nodes. Their variances turn to point
+#' away from the variables they are connected to. Settings given with
+#' [restyle()] are kept.
 #'
-#' Give the name of the variable unnamed after the diagram, and name `from`
-#' (e.g., `place(dg, "x2", from = "visual", where = "left", sep = 2)`).
+#' Give the names of the variables unnamed after the diagram, and name
+#' `from` (e.g., `place(dg, "x2", from = "visual", where = "left", sep =
+#' 2)`). Several variables can be moved at once, each beside its own `from`
+#' (e.g., `place(dg, c("i", "s"), from = bind(c(box1, box2)), where =
+#' "above")`); `from`, `where`, and `sep` can have one value for all or one
+#' for each. Moving them at once is faster than one at a time, because what
+#' is attached to them is drawn once, from where they all end up. Names in
+#' `from` refer to where the variables are before any of them moves.
 #' @param x a diagram made by [path_diagram()]
 #' @param from the name of another variable in the diagram, or any shape or
-#'   point to place `id` beside
+#'   point to place `id` beside; or one of them for each variable moved
+#'   (names in a character vector, shapes or points combined with [bind()])
 #' @param where direction from `from`: numeric (degrees), an angle, or a
-#'   named direction (e.g., `"left"`, `"above"`, `"northwest"`)
-#' @param sep distance between the edges of `from` and the moved node
-#' @param ... the name of the variable to move (`id`)
-#' @returns the diagram, with the variable moved
+#'   named direction (e.g., `"left"`, `"above"`, `"northwest"`); one for
+#'   all, or one for each variable moved
+#' @param sep distance between the edges of `from` and the moved node; one
+#'   for all, or one for each variable moved
+#' @param ... the names of the variables to move (`id`)
+#' @returns the diagram, with the variables moved
 #' @name place_path_diagram
 #' @seealso [path_diagram()], [restyle()]
 #' @examples
@@ -2162,6 +2564,19 @@ path_restyle_ids <- function(x, id, call = rlang::caller_env()) {
 #'   place("x1", from = "x2", where = "above", sep = 0.1) |>
 #'   place("x3", from = "x2", where = "below", sep = 0.1)
 #' ggdiagram(font_size = 14) + dg
+#'
+#' # several at once: each factor above its own pair of indicators
+#' growth <- "
+#' i =~ 1*t1 + 1*t2 + 1*t3 + 1*t4
+#' s =~ 0*t1 + 1*t2 + 2*t3 + 3*t4
+#' "
+#' dg <- path_diagram(growth)
+#' pairs <- bind(c(
+#'   dg@observed[c("t1", "t2")]@bounding_box,
+#'   dg@observed[c("t3", "t4")]@bounding_box
+#' ))
+#' dg <- place(dg, c("i", "s"), from = pairs, where = "above", sep = 3)
+#' ggdiagram(font_size = 14) + dg
 NULL
 
 S7::method(
@@ -2175,12 +2590,13 @@ S7::method(
   # then a direction given unnamed fills `sep`), `sep` if `where` was.
   # `sep` is a number, so a character `sep` is the name.
   if (length(unnamed) == 0) {
-    # A string in `where` that is no direction is taken as the name, so that
-    # a misspelled name gets the error that lists the variables.
+    # Strings in `where` that are not all directions are taken as the
+    # names, so that a misspelled name gets the error that lists the
+    # variables.
     if (
       is.character(where) &&
-        length(where) == 1 &&
-        (where %in% x@layout$id || !(where %in% names(.namedpositions)))
+        length(where) > 0 &&
+        (any(where %in% x@layout$id) || !all(where %in% names(.namedpositions)))
     ) {
       dots <- list(where)
       if (is.character(sep)) {
@@ -2198,92 +2614,155 @@ S7::method(
   if (length(unnamed) != 1) {
     cli::cli_abort(
       c(
-        "Give the name of one variable to move, unnamed after the diagram.",
+        "Give the names of the variables to move, unnamed after the diagram.",
         i = "For example, {.code place(dg, \"x2\", from = \"visual\", where = \"left\")}."
       ),
       call = rlang::caller_env()
     )
   }
-  id <- dots[[unnamed]]
+  ids <- dots[[unnamed]]
   lay <- x@layout
-  if (!is.character(id) || length(id) != 1 || !(id %in% lay$id)) {
+  call <- rlang::caller_env()
+  if (!is.character(ids) || length(ids) == 0 || anyNA(ids) || !all(ids %in% lay$id)) {
+    bad <- if (is.character(ids)) setdiff(ids, lay$id) else ids
     cli::cli_abort(
       c(
-        "The variable to move must be the name of a variable in the diagram, not {.val {id}}.",
+        "The variables to move must be names of variables in the diagram, not {.val {bad}}.",
         i = "Its variables are {.val {lay$id}}."
       ),
-      call = rlang::caller_env()
+      call = call
     )
   }
-  part <- if (lay$type[lay$id == id] == "latent") "latent" else "observed"
-  if (is.character(from)) {
-    if (length(from) != 1 || !(from %in% lay$id)) {
+  if (anyDuplicated(ids)) {
+    cli::cli_abort(
+      "Each variable can be moved once, but {.val {unique(ids[duplicated(ids)])}} {?is/are} given more than once.",
+      call = call
+    )
+  }
+  n <- length(ids)
+  part_of <- \(v) if (lay$type[lay$id == v] == "latent") "latent" else "observed"
+  # one `from` for each variable (or one for all); names are looked up
+  # where the variables are before any of them moves
+  froms <- if (is.character(from)) {
+    if (!(length(from) %in% c(1, n)) || !all(from %in% lay$id)) {
       cli::cli_abort(
         c(
-          "{.arg from} must be the name of a variable in the diagram, not {.val {from}}.",
+          "{.arg from} must be the name of a variable in the diagram, or one name for each variable moved, not {.val {from}}.",
           i = "Its variables are {.val {lay$id}}."
         ),
-        call = rlang::caller_env()
+        call = call
       )
     }
-    from_part <- if (lay$type[lay$id == from] == "latent") "latent" else "observed"
-    from <- S7::prop(x, from_part)[from]
+    lapply(rep_len(from, n), \(f) S7::prop(x, part_of(f))[f])
+  } else if (n == 1) {
+    list(from)
+  } else {
+    fl <- unbind(from)
+    if (!(length(fl) %in% c(1, n))) {
+      cli::cli_abort(
+        c(
+          "{.arg from} must be one object, or one for each of the {n} variables moved.",
+          i = "It has {length(fl)}."
+        ),
+        call = call
+      )
+    }
+    rep_len(fl, n)
   }
-
-  moved <- place(S7::prop(x, part)[id], from = from, where = where, sep = sep)
-  # setting the node redraws what is attached to it (path_after_move())
-  S7::prop(x, part)[id] <- moved
+  for (arg in c("where", "sep")) {
+    v <- get(arg)
+    if (!(length(v) %in% c(1, n))) {
+      cli::cli_abort(
+        c(
+          "{.arg {arg}} must have length 1 or one value for each of the {n} variables moved.",
+          i = "It has length {length(v)}."
+        ),
+        call = call
+      )
+    }
+  }
+  pick <- \(v, i) if (length(v) == 1) v else v[i]
+  moved <- lapply(seq_len(n), \(i) {
+    place(
+      S7::prop(x, part_of(ids[i]))[ids[i]],
+      from = froms[[i]],
+      where = pick(where, i),
+      sep = pick(sep, i)
+    )
+  })
+  # setting the nodes of a part redraws what is attached to all of them
+  # at once (path_after_move())
+  parts <- vapply(ids, part_of, character(1))
+  for (part in unique(parts)) {
+    nodes <- S7::prop(x, part)
+    for (i in which(parts == part)) {
+      nodes[ids[i]] <- moved[[i]]
+    }
+    S7::prop(x, part) <- nodes
+  }
   x
 }
 
-#' After a node has moved: record its position, turn its variance (or error
-#' node) away from the variables it is connected to, move its error node
-#' and label, and redraw its connectors
+#' After nodes have moved: record their positions, turn their variances
+#' (or error nodes) away from the variables they are connected to, move
+#' their error nodes and labels, and redraw their connectors. Nodes moved
+#' together are all recorded first, so that each is redrawn once, from
+#' where all of them are.
+#' @param ids the ids of the nodes that moved
 #' @keywords internal
 #' @noRd
-path_after_move <- function(x, id) {
+path_after_move <- function(x, ids) {
   lay <- x@layout
-  part <- if (lay$type[lay$id == id] == "latent") "latent" else "observed"
-  moved <- S7::prop(x, part)[id]
   bends_before <- path_bends(x)
-  k <- match(id, lay$id)
-  x@layout$x[k] <- moved@center@x
-  x@layout$y[k] <- moved@center@y
+  node_of <- \(id) {
+    part <- if (lay$type[lay$id == id] == "latent") "latent" else "observed"
+    S7::prop(x, part)[id]
+  }
+  moved <- stats::setNames(lapply(ids, node_of), ids)
+  k <- match(ids, lay$id)
+  x@layout$x[k] <- vapply(moved, \(o) o@center@x, numeric(1))
+  x@layout$y[k] <- vapply(moved, \(o) o@center@y, numeric(1))
   # moved nodes are no longer in a layer
   x@layout$rank[k] <- NA_integer_
   x@layout$order[k] <- NA_integer_
 
-  # its variance (or error node) points away from the variables it is
-  # connected to by paths, to the nearest side
-  linked <- unique(unlist(lapply(x@recipes, \(r) {
-    if (r$role %in% c("loading", "regression") && id %in% r$vars) {
-      setdiff(r$vars, id)
+  errors_moved <- FALSE
+  for (id in ids) {
+    # its variance (or error node) points away from the variables it is
+    # connected to by paths, to the nearest side
+    linked <- unique(unlist(lapply(x@recipes, \(r) {
+      if (r$role %in% c("loading", "regression") && id %in% r$vars) {
+        setdiff(r$vars, id)
+      }
+    })))
+    if (length(linked) > 0) {
+      others <- x@layout[x@layout$id %in% linked, ]
+      angle <- atan2(
+        moved[[id]]@center@y - mean(others$y),
+        moved[[id]]@center@x - mean(others$x)
+      ) * 180 / pi
+      x@outward[[id]] <- (round(angle / 90) * 90) %% 360
     }
-  })))
-  if (length(linked) > 0) {
-    others <- x@layout[x@layout$id %in% linked, ]
-    angle <- atan2(
-      moved@center@y - mean(others$y),
-      moved@center@x - mean(others$x)
-    ) * 180 / pi
-    x@outward[[id]] <- (round(angle / 90) * 90) %% 360
-  }
 
-  # move its error node, if it has one, and its label
-  eid <- paste0("e_", id)
-  if (!is.null(x@errors) && eid %in% x@errors@id) {
-    x@errors[eid] <- place(
-      x@errors[eid],
-      from = moved,
-      where = x@outward[[id]],
-      sep = 0.75
-    )
+    # move its error node, if it has one
+    eid <- paste0("e_", id)
+    if (!is.null(x@errors) && eid %in% x@errors@id) {
+      x@errors[eid] <- place(
+        x@errors[eid],
+        from = moved[[id]],
+        where = x@outward[[id]],
+        sep = 0.75
+      )
+      errors_moved <- TRUE
+    }
+  }
+  if (errors_moved) {
     x@error_labels <- path_error_labels(x)
   }
 
   touched <- names(x@recipes)[vapply(
     x@recipes,
-    \(r) id %in% r$vars,
+    \(r) any(ids %in% r$vars),
     logical(1)
   )]
   # paths elsewhere that bent around the node where it was, or now would

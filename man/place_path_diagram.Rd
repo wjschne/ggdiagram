@@ -2,32 +2,40 @@
 % Please edit documentation in R/path_diagram.R
 \name{place_path_diagram}
 \alias{place_path_diagram}
-\title{Move a variable in a path diagram}
+\title{Move variables in a path diagram}
 \arguments{
 \item{x}{a diagram made by \code{\link[=path_diagram]{path_diagram()}}}
 
 \item{from}{the name of another variable in the diagram, or any shape or
-point to place \code{id} beside}
+point to place \code{id} beside; or one of them for each variable moved
+(names in a character vector, shapes or points combined with \code{\link[=bind]{bind()}})}
 
 \item{where}{direction from \code{from}: numeric (degrees), an angle, or a
-named direction (e.g., \code{"left"}, \code{"above"}, \code{"northwest"})}
+named direction (e.g., \code{"left"}, \code{"above"}, \code{"northwest"}); one for
+all, or one for each variable moved}
 
-\item{sep}{distance between the edges of \code{from} and the moved node}
+\item{sep}{distance between the edges of \code{from} and the moved node; one
+for all, or one for each variable moved}
 
-\item{...}{the name of the variable to move (\code{id})}
+\item{...}{the names of the variables to move (\code{id})}
 }
 \value{
-the diagram, with the variable moved
+the diagram, with the variables moved
 }
 \description{
-\code{place(x, id, from = , where = , sep = )} moves the node named \code{id} in a
+\code{place(x, id, from = , where = , sep = )} moves the nodes named \code{id} in a
 diagram made by \code{\link[=path_diagram]{path_diagram()}} next to \code{from}, as \code{\link[=place]{place()}} does for
-any shape, and redraws everything attached to it: its paths, variance,
-covariances, and error node. Its variance turns to point away from the
-variables it is connected to. Settings given with \code{\link[=restyle]{restyle()}} are kept.
+any shape, and redraws everything attached to them: their paths,
+variances, covariances, and error nodes. Their variances turn to point
+away from the variables they are connected to. Settings given with
+\code{\link[=restyle]{restyle()}} are kept.
 
-Give the name of the variable unnamed after the diagram, and name \code{from}
-(e.g., \code{place(dg, "x2", from = "visual", where = "left", sep = 2)}).
+Give the names of the variables unnamed after the diagram, and name
+\code{from} (e.g., \code{place(dg, "x2", from = "visual", where = "left", sep = 2)}). Several variables can be moved at once, each beside its own \code{from}
+(e.g., \code{place(dg, c("i", "s"), from = bind(c(box1, box2)), where = "above")}); \code{from}, \code{where}, and \code{sep} can have one value for all or one
+for each. Moving them at once is faster than one at a time, because what
+is attached to them is drawn once, from where they all end up. Names in
+\code{from} refer to where the variables are before any of them moves.
 }
 \examples{
 model <- "
@@ -41,6 +49,19 @@ dg <- path_diagram(fit) |>
   place("x2", from = "visual", where = "left", sep = 2) |>
   place("x1", from = "x2", where = "above", sep = 0.1) |>
   place("x3", from = "x2", where = "below", sep = 0.1)
+ggdiagram(font_size = 14) + dg
+
+# several at once: each factor above its own pair of indicators
+growth <- "
+i =~ 1*t1 + 1*t2 + 1*t3 + 1*t4
+s =~ 0*t1 + 1*t2 + 2*t3 + 3*t4
+"
+dg <- path_diagram(growth)
+pairs <- bind(c(
+  dg@observed[c("t1", "t2")]@bounding_box,
+  dg@observed[c("t3", "t4")]@bounding_box
+))
+dg <- place(dg, c("i", "s"), from = pairs, where = "above", sep = 3)
 ggdiagram(font_size = 14) + dg
 }
 \seealso{

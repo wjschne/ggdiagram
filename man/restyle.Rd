@@ -14,18 +14,24 @@ restyle(x, id, ...)
 \item their \code{id}s, in lavaan syntax (e.g., \code{"visual =~ x1"}, \code{"x4 ~ x1"},
 \code{"visual ~~ visual"}, \code{"visual ~~ textual"}, or \code{"e_x1 -> x1"} for a
 path from an error node), as a character vector;
+\item the names of variables (e.g., \code{"visual"}, \code{"x1"}, \code{"e_x1"} for an
+error node, or \code{"1_x1"} for an intercept triangle);
 \item one or more of these keywords: \code{"paths"} (all loadings, regressions,
-and paths from error nodes), \code{"loadings"}, \code{"regressions"}, \code{"error paths"}, \code{"variances"}, \code{"latent variances"}, \code{"observed variances"},
-and \code{"covariances"}, which can be mixed with \code{id}s in a character
-vector;
-\item a <\code{\link[dplyr:dplyr_tidy_select]{tidy-select}}> selection of the \code{id}s,
-such as \code{starts_with("speed =~")} (the loadings of \code{speed}),
+and paths from error nodes), \code{"loadings"}, \code{"regressions"}, \code{"error paths"}, \code{"intercepts"} (the paths from intercept triangles),
+\code{"variances"}, \code{"latent variances"}, \code{"observed variances"},
+\code{"covariances"}; for variables, \code{"latent"}, \code{"observed"}, \code{"error nodes"}, \code{"intercept nodes"}, and \code{"nodes"} (all of them); and for
+labels, the label keywords below. Keywords can be mixed with \code{id}s
+in a character vector. A variable named like a keyword (e.g.,
+\code{"latent"}) is changed with \code{@};
+\item a <\code{\link[dplyr:dplyr_tidy_select]{tidy-select}}> selection of the \code{id}s
+of paths, variances, and covariances (not variables), such as
+\code{starts_with("speed =~")} (the loadings of \code{speed}),
 \code{ends_with("~~ x1")}, \code{contains("=~") & !starts_with("g =~")}, or
 \code{all_of(my_ids)}. Keywords cannot be used inside a selection.
 }}
 
 \item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> new settings, passed to
-the function that makes each part}
+the function that makes each part, or set on the chosen variables}
 }
 \value{
 the diagram, with the chosen parts rebuilt
@@ -42,6 +48,32 @@ properties, such as \code{looseness}, \code{color}, \code{linetype}, or \code{la
 \details{
 Changes made by hand to the chosen parts (e.g., with \verb{@color}) are
 replaced, because the parts are rebuilt. Other parts keep them.
+
+A setting that is a vector with one value for each chosen part gives
+each part its own value, in the order the parts were chosen (e.g.,
+\code{restyle(dg, "latent variances", color = c("red", "gold", "blue"))}).
+For settings whose value for one part is itself a vector (\code{gradient},
+\code{shade}, \code{pattern}, \code{shadow}, \code{label.margin}, and \code{label.padding}), give
+a list with one for each part (e.g., \code{gradient = list(c("red", "gold"), c("red", "blue"))}); a vector is one value for all.
+
+Variables (latent and observed variables, error nodes, and intercept
+triangles) can be chosen too, by name or with keywords such as
+\code{"latent"}. Their settings are set on them as \code{@} would set them (e.g.,
+\code{fill}, \code{color}, \code{linewidth}, or \code{label}), so they must be properties of
+the variables; a setting with one value for each chosen variable gives
+each its own, in the order they were chosen. Settings that change their
+size or shape (e.g., \code{radius}, or \code{a} and \code{b} for observed variables)
+redraw the paths, variances, and covariances attached to them. Variables
+are moved with \code{\link[=place]{place()}}, not with \code{restyle()}. When variables and other
+parts are chosen together, every setting must be a property of the
+variables.
+
+Labels are chosen with label keywords: \code{"latent labels"}, \code{"observed labels"}, and \code{"node labels"} for the names of variables; \code{"path labels"}, \code{"loading labels"}, \code{"regression labels"}, \code{"intercept labels"}, \code{"variance labels"}, and \code{"covariance labels"} for estimates;
+and \code{"error labels"} for the residual variances beside error nodes. Their
+settings are properties of \code{\link[=ob_label]{ob_label()}} (e.g., \code{color}, \code{size}, \code{fill},
+or \code{fontface}), and are kept when the parts are redrawn (e.g., by
+\code{\link[=place]{place()}}). The text of a variable's label is changed by choosing the
+variable (e.g., \code{restyle(dg, "visual", label = "Visual")}).
 
 The ends of paths and covariances can be set with \code{from} and \code{to} as
 anchors of their nodes: a named point of the node, such as \code{"north"} or
@@ -73,6 +105,14 @@ dg <- restyle(dg, starts_with("textual =~"), color = "firebrick")
 # leaves visual at 30 degrees
 dg <- restyle(dg, "visual =~ x1", to = "north")
 dg <- restyle(dg, "visual ~~ textual", from = degree(30))
+
+# variables: a fill for each latent variable, and a new label
+dg <- restyle(dg, "latent", fill = c("#DEEFEC", "#FFF2E8"))
+dg <- restyle(dg, "visual", label = "Visual")
+
+# labels: bold names, and gray estimates on the loadings
+dg <- restyle(dg, "latent labels", fontface = "bold")
+dg <- restyle(dg, "loading labels", color = "gray30")
 ggdiagram(font_size = 14) + dg
 }
 \seealso{

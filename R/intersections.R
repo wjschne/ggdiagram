@@ -866,9 +866,12 @@ curve_params <- function(x) {
 #' Parameter values where a curve crosses the edge of a shape
 #'
 #' Drawn points on the edge are kept as they are; between drawn points on
-#' either side of the edge, the crossing is found by bisection on
-#' `inside()`, taking the side of the final bracket outside the shape (so
-#' that a trimmed connector has no points inside it). The crossing is as
+#' either side of the edge, the crossing is found by narrowing the bracket
+#' on `inside()`, taking the side of the final bracket outside the shape (so
+#' that a trimmed connector has no points inside it). Each step checks 64
+#' points of the bracket in one call to `inside()`, which is slow to call,
+#' so a bracket as narrow as doubles allow takes about 9 calls (bisection
+#' took up to 60). The crossing is as
 #' exact as `inside()` is: polygons and n-gons count points within about
 #' 1.5e-8 of an edge as on it. Values are in order along the curve.
 #' @param cp an element of `curve_params()`
@@ -889,13 +892,24 @@ curve_crossings <- function(cp, shape) {
     a <- tt[i]
     b <- tt[i + 1]
     sa <- s[i]
-    for (j in 1:60) {
-      m <- (a + b) / 2
-      sm <- side(m)
-      if (sm == 0) {
-        return(m)
+    for (j in 1:12) {
+      g <- seq(a, b, length.out = 66)[2:65]
+      sg <- side(g)
+      if (any(sg == 0)) {
+        return(g[which(sg == 0)[1]])
       }
-      if (sm == sa) a <- m else b <- m
+      # the first of the points on the other side, and the one before it
+      k <- which(sg != sa)[1]
+      if (is.na(k)) {
+        a <- g[64]
+      } else {
+        b <- g[k]
+        if (k > 1) a <- g[k - 1]
+      }
+      # t can run either way along the curve
+      if (abs(b - a) <= 4 * .Machine$double.eps * max(1, abs(a), abs(b))) {
+        break
+      }
     }
     # the end of the (now tiny) bracket outside the shape
     if (sa == -1) a else b

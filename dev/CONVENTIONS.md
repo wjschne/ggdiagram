@@ -64,6 +64,23 @@ it is not vectorized (CLASS-5) or built from a `<prefix>_props` list
 (CLASS-2). Its node properties have setters that redraw the connectors of
 a node that moved.
 
+Functions that choose parts of a diagram (`restyle()`, `omit()`,
+`align_labels()`) take ids, keywords, or a tidyselect selection. Connectors
+have ids in lavaan syntax (`"visual =~ x1"`) and keywords that name a kind
+of connector (`"loadings"`, `"latent variances"`, `"intercepts"` for the
+paths from intercept triangles). Nodes have their variable names
+(`"visual"`, `"e_x1"`, `"1_x1"`) and the keywords `"latent"`, `"observed"`,
+`"error nodes"`, `"intercept nodes"`, and `"nodes"`; only `restyle()` takes
+them. Labels are chosen only with keywords that end in `" labels"`
+(`"latent labels"`, `"loading labels"`, `"error labels"`, ...), and only
+by `restyle()`; their settings are `ob_label` properties, kept with the
+connector's recipe for connector labels. Keywords win over a variable with the same name. A tidyselect
+selection chooses among connectors only, because node names are prefixes
+of connector ids (`starts_with("x1")` would also match `"x1 ~~ x1"`).
+*Why:* connectors are rebuilt from recipes, so their settings are kept;
+nodes are not rebuilt, so `restyle()` sets their properties as `@` would,
+and a keyword for nodes must not be read as one for connectors.
+
 **CLASS-2: Properties are assembled from a `<prefix>_props` list.**
 Each shape file defines a list (e.g., `cr_props` for circles) with these
 parts, in this order, spliced into `properties` with `rlang::list2(!!!...)`:

@@ -482,3 +482,31 @@ test_that("an empty label is no label", {
   bz@label_sloped <- FALSE
   expect_length(as.geom(bz), 1)
 })
+
+test_that("ob_covariance() gives each pair its own theta, where, and looseness", {
+  x <- ob_circle(ob_point(c(0, 0, 4), 0))
+  y <- ob_circle(ob_point(c(4, 8, 8), 0))
+  one_by_one <- function(...) {
+    args <- list(...)
+    purrr::map(seq_along(unbind(x)), \(i) {
+      a <- lapply(args, \(v) if (length(v) == 1) v else v[i])
+      rlang::exec(ob_covariance, x[i], y[i], !!!a)@p[[1]]@xy
+    })
+  }
+  all_at_once <- \(...) purrr::map(ob_covariance(x, y, ...)@p, \(p) p@xy)
+  expect_equal(all_at_once(theta = c(45, 55, 70)), one_by_one(theta = c(45, 55, 70)))
+  expect_equal(all_at_once(looseness = c(1, 0.5, 2)), one_by_one(looseness = c(1, 0.5, 2)))
+  expect_equal(all_at_once(where = c(90, 60, 30)), one_by_one(where = c(90, 60, 30)))
+  expect_false(isTRUE(all.equal(
+    ob_covariance(x, y, theta = c(45, 70, 45))@p[[2]]@xy,
+    ob_covariance(x, y)@p[[2]]@xy
+  )))
+  # points too
+  px <- ob_point(c(0, 0), 0)
+  py <- ob_point(c(4, 8), 0)
+  expect_equal(
+    ob_covariance(px, py, theta = c(30, 60))@p[[2]]@xy,
+    ob_covariance(px[2], py[2], theta = 60)@p[[1]]@xy
+  )
+  expect_error(ob_covariance(x, y, theta = c(45, 60)), "same length")
+})

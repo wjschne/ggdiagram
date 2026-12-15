@@ -732,19 +732,19 @@ S7::method(ob_covariance, list(ob_point, ob_point)) <- function(
   }
 
   p <- purrr::pmap(
-    list(xx = unbind(x), yy = unbind(y), bb = unbind(bend)),
-    \(xx, yy, bb) {
-      if (is.null(where)) {
+    covariance_pairs(x, y, bend, theta, where, looseness),
+    \(xx, yy, bb, th, wh, lo) {
+      if (is.null(wh)) {
         d_xy <- yy - xx
-        x_angle <- d_xy@theta + theta
-        y_angle <- d_xy@theta + degree(180) - theta
+        x_angle <- d_xy@theta + th
+        y_angle <- d_xy@theta + degree(180) - th
       } else {
-        x_angle <- where
-        y_angle <- degree(180) - where
+        x_angle <- wh
+        y_angle <- degree(180) - wh
       }
       s <- xx
       e <- yy
-      m_dist <- looseness * (s - e)@r / 2
+      m_dist <- lo * (s - e)@r / 2
 
       bind(c(
         s,

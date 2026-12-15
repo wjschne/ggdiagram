@@ -292,6 +292,47 @@ covariance_connect <- function(
   ))
 }
 
+#' The arguments of each covariance, one per pair of objects
+#'
+#' `x`, `y`, `bend`, `theta`, `where`, and `looseness` are recycled to a
+#' common length (a length of 1 is recycled; other lengths must match), so
+#' that each curve gets its own (e.g., `theta = c(45, 60)`). `where` may be
+#' `NULL`.
+#' @returns a list for purrr::pmap(): `xx`, `yy`, `bb`, `th`, `wh`, `lo`
+#' @keywords internal
+#' @noRd
+covariance_pairs <- function(
+  x,
+  y,
+  bend,
+  theta,
+  where,
+  looseness,
+  call = rlang::caller_env()
+) {
+  l <- list(
+    xx = unbind(x),
+    yy = unbind(y),
+    bb = unbind(bend),
+    th = unbind(theta),
+    wh = if (is.null(where)) list(NULL) else unbind(where),
+    lo = as.list(looseness)
+  )
+  n <- lengths(l)
+  size <- max(n)
+  bad <- n != 1 & n != size
+  if (any(bad)) {
+    cli::cli_abort(
+      c(
+        "The arguments of {.fn ob_covariance} must have length 1 or the same length.",
+        i = "{.arg {c(x = 'x', y = 'y', bend = 'bend', theta = 'theta', where = 'where', looseness = 'looseness')[bad]}} {?has/have} length {.val {n[bad]}}, but the longest has {.val {size}}."
+      ),
+      call = call
+    )
+  }
+  lapply(l, \(e) if (length(e) == 1) rep(e, size) else e)
+}
+
 #' @name ob_covariance
 #' @export
 #' @rdname ob_covariance
@@ -331,23 +372,19 @@ S7::method(ob_covariance, list(centerpoint, centerpoint)) <- function(
   }
 
   p <- purrr::pmap(
-    .l = list(
-      xx = unbind(x),
-      yy = unbind(y),
-      bb = unbind(bend)
-    ),
-    .f = \(xx, yy, bb) {
-      if (is.null(where)) {
+    .l = covariance_pairs(x, y, bend, theta, where, looseness),
+    .f = \(xx, yy, bb, th, wh, lo) {
+      if (is.null(wh)) {
         d_xy <- yy@center - xx@center
-        x_angle <- d_xy@theta + theta
-        y_angle <- d_xy@theta + degree(180) - theta
+        x_angle <- d_xy@theta + th
+        y_angle <- d_xy@theta + degree(180) - th
       } else {
-        x_angle <- where
-        y_angle <- degree(180) - where
+        x_angle <- wh
+        y_angle <- degree(180) - wh
       }
       s <- xx@point_at(x_angle)
       e <- yy@point_at(y_angle)
-      m_dist <- looseness * (s - e)@r / 2
+      m_dist <- lo * (s - e)@r / 2
 
       bind(c(
         s,

@@ -458,10 +458,10 @@ test_that("place() takes a shape as from, and stops for bad input", {
   b <- place(dg, "x1", where = "left", from = "visual")
   expect_equal(a@observed["x1"]@center@xy, b@observed["x1"]@center@xy)
   expect_lt(a@observed["x1"]@center@x, dg@latent["visual"]@center@x)
-  expect_error(place(dg, "x99", from = "visual", where = "left"), "name of a variable")
+  expect_error(place(dg, "x99", from = "visual", where = "left"), "names of variables")
   expect_error(place(dg, "x99", from = "visual"), "not \"x99\"")
   expect_error(place(dg, "x1", from = "nope"), "must be the name of a variable")
-  expect_error(place(dg, from = "visual"), "one variable to move")
+  expect_error(place(dg, from = "visual"), "names of the variables to move")
 })
 
 # align_labels ----
@@ -1353,4 +1353,145 @@ test_that("moving a node rechecks the bends of paths that are not attached to it
   back <- spread
   back@latent["a"] <- dg@latent["a"]
   expect_true("g =~ r_5" %in% arcs(back))
+})
+
+test_that("restyle() sets properties of variables", {
+  skip_if_not_installed("lavaan")
+  fit <- lavaan::cfa(
+    "visual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6\nspeed =~ x7 + x8 + x9",
+    data = lavaan::HolzingerSwineford1939
+  )
+  dg <- path_diagram(fit)
+  # a keyword, a value for each variable, and a plain NA
+  d1 <- restyle(dg, "latent", fill = c("red", "gold", "blue"), color = NA)
+  expect_equal(d1@latent@fill, c("red", "gold", "blue"))
+  expect_true(all(is.na(d1@latent@color)))
+  # in the order chosen
+  d2 <- restyle(dg, c("speed", "visual"), fill = c("blue", "red"))
+  expect_equal(d2@latent[c("visual", "speed")]@fill, c("red", "blue"))
+  expect_equal(d2@latent["textual"]@fill, dg@latent["textual"]@fill)
+  # text replaces a label's text
+  d3 <- restyle(d1, "visual", label = "Visual")
+  expect_equal(d3@latent@label@label, c("Visual", "textual", "speed"))
+  # connectors are not rebuilt for styles, so their own changes are kept
+  dg2 <- dg
+  dg2@paths["visual =~ x1"]@color <- "green"
+  expect_equal(restyle(dg2, "x1", color = "gray40")@paths["visual =~ x1"]@color, "green")
+  # a change of size redraws what is attached
+  d4 <- restyle(dg, "x1", b = 1.5)
+  expect_gt(d4@paths["visual =~ x1"]@p2@y, dg@paths["visual =~ x1"]@p2@y + 0.4)
+  # variables and connectors together, with settings both accept
+  d5 <- restyle(dg, c("visual", "visual =~ x1"), color = "red")
+  expect_equal(d5@latent["visual"]@color, "red")
+  expect_equal(d5@paths["visual =~ x1"]@color, "red")
+  # kept when the variable moves
+  d6 <- place(d1, "visual", from = "textual", where = "left", sep = 2)
+  expect_equal(d6@latent["visual"]@fill, "red")
+  # error nodes
+  g <- path_diagram("y ~ x", residuals = "error")
+  expect_equal(restyle(g, "error nodes", fill = "gray90")@errors@fill, "gray90")
+  # what cannot be done
+  expect_error(restyle(dg, c("visual", "visual =~ x1"), looseness = 2), "cannot be set on variables")
+  expect_error(restyle(dg, "visual", center = ob_point(0, 0)), "place")
+  expect_error(restyle(dg, "latent", fill = c("a", "b")), "length 1 or one value")
+  expect_error(omit(dg, "visual"), "only paths, variances, and covariances")
+  expect_error(align_labels(dg, "visual"), "only paths, variances, and covariances")
+  # tidyselect chooses connectors only
+  d7 <- restyle(dg, starts_with("x1"), color = "red")
+  expect_equal(d7@observed["x1"]@color, dg@observed["x1"]@color)
+})
+
+test_that("place() moves several variables at once", {
+  m <- "
+  i =~ r_0 + r_1 + r_2 + r_3 + r_4 + r_5
+  s =~ r_0 + r_1 + r_2 + r_3 + r_4 + r_5
+  a =~ r_0 + r_1 + r_2 + r_3 + r_4 + r_5
+  "
+  dg <- path_diagram(m, rank_spacing = 7.5)
+  boxes <- bind(c(
+    dg@observed[c("r_0", "r_1")]@bounding_box,
+    dg@observed[c("r_2", "r_3")]@bounding_box,
+    dg@observed[c("r_4", "r_5")]@bounding_box
+  ))
+  one <- dg |>
+    place("i", from = boxes[1], where = "above", sep = 6.5) |>
+    place("s", from = boxes[2], where = "above", sep = 6.5) |>
+    place("a", from = boxes[3], where = "above", sep = 6.5)
+  all <- place(dg, c("i", "s", "a"), from = boxes, where = "above", sep = 6.5)
+  # the same diagram as moving them one at a time
+  expect_equal(all@layout, one@layout)
+  expect_equal(path_objects(all@paths), path_objects(one@paths))
+  expect_equal(path_objects(all@covariances), path_objects(one@covariances))
+  # where and sep for each, and names in from
+  f <- path_diagram("F =~ x1 + x2 + x3")
+  d <- place(f, c("x1", "x3"), from = "F", where = c("left", "right"), sep = 2)
+  lay <- d@layout
+  expect_lt(lay$x[lay$id == "x1"], lay$x[lay$id == "F"])
+  expect_gt(lay$x[lay$id == "x3"], lay$x[lay$id == "F"])
+  expect_equal(lay$y[lay$id == "x1"], lay$y[lay$id == "F"])
+  # the names can be given without naming where
+  expect_equal(place(f, c("x1", "x3"), from = "F")@layout, place(f, c("x1", "x3"), from = "F", where = "right")@layout)
+  # errors
+  expect_error(place(f, c("x1", "x1"), from = "F"), "more than once")
+  expect_error(place(f, c("x1", "zz"), from = "F"), "zz")
+  expect_error(place(f, c("x1", "x2", "x3"), from = boxes[1:2]), "one for each")
+  expect_error(place(f, c("x1", "x2"), from = "F", sep = c(1, 2, 3)), "length 1 or one value")
+})
+
+test_that("restyle() gives each chosen connector its own value of a vector", {
+  dg <- path_diagram("i =~ r_0 + r_1\ns =~ r_0 + r_1\na =~ r_0 + r_1")
+  ids <- paste(c("i", "s", "a"), "~~", c("i", "s", "a"))
+  d <- restyle(dg, "latent variances", color = c("red", "gold", "blue"))
+  expect_equal(d@variances[ids]@color, c("red", "gold", "blue"))
+  # in the order chosen
+  d <- restyle(dg, rev(ids), color = c("red", "gold", "blue"))
+  expect_equal(d@variances[ids]@color, c("blue", "gold", "red"))
+  # one value goes to all
+  d <- restyle(dg, "latent variances", color = "red")
+  expect_equal(d@variances[ids]@color, rep("red", 3))
+})
+
+test_that("restyle() styles labels with label keywords", {
+  skip_if_not_installed("lavaan")
+  fit <- lavaan::cfa(
+    "visual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6",
+    data = lavaan::HolzingerSwineford1939
+  )
+  dg <- path_diagram(fit)
+  d <- restyle(dg, "latent labels", color = "white")
+  expect_equal(d@latent@label@color, c("white", "white"))
+  expect_equal(d@observed@label@color, dg@observed@label@color)
+  expect_equal(restyle(dg, "latent labels", color = c("red", "blue"))@latent@label@color, c("red", "blue"))
+  # estimates keep their style when the diagram is redrawn
+  d <- restyle(dg, "loading labels", color = "firebrick", size = 9)
+  lb <- d@paths["visual =~ x2"]@label
+  expect_equal(c(lb@color, lb@size), c("firebrick", "9"))
+  moved <- place(d, "x2", from = "visual", where = "left", sep = 2)
+  expect_equal(moved@paths["visual =~ x2"]@label@color, "firebrick")
+  expect_equal(moved@variances["x2 ~~ x2"]@label@color, dg@variances["x2 ~~ x2"]@label@color)
+  # error labels keep their style when their node moves
+  e <- restyle(path_diagram(fit, residuals = "error"), "error labels", color = "gray50")
+  e <- place(e, "x1", from = "visual", where = "left", sep = 2)
+  expect_equal(unique(e@error_labels@color), "gray50")
+  # labels and variables together
+  both <- restyle(dg, c("latent", "latent labels"), color = "navy")
+  expect_equal(both@latent["visual"]@color, "navy")
+  expect_equal(both@latent["visual"]@label@color, "navy")
+  # what labels cannot take
+  expect_error(restyle(dg, "latent labels", looseness = 2), "not a property of labels")
+  expect_error(restyle(dg, "latent labels", label = "A"), "cannot be set on labels")
+  expect_error(restyle(dg, "latent labels", color = c("a", "b", "c")), "one value for each")
+})
+
+test_that("restyle() gives each chosen part its own gradient from a list", {
+  dg <- path_diagram("i =~ r_0 + r_1\ns =~ r_0 + r_1\na =~ r_0 + r_1\ni ~~ s + a\ns ~~ a")
+  grad_of <- \(d) lapply(path_objects(d@covariances), \(o) unlist(o@gradient))
+  d <- restyle(dg, "covariances", gradient = list(c("red", "gold"), c("red", "blue"), c("gold", "blue")))
+  expect_equal(grad_of(d), list(c("red", "gold"), c("red", "blue"), c("gold", "blue")))
+  # elements wrapped in lists too
+  d2 <- restyle(dg, "covariances", gradient = list(list(c("red", "gold")), list(c("red", "blue")), list(c("gold", "blue"))))
+  expect_equal(grad_of(d2), grad_of(d))
+  # a vector is one gradient for all, even with as many parts as colors
+  d3 <- restyle(dg, c("i ~~ s", "i ~~ a"), gradient = c("red", "gold"))
+  expect_equal(grad_of(d3)[1:2], list(c("red", "gold"), c("red", "gold")))
 })
