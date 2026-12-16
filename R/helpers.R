@@ -803,6 +803,147 @@ superscript <- function(
 }
 
 
+#' Replace names of Greek letters with Greek letters
+#'
+#' Names of Greek letters in text (e.g., `"eta_1"` or `"Sigma"`) become the
+#' letters (`"η_1"`, `"Σ"`). Lowercase names give lowercase
+#' letters, and capitalized names capital letters. `varepsilon`,
+#' `vartheta`, `varphi`, and `varsigma` give the variant forms, as in
+#' LaTeX.
+#'
+#' A name is replaced only where it is not part of a longer word: it may
+#' not follow a letter or be followed by a lowercase letter. So `"eta1"`,
+#' `"eta_1"`, and `"etaX"` change, but the letters of `"Beta"` (other than
+#' the whole name), `"Capitals"` (`pi`), and `"Stimulus"` (`mu`) do not, and
+#' `"theta"` and `"epsilon"` are read whole, not as `"th"` and `"eta"` or
+#' `"e"` and `"psilon"`.
+#'
+#' The function can be the `labels` of [path_diagram()] (e.g.,
+#' `path_diagram(m, labels = replace_greek_text)`).
+#' @param text character vector
+#' @param italic if `TRUE`, each Greek letter is italicized with markdown
+#'   (`*...*`), as [ob_label()] draws it. Most style guides (e.g., APA) set
+#'   Greek letters upright, the default.
+#' @returns a character vector the length of `text`
+#' @seealso [subscript()] for subscripts, as in `"η<sub>1</sub>"`
+#' @export
+#' @examples
+#' replace_greek_text(c("eta_1", "theta", "Sigma", "Capitals", "Stimulus"))
+#' replace_greek_text("alpha + beta", italic = TRUE)
+replace_greek_text <- function(text, italic = FALSE) {
+  if (!is.character(text)) {
+    cli::cli_abort(
+      "{.arg text} must be a character vector, not {.obj_type_friendly {text}}."
+    )
+  }
+  if (!rlang::is_bool(italic)) {
+    cli::cli_abort(
+      "{.arg italic} must be {.code TRUE} or {.code FALSE}, not {.obj_type_friendly {italic}}."
+    )
+  }
+  greek <- greek_letters
+  if (italic) {
+    greek[] <- paste0("*", greek, "*")
+  }
+  # longest names first, so that "epsilon" is not read as "e" and "psilon"
+  nms <- names(greek)[order(-nchar(names(greek)))]
+  pattern <- paste0(
+    "(?<![A-Za-z])(",
+    paste(nms, collapse = "|"),
+    ")(?![a-z])"
+  )
+  stringr::str_replace_all(text, pattern, \(m) unname(greek[m]))
+}
+
+#' Replace subscripts written with a separator by subscripts
+#'
+#' Names with a subscript written after a separator (e.g., `"x_1"`,
+#' `"x_12"`, or `"y_ij"`) become subscripts (`"x<sub>1</sub>"`,
+#' `"x<sub>12</sub>"`, `"y<sub>ij</sub>"`), made with [subscript()].
+#'
+#' A name is replaced only where it is one word of letters and digits, a
+#' separator, and a subscript matching `pattern`, with no letter, digit, or
+#' separator on either side. By default, a subscript is digits or one or two
+#' letters, so `"reading_speed"`, `"grade_4_score"`, and `"x_1_2"` are left
+#' alone. Text with no separator (e.g., `"x<sub>1</sub>"`) is left as it
+#' is.
+#'
+#' The function can be the `labels` of [path_diagram()], alone or after
+#' [replace_greek_text()] (e.g.,
+#' `labels = \(x) replace_subscript_text(replace_greek_text(x))`, which turns
+#' `"eta_1"` into `"η<sub>1</sub>"`).
+#' @param text character vector
+#' @param sep the separator before a subscript
+#' @param output Can be `markdown` (default) or `latex`, as in [subscript()]
+#' @param pattern a regular expression the whole subscript must match (by
+#'   default, digits or one or two letters). Use, e.g., `"[[:alnum:]]+"` for
+#'   any letters and digits.
+#' @returns a character vector the length of `text`
+#' @export
+#' @examples
+#' replace_subscript_text(c("x_1", "x_12", "y_ij", "reading_speed"))
+#' replace_subscript_text("y_1 = b_0 + b_1 * x_1")
+#' replace_subscript_text("x.1", sep = ".", output = "latex")
+replace_subscript_text <- function(
+  text,
+  sep = "_",
+  output = c("markdown", "latex"),
+  pattern = "[0-9]+|[A-Za-z]{1,2}"
+) {
+  if (!is.character(text)) {
+    cli::cli_abort(
+      "{.arg text} must be a character vector, not {.obj_type_friendly {text}}."
+    )
+  }
+  if (!rlang::is_string(sep) || !nzchar(sep)) {
+    cli::cli_abort(
+      "{.arg sep} must be a single string of at least one character, not {.obj_type_friendly {sep}}."
+    )
+  }
+  if (!rlang::is_string(pattern) || !nzchar(pattern)) {
+    cli::cli_abort(
+      "{.arg pattern} must be a single regular expression, not {.obj_type_friendly {pattern}}."
+    )
+  }
+  output <- rlang::arg_match(output)
+  s <- gsub("([][{}()+*^$|\\\\?.\\-])", "\\\\\\1", sep)
+  edge <- paste0("[\\p{L}\\p{N}]|", s)
+  regex <- paste0(
+    "(?<!", edge, ")",
+    "([\\p{L}\\p{N}]+)", s, "(", pattern, ")",
+    "(?!", edge, ")"
+  )
+  # `pattern` may have groups of its own, so the name and the subscript are
+  # split again at the separator
+  stringr::str_replace_all(text, regex, \(m) {
+    k <- regexpr(sep, m, fixed = TRUE)
+    base <- substr(m, 1, k - 1)
+    sub <- substr(m, k + nchar(sep), nchar(m))
+    subscript(base, sub, output = output)
+  })
+}
+
+#' Greek letters by name, lowercase and capital, with the variant forms
+#' named as in LaTeX
+#' @keywords internal
+#' @noRd
+greek_letters <- c(
+  alpha = "\u03b1", beta = "\u03b2", gamma = "\u03b3", delta = "\u03b4",
+  epsilon = "\u03b5", zeta = "\u03b6", eta = "\u03b7", theta = "\u03b8",
+  iota = "\u03b9", kappa = "\u03ba", lambda = "\u03bb", mu = "\u03bc",
+  nu = "\u03bd", xi = "\u03be", omicron = "\u03bf", pi = "\u03c0",
+  rho = "\u03c1", sigma = "\u03c3", tau = "\u03c4", upsilon = "\u03c5",
+  phi = "\u03c6", chi = "\u03c7", psi = "\u03c8", omega = "\u03c9",
+  varepsilon = "\u03f5", vartheta = "\u03d1", varphi = "\u03d5",
+  varsigma = "\u03c2",
+  Alpha = "\u0391", Beta = "\u0392", Gamma = "\u0393", Delta = "\u0394",
+  Epsilon = "\u0395", Zeta = "\u0396", Eta = "\u0397", Theta = "\u0398",
+  Iota = "\u0399", Kappa = "\u039a", Lambda = "\u039b", Mu = "\u039c",
+  Nu = "\u039d", Xi = "\u039e", Omicron = "\u039f", Pi = "\u03a0",
+  Rho = "\u03a1", Sigma = "\u03a3", Tau = "\u03a4", Upsilon = "\u03a5",
+  Phi = "\u03a6", Chi = "\u03a7", Psi = "\u03a8", Omega = "\u03a9"
+)
+
 #' Centering signed numbers
 #'
 #'

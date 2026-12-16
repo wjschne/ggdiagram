@@ -12,6 +12,7 @@ path_diagram(
   intercepts = NULL,
   signif = FALSE,
   labels = NULL,
+  path_labels = NULL,
   align_loadings = TRUE,
   observed = ob_observed,
   latent = ob_latent,
@@ -67,9 +68,22 @@ model), not those lavaan adds (e.g., with \code{meanstructure = TRUE});
 \item{signif}{if \code{TRUE}, stars mark estimates by their p-values (\code{*}
 below .05, \verb{**} below .01, \verb{***} below .001).}
 
-\item{labels}{a named character vector of node labels (e.g.,
-\code{c(x1 = "Visual<br>Perception")}); variables not named keep their
-names. Labels can use markdown, as in \code{\link[=ob_label]{ob_label()}}.}
+\item{labels}{node labels: a named character vector (e.g.,
+\code{c(x1 = "Visual<br>Perception")}), in which variables not named keep
+their names, or a function (or a formula, as in \code{\link[rlang:as_function]{rlang::as_function()}})
+that is given the names of all variables, observed and latent, and
+returns their labels (e.g., \verb{\\(x) gsub("_", " ", x)} or \code{~ toupper(.x)}).
+A function returning \code{NA} for a variable keeps its name. Labels can use
+markdown, as in \code{\link[=ob_label]{ob_label()}}.}
+
+\item{path_labels}{\code{NULL}, or a function (or a formula) that is given
+the text of the labels of all paths, variances, covariances,
+intercepts, and error nodes, as they would be shown (estimates such as
+\code{".85"}, or the names of parameters such as \code{"gamma_1"}), and returns
+their text (e.g., \code{path_labels = replace_greek_text}). It is applied
+before the layout makes room for the labels, and the text is kept when
+the diagram is redrawn (e.g., by \code{\link[=place]{place()}}). A function returning \code{NA}
+for a label keeps its text.}
 
 \item{align_loadings}{if \code{TRUE} (the default), the labels of loadings
 are lined up with \code{\link[=align_labels]{align_labels()}}, so that those between the same two

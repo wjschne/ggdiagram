@@ -411,13 +411,14 @@ g =~ Gv + Gc + Gs
 
 fit <- sem(m, data = d)
 
-# Labels: "VisualPerception" becomes "Visual<br>Perception"
+# Make the diagram, with labels split into lines between words:
+# "VisualPerception" becomes "Visual<br>Perception"
+dg <- path_diagram(
+  fit,
+  labels = \(x) gsub("([a-z])([A-Z])", "\\1<br>\\2", x),
+  residuals = "none"
+)
 o_names <- lavNames(fit, "ov")
-o_labels <- gsub("([a-z])([A-Z])", "\\1<br>\\2", o_names) |>
-  `names<-`(o_names)
-
-# Make the diagram
-dg <- path_diagram(fit, labels = o_labels, residuals = "none")
 
 # Color each factor, and each indicator like the factor it loads on most
 latent_colors <- c(g = "gray30", Gv = "#3B528B", Gs = "#21908C", Gc = "#5DC863")

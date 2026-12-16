@@ -797,9 +797,21 @@ path_variable_roles <- function(x) {
 #'   `TRUE` draws all of them, and `FALSE` none.
 #' @param signif if `TRUE`, stars mark estimates by their p-values (`*`
 #'   below .05, `**` below .01, `***` below .001).
-#' @param labels a named character vector of node labels (e.g.,
-#'   `c(x1 = "Visual<br>Perception")`); variables not named keep their
-#'   names. Labels can use markdown, as in [ob_label()].
+#' @param labels node labels: a named character vector (e.g.,
+#'   `c(x1 = "Visual<br>Perception")`), in which variables not named keep
+#'   their names, or a function (or a formula, as in [rlang::as_function()])
+#'   that is given the names of all variables, observed and latent, and
+#'   returns their labels (e.g., `\(x) gsub("_", " ", x)` or `~ toupper(.x)`).
+#'   A function returning `NA` for a variable keeps its name. Labels can use
+#'   markdown, as in [ob_label()].
+#' @param path_labels `NULL`, or a function (or a formula) that is given
+#'   the text of the labels of all paths, variances, covariances,
+#'   intercepts, and error nodes, as they would be shown (estimates such as
+#'   `".85"`, or the names of parameters such as `"gamma_1"`), and returns
+#'   their text (e.g., `path_labels = replace_greek_text`). It is applied
+#'   before the layout makes room for the labels, and the text is kept when
+#'   the diagram is redrawn (e.g., by [place()]). A function returning `NA`
+#'   for a label keeps its text.
 #' @param align_loadings if `TRUE` (the default), the labels of loadings
 #'   are lined up with [align_labels()], so that those between the same two
 #'   layers sit at the same height (or the same `x` when the layers run side
@@ -893,6 +905,7 @@ path_diagram <- function(
   intercepts = NULL,
   signif = FALSE,
   labels = NULL,
+  path_labels = NULL,
   align_loadings = TRUE,
   observed = ob_observed,
   latent = ob_latent,
@@ -932,19 +945,15 @@ path_diagram <- function(
     error_call = call
   )
   pt <- path_partable(model, call = call)
-  est <- path_estimate_labels(pt, estimates, signif, call = call)
+  path_text <- path_label_function(path_labels, call = call)
+  est <- path_text(path_estimate_labels(pt, estimates, signif, call = call))
   side_room <- switch(residuals, variance = 1.75, error = 2.25, none = 0)
   # variables whose intercepts go beside their variances (or error nodes),
   # diagonally, need room for them between their neighbors
   ints <- path_chosen_intercepts(pt, path_variables(pt), intercepts, call = call)
   roomy <- if (residuals == "none") character(0) else ints$lhs
   roomy_spacing <- spacing + 1
-  if (!is.null(labels) && (!is.character(labels) || is.null(names(labels)))) {
-    cli::cli_abort(
-      "{.arg labels} must be a named character vector, not {.obj_type_friendly {labels}}.",
-      call = call
-    )
-  }
+  labels <- path_node_labels(labels, path_variables(pt), call = call)
   node_label <- function(ids) {
     out <- ids
     hit <- ids %in% names(labels)
@@ -1078,7 +1087,7 @@ path_diagram <- function(
       signif,
       call = call
     )
-    int_est <- utils::tail(both, nrow(ints))
+    int_est <- path_text(utils::tail(both, nrow(ints)))
     x@intercepts <- path_bind(purrr::map(ints$lhs, \(v) {
       intercept(label = "1", id = paste0("1_", v))
     }))
@@ -1876,6 +1885,76 @@ path_estimate_labels <- function(
     out <- paste0(out, stars)
   }
   path_name_labels(pt, out)
+}
+
+#' A function applied to the text of the labels of connectors, from
+#' `path_labels` (the identity if it is `NULL`). Empty labels are left
+#' empty, and labels for which it returns `NA` keep their text.
+#' @keywords internal
+#' @noRd
+path_label_function <- function(path_labels, call = rlang::caller_env(), arg = "path_labels") {
+  if (is.null(path_labels)) {
+    return(identity)
+  }
+  if (!is.function(path_labels) && !rlang::is_formula(path_labels)) {
+    cli::cli_abort(
+      "{.arg {arg}} must be {.code NULL} or a function, not {.obj_type_friendly {path_labels}}.",
+      call = call
+    )
+  }
+  fn <- rlang::as_function(path_labels, call = call)
+  function(text) {
+    shown <- !is.na(text) & nzchar(text)
+    if (!any(shown)) {
+      return(text)
+    }
+    out <- fn(text[shown])
+    if (!is.character(out) || length(out) != sum(shown)) {
+      cli::cli_abort(
+        c(
+          "A function in {.arg {arg}} must return a character vector with one label for each label it is given.",
+          i = "Given {sum(shown)} label{?s}, it returned {.obj_type_friendly {out}} of length {length(out)}."
+        ),
+        call = call
+      )
+    }
+    keep <- is.na(out)
+    out[keep] <- text[shown][keep]
+    text[shown] <- out
+    text
+  }
+}
+
+#' Node labels as a named character vector: `labels` as given, or a
+#' function (or formula) applied to the names of all variables at once
+#' @keywords internal
+#' @noRd
+path_node_labels <- function(labels, vars, call = rlang::caller_env()) {
+  if (is.null(labels)) {
+    return(NULL)
+  }
+  if (is.function(labels) || rlang::is_formula(labels)) {
+    fn <- rlang::as_function(labels, call = call)
+    out <- fn(vars)
+    if (!is.character(out) || length(out) != length(vars)) {
+      cli::cli_abort(
+        c(
+          "A function in {.arg labels} must return a character vector with one label for each variable.",
+          i = "Given {length(vars)} variable name{?s}, it returned {.obj_type_friendly {out}} of length {length(out)}."
+        ),
+        call = call
+      )
+    }
+    out[is.na(out)] <- vars[is.na(out)]
+    return(stats::setNames(unname(out), vars))
+  }
+  if (!is.character(labels) || is.null(names(labels))) {
+    cli::cli_abort(
+      "{.arg labels} must be a named character vector or a function, not {.obj_type_friendly {labels}}.",
+      call = call
+    )
+  }
+  labels
 }
 
 #' The width and height of each variable's node, made at the origin with

@@ -95,6 +95,8 @@ reference:
       - ob_label
       - ob_latex
       - polar2just
+      - replace_greek_text
+      - replace_subscript_text
       - round_probability
       - signs_centered
       - subscript

@@ -1560,3 +1560,51 @@ test_that("path_diagram() keeps large nodes apart, and sep and rank_sep set the 
   expect_error(path_diagram(m, sep = -1), "sep")
   expect_error(path_diagram(m, rank_sep = "a"), "rank_sep")
 })
+
+test_that("path_diagram() takes a function or formula in labels", {
+  m <- "Visual =~ x_1 + x_2\nSpeed =~ x_3 + x_4"
+  node_labels <- function(dg) {
+    c(
+      stats::setNames(dg@observed@label@label, dg@observed@id),
+      stats::setNames(dg@latent@label@label, dg@latent@id)
+    )
+  }
+  dg <- path_diagram(m, labels = \(x) gsub("_", " ", x))
+  expect_equal(unname(node_labels(dg)[c("x_1", "Visual")]), c("x 1", "Visual"))
+  dg <- path_diagram(m, labels = ~ toupper(.x))
+  expect_equal(unname(node_labels(dg)[c("x_3", "Speed")]), c("X_3", "SPEED"))
+  # the function sees all names at once; NA keeps the name
+  dg <- path_diagram(m, labels = \(x) ifelse(startsWith(x, "x"), paste0("y", seq_along(x)), NA))
+  expect_equal(unname(node_labels(dg)["Visual"]), "Visual")
+  y <- node_labels(dg)[paste0("x_", 1:4)]
+  expect_true(all(grepl("^y[0-9]$", y)) && !anyDuplicated(y))
+  # a named vector works as before
+  dg <- path_diagram(m, labels = c(x_2 = "Second"))
+  expect_equal(unname(node_labels(dg)[c("x_2", "x_1")]), c("Second", "x_1"))
+  expect_error(path_diagram(m, labels = \(x) x[1]), "one label for each variable")
+  expect_error(path_diagram(m, labels = \(x) seq_along(x)), "one label for each variable")
+  expect_error(path_diagram(m, labels = "a"), "named character vector or a function")
+})
+
+test_that("path_diagram() applies path_labels to the text of connector labels", {
+  m <- "xi_1 =~ x_1 + x_2\neta_1 =~ y_1 + y_2\neta_1 ~ gamma_1 * xi_1\nxi_1 ~~ phi_1 * xi_1"
+  label_text <- function(dg, part) {
+    obs <- unbind(S7::prop(dg, part))
+    stats::setNames(
+      vapply(obs, \(o) if (S7::S7_inherits(o@label, ob_label)) o@label@label else NA_character_, character(1)),
+      vapply(obs, \(o) o@id, character(1))
+    )
+  }
+  dg <- path_diagram(m, path_labels = replace_greek_text)
+  expect_equal(unname(label_text(dg, "paths")["eta_1 ~ xi_1"]), "γ_1")
+  expect_equal(unname(label_text(dg, "variances")["xi_1 ~~ xi_1"]), "φ_1")
+  # the text is kept when the diagram is redrawn
+  moved <- place(dg, "eta_1", where = "right", from = "xi_1", sep = 3)
+  expect_equal(unname(label_text(moved, "paths")["eta_1 ~ xi_1"]), "γ_1")
+  # a formula, NA to keep a label, and error labels
+  dg <- path_diagram(m, path_labels = ~ ifelse(.x == "gamma_1", NA, toupper(.x)))
+  expect_equal(unname(label_text(dg, "paths")["eta_1 ~ xi_1"]), "gamma_1")
+  expect_equal(unname(label_text(dg, "variances")["xi_1 ~~ xi_1"]), "PHI_1")
+  expect_error(path_diagram(m, path_labels = "a"), "path_labels")
+  expect_error(path_diagram(m, path_labels = \(x) x[1]), "one label for each label")
+})

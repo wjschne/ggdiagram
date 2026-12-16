@@ -470,3 +470,57 @@ test_that("[<- keeps colors set to none apart from unset ones", {
   p["a"] <- ob_point(1, 0, color = NA, id = "a")
   expect_identical(p@color, c("transparent", "red"))
 })
+
+test_that("replace_greek_text() replaces whole names of Greek letters", {
+  expect_equal(
+    replace_greek_text(c("eta1", "eta_1", "etaX", "theta", "Beta", "epsilon", "Epsilon", "upsilon")),
+    c("η1", "η_1", "ηX", "θ", "Β", "ε", "Ε", "υ")
+  )
+  # names inside longer words are left alone
+  words <- c("Capitals", "Stimulus", "Continue", "Alphabet", "Reading", "Pizza", "Mutual")
+  expect_equal(replace_greek_text(words), words)
+  # several in one string, with markdown and the variant forms
+  expect_equal(replace_greek_text("alpha + beta_2*x"), "α + β_2*x")
+  expect_equal(replace_greek_text(c("varepsilon", "varphi", "Omega")), c("ϵ", "ϕ", "Ω"))
+  expect_equal(replace_greek_text("alpha + Sigma", italic = TRUE), "*α* + *Σ*")
+  # NA and empty input
+  expect_equal(replace_greek_text(c("psi", NA)), c("ψ", NA))
+  expect_equal(replace_greek_text(character(0)), character(0))
+  expect_error(replace_greek_text(1), "character vector")
+  expect_error(replace_greek_text("a", italic = NA), "TRUE")
+  # as the labels of a path diagram
+  dg <- path_diagram("eta_1 =~ y_1 + y_2", labels = replace_greek_text)
+  expect_equal(dg@latent@label@label, "η_1")
+})
+
+test_that("replace_subscript_text() makes subscripts of digits and short letters", {
+  expect_equal(
+    replace_subscript_text(c("x_1", "x_12", "y_ij", "y_t", "X1_2")),
+    c("x<sub>1</sub>", "x<sub>12</sub>", "y<sub>ij</sub>", "y<sub>t</sub>", "X1<sub>2</sub>")
+  )
+  # words joined by the separator, and several separators, are left alone
+  kept <- c("reading_speed", "grade_4_score", "x_1_2", "x_", "_1", "x<sub>1</sub>", "x1")
+  expect_equal(replace_subscript_text(kept), kept)
+  # several in one string
+  expect_equal(
+    replace_subscript_text("y_1 = b_0 + b_1 * x_1"),
+    "y<sub>1</sub> = b<sub>0</sub> + b<sub>1</sub> * x<sub>1</sub>"
+  )
+  # separators that are special in regular expressions, and LaTeX
+  expect_equal(replace_subscript_text(c("x.1", "x_1"), sep = "."), c("x<sub>1</sub>", "x_1"))
+  expect_equal(replace_subscript_text("x-12", sep = "-"), "x<sub>12</sub>")
+  expect_equal(replace_subscript_text("x_12", output = "latex"), "x_{12}")
+  # a wider pattern
+  expect_equal(replace_subscript_text("x_abc", pattern = "[[:alnum:]]+"), "x<sub>abc</sub>")
+  # Greek letters, and NA
+  expect_equal(
+    replace_subscript_text(replace_greek_text(c("eta_1", NA))),
+    c("η<sub>1</sub>", NA)
+  )
+  expect_error(replace_subscript_text(1), "character vector")
+  expect_error(replace_subscript_text("x", sep = ""), "sep")
+  expect_error(replace_subscript_text("x", output = "html"), "output")
+  dg <- path_diagram("eta_1 =~ y_1 + y_2", labels = \(x) replace_subscript_text(replace_greek_text(x)))
+  expect_equal(dg@latent@label@label, "η<sub>1</sub>")
+  expect_equal(sort(dg@observed@label@label), c("y<sub>1</sub>", "y<sub>2</sub>"))
+})
