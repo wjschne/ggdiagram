@@ -547,6 +547,9 @@ path_observed_half <- 1
 # the least gap between the nodes of neighboring variables, when `sep` (or
 # `rank_sep`) is not given
 path_min_sep <- 0.2
+# the defaults of `sep` and `rank_sep` in path_diagram(), for `NULL`
+path_default_sep <- 0.4
+path_default_rank_sep <- 2.55
 path_latent_half <- sqrt(.5 + sqrt(5) / 2) * sqrt(4 / pi)
 
 #' Estimated width and height of label text, in diagram units, for text
@@ -841,23 +844,22 @@ path_variable_roles <- function(x) {
 #'   `covariance` (e.g., `redefault(ob_covariance, looseness = 0.4)`) makes
 #'   it looser or tighter in proportion. To set one covariance exactly, use
 #'   [restyle()].
-#' @param spacing distance between the centers of neighboring variables in a
-#'   layer. A middle layer with three or more variables gets more (1.75
-#'   with variances, 2.25 with error nodes), so that the variances of those
-#'   between its ends fit between them. A layer whose path labels would
-#'   crowd (e.g., estimates with stars) gets up to half again as much; see
-#'   `align_loadings`. A layer whose nodes are too wide for `spacing` (e.g.,
-#'   larger shapes from `observed` or `latent`) is spread so that they are
-#'   at least 0.2 apart.
-#' @param rank_spacing distance between the centers of neighboring layers.
-#'   Layers whose nodes are too tall for it are spread so that they are at
-#'   least 0.2 apart.
-#' @param sep,rank_sep `NULL`, or the distance between the edges of
-#'   neighboring nodes in a layer (`sep`), and between neighboring layers
-#'   (`rank_sep`), as in [ob_array()]. Given, they replace `spacing` and
-#'   `rank_spacing`: each layer is spaced by its widest node plus `sep`, and
-#'   neighboring layers are `rank_sep` apart at their tallest nodes. The
-#'   extra room for variances and path labels is added as with `spacing`.
+#' @param sep,rank_sep the distance between the edges of neighboring nodes
+#'   in a layer (`sep`, 0.4), and between neighboring layers at their
+#'   tallest nodes (`rank_sep`, 2.55), as in [ob_array()]. Each layer is
+#'   spaced by its widest node plus `sep`, so larger shapes from `observed`
+#'   or `latent` keep the same gaps. A middle layer with three or more
+#'   variables gets more room (1.75 with variances, 2.25 with error nodes),
+#'   so that the variances of those between its ends fit between them, and
+#'   a layer whose path labels would crowd (e.g., estimates with stars) gets
+#'   up to half again as much; see `align_loadings`.
+#' @param spacing,rank_spacing `NULL`, or distances between centers instead:
+#'   of neighboring variables in a layer (`spacing`), and of neighboring
+#'   layers (`rank_spacing`). Given, they replace `sep` (or `rank_sep`),
+#'   which cannot be given with them; nodes too large for them are spread
+#'   so that they are at least 0.2 apart. With the default nodes, `spacing
+#'   = 2.4` and `rank_spacing = 5` give the default layout of a factor
+#'   model.
 #' @returns An [`ob_path_diagram`] object. Its parts are properties, read
 #'   and changed with `@` (e.g., `dg@paths@color <- "gray40"`), each `NULL`
 #'   if the model has none:
@@ -918,13 +920,13 @@ path_diagram <- function(
   path = redefault(connect, resect = 2),
   variance = ob_variance,
   covariance = redefault(ob_covariance, looseness = 0.8),
-  spacing = 2.4,
-  rank_spacing = 5,
-  sep = NULL,
-  rank_sep = NULL
+  sep = 0.4,
+  rank_sep = 2.55,
+  spacing = NULL,
+  rank_spacing = NULL
 ) {
   call <- rlang::current_env()
-  for (arg in c("sep", "rank_sep")) {
+  for (arg in c("sep", "rank_sep", "spacing", "rank_spacing")) {
     v <- get(arg)
     if (!is.null(v) && !(is.numeric(v) && length(v) == 1 && is.finite(v) && v >= 0)) {
       cli::cli_abort(
@@ -932,6 +934,33 @@ path_diagram <- function(
         call = call
       )
     }
+  }
+  # distances between centers, given, replace those between edges; the
+  # layout still takes a distance between centers for the room it adds
+  # (e.g., for intercepts), here the one that `sep` gives default nodes
+  if (!is.null(spacing)) {
+    if (!missing(sep)) {
+      cli::cli_abort(
+        "Give {.arg sep} (between edges) or {.arg spacing} (between centers), not both.",
+        call = call
+      )
+    }
+    sep <- NULL
+  } else {
+    sep <- sep %||% path_default_sep
+    spacing <- sep + 2 * path_observed_half
+  }
+  if (!is.null(rank_spacing)) {
+    if (!missing(rank_sep)) {
+      cli::cli_abort(
+        "Give {.arg rank_sep} (between edges) or {.arg rank_spacing} (between centers), not both.",
+        call = call
+      )
+    }
+    rank_sep <- NULL
+  } else {
+    rank_sep <- rank_sep %||% path_default_rank_sep
+    rank_spacing <- rank_sep + path_observed_half + path_latent_half
   }
   residuals <- false_to_none(
     residuals,

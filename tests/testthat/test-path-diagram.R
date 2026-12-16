@@ -1536,14 +1536,24 @@ test_that("path_diagram() keeps large nodes apart, and sep and rank_sep set the 
   gaps <- function(dg, ids) diff(sort(dg@layout$x[match(ids, dg@layout$id)]))
   rank_gap <- function(dg) diff(sort(unique(dg@layout$y)))
 
-  # the default layout is unchanged
+  # by default, nodes are 0.4 apart at their edges, and layers 2.55
   dg <- path_diagram(m, residuals = "none")
   expect_equal(gaps(dg, c("a", "b", "c")), c(2.4, 2.4))
-  expect_equal(rank_gap(dg), 5)
-
-  # nodes too wide for spacing are spread to the least gap
+  expect_equal(rank_gap(dg), 1 + path_latent_half + 2.55)
+  # wider nodes keep the gap
   dg <- path_diagram(m, residuals = "none", observed = wide)
+  expect_equal(gaps(dg, c("a", "b", "c")), c(2.9, 2.9))
+
+  # distances between centers instead, as before; nodes too wide for
+  # spacing are spread to the least gap
+  dg <- path_diagram(m, residuals = "none", spacing = 2.4, rank_spacing = 5)
+  expect_equal(gaps(dg, c("a", "b", "c")), c(2.4, 2.4))
+  expect_equal(rank_gap(dg), 5)
+  dg <- path_diagram(m, residuals = "none", observed = wide, spacing = 2.4)
   expect_equal(gaps(dg, c("a", "b", "c")), c(2.7, 2.7))
+  expect_error(path_diagram(m, sep = 1, spacing = 3), "not both")
+  expect_error(path_diagram(m, rank_sep = 1, rank_spacing = 3), "not both")
+  expect_error(path_diagram(m, spacing = "a"), "spacing")
 
   # sep is the distance between edges; rank_sep between layers
   dg <- path_diagram(m, residuals = "none", observed = wide, latent = tall, sep = 0.5, rank_sep = 2)

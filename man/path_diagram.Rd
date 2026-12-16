@@ -22,10 +22,10 @@ path_diagram(
   path = redefault(connect, resect = 2),
   variance = ob_variance,
   covariance = redefault(ob_covariance, looseness = 0.8),
-  spacing = 2.4,
-  rank_spacing = 5,
-  sep = NULL,
-  rank_sep = NULL
+  sep = 0.4,
+  rank_sep = 2.55,
+  spacing = NULL,
+  rank_spacing = NULL
 )
 }
 \arguments{
@@ -117,25 +117,22 @@ clear their variances at a \code{looseness} of 1, and the \code{looseness} of
 it looser or tighter in proportion. To set one covariance exactly, use
 \code{\link[=restyle]{restyle()}}.}
 
-\item{spacing}{distance between the centers of neighboring variables in a
-layer. A middle layer with three or more variables gets more (1.75
-with variances, 2.25 with error nodes), so that the variances of those
-between its ends fit between them. A layer whose path labels would
-crowd (e.g., estimates with stars) gets up to half again as much; see
-\code{align_loadings}. A layer whose nodes are too wide for \code{spacing} (e.g.,
-larger shapes from \code{observed} or \code{latent}) is spread so that they are
-at least 0.2 apart.}
+\item{sep, rank_sep}{the distance between the edges of neighboring nodes
+in a layer (\code{sep}, 0.4), and between neighboring layers at their
+tallest nodes (\code{rank_sep}, 2.55), as in \code{\link[=ob_array]{ob_array()}}. Each layer is
+spaced by its widest node plus \code{sep}, so larger shapes from \code{observed}
+or \code{latent} keep the same gaps. A middle layer with three or more
+variables gets more room (1.75 with variances, 2.25 with error nodes),
+so that the variances of those between its ends fit between them, and
+a layer whose path labels would crowd (e.g., estimates with stars) gets
+up to half again as much; see \code{align_loadings}.}
 
-\item{rank_spacing}{distance between the centers of neighboring layers.
-Layers whose nodes are too tall for it are spread so that they are at
-least 0.2 apart.}
-
-\item{sep, rank_sep}{\code{NULL}, or the distance between the edges of
-neighboring nodes in a layer (\code{sep}), and between neighboring layers
-(\code{rank_sep}), as in \code{\link[=ob_array]{ob_array()}}. Given, they replace \code{spacing} and
-\code{rank_spacing}: each layer is spaced by its widest node plus \code{sep}, and
-neighboring layers are \code{rank_sep} apart at their tallest nodes. The
-extra room for variances and path labels is added as with \code{spacing}.}
+\item{spacing, rank_spacing}{\code{NULL}, or distances between centers instead:
+of neighboring variables in a layer (\code{spacing}), and of neighboring
+layers (\code{rank_spacing}). Given, they replace \code{sep} (or \code{rank_sep}),
+which cannot be given with them; nodes too large for them are spread
+so that they are at least 0.2 apart. With the default nodes, \code{spacing = 2.4} and \code{rank_spacing = 5} give the default layout of a factor
+model.}
 }
 \value{
 An \code{\link{ob_path_diagram}} object. Its parts are properties, read
