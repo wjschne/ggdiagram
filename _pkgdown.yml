@@ -107,6 +107,8 @@ reference:
     contents:
       - arrowhead
       - set_default_arrowhead
+      - arrowhead_length
+      - set_default_arrowhead_length
   - title: "Plotting functions"
     desc: "Functions for plotting"
     contents:

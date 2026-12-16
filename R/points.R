@@ -716,7 +716,7 @@ S7::method(ob_covariance, list(ob_point, ob_point)) <- function(
   looseness = 1,
   arc_bend = NULL,
   arrow_head = the$arrow_head,
-  arrowhead_length = 7,
+  arrowhead_length = the$arrowhead_length,
   resect = 2,
   style = S7::class_missing,
   ...

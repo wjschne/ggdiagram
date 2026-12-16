@@ -340,7 +340,7 @@ ob_bezier <- S7::new_class(
     alpha = numeric(0),
     arrow_head = S7::class_missing,
     arrow_fins = S7::class_missing,
-    arrowhead_length = 7,
+    arrowhead_length = the$arrowhead_length,
     distort = character(0),
     force_arrow = logical(0),
     gradient = list(),

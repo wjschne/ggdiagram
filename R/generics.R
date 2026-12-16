@@ -89,7 +89,7 @@ ob_covariance <- S7::new_generic(
     looseness = 1,
     arc_bend = NULL,
     arrow_head = the$arrow_head,
-    arrowhead_length = 7,
+    arrowhead_length = the$arrowhead_length,
     resect = 2,
     style = S7::class_missing,
     ...
@@ -1017,7 +1017,7 @@ connect <- S7::new_generic(
     alpha = numeric(0),
     arrow_head = the$arrow_head,
     arrow_fins = list(),
-    arrowhead_length = 7,
+    arrowhead_length = the$arrowhead_length,
     length_head = numeric(0),
     length_fins = numeric(0),
     color = character(0),

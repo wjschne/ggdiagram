@@ -70,7 +70,7 @@ S7::method(connect, list(ob_point, ob_point)) <- function(
   alpha = numeric(0),
   arrow_head = the$arrow_head,
   arrow_fins = list(),
-  arrowhead_length = 7,
+  arrowhead_length = the$arrowhead_length,
   length_head = numeric(0),
   length_fins = numeric(0),
   color = character(0),

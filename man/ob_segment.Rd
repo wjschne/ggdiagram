@@ -12,7 +12,7 @@ ob_segment(
   alpha = numeric(0),
   arrow_head = class_arrowhead(ggarrow::arrow_head_minimal(90)),
   arrow_fins = list(),
-  arrowhead_length = 7,
+  arrowhead_length = the$arrowhead_length,
   distort = character(0),
   force_arrow = logical(0),
   gradient = list(),
@@ -54,7 +54,7 @@ ob_segment(
 
 \item{arrow_fins}{A 2-column matrix of polygon points}
 
-\item{arrowhead_length}{Determines the size of the arrow ornaments. This parameter becomes the \code{length} parameter in ggarrow functions. Numeric values set the ornament size relative to the linewidth. A \link[grid:unit]{grid::unit} value sets the ornament size in an absolute manner. Segments, paths, Bezier curves, arcs, and connectors default to 7.}
+\item{arrowhead_length}{Determines the size of the arrow ornaments. This parameter becomes the \code{length} parameter in ggarrow functions. Numeric values set the ornament size relative to the linewidth. A \link[grid:unit]{grid::unit} value sets the ornament size in an absolute manner. Segments, paths, Bezier curves, arcs, and connectors default to \code{\link[=arrowhead_length]{arrowhead_length()}}, which is 7 unless changed with \code{\link[=set_default_arrowhead_length]{set_default_arrowhead_length()}}.}
 
 \item{distort}{a character string associated with a ggarrow distort function (or a custom distort function with a distort prefix). If the custom function is \code{distort_mydistortion}, then the \code{distort} slot here should be \code{"mydistortion"}.}
 

@@ -284,10 +284,28 @@ class_arrowhead <- S7::new_class(
 )
 
 
-the$arrow_head <- class_arrowhead(arrowheadr::arrow_head_deltoid(
-  d = 2.3,
-  n = 100
-))
+#' The default arrowhead: a deltoid whose notch, where the shaft meets it,
+#' is at the origin. ggarrow cuts the shaft at the origin and points the head
+#' along the shaft there, so a head whose back reaches past the origin (as
+#' the plain deltoid's does, to x = -0.5) lies straight over a shaft that may
+#' still be curving, and meets a curved shaft at an angle. Scaled by 0.7 and
+#' moved forward by 0.3, the notch is at the origin; the `length` attribute
+#' (1 / 0.7) restores its size, so that it looks as before on straight lines.
+#' The shaft is cut 1 / 0.7 times as far back, so arrows on very short paths
+#' are dropped sooner.
+#' @keywords internal
+#' @noRd
+default_arrowhead <- function() {
+  m <- arrowheadr::arrow_head_deltoid(d = 2.3, n = 100) |>
+    arrowheadr::rescaler(0.7) |>
+    arrowheadr::nudger(c(0.3, 0))
+  attr(m, "length") <- 1 / 0.7
+  m
+}
+
+the$arrow_head <- class_arrowhead(default_arrowhead())
+
+the$arrowhead_length <- 7
 
 
 #' Return default arrowhead
@@ -313,10 +331,61 @@ arrowhead <- function() {
 #' @returns previous default arrowhead
 set_default_arrowhead <- function(m = NULL) {
   if (is.null(m)) {
-    m <- arrowheadr::arrow_head_deltoid(d = 2.3, n = 100)
+    m <- default_arrowhead()
   }
   old <- the$arrow_head
   the$arrow_head <- class_arrowhead(m)
+  invisible(old)
+}
+
+#' Return or set the default size of arrowheads
+#'
+#' `arrowhead_length()` returns the size that arrows are drawn with when
+#' `arrowhead_length` is not given (as an argument or in a style), and
+#' `set_default_arrowhead_length()` changes it for the current R session.
+#' It is 7 unless changed. Objects keep the size they were made with, so
+#' set it before making them. Smaller arrowheads fit tight curves, such as
+#' the loops of small variances, better.
+#'
+#' Arrows too short for their arrowheads are drawn with smaller arrowheads
+#' and fins, so that they are not left out. Only those arrows change, and
+#' how much depends on the size of the figure. Arrows that still do not fit
+#' (e.g., because `resect` leaves no room) are left out with a warning. To
+#' leave short arrows out instead of shrinking their heads, set
+#' `options(ggdiagram.shrink_arrowheads = FALSE)`.
+#' @param length the size of arrowheads: a number, relative to the width of
+#'   the line, or a [grid::unit()] for an absolute size. `NULL` restores 7.
+#' @returns `arrowhead_length()` returns the default size;
+#'   `set_default_arrowhead_length()` returns the previous default,
+#'   invisibly, so that it can be restored
+#' @seealso [set_default_arrowhead()] to change the arrowhead's shape
+#' @export
+#' @examples
+#' arrowhead_length()
+#' old <- set_default_arrowhead_length(5)
+#' ggdiagram() + connect(ob_circle(), ob_circle(ob_point(3, 0)))
+#' # restore the previous default
+#' set_default_arrowhead_length(old)
+arrowhead_length <- function() {
+  the$arrowhead_length
+}
+
+#' @rdname arrowhead_length
+#' @export
+set_default_arrowhead_length <- function(length = NULL) {
+  length <- length %||% 7
+  if (
+    !((is.numeric(length) || grid::is.unit(length)) &&
+      base::length(length) == 1 &&
+      !is.na(length) &&
+      (grid::is.unit(length) || length > 0))
+  ) {
+    cli::cli_abort(
+      "{.arg length} must be one positive number or a {.cls unit}, not {.obj_type_friendly {length}}."
+    )
+  }
+  old <- the$arrowhead_length
+  the$arrowhead_length <- length
   invisible(old)
 }
 

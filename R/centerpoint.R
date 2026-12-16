@@ -209,7 +209,7 @@ S7::method(ob_variance, centerpoint) <- function(
   # The generic has put the defaults of unsupplied arguments beneath
   # `style`; the variance's own linewidth and arrowhead length go there too,
   # so that supplied arguments, `style`, and `...` override them (ARG-2a)
-  style <- ob_style(linewidth = 0.5, arrowhead_length = 7) + style
+  style <- ob_style(linewidth = 0.5, arrowhead_length = the$arrowhead_length) + style
 
   rlang::inject(ob_bezier(
     p = p,
@@ -356,7 +356,7 @@ S7::method(ob_covariance, list(centerpoint, centerpoint)) <- function(
   looseness = 1,
   arc_bend = NULL,
   arrow_head = the$arrow_head,
-  arrowhead_length = 7,
+  arrowhead_length = the$arrowhead_length,
   resect = 2,
   style = S7::class_missing,
   ...

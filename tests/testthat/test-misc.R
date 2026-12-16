@@ -82,6 +82,42 @@ test_that(desc = "class_arrowhead", {
   expect_equal(unclass(arrowhead())[[1]], default_matrix)
 })
 
+test_that("set_default_arrowhead_length() sets the default size of arrowheads", {
+  expect_equal(arrowhead_length(), 7)
+  old <- set_default_arrowhead_length(5)
+  on.exit(set_default_arrowhead_length(old))
+  expect_equal(old, 7)
+  expect_equal(arrowhead_length(), 5)
+  c1 <- ob_circle()
+  c2 <- ob_circle(ob_point(3, 0))
+  expect_equal(ob_segment(ob_point(), ob_point(1, 0))@arrowhead_length, 5)
+  expect_equal(connect(c1, c2)@arrowhead_length, 5)
+  expect_equal(connect(c1, c2, arc_bend = 0.3)@arrowhead_length, 5)
+  expect_equal(ob_variance(c1)@arrowhead_length, 5)
+  expect_equal(ob_covariance(c1, c2)@arrowhead_length, 5)
+  expect_equal(ob_path(ob_point(c(0, 1, 2), c(0, 1, 0)))@arrowhead_length, 5)
+  expect_equal(ob_bezier(ob_point(c(0, 1, 2), c(0, 1, 0)))@arrowhead_length, 5)
+  expect_equal(ob_arc(ob_point(), start = 0, end = 90)@arrowhead_length, 5)
+  # an argument and a style still win over it
+  expect_equal(connect(c1, c2, arrowhead_length = 9)@arrowhead_length, 9)
+  expect_equal(connect(c1, c2, style = ob_style(arrowhead_length = 4))@arrowhead_length, 4)
+  expect_equal(ob_variance(c1, style = ob_style(arrowhead_length = 4))@arrowhead_length, 4)
+  # objects keep the size they were made with
+  s <- connect(c1, c2)
+  set_default_arrowhead_length(6)
+  expect_equal(s@arrowhead_length, 5)
+  # a unit is accepted; NULL restores 7
+  set_default_arrowhead_length(grid::unit(3, "mm"))
+  expect_true(grid::is.unit(arrowhead_length()))
+  expect_true(grid::is.unit(connect(c1, c2)@arrowhead_length))
+  set_default_arrowhead_length()
+  expect_equal(arrowhead_length(), 7)
+  expect_error(set_default_arrowhead_length(-1), "positive number")
+  expect_error(set_default_arrowhead_length(c(1, 2)), "positive number")
+  expect_error(set_default_arrowhead_length("a"), "positive number")
+  expect_error(set_default_arrowhead_length(NA_real_), "positive number")
+})
+
 
 test_that(desc = "assign_data", {
   p <- ob_point(1, c(2, 2.4))
@@ -523,4 +559,63 @@ test_that("replace_subscript_text() makes subscripts of digits and short letters
   dg <- path_diagram("eta_1 =~ y_1 + y_2", labels = \(x) replace_subscript_text(replace_greek_text(x)))
   expect_equal(dg@latent@label@label, "η<sub>1</sub>")
   expect_equal(sort(dg@observed@label@label), c("y<sub>1</sub>", "y<sub>2</sub>"))
+})
+
+test_that("arrows too short for their arrowheads get smaller heads, or a warning", {
+  skip_if_not_installed("svglite")
+  withr::local_options(rlib_warning_verbosity = "verbose")
+  # draws `obj` on a 4 x 4 in device where 1 unit is 1 in; returns whether
+  # any arrow was drawn
+  draw <- function(obj) {
+    p <- suppressMessages(ggdiagram() + obj +
+      ggplot2::coord_equal(xlim = c(-2, 2), ylim = c(-2, 2), expand = FALSE))
+    f <- withr::local_tempfile(fileext = ".svg")
+    svglite::svglite(f, width = 4, height = 4)
+    tryCatch(print(p), finally = grDevices::dev.off())
+    grepl("<path", paste(readLines(f, warn = FALSE), collapse = ""))
+  }
+  short <- "too short for"
+  tiny <- connect(ob_point(0, 0), ob_point(0.1, 0))
+  # heads are made smaller so the arrow is drawn
+  expect_no_warning(expect_true(draw(tiny)))
+  expect_no_warning(expect_true(draw(
+    connect(ob_point(0, 0), ob_point(0.1, 0), gradient = c("red", "blue"))
+  )))
+  # a gap (resect) at each end that leaves no room is still left out
+  expect_warning(draw(ob_covariance(ob_point(0, 0), ob_point(0.1, 0))), short)
+  # without shrinking, short arrows are left out with a warning
+  withr::with_options(list(ggdiagram.shrink_arrowheads = FALSE), {
+    expect_warning(expect_false(draw(tiny)), "1 arrow is too short")
+    expect_no_warning(draw(connect(ob_point(0, 0), ob_point(1, 0))))
+    expect_warning(
+      draw(connect(ob_point(c(0, 0), c(0, 1)), ob_point(c(0.1, 0.1), c(0, 1)))),
+      "2 arrows are too short"
+    )
+    # curves are cut in a straight line from their ends, as ggarrow does
+    expect_warning(
+      draw(ob_variance(ob_circle(radius = 0.1), theta = 30, looseness = 0.8)),
+      short
+    )
+    expect_no_warning(draw(ob_variance(ob_circle(radius = 0.5))))
+    # forced arrows are drawn, so there is nothing to warn about
+    expect_no_warning(draw(connect(ob_point(0, 0), ob_point(0.1, 0), force_arrow = TRUE)))
+    # a smaller arrowhead fits
+    expect_no_warning(draw(connect(ob_point(0, 0), ob_point(0.1, 0), arrowhead_length = 1)))
+  })
+})
+
+test_that("line_used_up() follows ggarrow's straight-line resection", {
+  x <- c(0, 5, 10)
+  y <- c(0, 0, 0)
+  expect_false(line_used_up(x, y, start = 4, end = 4))
+  expect_true(line_used_up(x, y, start = 6, end = 6))
+  expect_true(line_used_up(x, y, start = 0, end = 11))
+  expect_false(line_used_up(x, y, start = 0, end = 0))
+  # a loop whose ends are close: the far point keeps it until the cut
+  # reaches it
+  x <- c(0, 0, 5, 10, 10)
+  y <- c(0, 5, 8, 5, 0)
+  expect_false(line_used_up(x, y, start = 5, end = 5))
+  expect_true(line_used_up(x, y, start = 0, end = 12))
+  expect_true(line_used_up(0, 0, 0, 0))
 })

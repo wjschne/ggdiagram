@@ -1598,27 +1598,29 @@ GeomArrowSegmentGradient <- ggplot2::ggproto(
       sep = sep,
       distort = distort
     )
-    if (length(gradient) < 2L) {
-      return(grob)
+    if (length(gradient) > 1L) {
+      grob <- gradient_arrows(
+        grob,
+        gradient,
+        stops %||% seq(0, 1, length.out = length(gradient)),
+        space
+      )
     }
-    gradient_arrows(
-      grob,
-      gradient,
-      stops %||% seq(0, 1, length.out = length(gradient)),
-      space
-    )
+    # outermost, so arrowheads are fitted before the gradient is placed
+    check_short_arrows(grob)
   }
 )
 
-#' Use the gradient geom only when a gradient is specified
+#' The geom ggdiagram draws straight arrows with: ggarrow's, with a gradient
+#' when one is specified, and a warning when arrows are too short for their
+#' arrowheads (check_short_arrows())
 #' @keywords internal
 #' @noRd
 geom_arrow_segment_maybe_gradient <- function(..., gradient = NULL) {
-  if (length(gradient) > 1L) {
-    geom_arrow_segment_gradient(..., gradient = gradient)
-  } else {
-    ggarrow::geom_arrow_segment(...)
-  }
+  geom_arrow_segment_gradient(
+    ...,
+    gradient = if (length(gradient) > 1L) gradient
+  )
 }
 
 #' Expand a gradient into many stops interpolated in a perceptual color space
@@ -1853,6 +1855,233 @@ shaft_setbacks <- function(x, i, first, last) {
   )
 }
 
+#' Mark arrow grobs so that drawing them checks for arrows too short for
+#' their arrowheads (makeContent.ggdiagram_arrow_check())
+#' @keywords internal
+#' @noRd
+check_short_arrows <- function(x) {
+  if (inherits(x, "arrow_path")) {
+    class(x) <- unique(c("ggdiagram_arrow_check", class(x)))
+    return(x)
+  }
+  if (inherits(x, "gTree")) {
+    x$children[] <- lapply(x$children, check_short_arrows)
+  }
+  x
+}
+
+#' Whether ggarrow leaves out a line cut back from both ends
+#'
+#' Follows ggarrow's resection: from the end, the points closer to the end
+#' than the cut (in a straight line, not along the line) are removed, and the
+#' line ends where it crosses that distance; then the same from the start.
+#' The arrow is left out when every point is removed at either end.
+#' @param x,y the points of one line, in mm
+#' @param start,end the cuts at the start (fins) and end (head), in mm
+#' @returns `TRUE` if the line is used up
+#' @keywords internal
+#' @noRd
+line_used_up <- function(x, y, start, end) {
+  n <- length(x)
+  if (n < 2L) {
+    return(TRUE)
+  }
+  if (end > 0) {
+    d <- sqrt((x - x[n])^2 + (y - y[n])^2)
+    far <- which(d >= end)
+    if (length(far) == 0L) {
+      return(TRUE)
+    }
+    k <- max(far)
+    if (k < n) {
+      t <- (d[k] - end) / (d[k] - d[k + 1L])
+      nx <- x[k] + t * (x[k + 1L] - x[k])
+      ny <- y[k] + t * (y[k + 1L] - y[k])
+      x <- c(x[seq_len(k)], nx)
+      y <- c(y[seq_len(k)], ny)
+    }
+  }
+  if (start > 0) {
+    d <- sqrt((x - x[1L])^2 + (y - y[1L])^2)
+    if (!any(d >= start)) {
+      return(TRUE)
+    }
+  }
+  FALSE
+}
+
+#' Find the arrows of an arrow grob that ggarrow will leave out
+#'
+#' ggarrow cuts each arrow's line back from the head and from the fins by
+#' the length of each (and by `resect`), and leaves out an arrow whose line
+#' is used up, unless `force_arrow` is set (line_used_up()). Whether that
+#' happens depends on the size of the figure, because arrowheads are sized
+#' in mm, so it is checked when the arrow is drawn.
+#' @param x an `arrow_path` grob, drawn in its viewport
+#' @returns `NULL` if no arrow is left out, else a list with `which` (the
+#'   arrows left out), the points `px` and `py` in mm, and each arrow's
+#'   `first` and `last` point
+#' @keywords internal
+#' @noRd
+find_short_arrows <- function(x) {
+  if (
+    isTRUE(any(x$force_arrow)) ||
+      (is.null(x$arrow_head) && is.null(x$arrow_fins))
+  ) {
+    return(NULL)
+  }
+  tryCatch(
+    {
+      len <- vctrs::field(x$id_rle, "length")
+      n <- length(len)
+      px <- grid::convertX(x$x, "mm", valueOnly = TRUE)
+      py <- grid::convertY(x$y, "mm", valueOnly = TRUE)
+      last <- cumsum(len)
+      first <- last - len + 1L
+      # The cuts depend only on which head, fins, lengths, resections, and
+      # justification an arrow takes (each recycled by arrow) and on the
+      # width of its line at its ends, so they are worked out once for each
+      # combination.
+      width <- grid::convertWidth(x$shaft_width, "mm", valueOnly = TRUE)
+      pick <- \(v, i) if (length(v) == 0L) 0L else min(i, length(v))
+      n_orn <- \(o) if (is.list(o) && !is.matrix(o)) length(o) else 1L
+      key <- vapply(seq_len(n), \(i) {
+        paste(
+          min(i, n_orn(x$arrow_head)), min(i, n_orn(x$arrow_fins)),
+          pick(x$length_head, i), pick(x$length_fins, i),
+          pick(x$resect$head, i), pick(x$resect$fins, i),
+          pick(x$justify, i),
+          width[pick(width, last[i])], width[pick(width, first[i])]
+        )
+      }, character(1))
+      todo <- match(unique(key), key)
+      cuts <- lapply(todo, \(i) shaft_setbacks(x, i, first[i], last[i]))
+      cuts <- cuts[match(key, key[todo])]
+      short <- which(vapply(seq_len(n), \(i) {
+        j <- first[i]:last[i]
+        line_used_up(px[j], py[j], cuts[[i]][["start"]], cuts[[i]][["end"]])
+      }, logical(1)))
+      if (length(short) == 0L) {
+        return(NULL)
+      }
+      list(which = short, px = px, py = py, first = first, last = last)
+    },
+    error = function(e) NULL
+  )
+}
+
+#' Count the arrows of an arrow grob that ggarrow will leave out
+#' @param x an `arrow_path` grob, drawn in its viewport
+#' @returns the number of arrows left out
+#' @keywords internal
+#' @noRd
+count_short_arrows <- function(x) {
+  length(find_short_arrows(x)$which)
+}
+
+#' Make the arrowheads and fins of short arrows smaller so they are drawn
+#'
+#' For each arrow that ggarrow would leave out, the head and fins are
+#' scaled down together, by the largest factor that leaves a shaft at least
+#' as long as they cut back (so that the head never takes more than about
+#' half of the line). Arrows that do not fit even with tiny heads (e.g.,
+#' because of `resect`, or because a head cannot be narrower than its
+#' line) are left as they are.
+#' @param x an `arrow_path` grob, drawn in its viewport
+#' @param short the result of find_short_arrows()
+#' @returns a list with the grob `x` and `left`, the number of arrows still
+#'   left out
+#' @keywords internal
+#' @noRd
+shrink_short_arrows <- function(x, short) {
+  n <- length(short$first)
+  per_arrow <- function(u) {
+    if (is.null(u) || length(u) == 0L) {
+      return(NULL)
+    }
+    v <- if (grid::is.unit(u)) {
+      grid::convertWidth(u, "mm", valueOnly = TRUE)
+    } else {
+      as.numeric(u)
+    }
+    rep_len(v, n)
+  }
+  len_head <- per_arrow(x$length_head)
+  len_fins <- per_arrow(x$length_fins)
+  if (is.null(len_head) && is.null(len_fins)) {
+    return(list(x = x, left = length(short$which)))
+  }
+  left <- 0L
+  for (i in short$which) {
+    j <- short$first[i]:short$last[i]
+    # the cuts with heads and fins scaled by f, doubled apart from resect
+    fits <- function(f) {
+      y <- x
+      if (!is.null(len_head)) y$length_head <- grid::unit(len_head * f, "mm")
+      if (!is.null(len_fins)) y$length_fins <- grid::unit(len_fins * f, "mm")
+      cut <- shaft_setbacks(y, i, short$first[i], short$last[i])
+      r_head <- shaft_setbacks(
+        utils::modifyList(y, list(arrow_head = NULL, arrow_fins = NULL)),
+        i, short$first[i], short$last[i]
+      )
+      !line_used_up(
+        short$px[j], short$py[j],
+        2 * cut[["start"]] - r_head[["start"]],
+        2 * cut[["end"]] - r_head[["end"]]
+      )
+    }
+    lo <- 0.02
+    if (!fits(lo)) {
+      left <- left + 1L
+      next
+    }
+    hi <- 1
+    for (k in seq_len(12)) {
+      mid <- (lo + hi) / 2
+      if (fits(mid)) lo <- mid else hi <- mid
+    }
+    if (!is.null(len_head)) len_head[i] <- len_head[i] * lo
+    if (!is.null(len_fins)) len_fins[i] <- len_fins[i] * lo
+  }
+  if (!is.null(len_head)) x$length_head <- grid::unit(len_head, "mm")
+  if (!is.null(len_fins)) x$length_fins <- grid::unit(len_fins, "mm")
+  list(x = x, left = left)
+}
+
+#' Fit arrowheads to short arrows, and warn about arrows that still cannot
+#' be drawn, then let ggarrow draw them
+#'
+#' Arrowheads are made smaller to fit short arrows unless
+#' `options(ggdiagram.shrink_arrowheads = FALSE)`.
+#' @param x an `arrow_path` grob marked by check_short_arrows()
+#' @keywords internal
+#' @noRd
+#' @exportS3Method grid::makeContent
+makeContent.ggdiagram_arrow_check <- function(x) {
+  short <- find_short_arrows(x)
+  n <- length(short$which)
+  if (n > 0 && isTRUE(getOption("ggdiagram.shrink_arrowheads", TRUE))) {
+    fitted <- tryCatch(
+      shrink_short_arrows(x, short),
+      error = function(e) list(x = x, left = n)
+    )
+    x <- fitted$x
+    n <- fitted$left
+  }
+  if (n > 0) {
+    cli::cli_warn(
+      c(
+        "{n} arrow{?s} {?is/are} too short for {?its/their} arrowheads and {?is/are} not drawn.",
+        i = "Use a smaller {.arg arrowhead_length} (or {.fn set_default_arrowhead_length}), less {.arg resect}, or a larger figure."
+      ),
+      call = NULL,
+      .frequency = "regularly",
+      .frequency_id = "ggdiagram_short_arrows"
+    )
+  }
+  NextMethod()
+}
+
 #' Replace the fill of each arrow grob with a fin-to-head gradient
 #' @keywords internal
 #' @noRd
@@ -2042,27 +2271,29 @@ GeomArrowGradient <- ggplot2::ggproto(
       resect = resect,
       distort = distort
     )
-    if (length(gradient) < 2L) {
-      return(grob)
+    if (length(gradient) > 1L) {
+      grob <- gradient_arrows(
+        grob,
+        gradient,
+        stops %||% seq(0, 1, length.out = length(gradient)),
+        space
+      )
     }
-    gradient_arrows(
-      grob,
-      gradient,
-      stops %||% seq(0, 1, length.out = length(gradient)),
-      space
-    )
+    # outermost, so arrowheads are fitted before the gradient is placed
+    check_short_arrows(grob)
   }
 )
 
-#' Use the gradient geom only when a gradient is specified
+#' The geom ggdiagram draws paths and curves with: ggarrow's, with a
+#' gradient when one is specified, and a warning when arrows are too short
+#' for their arrowheads (check_short_arrows())
 #' @keywords internal
 #' @noRd
 geom_arrow_maybe_gradient <- function(..., gradient = NULL) {
-  if (length(gradient) > 1L) {
-    geom_arrow_gradient(..., gradient = gradient)
-  } else {
-    ggarrow::geom_arrow(...)
-  }
+  geom_arrow_gradient(
+    ...,
+    gradient = if (length(gradient) > 1L) gradient
+  )
 }
 
 # Connector colors ----

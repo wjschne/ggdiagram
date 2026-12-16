@@ -13,7 +13,7 @@ ob_covariance(
   looseness = 1,
   arc_bend = NULL,
   arrow_head = the$arrow_head,
-  arrowhead_length = 7,
+  arrowhead_length = the$arrowhead_length,
   resect = 2,
   style = S7::class_missing,
   ...
@@ -29,7 +29,7 @@ ob_covariance(
   looseness = 1,
   arc_bend = NULL,
   arrow_head = the$arrow_head,
-  arrowhead_length = 7,
+  arrowhead_length = the$arrowhead_length,
   resect = 2,
   style = S7::class_missing,
   ...
@@ -60,7 +60,7 @@ the same side as the default Bézier curve (to the left, going from \code{x} to
 
 \item{arrow_head}{A 2-column matrix of polygon points}
 
-\item{arrowhead_length}{Determines the size of the arrow ornaments. This parameter becomes the \code{length} parameter in ggarrow functions. Numeric values set the ornament size relative to the linewidth. A \link[grid:unit]{grid::unit} value sets the ornament size in an absolute manner. Segments, paths, Bezier curves, arcs, and connectors default to 7.}
+\item{arrowhead_length}{Determines the size of the arrow ornaments. This parameter becomes the \code{length} parameter in ggarrow functions. Numeric values set the ornament size relative to the linewidth. A \link[grid:unit]{grid::unit} value sets the ornament size in an absolute manner. Segments, paths, Bezier curves, arcs, and connectors default to \code{\link[=arrowhead_length]{arrowhead_length()}}, which is 7 unless changed with \code{\link[=set_default_arrowhead_length]{set_default_arrowhead_length()}}.}
 
 \item{resect}{A numeric(1) denoting millimeters or \link[grid:unit]{grid::unit} to shorten the arrow head and fins.}
 

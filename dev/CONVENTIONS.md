@@ -266,7 +266,7 @@ circle with a black border, and a slice of an unset color drew none.
 | Number of points used to draw a curve | `n` | per shape (360 for circles and ellipses, 101 for Béziers) |
 | Distance cut from the ends of an arrow | `resect`, `resect_head`, `resect_fins` | empty |
 | Arrowheads | `arrow_head`, `arrow_fins`, `arrow_mid` | per shape |
-| Size of the arrowheads | `arrowhead_length` (`length_head` and `length_fins` for one end) | `7` |
+| Size of the arrowheads | `arrowhead_length` (`length_head` and `length_fins` for one end) | `the$arrowhead_length`: 7 unless changed with `set_default_arrowhead_length()` |
 | Distortion of an arrow (ggarrow) | `distort` | empty |
 | Color gradient that fills a shape | `shade` (made with `shade_linear()` or `shade_radial()`) | empty (filled with `fill`) |
 | Lines or dots drawn over a shape's fill | `pattern` (made with `pattern_lines()`, `pattern_crosshatch()`, or `pattern_dots()`) | empty (no pattern) |
@@ -288,8 +288,10 @@ circle with a black border, and a slice of an unset color drew none.
 `resect_head`, `resect_fins`, `linewidth_head`, `linewidth_fins`,
 `stroke_color`, `stroke_width`), and functions that make arrows
 (`connect()`, `ob_variance()`, `ob_covariance()`) pass them on through
-`...`. Their default `arrowhead_length` is 7, a formal default that yields
-to a style (ARG-2a).
+`...`. Their default `arrowhead_length` is the session default,
+`the$arrowhead_length` (7 unless changed with `set_default_arrowhead_length()`,
+as `set_default_arrowhead()` changes `the$arrow_head`), a formal default that
+yields to a style (ARG-2a).
 `fill` is kept on paths and Bezier curves, where it is not drawn, and
 is used by arcs for wedges and circular segments. Likewise `shade`, `pattern`,
 and `shadow` are kept on arcs drawn as lines, where they are not drawn, and
