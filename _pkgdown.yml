@@ -70,6 +70,7 @@ reference:
       - place_path_diagram
       - arrange_indicators
       - restyle
+      - path_selectors
       - omit
       - ob_style
       - redefault

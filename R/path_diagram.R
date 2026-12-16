@@ -2184,7 +2184,11 @@ S7::method(print, ob_path_diagram) <- function(x, ...) {
 #'     of paths, variances, and covariances (not variables), such as
 #'     `starts_with("speed =~")` (the loadings of `speed`),
 #'     `ends_with("~~ x1")`, `contains("=~") & !starts_with("g =~")`, or
-#'     `all_of(my_ids)`. Keywords cannot be used inside a selection.
+#'     `all_of(my_ids)`. Keywords cannot be used inside a selection;
+#'   * parts chosen by their place in the model, with [indicators_of()],
+#'     [loadings_of()], [paths_to()], and the other relationship selectors
+#'     (e.g., `loadings_of("visual", primary = FALSE)`), alone or with
+#'     names, ids, and keywords in `c()`.
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> new settings, passed to
 #'   the function that makes each part, or set on the chosen variables
 #' @returns the diagram, with the chosen parts rebuilt
@@ -2206,6 +2210,9 @@ S7::method(print, ob_path_diagram) <- function(x, ...) {
 #'
 #' # the loadings of textual, with a tidyselect helper
 #' dg <- restyle(dg, starts_with("textual =~"), color = "firebrick")
+#'
+#' # the indicators of visual, chosen by their place in the model
+#' dg <- restyle(dg, indicators_of("visual"), fill = "#FFF2E8")
 #'
 #' # a loading that ends at the north anchor of x1, and a covariance that
 #' # leaves visual at 30 degrees
@@ -2718,13 +2725,241 @@ omit <- function(x, id) {
 #' Names given by a choice evaluated as an ordinary expression (a variable,
 #' or a call such as `names(cols)` or `paste0("x", 1:3)`), or `NULL` when it
 #' cannot be evaluated outside a selection (e.g., `starts_with("x")`).
-#' `all_of()` gives its names, as it does in a selection.
+#' `all_of()` gives its names, as it does in a selection, and the
+#' relationship selectors (e.g., `indicators_of()`) give the names and ids
+#' of diagram `x`; their errors are passed on.
 #' @keywords internal
 #' @noRd
-path_eval_names <- function(quo) {
-  tryCatch(
-    rlang::eval_tidy(quo, data = list(all_of = function(x) x)),
-    error = function(e) NULL
+path_eval_names <- function(quo, x = NULL) {
+  mask <- list(all_of = function(x) x)
+  if (!is.null(x)) {
+    mask <- c(mask, path_selector_mask(x))
+  }
+  value <- tryCatch(
+    rlang::eval_tidy(quo, data = mask),
+    error = function(e) e
+  )
+  if (inherits(value, "ggdiagram_selector_error")) {
+    rlang::cnd_signal(value)
+  }
+  if (inherits(value, "error")) NULL else value
+}
+
+# relationship selectors ----
+
+#' Choose parts of a path diagram by how they are related in the model
+#'
+#' @description
+#' These functions choose variables or connectors of a diagram made by
+#' [path_diagram()] by their place in the model, for the `id` of
+#' [restyle()], [omit()], [align_labels()], and (the variable selectors)
+#' [place()], [nudge()], and [arrange_indicators()]. They work only there,
+#' where the diagram is known, and can be combined with names, ids, and
+#' keywords in `c()` (e.g., `c(indicators_of("visual"), "visual")`).
+#'
+#' Variables:
+#'
+#' * `indicators_of(x)`: the indicators of latent variables `x`.
+#' * `factors_of(x)`: the latent variables that indicators `x` load on.
+#' * `predictors_of(x)`: the variables with a regression path to `x`.
+#' * `outcomes_of(x)`: the variables with a regression path from `x`.
+#'
+#' Connectors:
+#'
+#' * `loadings_of(x)`: the loadings of latent variables `x` (their own,
+#'   not those of a higher-order factor onto them) and the loadings onto
+#'   indicators `x`. `paths_to()` chooses the loadings onto a latent
+#'   variable.
+#' * `paths_to(x)`, `paths_from(x)`: the loadings, regressions, and paths
+#'   from error nodes that point to or start at `x`.
+#' * `covariances_of(x)`: the covariances of `x` (not their variances).
+#'
+#' An indicator's primary loading is its largest standardized loading
+#' (`std.all`, or `est` without standardized estimates; without estimates,
+#' its first latent variable in the syntax), the same one that places it in
+#' the layout. Its other loadings are cross-loadings. `primary = TRUE`
+#' chooses primary loadings only, and `primary = FALSE` cross-loadings only.
+#' @param x names of variables in the diagram, or `NULL` (the default) for
+#'   all of them
+#' @param primary `NULL` (the default) for all loadings, `TRUE` for primary
+#'   loadings only, or `FALSE` for cross-loadings only
+#' @returns In the `id` of the functions above, the names of variables or
+#'   the ids of connectors, in the order of the diagram. Elsewhere, an
+#'   error.
+#' @seealso [restyle()] for the other ways to choose parts
+#' @name path_selectors
+#' @examples
+#' model <- "
+#' visual  =~ x1 + x2 + x3 + x9
+#' speed   =~ x7 + x8 + x9
+#' textual =~ x4 + x5 + x6
+#' "
+#' fit <- lavaan::cfa(model, data = lavaan::HolzingerSwineford1939)
+#' dg <- path_diagram(fit)
+#' dg <- restyle(dg, indicators_of("visual"), fill = "#DEEFEC")
+#' dg <- restyle(dg, loadings_of("speed"), color = "firebrick")
+#' # the cross-loading of x9 on whichever factor it loads on less
+#' dg <- restyle(dg, loadings_of(primary = FALSE), linetype = "dashed")
+#' ggdiagram(font_size = 14) + dg
+NULL
+
+#' Abort when a relationship selector is used outside a diagram's `id`
+#' @keywords internal
+#' @noRd
+path_selector_outside <- function(fn) {
+  cli::cli_abort(
+    c(
+      "{.fn {fn}} must be used in the {.arg id} of a function that changes a path diagram.",
+      i = "For example, {.code restyle(dg, {fn}(\"visual\"), color = \"red\")}."
+    ),
+    call = NULL
+  )
+}
+
+#' @rdname path_selectors
+#' @export
+indicators_of <- function(x = NULL, primary = NULL) {
+  path_selector_outside("indicators_of")
+}
+
+#' @rdname path_selectors
+#' @export
+factors_of <- function(x = NULL, primary = NULL) {
+  path_selector_outside("factors_of")
+}
+
+#' @rdname path_selectors
+#' @export
+predictors_of <- function(x = NULL) {
+  path_selector_outside("predictors_of")
+}
+
+#' @rdname path_selectors
+#' @export
+outcomes_of <- function(x = NULL) {
+  path_selector_outside("outcomes_of")
+}
+
+#' @rdname path_selectors
+#' @export
+loadings_of <- function(x = NULL, primary = NULL) {
+  path_selector_outside("loadings_of")
+}
+
+#' @rdname path_selectors
+#' @export
+paths_to <- function(x = NULL) {
+  path_selector_outside("paths_to")
+}
+
+#' @rdname path_selectors
+#' @export
+paths_from <- function(x = NULL) {
+  path_selector_outside("paths_from")
+}
+
+#' @rdname path_selectors
+#' @export
+covariances_of <- function(x = NULL) {
+  path_selector_outside("covariances_of")
+}
+
+#' The relationship selectors, bound to diagram `x`, for path_eval_names()
+#'
+#' Relations come from the model's parameter table (`x@data`), and only
+#' variables and connectors that the diagram has (after [omit()]) are
+#' chosen.
+#' @keywords internal
+#' @noRd
+path_selector_mask <- function(x) {
+  pt <- x@data
+  vars <- x@layout$id
+  recipes <- x@recipes
+  role <- vapply(recipes, \(r) r$role, character(1))
+  from <- vapply(recipes, \(r) {
+    if (r$role == "error") NA_character_ else r$vars[1]
+  }, character(1))
+  to <- vapply(recipes, \(r) r$vars[length(r$vars)], character(1))
+  first <- vapply(recipes, \(r) r$vars[1], character(1))
+  ld <- pt[pt$op == "=~", , drop = FALSE]
+  primary_of <- path_primary_parents(pt, unique(ld$rhs))
+  is_primary <- unname(primary_of[ld$rhs]) == ld$lhs
+  fail <- function(msg, fn) {
+    cli::cli_abort(
+      msg,
+      class = "ggdiagram_selector_error",
+      call = rlang::call2(fn),
+      .envir = parent.frame()
+    )
+  }
+  check <- function(v, fn) {
+    if (is.null(v)) {
+      return(vars)
+    }
+    if (!is.character(v) || anyNA(v)) {
+      fail("{.arg x} must be names of variables, not {.obj_type_friendly {v}}.", fn)
+    }
+    bad <- setdiff(v, vars)
+    if (length(bad) > 0) {
+      fail(
+        c(
+          "{.arg x} has {cli::qty(length(bad))} {?a name/names} the diagram does not have: {.val {bad}}.",
+          i = "Its variables are {.val {vars}}."
+        ),
+        fn
+      )
+    }
+    v
+  }
+  check_primary <- function(primary, fn) {
+    if (!is.null(primary) && !rlang::is_bool(primary)) {
+      fail("{.arg primary} must be {.code NULL}, {.code TRUE}, or {.code FALSE}.", fn)
+    }
+    if (is.null(primary)) rep(TRUE, nrow(ld)) else is_primary == primary
+  }
+  in_diagram <- \(v) vars[vars %in% v]
+  list(
+    indicators_of = function(x = NULL, primary = NULL) {
+      x <- check(x, "indicators_of")
+      keep <- check_primary(primary, "indicators_of")
+      in_diagram(ld$rhs[keep & ld$lhs %in% x])
+    },
+    factors_of = function(x = NULL, primary = NULL) {
+      x <- check(x, "factors_of")
+      keep <- check_primary(primary, "factors_of")
+      in_diagram(ld$lhs[keep & ld$rhs %in% x])
+    },
+    predictors_of = function(x = NULL) {
+      x <- check(x, "predictors_of")
+      in_diagram(pt$rhs[pt$op == "~" & pt$lhs %in% x])
+    },
+    outcomes_of = function(x = NULL) {
+      x <- check(x, "outcomes_of")
+      in_diagram(pt$lhs[pt$op == "~" & pt$rhs %in% x])
+    },
+    loadings_of = function(x = NULL, primary = NULL) {
+      x <- check(x, "loadings_of")
+      keep <- check_primary(primary, "loadings_of")
+      # a latent variable's own loadings; for others, the loadings onto them
+      own <- x[x %in% ld$lhs]
+      onto <- setdiff(x, own)
+      ids <- paste(ld$lhs, "=~", ld$rhs)[keep & (ld$lhs %in% own | ld$rhs %in% onto)]
+      names(recipes)[names(recipes) %in% ids & role == "loading"]
+    },
+    paths_to = function(x = NULL) {
+      x <- check(x, "paths_to")
+      directed <- role %in% c("loading", "regression", "error")
+      names(recipes)[directed & to %in% x]
+    },
+    paths_from = function(x = NULL) {
+      x <- check(x, "paths_from")
+      directed <- role %in% c("loading", "regression")
+      names(recipes)[directed & from %in% x]
+    },
+    covariances_of = function(x = NULL) {
+      x <- check(x, "covariances_of")
+      names(recipes)[role == "covariance" & (first %in% x | to %in% x)]
+    }
   )
 }
 
@@ -2750,7 +2985,7 @@ path_select <- function(x, quo, nodes = FALSE, call = rlang::caller_env()) {
     (rlang::is_symbol(expr) && !(rlang::as_string(expr) %in% ids)) ||
       rlang::is_call(expr)
   ) {
-    value <- path_eval_names(quo)
+    value <- path_eval_names(quo, x)
     if (is.character(value)) {
       return(path_restyle_ids(x, value, nodes = nodes, call = call))
     }
@@ -3198,7 +3433,7 @@ path_select_vars <- function(
     (rlang::is_symbol(expr) && !(rlang::as_string(expr) %in% vars)) ||
       rlang::is_call(expr)
   ) {
-    v <- path_eval_names(quo)
+    v <- path_eval_names(quo, x)
     if (is.character(v)) {
       value <- v
     }

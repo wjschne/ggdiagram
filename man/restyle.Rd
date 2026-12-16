@@ -29,7 +29,11 @@ in a character vector. A variable named like a keyword (e.g.,
 of paths, variances, and covariances (not variables), such as
 \code{starts_with("speed =~")} (the loadings of \code{speed}),
 \code{ends_with("~~ x1")}, \code{contains("=~") & !starts_with("g =~")}, or
-\code{all_of(my_ids)}. Keywords cannot be used inside a selection.
+\code{all_of(my_ids)}. Keywords cannot be used inside a selection;
+\item parts chosen by their place in the model, with \code{\link[=indicators_of]{indicators_of()}},
+\code{\link[=loadings_of]{loadings_of()}}, \code{\link[=paths_to]{paths_to()}}, and the other relationship selectors
+(e.g., \code{loadings_of("visual", primary = FALSE)}), alone or with
+names, ids, and keywords in \code{c()}.
 }}
 
 \item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> new settings, passed to
@@ -112,6 +116,9 @@ dg <- restyle(dg, "visual =~ x2", linewidth = 1)
 
 # the loadings of textual, with a tidyselect helper
 dg <- restyle(dg, starts_with("textual =~"), color = "firebrick")
+
+# the indicators of visual, chosen by their place in the model
+dg <- restyle(dg, indicators_of("visual"), fill = "#FFF2E8")
 
 # a loading that ends at the north anchor of x1, and a covariance that
 # leaves visual at 30 degrees

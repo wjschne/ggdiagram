@@ -1851,3 +1851,47 @@ test_that("restyle() gives each chosen part one color of a class_color", {
   expect_equal(length(r@variances@id), length(dg@variances@id))
   expect_equal(r@variances@color[match(c("Gv ~~ Gv", "Gs ~~ Gs"), r@variances@id)], c("#FF0000", "#0000FF"))
 })
+
+test_that("relationship selectors choose parts by their place in the model", {
+  m <- "Gv =~ x1 + x2 + x3 + x9\nGs =~ x9 + x8 + x7\ng =~ Gv + Gs\nx1 ~~ x2"
+  fit <- suppressWarnings(lavaan::sem(m, data = lavaan::HolzingerSwineford1939))
+  dg <- path_diagram(fit, residuals = "error")
+  pick <- function(id) path_select(dg, rlang::enquo(id), nodes = TRUE)
+  # x9 loads more on Gs than on Gv
+  ld <- dg@data[dg@data$op == "=~" & dg@data$rhs == "x9", ]
+  expect_gt(ld$std.all[ld$lhs == "Gs"], ld$std.all[ld$lhs == "Gv"])
+  expect_equal(pick(indicators_of("Gv")), c("x1", "x2", "x3", "x9"))
+  expect_equal(pick(indicators_of("Gv", primary = TRUE)), c("x1", "x2", "x3"))
+  expect_equal(pick(indicators_of("Gv", primary = FALSE)), "x9")
+  expect_equal(pick(factors_of("x9")), c("Gv", "Gs"))
+  expect_equal(pick(factors_of("x9", primary = TRUE)), "Gs")
+  expect_equal(pick(indicators_of("g")), c("Gv", "Gs"))
+  expect_equal(pick(loadings_of(primary = FALSE)), "Gv =~ x9")
+  expect_equal(pick(loadings_of("x9")), c("Gv =~ x9", "Gs =~ x9"))
+  expect_equal(pick(paths_to("x9")), c("Gv =~ x9", "Gs =~ x9", "e_x9 -> x9"))
+  expect_equal(pick(paths_from("g")), c("g =~ Gv", "g =~ Gs"))
+  expect_equal(pick(covariances_of("x1")), "x1 ~~ x2")
+  expect_equal(pick(c(indicators_of("g"), "g")), c("Gv", "Gs", "g"))
+  # regressions
+  set.seed(1)
+  d <- data.frame(x1 = rnorm(50), x2 = rnorm(50), y = rnorm(50), z = rnorm(50))
+  dr <- path_diagram(lavaan::sem("y ~ x1 + x2\nz ~ y", data = d))
+  pick_r <- function(id) path_select(dr, rlang::enquo(id), nodes = TRUE)
+  expect_equal(pick_r(predictors_of("y")), c("x1", "x2"))
+  expect_equal(pick_r(outcomes_of("y")), "z")
+  expect_equal(pick_r(paths_to("y")), c("y ~ x1", "y ~ x2"))
+  expect_equal(pick_r(paths_from("y")), "z ~ y")
+  # in the functions that change diagrams
+  # a latent variable's own loadings, not those onto it
+  expect_equal(pick(loadings_of("Gs")), c("Gs =~ x9", "Gs =~ x8", "Gs =~ x7"))
+  expect_equal(pick(paths_to("Gs")), c("g =~ Gs", "e_Gs -> Gs"))
+  r <- restyle(dg, loadings_of("Gs"), color = "red")
+  expect_equal(sum(r@paths@color == "red", na.rm = TRUE), 3)
+  expect_equal(length(omit(dg, covariances_of("x1"))@covariances), 0)
+  expect_no_error(nudge(dg, 1, 0, id = indicators_of("Gs")))
+  expect_no_error(arrange_indicators(dg, factors_of("x9")))
+  # errors: unknown names, bad primary, and use outside a diagram
+  expect_error(restyle(dg, indicators_of("Gq"), fill = "red"), "does not have")
+  expect_error(restyle(dg, loadings_of(primary = "yes"), color = "red"), "primary")
+  expect_error(indicators_of("Gv"), "must be used in the")
+})

@@ -84,7 +84,14 @@ Functions that choose only variables (`place()`, `nudge()`, and
 keywords `"latent"` and `"observed"` (only `"latent"` for
 `arrange_indicators()`), or a tidyselect selection among the variables
 alone, where that clash cannot happen (`path_select_vars()`). Names given
-in order keep it, for arguments with one value for each.
+in order keep it, for arguments with one value for each. All of them also
+take a call that gives names or ids (`names(cols)`), including the
+relationship selectors (`indicators_of()`, `loadings_of()`, `paths_to()`,
+...), which choose by place in the model. These are evaluated with the
+diagram in a data mask (`path_selector_mask()`), so they read relations
+from `@data` and choose only parts the diagram has; the exported functions
+of the same names only explain, with an error, that they work in `id`. A
+new selector is added to both, and to the `path_selectors` help page.
 *Why:* connectors are rebuilt from recipes, so their settings are kept;
 nodes are not rebuilt, so `restyle()` sets their properties as `@` would,
 and a keyword for nodes must not be read as one for connectors.
