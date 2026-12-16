@@ -72,8 +72,10 @@ paths from intercept triangles). Nodes have their variable names
 (`"visual"`, `"e_x1"`, `"1_x1"`) and the keywords `"latent"`, `"observed"`,
 `"error nodes"`, `"intercept nodes"`, and `"nodes"`; only `restyle()` takes
 them. Labels are chosen only with keywords that end in `" labels"`
-(`"latent labels"`, `"loading labels"`, `"error labels"`, ...), and only
-by `restyle()`; their settings are `ob_label` properties, kept with the
+(`"latent labels"`, `"loading labels"`, `"error labels"`, ...), or one
+part's label with its id followed by `" label"` (`"visual =~ x1 label"`,
+`"visual label"`; lavaan names cannot contain spaces, so this cannot be a
+variable's name), and only by `restyle()`; their settings are `ob_label` properties, kept with the
 connector's recipe for connector labels. Keywords win over a variable with the same name. A tidyselect
 selection chooses among connectors only, because node names are prefixes
 of connector ids (`starts_with("x1")` would also match `"x1 ~~ x1"`).

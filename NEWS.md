@@ -27,6 +27,8 @@
 
 ## New features
 
+* `restyle()` chooses the label of one part with its id followed by `" label"` (e.g., `restyle(dg, "eta_3 ~ xi_3 label", position = 0.65)`), for paths, variances, covariances, intercepts, variables, and the residual variances beside error nodes (`"e_x1 label"`).
+* `restyle()` sets the text of labels chosen with label keywords with `label`, as text or a function of their text (e.g., `restyle(dg, "regression labels", label = replace_greek_text)`). The text is kept when the diagram is redrawn.
 * `path_diagram()` has `path_labels`, a function (or formula) given the text of the labels of paths, variances, covariances, intercepts, and error nodes, which returns their text (e.g., `path_labels = replace_greek_text`). The layout makes room for the new text, and it is kept when the diagram is redrawn.
 * `replace_subscript_text()` turns subscripts written after a separator into subscripts (e.g., `"x_12"` becomes `"x<sub>12</sub>"`), where the subscript is digits or one or two letters, so names such as `"reading_speed"` are left alone. With `replace_greek_text()`, it can make the `labels` of `path_diagram()`.
 * `replace_greek_text()` replaces names of Greek letters in text with the letters (e.g., `"eta_1"` becomes `"η_1"`), only where a name is not part of a longer word. It can be the `labels` of `path_diagram()` (e.g., `path_diagram(m, labels = replace_greek_text)`).
@@ -77,6 +79,7 @@
 
 ## Bug fixes
 
+* `restyle()` with a label keyword moves the labels of paths with `position` (e.g., `restyle(dg, "path labels", position = 0.25)`). Before, the position was stored but the labels stayed where they were, and the labels of loadings were held in place by their alignment.
 * Replacing part of an object (`[<-`) with a part whose color is none (`NA`) no longer turns the colors of the other parts to none. For example, `dg@observed[c("a", "b")]@label@label <- "..."` after setting `dg@observed["a"]@color` and `dg@observed["b"]@color` to `"transparent"` made every observed variable borderless, because the slice gave the transparent colors back as `NA`.
 * `path_diagram()` no longer lets nodes overlap when they are too large for `spacing` or `rank_spacing`: such layers are spread so that their nodes are at least 0.2 apart. This happened with larger shapes from `observed` or `latent`, and with latent variables that share indicators, which the default circles (2.87 wide) are too large for at the default `spacing` (2.4).
 * `restyle()` gives each chosen path, variance, or covariance its own value when a setting has one value for each (e.g., `restyle(dg, "latent variances", color = c("red", "gold", "blue"))`). Before, each was given the whole vector, and the colors did not change as asked. For settings whose value for one part is itself a vector (`gradient`, `shade`, `pattern`, `shadow`, `label.margin`, and `label.padding`), a list gives one for each (e.g., `gradient = list(c("red", "gold"), c("red", "blue"))`), and a vector is one for all.

@@ -20,7 +20,9 @@ error node, or \code{"1_x1"} for an intercept triangle);
 and paths from error nodes), \code{"loadings"}, \code{"regressions"}, \code{"error paths"}, \code{"intercepts"} (the paths from intercept triangles),
 \code{"variances"}, \code{"latent variances"}, \code{"observed variances"},
 \code{"covariances"}; for variables, \code{"latent"}, \code{"observed"}, \code{"error nodes"}, \code{"intercept nodes"}, and \code{"nodes"} (all of them); and for
-labels, the label keywords below. Keywords can be mixed with \code{id}s
+labels, the label keywords below, or the label of one part, its \code{id}
+followed by \code{" label"} (e.g., \code{"visual =~ x1 label"}, \code{"visual label"}, or \code{"e_x1 label"} for the residual variance beside an error
+node). Keywords can be mixed with \code{id}s
 in a character vector. A variable named like a keyword (e.g.,
 \code{"latent"}) is changed with \code{@};
 \item a <\code{\link[dplyr:dplyr_tidy_select]{tidy-select}}> selection of the \code{id}s
@@ -72,8 +74,18 @@ Labels are chosen with label keywords: \code{"latent labels"}, \code{"observed l
 and \code{"error labels"} for the residual variances beside error nodes. Their
 settings are properties of \code{\link[=ob_label]{ob_label()}} (e.g., \code{color}, \code{size}, \code{fill},
 or \code{fontface}), and are kept when the parts are redrawn (e.g., by
-\code{\link[=place]{place()}}). The text of a variable's label is changed by choosing the
-variable (e.g., \code{restyle(dg, "visual", label = "Visual")}).
+\code{\link[=place]{place()}}). \code{label} sets their text: text (one for all, or one for
+each label chosen), or a function (or formula) given the text of the
+chosen labels that are shown and returning their new text (e.g.,
+\code{restyle(dg, "regression labels", label = replace_greek_text)}). A
+\code{position} (along the path, from its start) takes the labels out of an
+alignment from \code{\link[=align_labels]{align_labels()}}, which the labels of loadings have by
+default. \code{NA}
+keeps a label's text. The new text is kept when the diagram is redrawn,
+but the layout does not make room for it; to have it do so, give the
+function as \code{path_labels} in \code{\link[=path_diagram]{path_diagram()}}. The text of a variable's
+label can also be changed by choosing the variable (e.g.,
+\code{restyle(dg, "visual", label = "Visual")}).
 
 The ends of paths and covariances can be set with \code{from} and \code{to} as
 anchors of their nodes: a named point of the node, such as \code{"north"} or

@@ -1500,11 +1500,14 @@ path_rebuild <- function(x, ids, call = rlang::caller_env()) {
     reach <- if (part == "paths") path_reaches(x)
     for (pid in in_part) {
       r <- x@recipes[[pid]]
-      made <- rlang::exec(
-        x@makers[[r$maker]],
-        !!!path_geometry(x, r, reach = reach, call = call)
-      )
-      # label styles given with restyle()
+      args <- path_geometry(x, r, reach = reach, call = call)
+      # label styles given with restyle(), set before the connector is made,
+      # which places its label by them (e.g., `position`), and again after,
+      # in case the maker changed them
+      if (length(r$label_settings) > 0 && S7::S7_inherits(args$label, ob_label)) {
+        args$label <- path_set_label_props(args$label, r$label_settings, call)
+      }
+      made <- rlang::exec(x@makers[[r$maker]], !!!args)
       if (length(r$label_settings) > 0 && S7::S7_inherits(made@label, ob_label)) {
         made@label <- path_set_label_props(made@label, r$label_settings, call)
       }
@@ -2136,8 +2139,18 @@ S7::method(print, ob_path_diagram) <- function(x, ...) {
 #' and `"error labels"` for the residual variances beside error nodes. Their
 #' settings are properties of [ob_label()] (e.g., `color`, `size`, `fill`,
 #' or `fontface`), and are kept when the parts are redrawn (e.g., by
-#' [place()]). The text of a variable's label is changed by choosing the
-#' variable (e.g., `restyle(dg, "visual", label = "Visual")`).
+#' [place()]). `label` sets their text: text (one for all, or one for
+#' each label chosen), or a function (or formula) given the text of the
+#' chosen labels that are shown and returning their new text (e.g.,
+#' `restyle(dg, "regression labels", label = replace_greek_text)`). A
+#' `position` (along the path, from its start) takes the labels out of an
+#' alignment from [align_labels()], which the labels of loadings have by
+#' default. `NA`
+#' keeps a label's text. The new text is kept when the diagram is redrawn,
+#' but the layout does not make room for it; to have it do so, give the
+#' function as `path_labels` in [path_diagram()]. The text of a variable's
+#' label can also be changed by choosing the variable (e.g.,
+#' `restyle(dg, "visual", label = "Visual")`).
 #'
 #' The ends of paths and covariances can be set with `from` and `to` as
 #' anchors of their nodes: a named point of the node, such as `"north"` or
@@ -2161,7 +2174,10 @@ S7::method(print, ob_path_diagram) <- function(x, ...) {
 #'     `"variances"`, `"latent variances"`, `"observed variances"`,
 #'     `"covariances"`; for variables, `"latent"`, `"observed"`, `"error
 #'     nodes"`, `"intercept nodes"`, and `"nodes"` (all of them); and for
-#'     labels, the label keywords below. Keywords can be mixed with `id`s
+#'     labels, the label keywords below, or the label of one part, its `id`
+#'     followed by `" label"` (e.g., `"visual =~ x1 label"`, `"visual
+#'     label"`, or `"e_x1 label"` for the residual variance beside an error
+#'     node). Keywords can be mixed with `id`s
 #'     in a character vector. A variable named like a keyword (e.g.,
 #'     `"latent"`) is changed with `@`;
 #'   * a <[`tidy-select`][dplyr::dplyr_tidy_select]> selection of the `id`s
@@ -2276,6 +2292,8 @@ path_each_part <- function(settings, n) {
 # Label keywords of restyle() stand for the ids of the labelled parts with
 # these marks in front, so that they are not taken for the parts themselves
 path_label_mark <- "<label>"
+# chooses the label of one part, after its id (e.g., "F =~ a label")
+path_one_label <- " label"
 path_error_label_mark <- "<error label>"
 
 #' Set properties of labels chosen with restyle()
@@ -2290,16 +2308,18 @@ path_error_label_mark <- "<error label>"
 #' @keywords internal
 #' @noRd
 path_restyle_labels <- function(x, targets, settings, call = rlang::caller_env()) {
+  text <- settings$label
+  settings$label <- NULL
+  if (!is.null(text)) {
+    x <- path_relabel(x, targets, text, call = call)
+  }
   if (length(settings) == 0) {
     return(x)
   }
-  fixed <- intersect(names(settings), c("label", "center", "id"))
+  fixed <- intersect(names(settings), c("center", "id"))
   if (length(fixed) > 0) {
     cli::cli_abort(
-      c(
-        "{.arg {fixed}} cannot be set on labels with a label keyword.",
-        i = "Change the text of a variable's label with {.code restyle(dg, \"visual\", label = \"Visual\")}."
-      ),
+      "{.arg {fixed}} cannot be set on labels with a label keyword.",
       call = call
     )
   }
@@ -2346,6 +2366,16 @@ path_restyle_labels <- function(x, targets, settings, call = rlang::caller_env()
     if (id %in% names(x@recipes)) {
       x@recipes[[id]]$label_settings[names(s)] <- s
       rebuild <- c(rebuild, id)
+      # a position given here wins over an alignment of the path's label
+      if ("position" %in% names(s)) {
+        x@alignments <- Filter(
+          \(a) length(a$ids) > 0,
+          lapply(x@alignments, \(a) {
+            a$ids <- setdiff(a$ids, id)
+            a
+          })
+        )
+      }
       next
     }
     part <- names(node_parts)[vapply(node_parts, \(ids) id %in% ids, logical(1))][1]
@@ -2354,6 +2384,95 @@ path_restyle_labels <- function(x, targets, settings, call = rlang::caller_env()
       node@label <- path_set_label_props(node@label, s, call)
       S7::prop(x, part)[id] <- node
     }
+  }
+  if (length(rebuild) > 0) {
+    x <- path_rebuild(x, unique(rebuild), call = call)
+  }
+  x
+}
+
+#' Set the text of chosen labels: `text` is text (length 1, or one for each
+#' label), or a function (or formula) given the text of all chosen labels
+#' that are shown, as `path_labels` is. `NA` keeps a label's text. The text
+#' of a connector's label is kept in its recipe, and of an error label in
+#' `@error_text`, so that it is kept when the diagram is redrawn.
+#' @keywords internal
+#' @noRd
+path_relabel <- function(x, targets, text, call = rlang::caller_env()) {
+  n <- length(targets)
+  is_error <- startsWith(targets, path_error_label_mark)
+  ids <- ifelse(
+    is_error,
+    substring(targets, nchar(path_error_label_mark) + 1),
+    substring(targets, nchar(path_label_mark) + 1)
+  )
+  node_parts <- path_node_ids(x)
+  node_part <- \(id) names(node_parts)[vapply(node_parts, \(v) id %in% v, logical(1))][1]
+  recipe_text <- \(lb) {
+    if (S7::S7_inherits(lb, ob_label)) lb@label else if (is.character(lb) && length(lb) == 1) lb else ""
+  }
+  current <- vapply(seq_len(n), \(i) {
+    id <- ids[i]
+    if (is_error[i]) {
+      return(x@error_text[[substring(id, 3)]] %||% "")
+    }
+    if (id %in% names(x@recipes)) {
+      return(recipe_text(x@recipes[[id]]$args$label))
+    }
+    node <- S7::prop(x, node_part(id))[id]
+    if (S7::S7_inherits(node@label, ob_label)) node@label@label else ""
+  }, character(1))
+  if (is.function(text) || rlang::is_formula(text)) {
+    new <- path_label_function(text, call = call, arg = "label")(current)
+  } else {
+    if (!is.character(text) || !(length(text) %in% c(1, n))) {
+      cli::cli_abort(
+        c(
+          "{.arg label} must be text (length 1, or one for each of the {n} labels chosen) or a function.",
+          i = "It is {.obj_type_friendly {text}} of length {length(text)}."
+        ),
+        call = call
+      )
+    }
+    new <- rep_len(text, n)
+    new[is.na(new)] <- current[is.na(new)]
+  }
+  rebuild <- character(0)
+  errors_changed <- FALSE
+  for (i in seq_len(n)) {
+    id <- ids[i]
+    if (identical(new[i], current[i])) {
+      next
+    }
+    if (is_error[i]) {
+      x@error_text[[substring(id, 3)]] <- new[i]
+      errors_changed <- TRUE
+    } else if (id %in% names(x@recipes)) {
+      r <- x@recipes[[id]]
+      lb <- r$args$label
+      r$args$label <- if (S7::S7_inherits(lb, ob_label)) {
+        lb@label <- new[i]
+        lb
+      } else if (r$role == "variance") {
+        new[i]
+      } else {
+        path_label(new[i])
+      }
+      x@recipes[[id]] <- r
+      rebuild <- c(rebuild, id)
+    } else {
+      part <- node_part(id)
+      node <- S7::prop(x, part)[id]
+      if (S7::S7_inherits(node@label, ob_label)) {
+        node@label@label <- new[i]
+      } else {
+        node@label <- ob_label(new[i], center = node@center)
+      }
+      S7::prop(x, part)[id] <- node
+    }
+  }
+  if (errors_changed) {
+    x@error_labels <- path_error_labels(x)
   }
   if (length(rebuild) > 0) {
     x <- path_rebuild(x, unique(rebuild), call = call)
@@ -2688,8 +2807,22 @@ path_restyle_ids <- function(x, id, nodes = FALSE, call = rlang::caller_env()) {
       nodes = all_nodes
     ), label_keywords)
   }
+  # the label of one part: its id, then " label" (e.g., "F =~ a label")
+  one_label <- function(i) {
+    if (!nodes || !endsWith(i, path_one_label)) {
+      return(i)
+    }
+    part <- substr(i, 1, nchar(i) - nchar(path_one_label))
+    if (part %in% error_lab) {
+      paste0(path_error_label_mark, part)
+    } else if (part %in% c(names(recipes), all_nodes)) {
+      paste0(path_label_mark, part)
+    } else {
+      i
+    }
+  }
   out <- unlist(lapply(id, \(i) {
-    if (i %in% names(keywords)) keywords[[i]] else i
+    if (i %in% names(keywords)) keywords[[i]] else one_label(i)
   }), use.names = FALSE)
   known <- names(recipes)
   if (nodes) {
@@ -2711,7 +2844,7 @@ path_restyle_ids <- function(x, id, nodes = FALSE, call = rlang::caller_env()) {
       c(
         "{.arg id} has {cli::qty(length(unknown))} {?an id/ids} the diagram does not have: {.val {unknown}}.",
         i = if (nodes) {
-          "Paths, variances, and covariances have ids in lavaan syntax (e.g., {.val {names(recipes)[1]}}), and variables have their names (e.g., {.val {unlist(node_ids)[1]}}); keywords are {.val {names(keywords)}}."
+          "Paths, variances, and covariances have ids in lavaan syntax (e.g., {.val {names(recipes)[1]}}), and variables have their names (e.g., {.val {unlist(node_ids)[1]}}); the label of one is chosen with its id and {.val {path_one_label}} (e.g., {.val {paste0(names(recipes)[1], path_one_label)}}); keywords are {.val {names(keywords)}}."
         } else {
           "Its ids are in lavaan syntax (e.g., {.val {names(recipes)[1]}}); keywords are {.val {names(keywords)}}."
         }

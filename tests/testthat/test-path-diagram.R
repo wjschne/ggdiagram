@@ -1481,7 +1481,7 @@ test_that("restyle() styles labels with label keywords", {
   expect_equal(both@latent["visual"]@label@color, "navy")
   # what labels cannot take
   expect_error(restyle(dg, "latent labels", looseness = 2), "not a property of labels")
-  expect_error(restyle(dg, "latent labels", label = "A"), "cannot be set on labels")
+  expect_error(restyle(dg, "latent labels", center = ob_point()), "cannot be set on labels")
   expect_error(restyle(dg, "latent labels", color = c("a", "b", "c")), "one value for each")
 })
 
@@ -1607,4 +1607,87 @@ test_that("path_diagram() applies path_labels to the text of connector labels", 
   expect_equal(unname(label_text(dg, "variances")["xi_1 ~~ xi_1"]), "PHI_1")
   expect_error(path_diagram(m, path_labels = "a"), "path_labels")
   expect_error(path_diagram(m, path_labels = \(x) x[1]), "one label for each label")
+})
+
+test_that("restyle() sets the text of labels chosen with label keywords", {
+  skip_if_not_installed("lavaan")
+  m <- "xi_1 =~ x_1 + x_2\neta_1 =~ y_1 + y_2\neta_1 ~ gamma_1 * xi_1\nxi_1 ~~ phi_1 * xi_1"
+  label_text <- function(dg, part) {
+    obs <- unbind(S7::prop(dg, part))
+    stats::setNames(
+      vapply(obs, \(o) if (S7::S7_inherits(o@label, ob_label)) o@label@label else NA_character_, character(1)),
+      vapply(obs, \(o) o@id, character(1))
+    )
+  }
+  dg <- path_diagram(m)
+  d <- restyle(dg, c("regression labels", "variance labels"), label = replace_greek_text)
+  expect_equal(unname(label_text(d, "paths")["eta_1 ~ xi_1"]), "\u03b3_1")
+  expect_equal(unname(label_text(d, "variances")["xi_1 ~~ xi_1"]), "\u03c6_1")
+  # kept when redrawn, with styles set before
+  d <- restyle(d, "regression labels", color = "red")
+  d <- place(d, "eta_1", where = "right", from = "xi_1", sep = 3)
+  p <- unbind(d@paths)[[which(d@paths@id == "eta_1 ~ xi_1")]]
+  expect_equal(p@label@label, "\u03b3_1")
+  expect_equal(p@label@color, "red")
+  # text, one for all or one each, and NA to keep
+  d <- restyle(dg, "regression labels", label = "b")
+  expect_equal(unname(label_text(d, "paths")["eta_1 ~ xi_1"]), "b")
+  d <- restyle(dg, "latent labels", label = c("Xi", NA))
+  expect_setequal(d@latent@label@label, c("Xi", "eta_1"))
+  # node labels with a formula
+  d <- restyle(dg, "observed labels", label = ~ toupper(.x))
+  expect_setequal(d@observed@label@label, c("X_1", "X_2", "Y_1", "Y_2"))
+  # error labels, kept when the error nodes move
+  de <- path_diagram(lavaan::lavaanify("F =~ a_1 + a_2\na_1 ~~ theta_1 * a_1"), residuals = "error")
+  d <- restyle(de, "error labels", label = replace_greek_text)
+  expect_true("\u03b8_1" %in% d@error_labels@label)
+  d <- place(d, "a_1", where = "left", from = "a_2", sep = 2)
+  expect_true("\u03b8_1" %in% d@error_labels@label)
+  expect_error(restyle(dg, "regression labels", label = 1), "must be text")
+  expect_error(restyle(dg, "regression labels", label = \(x) x[0]), "one label for each label")
+})
+
+test_that("restyle() moves labels along paths with position", {
+  m <- "F =~ l_1 * a + l_2 * b\nG =~ c + d\nG ~ g_1 * F"
+  dg <- path_diagram(m)
+  share <- function(d, id) {
+    o <- unbind(d@paths)[[which(d@paths@id == id)]]
+    ends <- rbind(c(o@p1@x, o@p1@y), c(o@p2@x, o@p2@y))
+    lab <- c(o@label@center@x, o@label@center@y)
+    sqrt(sum((lab - ends[1, ])^2)) / sqrt(sum((ends[2, ] - ends[1, ])^2))
+  }
+  d <- restyle(dg, "regression labels", position = 0.25)
+  expect_equal(share(d, "G ~ F"), 0.25, tolerance = 1e-6)
+  # loadings are aligned by default; a position takes them out of it
+  d <- restyle(dg, "loading labels", position = 0.25)
+  expect_equal(share(d, "F =~ a"), 0.25, tolerance = 1e-6)
+  expect_equal(share(d, "F =~ b"), 0.25, tolerance = 1e-6)
+  # and the position is kept when the diagram is redrawn
+  d <- place(d, "F", where = "left", from = "G", sep = 4)
+  expect_equal(share(d, "F =~ a"), 0.25, tolerance = 1e-6)
+})
+
+test_that("restyle() chooses the label of one part with its id and \" label\"", {
+  skip_if_not_installed("lavaan")
+  m <- "F =~ l_1 * a + l_2 * b\nG =~ c + d\nG ~ g_1 * F\nF ~~ p_1 * F"
+  dg <- path_diagram(m)
+  path_of <- \(d, id) unbind(d@paths)[[which(vapply(unbind(d@paths), \(o) o@id, "") == id)]]
+  d <- restyle(dg, "path labels", position = 0.45) |>
+    restyle("F =~ a label", position = 0.65, color = "red")
+  expect_equal(path_of(d, "F =~ a")@label@position, 0.65)
+  expect_equal(path_of(d, "F =~ a")@label@color, "red")
+  expect_equal(path_of(d, "F =~ b")@label@position, 0.45)
+  expect_equal(path_of(d, "G ~ F")@label@position, 0.45)
+  # several at once, mixed with keywords, and a variance, by text
+  d <- restyle(dg, c("G ~ F label", "F ~~ F label"), label = "x")
+  expect_equal(path_of(d, "G ~ F")@label@label, "x")
+  expect_equal(d@variances@label@label[d@variances@id == "F ~~ F"], "x")
+  # a variable's label
+  d <- restyle(dg, "G label", color = "blue")
+  expect_equal(d@latent@label@color[d@latent@id == "G"], "blue")
+  # the residual variance beside an error node
+  de <- path_diagram(lavaan::lavaanify("F =~ a + b\na ~~ t_1 * a"), residuals = "error")
+  d <- restyle(de, "e_a label", label = "theta")
+  expect_true("theta" %in% d@error_labels@label)
+  expect_error(restyle(dg, "H label", color = "red"), "the label of one")
 })
