@@ -30,12 +30,21 @@ library(dplyr)
 my_font <- "Roboto Condensed"
 ```
 
-The `path_diagram` function makes a path diagram of a model fitted with the [lavaan](https://lavaan.ugent.be/) package. The function is intended to find the right balance between competing needs:
+The `path_diagram()` function makes a path diagram of a model fitted with the [lavaan](https://lavaan.ugent.be/) package. The function is intended to find the right balance between competing needs:
 
-A. The software should reduce the number of choices the user must make. 
+A. The software should reduce the number of choices the user must make.
 B. The software should not box the user in once choices have been made.
 
-Because of these design goals, the `path_diagram` function does not return a finished, uneditable picture. It returns ordinary ggdiagram objects (nodes, paths, variances, and covariances) laid and labeled for you with sensible defaults. However, should those defaults fall short of what is needed, any part can be moved, restyled, or connected to other objects.
+Because of these design goals, `path_diagram()` does not return a finished, uneditable picture. It returns ordinary ggdiagram objects (nodes, paths, variances, and covariances) laid out and labeled with sensible defaults. Should those defaults fall short of what is needed, any part can be moved, restyled, removed, or combined with other objects, usually in one chain of steps:
+
+```r
+ggdiagram() +
+  path_diagram(fit) |>   # make the diagram
+  place(...) |>          # move variables
+  restyle(...)           # change how parts look
+```
+
+Because `|>` binds more tightly than `+`, the whole chain is the diagram that is added to the plot.
 
 # Setup
 
@@ -47,75 +56,47 @@ Because of these design goals, the `path_diagram` function does not return a fin
 
 # A first diagram
 
-Fit a model with lavaan, give the fit to `path_diagram`, and add the result to a plot made with `ggdiagram`.
+Fit a model with lavaan, give the fit to `path_diagram()`, and add the result to a plot made with `ggdiagram()`.
 
 ```{r}
 #| label: fig-cfa
 #| fig-cap: A confirmatory factor analysis
+#| fig-alt: Three latent variables, Visual, Textual, and Speed, each with arrows to three observed indicators, labeled with standardized loadings, with variances and covariances.
 #| fig-width: 10
 #| fig-height: 6
-
-d <- HolzingerSwineford1939 |> 
-  rename(V_1 = x1, V_2 = x2, V_3 = x3, 
+d <- HolzingerSwineford1939 |>
+  rename(V_1 = x1, V_2 = x2, V_3 = x3,
          T_1 = x4, T_2 = x5, T_3 = x6,
          S_1 = x7, S_2 = x8, S_3 = x9)
 
-model <- '
+model <- "
 Visual  =~ V_1 + V_2 + V_3
 Textual =~ T_1 + T_2 + T_3
 Speed   =~ S_1 + S_2 + S_3
-'
+"
 
 fit <- cfa(model, data = d)
 
 ggdiagram(font_family = my_font, font_size = 16) +
-  path_diagram(fit, labels = replace_subscript_text) 
+  path_diagram(fit, labels = replace_subscript_text)
 ```
 
-Observed variables are rounded squares (made with `ob_observed`), and latent variables are circles (made with `ob_latent`). The paths are labeled with standardized estimates. Each variable has a variance, and each pair of latent variables that lavaan allows to correlate has a covariance.
+Observed variables are rounded squares (made with `ob_observed()`), and latent variables are circles (made with `ob_latent()`). The paths are labeled with standardized estimates. Each variable has a variance, and each pair of latent variables that lavaan allows to correlate has a covariance. `labels = replace_subscript_text` writes `V_1` with a subscript.
 
 The variables are placed in layers. The indicators form the bottom layer, and each latent variable is centered over the indicators that load on it most. The order of the variables comes from the model syntax, so writing the model in the order you want to read it gives a tidy diagram.
 
-# What `path_diagram` returns
+# Kinds of models
 
-The diagram is an `ob_path_diagram` object. Its parts are properties, which you read and change with `@`, as with any other ggdiagram object:
+The models in this section are drawn with the defaults, to show how `path_diagram()` lays out each kind of model.
 
-```{r}
-#| label: parts
-dg <- path_diagram(fit)
-```
-
-| Property | Contents |
-|---|---|
-| `observed` | an `ob_ellipse` holding the observed variables |
-| `latent` | an `ob_circle` holding the latent variables |
-| `paths` | loadings and regressions |
-| `variances` | variances and residual variances |
-| `covariances` | covariances |
-| `errors`, `error_labels` | error nodes and their labels (with `residuals = "error"`) |
-| `layout` | the position of each variable |
-| `variables` | each variable's name, type, and role (indicator, factor, outcome, or predictor) |
-| `data` | the lavaan parameter table the diagram was made from |
-
-Every node has its variable's name as its `id`, and every path, variance, and covariance is named in lavaan syntax, so you can pick out any part, and change it:
-
-```{r}
-#| label: ids
-dg@latent["Speed"]@center
-dg@paths@id
-dg@latent["Speed"]@fill <- "gray90"
-dg@paths["Speed =~ S_1"]@linetype <- "dashed"
-```
-
-Moving a node (e.g., `dg@observed["V_1"]@center <- ob_point(-6, 0)`) redraws its paths, variance, and covariances, as `place` does (see below).
-
-# Structural models
+## Structural models
 
 When latent variables predict each other, they stay in one row above their indicators, ordered from predictors to outcomes. A path between latent variables that are not neighbors arcs over the ones in between. Here is the classic political democracy model from Bollen (1989):
 
 ```{r}
 #| label: fig-sem
-#| fig-cap: A structural equation model
+#| fig-cap: A structural equation model, as drawn by default
+#| fig-alt: Three latent variables in a row, ind60, dem60, and dem65, each above its indicators, with regression paths from left to right and an arc from ind60 to dem65.
 #| fig-width: 10
 #| fig-height: 6
 model <- "
@@ -129,31 +110,19 @@ dem65 ~ ind60 + dem60
 fit_sem <- sem(model, data = PoliticalDemocracy)
 
 ggdiagram(font_family = my_font, font_size = 14) +
-  path_diagram(fit_sem) 
+  path_diagram(fit_sem)
 ```
 
-Of course, one can reconfigure the plot so that all arrows can be straight.
+@fig-sem-straight, below, rearranges this model so that every path is straight.
 
-```{r}
-#| label: fig-sem2
-#| fig-cap: A structural equation model (reconfigured)
-#| fig-width: 9
-#| fig-height: 7
-
-ggdiagram(font_family = my_font, font_size = 14) +
-  path_diagram(fit_sem) |> 
-  place("ind60", from = "dem60", where = "above", sep = 4) |> 
-  arrange_indicators("ind60", where = "left", sep = 4) |> 
-  restyle("dem60 ~~ dem60", where = "west") 
-```
-
-# Hierarchical models
+## Hierarchical models
 
 A higher-order factor goes one layer above the factors it explains.
 
 ```{r}
 #| label: fig-hierarchical
 #| fig-cap: A hierarchical factor model
+#| fig-alt: A general factor g above three factors, Visual, Textual, and Speed, each above three indicators.
 #| fig-width: 10
 #| fig-height: 7
 model <- "
@@ -165,16 +134,17 @@ Speed   =~ S_1 + S_2 + S_3
 fit_g <- cfa(model, data = d)
 
 ggdiagram(font_family = my_font, font_size = 16) +
-  path_diagram(fit_g, labels = replace_subscript_text) 
+  path_diagram(fit_g, labels = replace_subscript_text)
 ```
 
-# Path models
+## Path models
 
 Without latent variables, the diagram runs from left to right, from the variables with no predictors to the last outcome.
 
 ```{r}
 #| label: fig-pathmodel
 #| fig-cap: A path model
+#| fig-alt: Three observed predictors, x1, x2, and x3, with paths to x4, which has a path to x7.
 #| fig-height: 5
 model <- "
 x4 ~ x1 + x2 + x3
@@ -183,22 +153,23 @@ x7 ~ x4
 fit_path <- sem(model, data = HolzingerSwineford1939)
 
 ggdiagram(font_family = my_font, font_size = 16) +
-  path_diagram(fit_path, 
-               residuals = "none", 
-               covariance = redefault(ob_covariance, looseness = 1)) 
+  path_diagram(fit_path,
+               residuals = "none",
+               covariance = redefault(ob_covariance, looseness = 1))
 ```
 
 The `direction` argument (`"up"`, `"right"`, `"down"`, or `"left"`) sets the direction from the first layer to the last for any model.
 
-# Growth models
+## Growth models
 
-A latent growth model describes how scores change over time. Each person's scores are fitted with a line, whose intercept (the level at the first occasion) and slope (the change from one occasion to the next) are latent variables. The loadings are fixed: 1 on every occasion for the intercept, and the time since the first occasion for the slope. The means of the intercept and slope, the average starting level and the average change, are often what the model is for, so they are written in the syntax (`i ~ 1` and `s ~ 1`), and `path_diagram` draws each as a triangle labeled `1` with a path to its variable, labeled with the mean.
+A latent growth model describes how scores change over time. Each person's scores are fitted with a line, whose intercept (the level at the first occasion) and slope (the change from one occasion to the next) are latent variables. The loadings are fixed: 1 on every occasion for the intercept, and the time since the first occasion for the slope. The means of the intercept and slope, the average starting level and the average change, are often what the model is for, so they are written in the syntax (`i ~ 1` and `s ~ 1`), and `path_diagram()` draws each as a triangle labeled `1` with a path to its variable, labeled with the mean.
 
-Because the loadings are fixed, the unstandardized estimates (`estimates = "est"`) are the ones to show: the loadings read as the model defines them, and the means and variances are in the units of the scores. Fixed values are shown as they are written in the syntax (`1`, `0`, `2`), and estimates with two decimals, so the two can be told apart. Every occasion loads on both the intercept and the slope, so the loadings cross; a wider `spacing` gives their labels room.
+Because the loadings are fixed, the unstandardized estimates (`estimates = "est"`) are the ones to show: the loadings read as the model defines them, and the means and variances are in the units of the scores. Fixed values are shown as they are written in the syntax (`1`, `0`, `2`), and estimates with two decimals, so the two can be told apart. Every occasion loads on both the intercept and the slope, so the loadings cross; more room between the layers (`rank_sep`) gives their labels room.
 
 ```{r}
 #| label: fig-growth
 #| fig-cap: A latent growth model, with the means of its intercept and slope
+#| fig-alt: Intercept and Slope latent variables above four occasions, with fixed loadings, and a triangle for each of their means.
 #| fig-width: 7
 #| fig-height: 7
 model <- "
@@ -226,39 +197,48 @@ ggdiagram(font_family = my_font, font_size = 16) +
   )
 ```
 
-Here scores start at `r scales::number(coef(fit_growth)[["i~1"]], accuracy = 0.01)` on average and rise by `r scales::number(coef(fit_growth)[["s~1"]], accuracy = 0.01)` per occasion. The intercepts that lavaan adds to the observed variables (fixed at 0 in a growth model) are not drawn, because they are not in the syntax; `intercepts = TRUE` draws them too, and `intercepts = FALSE` draws none. The intercept triangles are made by `ob_intercept`, and can be styled with the `intercept` argument, as the nodes are.
+Here scores start at `r scales::number(coef(fit_growth)[["i~1"]], accuracy = 0.01)` on average and rise by `r scales::number(coef(fit_growth)[["s~1"]], accuracy = 0.01)` per occasion. The intercepts that lavaan adds to the observed variables (fixed at 0 in a growth model) are not drawn, because they are not in the syntax; `intercepts = TRUE` draws them too, and `intercepts = FALSE` draws none. The intercept triangles are made by `ob_intercept()`, and can be styled with the `intercept` argument, as the nodes are.
 
-# Models written as syntax
+## Models written as syntax
 
-`path_diagram` also takes lavaan model syntax, so you can draw a model before (or without) fitting it. Without coefficients, the paths have no labels. If every loading, regression, and covariance has a coefficient from −1 to 1, the coefficients are taken as standardized, and the model is completed with `model_complete` from the [simstandard](https://wjschne.github.io/simstandard/) package, which adds the residual variances that make them so.
+`path_diagram()` also takes lavaan model syntax, so you can draw a model before (or without) fitting it. Without coefficients, the paths are labeled with the names of their parameters, if the syntax names them, and are otherwise unlabeled. If every loading, regression, and covariance has a coefficient from −1 to 1, the coefficients are taken as standardized, and the model is completed with `model_complete()` from the [simstandard](https://wjschne.github.io/simstandard/) package, which adds the residual variances that make them so.
 
 ```{r}
 #| label: fig-syntax
-#| fig-cap: A standardized model drawn from its syntax
+#| fig-cap: A model drawn from its syntax, with its parameters named
+#| fig-alt: Two correlated latent variables, Visual and Textual, each with three indicators; the paths are labeled with the names of their parameters, with subscripts.
 #| fig-width: 10
 #| fig-height: 6
 model <- "
-Visual  =~ b_v1 * V_1 + v_2 * V_2 + v_3 * V_3
+Visual  =~ v_1 * V_1 + v_2 * V_2 + v_3 * V_3
 Textual =~ t_1 * T_1 + t_2 * T_2 + t_3 * T_3
 Visual ~~ r * Textual
 "
 
 ggdiagram(font_family = my_font, font_size = 16) +
-  path_diagram(model, labels = replace_subscript_text) |> 
-  restyle("loading labels", label = replace_subscript_text)
+  path_diagram(
+    model,
+    labels = replace_subscript_text,
+    path_labels = replace_subscript_text
+  )
 ```
 
 Other coefficients (e.g., values above 1) label their paths as given, without completing the model.
 
-# Estimates, significance, and residuals
+# Options of `path_diagram()`
+
+## Estimates and significance
 
 By default, the labels are standardized estimates (`estimates = "std.all"`). Use `estimates = "est"` for unstandardized estimates, `"std.lv"` for estimates with standardized latent variables, or `"none"` for no labels. With `signif = TRUE`, stars mark estimates by their p-values.
 
-Residual variances are drawn as double-headed arrows by default. With `residuals = "error"`, each variable with a residual gets an error node instead, labeled with the residual variance. With `residuals = "none"`, residuals are left out. Wider labels need more room; `spacing` sets the distance between neighbors in a layer (2.75 by default), and `rank_spacing` the distance between layers (3.5).
+## Residuals
+
+Residual variances are drawn as double-headed arrows by default. With `residuals = "error"`, each variable with a residual gets an error node instead, labeled with the residual variance. With `residuals = "none"`, residuals are left out.
 
 ```{r}
 #| label: fig-errors
 #| fig-cap: Unstandardized estimates with stars, and error nodes
+#| fig-alt: Two latent variables with three indicators each; each indicator has a small error node below it, and the estimates have significance stars.
 #| fig-width: 10
 #| fig-height: 6
 model <- "
@@ -273,117 +253,202 @@ ggdiagram(font_family = my_font, font_size = 16) +
     estimates = "est",
     signif = TRUE,
     residuals = "error",
-    spacing = 4
+    sep = 1.5
   )
 ```
 
-# Labels and styles
+## Spacing
 
-The `labels` argument renames variables. Labels can use markdown and HTML, as in all ggdiagram labels.
+Neighboring nodes in a layer are `sep` apart at their edges (0.4 by default), and neighboring layers are `rank_sep` apart (2.55), as in `ob_array()` and `place()`. Because these are distances between edges, larger shapes keep the same gaps. A layer gets more room where it needs it: where the variances of its middle variables go between them, and where the labels of paths would crowd. To set the distances between centers instead, give `spacing` and `rank_spacing`.
 
-The node shapes come from the functions in the `observed`, `latent`, and `error` arguments, and the paths from `path`, `variance`, and `covariance`. To style a whole role at once, give a version of the function with new defaults, made with `redefault`.
+## Labels
+
+The `labels` argument names the variables: a named vector (as in @fig-growth), or a function given every name that returns the labels, such as `replace_subscript_text()` or `replace_greek_text()`. `path_labels` does the same for the labels of paths, variances, and covariances (as in @fig-syntax). Labels can use markdown and HTML, as in all ggdiagram labels.
+
+```{r}
+#| label: fig-greek
+#| fig-cap: Greek letters and subscripts from the names of variables
+#| fig-alt: Latent variables xi 1 and eta 1, each with three indicators, and a regression path from xi 1 to eta 1.
+#| fig-width: 9
+#| fig-height: 6
+model <- "
+xi_1  =~ x_1 + x_2 + x_3
+eta_1 =~ y_1 + y_2 + y_3
+eta_1 ~ xi_1
+"
+d_greek <- d |>
+  rename(x_1 = V_1, x_2 = V_2, x_3 = V_3,
+         y_1 = T_1, y_2 = T_2, y_3 = T_3)
+fit_greek <- sem(model, data = d_greek)
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  path_diagram(
+    fit_greek,
+    labels = \(x) replace_subscript_text(replace_greek_text(x))
+  )
+```
+
+## Shapes for each role
+
+The node shapes come from the functions in the `observed`, `latent`, `error`, and `intercept` arguments, and the paths from `path`, `variance`, and `covariance`. To style a whole role at once, give a version of the function with new defaults, made with `redefault()`.
 
 ```{r}
 #| label: fig-style
-#| fig-cap: Node labels and styles
+#| fig-cap: Node labels and styles for each role
+#| fig-alt: Two latent variables drawn as dark blue ellipses with white labels, above light teal boxes for their indicators.
 #| fig-height: 6
 #| fig-width: 8
-ggdiagram(font_family = my_font, font_size = 14) + 
+ggdiagram(font_family = my_font, font_size = 14) +
   path_diagram(
-  fit2,
-  labels = c(
-    x1 = "Visual<br>Perception",
-    x2 = "Cubes",
-    x3 = "Lozenges",
-    x4 = "Paragraph<br>Comp.",
-    x5 = "Sentence<br>Comp.",
-    x6 = "Word<br>Meaning",
-    visual = "Spatial Ability",
-    textual = "Verbal Ability"
-  ),
-  observed = redefault(ob_observed, fill = "#DEEFEC", color = NA),
-  latent = redefault(ob_ellipse, fill = "#3B528B", color = NA, a = 2, b = 1),
-  path = redefault(connect, color = "gray30", resect = 2), 
-  covariance = redefault(ob_covariance, arc_bend = .6)
-) |> 
+    fit2,
+    labels = c(
+      x1 = "Visual<br>Perception",
+      x2 = "Cubes",
+      x3 = "Lozenges",
+      x4 = "Paragraph<br>Comp.",
+      x5 = "Sentence<br>Comp.",
+      x6 = "Word<br>Meaning",
+      visual = "Spatial Ability",
+      textual = "Verbal Ability"
+    ),
+    observed = redefault(ob_observed, fill = "#DEEFEC", color = NA),
+    latent = redefault(ob_ellipse, fill = "#3B528B", color = NA, a = 2, b = 1),
+    path = redefault(connect, color = "gray30", resect = 2),
+    covariance = redefault(ob_covariance, arc_bend = 0.6)
+  ) |>
   restyle("latent labels", color = "white", size = 22)
 ```
 
-# Restyling parts of the path diagram
+# Styling a diagram in one chain
 
-The `restyle` function rebuilds chosen paths, variances, or covariances with new settings. Choose parts by their `id`s, with tidyselect helpers such as `starts_with`, `ends_with`, and `contains` (as in dplyr's `select`), or with a keyword: `"paths"`, `"loadings"`, `"regressions"`, `"error paths"`, `"variances"`, `"latent variances"`, `"observed variances"`, or `"covariances"`. The settings can be any argument of the function that made the part (`connect`, `ob_variance`, or `ob_covariance`), such as `looseness`, or any style, such as `color` or `linewidth`.
+After `path_diagram()`, a diagram is changed in steps, each of which takes the diagram and returns it changed, so the steps can be piped one after another. Moving variables usually comes first, because the parts attached to them are redrawn where they go; restyling comes after. Settings given with `restyle()` are kept when parts are redrawn, so the order matters less than it might seem.
+
+## Choosing parts
+
+The functions that change a diagram choose its parts with `id`, in any of these ways:
+
+| Choose | With | Example |
+|---|---|---|
+| A path, variance, or covariance | its id, in lavaan syntax | `"Speed =~ S_1"`, `"Visual ~~ Textual"` |
+| A variable | its name | `"Speed"`, `"S_1"` |
+| The label of one part | its id or name, then `" label"` | `"Speed =~ S_1 label"`, `"Speed label"` |
+| A kind of part | a keyword | `"loadings"`, `"regressions"`, `"latent variances"`, `"covariances"`, `"latent"`, `"observed"` |
+| A kind of label | a label keyword | `"latent labels"`, `"loading labels"`, `"variance labels"` |
+| Parts by their place in the model | a relationship selector | `loadings_of("Speed")`, `indicators_of("Speed")`, `paths_to("S_1")`, `loadings_of(primary = FALSE)` |
+| Paths by the pattern of their ids | a tidyselect helper | `starts_with("Speed =~")`, `ends_with("~~ S_1")` |
+| Names kept elsewhere | a variable, or a call | `my_ids`, `names(my_colors)` |
+
+Names, ids, keywords, and relationship selectors can be combined in `c()`. A setting with one value for each chosen part gives each part its own value, in the order chosen; otherwise every part gets the whole value. See `?restyle` and `?path_selectors` for the full lists.
+
+## Moving variables
+
+To move a variable, use `place()` with its name, `from` (another variable, or any shape or point), `where`, and `sep`, as with any other shape. Its paths, variance, and covariances are redrawn, and its variance turns away from the variables it is connected to. `arrange_indicators()` puts a latent variable's indicators in a row or column on one side of it. Here `ind60` moves above `dem60`, its indicators go to its left, and the variance of `dem60` turns to the west, so that every path is straight.
 
 ```{r}
-#| label: fig-restyle
-#| fig-cap: Looser variances on the latent variables, and one factor's loadings highlighted
-#| fig-width: 10
-#| fig-height: 6
-
-ggdiagram(font_family = my_font, font_size = 16) + 
-  path_diagram(fit) |> 
-  restyle("latent variances", looseness = 1.3) |> 
-  restyle(loadings_of("Speed"), color = "#A41E35")
+#| label: fig-sem-straight
+#| fig-cap: The structural equation model, rearranged so that all paths are straight
+#| fig-alt: ind60 above dem60, with its indicators in a column to its left; dem60 and dem65 in a row above their indicators.
+#| fig-width: 9
+#| fig-height: 7
+ggdiagram(font_family = my_font, font_size = 14) +
+  path_diagram(fit_sem) |>
+  place("ind60", from = "dem60", where = "above", sep = 4) |>
+  arrange_indicators("ind60", where = "left", sep = 4) |>
+  restyle("dem60 ~~ dem60", where = "west")
 ```
 
-Because the parts are ordinary objects, you can change them with the same tools as any other ggdiagram object. Here the loadings of `speed` are colored differently from the rest, using the `id`s of the paths and nodes.
-
-```{r}
-#| label: fig-edit
-#| fig-cap: One factor highlighted
-#| fig-width: 10
-#| fig-height: 6
-dg <- path_diagram(fit, rank_sep = 3)
-
-highlight <- "#A41E35"
-muted <- "gray75"
-is_speed <- startsWith(dg@paths@id, "Speed =~")
-dg@paths@color <- ifelse(is_speed, highlight, muted)
-
-
-ggdiagram(font_family = my_font, font_size = 16) + dg
-```
-
-## Reconfigure diagram layout
-
-To move a variable, use `place` with the diagram, the name of the variable, and where it goes, as with any other shape. Its paths, variance, and covariances are redrawn, and its variance turns away from the variables it is connected to. Here the latent variables are arranged in a circle.
+Several variables can be moved at once, each beside its own `from`, with one `where` and `sep` for all or one for each. Here the latent variables are arranged in a circle around a point, with their indicators above or below them. With `with = "indicators"`, `place()` would carry each factor's indicators along instead, and `nudge()` moves variables by a distance.
 
 ```{r}
 #| label: fig-place
-#| fig-cap: Reconfigured with the place function
-#| fig-width: 5
+#| fig-cap: The latent variables arranged in a circle
+#| fig-alt: Visual at the top with its indicators above it, and Textual and Speed at the lower left and lower right with their indicators below them.
+#| fig-width: 6
 #| fig-height: 7
 #| warning: false
 ggdiagram(font_family = my_font, font_size = 16) +
-  path_diagram(fit, residuals = FALSE) |>
-  place(
-    c("Visual", "Textual", "Speed"),
-    from = ob_point(),
-    where = c(90, 210, 330),
-    sep = 3
-  ) |>
-  arrange_indicators(c("Visual", "Textual", "Speed"), 
-                     where = c("above", "below", "below"), sep = 3)
+  path_diagram(fit, residuals = "none", labels = replace_subscript_text) |>
+  place("latent", from = ob_point(), where = c(90, 210, 330), sep = 3) |>
+  arrange_indicators("latent", where = c("above", "below", "below"), sep = 3)
 ```
 
-The labels of loadings are lined up by default: `align_labels` slides each along its path until the labels of paths between the same two layers sit at the same height. Use `align_labels` to choose other paths, or to move the labels: `position` sets where along the paths they go (from 0 at the start to 1 at the end), and `value` sets the coordinate directly. The alignment stays with the diagram, so `restyle` and `place` keep it. To leave each label at the middle of its path, use `path_diagram(align_loadings = FALSE)`, or `align_labels(dg, "loadings", position = NULL)` to remove the alignment later.
+## Restyling parts
+
+`restyle()` changes the chosen parts. Paths, variances, and covariances are rebuilt with the new settings, which can be any argument of the function that made them (`connect()`, `ob_variance()`, or `ob_covariance()`), such as `looseness` or `linetype`, or any style, such as `color` or `linewidth`. Variables and labels take the properties of their shapes and labels.
+
+```{r}
+#| label: fig-restyle
+#| fig-cap: Looser variances on the latent variables, and one factor's loadings and indicators highlighted
+#| fig-alt: The three-factor model with the loadings of Speed in red and its indicators shaded, and taller variance loops on the latent variables.
+#| fig-width: 10
+#| fig-height: 6
+ggdiagram(font_family = my_font, font_size = 16) +
+  path_diagram(fit, labels = replace_subscript_text) |>
+  restyle("latent variances", looseness = 1.3) |>
+  restyle(loadings_of("Speed"), color = "#A41E35", linewidth = 0.75) |>
+  restyle(indicators_of("Speed"), fill = "#FFF2E8") |>
+  restyle("Speed label", fontface = "bold")
+```
+
+A vector of values gives each chosen part its own. Colors made with `class_color()` can be made lighter, darker, or more transparent together, and picked out by name, so one set of colors can style several parts:
+
+```{r}
+#| label: fig-colors
+#| fig-cap: One color for each factor, on its node, label, and loadings
+#| fig-alt: The three-factor model with Visual in red, Textual in gold, and Speed in blue; each factor's node is a light tint of its color, and its label and loadings are darker shades.
+#| fig-width: 10
+#| fig-height: 6
+colors <- class_color(c(Visual = "#A41E35", Textual = "#AD7422", Speed = "#2B748E"))
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  path_diagram(fit, labels = replace_subscript_text) |>
+  restyle("latent", fill = colors@transparentize(0.2), color = colors) |>
+  restyle("latent labels", color = colors@darken(0.2), fontface = "bold") |>
+  restyle(loadings_of("Visual"), color = colors["Visual"]) |>
+  restyle(loadings_of("Textual"), color = colors["Textual"]) |>
+  restyle(loadings_of("Speed"), color = colors["Speed"])
+```
+
+The ends of a path or covariance can be set at an anchor of its node with `from` and `to`: a named point (e.g., `to = "north"`) or an angle (e.g., `from = degree(30)`).
+
+## Lining up labels
+
+The labels of loadings are lined up by default: `align_labels()` slides each along its path until the labels of paths between the same two layers sit at the same height. Use `align_labels()` to choose other paths, or to move the labels: `position` sets where along the paths they go (from 0 at the start to 1 at the end), and `value` sets the coordinate directly. The alignment stays with the diagram, so `restyle()` and `place()` keep it. To leave each label at the middle of its path, use `path_diagram(align_loadings = FALSE)`, or `align_labels(dg, "loadings", position = NULL)` to remove the alignment later.
 
 ```{r}
 #| label: fig-align
 #| fig-cap: Loading labels lined up nearer the indicators
+#| fig-alt: The three-factor model with the loading labels lined up about two thirds of the way down their paths.
 #| fig-width: 10
 #| fig-height: 6
 ggdiagram(font_family = my_font, font_size = 16) +
-  path_diagram(fit) |>
+  path_diagram(fit, labels = replace_subscript_text) |>
   align_labels("loadings", position = 0.65)
 ```
 
+## Removing parts
 
+`omit()` removes paths, variances, or covariances, chosen as in `restyle()`. The rest of the diagram stays where it is.
 
-The parts can also be combined with other objects. Here a brace groups the speed tests, and its label explains them.
+```{r}
+#| label: fig-omit
+#| fig-cap: The factor model without its covariances and residual variances
+#| fig-alt: The three-factor model with no covariances between the factors and no variances on the indicators.
+#| fig-width: 10
+#| fig-height: 5
+ggdiagram(font_family = my_font, font_size = 16) +
+  path_diagram(fit, labels = replace_subscript_text) |>
+  omit(c("covariances", "observed variances"))
+```
+
+# Adding other objects
+
+The parts of a diagram are ordinary shapes, so other objects can be placed beside them. To refer to the diagram later in the same chain, assign it inside curly braces as it is added. Here a brace groups the speeded tests, and its label explains them:
 
 ```{r}
 #| label: fig-combine
 #| fig-cap: A path diagram with a brace
+#| fig-alt: The three-factor model with ellipses for factors and rectangles for indicators; a brace under the Speed indicators is labeled Speeded tests.
 #| fig-width: 10
 #| fig-height: 7
 ggdiagram(font_family = my_font, font_size = 16) +
@@ -392,32 +457,31 @@ ggdiagram(font_family = my_font, font_size = 16) +
       fit,
       residuals = "none",
       latent = redefault(ob_ellipse, a = 2, b = 1),
-      observed = redefault(ob_rectangle, 
-                           height = 1.75, 
-                           width = 2.5),
-      sep = .5,
+      observed = redefault(ob_rectangle, height = 1.75, width = 2.5),
+      sep = 0.5,
       rank_sep = 4,
       labels = replace_subscript_text
     )
-  } + 
+  } +
   ob_brace(
     dg@observed["S_3"]@southeast,
     dg@observed["S_1"]@southwest,
     offset = 0.3,
-    depth = .4,
+    depth = 0.4,
     label = "Speeded tests"
   )
-
-  
 ```
 
-A rectangle (or ellipse) can be drawn around a group of nodes with `fit`. Here a shaded, rounded box frames the indicators of `textual`, behind the diagram, with a label below it.
+A rectangle (or ellipse) can be drawn around a group of nodes with `fit`. Here a shaded, rounded box frames the indicators of `Textual`. Added before the diagram, it is drawn behind it.
 
 ```{r}
 #| label: fig-fitnodes
 #| fig-cap: A path diagram with the indicators of one factor framed
+#| fig-alt: The three-factor model with a light gray rounded box behind the three Textual indicators, labeled Verbal tests below it.
 #| fig-width: 10
 #| fig-height: 7
+dg <- path_diagram(fit, residuals = "none", labels = replace_subscript_text)
+
 verbal <- ob_rectangle(
   fit = dg@observed[c("T_1", "T_2", "T_3")],
   fit_sep = 0.15,
@@ -429,10 +493,85 @@ verbal <- ob_rectangle(
 ggdiagram(font_family = my_font, font_size = 16) +
   verbal +
   dg +
-  ob_label("Verbal tests") |> 
-  place(verbal, where = "below", sep = .1)
+  ob_label("Verbal tests") |>
+  place(verbal, where = "below", sep = 0.1)
 ```
+
+# A complete example
+
+Putting the steps together, this chain draws the hierarchical model with descriptive names, one color for each factor, and each factor's loadings in its color. The variances of the wide boxes are widened with `theta`, an argument of `ob_variance()`.
+
+```{r}
+#| label: fig-complete
+#| fig-cap: A hierarchical model of cognitive abilities, styled in one chain
+#| fig-alt: A general factor above three colored factors, Spatial, Verbal, and Speed, each above its tests with descriptive names; each factor's loadings are drawn in its color.
+#| fig-width: 12
+#| fig-height: 7.5
+test_names <- c(
+  V_1 = "Visual<br>Perception", V_2 = "Cubes", V_3 = "Lozenges",
+  T_1 = "Paragraph<br>Comp.", T_2 = "Sentence<br>Comp.", T_3 = "Word<br>Meaning",
+  S_1 = "Addition", S_2 = "Counting<br>Dots", S_3 = "Curved<br>Capitals"
+)
+factor_colors <- class_color(c(Visual = "#A41E35", Textual = "#AD7422", Speed = "#2B748E"))
+
+ggdiagram(font_family = my_font, font_size = 14) +
+  path_diagram(
+    fit_g,
+    labels = c(test_names, Visual = "Spatial", Textual = "Verbal", g = "*g*"),
+    observed = redefault(ob_rectangle, width = 2.9, height = 1.4, vertex_radius = 0.2),
+    sep = 0.3
+  ) |>
+  restyle(factor_colors@id, fill = factor_colors@transparentize(0.2), color = factor_colors) |>
+  restyle(paste(factor_colors@id, "label"), color = factor_colors@darken(0.2)) |>
+  restyle(loadings_of("Visual"), color = factor_colors["Visual"]) |>
+  restyle(loadings_of("Textual"), color = factor_colors["Textual"]) |>
+  restyle(loadings_of("Speed"), color = factor_colors["Speed"]) |>
+  restyle("observed variances", theta = 80) |>
+  restyle("latent labels", fontface = "bold", size = 18)
+```
+
+# Under the hood
+
+The diagram is an `ob_path_diagram` object. Its parts are properties, which you read and change with `@`, as with any other ggdiagram object:
+
+| Property | Contents |
+|---|---|
+| `observed` | an `ob_ellipse` holding the observed variables |
+| `latent` | an `ob_circle` holding the latent variables |
+| `paths` | loadings and regressions |
+| `variances` | variances and residual variances |
+| `covariances` | covariances |
+| `errors`, `error_labels` | error nodes and their labels (with `residuals = "error"`) |
+| `intercepts` | intercept triangles and their paths |
+| `layout` | the position of each variable |
+| `variables` | each variable's name, type, and role (indicator, factor, outcome, or predictor) |
+| `data` | the lavaan parameter table the diagram was made from |
+
+Every node has its variable's name as its `id`, and every path, variance, and covariance has its id in lavaan syntax, so any part can be read or changed directly:
+
+```{r}
+#| label: ids
+dg <- path_diagram(fit)
+dg@latent["Speed"]@center
+dg@paths@id
+```
+
+```{r}
+#| label: fig-edit
+#| fig-cap: One factor highlighted by changing the diagram's properties
+#| fig-alt: The three-factor model with the Speed node shaded and its loadings in red, and the other loadings in light gray.
+#| fig-width: 10
+#| fig-height: 6
+dg@latent["Speed"]@fill <- "gray90"
+dg@paths@color <- ifelse(startsWith(dg@paths@id, "Speed =~"), "#A41E35", "gray75")
+
+ggdiagram(font_family = my_font, font_size = 16) + dg
+```
+
+Changes made with `@` are not kept when parts are redrawn (e.g., by `place()`), so for changes that should last, use `restyle()`. Moving a node with `@` (e.g., `dg@observed["V_1"]@center <- ob_point(-6, 0)`) redraws its paths, variance, and covariances, as `place()` does.
 
 # Current limits
 
-`path_diagram` draws models with one group and one level. It stops with a clear message for models with several groups or levels, composites (`<~`), or feedback loops, and it does not draw thresholds or defined parameters. Intercepts are drawn when they are written in the model syntax (or with `intercepts = TRUE`). In large models, labels of neighboring paths can crowd each other; change `spacing` (between neighbors in a layer) and `rank_spacing` (between layers), or move the labels as you would on any other connector.
+`path_diagram()` draws models with one group and one level. It stops with a clear message for models with several groups or levels, composites (`<~`), or feedback loops, and it does not draw thresholds or defined parameters. Intercepts are drawn when they are written in the model syntax (or with `intercepts = TRUE`).
+
+In large models, labels of neighboring paths can crowd each other. More room (`sep` and `rank_sep`), labels lined up farther along their paths (`align_labels()`), a larger figure, or smaller text can help. Very short paths get smaller arrowheads so that they are still drawn; to change the size of all arrowheads, use `set_default_arrowhead_length()`.
