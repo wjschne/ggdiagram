@@ -72,6 +72,76 @@ latent_lb <- redefault(ob_label, color = "white", fill = NA, size = 16)
 <<setup>>
 ```
 
+```{r}
+#| label: fig-accleration
+
+my_colors <- c(temple$cherry, temple$gold, temple$darkblue)
+my_grays <- paste0("gray", c(65, 60, 55, 50, 45, 40))
+
+
+m <- '
+i =~ r_0 + r_1 + r_2 + r_3 + r_4 + r_5
+s =~ r_0 + r_1 + r_2 + r_3 + r_4 + r_5
+a =~ r_0 + r_1 + r_2 + r_3 + r_4 + r_5
+i ~~ s + a
+s ~~ a
+'
+
+ggdiagram(font_family = "Roboto Condensed", font_size = 16) +
+  {dg <- path_diagram(
+      m,
+      rank_spacing = 7,
+      labels = c(
+        i = "Initial<br>Status",
+        s = "Initial<br>Growth",
+        a = "Acceleration<br>Rate",
+        r_0 = "Reading<br>Grade K",
+        r_1 = "Reading<br>Grade 1",
+        r_2 = "Reading<br>Grade 2",
+        r_3 = "Reading<br>Grade 3",
+        r_4 = "Reading<br>Grade 4",
+        r_5 = "Reading<br>Grade 5"
+      )
+    ) |>
+      place(
+        c("i", "s", "a"),
+        from = \(d) midpoint(d@observed[c("r_0", "r_2", "r_4")], d@observed[c("r_1", "r_3", "r_5")]),
+        where = "above",
+        sep = 7
+      ) |>
+      restyle(starts_with("i =~ "), to = 100, color = temple$cherry) |>
+      restyle(starts_with("s =~ "), to = 90, color = temple$gold) |>
+      restyle(starts_with("a =~ "),
+              to = 80,
+              color = temple$darkblue) |>
+      restyle("latent", color = NA, fill = my_colors) |>
+      restyle("latent variances", color = my_colors) |>
+      restyle("observed", color = NA, fill = my_grays) |>
+      restyle("observed variances", color = my_grays) |>
+      restyle("i ~~ a", theta = 55) |>
+      restyle("latent labels", color = "white") |>
+      restyle("observed labels", color = "white") |>
+      restyle("covariances", gradient = list(list(my_colors[1:2]), list(my_colors[c(1, 3)]), list(my_colors[2:3])))} +
+  ob_label(
+    rep("1", 6),
+    intersection(dg@paths[paste0("i =~ r_", 0:5)],
+                 ob_circle(dg@latent["i"]@center, 
+                           radius = 3.35)),
+    color = temple$cherry) +
+  ob_label(
+    0:5, 
+    intersection(dg@paths[paste0("s =~ r_", 0:5)],
+                 ob_circle(dg@latent["s"]@center, 
+                           radius = 2.3)), 
+    color = temple$gold) +
+  ob_label(
+    (0:5)^2, 
+    intersection(
+      dg@paths[paste0("a =~ r_", 0:5)], 
+      ob_circle(dg@latent["a"]@center, 
+                radius = 3.35)), 
+    color = temple$darkblue)
+```
 
 
 ```{r}
@@ -134,13 +204,13 @@ ggdiagram(font_family = my_font, font_size = 15) +
   plb(center = intersection(lg, lv[2] |> set_props(radius = 1.7)), label = as.character(seq(length(li), 1) - 1L), color = temple$gold) +
   # Growth Rate Loading Labels
   plb(
-    center = intersection(la, connect(lv[2], place(ob_observed(a = .8, color = NA), from = y[6], where = "right",sep = .25))),
+    center = intersection(la, connect(lv[2], place(ob_observed(a = .8, color = NA), from = y[6], where = "right",sep = .25)@point_at(130))),
     label = as.character((seq(length(li), 1) - 1L) ^ 2),
     color = temple$darkblue
   ) +
   # Initial Status Loading Labels
   plb(
-    center = intersection(li, connect(lv[2], place(ob_observed(a = .8, color = NA), from = y[1], where = "left",sep = .25))),
+    center = intersection(li, connect(lv[2], place(ob_observed(a = .8, color = NA), from = y[1], where = "left",sep = .25)@point_at(50))),
     label = rep("1", length(li)),
     color = temple$cherry
   ) +
@@ -166,6 +236,124 @@ ggdiagram(font_family = my_font, font_size = 15) +
               looseness = .85,
               bend = -5,
               color = temple[c("cherry", "gold", "darkblue")])
+```
+
+from https://doi.org/10.3758/s13428-026-02960-y
+
+
+```{r}
+#| label: fig-esem
+#| fig-cap: Exploratory structural equation modeling and the curse of dimensionality
+
+m <- '
+eta_1 =~ y_11 + y_12 + y_13 + y_1K + y_Q2
+eta_2 =~ y_Q1 + y_Q2 + y_Q3 + y_QK + y_12 
+z ~ .10 * eta_1 + .10 * eta_2
+eta_1 ~~ r * eta_2
+'
+
+f_lb <- function(x) {
+  replace_subscript_text(replace_greek_text(x), pattern = "[[:alnum:]]+")
+}
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  path_diagram(
+    m,
+    rank_sep = 4,
+    direction = "right",
+    residuals = "none",
+    labels = f_lb
+  ) |>
+  place("y_Q1",
+        from = "y_1K",
+        where = "below",
+        sep = .4) |>
+  place("y_Q2",
+        from = "y_Q1",
+        where = "below",
+        sep = .4) |>
+  place("eta_2",
+        from = \(d) d@observed["y_Q2"],
+        where = "right",
+        sep = 4) |>
+  place(
+    "z",
+    from = \(d) midpoint(d@latent["eta_1"], 
+                         d@latent["eta_2"]),
+    where = "right",
+    sep = 5
+  ) |>
+  restyle("loadings", to = "east") |>
+  restyle(c("eta_2 =~ y_12", "eta_1 =~ y_Q2"), 
+          linetype = "dashed") |>
+  omit(c("eta_2 =~ y_Q3", "eta_1 =~ y_13")) |>
+  restyle("node labels", 
+          size = 16) |>
+  restyle(c("y_13", "y_Q3"), 
+          color = "transparent") |>
+  restyle("y_13 label",
+          label = "\u22EE",
+          size = 48,
+          nudge_y = -.15) |>
+  restyle("y_Q3 label",
+          label = "\u22EE",
+          size = 48,
+          nudge_y = -.15)
+  
+
+```
+
+
+10.1027/1614-2241/a000130
+
+```{r}
+#| label: fig-factorpath
+#| fig-cap: caption
+m <- '
+xi_1 =~ x_1 + x_2 + x_3
+xi_2 =~ x_4 + x_5 + x_6
+xi_3 =~ x_7 + x_8 + x_9
+eta_1 =~ y_1 + y_2 + y_3
+eta_2 =~ y_4 + y_5 + y_6
+eta_3 =~ y_7 + y_8 + y_9
+eta_1 ~ gamma_1 * xi_1 + gamma_2 * xi_2
+eta_2 ~ gamma_3 * eta_1 + gamma_4 * xi_2 + gamma_5 * xi_3
+eta_3 ~ gamma_6 * eta_1 + gamma_7 * eta_2 + gamma_8 * xi_3
+xi_1 ~~ xi_2 + xi_3
+xi_2 ~~ xi_3
+'
+
+ggdiagram(font_family = my_font) + 
+  path_diagram(
+  m,
+  direction = "right",
+  labels = f_lb,
+  path_labels = f_lb,
+  sep = .25,
+  rank_sep = 3,
+  residuals = FALSE
+) |>
+  place(
+    c("eta_1", "eta_2"),
+    from = \(d) midpoint(d@latent[c("xi_1", "xi_2")], 
+                         d@latent[c("xi_2", "xi_3")]),
+    where = "right",
+    sep = 5
+  ) |> 
+  place(
+    c("eta_3"),
+    from = \(d) midpoint(d@latent[c("eta_1")], d@latent[c("eta_2")]),
+    where = "right",
+    sep = 5
+  ) |>
+  arrange_indicators(c("eta_1", "eta_2", "eta_3"), where = c("above", "below", "right"), sep = 3) |> 
+  restyle("path labels",
+          position = .43,
+          vjust = .5,
+          hjust = .5) |>
+  restyle("eta_3 ~ xi_3", arc_bend = .3, label_sloped = FALSE) |>
+  restyle("eta_3 ~ xi_3 label", position = .72) |> 
+  restyle("covariances", theta = c(25, 35, 25))
 ```
 
 
@@ -429,69 +617,9 @@ ggdiagram() +
 ```
 
 
-```{r}
-DD.model4 <- '
-
-# measurement model
-
-SOCSUP1 =~ ss1t1 + a*ss2t1 + b*ss3t1
-SELFEFF1 =~ se1t1 + c*se2t1
-EXBEH1 =~ eb1t1 + eb2t1 + e*eb3t1
-SOCSUP2 =~ ss1t2 + a*ss2t2 + b*ss3t2
-SELFEFF2 =~ se1t2 + c*se2t2
-EXBEH2 =~ eb1t2 + eb2t2 + e*eb3t2
-
-ss1t1~~ss1t2
-ss2t1~~ss2t2
-ss3t1~~ss3t2
-se1t1~~se1t2
-se2t1~~se2t2
-eb1t1~~eb1t2
-eb2t1~~eb2t2
-eb3t1~~eb3t2
-
-
-# structural model
-
-EXBEH2 ~ EXBEH1 + SELFEFF1 + SELFEFF2
-SELFEFF2 ~ SELFEFF1 + SOCSUP1 + SOCSUP2
-SOCSUP2 ~ SOCSUP1
-
-'
-
-DD.fit4 <- sem(DD.model4, sample.cov = covmat, sample.nobs = 84)
-ggdiagram() + 
-  path_diagram(mtmm.fit) 
-```
 
 
 
-```{r}
-library(ggdiagram)
-library(lavaan)
-
-m <- '
-TIC_Practice ~ TIC_Belief + Org_Support + Self_Efficacy
-Self_Efficacy ~ TIC_Belief + Org_Support
-TIC_Belief ~ Org_Support
-'
-
-ggdiagram() + 
-  {p <- ob_observed(label = "TIC<br>Practice")} + 
-  {b <- ob_observed(label = "TIC<br>Beliefs") |> place(p, "left", 8)} + 
-  { b_p <- connect(b, p, resect = 2)} + 
-  {se <- ob_observed(label = "Self-<br>Efficacy") |> place(b_p@midpoint(), "above", 2)} + 
-  {os <- ob_observed(label = "Org<br>Support") |> place(se, "above", 5)} +
-
-  connect(os, b, resect = 2) + 
-  connect(os, se, resect = 2) + 
-  {se_p <- connect(se, p, resect = 2)} + 
-  connect(os, p, resect = 2) +
-  connect(b, se, resect = 2) +
-  connect(os, se_p@midpoint(position = .5), resect = 2) +
-  connect(os, b_p@midpoint(position = .75), resect = 2) +
-  connect(b, se_p@midpoint(position = .5), resect = 2)
-```
 
 ```{r}
 ggdiagram() + 
@@ -509,5 +637,75 @@ ggdiagram() +
   connect(os, b_p@midpoint(position = .85), resect = 2, color = "gray") +
   connect(b, se_p@midpoint(position = .75), resect = 2, color = "gray") +
   connect(os, b_se@midpoint(position = .5), resect = 2, color = "gray")
+```
+
+
+```{r}
+#| label: fig-holzinger
+#| fig-cap: caption
+
+
+# Observed variable name conversion
+onames <- c(Visual_Perception = "x1",
+               Cubes = "x2",
+               Lozenges = "x3",
+               Capitals_Speed = "x9",
+               Addition_Speed = "x7",
+               Counting_Speed = "x8",
+               Paragraph_Comp = "x4",
+               Sentence_Comp = "x5",
+               Word_Meaning = "x6")
+
+# Data
+d <- lavaan::HolzingerSwineford1939 |> 
+  dplyr::select(x1:x9) |> 
+  dplyr::rename(all_of(onames))
+
+# Structural Model
+m <- '
+Gv =~ Visual_Perception + Cubes + Lozenges + Capitals_Speed
+Gs =~ Capitals_Speed + Counting_Speed + Addition_Speed 
+Gc =~ Paragraph_Comp + Sentence_Comp + Word_Meaning
+g =~ Gv + Gc + Gs
+'
+
+# Fit model with converted names
+fit <- lavaan::sem(m, data = d)
+
+dg <- path_diagram(
+  fit, 
+  labels = \(x) stringr::str_replace(x, "_", "<br>"), 
+  rank_sep = 3)
+
+
+
+# Oberved and latent names
+o_names <- dg@observed
+l_names <- dg@latent
+v_names <- c(l_names, o_names)
+
+# Make colors
+latent_colors <- class_color(viridis::viridis(length(l_names), begin = 0.2, end = 0.75,direction = -1 ) |> `names<-`(l_names))@lighten(.5) 
+
+observed_colors <- rep(latent_colors[1:3], each = 3) 
+v_colors <- c(latent_colors, observed_colors) |> 
+  class_color()
+
+loading_colors <- {parameterTable(fit) |> select(lhs, op, rhs) |> 
+  filter(op == "=~") |> 
+  mutate(loading_color = latent_colors[lhs]) |> 
+  tidyr::unite(name, c(lhs, op, rhs)) |> 
+  tibble::deframe() |> 
+  class_color()}@darken(.1)
+
+ggdiagram(font_family = my_font) + 
+  path_diagram(fit, labels = \(x) stringr::str_replace(x, "_", "<br>"), rank_sep = 3) |> 
+  restyle("nodes", color = "transparent", fill = v_colors) |> 
+  restyle("node labels", color = v_colors@darken(.6), size = c(rep(16, 4), rep(11, 9))) |> 
+  restyle("loadings", color = loading_colors) |>
+  restyle(paste(v_names, "~~", v_names), color = class_color(v_colors)@darken(.1)) |> 
+  restyle(paste(v_names, "~~", v_names, "label"), color = class_color(v_colors)@darken(.1)) |> 
+  align_labels(position = .475)
+
 ```
 
