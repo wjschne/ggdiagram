@@ -68,6 +68,7 @@ reference:
       - ob_path_diagram
       - align_labels
       - place_path_diagram
+      - arrange_indicators
       - restyle
       - omit
       - ob_style

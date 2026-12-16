@@ -8,7 +8,10 @@
 
 \item{from}{the name of another variable in the diagram, or any shape or
 point to place \code{id} beside; or one of them for each variable moved
-(names in a character vector, shapes or points combined with \code{\link[=bind]{bind()}})}
+(names in a character vector, shapes or points combined with \code{\link[=bind]{bind()}});
+or a function (or formula, as in \code{\link[rlang:as_function]{rlang::as_function()}}) of the diagram,
+before the variables move, that returns one of these (e.g., \code{from = ~ midpoint(.x@latent["F1"], .x@latent["F2"])}), so that a chain of steps
+can refer to where earlier steps put things}
 
 \item{where}{direction from \code{from}: numeric (degrees), an angle, or a
 named direction (e.g., \code{"left"}, \code{"above"}, \code{"northwest"}); one for
@@ -18,6 +21,21 @@ all, or one for each variable moved}
 for all, or one for each variable moved}
 
 \item{...}{the names of the variables to move (\code{id})}
+
+\item{with}{variables to carry along, moved as far as the variable they go
+with: \code{"indicators"} for the indicators of each latent variable moved,
+the names of variables (when one is moved), or a list with the names
+for each variable moved. A variable that is itself moved is not
+carried.}
+
+\item{object}{(in \code{nudge()}) a diagram made by \code{\link[=path_diagram]{path_diagram()}}}
+
+\item{y}{(in \code{nudge()}) distance up; \code{x} (in \code{nudge()}) is the distance
+to the right, or an \code{\link[=ob_point]{ob_point()}} for both; one for all, or one for each
+variable in \code{id}}
+
+\item{id}{(in \code{nudge()}) the names of the variables to move; all of them
+if \code{NULL}}
 }
 \value{
 the diagram, with the variables moved
@@ -35,7 +53,17 @@ Give the names of the variables unnamed after the diagram, and name
 (e.g., \code{place(dg, c("i", "s"), from = bind(c(box1, box2)), where = "above")}); \code{from}, \code{where}, and \code{sep} can have one value for all or one
 for each. Moving them at once is faster than one at a time, because what
 is attached to them is drawn once, from where they all end up. Names in
-\code{from} refer to where the variables are before any of them moves.
+\code{from} refer to where the variables are before any of them moves. So does
+a function (or formula) of the diagram given as \code{from}, which lets a
+chain of steps refer to where earlier steps put things without naming the
+diagram in between (e.g., \code{from = ~ midpoint(.x@latent["F1"], .x@latent["F2"])}).
+
+\code{with} carries other variables along, moved as far as the variable they
+go with, so that a group keeps its shape (e.g., \code{place(dg, "eta_1", from = "xi_1", where = "right", sep = 5, with = "indicators")} moves \code{eta_1}
+with its indicators). \code{nudge(dg, x, y, id = , with = )} moves variables
+by a distance (\code{x} and \code{y}, or an \code{\link[=ob_point]{ob_point()}}); without \code{id}, it moves
+them all. To put a latent variable's indicators in a row on one side of
+it, use \code{\link[=arrange_indicators]{arrange_indicators()}}.
 }
 \examples{
 model <- "
@@ -56,12 +84,23 @@ growth <- "
 i =~ 1*t1 + 1*t2 + 1*t3 + 1*t4
 s =~ 0*t1 + 1*t2 + 2*t3 + 3*t4
 "
-dg <- path_diagram(growth)
-pairs <- bind(c(
-  dg@observed[c("t1", "t2")]@bounding_box,
-  dg@observed[c("t3", "t4")]@bounding_box
-))
-dg <- place(dg, c("i", "s"), from = pairs, where = "above", sep = 3)
+# `from` as a formula of the diagram (`.x`), so that one chain can refer
+# to where things are at each step
+dg <- path_diagram(growth) |>
+  place(
+    c("i", "s"),
+    from = ~ bind(c(
+      .x@observed[c("t1", "t2")]@bounding_box,
+      .x@observed[c("t3", "t4")]@bounding_box
+    )),
+    where = "above",
+    sep = 3
+  )
+ggdiagram(font_size = 14) + dg
+
+# move a factor with its indicators
+dg <- path_diagram(fit) |>
+  nudge(y = -2, id = "textual", with = "indicators")
 ggdiagram(font_size = 14) + dg
 }
 \seealso{

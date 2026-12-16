@@ -1691,3 +1691,85 @@ test_that("restyle() chooses the label of one part with its id and \" label\"", 
   expect_true("theta" %in% d@error_labels@label)
   expect_error(restyle(dg, "H label", color = "red"), "the label of one")
 })
+
+test_that("place() carries variables along with `with`, and nudge() moves them", {
+  m <- "F =~ a + b + c\nG =~ d + e\nG ~ F"
+  dg <- path_diagram(m)
+  dg@observed@fill <- "gold"
+  xy <- \(d, v) unlist(d@layout[match(v, d@layout$id), c("x", "y")])
+  shift <- \(d, v) xy(d, v) - xy(dg, v)
+  d <- place(dg, "F", from = "G", where = "right", sep = 4, with = "indicators")
+  for (v in c("a", "b", "c")) expect_equal(shift(d, v), shift(d, "F"))
+  expect_equal(shift(d, "d"), c(x = 0, y = 0))
+  # the moved variable and its indicators keep their distance from it
+  expect_equal(xy(d, "F") - xy(d, "a"), xy(dg, "F") - xy(dg, "a"))
+  # names, and a list with one set for each variable moved
+  d <- place(dg, c("F", "G"), from = c("G", "F"), where = "above", sep = 1, with = list("a", c("d", "e")))
+  expect_equal(shift(d, "a"), shift(d, "F"))
+  expect_equal(shift(d, "e"), shift(d, "G"))
+  expect_equal(shift(d, "b"), c(x = 0, y = 0))
+  # a variable that is moved itself is not carried
+  d <- place(dg, c("F", "a"), from = "G", where = c("right", "left"), sep = 1, with = list("a", NULL))
+  expect_equal(xy(d, "a"), xy(place(dg, "a", from = "G", where = "left", sep = 1), "a"))
+  expect_error(place(dg, "F", from = "G", with = "z"), "must name variables")
+  expect_error(place(dg, c("F", "G"), from = "a", with = c("a", "b")), "indicators")
+
+  d <- nudge(dg, 2, 1, id = "F", with = "indicators")
+  for (v in c("F", "a", "b", "c")) expect_equal(shift(d, v), c(x = 2, y = 1))
+  expect_equal(shift(d, "d"), c(x = 0, y = 0))
+  expect_equal(d@observed@fill, rep("gold", 5))
+  d <- nudge(dg, ob_point(0, -1))
+  for (v in dg@layout$id) expect_equal(shift(d, v), c(x = 0, y = -1))
+  d <- nudge(dg, y = 3, id = "e")
+  expect_equal(shift(d, "e"), c(x = 0, y = 3))
+  # the paths are redrawn to the moved node
+  p <- unbind(d@paths)[[which(vapply(unbind(d@paths), \(o) o@id, "") == "G =~ e")]]
+  expect_lt(abs(p@p2@y - (xy(d, "e")[["y"]] + 1)), 0.5)
+  expect_error(nudge(dg, 1, 1, id = "z"), "must name variables")
+})
+
+test_that("arrange_indicators() puts indicators in a row on one side", {
+  m <- "xi =~ x1 + x2 + x3\neta =~ y1 + y2 + y3 + x3\neta ~ xi"
+  dg <- path_diagram(m, direction = "right") |>
+    place("eta", from = "xi", where = "right", sep = 4)
+  xy <- \(d, v) unlist(d@layout[match(v, d@layout$id), c("x", "y")])
+  d <- arrange_indicators(dg, c("xi", "eta"), where = c("below", "above"), sep = 2, between = 0.5)
+  lat <- d@latent["xi"]
+  # below: a row, left to right in model order, centered, `sep` from the edge
+  x <- vapply(c("x1", "x2", "x3"), \(v) xy(d, v)[["x"]], 1)
+  y <- vapply(c("x1", "x2", "x3"), \(v) xy(d, v)[["y"]], 1)
+  expect_equal(unname(diff(x)), c(2.5, 2.5))
+  expect_equal(mean(x), lat@center@x)
+  expect_equal(unname(y), rep(lat@center@y - lat@radius - 2 - 1, 3))
+  # x3 is an indicator of both, and is placed with xi, the first
+  y_eta <- vapply(c("y1", "y2", "y3"), \(v) xy(d, v)[["y"]], 1)
+  expect_true(all(y_eta > d@latent["eta"]@center@y))
+  expect_equal(xy(d, "x3")[["y"]], y[[3]])
+  # a column to the right reads top to bottom
+  d <- arrange_indicators(dg, "eta", where = "right")
+  y <- vapply(c("y1", "y2", "y3", "x3"), \(v) xy(d, v)[["y"]], 1)
+  expect_true(all(diff(y) < 0))
+  expect_true(all(vapply(c("y1", "y2"), \(v) xy(d, v)[["x"]], 1) > d@latent["eta"]@center@x))
+  expect_error(arrange_indicators(dg, "x1"), "latent variables")
+  expect_error(arrange_indicators(dg, c("xi", "eta"), where = c("left", "right", "up")), "where")
+  expect_error(arrange_indicators(1, "xi"), "path_diagram")
+})
+
+test_that("place() takes a function or formula of the diagram as from", {
+  m <- "F =~ a + b\nG =~ c + d\nH =~ e + f"
+  dg <- path_diagram(m)
+  xy <- \(d, v) unlist(d@layout[match(v, d@layout$id), c("x", "y")])
+  # the function sees the diagram after the earlier steps of the chain
+  d <- dg |>
+    place("F", from = "H", where = "right", sep = 3) |>
+    place("G", from = ~ midpoint(.x@latent["F"], .x@latent["H"]), where = "above", sep = 1)
+  stepwise <- place(dg, "F", from = "H", where = "right", sep = 3)
+  expected <- place(stepwise, "G", from = midpoint(stepwise@latent["F"], stepwise@latent["H"]), where = "above", sep = 1)
+  expect_equal(xy(d, "G"), xy(expected, "G"))
+  expect_equal(xy(d, "G")[["x"]], mean(c(xy(d, "F")[["x"]], xy(d, "H")[["x"]])))
+  # a function, and names returned by it
+  d2 <- place(dg, "F", from = \(x) x@latent["H"], where = "below", sep = 2)
+  expect_equal(xy(d2, "F"), xy(place(dg, "F", from = "H", where = "below", sep = 2), "F"))
+  d3 <- place(dg, "F", from = \(x) "H", where = "below", sep = 2)
+  expect_equal(xy(d3, "F"), xy(d2, "F"))
+})

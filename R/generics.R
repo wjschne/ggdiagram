@@ -528,7 +528,10 @@ nudge <- S7::new_generic(
 #' @noRd
 transform_set <- function(x, ...) {
   s <- rlang::list2(...)
-  if (length(s) == 0 || S7::S7_inherits(x, ob_shape_list)) {
+  # a path diagram's `...` holds the arguments of its methods (`id`,
+  # `with`), not properties
+  if (length(s) == 0 || S7::S7_inherits(x, ob_shape_list) ||
+    inherits(x, "ggdiagram::ob_path_diagram")) {
     return(x)
   }
   rlang::inject(S7::set_props(x, !!!s))

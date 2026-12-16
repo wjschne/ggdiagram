@@ -2874,17 +2874,44 @@ path_restyle_ids <- function(x, id, nodes = FALSE, call = rlang::caller_env()) {
 #' "above")`); `from`, `where`, and `sep` can have one value for all or one
 #' for each. Moving them at once is faster than one at a time, because what
 #' is attached to them is drawn once, from where they all end up. Names in
-#' `from` refer to where the variables are before any of them moves.
+#' `from` refer to where the variables are before any of them moves. So does
+#' a function (or formula) of the diagram given as `from`, which lets a
+#' chain of steps refer to where earlier steps put things without naming the
+#' diagram in between (e.g., `from = ~ midpoint(.x@latent["F1"],
+#' .x@latent["F2"])`).
+#'
+#' `with` carries other variables along, moved as far as the variable they
+#' go with, so that a group keeps its shape (e.g., `place(dg, "eta_1", from
+#' = "xi_1", where = "right", sep = 5, with = "indicators")` moves `eta_1`
+#' with its indicators). `nudge(dg, x, y, id = , with = )` moves variables
+#' by a distance (`x` and `y`, or an [ob_point()]); without `id`, it moves
+#' them all. To put a latent variable's indicators in a row on one side of
+#' it, use [arrange_indicators()].
 #' @param x a diagram made by [path_diagram()]
 #' @param from the name of another variable in the diagram, or any shape or
 #'   point to place `id` beside; or one of them for each variable moved
-#'   (names in a character vector, shapes or points combined with [bind()])
+#'   (names in a character vector, shapes or points combined with [bind()]);
+#'   or a function (or formula, as in [rlang::as_function()]) of the diagram,
+#'   before the variables move, that returns one of these (e.g., `from = ~
+#'   midpoint(.x@latent["F1"], .x@latent["F2"])`), so that a chain of steps
+#'   can refer to where earlier steps put things
 #' @param where direction from `from`: numeric (degrees), an angle, or a
 #'   named direction (e.g., `"left"`, `"above"`, `"northwest"`); one for
 #'   all, or one for each variable moved
 #' @param sep distance between the edges of `from` and the moved node; one
 #'   for all, or one for each variable moved
 #' @param ... the names of the variables to move (`id`)
+#' @param with variables to carry along, moved as far as the variable they go
+#'   with: `"indicators"` for the indicators of each latent variable moved,
+#'   the names of variables (when one is moved), or a list with the names
+#'   for each variable moved. A variable that is itself moved is not
+#'   carried.
+#' @param object (in `nudge()`) a diagram made by [path_diagram()]
+#' @param y (in `nudge()`) distance up; `x` (in `nudge()`) is the distance
+#'   to the right, or an [ob_point()] for both; one for all, or one for each
+#'   variable in `id`
+#' @param id (in `nudge()`) the names of the variables to move; all of them
+#'   if `NULL`
 #' @returns the diagram, with the variables moved
 #' @name place_path_diagram
 #' @seealso [path_diagram()], [restyle()]
@@ -2907,19 +2934,30 @@ path_restyle_ids <- function(x, id, nodes = FALSE, call = rlang::caller_env()) {
 #' i =~ 1*t1 + 1*t2 + 1*t3 + 1*t4
 #' s =~ 0*t1 + 1*t2 + 2*t3 + 3*t4
 #' "
-#' dg <- path_diagram(growth)
-#' pairs <- bind(c(
-#'   dg@observed[c("t1", "t2")]@bounding_box,
-#'   dg@observed[c("t3", "t4")]@bounding_box
-#' ))
-#' dg <- place(dg, c("i", "s"), from = pairs, where = "above", sep = 3)
+#' # `from` as a formula of the diagram (`.x`), so that one chain can refer
+#' # to where things are at each step
+#' dg <- path_diagram(growth) |>
+#'   place(
+#'     c("i", "s"),
+#'     from = ~ bind(c(
+#'       .x@observed[c("t1", "t2")]@bounding_box,
+#'       .x@observed[c("t3", "t4")]@bounding_box
+#'     )),
+#'     where = "above",
+#'     sep = 3
+#'   )
+#' ggdiagram(font_size = 14) + dg
+#'
+#' # move a factor with its indicators
+#' dg <- path_diagram(fit) |>
+#'   nudge(y = -2, id = "textual", with = "indicators")
 #' ggdiagram(font_size = 14) + dg
 NULL
 
 S7::method(
   place,
   list(ob_path_diagram, S7::class_any)
-) <- function(x, from, where = "right", sep = 1, ...) {
+) <- function(x, from, where = "right", sep = 1, ..., with = NULL) {
   dots <- list(...)
   unnamed <- if (is.null(names(dots))) seq_along(dots) else which(!nzchar(names(dots)))
   # The name of the variable to move, given unnamed, fills the first of
@@ -2978,6 +3016,11 @@ S7::method(
   }
   n <- length(ids)
   part_of <- \(v) if (lay$type[lay$id == v] == "latent") "latent" else "observed"
+  # a function of the diagram as it is now, so that a chain of steps can
+  # refer to where earlier steps put things
+  if (is.function(from) || rlang::is_formula(from)) {
+    from <- rlang::as_function(from, call = call)(x)
+  }
   # one `from` for each variable (or one for all); names are looked up
   # where the variables are before any of them moves
   froms <- if (is.character(from)) {
@@ -3018,18 +3061,34 @@ S7::method(
       )
     }
   }
+  carried <- path_carried(x, ids, with, call = call)
   pick <- \(v, i) if (length(v) == 1) v else v[i]
-  moved <- lapply(seq_len(n), \(i) {
+  moved <- stats::setNames(lapply(seq_len(n), \(i) {
     place(
       S7::prop(x, part_of(ids[i]))[ids[i]],
       from = froms[[i]],
       where = pick(where, i),
       sep = pick(sep, i)
     )
-  })
-  # setting the nodes of a part redraws what is attached to all of them
-  # at once (path_after_move())
-  parts <- vapply(ids, part_of, character(1))
+  }), ids)
+  # the variables carried along move as far as the one they go with
+  for (i in seq_len(n)) {
+    shift <- moved[[i]]@center - path_node(x, ids[i])@center
+    for (v in carried[[i]]) {
+      moved[[v]] <- nudge(S7::prop(x, part_of(v))[v], shift)
+    }
+  }
+  path_set_nodes(x, moved)
+}
+
+#' Set moved nodes, named by their variables, part by part, so that what is
+#' attached to all of them is redrawn at once (path_after_move())
+#' @keywords internal
+#' @noRd
+path_set_nodes <- function(x, moved) {
+  lay <- x@layout
+  ids <- names(moved)
+  parts <- ifelse(lay$type[match(ids, lay$id)] == "latent", "latent", "observed")
   for (part in unique(parts)) {
     nodes <- S7::prop(x, part)
     for (i in which(parts == part)) {
@@ -3038,6 +3097,237 @@ S7::method(
     S7::prop(x, part) <- nodes
   }
   x
+}
+
+#' The indicators of a latent variable, in the order of the model
+#' @keywords internal
+#' @noRd
+path_indicators <- function(x, v) {
+  pt <- x@data
+  unique(pt$rhs[pt$op == "=~" & pt$lhs == v])
+}
+
+#' The variables carried along with each of the moved variables `ids`
+#' (`with`): `NULL` for none, `"indicators"` for each latent variable's
+#' indicators, a character vector of names (one variable moved), or a list
+#' with one character vector for each variable moved. A variable is carried
+#' once, and not if it is moved itself.
+#' @returns a list with one character vector for each of `ids`
+#' @keywords internal
+#' @noRd
+path_carried <- function(x, ids, with, call = rlang::caller_env()) {
+  n <- length(ids)
+  vars <- x@layout$id
+  if (is.null(with)) {
+    return(rep(list(character(0)), n))
+  }
+  out <- if (identical(with, "indicators")) {
+    lapply(ids, \(v) path_indicators(x, v))
+  } else if (is.character(with) && n == 1) {
+    list(with)
+  } else if (is.list(with) && length(with) == n && all(vapply(with, \(w) is.null(w) || is.character(w), logical(1)))) {
+    lapply(with, \(w) w %||% character(0))
+  } else {
+    cli::cli_abort(
+      c(
+        "{.arg with} must be {.val indicators}, the names of variables to carry along, or a list with the names for each of the {n} variables moved.",
+        i = "It is {.obj_type_friendly {with}}."
+      ),
+      call = call
+    )
+  }
+  bad <- setdiff(unlist(out), vars)
+  if (length(bad) > 0) {
+    cli::cli_abort(
+      c(
+        "{.arg with} must name variables in the diagram, not {.val {bad}}.",
+        i = "Its variables are {.val {vars}}."
+      ),
+      call = call
+    )
+  }
+  seen <- ids
+  for (i in seq_len(n)) {
+    out[[i]] <- setdiff(unique(out[[i]]), seen)
+    seen <- c(seen, out[[i]])
+  }
+  out
+}
+
+S7::method(nudge, list(ob_path_diagram, S7::class_numeric, S7::class_numeric)) <- function(object, x, y, ..., id = NULL, with = NULL) {
+  path_nudge(object, x, y, id = id, with = with, call = rlang::caller_env())
+}
+
+S7::method(nudge, list(ob_path_diagram, S7::class_numeric, S7::class_missing)) <- function(object, x, y, ..., id = NULL, with = NULL) {
+  path_nudge(object, x, 0, id = id, with = with, call = rlang::caller_env())
+}
+
+S7::method(nudge, list(ob_path_diagram, S7::class_missing, S7::class_numeric)) <- function(object, x, y, ..., id = NULL, with = NULL) {
+  path_nudge(object, 0, y, id = id, with = with, call = rlang::caller_env())
+}
+
+S7::method(nudge, list(ob_path_diagram, ob_point, S7::class_missing)) <- function(object, x, y, ..., id = NULL, with = NULL) {
+  path_nudge(object, x@x, x@y, id = id, with = with, call = rlang::caller_env())
+}
+
+#' Arrange the indicators of latent variables beside them
+#'
+#' Puts the indicators of each latent variable named in `id` in a row (or
+#' column) on one side of it, centered on it, in the order of the model,
+#' and redraws what is attached to them once. A row above or below reads
+#' left to right, and a column to the left or right reads top to bottom.
+#' The indicators keep their sizes: neighbors are `between` apart at their
+#' edges, and the row is `sep` from the edge of the latent variable.
+#' An indicator of several latent variables is placed with the first.
+#' @param x a diagram made by [path_diagram()]
+#' @param id the names of latent variables
+#' @param where the side the indicators go on: numeric (degrees), an angle,
+#'   or a named direction (e.g., `"below"`, `"right"`); one for all, or one
+#'   for each latent variable
+#' @param sep distance between the edge of the latent variable and the
+#'   nearest edges of its indicators; one for all, or one for each
+#' @param between distance between the edges of neighboring indicators
+#' @returns the diagram, with the indicators moved
+#' @seealso [place_path_diagram] to move variables, and to carry their
+#'   indicators along (`with = "indicators"`)
+#' @export
+#' @examples
+#' m <- "
+#' xi =~ x1 + x2 + x3
+#' eta =~ y1 + y2 + y3
+#' eta ~ xi
+#' "
+#' path_diagram(m, direction = "right") |>
+#'   arrange_indicators(c("xi", "eta"), where = c("left", "right"))
+#'
+#' # move eta to the right of xi, then put the indicators below and above
+#' path_diagram(m, direction = "right") |>
+#'   place("eta", from = "xi", where = "right", sep = 4) |>
+#'   arrange_indicators(c("xi", "eta"), where = c("below", "above"))
+arrange_indicators <- function(x, id, where = "below", sep = 2, between = 0.25) {
+  call <- rlang::current_env()
+  if (!S7::S7_inherits(x, ob_path_diagram)) {
+    cli::cli_abort(
+      "{.arg x} must be a diagram made by {.fn path_diagram}, not {.obj_type_friendly {x}}.",
+      call = call
+    )
+  }
+  lay <- x@layout
+  latents <- lay$id[lay$type == "latent"]
+  if (!is.character(id) || length(id) == 0 || !all(id %in% latents) || anyDuplicated(id)) {
+    cli::cli_abort(
+      c(
+        "{.arg id} must name latent variables in the diagram, each once.",
+        i = "Its latent variables are {.val {latents}}."
+      ),
+      call = call
+    )
+  }
+  n <- length(id)
+  for (arg in c("where", "sep")) {
+    v <- get(arg)
+    if (!(length(v) %in% c(1, n))) {
+      cli::cli_abort(
+        c(
+          "{.arg {arg}} must have length 1 or one value for each of the {n} latent variables.",
+          i = "It has length {length(v)}."
+        ),
+        call = call
+      )
+    }
+  }
+  if (!is.numeric(sep) || anyNA(sep) || !is.numeric(between) || length(between) != 1 || is.na(between)) {
+    cli::cli_abort(
+      "{.arg sep} and {.arg between} must be numbers.",
+      call = call
+    )
+  }
+  where <- if (S7::S7_inherits(where, ob_angle)) {
+    rep_len(where@degree, n)
+  } else {
+    rep_len(vapply(as.list(where), \(w) degree(w)@degree, numeric(1)), n)
+  }
+  sep <- rep_len(sep, n)
+  node_of <- \(v) {
+    S7::prop(x, if (lay$type[lay$id == v] == "latent") "latent" else "observed")[v]
+  }
+  placed <- character(0)
+  moved <- list()
+  for (i in seq_len(n)) {
+    ind <- setdiff(path_indicators(x, id[i]), c(placed, id))
+    if (length(ind) == 0) {
+      next
+    }
+    placed <- c(placed, ind)
+    th <- where[i] * pi / 180
+    out <- c(cos(th), sin(th))
+    # along the row: of the two directions at right angles, the one that
+    # points more to the right, or else down
+    cands <- list(c(cos(th - pi / 2), sin(th - pi / 2)), c(cos(th + pi / 2), sin(th + pi / 2)))
+    k <- if (abs(cands[[1]][1] - cands[[2]][1]) > 1e-9) {
+      which.max(c(cands[[1]][1], cands[[2]][1]))
+    } else {
+      which.min(c(cands[[1]][2], cands[[2]][2]))
+    }
+    along <- cands[[k]]
+    nodes <- lapply(ind, node_of)
+    boxes <- lapply(nodes, \(o) o@bounding_box)
+    extent <- \(b, d) abs(b@width * d[1]) + abs(b@height * d[2])
+    wide <- vapply(boxes, extent, numeric(1), d = along)
+    deep <- vapply(boxes, extent, numeric(1), d = out)
+    lv <- node_of(id[i])
+    center <- c(lv@center@x, lv@center@y)
+    edge <- lv@point_at(degree(where[i]))
+    reach <- sqrt(sum((c(edge@x, edge@y) - center)^2))
+    offsets <- cumsum(c(0, (wide[-1] + wide[-length(wide)]) / 2 + between))
+    offsets <- offsets - mean(range(offsets))
+    for (j in seq_along(ind)) {
+      p <- center + out * (reach + sep[i] + deep[j] / 2) + along * offsets[j]
+      moved[[ind[j]]] <- nudge(nodes[[j]], p[1] - nodes[[j]]@center@x, p[2] - nodes[[j]]@center@y)
+    }
+  }
+  if (length(moved) == 0) {
+    return(x)
+  }
+  path_set_nodes(x, moved)
+}
+
+#' Move variables of a diagram by a distance
+#' @keywords internal
+#' @noRd
+path_nudge <- function(x, dx, dy, id, with, call) {
+  vars <- x@layout$id
+  id <- id %||% vars
+  if (!is.character(id) || length(id) == 0 || !all(id %in% vars) || anyDuplicated(id)) {
+    cli::cli_abort(
+      c(
+        "{.arg id} must name variables in the diagram, each once.",
+        i = "Its variables are {.val {vars}}."
+      ),
+      call = call
+    )
+  }
+  n <- length(id)
+  if (!(length(dx) %in% c(1, n)) || !(length(dy) %in% c(1, n))) {
+    cli::cli_abort(
+      "{.arg x} and {.arg y} must have length 1 or one value for each of the {n} variables moved.",
+      call = call
+    )
+  }
+  dx <- rep_len(dx, n)
+  dy <- rep_len(dy, n)
+  carried <- path_carried(x, id, with, call = call)
+  lay <- x@layout
+  node_of <- \(v) {
+    S7::prop(x, if (lay$type[lay$id == v] == "latent") "latent" else "observed")[v]
+  }
+  moved <- list()
+  for (i in seq_len(n)) {
+    for (v in c(id[i], carried[[i]])) {
+      moved[[v]] <- nudge(node_of(v), dx[i], dy[i])
+    }
+  }
+  path_set_nodes(x, moved)
 }
 
 #' After nodes have moved: record their positions, turn their variances

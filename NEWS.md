@@ -27,6 +27,9 @@
 
 ## New features
 
+* `place()` for path diagrams takes a function (or formula) of the diagram as `from` (e.g., `from = ~ midpoint(.x@latent["F1"], .x@latent["F2"])`), so that a chain of steps can refer to where earlier steps put things without naming the diagram in between.
+* `place()` for path diagrams has `with`, variables carried along as far as the moved variable goes, so that a group keeps its shape (e.g., `with = "indicators"` moves a latent variable with its indicators). `nudge()` moves variables of a diagram by a distance (`nudge(dg, 2, 0, id = "eta_1", with = "indicators")`), or the whole diagram.
+* `arrange_indicators()` puts the indicators of latent variables in a row or column on one side of each (e.g., `arrange_indicators(dg, c("xi", "eta"), where = c("below", "above"))`), spaced by their sizes, with one redraw.
 * `restyle()` chooses the label of one part with its id followed by `" label"` (e.g., `restyle(dg, "eta_3 ~ xi_3 label", position = 0.65)`), for paths, variances, covariances, intercepts, variables, and the residual variances beside error nodes (`"e_x1 label"`).
 * `restyle()` sets the text of labels chosen with label keywords with `label`, as text or a function of their text (e.g., `restyle(dg, "regression labels", label = replace_greek_text)`). The text is kept when the diagram is redrawn.
 * `path_diagram()` has `path_labels`, a function (or formula) given the text of the labels of paths, variances, covariances, intercepts, and error nodes, which returns their text (e.g., `path_labels = replace_greek_text`). The layout makes room for the new text, and it is kept when the diagram is redrawn.
