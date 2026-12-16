@@ -398,7 +398,7 @@ S7::method(get_tibble_defaults, ob_point) <- function(x) {
   sp <- ob_style(
     alpha = replace_na(ggplot2::GeomPoint$default_aes$alpha, 1),
     color = replace_na(ggplot2::GeomPoint$default_aes$colour, "black"),
-    fill = replace_na(ggplot2::GeomPoint$default_aes$fill, "black"),
+    fill = geom_default_fill(ggplot2::GeomPoint),
     shape = replace_na(ggplot2::GeomPoint$default_aes$shape, 19),
     size = replace_na(ggplot2::GeomPoint$default_aes$size, 2),
     stroke = replace_na(ggplot2::GeomPoint$default_aes$stroke, 0.5)

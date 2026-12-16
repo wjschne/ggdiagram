@@ -89,6 +89,7 @@
 
 ## Bug fixes
 
+* A fill set on some circles, ellipses, rectangles, or points of an object, and left unset on the others, no longer fills the others black; they are unfilled, as when no fill is set (ARG-2b). For example, `restyle(dg, c("x4", "x5", "x6"), fill = "gray90")` on a path diagram turned the other observed variables black.
 * `restyle()` gives each chosen part its own color when given colors made with `class_color()` (e.g., `color = class_color(cols)@darken(0.6)`), as it does with a character vector. Before, every label got the first color, with warnings, and each chosen variance was drawn once in every color.
 * `restyle()` with a label keyword moves the labels of paths with `position` (e.g., `restyle(dg, "path labels", position = 0.25)`). Before, the position was stored but the labels stayed where they were, and the labels of loadings were held in place by their alignment.
 * Replacing part of an object (`[<-`) with a part whose color is none (`NA`) no longer turns the colors of the other parts to none. For example, `dg@observed[c("a", "b")]@label@label <- "..."` after setting `dg@observed["a"]@color` and `dg@observed["b"]@color` to `"transparent"` made every observed variable borderless, because the slice gave the transparent colors back as `NA`.

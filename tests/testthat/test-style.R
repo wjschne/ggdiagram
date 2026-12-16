@@ -441,3 +441,17 @@ test_that("known arguments, other spellings, data columns, and geom parameters d
   # as.geom() also takes ggplot2 geom parameters
   expect_no_warning(as.geom(ob_circle(), show.legend = FALSE))
 })
+
+test_that("a fill left unset beside set fills is unfilled, not black (ARG-2b)", {
+  for (o in list(
+    ob_ellipse(ob_point(1:2, 0)),
+    ob_circle(ob_point(1:2, 0)),
+    ob_point(1:2, 0),
+    ob_rectangle(ob_point(1:2, 0))
+  )) {
+    o[2]@fill <- "red"
+    f <- unique(get_tibble_defaults(o)$fill)
+    expect_true(all(is.na(f) | f == "red"), label = class(o)[1])
+    expect_true("red" %in% f)
+  }
+})

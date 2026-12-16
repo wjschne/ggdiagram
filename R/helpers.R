@@ -188,11 +188,24 @@ aes_injection <- function(bare_mapping, identity_mapping, omit_mapping = NULL) {
 #' with `ggarrow::geom_arrow()` (paths and Bezier curves).
 #' @keywords internal
 #' @noRd
+#' The fill a geom gives a shape whose fill is not set: its default when
+#' that is a color, else none (`NA`), so that a row left unset beside rows
+#' with a fill is unfilled, as a shape with no fill set is (ARG-2b). Defaults
+#' that ggplot2 takes from the theme (e.g., `from_theme(fill %||% NA)`) are
+#' none.
+#' @param geom a ggproto geom
+#' @keywords internal
+#' @noRd
+geom_default_fill <- function(geom) {
+  f <- geom$default_aes$fill
+  if (is.character(f) && length(f) == 1 && !is.na(f)) f else NA_character_
+}
+
 default_style_geom_shape <- function() {
   ob_style(
     alpha = replace_na(as.double(ggforce::GeomShape$default_aes$alpha), 1),
     color = replace_na(ggforce::GeomShape$default_aes$colour, "black"),
-    fill = replace_na(ggforce::GeomShape$default_aes$fill, "black"),
+    fill = geom_default_fill(ggforce::GeomShape),
     lineend = "butt",
     linewidth = replace_na(ggforce::GeomShape$default_aes$linewidth, 0.5),
     linetype = replace_na(ggforce::GeomShape$default_aes$linetype, 1)

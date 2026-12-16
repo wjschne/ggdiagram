@@ -423,7 +423,7 @@ S7::method(get_tibble_defaults, ob_circle) <- function(x) {
   sp <- ob_style(
     alpha = replace_na(as.double(ggforce::GeomCircle$default_aes$alpha), 1),
     color = replace_na(ggforce::GeomCircle$default_aes$colour, "black"),
-    fill = replace_na(ggforce::GeomCircle$default_aes$fill, "black"),
+    fill = geom_default_fill(ggforce::GeomCircle),
     lineend = "butt",
     linejoin = "round",
     linewidth = replace_na(ggforce::GeomCircle$default_aes$linewidth, 0.5),
