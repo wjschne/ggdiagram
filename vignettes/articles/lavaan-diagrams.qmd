@@ -41,10 +41,8 @@ Because of these design goals, the `path_diagram` function does not return a fin
 
 ```{r}
 #| label: setup
-library(ggdiagram)
-library(ggplot2)
-library(lavaan)
-my_font <- "Roboto Condensed"
+#| eval: false
+<<presetup>>
 ```
 
 # A first diagram
@@ -109,7 +107,7 @@ dg@latent["Speed"]@fill <- "gray90"
 dg@paths["Speed =~ S_1"]@linetype <- "dashed"
 ```
 
-Moving a node (e.g., `dg@observed["x1"]@center <- ob_point(-6, 0)`) redraws its paths, variance, and covariances, as `place` does (see below).
+Moving a node (e.g., `dg@observed["V_1"]@center <- ob_point(-6, 0)`) redraws its paths, variance, and covariances, as `place` does (see below).
 
 # Structural models
 
@@ -134,11 +132,11 @@ ggdiagram(font_family = my_font, font_size = 14) +
   path_diagram(fit_sem) 
 ```
 
-Of course, one can reconfigure the plot to so that all arrows can be straight.
+Of course, one can reconfigure the plot so that all arrows can be straight.
 
 ```{r}
 #| label: fig-sem2
-#| fig-cap: A structural equation model
+#| fig-cap: A structural equation model (reconfigured)
 #| fig-width: 9
 #| fig-height: 7
 
@@ -324,10 +322,10 @@ The `restyle` function rebuilds chosen paths, variances, or covariances with new
 ggdiagram(font_family = my_font, font_size = 16) + 
   path_diagram(fit) |> 
   restyle("latent variances", looseness = 1.3) |> 
-  restyle(starts_with("Speed"), color = "#A41E35")
+  restyle(loadings_of("Speed"), color = "#A41E35")
 ```
 
-Because the parts are ordinary objects, you can change them with the same tools as any other ggdiagram object. Here the loadings of `speed` and its node are colored differently from the rest, using the `id`s of the paths and nodes.
+Because the parts are ordinary objects, you can change them with the same tools as any other ggdiagram object. Here the loadings of `speed` are colored differently from the rest, using the `id`s of the paths and nodes.
 
 ```{r}
 #| label: fig-edit
@@ -347,7 +345,7 @@ ggdiagram(font_family = my_font, font_size = 16) + dg
 
 ## Reconfigure diagram layout
 
-To move a variable, use `place` with the diagram, the name of the variable, and where it goes, as with any other shape. Its paths, variance, and covariances are redrawn, and its variance turns away from the variables it is connected to. Here the latent variable `Visual` go in a column to its left.
+To move a variable, use `place` with the diagram, the name of the variable, and where it goes, as with any other shape. Its paths, variance, and covariances are redrawn, and its variance turns away from the variables it is connected to. Here the latent variables are arranged in a circle.
 
 ```{r}
 #| label: fig-place
