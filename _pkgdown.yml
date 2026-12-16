@@ -64,24 +64,33 @@ reference:
       - map2_ob
       - ob_array
       - ob_shape_list
-      - path_diagram
-      - ob_path_diagram
-      - align_labels
-      - place_path_diagram
-      - arrange_indicators
-      - restyle
-      - path_selectors
-      - omit
       - ob_style
       - redefault
       - unbind
+  - title: "Path diagrams"
+    desc: "Functions for drawing and changing path diagrams of lavaan models"
+    contents:
+      - path_diagram
+      - ob_path_diagram
+      - place_path_diagram
+      - arrange_indicators
+      - align_labels
+      - restyle
+      - path_selectors
+      - omit
+      - ob_latent
+      - ob_observed
+      - ob_error
+      - ob_intercept
+      - ob_variance
+      - ob_covariance
   - title: "Angles"
     desc: "Functions about angles"
     contents:
       - ob_angle
       - intersection_angle
-  - title: "Color"
-    desc: "Functions about colors"
+  - title: "Color, shading, patterns, and shadows"
+    desc: "Functions about colors, and the fills and shadows of shapes"
     contents:
       - class_color
       - latex_color
@@ -104,7 +113,7 @@ reference:
       - subscript
       - superscript
   - title: "Arrowheads"
-    desc: "Functions for getting and setting the default arrowhead"
+    desc: "Functions for getting and setting the default arrowhead and its size"
     contents:
       - arrowhead
       - set_default_arrowhead
@@ -123,3 +132,30 @@ reference:
       - get_depth
       - lead_cycle
       - lag_cycle
+articles:
+  - title: "Shapes"
+    navbar: Shapes
+    contents:
+      - articles/points
+      - articles/lines
+      - articles/segments
+      - articles/circles
+      - articles/ellipses
+      - articles/arcwedges
+      - articles/rectangles
+      - articles/polygons
+      - articles/bezier
+      - articles/paths
+  - title: "Techniques"
+    navbar: Techniques
+    contents:
+      - articles/angles
+      - articles/transformations
+      - articles/automation
+      - articles/colors
+      - articles/equations
+  - title: "Path diagrams"
+    navbar: Path diagrams
+    contents:
+      - articles/causalpaths
+      - articles/lavaan-diagrams
