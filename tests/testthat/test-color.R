@@ -216,3 +216,26 @@ test_that("latex_color: accepts a class_color object directly", {
   cc <- class_color("red")
   expect_identical(latex_color("Y", cc), "{\\color[HTML]{FF0000} Y}")
 })
+
+test_that("class_color: names become ids, kept by colors made from them", {
+  x <- class_color(c(Gv = "red", Gs = "blue", g = "green"))
+  expect_equal(x@id, c("Gv", "Gs", "g"))
+  expect_null(names(c(x)))
+  expect_null(names(x@color))
+  expect_equal(x["Gs"]@color, "#0000FF")
+  expect_equal(x["Gs"]@id, "Gs")
+  expect_equal(x[2:3]@id, c("Gs", "g"))
+  expect_equal(x@darken(0.5)@id, x@id)
+  expect_equal(x@lighten(0.5)@id, x@id)
+  expect_equal(x@transparentize(0.5)@id, x@id)
+  expect_equal(
+    substr(x@darken(0.5)["g"]@color, 1, 7),
+    substr(x["g"]@darken(0.5)@color, 1, 7)
+  )
+  x@hue <- 30
+  expect_equal(x@id, c("Gv", "Gs", "g"))
+  # an id given wins; unnamed colors get ""
+  expect_equal(class_color(c(a = "red"), id = "z")@id, "z")
+  expect_equal(class_color(c(a = "red", "blue"))@id, c("a", ""))
+  expect_equal(class_color("red")@id, character(0))
+})

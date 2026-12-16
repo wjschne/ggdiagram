@@ -10,7 +10,7 @@
 #' @param saturation get or set the saturation of a color (i.e., the s in the hsv model)
 #' @param brightness get or set the brightness of a color (i.e., the v in the hsv model)
 #' @param alpha get or set the transparency of a color
-#' @param id character identifier
+#' @param id character identifier, one for each color. If not given, the names of `color` are used, so that `class_color(c(a = "red", b = "blue"))["b"]` is blue. Colors made from others with `@transparentize()`, `@lighten()`, `@darken()`, or `[` keep their ids. The colors themselves are unnamed (e.g., in `c(x)` and `x@color`).
 #' @prop red Gets or sets red component of rgb color
 #' @prop green Gets or sets green component of rgb color
 #' @prop blue Gets or sets blue component of rgb color
@@ -43,7 +43,12 @@ class_color <- S7::new_class(
     transparentize = S7::new_property(
       class = S7::class_function,
       getter = function(self) {
-        \(alpha = 0.5) class_color(scales::alpha(alpha = alpha, colour = self))
+        \(alpha = 0.5) {
+          class_color(
+            scales::alpha(alpha = alpha, colour = c(self)),
+            id = self@id
+          )
+        }
       }
     ),
     lighten = S7::new_property(
@@ -59,7 +64,7 @@ class_color <- S7::new_class(
               }
             }) |>
             unlist() |>
-            class_color()
+            class_color(id = self@id)
         }
       }
     ),
@@ -76,7 +81,7 @@ class_color <- S7::new_class(
               }
             }) |>
             unlist() |>
-            class_color()
+            class_color(id = self@id)
         }
       }
     ),
@@ -210,6 +215,12 @@ class_color <- S7::new_class(
     alpha = NULL,
     id = character(0)
   ) {
+    # a named vector of colors names each color (see @param id)
+    if (length(id) == 0 && !is.null(names(color))) {
+      id <- names(color)
+      id[is.na(id)] <- ""
+    }
+    color <- unname(color)
     if (length(color) == 0) {
       decoded <- farver::decode_colour("red", alpha = TRUE, to = "hsv")
     } else {
@@ -279,11 +290,11 @@ class_color <- S7::new_class(
     decoded <- tibble::as_tibble(d) |> as.matrix()
 
     S7::new_object(
-      farver::encode_colour(
+      unname(farver::encode_colour(
         decoded[, c("h", "s", "v"), drop = FALSE],
         alpha = decoded[, "alpha"],
         from = "hsv"
-      ),
+      )),
       id = id
     )
   }
@@ -307,6 +318,10 @@ S7::method(str, class_color) <- function(
 
 S7::method(`[`, class_color) <- function(x, i) {
   i <- character_index(i, x@id)
+  # ids that name each color are subset with them
+  if (length(x@id) == length(c(x))) {
+    x@id <- x@id[i]
+  }
   S7::S7_data(x) <- c(x)[i]
   x
 }

@@ -254,7 +254,12 @@ circle with a black border, and a slice of an unset color drew none.
 
 **ARG-3: The same idea has the same name, and the same default, everywhere.**
 *Checked* for `id`: every exported constructor of a class with a style has
-`id = character(0)`.
+`id = character(0)`. `class_color()` alone takes its `id` from the names of
+`color` when `id` is not given, because a named vector of colors (e.g.,
+`c(Gv = "red")`) already says which color is which; its colors stay
+unnamed, and colors made from it (`@darken()`, `[`, ...) keep the ids.
+Shapes do not, because they take several vectors (`x`, `y`, `radius`),
+so "the names" would be ambiguous.
 
 | Idea | Name | Default |
 |---|---|---|

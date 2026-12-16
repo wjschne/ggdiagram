@@ -24,7 +24,7 @@ class_color(
 
 \item{alpha}{get or set the transparency of a color}
 
-\item{id}{character identifier}
+\item{id}{character identifier, one for each color. If not given, the names of \code{color} are used, so that \code{class_color(c(a = "red", b = "blue"))["b"]} is blue. Colors made from others with \verb{@transparentize()}, \verb{@lighten()}, \verb{@darken()}, or \code{[} keep their ids. The colors themselves are unnamed (e.g., in \code{c(x)} and \code{x@color}).}
 }
 \value{
 class_color object
