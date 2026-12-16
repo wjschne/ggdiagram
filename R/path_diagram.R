@@ -2230,6 +2230,11 @@ restyle <- function(x, id, ...) {
   if (length(settings) > 0 && (is.null(names(settings)) || any(!nzchar(names(settings))))) {
     cli::cli_abort("Every setting in {.arg ...} must be named (e.g., {.code looseness = 2}).")
   }
+  # colors made with class_color() are vectors of colors too, one for each
+  # chosen part
+  settings <- lapply(settings, \(v) {
+    if (S7::S7_inherits(v, class_color)) c(v@color) else v
+  })
   chosen <- path_select(x, rlang::enquo(id), nodes = TRUE)
   is_label <- startsWith(chosen, path_label_mark) |
     startsWith(chosen, path_error_label_mark)
@@ -2710,6 +2715,19 @@ omit <- function(x, id) {
   }
 }
 
+#' Names given by a choice evaluated as an ordinary expression (a variable,
+#' or a call such as `names(cols)` or `paste0("x", 1:3)`), or `NULL` when it
+#' cannot be evaluated outside a selection (e.g., `starts_with("x")`).
+#' `all_of()` gives its names, as it does in a selection.
+#' @keywords internal
+#' @noRd
+path_eval_names <- function(quo) {
+  tryCatch(
+    rlang::eval_tidy(quo, data = list(all_of = function(x) x)),
+    error = function(e) NULL
+  )
+}
+
 #' The ids chosen by restyle()'s `id`: a character vector of ids and
 #' keywords (given directly or in a variable), or a tidyselect selection of
 #' the ids
@@ -2728,8 +2746,11 @@ path_select <- function(x, quo, nodes = FALSE, call = rlang::caller_env()) {
   if (is_strings) {
     return(path_restyle_ids(x, rlang::eval_tidy(quo), nodes = nodes, call = call))
   }
-  if (rlang::is_symbol(expr) && !(rlang::as_string(expr) %in% ids)) {
-    value <- tryCatch(rlang::eval_tidy(quo), error = function(e) NULL)
+  if (
+    (rlang::is_symbol(expr) && !(rlang::as_string(expr) %in% ids)) ||
+      rlang::is_call(expr)
+  ) {
+    value <- path_eval_names(quo)
     if (is.character(value)) {
       return(path_restyle_ids(x, value, nodes = nodes, call = call))
     }
@@ -3173,8 +3194,11 @@ path_select_vars <- function(
         all(vapply(as.list(expr)[-1], is.character, logical(1))))
   ) {
     value <- rlang::eval_tidy(quo)
-  } else if (rlang::is_symbol(expr) && !(rlang::as_string(expr) %in% vars)) {
-    v <- tryCatch(rlang::eval_tidy(quo), error = function(e) NULL)
+  } else if (
+    (rlang::is_symbol(expr) && !(rlang::as_string(expr) %in% vars)) ||
+      rlang::is_call(expr)
+  ) {
+    v <- path_eval_names(quo)
     if (is.character(v)) {
       value <- v
     }

@@ -1821,3 +1821,33 @@ test_that("place(), nudge(), and arrange_indicators() choose variables with keyw
   expect_match(msg(place(dg, starts_with("a"), from = "nope")), "must be the name of a variable")
   expect_match(msg(place(dg, from = "F", where = "nowhere", starts_with("a"))), "nowhere")
 })
+
+test_that("id can be a call that gives names, such as names(cols)", {
+  m <- "Gv =~ x1 + x2 + x3\nGs =~ x7 + x8 + x9\ng =~ Gv + Gs"
+  fit <- suppressWarnings(lavaan::sem(m, data = lavaan::HolzingerSwineford1939))
+  dg <- path_diagram(fit)
+  cols <- c(Gv = "red", Gs = "blue", g = "green")
+  r <- restyle(dg, names(cols), fill = cols)
+  expect_equal(r@latent@fill[match(names(cols), r@latent@id)], unname(cols))
+  v <- c("Gv", "Gs")
+  r <- restyle(dg, all_of(v), fill = "gray")
+  expect_equal(r@latent@fill[match(c(v, "g"), r@latent@id)], c("gray", "gray", NA))
+  r <- restyle(dg, paste0("G", "v"), fill = "gold")
+  expect_equal(r@latent@fill[r@latent@id == "Gv"], "gold")
+  # tidyselect helpers still choose by id
+  r <- restyle(dg, starts_with("Gv =~"), color = "red")
+  expect_true("red" %in% r@paths@color)
+  expect_no_error(nudge(dg, 1, 0, id = setdiff(names(cols), "g")))
+})
+
+test_that("restyle() gives each chosen part one color of a class_color", {
+  m <- "Gv =~ x1 + x2 + x3\nGs =~ x7 + x8 + x9"
+  fit <- suppressWarnings(lavaan::sem(m, data = lavaan::HolzingerSwineford1939))
+  dg <- path_diagram(fit)
+  cols <- class_color(c("red", "blue"))
+  r <- expect_no_warning(restyle(dg, c("Gv label", "Gs label"), color = cols))
+  expect_equal(r@latent@label@color[match(c("Gv", "Gs"), r@latent@id)], c("#FF0000", "#0000FF"))
+  r <- restyle(dg, "latent variances", color = cols)
+  expect_equal(length(r@variances@id), length(dg@variances@id))
+  expect_equal(r@variances@color[match(c("Gv ~~ Gv", "Gs ~~ Gs"), r@variances@id)], c("#FF0000", "#0000FF"))
+})

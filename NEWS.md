@@ -27,6 +27,7 @@
 
 ## New features
 
+* In `restyle()`, `omit()`, `place()`, `nudge()`, and `arrange_indicators()`, `id` can be a call that gives names or ids, such as `names(cols)`, `paste0("x", 1:3)`, or `all_of(v)`. These were taken as a tidyselect selection of ids, so variable names in them failed. Selection helpers such as `starts_with()` work as before.
 * `place()` for path diagrams takes a function (or formula) of the diagram as `from` (e.g., `from = ~ midpoint(.x@latent["F1"], .x@latent["F2"])`), so that a chain of steps can refer to where earlier steps put things without naming the diagram in between.
 * `place()` for path diagrams has `with`, variables carried along as far as the moved variable goes, so that a group keeps its shape (e.g., `with = "indicators"` moves a latent variable with its indicators). `nudge()` moves variables of a diagram by a distance (`nudge(dg, 2, 0, id = "eta_1", with = "indicators")`), or the whole diagram.
 * `arrange_indicators()` puts the indicators of latent variables in a row or column on one side of each (e.g., `arrange_indicators(dg, c("xi", "eta"), where = c("below", "above"))`), spaced by their sizes, with one redraw. Without `id`, it arranges the indicators of every latent variable.
@@ -83,6 +84,7 @@
 
 ## Bug fixes
 
+* `restyle()` gives each chosen part its own color when given colors made with `class_color()` (e.g., `color = class_color(cols)@darken(0.6)`), as it does with a character vector. Before, every label got the first color, with warnings, and each chosen variance was drawn once in every color.
 * `restyle()` with a label keyword moves the labels of paths with `position` (e.g., `restyle(dg, "path labels", position = 0.25)`). Before, the position was stored but the labels stayed where they were, and the labels of loadings were held in place by their alignment.
 * Replacing part of an object (`[<-`) with a part whose color is none (`NA`) no longer turns the colors of the other parts to none. For example, `dg@observed[c("a", "b")]@label@label <- "..."` after setting `dg@observed["a"]@color` and `dg@observed["b"]@color` to `"transparent"` made every observed variable borderless, because the slice gave the transparent colors back as `NA`.
 * `path_diagram()` no longer lets nodes overlap when they are too large for `spacing` or `rank_spacing`: such layers are spread so that their nodes are at least 0.2 apart. This happened with larger shapes from `observed` or `latent`, and with latent variables that share indicators, which the default circles (2.87 wide) are too large for at the default `spacing` (2.4).
