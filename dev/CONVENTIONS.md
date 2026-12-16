@@ -79,6 +79,12 @@ variable's name), and only by `restyle()`; their settings are `ob_label` propert
 connector's recipe for connector labels. Keywords win over a variable with the same name. A tidyselect
 selection chooses among connectors only, because node names are prefixes
 of connector ids (`starts_with("x1")` would also match `"x1 ~~ x1"`).
+Functions that choose only variables (`place()`, `nudge()`, and
+`arrange_indicators()`, which chooses latent variables) take names, the
+keywords `"latent"` and `"observed"` (only `"latent"` for
+`arrange_indicators()`), or a tidyselect selection among the variables
+alone, where that clash cannot happen (`path_select_vars()`). Names given
+in order keep it, for arguments with one value for each.
 *Why:* connectors are rebuilt from recipes, so their settings are kept;
 nodes are not rebuilt, so `restyle()` sets their properties as `@` would,
 and a keyword for nodes must not be read as one for connectors.

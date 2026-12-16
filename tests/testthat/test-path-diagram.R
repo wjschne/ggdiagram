@@ -1773,3 +1773,51 @@ test_that("place() takes a function or formula of the diagram as from", {
   d3 <- place(dg, "F", from = \(x) "H", where = "below", sep = 2)
   expect_equal(xy(d3, "F"), xy(d2, "F"))
 })
+
+test_that("place(), nudge(), and arrange_indicators() choose variables with keywords and selections", {
+  m <- "F =~ a1 + a2\nG =~ b1 + b2"
+  dg <- path_diagram(m)
+  xy <- \(d, v) unlist(d@layout[match(v, d@layout$id), c("x", "y")])
+  # nudge(): a selection, a keyword, and names in a variable
+  d <- nudge(dg, 0, 1, id = starts_with("a"))
+  expect_equal(xy(d, "a1")[["y"]], xy(dg, "a1")[["y"]] + 1)
+  expect_equal(xy(d, "b1")[["y"]], xy(dg, "b1")[["y"]])
+  d <- nudge(dg, 2, 0, id = "latent")
+  expect_equal(xy(d, "G")[["x"]], xy(dg, "G")[["x"]] + 2)
+  expect_equal(xy(d, "a1")[["x"]], xy(dg, "a1")[["x"]])
+  v <- c("b1", "b2")
+  d <- nudge(dg, 0, -1, id = v)
+  expect_equal(xy(d, "b2")[["y"]], xy(dg, "b2")[["y"]] - 1)
+  d <- nudge(dg, 1, 0, id = c(a1:a2))
+  expect_equal(xy(d, "a2")[["x"]], xy(dg, "a2")[["x"]] + 1)
+  # place(): bare names keep their order for one `from` each
+  d <- place(dg, c(G, F), from = c("a1", "b1"), where = "below", sep = 1)
+  expect_equal(xy(d, "G")[["x"]], xy(dg, "a1")[["x"]])
+  expect_equal(xy(d, "F")[["x"]], xy(dg, "b1")[["x"]])
+  d1 <- place(dg, starts_with("b"), from = "F", where = "left", sep = 1)
+  d2 <- place(dg, c("b1", "b2"), from = "F", where = "left", sep = 1)
+  expect_equal(d1@layout, d2@layout)
+  d1 <- place(dg, "observed", from = "F", where = "above")
+  expect_true(all(vapply(c("a1", "b2"), \(v) xy(d1, v)[["y"]], 1) > xy(dg, "F")[["y"]]))
+  # the ids given in `sep` when `where` is named
+  d1 <- place(dg, from = "F", where = "left", ends_with("2"))
+  expect_true(xy(d1, "b2")[["x"]] < xy(dg, "F")[["x"]])
+  # arrange_indicators(): all latent variables by default, and a selection
+  d1 <- arrange_indicators(dg)
+  d2 <- arrange_indicators(dg, c("F", "G"))
+  expect_equal(d1@layout, d2@layout)
+  d1 <- arrange_indicators(dg, c(G, F), where = c("above", "below"))
+  expect_true(xy(d1, "b1")[["y"]] > xy(d1, "G")[["y"]])
+  expect_true(xy(d1, "a1")[["y"]] < xy(d1, "F")[["y"]])
+  expect_error(arrange_indicators(dg, starts_with("a")), "latent variables")
+  expect_error(arrange_indicators(dg, "observed"), "latent variables")
+  expect_error(nudge(dg, 1, 1, id = starts_with("z")), "No variables were chosen")
+  expect_error(nudge(dg, 1, 1, id = c("F", "latent")), "more than once")
+  expect_error(nudge(dg, 1, 1, id = c(zz, F)), "Could not choose")
+  # a selection in `where` cannot be evaluated by testthat's backtrace
+  # (S7 passes it as a promise), so its message is caught first
+  msg <- \(code) tryCatch(code, error = conditionMessage)
+  expect_match(msg(place(dg, zz, from = "F")), "Could not choose")
+  expect_match(msg(place(dg, starts_with("a"), from = "nope")), "must be the name of a variable")
+  expect_match(msg(place(dg, from = "F", where = "nowhere", starts_with("a"))), "nowhere")
+})

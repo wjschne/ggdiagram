@@ -2900,7 +2900,13 @@ path_restyle_ids <- function(x, id, nodes = FALSE, call = rlang::caller_env()) {
 #'   all, or one for each variable moved
 #' @param sep distance between the edges of `from` and the moved node; one
 #'   for all, or one for each variable moved
-#' @param ... the names of the variables to move (`id`)
+#' @param ... the variables to move (`id`): their names, the keywords
+#'   `"latent"` and `"observed"`, or a
+#'   <[`tidy-select`][dplyr::dplyr_tidy_select]> selection of the names of
+#'   variables (e.g., `starts_with("x")`, `c(x1, x2)`). Names given in order
+#'   keep it, which matters when `from`, `where`, or `sep` has one value for
+#'   each; helpers such as `starts_with()` and the keywords follow the order
+#'   of the diagram.
 #' @param with variables to carry along, moved as far as the variable they go
 #'   with: `"indicators"` for the indicators of each latent variable moved,
 #'   the names of variables (when one is moved), or a list with the names
@@ -2910,8 +2916,8 @@ path_restyle_ids <- function(x, id, nodes = FALSE, call = rlang::caller_env()) {
 #' @param y (in `nudge()`) distance up; `x` (in `nudge()`) is the distance
 #'   to the right, or an [ob_point()] for both; one for all, or one for each
 #'   variable in `id`
-#' @param id (in `nudge()`) the names of the variables to move; all of them
-#'   if `NULL`
+#' @param id (in `nudge()`) the variables to move, chosen as in `...` for
+#'   `place()`; all of them if `NULL`
 #' @returns the diagram, with the variables moved
 #' @name place_path_diagram
 #' @seealso [path_diagram()], [restyle()]
@@ -2952,68 +2958,91 @@ path_restyle_ids <- function(x, id, nodes = FALSE, call = rlang::caller_env()) {
 #' dg <- path_diagram(fit) |>
 #'   nudge(y = -2, id = "textual", with = "indicators")
 #' ggdiagram(font_size = 14) + dg
+#'
+#' # variables chosen with a selection
+#' dg <- path_diagram(fit) |>
+#'   nudge(y = -0.5, id = c(x4:x6))
+#' ggdiagram(font_size = 14) + dg
 NULL
 
 S7::method(
   place,
   list(ob_path_diagram, S7::class_any)
 ) <- function(x, from, where = "right", sep = 1, ..., with = NULL) {
-  dots <- list(...)
+  call <- rlang::caller_env()
+  lay <- x@layout
+  where_q <- rlang::enquo(where)
+  sep_q <- rlang::enquo(sep)
+  dots <- rlang::enquos(...)
   unnamed <- if (is.null(names(dots))) seq_along(dots) else which(!nzchar(names(dots)))
-  # The name of the variable to move, given unnamed, fills the first of
-  # `where` and `sep` that was not named: `where` if neither was named (and
-  # then a direction given unnamed fills `sep`), `sep` if `where` was.
-  # `sep` is a number, so a character `sep` is the name.
-  if (length(unnamed) == 0) {
-    # Strings in `where` that are not all directions are taken as the
-    # names, so that a misspelled name gets the error that lists the
-    # variables.
-    if (
-      is.character(where) &&
-        length(where) > 0 &&
-        (any(where %in% x@layout$id) || !all(where %in% names(.namedpositions)))
-    ) {
-      dots <- list(where)
-      if (is.character(sep)) {
-        where <- sep
+  # Whether an argument holds the variables to move rather than its own
+  # value: a variable's bare name, a selection (which cannot be evaluated
+  # outside one), or strings; strings in `where` that are all directions
+  # are a direction, so that a misspelled name gets the error that lists
+  # the variables.
+  method_env <- environment()
+  holds_ids <- function(q, directions) {
+    expr <- rlang::quo_get_expr(q)
+    if (rlang::is_symbol(expr) && rlang::as_string(expr) %in% lay$id) {
+      return(TRUE)
+    }
+    v <- tryCatch(rlang::eval_tidy(q), error = function(e) e)
+    if (inherits(v, "error")) {
+      # A selection in `where` or `sep` cannot be evaluated outside one.
+      # S7 passes the method its arguments as promises inside its call, and
+      # the backtrace rlang records with an error reads that call, which
+      # would evaluate the selection and replace the error. Errors from here
+      # on are raised without a backtrace.
+      rlang::local_options(
+        "rlang:::disable_trace_capture" = TRUE,
+        .frame = method_env
+      )
+      return(TRUE)
+    }
+    is.character(v) &&
+      length(v) > 0 &&
+      (!directions || any(v %in% lay$id) || !all(v %in% names(.namedpositions)))
+  }
+  # The variables to move, given unnamed, fill the first of `where` and
+  # `sep` that was not named: `where` if neither was named (and then a
+  # direction given unnamed fills `sep`), `sep` if `where` was.
+  ids_q <- NULL
+  if (length(unnamed) == 1) {
+    ids_q <- dots[[unnamed]]
+  } else if (length(unnamed) == 0) {
+    sep_v <- tryCatch(rlang::eval_tidy(sep_q), error = function(e) e)
+    if (inherits(sep_v, "error") && holds_ids(sep_q, directions = FALSE)) {
+      # a selection in `sep` (`where` was named, perhaps misspelled)
+      ids_q <- sep_q
+      sep <- 1
+    } else if (holds_ids(where_q, directions = TRUE)) {
+      ids_q <- where_q
+      if (is.character(sep_v)) {
+        where <- sep_v
         sep <- 1
       } else {
         where <- "right"
       }
-    } else if (is.character(sep)) {
-      dots <- list(sep)
+    } else if (holds_ids(sep_q, directions = FALSE)) {
+      ids_q <- sep_q
       sep <- 1
     }
-    unnamed <- seq_along(dots)
   }
-  if (length(unnamed) != 1) {
+  if (is.null(ids_q)) {
     cli::cli_abort(
       c(
         "Give the names of the variables to move, unnamed after the diagram.",
         i = "For example, {.code place(dg, \"x2\", from = \"visual\", where = \"left\")}."
       ),
-      call = rlang::caller_env()
-    )
-  }
-  ids <- dots[[unnamed]]
-  lay <- x@layout
-  call <- rlang::caller_env()
-  if (!is.character(ids) || length(ids) == 0 || anyNA(ids) || !all(ids %in% lay$id)) {
-    bad <- if (is.character(ids)) setdiff(ids, lay$id) else ids
-    cli::cli_abort(
-      c(
-        "The variables to move must be names of variables in the diagram, not {.val {bad}}.",
-        i = "Its variables are {.val {lay$id}}."
-      ),
       call = call
     )
   }
-  if (anyDuplicated(ids)) {
-    cli::cli_abort(
-      "Each variable can be moved once, but {.val {unique(ids[duplicated(ids)])}} {?is/are} given more than once.",
-      call = call
-    )
-  }
+  ids <- path_select_vars(
+    x,
+    ids_q,
+    subject = "The variables to move must be names of",
+    call = call
+  )
   n <- length(ids)
   part_of <- \(v) if (lay$type[lay$id == v] == "latent") "latent" else "observed"
   # a function of the diagram as it is now, so that a chain of steps can
@@ -3107,6 +3136,101 @@ path_indicators <- function(x, v) {
   unique(pt$rhs[pt$op == "=~" & pt$lhs == v])
 }
 
+#' Variables chosen by name, by the keywords "latent" and "observed", or by
+#' a tidyselect selection among the variables of the diagram (or among its
+#' latent variables only). Only variables are candidates, so node names
+#' cannot clash with connector ids as they would in restyle().
+#' @param quo the quosure of the choice
+#' @param latent_only choose among latent variables only
+#' @param subject the start of the error message for unknown names
+#' @returns the names, in the order chosen
+#' @keywords internal
+#' @noRd
+path_select_vars <- function(
+    x,
+    quo,
+    latent_only = FALSE,
+    subject = "{.arg id} must name",
+    call = rlang::caller_env()) {
+  lay <- x@layout
+  latent <- lay$id[lay$type == "latent"]
+  keywords <- list(latent = latent)
+  if (latent_only) {
+    vars <- latent
+    what <- "latent variables"
+  } else {
+    vars <- lay$id
+    what <- "variables"
+    keywords$observed <- setdiff(vars, latent)
+  }
+  expr <- rlang::quo_get_expr(quo)
+  # character vectors, written out or in a variable, can hold keywords,
+  # which win over variables of the same name
+  value <- NULL
+  if (
+    is.character(expr) ||
+      (rlang::is_call(expr, "c") &&
+        all(vapply(as.list(expr)[-1], is.character, logical(1))))
+  ) {
+    value <- rlang::eval_tidy(quo)
+  } else if (rlang::is_symbol(expr) && !(rlang::as_string(expr) %in% vars)) {
+    v <- tryCatch(rlang::eval_tidy(quo), error = function(e) NULL)
+    if (is.character(v)) {
+      value <- v
+    }
+  }
+  chosen <- if (!is.null(value)) {
+    unlist(
+      lapply(value, \(v) if (v %in% names(keywords)) keywords[[v]] else v),
+      use.names = FALSE
+    )
+  } else {
+    tryCatch(
+      names(tidyselect::eval_select(
+        quo,
+        rlang::set_names(as.list(vars), vars),
+        allow_rename = FALSE
+      )),
+      error = function(e) {
+        cli::cli_abort(
+          c(
+            "Could not choose {what} of the diagram.",
+            i = "Its {what} are {.val {vars}}; the keywords {.val {names(keywords)}} must be given as strings, outside a selection."
+          ),
+          parent = e,
+          call = call
+        )
+      }
+    )
+  }
+  if (length(chosen) == 0) {
+    cli::cli_abort(
+      c(
+        "No {what} were chosen.",
+        i = "Its {what} are {.val {vars}}; keywords are {.val {names(keywords)}}."
+      ),
+      call = call
+    )
+  }
+  bad <- setdiff(chosen, vars)
+  if (anyNA(chosen) || length(bad) > 0) {
+    cli::cli_abort(
+      c(
+        paste0(subject, " {what} in the diagram, not {.val {bad}}."),
+        i = "Its {what} are {.val {vars}}; keywords are {.val {names(keywords)}}."
+      ),
+      call = call
+    )
+  }
+  if (anyDuplicated(chosen)) {
+    cli::cli_abort(
+      "Each variable can be chosen once, but {.val {unique(chosen[duplicated(chosen)])}} {?is/are} chosen more than once.",
+      call = call
+    )
+  }
+  chosen
+}
+
 #' The variables carried along with each of the moved variables `ids`
 #' (`with`): `NULL` for none, `"indicators"` for each latent variable's
 #' indicators, a character vector of names (one variable moved), or a list
@@ -3155,24 +3279,24 @@ path_carried <- function(x, ids, with, call = rlang::caller_env()) {
 }
 
 S7::method(nudge, list(ob_path_diagram, S7::class_numeric, S7::class_numeric)) <- function(object, x, y, ..., id = NULL, with = NULL) {
-  path_nudge(object, x, y, id = id, with = with, call = rlang::caller_env())
+  path_nudge(object, x, y, id = rlang::enquo(id), with = with, call = rlang::caller_env())
 }
 
 S7::method(nudge, list(ob_path_diagram, S7::class_numeric, S7::class_missing)) <- function(object, x, y, ..., id = NULL, with = NULL) {
-  path_nudge(object, x, 0, id = id, with = with, call = rlang::caller_env())
+  path_nudge(object, x, 0, id = rlang::enquo(id), with = with, call = rlang::caller_env())
 }
 
 S7::method(nudge, list(ob_path_diagram, S7::class_missing, S7::class_numeric)) <- function(object, x, y, ..., id = NULL, with = NULL) {
-  path_nudge(object, 0, y, id = id, with = with, call = rlang::caller_env())
+  path_nudge(object, 0, y, id = rlang::enquo(id), with = with, call = rlang::caller_env())
 }
 
 S7::method(nudge, list(ob_path_diagram, ob_point, S7::class_missing)) <- function(object, x, y, ..., id = NULL, with = NULL) {
-  path_nudge(object, x@x, x@y, id = id, with = with, call = rlang::caller_env())
+  path_nudge(object, x@x, x@y, id = rlang::enquo(id), with = with, call = rlang::caller_env())
 }
 
 #' Arrange the indicators of latent variables beside them
 #'
-#' Puts the indicators of each latent variable named in `id` in a row (or
+#' Puts the indicators of each latent variable chosen in `id` in a row (or
 #' column) on one side of it, centered on it, in the order of the model,
 #' and redraws what is attached to them once. A row above or below reads
 #' left to right, and a column to the left or right reads top to bottom.
@@ -3180,7 +3304,13 @@ S7::method(nudge, list(ob_path_diagram, ob_point, S7::class_missing)) <- functio
 #' edges, and the row is `sep` from the edge of the latent variable.
 #' An indicator of several latent variables is placed with the first.
 #' @param x a diagram made by [path_diagram()]
-#' @param id the names of latent variables
+#' @param id which latent variables: their names, the keyword `"latent"`
+#'   (the default) for all of them, or a
+#'   <[`tidy-select`][dplyr::dplyr_tidy_select]> selection of their names
+#'   (e.g., `starts_with("eta")`). Names given in order (e.g., `c(eta,
+#'   xi)`) keep it, which matters when `where` or `sep` has one value for
+#'   each; helpers such as `starts_with()` and the keyword follow the order
+#'   of the diagram.
 #' @param where the side the indicators go on: numeric (degrees), an angle,
 #'   or a named direction (e.g., `"below"`, `"right"`); one for all, or one
 #'   for each latent variable
@@ -3204,7 +3334,7 @@ S7::method(nudge, list(ob_path_diagram, ob_point, S7::class_missing)) <- functio
 #' path_diagram(m, direction = "right") |>
 #'   place("eta", from = "xi", where = "right", sep = 4) |>
 #'   arrange_indicators(c("xi", "eta"), where = c("below", "above"))
-arrange_indicators <- function(x, id, where = "below", sep = 2, between = 0.25) {
+arrange_indicators <- function(x, id = "latent", where = "below", sep = 2, between = 0.25) {
   call <- rlang::current_env()
   if (!S7::S7_inherits(x, ob_path_diagram)) {
     cli::cli_abort(
@@ -3213,16 +3343,7 @@ arrange_indicators <- function(x, id, where = "below", sep = 2, between = 0.25) 
     )
   }
   lay <- x@layout
-  latents <- lay$id[lay$type == "latent"]
-  if (!is.character(id) || length(id) == 0 || !all(id %in% latents) || anyDuplicated(id)) {
-    cli::cli_abort(
-      c(
-        "{.arg id} must name latent variables in the diagram, each once.",
-        i = "Its latent variables are {.val {latents}}."
-      ),
-      call = call
-    )
-  }
+  id <- path_select_vars(x, rlang::enquo(id), latent_only = TRUE, call = call)
   n <- length(id)
   for (arg in c("where", "sep")) {
     v <- get(arg)
@@ -3296,16 +3417,10 @@ arrange_indicators <- function(x, id, where = "below", sep = 2, between = 0.25) 
 #' @keywords internal
 #' @noRd
 path_nudge <- function(x, dx, dy, id, with, call) {
-  vars <- x@layout$id
-  id <- id %||% vars
-  if (!is.character(id) || length(id) == 0 || !all(id %in% vars) || anyDuplicated(id)) {
-    cli::cli_abort(
-      c(
-        "{.arg id} must name variables in the diagram, each once.",
-        i = "Its variables are {.val {vars}}."
-      ),
-      call = call
-    )
+  id <- if (rlang::quo_is_null(id)) {
+    x@layout$id
+  } else {
+    path_select_vars(x, id, call = call)
   }
   n <- length(id)
   if (!(length(dx) %in% c(1, n)) || !(length(dy) %in% c(1, n))) {

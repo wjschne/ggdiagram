@@ -20,7 +20,13 @@ all, or one for each variable moved}
 \item{sep}{distance between the edges of \code{from} and the moved node; one
 for all, or one for each variable moved}
 
-\item{...}{the names of the variables to move (\code{id})}
+\item{...}{the variables to move (\code{id}): their names, the keywords
+\code{"latent"} and \code{"observed"}, or a
+<\code{\link[dplyr:dplyr_tidy_select]{tidy-select}}> selection of the names of
+variables (e.g., \code{starts_with("x")}, \code{c(x1, x2)}). Names given in order
+keep it, which matters when \code{from}, \code{where}, or \code{sep} has one value for
+each; helpers such as \code{starts_with()} and the keywords follow the order
+of the diagram.}
 
 \item{with}{variables to carry along, moved as far as the variable they go
 with: \code{"indicators"} for the indicators of each latent variable moved,
@@ -34,8 +40,8 @@ carried.}
 to the right, or an \code{\link[=ob_point]{ob_point()}} for both; one for all, or one for each
 variable in \code{id}}
 
-\item{id}{(in \code{nudge()}) the names of the variables to move; all of them
-if \code{NULL}}
+\item{id}{(in \code{nudge()}) the variables to move, chosen as in \code{...} for
+\code{place()}; all of them if \code{NULL}}
 }
 \value{
 the diagram, with the variables moved
@@ -101,6 +107,11 @@ ggdiagram(font_size = 14) + dg
 # move a factor with its indicators
 dg <- path_diagram(fit) |>
   nudge(y = -2, id = "textual", with = "indicators")
+ggdiagram(font_size = 14) + dg
+
+# variables chosen with a selection
+dg <- path_diagram(fit) |>
+  nudge(y = -0.5, id = c(x4:x6))
 ggdiagram(font_size = 14) + dg
 }
 \seealso{
