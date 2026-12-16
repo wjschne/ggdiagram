@@ -388,26 +388,29 @@ The parts can also be combined with other objects. Here a brace groups the speed
 #| fig-cap: A path diagram with a brace
 #| fig-width: 10
 #| fig-height: 7
-dg <- path_diagram(
-  fit,
-  residuals = "none",
-  latent = redefault(ob_ellipse, a = 2, b = 1),
-  observed = redefault(ob_rectangle, height = 1.75, width = 2.5),
-  sep = .5,
-  rank_sep = 4,
-  labels = replace_subscript_text
-)
-speed_tests <- dg@observed[c("S_1", "S_2", "S_3")]@bounding_box
-
 ggdiagram(font_family = my_font, font_size = 16) +
-  dg +
+  {
+    dg <- path_diagram(
+      fit,
+      residuals = "none",
+      latent = redefault(ob_ellipse, a = 2, b = 1),
+      observed = redefault(ob_rectangle, 
+                           height = 1.75, 
+                           width = 2.5),
+      sep = .5,
+      rank_sep = 4,
+      labels = replace_subscript_text
+    )
+  } + 
   ob_brace(
-    speed_tests@southeast,
-    speed_tests@southwest,
+    dg@observed["S_3"]@southeast,
+    dg@observed["S_1"]@southwest,
     offset = 0.3,
     depth = .4,
     label = "Speeded tests"
   )
+
+  
 ```
 
 A rectangle (or ellipse) can be drawn around a group of nodes with `fit`. Here a shaded, rounded box frames the indicators of `textual`, behind the diagram, with a label below it.
