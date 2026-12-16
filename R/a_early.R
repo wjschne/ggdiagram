@@ -386,6 +386,7 @@ assign_data <- function(x, i, value) {
 
   dv <- d_combined |>
     dplyr::add_row(dv)
+  dv <- assign_none_colors(x@tibble, i, dv, colnames(value@tibble))
 
   dx[i, ] <- dv
   dx

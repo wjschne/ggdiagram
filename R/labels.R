@@ -620,6 +620,7 @@ S7::method(`[`, ob_label) <- function(x, i, j) {
 
   v <- add_missing_columns(value@tibble, d) |>
     dplyr::select(colnames(d))
+  v <- assign_none_colors(x@tibble, i, v, colnames(value@tibble))
 
   d <- replace_rows(d, i, v)
 

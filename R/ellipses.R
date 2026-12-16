@@ -653,6 +653,7 @@ S7::method(ob_array, ob_ellipse) <- function(
 
   dv <- add_missing_columns(value@tibble, d) |>
     dplyr::select(dplyr::any_of(colnames(d)))
+  dv <- assign_none_colors(x@tibble, i, dv, colnames(value@tibble))
   d <- replace_rows(d, i, dv)
 
   z <- data2shape(d, S7::S7_class(x))

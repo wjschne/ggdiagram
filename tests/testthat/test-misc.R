@@ -440,3 +440,33 @@ test_that("bind() and [ keep colors set to none apart from unset ones", {
   expect_identical(r@fill, c("transparent", "blue"))
   expect_no_warning(ggplot2::ggplot_build(ggdiagram() + b + r))
 })
+
+test_that("[<- keeps colors set to none apart from unset ones", {
+  # a slice of transparent parts is none (NA); put back, it stays apart
+  # from the other parts, which are unset
+  x <- ob_circle(x = 1:3, id = c("a", "b", "c"))
+  x["b"]@color <- "transparent"
+  x["c"]@color <- "transparent"
+  x[c("b", "c")]@linewidth <- 2
+  expect_identical(x@color, c(NA, "transparent", "transparent"))
+  expect_identical(get_tibble_defaults(x)$color, c("black", "transparent", "transparent"))
+  # set to none in one part of an object with no color set
+  y <- ob_circle(x = 1:2, id = c("a", "b"))
+  y["a"] <- ob_circle(x = 1, color = NA, id = "a")
+  expect_identical(y@color, c("transparent", NA))
+  # none in every part stays NA
+  z <- ob_circle(x = 1:2, color = NA, id = c("a", "b"))
+  z["a"] <- ob_circle(x = 1, color = NA, id = "a")
+  expect_identical(z@color, c(NA_character_, NA))
+  # replacing every part with none is none
+  w <- ob_circle(x = 1:2, color = "red")
+  w[1:2] <- ob_circle(x = 1:2, color = NA)
+  expect_identical(w@color, c(NA_character_, NA))
+  # labels and points too
+  l <- ob_label(c("a", "b"), center = ob_point(1:2, 0), color = "red", id = c("a", "b"))
+  l["a"] <- ob_label("a", center = ob_point(1, 0), color = NA, id = "a")
+  expect_identical(l@color, c("transparent", "red"))
+  p <- ob_point(1:2, 0, color = "red", id = c("a", "b"))
+  p["a"] <- ob_point(1, 0, color = NA, id = "a")
+  expect_identical(p@color, c("transparent", "red"))
+})

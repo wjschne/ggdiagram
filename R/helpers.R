@@ -444,6 +444,34 @@ bind_none_colors <- function(dl) {
   dl
 }
 
+#' Rows replacing rows `i` of an object (`[<-`), with colors set to none
+#' (NA in every row of the replacement) given as "transparent" where the
+#' object has other rows, in which NA would be filled with the default.
+#' Colors are left NA where the object is none in every row (`dx` has the
+#' color, NA everywhere).
+#' @param dx the object's tibble
+#' @param dv the replacement's rows, with the columns of the result
+#' @param value_cols the columns the replacement set
+#' @keywords internal
+#' @noRd
+assign_none_colors <- function(dx, i, dv, value_cols) {
+  if (nrow(dx) <= length(unique(i))) {
+    return(dv)
+  }
+  for (n in intersect(style_color_names, value_cols)) {
+    v <- dv[[n]]
+    if (is.null(v) || !is.atomic(v) || !all(is.na(v))) {
+      next
+    }
+    old <- dx[[n]]
+    if (!is.null(old) && is.atomic(old) && all(is.na(old))) {
+      next
+    }
+    dv[[n]] <- rep("transparent", length(v))
+  }
+  dv
+}
+
 # Same as dplyr::bind_rows(dl) for a list of tibbles with the same columns
 # of the same types
 #' @keywords internal

@@ -236,7 +236,8 @@ other values, `NA` is a style left unset, drawn with the geom's default
 (`get_tibble_defaults_helper()`). `bind()` keeps the two apart by giving a
 color an object set to none (`NA` in every row of that object) as
 `"transparent"` when other objects set it or leave it unset
-(`bind_none_colors()`); `[` drops a style that was set in some rows but is
+(`bind_none_colors()`), and `[<-` does the same for a replacement set to
+none when the object has other rows (`assign_none_colors()`); `[` drops a style that was set in some rows but is
 `NA` in every chosen row, so the slice leaves it unset, and turns colors that
 are `"transparent"` in every chosen row back into `NA` (`slice_styles()`).
 Every `[` method slices with `slice_styles()`. *Why:* until 2026-12,
