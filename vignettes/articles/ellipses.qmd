@@ -9,8 +9,8 @@ format:
   html:
     toc: true
     html-math-method: katex
-    fig-width:  7
-    fig-height: 7
+    fig-width: 6
+    fig-height: 6
 vignette: >
   %\VignetteIndexEntry{ellipses}
   %\VignetteEngine{quarto::html}
@@ -22,488 +22,235 @@ vignette: >
 #| include: false
 library(ggdiagram)
 library(ggplot2)
-library(dplyr)
-library(ggtext)
-library(ggarrow)
 
 my_font <- "Roboto Condensed"
-# gdtools::register_gfont(family = my_font)
-# gdtools::addGFontHtmlDependency(family = my_font)
-update_geom_defaults("richtext",
-                     list(family = my_font, 
-                          size = 0.8 * 16 / ggplot2::.pt))
-
-update_geom_defaults("arrow_segment", list(length_head = 5, linewidth = 0.5))
+theme_set(
+  theme_minimal(base_size = 16, base_family = my_font) +
+    theme(
+      axis.title.x = element_text(face = "italic"),
+      axis.title.y = element_text(face = "italic", angle = 0, vjust = 0.5)
+    )
+)
 ```
+
+An ellipse is a circle stretched in one direction. In diagrams, ellipses hold labels that are wider than they are tall, and *superellipses*, which bulge toward the corners of a rectangle, make boxes with smoothly rounded corners. Everything in the [circles](circles.html) article works for ellipses too: points on the edge, placing, fitting, and connecting.
 
 # Setup
 
-## Packages
+As in the [points](points.html) article, the plots keep a grid:
 
 ```{r}
 #| label: setup
 library(ggdiagram)
 library(ggplot2)
-library(dplyr)
-library(ggtext)
-library(ggarrow)
+
+bp <- ggdiagram(font_family = my_font, font_size = 16, theme_function = theme_minimal) +
+  scale_x_continuous(limits = c(-4, 4)) +
+  scale_y_continuous(limits = c(-4, 4))
 ```
 
+# Making ellipses
 
-## Base Plot
-
-To avoid repetitive code, we set defaults and make a base plot:
-
-```{r}
-#| label: baseplot
-
-my_font <- "Roboto Condensed"
-my_font_size <- 20
-my_point_size <- 2
-
-
-# my_colors <- viridis::viridis(2, begin = .25, end = .5)
-my_colors <- c("#3B528B", "#21908C")
-
-theme_set(
-  theme_minimal(
-    base_size = my_font_size,
-    base_family = my_font) +
-    theme(axis.title.y = element_text(angle = 0, vjust = 0.5)))
-
-bp <- ggdiagram(
-  font_family = my_font,
-  font_size = my_font_size,
-  point_size = my_point_size,
-  linewidth = 0.5,
-  theme_function = theme_minimal,
-  axis.title.x =  element_text(face = "italic"),
-  axis.title.y = element_text(
-    face = "italic",
-    angle = 0,
-    hjust = 0.5,
-    vjust = 0.5)) +
-  scale_x_continuous(labels = signs_centered,
-                     limits = c(-4, 4)) +
-  scale_y_continuous(labels = signs::signs,
-                     limits = c(-4, 4))
-
-```
-
-
-A common way to specify an ellipse is with a center point and the two distances from the center point *c* to the horizontal and vertical edges, *a* and *b*, respectively.
+An ellipse is set by its center and two radii: *a*, the distance from the center to the edge along the ellipse's own *x*-axis, and *b*, the distance along its own *y*-axis.
 
 $$\left(\frac{x-c_x}{a}\right)^2+\left(\frac{y-c_y}{b}\right)^2=1$$
 
-
 ```{r}
-#| label: abellipse
-a <- 4
-b <- 3
-c1 <- ob_point(0, 0)
-e1 <- ob_ellipse(c1, a = a, b = b)
-```
+#| label: fig-ab
+#| fig-cap: An ellipse with *a* = 3 and *b* = 2
+#| fig-alt: An ellipse centered on the origin, 6 units wide and 4 tall, with segments from the center to its right and top edges labeled a = 3 and b = 2.
+e1 <- ob_ellipse(center = ob_point(0, 0), a = 3, b = 2)
 
-
-```{r}
-#| label: fig-abellipse
-#| fig-cap: An ellipse can be specified with a center, and semi-major radii.
-#| code-fold: true
 bp +
   e1 +
-  ob_segment(c1,
-          ob_point(c(a, 0), c(0, b)),
-          color = my_colors,
-          label = ob_label(
-            label = paste0(c("*a* = ", "*b* = "),
-                           c(a, b)),
-            angle = 0)) +
-  c1
+  e1@center +
+  ob_segment(
+    e1@center,
+    bind(c(e1@east, e1@north)),
+    color = c("#A41E35", "#2B748E"),
+    label = paste0(c("*a* = ", "*b* = "), c(e1@a, e1@b)),
+    label_sloped = FALSE
+  )
+```
+
+`angle` turns an ellipse about its center. A number is taken as degrees; `degree()`, `radian()`, and `turn()` also work:
+
+```{r}
+#| label: fig-angle
+#| fig-cap: An ellipse turned 30°
+#| fig-alt: An ellipse 6 units wide and 4 tall, tilted up 30 degrees to the right.
+bp +
+  ob_ellipse(a = 3, b = 2, angle = 30)
+```
+
+To turn an ellipse about some other point, use `rotate()` with `origin`, as described in the [Transformations](transformations.html) article.
+
+# Points on an ellipse
+
+As with circles, `@point_at()` finds the point on the edge at an angle from the center, and named directions such as `"northeast"` work too. The angle is a true angle, so the point lies on the line from the center at that angle:
+
+```{r}
+#| label: fig-pointat
+#| fig-cap: The point on an ellipse at 60°
+#| fig-alt: An ellipse with a segment from its center to the point on its edge at 60 degrees; an arc near the center marks the angle.
+theta <- degree(60)
+p60 <- e1@point_at(theta)
+
+bp +
+  e1 +
+  ob_segment(e1@center, p60) +
+  ob_arc(radius = 0.8, end = theta, label = theta) +
+  p60@label(plot_point = TRUE, polar_just = ob_polar(theta, 1.5))
+```
+
+Ellipses are often described by the parametric equations $x = a\cos(t)$ and $y = b\sin(t)$. The parameter *t* looks like an angle but is not the angle of the point from the center (except at multiples of 90°). With `definitional = TRUE`, `@point_at()` takes *t* instead:
+
+```{r}
+#| label: fig-definitional
+#| fig-cap: Points at true angles (red) and at the same values of the parameter *t* (blue)
+#| fig-alt: An ellipse with red points at 30, 60, 120, and 150 degrees from its center and blue points at the same values of t, which lie closer to the ends of the ellipse.
+t <- degree(c(30, 60, 120, 150))
+
+bp +
+  e1 +
+  e1@point_at(t, color = "#A41E35", size = 3) +
+  e1@point_at(t, definitional = TRUE, color = "#2B748E", size = 3)
+```
+
+`@tangent_at()` gives the [line](lines.html) that touches the ellipse at an angle or at a point. Given a point off the ellipse, it uses the nearest point on the ellipse (its projection):
+
+```{r}
+#| label: fig-tangent
+#| fig-cap: The tangent line at the point on an ellipse nearest to another point
+#| fig-alt: An ellipse, a red point outside it at the upper right, the nearest point on the ellipse to it, and the line that touches the ellipse there.
+q <- ob_point(3, 2.5, color = "#A41E35")
+
+bp +
+  e1 +
+  q +
+  projection(q, e1) +
+  e1@tangent_at(q)
 ```
 
 # Foci
 
-A circle has one focus, the center. If *a* &ne; *b*, an ellipse has two foci. 
+An ellipse has two foci, `@focus_1` and `@focus_2`, on its longer axis. For any point *P* on the ellipse, the distances from *P* to the two foci add up to the length of the longer axis (here, 2*a* = 6):
 
 ```{r}
 #| label: fig-foci
-#| fig-cap: An ellipse has two foci
-bp +
-  e1 +
-  ob_label("*F*~1~", e1@focus_1, 
-           plot_point = TRUE, 
-           vjust = 1.2) +
-  ob_label("*F*~2~", e1@focus_2, 
-           plot_point = TRUE, 
-           vjust = 1.2)
-```
-
-
-For any point *P* on the ellipse, the sum of PF~1~ and PF~2~ is 2*a* if *a* > *b* and 2*b* if *b* > *a*.
-
-```{r}
-#| label: fig-focilength
-#| fig-cap: The sum of distances from the foci is constant.
-deg <- degree(61.5)
+#| fig-cap: The distances from a point on an ellipse to its foci add up to 2*a*
+#| fig-alt: An ellipse with its two foci marked F1 and F2 on its long axis, and segments from each focus to a point P on the upper edge, labeled with their lengths, which add up to 6.
+P <- e1@point_at(degree(70))
+foci <- bind(c(e1@focus_1, e1@focus_2))
 
 bp +
   e1 +
-  ob_label("*F*~1~", e1@focus_1, plot_point = TRUE, vjust = 1.2) +
-  ob_label("*F*~2~", e1@focus_2, plot_point = TRUE, vjust = 1.2) +
-  {p <- e1@point_at(deg)} +
-  p@label("*P*", polar_just = ob_polar(deg, 1.5)) +
-  ob_segment(e1@focus_1,
-          p,
-          label = paste0("*PF*~1~ = ",
-                         distance(e1@focus_1, p) |>
-                           round())) +
-  ob_segment(p,
-          e1@focus_2,
-          label = paste0("*PF*~2~ = ",
-                         distance(e1@focus_2, p) |>
-                           round())) +
-  ob_label("*PF*~1~ + *PF*~2~ = 2*a* = 8",
-        center = ob_point(0,4),
-        size = 20)
-
+  ob_segment(foci, P, label = round(distance(foci, P), 2), label_sloped = FALSE) +
+  foci@label(c("*F*~1~", "*F*~2~"), plot_point = TRUE, vjust = 1.3) +
+  P@label("*P*", plot_point = TRUE, vjust = -0.4)
 ```
-
-
-# Rotated Ellipses
-
-As seen in fig-ellipserotated, rotate an ellipse by setting the `angle` property with a `degree`, `radian`, or `turn` object or a numeric value (degrees).
-
-```{r}
-#| label: fig-ellipserotated
-#| fig-cap: An ellipse rotated 45 degrees
-bp +
-  ob_ellipse(a  = 2, b = 1, angle = 45)
-```
-
-Setting the angle of an ellipse will rotate it about its center. If you want to rotate it around a different point, use the `rotate` function, setting the `origin` parameter to any point you wish to rotate the ellipse around.
-
-```{r}
-#| label: fig-ellipserotated1
-#| fig-cap: An ellipse rotated 45 degrees about point (2, 0)
-bp +
-  {p1 <- ob_point(2,0)} +
-  {e2 <- ob_ellipse(a  = 2, b = 1)} +
-  rotate(e2, theta = degree(45), origin = p1, color = "red") 
-```
-
-
-# Point on the ellipse at a specific angle
-
-The `@point_at` property of an `ob_ellipse` object is a function that can find a point at a specific angle.
-
-```{r}
-#| label: ptheta
-e1@point_at(degree(60))
-```
-
-
-```{r}
-#| label: fig-ptheta
-#| fig-cap: Point on ellipse that is 45&deg; from the x-axis.
-#| code-fold: true
-
-deg <- degree(60)
-bp +
-  e1 +
-  {p45 <- e1@point_at(deg)} +
-  p45@label(polar_just = ob_polar(deg, 1.5)) +
-  ob_segment(e1@center, p45) +
-  ob_arc(
-    center = e1@center,
-    radius = 1,
-    start = degree(0),
-    end = deg,
-    label = deg
-  )
-```
-
-# Point on the ellipse using definitional parameter *t*
-
-The angle expected by the `@point_at` function is a true angle. However, the parametric equation for ellipses has a parameter *t* that looks like an angle, but actually has no direct geometric interpretation:
-
-$$
-\begin{aligned}
-t&=[0,2\pi)\\
-(x,y) &= (a\cos(t),b\sin(t))
-\end{aligned}
-$$
-
-```{r}
-#| label: fig-definitionalpoints
-#| fig-cap: The ellipse's definitional parameter *t* does not always line up with angles on a circle
-#| code-fold: true
-#| fig-width: 8
-#| fig-height: 8
-
-theta <- degree(seq(0, 350, 30))
-
-bp +
-  {c1 <- ob_circle(radius = 3.6, color = "gray30")} +
-  {e1 <- ob_ellipse(a = 2.8, b = 1)} +
-  {p1 <- c1@point_at(theta)} +
-  ob_label(theta, p1, polar_just = ob_polar(theta, r = 1.5)) +
-  ob_segment(ob_point(), p1, linewidth = 0.2) +
-  {p2 <- e1@point_at(theta, definitional = TRUE, color = "dodgerblue")} +
-  ob_segment(ob_point(), p2) + 
-  ob_label(theta@degree, p2, polar_just = ob_polar(theta, r = 1.5)) +
-  theme_void() + 
-  scale_x_continuous(expand = expansion(0.12))
-```
-
-
-If the definitional point at *t* is desired:
-
-```{r}
-#| label: definitional
-ob_ellipse(a = 2)@point_at(degree(60), definitional = TRUE)
-```
-
-# Tangent lines
-
-Like the `@point_at` property, the `@tangent` property is a function that will find the tangent line at a specified angle or point.
-
-```{r}
-#| label: fig-tangent
-#| fig-cap: Tangent lines on an ellipse
-bp + 
-  {e1 <- ob_ellipse(a = 3, b = 2)} + 
-  e1@point_at(60, color = "firebrick4") + 
-  e1@tangent_at(60, color = "firebrick4")
-```
-
-The `@tangent` function can also take a point instead of an angle. 
-
-
-```{r}
-#| label: fig-tangentpoint
-#| fig-cap: Tangent line at a specific point on an ellipse
-bp + 
-  e1 + 
-  {p1 <- e1@point_at(60)} +
-  e1@tangent_at(p1) 
-```
-
-
-If the point is not on the ellipse, the tangent will be at the point's projection onto the ellipse:
-
-```{r}
-#| label: fig-tangentpointprojection
-#| fig-cap: Tangent line at a specific point projected onto an ellipse
-bp + 
-  e1 + 
-  {p1 <- ob_point(3, 2, color = "firebrick4")} +
-  e1@tangent_at(p1) + 
-  projection(p1, e1)
-```
-
 
 # Superellipses
 
-The standard formula for an ellipse can be altered such that the squared entities can be raised to any positive number.
+In a superellipse, the exponent 2 in the equation of an ellipse is replaced by any positive number, `m1` (and `m2` for the *y* term, which equals `m1` unless set):
 
 $$
-\left(\frac{x-c_x}{a}\right)^{m_1}+\left(\frac{y-c_y}{b}\right)^{m_2}=1
+\left|\frac{x-c_x}{a}\right|^{m_1}+\left|\frac{y-c_y}{b}\right|^{m_2}=1
 $$
 
-*m*~2~ is set equal to *m*~1~ unless otherwise specified.
-
-If *m*~1~ is 4, and *a* and *b* are equal, we can make a *squircle*, which is a square-ish circle.
-
+As `m1` grows past 2, the shape fills out toward the corners of a rectangle. With `m1 = 4` and equal radii, it is a *squircle*; with higher values, it is a rectangle with smoothly rounded corners, a good box for a label:
 
 ```{r}
-#| label: fig-squircle
-#| fig-cap: A squircle 
-bp +
-  ob_ellipse(a = 3, b = 3, m1 = 4)
-```
-
-If we increase *m*~1~ to a high value like 10, we can create a rectangle with pleasingly rounded corners.
-
-```{r}
-#| label: fig-myvariable
-#| fig-cap: A superellipse can look like a rectangle with rounded corners.
-bp +
+#| label: fig-super
+#| fig-cap: Superellipses with *m*~1~ = 2 (an ellipse), 4, and 10
+#| fig-alt: Three shapes in a row, each 2 units wide and 2 tall; the first is a circle, the second a rounded square, and the third a square with small rounded corners.
+#| fig-height: 3
+ggdiagram(font_family = my_font, font_size = 16) +
   ob_ellipse(
-    a = 3,
-    b = 3,
-    m1 = 10,
-    color = NA,
-    fill = "dodgerblue",
-    label = ob_label(
-      label = "My<br>Variable",
-      fill = NA,
-      color = "white",
-      size = 70
-    )
+    x = c(-3, 0, 3),
+    a = 1,
+    b = 1,
+    m1 = c(2, 4, 10),
+    fill = "#DEEFEC",
+    color = "#2B748E",
+    label = paste0("*m*~1~ = ", c(2, 4, 10))
   )
 ```
 
-# Fit an ellipse around other objects
+Values of `m1` below 2 pinch the shape toward a diamond.
 
-With `fit`, an ellipse is drawn around other objects (one object, a list of objects, or an `ob_shape_list`). The ellipse keeps the proportions of their bounding box, grown by `fit_sep` (0.25 by default) on every side, and passes through its corners. A superellipse does the same, so the higher its *m*~1~, the closer it hugs the objects.
+# Fitting an ellipse around other shapes
+
+With `fit`, an ellipse is drawn around other shapes. It keeps the proportions of their bounding box, grown by `fit_sep` (0.25 by default) on every side, and passes through its corners. A superellipse does the same, so the higher its `m1`, the closer it hugs the shapes:
 
 ```{r}
-#| label: fig-fitellipse
-#| fig-cap: An ellipse (gray), and superellipses with *m*~1~ = 4 (blue) and *m*~1~ = 10 (red), fitted around the same rectangles. The dashed rectangle is the bounding box grown by `fit_sep`.
-#| fig-height: 5
-x <- ob_rectangle(
-  ob_point(c(-1.5, 0, 1.5), c(0, 0.5, 0)),
-  width = 1,
-  height = 0.75
-)
+#| label: fig-fit
+#| fig-cap: An ellipse (gray) and superellipses with *m*~1~ = 4 (blue) and 10 (red) fitted around three rectangles; the dashed rectangle is their bounding box, grown by `fit_sep`
+#| fig-alt: Three small rectangles in a row, the middle one a little higher, inside a dashed bounding box; an ellipse passes through the box's corners, and two superellipses hug the box more closely.
+#| fig-height: 4.5
+x <- ob_rectangle(ob_point(c(-1.5, 0, 1.5), c(0, 0.5, 0)), width = 1, height = 0.75)
 
 bp +
   x +
   ob_rectangle(fit = x, linetype = "dashed", color = "gray60") +
   ob_ellipse(fit = x, color = "gray40") +
-  ob_ellipse(fit = x, m1 = 4, color = "royalblue4") +
-  ob_ellipse(fit = x, m1 = 10, color = "firebrick4")
+  ob_ellipse(fit = x, m1 = 4, color = "#2B748E") +
+  ob_ellipse(fit = x, m1 = 10, color = "#A41E35")
 ```
 
-# Connection Paths Among Ellipses
+# Placing and connecting ellipses
+
+`place()` and `connect()` work as they do for circles. With ellipses, `sep` in `place()` is the gap along the line between the two centers, which is not always the shortest gap between the edges:
 
 ```{r}
-#| label: fig-connectellipse
-#| fig-cap: Connections between ellipses
-bp + 
-  {e1 <- ob_ellipse(ob_point(-2,0), a = 2)} +
-  {e2 <- ob_ellipse(ob_point(3,2), b = 2)} +
-  connect(e1, e2, resect = 2)
-```
+#| label: fig-place
+#| fig-cap: An ellipse placed at 30° from another, 2 units from its edge along the line between their centers
+#| fig-alt: A wide ellipse at the lower left and a tall ellipse at the upper right; a dashed arrow labeled 2 runs between their edges along the line joining their centers, which rises at 30 degrees.
+theta <- degree(30)
+e2 <- ob_ellipse(ob_point(-2, -1.5), a = 1.5, b = 1)
+e3 <- ob_ellipse(a = 0.8, b = 1.5) |>
+  place(e2, where = theta, sep = 2)
 
-
-# Placing Ellipses
-
-The `place` function will set an object at a position and distance from another object. Here we set an ellipse to the the right of `e1` (i.e., "east" or 0 degrees) with a separation of 2.
-
-```{r}
-#| label: fig-placeellipse
-#| fig-cap: Place an ellipse 2 units to the right of another ellipse.
 bp +
-  {e1 <- ob_ellipse(center = ob_point(-2, 0), a = 2)} +
-  place(ob_ellipse(b = 2),
-        from = e1,
-        where = "right",
-        sep = 2)
+  e2 +
+  e3 +
+  ob_segment(e2@center, e3@center, color = "gray70") +
+  connect(e2, e3, linetype = "dashed", label = 2) +
+  ob_arc(e2@center, radius = 0.6, end = theta, label = theta)
 ```
 
-
-The `sep` parameter in the `place` function is not necessarily the shortest distance between ellipses. Instead, it is the distance between the ellipses on the segment connecting the center points. 
-
-```{r}
-#| label: fig-placedistance
-#| fig-cap: The separation distance between ellipses is along the path that connects their centers.
-deg <- degree(30)
-
-bp + 
-  {e1 <- ob_ellipse(
-    center = ob_point(-2,-1, color =  "dodgerblue4"), 
-    a = 2, 
-    b = 1.5)} +
-  {e2 <- place(
-    ob_ellipse(
-      center = ob_point(color = "orchid4"),
-      b = 2),
-    from = e1, 
-    where = deg, 
-    sep = 2)} + 
-  connect(
-    e1,
-    e2,
-    arrow_head = ggarrow::arrow_head_minimal(),
-    linetype = "dashed",
-    label = ob_label(2, vjust = 0)
-  ) +
-  ob_arc(e1@center, end = deg, label = deg) + 
-  ob_segment(e1@center, 
-             e1@point_at(deg)) + 
-  ob_segment(e2@center, 
-             e2@point_at(deg + degree(180))) + 
-  ob_label("*e*~1~", e1@center) + 
-  ob_label("*e*~2~", e2@center)
-
-```
-
-You can place many ellipses at once. In @fig-manyconnections, 12 ellipses are placed around the central ellipse. Connection paths are then drawn to each ellipse.
+Several shapes can be placed at once. Here 12 superellipses are placed around a central one and connected to it:
 
 ```{r}
-#| label: fig-manyconnections
-#| fig-cap: Many ellipses can be placed at once.
-
-# Number of ellipses
+#| label: fig-many
+#| fig-cap: Twelve superellipses placed around a central one and connected to it
+#| fig-alt: A dark rounded square labeled e0 in the center, with twelve smaller rounded squares in shades of the same few colors around it, labeled e1 to e12, each joined to the center by an arrow.
+#| fig-width: 6
+#| fig-height: 6
 k <- 12
-
-# Colors
-e_fills <- hsv(
+fills <- hsv(
   h = seq(0, 1 - 1 / k, length.out = k), 
   s = 0.4, 
   v = 0.6)
 
-bp + 
-  {e_0 <- ob_ellipse(
-    m1 = 8,
-    label = ob_label(
-      "*e*~0~",
-      size = 40,
-      color = "white",
-      fill = "gray20"
-    ),
-    color = NA,
-    fill = "gray20"
-  )} + 
-  {e_x <- place(
-    x = ob_ellipse(
-      a = 0.4,
-      b = 0.4,
-      m1 = 8,
-      label = ob_label(
-        paste0("*e*~", seq(k), "~"),
-        color = "white",
-        fill = e_fills
-      ),
-      color = NA,
-      fill = e_fills
-    ),
-    from = e_0,
-    where = degree(seq(0, 360 - 360 / k, 360 / k)),
-    sep = 2
-  )} +
-  connect(e_0, e_x, resect = 2, linewidth = .75) + 
-  theme_void()
-```
+e0 <- ob_ellipse(
+  m1 = 8,
+  fill = "gray20",
+  color = NA,
+  label = ob_label("*e*~0~", color = "white", fill = NA, size = 28)
+)
+ring <- ob_ellipse(
+  a = 0.4,
+  b = 0.4,
+  m1 = 8,
+  fill = fills,
+  color = NA,
+  label = ob_label(paste0("*e*~", seq(k), "~"), color = "white", fill = NA)
+) |>
+  place(e0, where = degree(seq(0, 330, 30)), sep = 2)
 
-Lines can be placed in relation to ellipses:
-
-```{r}
-#| label: fig-placeline
-#| fig-cap: A line placed 3 units and 45 degrees from a squircle.
-bp + 
-  {e1 <- ob_ellipse(m1 = 4)} +
-  {l1 <- place(
-    x = ob_line(),
-    from = e1,
-    where = {deg1 <- degree(45)},
-    sep = {d <- 3}
-  )} + 
-  connect(
-    e1,
-    l1,
-    label = paste0("Distance = ", d),
-    arrow_fins = arrowhead(),
-    length_fins = 8,
-    length_head = 8,
-    resect = 1
-  ) + 
-  ob_label(
-    label = equation(l1),
-    center = ob_polar(theta = deg1, 
-                      r = e1@point_at(deg1)@r + d),
-    angle = l1@angle,
-    vjust = 0
-  )
+ggdiagram(font_family = my_font, font_size = 16) +
+  e0 +
+  ring +
+  connect(e0, ring, resect = 2, color = "black")
 ```
