@@ -478,9 +478,13 @@ ob_segment <- S7::new_class(
         if (label_sloped) {
           th <- degree((p2 - p1)@theta)
         }
+        # an unstyled center: a midpoint carries the style of p1 (e.g., a
+        # point on a shape's edge with color = NA), which would override
+        # the segment's own style
+        m <- midpoint(p1, p2, position = pos)
         label <- ob_label(
           label = label,
-          center = midpoint(p1, p2, position = pos),
+          center = ob_point(m@x, m@y),
           vjust = ifelse(label_sloped, 0, 0.5),
           angle = th,
           fill = ifelse(label_sloped, NA, "white")

@@ -92,6 +92,8 @@
 
 ## Bug fixes
 
+* A segment's text label takes the segment's style, not the style of its start point. Before, `connect()` from a shape with `color = NA` drew no label, even with `color = "black"` given.
+* A label made without a `size` takes the font size in effect when it is drawn (e.g., from `ggdiagram(font_size = 16)`), not the one in effect when its shape was made. Before, a shape made before the first `ggdiagram(font_size)` call kept a smaller label.
 * `@normal_at()` of a rotated ellipse or superellipse used a point of the rotated shape as if it were unrotated, so its normals pointed the wrong way, and some were `NaN` (a negative number raised to a fractional power). Variances of rotated nodes (from `ob_variance()`, which uses the normals) were misshapen or failed to draw, e.g., when a rotated observed variable of a path diagram was moved.
 * `arrange_indicators()` measures `between` and `sep` on the outlines of the nodes, not on their bounding boxes, so rotated indicators, and rows at angles other than above, below, left, or right, are spaced by their true edges. Before, their gaps were too wide or too narrow.
 * A number set as the `@angle` of an ellipse, rectangle, or Reuleaux polygon is read as degrees and stored as an `ob_angle`, as constructors read it (ARG-4). Before, the plain number was kept, and `[<-` read it as turns, so a rotated shape put back into a larger one lost its angle, and `restyle(dg, "observed", angle = 45)` had no effect on a path diagram.

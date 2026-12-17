@@ -339,3 +339,14 @@ test_that("place() puts labels beside points, labels, and shapes, justified away
   # it draws
   expect_no_error(ggplot2::ggplot_build(ggdiagram() + r + two))
 })
+
+test_that("a label without a size takes the font size when drawn", {
+  ggdiagram()
+  b <- ob_rectangle(label = "A")
+  expect_length(b@label@size, 0)
+  p <- ggdiagram(font_size = 16) + b
+  expect_equal(unique(ggplot2::layer_data(p, 2)$size) * ggplot2::.pt, 16)
+  # a size given is kept
+  expect_equal(ob_label("A", size = 20)@size, 20)
+  ggdiagram()
+})

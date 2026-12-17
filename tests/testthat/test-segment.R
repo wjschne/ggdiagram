@@ -528,3 +528,12 @@ test_that("gradients are expanded into perceptual stops", {
   )
   expect_error(expand_gradient(c("blue", "red"), c(0, 1), "nope"))
 })
+
+test_that("a text label takes the segment's style, not its start point's", {
+  a <- ob_circle(color = NA, fill = "red")
+  b <- ob_circle(x = 4)
+  k <- connect(a, b, label = "Causes", color = "black")
+  expect_equal(k@label@color, "black")
+  k <- ob_segment(ob_point(0, 0, color = NA), ob_point(1, 1), label = "A", color = "blue")
+  expect_equal(k@label@color, "blue")
+})

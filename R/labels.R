@@ -391,11 +391,14 @@ ob_label <- S7::new_class(
     }
 
     p_style <- center@style
-    p_style@size <- 12
+    # a point's size is not a font size
+    p_style@size <- numeric(0)
 
     l_style <- p_style +
+      # size is left unset, so that a label takes the font size in effect
+      # when it is drawn (e.g., from ggdiagram(font_size)), not when it is
+      # made
       ob_style(
-        size = ggtext::GeomRichText$default_aes$size * ggplot2::.pt,
         label.color = NA,
         label.margin = class_margin(ggplot2::margin(1, 1, 1, 1, "pt")),
         label.padding = class_margin(ggplot2::margin(2, 2, 2, 2, "pt")),
@@ -537,7 +540,7 @@ S7::method(get_tibble_defaults, ob_label) <- function(x) {
     lineheight = 1.2,
     nudge_x = 0,
     nudge_y = 0,
-    size = 11,
+    size = replace_na(ggtext::GeomRichText$default_aes$size, 11 / ggplot2::.pt) * ggplot2::.pt,
     text.color = "black",
     vjust = 0.5
   )
