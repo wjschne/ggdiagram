@@ -225,3 +225,17 @@ test_that("bind angles", {
   expect_true(S7::S7_inherits(bind(list(degree(0), radian(60))), degree), TRUE)
 
 })
+
+test_that("c() combines angles into the class of the first", {
+  x <- c(degree(25), degree(120))
+  expect_true(S7::S7_inherits(x, degree))
+  expect_equal(x@degree, c(25, 120))
+  # other units are converted, numbers are in the first's unit
+  y <- c(degree(90), turn(0.5), 10)
+  expect_equal(y@degree, c(90, 180, 10))
+  z <- c(radian(pi), degree(90))
+  expect_true(S7::S7_inherits(z, radian))
+  expect_equal(z@radian, c(pi, pi / 2))
+  # one angle alone still gives turns
+  expect_equal(c(degree(90)), 0.25)
+})

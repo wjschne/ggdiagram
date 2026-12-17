@@ -437,6 +437,42 @@ S7::method(`[`, ob_angle) <- function(x, i) {
   x
 }
 
+# combine ----
+#' Combine angles
+#'
+#' `c()` of two or more values, the first an angle, makes one angle of the
+#' class of the first (e.g., `c(degree(25), degree(120))` is
+#' `degree(c(25, 120))`). Other angles are converted, and numbers are taken
+#' in the first angle's unit. `c()` of a single angle gives its value in
+#' turns, as before.
+#' @param ... angles (and numbers)
+#' @returns an angle, or a number in turns for a single angle
+#' @keywords internal
+#' @export
+`c.ggdiagram::ob_angle` <- function(...) {
+  args <- list(...)
+  if (length(args) == 1) {
+    # as base c() does, keep only names
+    d <- S7::S7_data(args[[1]])
+    attributes(d) <- if (is.null(names(d))) NULL else list(names = names(d))
+    return(d)
+  }
+  first <- args[[1]]
+  # the size of one unit of the first angle, in turns
+  unit <- if (S7::S7_inherits(first, degree)) {
+    1 / 360
+  } else if (S7::S7_inherits(first, radian)) {
+    1 / (2 * pi)
+  } else {
+    1
+  }
+  turns <- unlist(lapply(args, \(a) {
+    if (S7::S7_inherits(a, ob_angle)) c(a) else as.numeric(a) * unit
+  }))
+  S7::S7_data(first) <- turns
+  first
+}
+
 # unbind ----
 S7::method(unbind, ob_angle) <- function(x) {
   purrr::map(seq_len(length(x)), \(i) x[i])
