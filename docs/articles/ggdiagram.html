@@ -103,8 +103,8 @@
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/wjschne/ggdiagram" class="external-link">ggdiagram</a></span><span class="op">)</span></span></code></pre></div>
 </div>
-<p>ggplot2 draws shapes well, but once a shape is drawn, ggplot2 cannot tell you where its edge is, where a line from it would meet another shape, or where to put the next shape so that it sits just so. ggdiagram makes shapes that know their own geometry. You can ask a shape for its corners, its sides, or a point at any angle on its edge, and you can build new shapes from those answers. Shapes are added to a ggplot like any geom.</p>
-<p>This article builds one small diagram, a cycle of planning, teaching, and assessing, one step at a time. Each step adds one idea.</p>
+<p>The <a href="https://ggplot2.tidyverse.org/" class="external-link">ggplot2</a> package draws shapes well, but once a shape is drawn, ggplot2 cannot tell you where its edge is, where a line from it would meet another shape, or where to put the next shape so that it sits just so. By contrast, ggdiagram makes shapes that know their own geometry. You can ask a shape for its corners, its sides, or a point at any angle on its edge, and you can build new shapes from those answers. Shapes are added to a ggplot like any geom.</p>
+<p>To demonstrate the use of ggdiagram, the cycle of planning, teaching, and assessing will be constructed one step at a time.</p>
 <section class="section level2"><h2 id="shapes-are-objects">Shapes are objects<a class="anchor" aria-label="anchor" href="#shapes-are-objects"></a>
 </h2>
 <p>Functions that start with <code>ob_</code> make shapes (e.g., <code><a href="../reference/ob_point.html">ob_point()</a></code>, <code><a href="../reference/ob_circle.html">ob_circle()</a></code>, <code><a href="../reference/ob_rectangle.html">ob_rectangle()</a></code>, <code><a href="../reference/ob_segment.html">ob_segment()</a></code>). Here is a box with a label:</p>
@@ -117,7 +117,7 @@
 <div class="cell-output-display">
 <div id="fig-one" class="quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-one-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="ggdiagram_files/figure-html/fig-one-1.png" width="288">
+<img src="ggdiagram_files/figure-html/fig-one-1.png" width="144">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-one-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure 1: A shape, added to a plot
@@ -126,7 +126,7 @@ Figure 1: A shape, added to a plot
 </div>
 </div>
 <p><code><a href="../reference/ggdiagram.html">ggdiagram()</a></code> starts a ggplot with a blank theme, equal scales on both axes, and defaults for fonts and lines. A shape added with <code>+</code> becomes geoms in the plot.</p>
-<p>A shape is an <a href="https://rconsortium.github.io/S7/" class="external-link">S7</a> object. Its properties are read with <code>@</code>. Some are what you gave it; others are computed from them:</p>
+<p>A ggdiagram shape is an <a href="https://rconsortium.github.io/S7/" class="external-link">S7</a> object. Its properties are read with <code>@</code>. Some properties are what you gave it (e.g. width and height); others, like area and its east node, are computed from them:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">plan</span><span class="op">@</span><span class="va">width</span></span>
@@ -140,16 +140,17 @@ Figure 1: A shape, added to a plot
 <span><span class="co">#&gt;   &lt;dbl&gt; &lt;dbl&gt; &lt;chr&gt; &lt;chr&gt;</span></span>
 <span><span class="co">#&gt; 1   1.5     0 black &lt;NA&gt;</span></span></code></pre></div>
 </div>
-<p><code>plan@east</code> is a point: the middle of the box’s right side. Points such as <code>@north</code>, <code>@southwest</code>, and <code>@center</code> are the raw material for everything that follows.</p>
+<p><code>plan@east</code> is a point: the middle of the box’s right side. The ability to compute and use points such as <code>@north</code>, <code>@southwest</code>, and <code>@center</code> allows diagrams to be drawn with precision and consistency.</p>
 </section><section class="section level2"><h2 id="place-shapes-relative-to-others">Place shapes relative to others<a class="anchor" aria-label="anchor" href="#place-shapes-relative-to-others"></a>
 </h2>
 <p>Rather than working out coordinates, say where a shape goes relative to another. <code><a href="../reference/place.html">place()</a></code> moves a shape so that it sits in a direction from another, with a gap between their edges:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">teach</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_rectangle.html">ob_rectangle</a></span><span class="op">(</span>width <span class="op">=</span> <span class="fl">3</span>, height <span class="op">=</span> <span class="fl">1.5</span>, label <span class="op">=</span> <span class="st">"Teach"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/place.html">place</a></span><span class="op">(</span><span class="va">plan</span>, where <span class="op">=</span> <span class="st">"right"</span>, sep <span class="op">=</span> <span class="fl">1.5</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="../reference/place.html">place</a></span><span class="op">(</span>from <span class="op">=</span> <span class="va">plan</span>, where <span class="op">=</span> <span class="st">"right"</span>, sep <span class="op">=</span> <span class="fl">1.5</span><span class="op">)</span></span>
+<span></span>
 <span><span class="va">assess</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_rectangle.html">ob_rectangle</a></span><span class="op">(</span>width <span class="op">=</span> <span class="fl">3</span>, height <span class="op">=</span> <span class="fl">1.5</span>, label <span class="op">=</span> <span class="st">"Assess"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/place.html">place</a></span><span class="op">(</span><span class="va">teach</span>, where <span class="op">=</span> <span class="st">"right"</span>, sep <span class="op">=</span> <span class="fl">1.5</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="../reference/place.html">place</a></span><span class="op">(</span>from <span class="op">=</span> <span class="va">teach</span>, where <span class="op">=</span> <span class="st">"right"</span>, sep <span class="op">=</span> <span class="fl">1.5</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="va">plan</span> <span class="op">+</span></span>
@@ -166,19 +167,33 @@ Figure 2: Shapes placed to the right of other shapes
 </div>
 </div>
 </div>
-<p><code>where</code> can be a direction (e.g., <code>"right"</code>, <code>"above left"</code>), a compass point (e.g., <code>"northeast"</code>), or an angle (e.g., <code>degree(30)</code>). If <code>plan</code> moves, the others can be placed again from it with the same code.</p>
-<p>Shapes of one kind can also be held in one object. <code><a href="../reference/bind.html">bind()</a></code> joins them, and <code>[</code> picks them out again:</p>
+<p>The <code>where</code> parameter can be a direction (e.g., <code>"right"</code>, <code>"above left"</code>), a compass point (e.g., <code>"north"</code>, <code>"northeast"</code>, <code>"north-northeast"</code>), or an angle (e.g., <code>degree(30)</code>). If <code>plan</code> moves, the others can be placed again from it with the same code.</p>
+<p>Shapes of one kind can also be held in one object. The <code><a href="../reference/bind.html">bind()</a></code> function can join <code>plan</code>, <code>teach</code>, and <code>assess</code> rectangles into an object that acts like a vector of all three rectangles. The <code>[</code> operator can select elements from the <code>step</code> object like any other vector in R.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">steps</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bind.html">bind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">plan</span>, <span class="va">teach</span>, <span class="va">assess</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">steps</span><span class="op">@</span><span class="va">label</span><span class="op">@</span><span class="va">label</span></span>
-<span><span class="co">#&gt; [1] "Plan"   "Teach"  "Assess"</span></span>
-<span><span class="va">steps</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">@</span><span class="va">center</span></span>
-<span><span class="co">#&gt; ── &lt;ob_point&gt; </span></span>
-<span><span class="co">#&gt; # A tibble: 1 × 4</span></span>
-<span><span class="co">#&gt;       x         y color fill </span></span>
-<span><span class="co">#&gt;   &lt;dbl&gt;     &lt;dbl&gt; &lt;chr&gt; &lt;chr&gt;</span></span>
-<span><span class="co">#&gt; 1   4.5 -1.84e-16 black &lt;NA&gt;</span></span></code></pre></div>
+<span><span class="co"># names are assigned to the id column in the object</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">steps</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">steps</span><span class="op">@</span><span class="va">label</span><span class="op">@</span><span class="va">label</span></span>
+<span><span class="co">#&gt; [1] "hello"</span></span>
+<span></span>
+<span><span class="co"># Select with a numeric vector</span></span>
+<span><span class="va">steps</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span></span>
+<span><span class="co">#&gt; ── &lt;ob_rectangle&gt; </span></span>
+<span><span class="co">#&gt; # A tibble: 1 × 8</span></span>
+<span><span class="co">#&gt;       x         y width height angle color fill  id   </span></span>
+<span><span class="co">#&gt;   &lt;dbl&gt;     &lt;dbl&gt; &lt;dbl&gt;  &lt;dbl&gt; &lt;dbl&gt; &lt;chr&gt; &lt;chr&gt; &lt;chr&gt;</span></span>
+<span><span class="co">#&gt; 1   4.5 -1.84e-16     3    1.5     0 black &lt;NA&gt;  Teach</span></span>
+<span><span class="co"># Select with a character vector</span></span>
+<span><span class="va">steps</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Plan"</span>, <span class="st">"Assess"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; ── &lt;ob_rectangle&gt; </span></span>
+<span><span class="co">#&gt; # A tibble: 2 × 8</span></span>
+<span><span class="co">#&gt;       x         y width height angle color fill  id    </span></span>
+<span><span class="co">#&gt;   &lt;dbl&gt;     &lt;dbl&gt; &lt;dbl&gt;  &lt;dbl&gt; &lt;dbl&gt; &lt;chr&gt; &lt;chr&gt; &lt;chr&gt; </span></span>
+<span><span class="co">#&gt; 1     0  0            3    1.5     0 black &lt;NA&gt;  Plan  </span></span>
+<span><span class="co">#&gt; 2     9 -3.67e-16     3    1.5     0 black &lt;NA&gt;  Assess</span></span>
+<span><span class="co"># Select with a logical vector and then extract computed properties</span></span>
+<span><span class="va">steps</span><span class="op">[</span><span class="va">steps</span><span class="op">@</span><span class="va">east</span><span class="op">@</span><span class="va">x</span> <span class="op">==</span> <span class="fl">6</span><span class="op">]</span><span class="op">@</span><span class="va">northwest</span><span class="op">@</span><span class="va">x</span></span>
+<span><span class="co">#&gt; [1] 3</span></span></code></pre></div>
 </div>
 </section><section class="section level2"><h2 id="connect-them">Connect them<a class="anchor" aria-label="anchor" href="#connect-them"></a>
 </h2>
@@ -206,18 +221,16 @@ Figure 3: Arrows from each step to the next
 <div class="cell">
 <div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">revise</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/connect.html">connect</a></span><span class="op">(</span></span>
-<span>  <span class="va">assess</span><span class="op">@</span><span class="va">south</span>,</span>
-<span>  <span class="va">plan</span><span class="op">@</span><span class="va">south</span>,</span>
+<span>  <span class="va">assess</span>,</span>
+<span>  <span class="va">plan</span>,</span>
 <span>  arc_bend <span class="op">=</span> <span class="op">-</span><span class="fl">0.3</span>,</span>
-<span>  resect <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  resect <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>  label <span class="op">=</span> <span class="st">"Revise"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">note</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_rectangle.html">ob_rectangle</a></span><span class="op">(</span></span>
-<span>  width <span class="op">=</span> <span class="fl">3.4</span>,</span>
-<span>  height <span class="op">=</span> <span class="fl">1.2</span>,</span>
-<span>  label <span class="op">=</span> <span class="st">"Share results&lt;br&gt;with families"</span></span>
-<span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span><span class="va">note</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_rectangle.html">ob_rectangle</a></span><span class="op">(</span>width <span class="op">=</span> <span class="fl">3</span>,</span>
+<span>                     height <span class="op">=</span> <span class="fl">1.5</span>,</span>
+<span>                     label <span class="op">=</span> <span class="st">"Share results&lt;br&gt;with families"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/place.html">place</a></span><span class="op">(</span><span class="va">assess</span>, where <span class="op">=</span> <span class="st">"above"</span>, sep <span class="op">=</span> <span class="fl">1.2</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -225,14 +238,20 @@ Figure 3: Arrows from each step to the next
 <span>  <span class="fu"><a href="../reference/connect.html">connect</a></span><span class="op">(</span><span class="va">steps</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span>, <span class="va">steps</span><span class="op">[</span><span class="fl">2</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span>, resect <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="va">revise</span> <span class="op">+</span></span>
 <span>  <span class="va">note</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/connect.html">connect</a></span><span class="op">(</span><span class="va">teach</span><span class="op">@</span><span class="va">north</span>, <span class="va">note</span><span class="op">@</span><span class="va">west</span>, route <span class="op">=</span> <span class="st">"vh"</span>, resect <span class="op">=</span> <span class="fl">1</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu"><a href="../reference/connect.html">connect_elbow</a></span><span class="op">(</span></span>
+<span>    <span class="va">teach</span><span class="op">@</span><span class="va">north</span>,</span>
+<span>    <span class="va">note</span><span class="op">@</span><span class="va">west</span>,</span>
+<span>    route <span class="op">=</span> <span class="st">"vh"</span>,</span>
+<span>    resect <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>    linetype <span class="op">=</span> <span class="st">"dashed"</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div id="fig-ask" class="quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-ask-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="ggdiagram_files/figure-html/fig-ask-1.png" width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ask-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 4: A feedback arc between the bottoms of two boxes, and an elbow connector to a note
+Figure 4: A feedback arc between the two boxes, and an elbow connector to a note
 </figcaption></figure>
 </div>
 </div>
@@ -240,25 +259,40 @@ Figure 4: A feedback arc between the bottoms of two boxes, and an elbow connect
 <p>Shapes can answer other questions too: <code>point_at()</code> finds the point on an edge at any angle, <code><a href="../reference/midpoint.html">midpoint()</a></code> the point halfway between two others, and <code><a href="../reference/intersection.html">intersection()</a></code> where two shapes cross:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">plan</span><span class="op">@</span><span class="va">point_at</span><span class="op">(</span><span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fl">30</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ── &lt;ob_point&gt; </span></span>
-<span><span class="co">#&gt; # A tibble: 1 × 4</span></span>
-<span><span class="co">#&gt;       x     y color fill </span></span>
-<span><span class="co">#&gt;   &lt;dbl&gt; &lt;dbl&gt; &lt;chr&gt; &lt;chr&gt;</span></span>
-<span><span class="co">#&gt; 1  1.30  0.75 black &lt;NA&gt;</span></span>
-<span><span class="fu"><a href="../reference/midpoint.html">midpoint</a></span><span class="op">(</span><span class="va">plan</span><span class="op">@</span><span class="va">east</span>, <span class="va">teach</span><span class="op">@</span><span class="va">west</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ── &lt;ob_point&gt; </span></span>
-<span><span class="co">#&gt; # A tibble: 1 × 4</span></span>
-<span><span class="co">#&gt;       x         y color fill </span></span>
-<span><span class="co">#&gt;   &lt;dbl&gt;     &lt;dbl&gt; &lt;chr&gt; &lt;chr&gt;</span></span>
-<span><span class="co">#&gt; 1  2.25 -9.18e-17 black &lt;NA&gt;</span></span>
-<span><span class="fu"><a href="../reference/intersection.html">intersection</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_segment.html">ob_segment</a></span><span class="op">(</span><span class="va">plan</span><span class="op">@</span><span class="va">center</span>, <span class="va">assess</span><span class="op">@</span><span class="va">north</span><span class="op">)</span>, <span class="va">teach</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ── &lt;ob_point&gt; </span></span>
-<span><span class="co">#&gt; # A tibble: 2 × 2</span></span>
-<span><span class="co">#&gt;       x     y</span></span>
-<span><span class="co">#&gt;   &lt;dbl&gt; &lt;dbl&gt;</span></span>
-<span><span class="co">#&gt; 1     3  0.25</span></span>
-<span><span class="co">#&gt; 2     6  0.5</span></span></code></pre></div>
+<code class="sourceCode R"><span></span>
+<span><span class="va">point_at_60</span> <span class="op">&lt;-</span> <span class="va">plan</span><span class="op">@</span><span class="va">point_at</span><span class="op">(</span><span class="fl">60</span>, color <span class="op">=</span> <span class="st">"firebrick"</span><span class="op">)</span></span>
+<span><span class="va">mid_plan_teach</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/midpoint.html">midpoint</a></span><span class="op">(</span><span class="va">plan</span>, <span class="va">teach</span>, color <span class="op">=</span> <span class="st">"#2B748E"</span><span class="op">)</span></span>
+<span><span class="va">seg_between</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_segment.html">ob_segment</a></span><span class="op">(</span><span class="va">point_at_60</span>, <span class="va">mid_plan_teach</span>, linetype <span class="op">=</span> <span class="st">"dotted"</span><span class="op">)</span></span>
+<span><span class="va">intersect_with_side</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/intersection.html">intersection</a></span><span class="op">(</span><span class="va">seg_between</span>, <span class="va">plan</span><span class="op">@</span><span class="va">side</span><span class="op">@</span><span class="va">east</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="va">plan</span> <span class="op">+</span></span>
+<span>  <span class="va">teach</span> <span class="op">+</span></span>
+<span>  <span class="va">seg_between</span> <span class="op">+</span></span>
+<span>  <span class="va">point_at_60</span><span class="op">@</span><span class="va">label</span><span class="op">(</span></span>
+<span>    <span class="st">"Point at 60 degrees"</span>,</span>
+<span>    vjust <span class="op">=</span> <span class="op">-</span><span class="fl">.2</span>,</span>
+<span>    plot_point <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="va">mid_plan_teach</span><span class="op">@</span><span class="va">label</span><span class="op">(</span></span>
+<span>    <span class="st">"Midpoint"</span>, </span>
+<span>    vjust <span class="op">=</span> <span class="fl">1.1</span>, </span>
+<span>    plot_point <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="va">intersect_with_side</span><span class="op">@</span><span class="va">label</span><span class="op">(</span></span>
+<span>    <span class="st">"Intersection"</span>,</span>
+<span>    vjust <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>    hjust <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>    plot_point <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div id="fig-ask2" class="quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-ask2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="ggdiagram_files/figure-html/fig-ask2-1.png" width="576">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ask2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 5: Asking for midpoints, points on edges, and intersections.
+</figcaption></figure>
+</div>
+</div>
 </div>
 <p>Labels are written in markdown and HTML (rendered by <a href="https://wilkelab.org/ggtext/" class="external-link">ggtext</a>), so <code>&lt;br&gt;</code> breaks a line, <code>*italic*</code> makes italic, and <code>x~1~</code> and <code>x^2^</code> make subscripts and superscripts.</p>
 </section><section class="section level2"><h2 id="style-it">Style it<a class="anchor" aria-label="anchor" href="#style-it"></a>
@@ -268,27 +302,34 @@ Figure 4: A feedback arc between the bottoms of two boxes, and an elbow connect
 <div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">step_style</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_style.html">ob_style</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"#DEEFEC"</span>, color <span class="op">=</span> <span class="st">"#2B748E"</span>, linewidth <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">steps</span> <span class="op">&lt;-</span> <span class="va">steps</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rconsortium.github.io/S7/reference/props.html" class="external-link">set_props</a></span><span class="op">(</span>style <span class="op">=</span> <span class="va">step_style</span><span class="op">)</span></span>
+<span><span class="va">steps</span><span class="op">@</span><span class="va">style</span> <span class="op">&lt;-</span> <span class="va">step_style</span></span>
+<span></span>
 <span><span class="va">steps</span><span class="op">@</span><span class="va">label</span><span class="op">@</span><span class="va">color</span> <span class="op">&lt;-</span> <span class="st">"#2B748E"</span></span>
 <span></span>
 <span><span class="va">note</span><span class="op">@</span><span class="va">linetype</span> <span class="op">&lt;-</span> <span class="st">"dashed"</span></span>
-<span><span class="va">revise</span><span class="op">@</span><span class="va">color</span> <span class="op">&lt;-</span> <span class="st">"#A41E35"</span></span>
-<span><span class="va">revise</span><span class="op">@</span><span class="va">label</span><span class="op">@</span><span class="va">color</span> <span class="op">&lt;-</span> <span class="st">"#A41E35"</span></span>
+<span></span>
+<span><span class="va">revise</span><span class="op">@</span><span class="va">color</span> <span class="op">&lt;-</span> <span class="st">"#2B748E"</span></span>
+<span><span class="va">revise</span><span class="op">@</span><span class="va">label</span><span class="op">@</span><span class="va">color</span> <span class="op">&lt;-</span> <span class="st">"#2B748E"</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="va">steps</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/connect.html">connect</a></span><span class="op">(</span><span class="va">steps</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span>, <span class="va">steps</span><span class="op">[</span><span class="fl">2</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span>, resect <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="va">revise</span> <span class="op">+</span></span>
 <span>  <span class="va">note</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/connect.html">connect</a></span><span class="op">(</span><span class="va">teach</span><span class="op">@</span><span class="va">north</span>, <span class="va">note</span><span class="op">@</span><span class="va">west</span>, route <span class="op">=</span> <span class="st">"vh"</span>, resect <span class="op">=</span> <span class="fl">1</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu"><a href="../reference/connect.html">connect</a></span><span class="op">(</span></span>
+<span>    <span class="va">teach</span><span class="op">@</span><span class="va">north</span>,</span>
+<span>    <span class="va">note</span><span class="op">@</span><span class="va">west</span>,</span>
+<span>    route <span class="op">=</span> <span class="st">"vh"</span>,</span>
+<span>    resect <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>    linetype <span class="op">=</span> <span class="st">"dashed"</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div id="fig-style" class="quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-style-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="ggdiagram_files/figure-html/fig-style-1.png" width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-style-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 5: The finished diagram, with one style for the steps
+Figure 6: The finished diagram, with one style for the steps
 </figcaption></figure>
 </div>
 </div>

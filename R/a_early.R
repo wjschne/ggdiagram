@@ -297,9 +297,9 @@ class_arrowhead <- S7::new_class(
 #' @noRd
 default_arrowhead <- function() {
   m <- arrowheadr::arrow_head_deltoid(d = 2.3, n = 100) |>
-    arrowheadr::rescaler(0.7) |>
-    arrowheadr::nudger(c(0.3, 0))
-  attr(m, "length") <- 1 / 0.7
+    arrowheadr::rescaler(0.72) |>
+    arrowheadr::nudger(c(0.28, 0))
+  attr(m, "length") <- 1 / 0.72
   m
 }
 
@@ -401,6 +401,37 @@ S7::method(print, has_style) <- function(x, ...) {
   str_h3(paste0("<", S7::S7_class(x)@name, ">"))
   print(x@tibble)
   invisible(x)
+}
+### has_style names ----
+#' Get names
+#'
+#' get names from id
+#' @param x object
+#' @returns a vector of names
+#' @keywords internal
+#' @export
+`names.ggdiagram::has_style` <- function(x) {
+  if (length(x@id) == 0) NULL else x@id
+}
+
+#' Set names
+#'
+#' Set names to id
+#' @param x object
+#' @param value vector
+#' @returns x
+#' @keywords internal
+#' @export
+`names<-.ggdiagram::has_style` <- function(x, value) {
+  print("hello")
+  if (length(x) == length(value)) {
+    x@id <- value
+    x
+  } else {
+    cli::cli_abort(
+      "Can't assign a vector of names with length {length(value)} to a shape with length {length(x)}"
+    )
+  }
 }
 
 

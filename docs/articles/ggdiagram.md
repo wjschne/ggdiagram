@@ -6,16 +6,16 @@ library(ggplot2)
 library(ggdiagram)
 ```
 
-ggplot2 draws shapes well, but once a shape is drawn, ggplot2 cannot
-tell you where its edge is, where a line from it would meet another
-shape, or where to put the next shape so that it sits just so. ggdiagram
-makes shapes that know their own geometry. You can ask a shape for its
-corners, its sides, or a point at any angle on its edge, and you can
-build new shapes from those answers. Shapes are added to a ggplot like
-any geom.
+The [ggplot2](https://ggplot2.tidyverse.org/) package draws shapes well,
+but once a shape is drawn, ggplot2 cannot tell you where its edge is,
+where a line from it would meet another shape, or where to put the next
+shape so that it sits just so. By contrast, ggdiagram makes shapes that
+know their own geometry. You can ask a shape for its corners, its sides,
+or a point at any angle on its edge, and you can build new shapes from
+those answers. Shapes are added to a ggplot like any geom.
 
-This article builds one small diagram, a cycle of planning, teaching,
-and assessing, one step at a time. Each step adds one idea.
+To demonstrate the use of ggdiagram, the cycle of planning, teaching,
+and assessing will be constructed one step at a time.
 
 ## Shapes are objects
 
@@ -43,8 +43,9 @@ starts a ggplot with a blank theme, equal scales on both axes, and
 defaults for fonts and lines. A shape added with `+` becomes geoms in
 the plot.
 
-A shape is an [S7](https://rconsortium.github.io/S7/) object. Its
-properties are read with `@`. Some are what you gave it; others are
+A ggdiagram shape is an [S7](https://rconsortium.github.io/S7/) object.
+Its properties are read with `@`. Some properties are what you gave it
+(e.g. width and height); others, like area and its east node, are
 computed from them:
 
 ``` r
@@ -61,9 +62,9 @@ plan@east
 #> 1   1.5     0 black <NA>
 ```
 
-`plan@east` is a point: the middle of the box’s right side. Points such
-as `@north`, `@southwest`, and `@center` are the raw material for
-everything that follows.
+`plan@east` is a point: the middle of the box’s right side. The ability
+to compute and use points such as `@north`, `@southwest`, and `@center`
+allows diagrams to be drawn with precision and consistency.
 
 ## Place shapes relative to others
 
@@ -76,9 +77,10 @@ between their edges:
 ``` r
 
 teach <- ob_rectangle(width = 3, height = 1.5, label = "Teach") |>
-  place(plan, where = "right", sep = 1.5)
+  place(from = plan, where = "right", sep = 1.5)
+
 assess <- ob_rectangle(width = 3, height = 1.5, label = "Assess") |>
-  place(teach, where = "right", sep = 1.5)
+  place(from = teach, where = "right", sep = 1.5)
 
 ggdiagram() +
   plan +
@@ -90,25 +92,42 @@ ggdiagram() +
 
 Figure 2: Shapes placed to the right of other shapes
 
-`where` can be a direction (e.g., `"right"`, `"above left"`), a compass
-point (e.g., `"northeast"`), or an angle (e.g., `degree(30)`). If `plan`
-moves, the others can be placed again from it with the same code.
+The `where` parameter can be a direction (e.g., `"right"`,
+`"above left"`), a compass point (e.g., `"north"`, `"northeast"`,
+`"north-northeast"`), or an angle (e.g., `degree(30)`). If `plan` moves,
+the others can be placed again from it with the same code.
 
-Shapes of one kind can also be held in one object.
-[`bind()`](https://wjschne.github.io/ggdiagram/reference/bind.md) joins
-them, and `[` picks them out again:
+Shapes of one kind can also be held in one object. The
+[`bind()`](https://wjschne.github.io/ggdiagram/reference/bind.md)
+function can join `plan`, `teach`, and `assess` rectangles into an
+object that acts like a vector of all three rectangles. The `[` operator
+can select elements from the `step` object like any other vector in R.
 
 ``` r
 
 steps <- bind(c(plan, teach, assess))
-steps@label@label
-#> [1] "Plan"   "Teach"  "Assess"
-steps[2]@center
-#> ── <ob_point> 
-#> # A tibble: 1 × 4
-#>       x         y color fill 
-#>   <dbl>     <dbl> <chr> <chr>
-#> 1   4.5 -1.84e-16 black <NA>
+# names are assigned to the id column in the object
+names(steps) <- steps@label@label
+#> [1] "hello"
+
+# Select with a numeric vector
+steps[2]
+#> ── <ob_rectangle> 
+#> # A tibble: 1 × 8
+#>       x         y width height angle color fill  id   
+#>   <dbl>     <dbl> <dbl>  <dbl> <dbl> <chr> <chr> <chr>
+#> 1   4.5 -1.84e-16     3    1.5     0 black <NA>  Teach
+# Select with a character vector
+steps[c("Plan", "Assess")]
+#> ── <ob_rectangle> 
+#> # A tibble: 2 × 8
+#>       x         y width height angle color fill  id    
+#>   <dbl>     <dbl> <dbl>  <dbl> <dbl> <chr> <chr> <chr> 
+#> 1     0  0            3    1.5     0 black <NA>  Plan  
+#> 2     9 -3.67e-16     3    1.5     0 black <NA>  Assess
+# Select with a logical vector and then extract computed properties
+steps[steps@east@x == 6]@northwest@x
+#> [1] 3
 ```
 
 ## Connect them
@@ -143,18 +162,16 @@ placed from `assess`, and a dashed elbow connects it to the top of
 ``` r
 
 revise <- connect(
-  assess@south,
-  plan@south,
+  assess,
+  plan,
   arc_bend = -0.3,
-  resect = 1,
+  resect = 2,
   label = "Revise"
 )
 
-note <- ob_rectangle(
-  width = 3.4,
-  height = 1.2,
-  label = "Share results<br>with families"
-) |>
+note <- ob_rectangle(width = 3,
+                     height = 1.5,
+                     label = "Share results<br>with families") |>
   place(assess, where = "above", sep = 1.2)
 
 ggdiagram() +
@@ -162,13 +179,19 @@ ggdiagram() +
   connect(steps[1:2], steps[2:3], resect = 1) +
   revise +
   note +
-  connect(teach@north, note@west, route = "vh", resect = 1, linetype = "dashed")
+  connect_elbow(
+    teach@north,
+    note@west,
+    route = "vh",
+    resect = 1,
+    linetype = "dashed"
+  )
 ```
 
 ![](ggdiagram_files/figure-html/fig-ask-1.png)
 
-Figure 4: A feedback arc between the bottoms of two boxes, and an elbow
-connector to a note
+Figure 4: A feedback arc between the two boxes, and an elbow connector
+to a note
 
 Shapes can answer other questions too: `point_at()` finds the point on
 an edge at any angle,
@@ -179,26 +202,35 @@ where two shapes cross:
 
 ``` r
 
-plan@point_at(degree(30))
-#> ── <ob_point> 
-#> # A tibble: 1 × 4
-#>       x     y color fill 
-#>   <dbl> <dbl> <chr> <chr>
-#> 1  1.30  0.75 black <NA>
-midpoint(plan@east, teach@west)
-#> ── <ob_point> 
-#> # A tibble: 1 × 4
-#>       x         y color fill 
-#>   <dbl>     <dbl> <chr> <chr>
-#> 1  2.25 -9.18e-17 black <NA>
-intersection(ob_segment(plan@center, assess@north), teach)
-#> ── <ob_point> 
-#> # A tibble: 2 × 2
-#>       x     y
-#>   <dbl> <dbl>
-#> 1     3  0.25
-#> 2     6  0.5
+
+point_at_60 <- plan@point_at(60, color = "firebrick")
+mid_plan_teach <- midpoint(plan, teach, color = "#2B748E")
+seg_between <- ob_segment(point_at_60, mid_plan_teach, linetype = "dotted")
+intersect_with_side <- intersection(seg_between, plan@side@east)
+
+ggdiagram() +
+  plan +
+  teach +
+  seg_between +
+  point_at_60@label(
+    "Point at 60 degrees",
+    vjust = -.2,
+    plot_point = TRUE) +
+  mid_plan_teach@label(
+    "Midpoint", 
+    vjust = 1.1, 
+    plot_point = TRUE) +
+  intersect_with_side@label(
+    "Intersection",
+    vjust = 0,
+    hjust = 0,
+    plot_point = TRUE
+  )
 ```
+
+![](ggdiagram_files/figure-html/fig-ask2-1.png)
+
+Figure 5: Asking for midpoints, points on edges, and intersections.
 
 Labels are written in markdown and HTML (rendered by
 [ggtext](https://wilkelab.org/ggtext/)), so `<br>` breaks a line,
@@ -219,25 +251,32 @@ and pass it to each:
 
 step_style <- ob_style(fill = "#DEEFEC", color = "#2B748E", linewidth = 0.8)
 
-steps <- steps |>
-  set_props(style = step_style)
+steps@style <- step_style
+
 steps@label@color <- "#2B748E"
 
 note@linetype <- "dashed"
-revise@color <- "#A41E35"
-revise@label@color <- "#A41E35"
+
+revise@color <- "#2B748E"
+revise@label@color <- "#2B748E"
 
 ggdiagram() +
   steps +
   connect(steps[1:2], steps[2:3], resect = 1) +
   revise +
   note +
-  connect(teach@north, note@west, route = "vh", resect = 1, linetype = "dashed")
+  connect(
+    teach@north,
+    note@west,
+    route = "vh",
+    resect = 1,
+    linetype = "dashed"
+  )
 ```
 
 ![](ggdiagram_files/figure-html/fig-style-1.png)
 
-Figure 5: The finished diagram, with one style for the steps
+Figure 6: The finished diagram, with one style for the steps
 
 The
 [Styles](https://wjschne.github.io/ggdiagram/articles/articles/styles.md)
