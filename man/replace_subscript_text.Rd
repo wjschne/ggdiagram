@@ -38,7 +38,7 @@ letters, so \code{"reading_speed"}, \code{"grade_4_score"}, and \code{"x_1_2"} a
 alone. Text with no separator (e.g., \code{"x<sub>1</sub>"}) is left as it
 is.
 
-The function can be the \code{labels} of \code{\link[=path_diagram]{path_diagram()}}, alone or after
+The function can be the \code{labels} of \code{\link[=ob_path_diagram]{ob_path_diagram()}}, alone or after
 \code{\link[=replace_greek_text]{replace_greek_text()}} (e.g.,
 \verb{labels = \\(x) replace_subscript_text(replace_greek_text(x))}, which turns
 \code{"eta_1"} into \code{"η<sub>1</sub>"}).

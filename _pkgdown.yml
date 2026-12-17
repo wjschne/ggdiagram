@@ -70,7 +70,6 @@ reference:
   - title: "Path diagrams"
     desc: "Functions for drawing and changing path diagrams of lavaan models"
     contents:
-      - path_diagram
       - ob_path_diagram
       - place_path_diagram
       - arrange_indicators

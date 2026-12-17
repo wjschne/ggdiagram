@@ -177,17 +177,6 @@ aes_injection <- function(bare_mapping, identity_mapping, omit_mapping = NULL) {
 }
 
 
-#' Default styles of the geoms that draw shapes
-#'
-#' Used by `get_tibble_defaults()` methods to fill in values that are missing
-#' for some shapes in a bound object (e.g., the color of the second of two
-#' bound polygons when only the first has a color).
-#' `default_style_geom_shape()` is for shapes drawn with
-#' `ggforce::geom_shape()` (rectangles, polygons, regular polygons, Reuleaux
-#' polygons, and intercepts); `default_style_geom_arrow()` is for shapes drawn
-#' with `ggarrow::geom_arrow()` (paths and Bezier curves).
-#' @keywords internal
-#' @noRd
 #' The fill a geom gives a shape whose fill is not set: its default when
 #' that is a color, else none (`NA`), so that a row left unset beside rows
 #' with a fill is unfilled, as a shape with no fill set is (ARG-2b). Defaults
@@ -201,6 +190,33 @@ geom_default_fill <- function(geom) {
   if (is.character(f) && length(f) == 1 && !is.na(f)) f else NA_character_
 }
 
+#' The label tibble of an arc, Bezier curve, or path, with the label's
+#' defaults in rows left unset beside set ones (ARG-2b), so that a color set
+#' on some labels does not leave the others with none. `text.color` and
+#' `label.color` are not filled: unset, the text takes the label's `color`
+#' and there is no box outline.
+#' @keywords internal
+#' @noRd
+label_tibble_on_curve <- function(label) {
+  d <- get_tibble_defaults(label)
+  raw <- label@tibble
+  for (n in intersect(c("text.color", "label.color"), colnames(raw))) {
+    d[[n]] <- raw[[n]]
+  }
+  d
+}
+
+#' Default styles of the geoms that draw shapes
+#'
+#' Used by `get_tibble_defaults()` methods to fill in values that are missing
+#' for some shapes in a bound object (e.g., the color of the second of two
+#' bound polygons when only the first has a color).
+#' `default_style_geom_shape()` is for shapes drawn with
+#' `ggforce::geom_shape()` (rectangles, polygons, regular polygons, Reuleaux
+#' polygons, and intercepts); `default_style_geom_arrow()` is for shapes drawn
+#' with `ggarrow::geom_arrow()` (paths and Bezier curves).
+#' @keywords internal
+#' @noRd
 default_style_geom_shape <- function() {
   ob_style(
     alpha = replace_na(as.double(ggforce::GeomShape$default_aes$alpha), 1),
@@ -831,8 +847,8 @@ superscript <- function(
 #' `"theta"` and `"epsilon"` are read whole, not as `"th"` and `"eta"` or
 #' `"e"` and `"psilon"`.
 #'
-#' The function can be the `labels` of [path_diagram()] (e.g.,
-#' `path_diagram(m, labels = replace_greek_text)`).
+#' The function can be the `labels` of [ob_path_diagram()] (e.g.,
+#' `ob_path_diagram(m, labels = replace_greek_text)`).
 #' @param text character vector
 #' @param italic if `TRUE`, each Greek letter is italicized with markdown
 #'   (`*...*`), as [ob_label()] draws it. Most style guides (e.g., APA) set
@@ -881,7 +897,7 @@ replace_greek_text <- function(text, italic = FALSE) {
 #' alone. Text with no separator (e.g., `"x<sub>1</sub>"`) is left as it
 #' is.
 #'
-#' The function can be the `labels` of [path_diagram()], alone or after
+#' The function can be the `labels` of [ob_path_diagram()], alone or after
 #' [replace_greek_text()] (e.g.,
 #' `labels = \(x) replace_subscript_text(replace_greek_text(x))`, which turns
 #' `"eta_1"` into `"η<sub>1</sub>"`).

@@ -31,8 +31,8 @@ the whole name), \code{"Capitals"} (\code{pi}), and \code{"Stimulus"} (\code{mu}
 \code{"theta"} and \code{"epsilon"} are read whole, not as \code{"th"} and \code{"eta"} or
 \code{"e"} and \code{"psilon"}.
 
-The function can be the \code{labels} of \code{\link[=path_diagram]{path_diagram()}} (e.g.,
-\code{path_diagram(m, labels = replace_greek_text)}).
+The function can be the \code{labels} of \code{\link[=ob_path_diagram]{ob_path_diagram()}} (e.g.,
+\code{ob_path_diagram(m, labels = replace_greek_text)}).
 }
 \examples{
 replace_greek_text(c("eta_1", "theta", "Sigma", "Capitals", "Stimulus"))

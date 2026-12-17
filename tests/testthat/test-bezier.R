@@ -445,7 +445,7 @@ test_that("ob_covariance(arc_bend = ) warns about Bezier settings", {
 })
 
 test_that("path diagrams can draw covariances as arcs", {
-  dg <- path_diagram(
+  dg <- ob_path_diagram(
     "visual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6\nvisual ~~ .3*textual",
     covariance = redefault(ob_covariance, arc_bend = 0.4)
   )

@@ -15,7 +15,7 @@ el_props <- list(
   primary = list(
     a = S7::new_property(class = S7::class_numeric, default = 1),
     b = S7::new_property(class = S7::class_numeric, default = 1),
-    angle = S7::new_property(ob_angle_or_numeric, default = 0),
+    angle = angle_property(),
     m1 = S7::new_property(class = S7::class_numeric, default = 2),
     m2 = S7::new_property(class = S7::class_numeric, default = 2)
   ),
@@ -174,12 +174,13 @@ el_props <- list(
             theta <- degree(theta)
           }
 
-          p0 <- self@point_at(theta - self@angle) - self@center
+          # the point in the ellipse's own (unrotated) frame, where the
+          # gradient of |x/a|^m1 + |y/b|^m2 is the normal; signs come from
+          # the point, so that no negative number is raised to a power
+          p0 <- rotate(self@point_at(theta) - self@center, -1 * self@angle)
           p1 <- ob_point(
-            sign(cos(theta)) *
-              abs((self@a^(-1 * self@m1)) * self@m1 * (p0@x^(self@m1 - 1))),
-            sign(sin(theta)) *
-              abs((self@b^(-1 * self@m2)) * self@m2 * (p0@y^(self@m2 - 1)))
+            sign(p0@x) * self@m1 * abs(p0@x)^(self@m1 - 1) / self@a^self@m1,
+            sign(p0@y) * self@m2 * abs(p0@y)^(self@m2 - 1) / self@b^self@m2
           )
           self@point_at(
             theta

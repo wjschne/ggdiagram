@@ -152,11 +152,11 @@ test_that("a factor model is drawn", {
     "visual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6\nspeed =~ x7 + x8 + x9",
     data = hs
   )
-  vis("path cfa", ggdiagram(font_size = 14) + path_diagram(fit))
+  vis("path cfa", ggdiagram(font_size = 14) + ob_path_diagram(fit))
   vis(
     "path cfa errors signif",
     ggdiagram(font_size = 14) +
-      path_diagram(fit, residuals = "error", estimates = "est", signif = TRUE)
+      ob_path_diagram(fit, residuals = "error", estimates = "est", signif = TRUE)
   )
 })
 
@@ -165,7 +165,7 @@ test_that("a hierarchical model is drawn", {
     "g =~ visual + textual + speed\nvisual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6\nspeed =~ x7 + x8 + x9",
     data = hs
   )
-  vis("path hierarchical", ggdiagram(font_size = 14) + path_diagram(fit))
+  vis("path hierarchical", ggdiagram(font_size = 14) + ob_path_diagram(fit))
 })
 
 test_that("a structural model is drawn, moved, and restyled", {
@@ -177,7 +177,7 @@ test_that("a structural model is drawn, moved, and restyled", {
      dem65 ~ ind60 + dem60",
     data = lavaan::PoliticalDemocracy
   )
-  dg <- path_diagram(fit)
+  dg <- ob_path_diagram(fit)
   vis("path sem", ggdiagram(font_size = 14) + dg)
   moved <- dg |>
     place("ind60", from = "dem60", where = "above", sep = 4) |>
@@ -193,12 +193,12 @@ test_that("path models are drawn with covariances, crossings, and middle layers"
   fit <- lavaan::sem("x4 ~ x1 + x2 + x3\nx7 ~ x4", data = hs)
   vis(
     "path model no residuals",
-    ggdiagram(font_size = 14) + path_diagram(fit, residuals = FALSE)
+    ggdiagram(font_size = 14) + ob_path_diagram(fit, residuals = FALSE)
   )
   vis(
     "path model arc covariances",
     ggdiagram(font_size = 14) +
-      path_diagram(
+      ob_path_diagram(
         fit,
         residuals = "none",
         covariance = redefault(ob_covariance, arc_bend = 0.6)
@@ -207,23 +207,23 @@ test_that("path models are drawn with covariances, crossings, and middle layers"
   vis(
     "path model crossing",
     ggdiagram(font_size = 14) +
-      path_diagram(lavaan::sem("x4 ~ x1\nx7 ~ x1 + x4", data = hs))
+      ob_path_diagram(lavaan::sem("x4 ~ x1\nx7 ~ x1 + x4", data = hs))
   )
   vis(
     "path model middle layer",
     ggdiagram(font_size = 14) +
-      path_diagram("y1 ~ .3*x\ny2 ~ .3*x\ny3 ~ .3*x\nz ~ .2*y1 + .2*y2 + .2*y3")
+      ob_path_diagram("y1 ~ .3*x\ny2 ~ .3*x\ny3 ~ .3*x\nz ~ .2*y1 + .2*y2 + .2*y3")
   )
   vis(
     "path model named parameters",
     ggdiagram(font_size = 14) +
-      path_diagram("V3 ~ a * V1\nV2 ~ V1\nV4 ~ V1 + V2 + V3\nV2 ~~ V3")
+      ob_path_diagram("V3 ~ a * V1\nV2 ~ V1\nV4 ~ V1 + V2 + V3\nV2 ~~ V3")
   )
 })
 
 test_that("parts of path diagrams are omitted and hidden", {
   fit <- lavaan::cfa("visual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6", data = hs)
-  dg <- path_diagram(fit)
+  dg <- ob_path_diagram(fit)
   vis(
     "path omit",
     ggdiagram(font_size = 14) + omit(dg, c("visual ~~ textual", "x1 ~~ x1"))
@@ -245,11 +245,11 @@ test_that("intercepts are drawn in growth and path models", {
   fit <- lavaan::growth(m, d)
   vis(
     "path growth intercepts",
-    ggdiagram(font_size = 14) + path_diagram(fit, estimates = "est")
+    ggdiagram(font_size = 14) + ob_path_diagram(fit, estimates = "est")
   )
   vis(
     "path model intercepts",
     ggdiagram(font_size = 14) +
-      path_diagram("y ~ .4*x\ny ~ 2*1\nx ~ 1", residuals = "none")
+      ob_path_diagram("y ~ .4*x\ny ~ 2*1\nx ~ 1", residuals = "none")
   )
 })

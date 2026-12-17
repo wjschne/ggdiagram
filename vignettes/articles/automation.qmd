@@ -351,7 +351,7 @@ p[c("B", "A")]
 
 ## Creating objects from data.frames/tibbles
 
-The `data2shape` function will convert a data.frame (or tibble) to a ggdiagram `ob_...` function. For example, @fig-data2shape, a sequence of regular polygons was quickly and efficiently.
+The `data2shape` function will convert a data.frame (or tibble) to a ggdiagram `ob_...` function. For example, @fig-data2shape, a sequence of regular polygons was created quickly and efficiently.
 
 ```{r}
 #| label: fig-data2shape
@@ -375,7 +375,7 @@ Although `data2shape` is sometimes less verbose than standard ggplot2 syntax, us
 
 For example, one of the problems that prompted me to make the ggdiagram package was that I wanted to make path diagrams for structural equation models with full control of every aspect of the diagram. There are excellent functions from other packages that automate the process of making a path diagram (e.g., [`semPlot`](https://cran.r-project.org/package=semPlot), [semptools](https://sfcheung.github.io/semptools/index.html), and [`lavaanPlot`](https://lavaanplot.alexlishinski.com/)), with options for greater flexibility. Even so, I could not figure out how to make the plots fully customizable.
 
-The `path_diagram` function now automates the tedious parts of making a path diagram while keeping every part customizable. It lays out a lavaan model and returns ordinary ggdiagram objects (nodes, paths, variances, and covariances), so any of them can be changed before plotting. @fig-lavaan shows a model with a cross-loading, with the variables renamed and the factors colored. See the [Path Diagrams from lavaan Models](lavaan-diagrams.html) article for more.
+The `ob_path_diagram` function now automates the tedious parts of making a path diagram while keeping every part customizable. It lays out a lavaan model and returns ordinary ggdiagram objects (nodes, paths, variances, and covariances), so any of them can be changed before plotting. @fig-lavaan shows a model with a cross-loading, with the variables renamed and the factors colored. See the [Path Diagrams from lavaan Models](lavaan-diagrams.html) article for more.
 
 ```{r}
 #| label: fig-lavaan
@@ -413,7 +413,7 @@ fit <- sem(m, data = d)
 
 # Make the diagram, with labels split into lines between words:
 # "VisualPerception" becomes "Visual<br>Perception"
-dg <- path_diagram(
+dg <- ob_path_diagram(
   fit,
   labels = \(x) gsub("([a-z])([A-Z])", "\\1<br>\\2", x),
   residuals = "none"

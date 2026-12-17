@@ -7,7 +7,7 @@
 align_labels(x, id = "paths", position = 0.5, value = NULL)
 }
 \arguments{
-\item{x}{a diagram made by \code{\link[=path_diagram]{path_diagram()}}}
+\item{x}{a diagram made by \code{\link[=ob_path_diagram]{ob_path_diagram()}}}
 
 \item{id}{which paths, chosen as in \code{\link[=restyle]{restyle()}}: their \code{id}s, in lavaan
 syntax (e.g., \code{"visual =~ x1"}, \code{"x4 ~ x1"}), as a character vector;
@@ -32,7 +32,7 @@ the diagram, with the labels of the chosen paths lined up
 }
 \description{
 \code{align_labels()} slides the labels of chosen paths in a diagram made by
-\code{\link[=path_diagram]{path_diagram()}} along their paths, so that the labels of paths between
+\code{\link[=ob_path_diagram]{ob_path_diagram()}} along their paths, so that the labels of paths between
 the same two layers line up: at the same height when the layers are
 stacked (\code{direction = "up"} or \code{"down"}), or at the same \code{x} when they
 run side by side (\code{"left"} or \code{"right"}). Each label stays on its own
@@ -60,17 +60,17 @@ textual =~ x4 + x5 + x6
 fit <- lavaan::cfa(model, data = lavaan::HolzingerSwineford1939)
 
 # loading labels at one height
-dg <- path_diagram(fit) |>
+dg <- ob_path_diagram(fit) |>
   align_labels("loadings")
 ggdiagram(font_size = 14) + dg
 
 \donttest{
 # only the loadings of visual, nearer the indicators
-dg <- path_diagram(fit) |>
+dg <- ob_path_diagram(fit) |>
   align_labels(starts_with("visual =~"), position = 0.7)
 ggdiagram(font_size = 14) + dg
 }
 }
 \seealso{
-\code{\link[=path_diagram]{path_diagram()}}, \code{\link[=restyle]{restyle()}}, \link{place_path_diagram}
+\code{\link[=ob_path_diagram]{ob_path_diagram()}}, \code{\link[=restyle]{restyle()}}, \link{place_path_diagram}
 }

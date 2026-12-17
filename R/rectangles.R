@@ -79,7 +79,7 @@ rc_props <- list(
   primary = list(
     width = S7::new_property(class = S7::class_numeric, default = 1),
     height = S7::new_property(class = S7::class_numeric, default = 1),
-    angle = S7::new_property(ob_angle_or_numeric, default = 0)
+    angle = angle_property()
   ),
   # extra ----
   extra = list(

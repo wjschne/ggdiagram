@@ -843,7 +843,7 @@ S7::method(as.geom, ob_arc) <- function(x, ...) {
         dplyr::select(group, x, y) |>
         tidyr::nest(.by = group) |>
         dplyr::bind_cols(
-          x@label@tibble |>
+          label_tibble_on_curve(x@label) |>
             dplyr::select(-c(x, y))
         )
 

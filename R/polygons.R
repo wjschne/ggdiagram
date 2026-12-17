@@ -1305,7 +1305,7 @@ ob_reuleaux <- S7::new_class(
   properties = list(
     n = S7::class_integer,
     radius = S7::class_numeric,
-    angle = ob_angle_or_numeric,
+    angle = angle_property(),
     label = label_or_character_or_angle,
     vertex_radius = S7::new_property(
       class = class_numeric_or_unit,

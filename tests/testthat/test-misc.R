@@ -525,7 +525,7 @@ test_that("replace_greek_text() replaces whole names of Greek letters", {
   expect_error(replace_greek_text(1), "character vector")
   expect_error(replace_greek_text("a", italic = NA), "TRUE")
   # as the labels of a path diagram
-  dg <- path_diagram("eta_1 =~ y_1 + y_2", labels = replace_greek_text)
+  dg <- ob_path_diagram("eta_1 =~ y_1 + y_2", labels = replace_greek_text)
   expect_equal(dg@latent@label@label, "η_1")
 })
 
@@ -556,7 +556,7 @@ test_that("replace_subscript_text() makes subscripts of digits and short letters
   expect_error(replace_subscript_text(1), "character vector")
   expect_error(replace_subscript_text("x", sep = ""), "sep")
   expect_error(replace_subscript_text("x", output = "html"), "output")
-  dg <- path_diagram("eta_1 =~ y_1 + y_2", labels = \(x) replace_subscript_text(replace_greek_text(x)))
+  dg <- ob_path_diagram("eta_1 =~ y_1 + y_2", labels = \(x) replace_subscript_text(replace_greek_text(x)))
   expect_equal(dg@latent@label@label, "η<sub>1</sub>")
   expect_equal(sort(dg@observed@label@label), c("y<sub>1</sub>", "y<sub>2</sub>"))
 })

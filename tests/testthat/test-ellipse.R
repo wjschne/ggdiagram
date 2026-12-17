@@ -528,3 +528,20 @@ test_that("ob_array() passes `a` to the ellipse, not to `anchor`", {
   expect_equal(c3@center@x, rep(1, 3))
   expect_equal(diff(c3@center@y), c(2.5, 2.5))
 })
+
+test_that("normal_at() points outward from rotated ellipses and superellipses", {
+  for (ang in c(0, 30, 90, 270)) {
+    e <- ob_ellipse(a = 2, b = 1, m1 = 4, angle = ang)
+    for (t in c(0, 45, 100, 200, 300)) {
+      n <- e@normal_at(t) - e@point_at(t)
+      p <- e@point_at(t) - e@center
+      expect_equal(n@r, 1)
+      expect_gt(n@x * p@x + n@y * p@y, 0)
+    }
+  }
+  # a square rotated a quarter turn has the same normals as one not rotated
+  sq <- ob_ellipse(m1 = 10)
+  sq90 <- ob_ellipse(m1 = 10, angle = 90)
+  expect_equal(sq90@normal_at(30)@xy, sq@normal_at(30)@xy, tolerance = 1e-6)
+})
+

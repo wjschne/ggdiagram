@@ -2,52 +2,197 @@
 % Please edit documentation in R/path_diagram.R
 \name{ob_path_diagram}
 \alias{ob_path_diagram}
-\title{The ob_path_diagram class}
+\title{Path diagrams from lavaan models}
 \usage{
 ob_path_diagram(
-  observed = NULL,
-  latent = NULL,
-  errors = NULL,
-  error_labels = NULL,
+  model,
+  direction = NULL,
+  estimates = NULL,
+  residuals = c("variance", "error", "none"),
   intercepts = NULL,
-  paths = NULL,
-  variances = NULL,
-  covariances = NULL,
-  layout = data.frame(),
-  data = data.frame(),
-  recipes = list(),
-  makers = list(),
-  outward = list(),
-  direction = character(0),
-  error_text = character(0),
-  alignments = list()
+  signif = FALSE,
+  labels = NULL,
+  path_labels = NULL,
+  align_loadings = TRUE,
+  observed = ob_observed,
+  latent = ob_latent,
+  error = ob_error,
+  intercept = redefault(ob_intercept, fill = "white", color = "black", vertex_radius =
+    grid::unit(2, units = "pt")),
+  path = redefault(connect, resect = 2),
+  variance = ob_variance,
+  covariance = redefault(ob_covariance, looseness = 0.8),
+  sep = 0.4,
+  rank_sep = 2.55,
+  spacing = NULL,
+  rank_spacing = NULL
 )
 }
 \arguments{
-\item{observed, latent, errors, error_labels, intercepts, paths, variances, covariances, layout, data, recipes, makers, outward, direction, error_text, alignments}{The parts and settings of the diagram (see the properties below). Make
-diagrams with \code{\link[=path_diagram]{path_diagram()}} rather than with this constructor.}
+\item{model}{a lavaan fit object, lavaan model syntax, or a lavaan
+parameter table. Estimates are shown only when it has them: a fit, a
+table with estimate columns, or syntax with coefficients. Syntax whose
+loadings, regressions, and covariances all have coefficients from -1 to
+1 (e.g., \code{"F =~ .7*x1 + .8*x2"}) is taken as a standardized model and
+completed with \code{\link[simstandard:model_complete]{simstandard::model_complete()}}, which adds the
+residual variances, unless the syntax sets variances itself; other
+coefficients in syntax are shown as given.}
+
+\item{direction}{direction from the first layer to the last: \code{"up"},
+\code{"right"}, \code{"down"}, or \code{"left"}. The default is \code{"up"} for models with
+latent variables and \code{"right"} for models without them.}
+
+\item{estimates}{which estimates label the paths, variances, and
+covariances: \code{"std.all"} (standardized), \code{"est"} (unstandardized),
+\code{"std.lv"} (latent variables standardized), or \code{"none"} (or \code{FALSE}).
+The default is \code{"std.all"} when \code{model} has estimates and \code{"none"} when
+it does not.
+Where no number is shown, a parameter named in the model syntax (e.g.,
+\code{a} in \code{y ~ a*x}) is labeled with its name. Unstandardized estimates
+have two decimals (\code{0.78}), but a parameter fixed in the model shows
+the value it was fixed to, as it would be written (\code{1}, \code{0.5}), so that
+set and estimated values can be told apart (e.g., the loadings of a
+growth model, or a marker loading fixed at 1).}
+
+\item{residuals}{how residual variances are drawn: \code{"variance"} (a
+double-headed arrow on the variable), \code{"error"} (an error node with a
+path to each variable that has predictors or is an indicator, labeled
+with the residual variance just beyond it), or \code{"none"} (or \code{FALSE}).
+Variables with no predictors get variance arrows unless \code{residuals = "none"}.}
+
+\item{intercepts}{which intercepts (\code{~1}) are drawn: \code{NULL} (the default)
+draws those written in the model syntax (e.g., \code{i ~ 1} in a growth
+model), not those lavaan adds (e.g., with \code{meanstructure = TRUE});
+\code{TRUE} draws all of them, and \code{FALSE} none.}
+
+\item{signif}{if \code{TRUE}, stars mark estimates by their p-values (\code{*}
+below .05, \verb{**} below .01, \verb{***} below .001).}
+
+\item{labels}{node labels: a named character vector (e.g.,
+\code{c(x1 = "Visual<br>Perception")}), in which variables not named keep
+their names, or a function (or a formula, as in \code{\link[rlang:as_function]{rlang::as_function()}})
+that is given the names of all variables, observed and latent, and
+returns their labels (e.g., \verb{\\(x) gsub("_", " ", x)} or \code{~ toupper(.x)}).
+A function returning \code{NA} for a variable keeps its name. Labels can use
+markdown, as in \code{\link[=ob_label]{ob_label()}}.}
+
+\item{path_labels}{\code{NULL}, or a function (or a formula) that is given
+the text of the labels of all paths, variances, covariances,
+intercepts, and error nodes, as they would be shown (estimates such as
+\code{".85"}, or the names of parameters such as \code{"gamma_1"}), and returns
+their text (e.g., \code{path_labels = replace_greek_text}). It is applied
+before the layout makes room for the labels, and the text is kept when
+the diagram is redrawn (e.g., by \code{\link[=place]{place()}}). A function returning \code{NA}
+for a label keeps its text.}
+
+\item{align_loadings}{if \code{TRUE} (the default), the labels of loadings
+are lined up with \code{\link[=align_labels]{align_labels()}}, so that those between the same two
+layers sit at the same height (or the same \code{x} when the layers run side
+by side). Use \code{FALSE}, or later \code{align_labels(dg, "loadings", position = NULL)}, to leave each label at the middle of its path. Aligned labels
+that would crowd their neighbors (e.g., \code{estimates = "est"} with
+\code{signif = TRUE}) are moved toward the indicators, up to 70\% of the
+way, where the paths are further apart. How much room labels need is
+estimated for text at about 11 points in a figure 7 inches wide; in a
+large model, labels can still crowd. Then use a wider figure, a
+smaller \code{font_size} in \code{\link[=ggdiagram]{ggdiagram()}}, or \code{\link[=align_labels]{align_labels()}}.}
+
+\item{observed, latent, error}{functions that make the nodes, called with
+\code{center}, \code{label}, and \code{id}. Use \code{\link[=redefault]{redefault()}} to style them (e.g.,
+\code{latent = redefault(ob_latent, fill = "gray90")}).}
+
+\item{intercept}{function that makes the triangles of intercepts, called
+with \code{label} (\code{"1"}) and \code{id}, such as \code{\link[=ob_intercept]{ob_intercept()}} or a
+\code{\link[=redefault]{redefault()}} of it (the default is white with a black border)}
+
+\item{path}{function that makes loadings and regressions, called with
+\code{from}, \code{to}, \code{label}, and \code{id}, such as \code{\link[=connect]{connect()}} or a \code{\link[=redefault]{redefault()}}
+of it}
+
+\item{variance, covariance}{functions that make variances and
+covariances, such as \code{\link[=ob_variance]{ob_variance()}} and \code{\link[=ob_covariance]{ob_covariance()}} or
+\code{\link[=redefault]{redefault()}}s of them (e.g., \code{covariance = redefault(ob_covariance, arc_bend = 0.4)} for covariances drawn as circular arcs). A covariance
+between variables with others between them is made loose enough to
+clear their variances at a \code{looseness} of 1, and the \code{looseness} of
+\code{covariance} (e.g., \code{redefault(ob_covariance, looseness = 0.4)}) makes
+it looser or tighter in proportion. To set one covariance exactly, use
+\code{\link[=restyle]{restyle()}}.}
+
+\item{sep, rank_sep}{the distance between the edges of neighboring nodes
+in a layer (\code{sep}, 0.4), and between neighboring layers at their
+tallest nodes (\code{rank_sep}, 2.55), as in \code{\link[=ob_array]{ob_array()}}. Each layer is
+spaced by its widest node plus \code{sep}, so larger shapes from \code{observed}
+or \code{latent} keep the same gaps. A middle layer with three or more
+variables gets more room (1.75 with variances, 2.25 with error nodes),
+so that the variances of those between its ends fit between them, and
+a layer whose path labels would crowd (e.g., estimates with stars) gets
+up to half again as much; see \code{align_loadings}.}
+
+\item{spacing, rank_spacing}{\code{NULL}, or distances between centers instead:
+of neighboring variables in a layer (\code{spacing}), and of neighboring
+layers (\code{rank_spacing}). Given, they replace \code{sep} (or \code{rank_sep}),
+which cannot be given with them; nodes too large for them are spread
+so that they are at least 0.2 apart. With the default nodes, \code{spacing = 2.4} and \code{rank_spacing = 5} give the default layout of a factor
+model.}
+}
+\value{
+An \code{ob_path_diagram} object, whose parts are the properties
+below, each \code{NULL} if the model has none.
 }
 \description{
-A path diagram of a lavaan model, made by \code{\link[=path_diagram]{path_diagram()}}. Its parts
+Makes a path diagram of a lavaan model as ordinary ggdiagram objects:
+nodes for the observed and latent variables, paths for loadings and
+regressions, and variances and covariances, labeled with the estimates.
+Add it to a plot with \code{ggdiagram() + ob_path_diagram(fit)}. Its parts
 are ordinary ggdiagram objects, so they can be read and changed with \code{@}
 (e.g., \code{dg@paths@color <- "gray40"}, or \code{dg@latent["speed"]@fill <- "firebrick"}). Moving a node (e.g., with \code{\link[=place]{place()}}, or by setting its
-\verb{@center}) redraws the paths, variances, covariances, and error node
-attached to it. Add the diagram to a plot with \code{ggdiagram() + dg}.
+\verb{@center}) redraws the paths, variances, covariances, error node, and
+intercept attached to it. To change parts by their place in the model,
+use \code{\link[=restyle]{restyle()}}, \code{\link[=omit]{omit()}}, and \code{\link[=align_labels]{align_labels()}}.
+}
+\details{
+The variables are placed in layers. In a model with latent variables,
+indicators form the first layer, each latent variable is one layer beyond
+its indicators, and the regressions among the latent variables order
+their row, predictors before outcomes, as in most published SEM figures.
+A regression or covariance between variables that are not neighbors in
+their row curves over the ones in between. In a model without latent
+variables, the layers run from the variables with no predictors to the
+last outcome. Each latent variable is centered over the indicators that
+load on it most, and each indicator group stays together.
+
+Intercepts (\code{~1}) are drawn as triangles labeled \code{1}, each with a path to
+its variable, beside the variable's variance (see \code{intercepts}).
+
+Models with several groups or levels, composites (\verb{<~}), or feedback
+loops are not supported yet. Thresholds (\code{|}) and defined parameters
+(\verb{:=}) are not drawn.
 }
 \examples{
-dg <- path_diagram("visual =~ .7*x1 + .8*x2 + .6*x3")
+model <- "
+visual  =~ x1 + x2 + x3
+textual =~ x4 + x5 + x6
+"
+fit <- lavaan::cfa(model, data = lavaan::HolzingerSwineford1939)
+dg <- ob_path_diagram(fit)
 dg
 dg@latent
 dg@variables
+ggdiagram(font_size = 14) + dg
 
 # change a part with @
 dg@paths@color <- "gray40"
 dg@latent["visual"]@fill <- "gray90"
 ggdiagram(font_size = 14) + dg
+
+# a model written as standardized syntax
+ggdiagram(font_size = 14) +
+  ob_path_diagram("visual =~ .7*x1 + .8*x2 + .6*x3")
 }
 \seealso{
-\code{\link[=path_diagram]{path_diagram()}}, \code{\link[=restyle]{restyle()}}, \code{\link[=align_labels]{align_labels()}},
-\link{place_path_diagram}
+\code{\link[=restyle]{restyle()}}, \code{\link[=omit]{omit()}}, \code{\link[=align_labels]{align_labels()}}, \link{place_path_diagram},
+\code{\link[=arrange_indicators]{arrange_indicators()}}, and \link{path_selectors} to change a diagram;
+\code{\link[=ob_observed]{ob_observed()}}, \code{\link[=ob_latent]{ob_latent()}}, \code{\link[=ob_error]{ob_error()}}, and \code{\link[=ob_intercept]{ob_intercept()}} for
+the nodes; and \code{\link[=get_depth]{get_depth()}}
 }
 \section{Additional properties}{
 

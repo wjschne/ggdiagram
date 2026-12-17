@@ -7,7 +7,7 @@
 omit(x, id)
 }
 \arguments{
-\item{x}{a diagram made by \code{\link[=path_diagram]{path_diagram()}}}
+\item{x}{a diagram made by \code{\link[=ob_path_diagram]{ob_path_diagram()}}}
 
 \item{id}{which parts to remove, chosen as in \code{\link[=restyle]{restyle()}}: their \code{id}s
 (e.g., \code{"x1 ~~ x1"} or \code{"visual ~~ textual"}), keywords such as
@@ -19,7 +19,7 @@ the diagram, without the chosen parts
 }
 \description{
 Removes chosen paths, variances, or covariances from a diagram made by
-\code{\link[=path_diagram]{path_diagram()}}, keeping everything else, including changes made with
+\code{\link[=ob_path_diagram]{ob_path_diagram()}}, keeping everything else, including changes made with
 \code{\link[=restyle]{restyle()}}, \code{\link[=place]{place()}}, and \code{\link[=align_labels]{align_labels()}}. Removed parts stay removed
 when nodes are moved later. Removing a path from an error node also
 removes the error node and its label. Covariances are redrawn, so that
@@ -27,7 +27,7 @@ they can use a side freed by a removed variance.
 }
 \details{
 To leave parts out from the start, leave them out of the model syntax
-or the parameter table given to \code{\link[=path_diagram]{path_diagram()}} (e.g., with
+or the parameter table given to \code{\link[=ob_path_diagram]{ob_path_diagram()}} (e.g., with
 \code{residuals = "none"} for all variances).
 }
 \examples{
@@ -36,7 +36,7 @@ visual  =~ x1 + x2 + x3
 textual =~ x4 + x5 + x6
 "
 fit <- lavaan::cfa(model, data = lavaan::HolzingerSwineford1939)
-dg <- path_diagram(fit)
+dg <- ob_path_diagram(fit)
 
 # one covariance and one variance, by their ids
 ggdiagram(font_size = 14) +

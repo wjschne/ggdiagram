@@ -4,7 +4,7 @@
 \alias{place_path_diagram}
 \title{Move variables in a path diagram}
 \arguments{
-\item{x}{a diagram made by \code{\link[=path_diagram]{path_diagram()}}}
+\item{x}{a diagram made by \code{\link[=ob_path_diagram]{ob_path_diagram()}}}
 
 \item{from}{the name of another variable in the diagram, or any shape or
 point to place \code{id} beside; or one of them for each variable moved
@@ -34,7 +34,7 @@ the names of variables (when one is moved), or a list with the names
 for each variable moved. A variable that is itself moved is not
 carried.}
 
-\item{object}{(in \code{nudge()}) a diagram made by \code{\link[=path_diagram]{path_diagram()}}}
+\item{object}{(in \code{nudge()}) a diagram made by \code{\link[=ob_path_diagram]{ob_path_diagram()}}}
 
 \item{y}{(in \code{nudge()}) distance up; \code{x} (in \code{nudge()}) is the distance
 to the right, or an \code{\link[=ob_point]{ob_point()}} for both; one for all, or one for each
@@ -48,7 +48,7 @@ the diagram, with the variables moved
 }
 \description{
 \code{place(x, id, from = , where = , sep = )} moves the nodes named \code{id} in a
-diagram made by \code{\link[=path_diagram]{path_diagram()}} next to \code{from}, as \code{\link[=place]{place()}} does for
+diagram made by \code{\link[=ob_path_diagram]{ob_path_diagram()}} next to \code{from}, as \code{\link[=place]{place()}} does for
 any shape, and redraws everything attached to them: their paths,
 variances, covariances, and error nodes. Their variances turn to point
 away from the variables they are connected to. Settings given with
@@ -79,7 +79,7 @@ textual =~ x4 + x5 + x6
 fit <- lavaan::cfa(model, data = lavaan::HolzingerSwineford1939)
 
 # put the indicators of visual in a column to its left
-dg <- path_diagram(fit) |>
+dg <- ob_path_diagram(fit) |>
   place("x2", from = "visual", where = "left", sep = 2) |>
   place("x1", from = "x2", where = "above", sep = 0.1) |>
   place("x3", from = "x2", where = "below", sep = 0.1)
@@ -92,7 +92,7 @@ s =~ 0*t1 + 1*t2 + 2*t3 + 3*t4
 "
 # `from` as a formula of the diagram (`.x`), so that one chain can refer
 # to where things are at each step
-dg <- path_diagram(growth) |>
+dg <- ob_path_diagram(growth) |>
   place(
     c("i", "s"),
     from = ~ bind(c(
@@ -105,15 +105,15 @@ dg <- path_diagram(growth) |>
 ggdiagram(font_size = 14) + dg
 
 # move a factor with its indicators
-dg <- path_diagram(fit) |>
+dg <- ob_path_diagram(fit) |>
   nudge(y = -2, id = "textual", with = "indicators")
 ggdiagram(font_size = 14) + dg
 
 # variables chosen with a selection
-dg <- path_diagram(fit) |>
+dg <- ob_path_diagram(fit) |>
   nudge(y = -0.5, id = c(x4:x6))
 ggdiagram(font_size = 14) + dg
 }
 \seealso{
-\code{\link[=path_diagram]{path_diagram()}}, \code{\link[=restyle]{restyle()}}
+\code{\link[=ob_path_diagram]{ob_path_diagram()}}, \code{\link[=restyle]{restyle()}}
 }

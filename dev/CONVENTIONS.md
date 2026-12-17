@@ -55,12 +55,12 @@ with a center inherits from `centerpoint`, so that it gets `connect()`,
 methods of its own. Other classes are named `class_<noun>` (e.g.,
 `class_color`, `class_margin`, `class_arrowhead`).
 
-Exception: `ob_path_diagram`, made by `path_diagram()`, is not a shape but
-a whole diagram, whose properties are shapes (nodes, paths, variances, and
-covariances) plus the layout and the lavaan parameter table. It is named
-`ob_` because users work with it as with the shapes (`@` to read and
-change parts, `+` to plot), but its constructor is `path_diagram()`, and
-it is not vectorized (CLASS-5) or built from a `<prefix>_props` list
+`ob_path_diagram` is not a shape but a whole diagram, whose properties
+are shapes (nodes, paths, variances, and covariances) plus the layout and
+the lavaan parameter table. It is named `ob_` because users work with it
+as with the shapes (`@` to read and change parts, `+` to plot), and, like
+them, it is made by its own constructor, `ob_path_diagram(model, ...)`.
+It is not vectorized (CLASS-5) or built from a `<prefix>_props` list
 (CLASS-2). Its node properties have setters that redraw the connectors of
 a node that moved.
 
@@ -271,7 +271,7 @@ so "the names" would be ambiguous.
 | Idea | Name | Default |
 |---|---|---|
 | Direction from an object | `where` | depends on the function (`"right"` in `place()`, `"east"` in `ob_array()`, `"north"` in `ob_variance()`) |
-| Distance between objects | `sep` | `1` (`0.4` in `path_diagram()`, with `rank_sep = 2.55` for the distance between layers; there `spacing` and `rank_spacing`, distances between centers, replace them when given) |
+| Distance between objects | `sep` | `1` (`0.4` in `ob_path_diagram()`, with `rank_sep = 2.55` for the distance between layers; there `spacing` and `rank_spacing`, distances between centers, replace them when given) |
 | Objects a shape is drawn around, and the padding | `fit`, `fit_sep` | `NULL`, `0.25` (in `ob_rectangle()`, `ob_ellipse()`, and `ob_circle()`) |
 | Number of copies | `k` | `2` |
 | Anchor point of a bounding box | `anchor` | `"center"` |
@@ -330,7 +330,7 @@ one.
 A choice that includes `"none"` also takes `FALSE` for it, and `TRUE` is
 an error, since it names no choice. Map it with `false_to_none()` before
 `rlang::arg_match()` (e.g., `residuals` and `estimates` of
-`path_diagram()`). *Why:* `FALSE` is how many R users say "none" first
+`ob_path_diagram()`). *Why:* `FALSE` is how many R users say "none" first
 (as in ggplot2's `show.legend = FALSE`).
 
 **ARG-6: Argument and property names are snake_case.**
@@ -547,7 +547,7 @@ Resolved on 2026-12-05, later still: 14 (a Bézier curve's `midpoint()` read `po
 
 Resolved on 2026-12-05, last: 12 (`height` in `@hatch()` was the length of each mark for arcs but half of it for segments; it is now the length for both, default 0.1, recorded under ARG-3).
 
-Resolved in the release review on 2026-12-08, which checked the functions added since 0.3.0 (`ob_brace()`, `ob_function()`, the SEM presets, `path_diagram()`, `ob_path_diagram`, `restyle()`, `align_labels()`, and `place()` for diagrams) and swept the code for the rules that can be searched for (`stop()`, `%>%`, `package = "ggdiagram"`, non-ASCII code, examples, `_pkgdown.yml`): 15 (the `extra` part of the property lists, recorded under CLASS-2, and `ob_label`'s `extras` renamed to `extra`), 16 (choices resolved with `rlang::arg_match()`, recorded under ARG-5; the 17 `match.arg()` calls were converted), and 17 (examples on the `ob_path_diagram` help page, as DOC-3 asks).
+Resolved in the release review on 2026-12-08, which checked the functions added since 0.3.0 (`ob_brace()`, `ob_function()`, the SEM presets, `ob_path_diagram()`, `ob_path_diagram`, `restyle()`, `align_labels()`, and `place()` for diagrams) and swept the code for the rules that can be searched for (`stop()`, `%>%`, `package = "ggdiagram"`, non-ASCII code, examples, `_pkgdown.yml`): 15 (the `extra` part of the property lists, recorded under CLASS-2, and `ob_label`'s `extras` renamed to `extra`), 16 (choices resolved with `rlang::arg_match()`, recorded under ARG-5; the 17 `match.arg()` calls were converted), and 17 (examples on the `ob_path_diagram` help page, as DOC-3 asks).
 
 Found and resolved on 2026-12-10 by the first run of `tests/testthat/test-conventions.R`: 18 (`ob_label()`'s `plot_point`, `position`, and `spacing` moved before the style arguments, ARG-1), 19 (`ob_polar()` takes `...`, ARG-1), 20 (`ob_label()`'s `label.margin` and `label.padding` default to empty, and the margins are applied beneath `style`, ARG-2 and ARG-2a), 21 (`ob_reuleaux()`'s `color` defaults to empty, with black beneath `style`, ARG-2), and 22 (examples use `ggplot2::` rather than `library(ggplot2)`, DOC-3).
 

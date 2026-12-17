@@ -442,6 +442,56 @@ test_that("known arguments, other spellings, data columns, and geom parameters d
   expect_no_warning(as.geom(ob_circle(), show.legend = FALSE))
 })
 
+test_that("a number set as @angle is degrees and survives [<- (ARG-4)", {
+  for (make in list(ob_ellipse, ob_rectangle, ob_circle)) {
+    x <- make(x = 1:3, id = c("a", "b", "c"))
+    if (!S7::prop_exists(x, "angle")) next
+    one <- x["b"]
+    one@angle <- 45
+    expect_true(S7::S7_inherits(one@angle, ob_angle))
+    expect_equal(one@angle@degree, 45)
+    x["b"] <- one
+    expect_equal(x@angle@degree, c(0, 45, 0))
+  }
+  r <- ob_reuleaux(n = 3)
+  r@angle <- 30
+  expect_equal(r@angle@degree, 30)
+  fit <- lavaan::cfa("F =~ x1 + x2 + x3", data = lavaan::HolzingerSwineford1939)
+  dg <- restyle(ob_path_diagram(fit), "observed", angle = c(10, 20, 30))
+  expect_equal(dg@observed@angle@degree, c(10, 20, 30))
+})
+
+test_that("a label color left unset beside set colors gets the default, not none (ARG-2b)", {
+  # labels on Bezier curves, paths, and arcs were drawn from their raw
+  # tibble, so an unset color was NA, and the text vanished
+  lab <- \(col = NULL) if (is.null(col)) ob_label("a") else ob_label("a", color = col)
+  b <- bind(c(
+    ob_bezier(ob_point(c(0, 1, 2), c(0, 1, 0)), label = lab("red")),
+    ob_bezier(ob_point(c(0, 1, 2), c(1, 2, 1)), label = lab())
+  ))
+  pa <- bind(c(
+    ob_path(ob_point(c(0, 1, 2), c(0, 1, 0)), label = lab("red")),
+    ob_path(ob_point(c(0, 1, 2), c(1, 2, 1)), label = lab())
+  ))
+  ar <- bind(c(
+    ob_arc(end = 90, label = lab("red")),
+    ob_arc(x = 3, end = 90, label = lab())
+  ))
+  # the text colors of the label layers (sloped labels have a row for each
+  # point of their curve)
+  label_colors <- function(obj) {
+    layers <- Filter(\(l) inherits(l, "LayerInstance"), unlist(as.geom(obj)))
+    unlist(lapply(layers, \(l) {
+      if ("label" %in% names(l$data)) {
+        unique(l$data[[intersect(c("textcolour", "colour", "color"), names(l$data))[1]]])
+      }
+    }))
+  }
+  for (obj in list(b, pa, ar)) {
+    expect_equal(label_colors(obj), c("red", "black"))
+  }
+})
+
 test_that("a fill left unset beside set fills is unfilled, not black (ARG-2b)", {
   for (o in list(
     ob_ellipse(ob_point(1:2, 0)),

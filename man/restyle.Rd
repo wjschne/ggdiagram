@@ -7,7 +7,7 @@
 restyle(x, id, ...)
 }
 \arguments{
-\item{x}{a diagram made by \code{\link[=path_diagram]{path_diagram()}}}
+\item{x}{a diagram made by \code{\link[=ob_path_diagram]{ob_path_diagram()}}}
 
 \item{id}{which parts to change, as one of:
 \itemize{
@@ -31,9 +31,9 @@ of paths, variances, and covariances (not variables), such as
 \code{ends_with("~~ x1")}, \code{contains("=~") & !starts_with("g =~")}, or
 \code{all_of(my_ids)}. Keywords cannot be used inside a selection;
 \item parts chosen by their place in the model, with \code{\link[=indicators_of]{indicators_of()}},
-\code{\link[=loadings_of]{loadings_of()}}, \code{\link[=paths_to]{paths_to()}}, and the other relationship selectors
-(e.g., \code{loadings_of("visual", primary = FALSE)}), alone or with
-names, ids, and keywords in \code{c()}.
+\code{\link[=loadings_of]{loadings_of()}}, \code{\link[=paths_to]{paths_to()}}, \code{\link[=variances_of]{variances_of()}}, \code{\link[=labels_of]{labels_of()}}, and
+the other relationship selectors (e.g., \code{loadings_of("visual", primary = FALSE)}, or \code{indicators_of("visual") |> labels_of()}),
+alone or with names, ids, and keywords in \code{c()}.
 }}
 
 \item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> new settings, passed to
@@ -44,11 +44,11 @@ the diagram, with the chosen parts rebuilt
 }
 \description{
 Rebuilds chosen paths, variances, or covariances of a diagram made by
-\code{\link[=path_diagram]{path_diagram()}} with new settings, keeping everything else (their ends,
+\code{\link[=ob_path_diagram]{ob_path_diagram()}} with new settings, keeping everything else (their ends,
 labels, and placement, and all other parts) as it was. Settings are
 passed to the function that made each part (\code{\link[=connect]{connect()}},
 \code{\link[=ob_variance]{ob_variance()}}, or \code{\link[=ob_covariance]{ob_covariance()}}, or the functions given to
-\code{\link[=path_diagram]{path_diagram()}}), so they can be any of its arguments or style
+\code{\link[=ob_path_diagram]{ob_path_diagram()}}), so they can be any of its arguments or style
 properties, such as \code{looseness}, \code{color}, \code{linetype}, or \code{label}.
 }
 \details{
@@ -87,7 +87,7 @@ alignment from \code{\link[=align_labels]{align_labels()}}, which the labels of 
 default. \code{NA}
 keeps a label's text. The new text is kept when the diagram is redrawn,
 but the layout does not make room for it; to have it do so, give the
-function as \code{path_labels} in \code{\link[=path_diagram]{path_diagram()}}. The text of a variable's
+function as \code{path_labels} in \code{\link[=ob_path_diagram]{ob_path_diagram()}}. The text of a variable's
 label can also be changed by choosing the variable (e.g.,
 \code{restyle(dg, "visual", label = "Visual")}).
 
@@ -106,7 +106,7 @@ visual  =~ x1 + x2 + x3
 textual =~ x4 + x5 + x6
 "
 fit <- lavaan::cfa(model, data = lavaan::HolzingerSwineford1939)
-dg <- path_diagram(fit)
+dg <- ob_path_diagram(fit)
 
 # taller variance loops on the latent variables
 dg <- restyle(dg, "latent variances", looseness = 2)
@@ -135,5 +135,5 @@ dg <- restyle(dg, "loading labels", color = "gray30")
 ggdiagram(font_size = 14) + dg
 }
 \seealso{
-\code{\link[=path_diagram]{path_diagram()}}
+\code{\link[=ob_path_diagram]{ob_path_diagram()}}
 }

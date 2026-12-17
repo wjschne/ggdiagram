@@ -132,6 +132,26 @@ ob_angle <- new_class(
 
 
 ob_angle_or_numeric <- S7::new_union(S7::class_numeric, ob_angle)
+
+#' The `angle` property of a shape: a number set with `@` is read as
+#' degrees, as constructors read it (ARG-4), and stored as an `ob_angle`.
+#' Before, `x@angle <- 45` kept the plain number, which `[<-` then read as
+#' turns, so `restyle(dg, "observed", angle = 45)` had no effect.
+#' @keywords internal
+#' @noRd
+angle_property <- function(default = 0) {
+  S7::new_property(
+    ob_angle_or_numeric,
+    default = default,
+    setter = function(self, value) {
+      if (is.numeric(value) && !S7::S7_inherits(value, ob_angle)) {
+        value <- degree(value)
+      }
+      self@angle <- value
+      self
+    }
+  )
+}
 ob_angle_or_character <- S7::new_union(S7::class_character, ob_angle)
 
 # Angle wrappers ----

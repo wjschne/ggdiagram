@@ -10,6 +10,9 @@
 \alias{paths_to}
 \alias{paths_from}
 \alias{covariances_of}
+\alias{variances_of}
+\alias{errors_of}
+\alias{labels_of}
 \title{Choose parts of a path diagram by how they are related in the model}
 \usage{
 indicators_of(x = NULL, primary = NULL)
@@ -27,13 +30,24 @@ paths_to(x = NULL)
 paths_from(x = NULL)
 
 covariances_of(x = NULL)
+
+variances_of(x = NULL, residual = NULL)
+
+errors_of(x = NULL)
+
+labels_of(x)
 }
 \arguments{
 \item{x}{names of variables in the diagram, or \code{NULL} (the default) for
-all of them}
+all of them. For \code{labels_of()}, names of variables or ids of parts,
+which it needs.}
 
 \item{primary}{\code{NULL} (the default) for all loadings, \code{TRUE} for primary
 loadings only, or \code{FALSE} for cross-loadings only}
+
+\item{residual}{\code{NULL} (the default) for all variances, \code{TRUE} for
+residual variances only, or \code{FALSE} for the variances of variables
+without predictors only}
 }
 \value{
 In the \code{id} of the functions above, the names of variables or
@@ -42,7 +56,7 @@ error.
 }
 \description{
 These functions choose variables or connectors of a diagram made by
-\code{\link[=path_diagram]{path_diagram()}} by their place in the model, for the \code{id} of
+\code{\link[=ob_path_diagram]{ob_path_diagram()}} by their place in the model, for the \code{id} of
 \code{\link[=restyle]{restyle()}}, \code{\link[=omit]{omit()}}, \code{\link[=align_labels]{align_labels()}}, and (the variable selectors)
 \code{\link[=place]{place()}}, \code{\link[=nudge]{nudge()}}, and \code{\link[=arrange_indicators]{arrange_indicators()}}. They work only there,
 where the diagram is known, and can be combined with names, ids, and
@@ -65,7 +79,29 @@ variable.
 \item \code{paths_to(x)}, \code{paths_from(x)}: the loadings, regressions, and paths
 from error nodes that point to or start at \code{x}.
 \item \code{covariances_of(x)}: the covariances of \code{x} (not their variances).
+\item \code{variances_of(x)}: the variances of \code{x}. \code{residual = TRUE} chooses
+residual variances only (of variables with predictors: indicators and
+outcomes), and \code{residual = FALSE} the variances of the others.
 }
+
+Error nodes (with \code{residuals = "error"} in \code{\link[=ob_path_diagram]{ob_path_diagram()}}):
+\itemize{
+\item \code{errors_of(x)}: the error nodes of \code{x} (e.g., \code{"e_x1"}). Their paths
+are chosen with \code{paths_to(x)}, and the residual variances beside them
+with \code{labels_of(errors_of(x))}.
+}
+
+Labels (in \code{\link[=restyle]{restyle()}} only):
+\itemize{
+\item \code{labels_of(x)}: the labels of the variables, connectors, or error
+nodes \code{x}, as other selectors give them (e.g.,
+\code{labels_of(loadings_of("visual"))}). It is the same as adding
+\code{" label"} to each.
+}
+
+Selectors that give variables can be given to any selector (e.g.,
+\code{indicators_of("visual") |> paths_to()}), and any selector can be given
+to \code{labels_of()}.
 
 An indicator's primary loading is its largest standardized loading
 (\code{std.all}, or \code{est} without standardized estimates; without estimates,
@@ -80,11 +116,14 @@ speed   =~ x7 + x8 + x9
 textual =~ x4 + x5 + x6
 "
 fit <- lavaan::cfa(model, data = lavaan::HolzingerSwineford1939)
-dg <- path_diagram(fit)
+dg <- ob_path_diagram(fit)
 dg <- restyle(dg, indicators_of("visual"), fill = "#DEEFEC")
 dg <- restyle(dg, loadings_of("speed"), color = "firebrick")
 # the cross-loading of x9 on whichever factor it loads on less
 dg <- restyle(dg, loadings_of(primary = FALSE), linetype = "dashed")
+# selectors chain: the labels of the loadings of speed
+dg <- restyle(dg, loadings_of("speed") |> labels_of(), fontface = "bold")
+dg <- restyle(dg, variances_of(residual = FALSE), color = "gray50")
 ggdiagram(font_size = 14) + dg
 }
 \seealso{

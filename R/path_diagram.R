@@ -1,7 +1,7 @@
 # Path diagrams from lavaan models ----
 #
 # Design: dev/lavaan-design.md. `path_layout()` places the variables of a
-# model; `path_diagram()` builds the objects from it.
+# model; `ob_path_diagram()` builds the objects from it.
 
 # Layout ----
 
@@ -547,7 +547,7 @@ path_observed_half <- 1
 # the least gap between the nodes of neighboring variables, when `sep` (or
 # `rank_sep`) is not given
 path_min_sep <- 0.2
-# the defaults of `sep` and `rank_sep` in path_diagram(), for `NULL`
+# the defaults of `sep` and `rank_sep` in ob_path_diagram(), for `NULL`
 path_default_sep <- 0.4
 path_default_rank_sep <- 2.55
 path_latent_half <- sqrt(.5 + sqrt(5) / 2) * sqrt(4 / pi)
@@ -631,87 +631,6 @@ path_node_setter <- function(part) {
   }
 }
 
-#' The ob_path_diagram class
-#'
-#' A path diagram of a lavaan model, made by [path_diagram()]. Its parts
-#' are ordinary ggdiagram objects, so they can be read and changed with `@`
-#' (e.g., `dg@paths@color <- "gray40"`, or `dg@latent["speed"]@fill <-
-#' "firebrick"`). Moving a node (e.g., with [place()], or by setting its
-#' `@center`) redraws the paths, variances, covariances, and error node
-#' attached to it. Add the diagram to a plot with `ggdiagram() + dg`.
-#' @prop observed An [`ob_ellipse`] of the observed variables, with their
-#'   names as `id`, or `NULL`
-#' @prop latent An [`ob_circle`] of the latent variables, with their names
-#'   as `id`, or `NULL`
-#' @prop errors An [`ob_circle`] of error nodes (with `residuals =
-#'   "error"`), with `id`s such as `"e_x1"`, or `NULL`
-#' @prop error_labels An [`ob_label`] of the residual variances, beside the
-#'   error nodes, or `NULL`
-#' @prop intercepts An [`ob_intercept`] of the triangles of intercepts, with
-#'   `id`s such as `"1_x1"`, or `NULL`
-#' @prop paths Loadings, regressions, and paths from error nodes and
-#'   intercepts, with `id`s in lavaan syntax (e.g., `"visual =~ x1"` or
-#'   `"x1 ~1"`); an [`ob_shape_list`] if some are arcs
-#' @prop variances Variances and residual variances, with `id`s such as
-#'   `"x1 ~~ x1"`
-#' @prop covariances Covariances, with `id`s such as `"visual ~~ textual"`
-#' @prop layout A tibble with the position of each variable (`id`, `type`,
-#'   `rank`, `order`, `x`, and `y`). Moved variables have no `rank` or
-#'   `order`.
-#' @prop data The lavaan parameter table the diagram was made from
-#' @prop variables A tibble with each variable's name (`id`), `type`
-#'   (`"observed"` or `"latent"`), and `role` (`"indicator"`,
-#'   `"factor"`, `"outcome"`, `"predictor"`, or `"other"`)
-#' @prop recipes,makers,outward,direction,error_text,alignments Internal:
-#'   how each connector is made, and settings from [restyle()] and
-#'   [align_labels()]
-#' @param observed,latent,errors,error_labels,intercepts,paths,variances,covariances,layout,data,recipes,makers,outward,direction,error_text,alignments
-#'   The parts and settings of the diagram (see the properties below). Make
-#'   diagrams with [path_diagram()] rather than with this constructor.
-#' @seealso [path_diagram()], [restyle()], [align_labels()],
-#'   [place_path_diagram]
-#' @examples
-#' dg <- path_diagram("visual =~ .7*x1 + .8*x2 + .6*x3")
-#' dg
-#' dg@latent
-#' dg@variables
-#'
-#' # change a part with @
-#' dg@paths@color <- "gray40"
-#' dg@latent["visual"]@fill <- "gray90"
-#' ggdiagram(font_size = 14) + dg
-#' @export
-ob_path_diagram <- S7::new_class(
-  name = "ob_path_diagram",
-  package = "ggdiagram",
-  properties = list(
-    observed = S7::new_property(
-      S7::class_any,
-      setter = path_node_setter("observed")
-    ),
-    latent = S7::new_property(
-      S7::class_any,
-      setter = path_node_setter("latent")
-    ),
-    errors = S7::class_any,
-    error_labels = S7::class_any,
-    intercepts = S7::class_any,
-    paths = S7::class_any,
-    variances = S7::class_any,
-    covariances = S7::class_any,
-    layout = S7::class_data.frame,
-    data = S7::class_data.frame,
-    variables = S7::new_property(getter = function(self) {
-      path_variable_roles(self)
-    }),
-    recipes = S7::class_list,
-    makers = S7::class_list,
-    outward = S7::class_list,
-    direction = S7::class_character,
-    error_text = S7::class_character,
-    alignments = S7::class_list
-  )
-)
 
 #' Each variable's name, type, and role in the model
 #' @keywords internal
@@ -739,16 +658,20 @@ path_variable_roles <- function(x) {
   tibble::tibble(id = lay$id, type = lay$type, role = role)
 }
 
-# path_diagram ----
+# ob_path_diagram ----
 
 #' Path diagrams from lavaan models
 #'
 #' Makes a path diagram of a lavaan model as ordinary ggdiagram objects:
 #' nodes for the observed and latent variables, paths for loadings and
 #' regressions, and variances and covariances, labeled with the estimates.
-#' Add it to a plot with `ggdiagram() + path_diagram(fit)`. Because each
-#' part is an ordinary object, anything can be changed before plotting
-#' (e.g., `dg@latent["F"] <- nudge(dg@latent["F"], x = 1)`).
+#' Add it to a plot with `ggdiagram() + ob_path_diagram(fit)`. Its parts
+#' are ordinary ggdiagram objects, so they can be read and changed with `@`
+#' (e.g., `dg@paths@color <- "gray40"`, or `dg@latent["speed"]@fill <-
+#' "firebrick"`). Moving a node (e.g., with [place()], or by setting its
+#' `@center`) redraws the paths, variances, covariances, error node, and
+#' intercept attached to it. To change parts by their place in the model,
+#' use [restyle()], [omit()], and [align_labels()].
 #'
 #' The variables are placed in layers. In a model with latent variables,
 #' indicators form the first layer, each latent variable is one layer beyond
@@ -860,31 +783,38 @@ path_variable_roles <- function(x) {
 #'   so that they are at least 0.2 apart. With the default nodes, `spacing
 #'   = 2.4` and `rank_spacing = 5` give the default layout of a factor
 #'   model.
-#' @returns An [`ob_path_diagram`] object. Its parts are properties, read
-#'   and changed with `@` (e.g., `dg@paths@color <- "gray40"`), each `NULL`
-#'   if the model has none:
-#'   * `observed`: an [`ob_ellipse`] of the observed variables, with their
-#'     names as `id`
-#'   * `latent`: an [`ob_circle`] of the latent variables, with their names
-#'     as `id`
-#'   * `errors`: an [`ob_circle`] of error nodes (with `residuals = "error"`),
-#'     with `id`s such as `"e_x1"`
-#'   * `error_labels`: an [`ob_label`] of the residual variances, beside the
-#'     error nodes
-#'   * `paths`: loadings, regressions, and paths from error nodes (an
-#'     [`ob_shape_list`] if some are arcs, which happens when a regression
-#'     passes over other variables), with
-#'     `id`s in lavaan syntax (e.g., `"visual =~ x1"`, `"x4 ~ x1"`) and
-#'     `"e_x1 -> x1"` for paths from error nodes
-#'   * `variances`: variances and residual variances, with `id`s such as
-#'     `"x1 ~~ x1"`
-#'   * `covariances`: covariances, with `id`s such as
-#'     `"visual ~~ textual"`
-#'   * `layout`: the positions of the variables (a tibble with `id`, `type`,
-#'     `rank`, `order`, `x`, and `y`)
-#'   * `data`: the parameter table the diagram was made from
-#' @seealso [ob_observed()], [ob_latent()], and [ob_error()] for the nodes,
-#'   and [get_depth()]
+#' @returns An `ob_path_diagram` object, whose parts are the properties
+#'   below, each `NULL` if the model has none.
+#' @prop observed An [`ob_ellipse`] of the observed variables, with their
+#'   names as `id`, or `NULL`
+#' @prop latent An [`ob_circle`] of the latent variables, with their names
+#'   as `id`, or `NULL`
+#' @prop errors An [`ob_circle`] of error nodes (with `residuals =
+#'   "error"`), with `id`s such as `"e_x1"`, or `NULL`
+#' @prop error_labels An [`ob_label`] of the residual variances, beside the
+#'   error nodes, or `NULL`
+#' @prop intercepts An [`ob_intercept`] of the triangles of intercepts, with
+#'   `id`s such as `"1_x1"`, or `NULL`
+#' @prop paths Loadings, regressions, and paths from error nodes and
+#'   intercepts, with `id`s in lavaan syntax (e.g., `"visual =~ x1"` or
+#'   `"x1 ~1"`); an [`ob_shape_list`] if some are arcs
+#' @prop variances Variances and residual variances, with `id`s such as
+#'   `"x1 ~~ x1"`
+#' @prop covariances Covariances, with `id`s such as `"visual ~~ textual"`
+#' @prop layout A tibble with the position of each variable (`id`, `type`,
+#'   `rank`, `order`, `x`, and `y`). Moved variables have no `rank` or
+#'   `order`.
+#' @prop data The lavaan parameter table the diagram was made from
+#' @prop variables A tibble with each variable's name (`id`), `type`
+#'   (`"observed"` or `"latent"`), and `role` (`"indicator"`,
+#'   `"factor"`, `"outcome"`, `"predictor"`, or `"other"`)
+#' @prop recipes,makers,outward,direction,error_text,alignments Internal:
+#'   how each connector is made, and settings from [restyle()] and
+#'   [align_labels()]
+#' @seealso [restyle()], [omit()], [align_labels()], [place_path_diagram],
+#'   [arrange_indicators()], and [path_selectors] to change a diagram;
+#'   [ob_observed()], [ob_latent()], [ob_error()], and [ob_intercept()] for
+#'   the nodes; and [get_depth()]
 #' @export
 #' @examples
 #' model <- "
@@ -892,305 +822,344 @@ path_variable_roles <- function(x) {
 #' textual =~ x4 + x5 + x6
 #' "
 #' fit <- lavaan::cfa(model, data = lavaan::HolzingerSwineford1939)
-#' dg <- path_diagram(fit)
+#' dg <- ob_path_diagram(fit)
 #' dg
+#' dg@latent
+#' dg@variables
 #' ggdiagram(font_size = 14) + dg
 #'
-#' # parts can be changed before plotting
-#' dg@latent@fill <- "gray90"
+#' # change a part with @
+#' dg@paths@color <- "gray40"
+#' dg@latent["visual"]@fill <- "gray90"
 #' ggdiagram(font_size = 14) + dg
-path_diagram <- function(
-  model,
-  direction = NULL,
-  estimates = NULL,
-  residuals = c("variance", "error", "none"),
-  intercepts = NULL,
-  signif = FALSE,
-  labels = NULL,
-  path_labels = NULL,
-  align_loadings = TRUE,
-  observed = ob_observed,
-  latent = ob_latent,
-  error = ob_error,
-  intercept = redefault(
-    ob_intercept,
-    fill = "white",
-    color = "black",
-    vertex_radius = grid::unit(2,units = "pt")),
-  path = redefault(connect, resect = 2),
-  variance = ob_variance,
-  covariance = redefault(ob_covariance, looseness = 0.8),
-  sep = 0.4,
-  rank_sep = 2.55,
-  spacing = NULL,
-  rank_spacing = NULL
-) {
-  call <- rlang::current_env()
-  for (arg in c("sep", "rank_sep", "spacing", "rank_spacing")) {
-    v <- get(arg)
-    if (!is.null(v) && !(is.numeric(v) && length(v) == 1 && is.finite(v) && v >= 0)) {
-      cli::cli_abort(
-        "{.arg {arg}} must be {.code NULL} or a number of at least 0, not {.obj_type_friendly {v}}.",
-        call = call
-      )
+#'
+#' # a model written as standardized syntax
+#' ggdiagram(font_size = 14) +
+#'   ob_path_diagram("visual =~ .7*x1 + .8*x2 + .6*x3")
+ob_path_diagram <- S7::new_class(
+  name = "ob_path_diagram",
+  package = "ggdiagram",
+  properties = list(
+    observed = S7::new_property(
+      S7::class_any,
+      setter = path_node_setter("observed")
+    ),
+    latent = S7::new_property(
+      S7::class_any,
+      setter = path_node_setter("latent")
+    ),
+    errors = S7::class_any,
+    error_labels = S7::class_any,
+    intercepts = S7::class_any,
+    paths = S7::class_any,
+    variances = S7::class_any,
+    covariances = S7::class_any,
+    layout = S7::class_data.frame,
+    data = S7::class_data.frame,
+    variables = S7::new_property(getter = function(self) {
+      path_variable_roles(self)
+    }),
+    recipes = S7::class_list,
+    makers = S7::class_list,
+    outward = S7::class_list,
+    direction = S7::class_character,
+    error_text = S7::class_character,
+    alignments = S7::class_list
+  ),
+  constructor = function(
+    model,
+    direction = NULL,
+    estimates = NULL,
+    residuals = c("variance", "error", "none"),
+    intercepts = NULL,
+    signif = FALSE,
+    labels = NULL,
+    path_labels = NULL,
+    align_loadings = TRUE,
+    observed = ob_observed,
+    latent = ob_latent,
+    error = ob_error,
+    intercept = redefault(
+      ob_intercept,
+      fill = "white",
+      color = "black",
+      vertex_radius = grid::unit(2,units = "pt")),
+    path = redefault(connect, resect = 2),
+    variance = ob_variance,
+    covariance = redefault(ob_covariance, looseness = 0.8),
+    sep = 0.4,
+    rank_sep = 2.55,
+    spacing = NULL,
+    rank_spacing = NULL
+  ) {
+    call <- rlang::current_env()
+    for (arg in c("sep", "rank_sep", "spacing", "rank_spacing")) {
+      v <- get(arg)
+      if (!is.null(v) && !(is.numeric(v) && length(v) == 1 && is.finite(v) && v >= 0)) {
+        cli::cli_abort(
+          "{.arg {arg}} must be {.code NULL} or a number of at least 0, not {.obj_type_friendly {v}}.",
+          call = call
+        )
+      }
     }
-  }
-  # distances between centers, given, replace those between edges; the
-  # layout still takes a distance between centers for the room it adds
-  # (e.g., for intercepts), here the one that `sep` gives default nodes
-  if (!is.null(spacing)) {
-    if (!missing(sep)) {
-      cli::cli_abort(
-        "Give {.arg sep} (between edges) or {.arg spacing} (between centers), not both.",
-        call = call
-      )
+    # distances between centers, given, replace those between edges; the
+    # layout still takes a distance between centers for the room it adds
+    # (e.g., for intercepts), here the one that `sep` gives default nodes
+    if (!is.null(spacing)) {
+      if (!missing(sep)) {
+        cli::cli_abort(
+          "Give {.arg sep} (between edges) or {.arg spacing} (between centers), not both.",
+          call = call
+        )
+      }
+      sep <- NULL
+    } else {
+      sep <- sep %||% path_default_sep
+      spacing <- sep + 2 * path_observed_half
     }
-    sep <- NULL
-  } else {
-    sep <- sep %||% path_default_sep
-    spacing <- sep + 2 * path_observed_half
-  }
-  if (!is.null(rank_spacing)) {
-    if (!missing(rank_sep)) {
-      cli::cli_abort(
-        "Give {.arg rank_sep} (between edges) or {.arg rank_spacing} (between centers), not both.",
-        call = call
-      )
+    if (!is.null(rank_spacing)) {
+      if (!missing(rank_sep)) {
+        cli::cli_abort(
+          "Give {.arg rank_sep} (between edges) or {.arg rank_spacing} (between centers), not both.",
+          call = call
+        )
+      }
+      rank_sep <- NULL
+    } else {
+      rank_sep <- rank_sep %||% path_default_rank_sep
+      rank_spacing <- rank_sep + path_observed_half + path_latent_half
     }
-    rank_sep <- NULL
-  } else {
-    rank_sep <- rank_sep %||% path_default_rank_sep
-    rank_spacing <- rank_sep + path_observed_half + path_latent_half
-  }
-  residuals <- false_to_none(
-    residuals,
-    "residuals",
-    c("variance", "error", "none"),
-    call = call
-  )
-  residuals <- rlang::arg_match(
-    residuals,
-    c("variance", "error", "none"),
-    error_call = call
-  )
-  pt <- path_partable(model, call = call)
-  path_text <- path_label_function(path_labels, call = call)
-  est <- path_text(path_estimate_labels(pt, estimates, signif, call = call))
-  side_room <- switch(residuals, variance = 1.75, error = 2.25, none = 0)
-  # variables whose intercepts go beside their variances (or error nodes),
-  # diagonally, need room for them between their neighbors
-  ints <- path_chosen_intercepts(pt, path_variables(pt), intercepts, call = call)
-  roomy <- if (residuals == "none") character(0) else ints$lhs
-  roomy_spacing <- spacing + 1
-  labels <- path_node_labels(labels, path_variables(pt), call = call)
-  node_label <- function(ids) {
-    out <- ids
-    hit <- ids %in% names(labels)
-    out[hit] <- labels[ids[hit]]
-    unname(out)
-  }
-  # the sizes of the nodes, made once with their makers, so that the layout
-  # keeps them from overlapping
-  node_sizes <- path_node_sizes(pt, observed, latent, node_label)
-  # laid out once without regard to labels, to estimate the size of text
-  plain <- path_layout(
-    pt,
-    direction = direction,
-    spacing = spacing,
-    rank_spacing = rank_spacing,
-    side_room = side_room,
-    roomy = roomy,
-    roomy_spacing = roomy_spacing,
-    sizes = node_sizes,
-    sep = sep,
-    rank_sep = rank_sep
-  )
-  # aligned labels of loadings that would crowd move toward the indicators
-  # (up to 70% of the way, short of the arrowheads), where their paths are
-  # further apart; the layout is widened only for what is left, to at most
-  # half again `spacing`. Widening helps less than it seems: a wider
-  # diagram is drawn smaller to fit its figure, so its text is larger
-  # relative to it. Where a layer's variables fill the figure's width, the
-  # room between their labels depends on the figure, not the spacing, and
-  # the largest models need a larger figure or smaller text.
-  is_loading <- pt$op[pt$op %in% c("=~", "~")] == "=~"
-  movable <- isTRUE(align_loadings) && any(is_loading)
-  sizes <- path_label_sizes(pt, est, plain)
-  loading_position <- 0.5
-  repeat {
-    sizes$position <- ifelse(is_loading, loading_position, 0.5)
-    lay <- path_layout(
+    residuals <- false_to_none(
+      residuals,
+      "residuals",
+      c("variance", "error", "none"),
+      call = call
+    )
+    residuals <- rlang::arg_match(
+      residuals,
+      c("variance", "error", "none"),
+      error_call = call
+    )
+    pt <- path_partable(model, call = call)
+    path_text <- path_label_function(path_labels, call = call)
+    est <- path_text(path_estimate_labels(pt, estimates, signif, call = call))
+    side_room <- switch(residuals, variance = 1.75, error = 2.25, none = 0)
+    # variables whose intercepts go beside their variances (or error nodes),
+    # diagonally, need room for them between their neighbors
+    ints <- path_chosen_intercepts(pt, path_variables(pt), intercepts, call = call)
+    roomy <- if (residuals == "none") character(0) else ints$lhs
+    roomy_spacing <- spacing + 1
+    labels <- path_node_labels(labels, path_variables(pt), call = call)
+    node_label <- function(ids) {
+      out <- ids
+      hit <- ids %in% names(labels)
+      out[hit] <- labels[ids[hit]]
+      unname(out)
+    }
+    # the sizes of the nodes, made once with their makers, so that the layout
+    # keeps them from overlapping
+    node_sizes <- path_node_sizes(pt, observed, latent, node_label)
+    # laid out once without regard to labels, to estimate the size of text
+    plain <- path_layout(
       pt,
       direction = direction,
       spacing = spacing,
       rank_spacing = rank_spacing,
       side_room = side_room,
-      path_labels = sizes,
-      max_spacing = 1.5 * max(spacing, if (length(roomy) > 0) roomy_spacing),
       roomy = roomy,
       roomy_spacing = roomy_spacing,
       sizes = node_sizes,
       sep = sep,
       rank_sep = rank_sep
     )
-    if (!movable || !isTRUE(attr(lay, "widened")) || loading_position >= 0.7) {
-      break
-    }
-    loading_position <- round(loading_position + 0.05, 2)
-  }
-  attr(lay, "widened") <- NULL
-  direction <- path_direction(lay)
-
-  make_nodes <- function(fn, type) {
-    d <- lay[lay$type == type, ]
-    if (nrow(d) == 0) {
-      return(NULL)
-    }
-    fn(
-      center = ob_point(d$x, d$y),
-      label = node_label(d$id),
-      id = d$id
-    )
-  }
-  obs_nodes <- make_nodes(observed, "observed")
-  lat_nodes <- make_nodes(latent, "latent")
-  # connectors are made from style-free copies of the nodes, so that node
-  # styles (e.g., `color = NA` for no border) do not pass to the arrows
-  node <- function(v) {
-    path_bare(
-      if (lay$type[match(v, lay$id)] == "latent") lat_nodes[v] else obs_nodes[v]
-    )
-  }
-
-  outward <- path_outward(lay, direction)
-
-  # residual variances: on the variable, or on an error node
-  is_self <- pt$op == "~~" & pt$lhs == pt$rhs
-  self <- pt[is_self, , drop = FALSE]
-  self_est <- est[is_self]
-  is_edge <- pt$op %in% c("=~", "~")
-  edges <- pt[is_edge, , drop = FALSE]
-  edge_to <- ifelse(edges$op == "=~", edges$rhs, edges$lhs)
-  has_error <- rep(FALSE, nrow(self))
-  err_nodes <- NULL
-  if (residuals == "error") {
-    has_error <- self$lhs %in% edge_to
-  }
-  if (any(has_error)) {
-    err_nodes <- path_bind(purrr::map(self$lhs[has_error], \(v) {
-      place(
-        error(id = paste0("e_", v)),
-        from = node(v),
-        where = outward[[v]],
-        sep = 0.75
+    # aligned labels of loadings that would crowd move toward the indicators
+    # (up to 70% of the way, short of the arrowheads), where their paths are
+    # further apart; the layout is widened only for what is left, to at most
+    # half again `spacing`. Widening helps less than it seems: a wider
+    # diagram is drawn smaller to fit its figure, so its text is larger
+    # relative to it. Where a layer's variables fill the figure's width, the
+    # room between their labels depends on the figure, not the spacing, and
+    # the largest models need a larger figure or smaller text.
+    is_loading <- pt$op[pt$op %in% c("=~", "~")] == "=~"
+    movable <- isTRUE(align_loadings) && any(is_loading)
+    sizes <- path_label_sizes(pt, est, plain)
+    loading_position <- 0.5
+    repeat {
+      sizes$position <- ifelse(is_loading, loading_position, 0.5)
+      lay <- path_layout(
+        pt,
+        direction = direction,
+        spacing = spacing,
+        rank_spacing = rank_spacing,
+        side_room = side_room,
+        path_labels = sizes,
+        max_spacing = 1.5 * max(spacing, if (length(roomy) > 0) roomy_spacing),
+        roomy = roomy,
+        roomy_spacing = roomy_spacing,
+        sizes = node_sizes,
+        sep = sep,
+        rank_sep = rank_sep
       )
-    }))
-  }
+      if (!movable || !isTRUE(attr(lay, "widened")) || loading_position >= 0.7) {
+        break
+      }
+      loading_position <- round(loading_position + 0.05, 2)
+    }
+    attr(lay, "widened") <- NULL
+    direction <- path_direction(lay)
 
-  x <- ob_path_diagram(
-    observed = obs_nodes,
-    latent = lat_nodes,
-    errors = err_nodes,
-    error_labels = NULL,
-    paths = NULL,
-    variances = NULL,
-    covariances = NULL,
-    layout = lay,
-    data = pt,
-    recipes = list(),
-    alignments = list(),
-    makers = list(path = path, variance = variance, covariance = covariance),
-    outward = outward,
-    direction = direction,
-    error_text = stats::setNames(self_est[has_error], self$lhs[has_error])
-  )
-  x@error_labels <- path_error_labels(x)
+    make_nodes <- function(fn, type) {
+      d <- lay[lay$type == type, ]
+      if (nrow(d) == 0) {
+        return(NULL)
+      }
+      fn(
+        center = ob_point(d$x, d$y),
+        label = node_label(d$id),
+        id = d$id
+      )
+    }
+    obs_nodes <- make_nodes(observed, "observed")
+    lat_nodes <- make_nodes(latent, "latent")
+    # connectors are made from style-free copies of the nodes, so that node
+    # styles (e.g., `color = NA` for no border) do not pass to the arrows
+    node <- function(v) {
+      path_bare(
+        if (lay$type[match(v, lay$id)] == "latent") lat_nodes[v] else obs_nodes[v]
+      )
+    }
 
-  # intercepts: a triangle beside each variable, placed once its variance
-  # or error node is known (path_place_intercepts(), from path_rebuild())
-  int_est <- character(0)
-  if (nrow(ints) > 0) {
-    both <- path_estimate_labels(
-      structure(dplyr::bind_rows(pt, ints), fixed_coefficients = attr(pt, "fixed_coefficients")),
-      estimates,
-      signif,
-      call = call
-    )
-    int_est <- path_text(utils::tail(both, nrow(ints)))
-    x@intercepts <- path_bind(purrr::map(ints$lhs, \(v) {
-      intercept(label = "1", id = paste0("1_", v))
-    }))
-  }
+    outward <- path_outward(lay, direction)
 
-  # Each connector is kept as a recipe: its maker, its label and id, what it
-  # connects, and settings given later with restyle(). Its geometry (the
-  # nodes, and directions and curvature that depend on the layout) is
-  # filled in from the diagram by path_geometry(), so it can be redone when
-  # a node is moved.
-  recipe <- function(maker, role, vars, label, id) {
-    list(
-      maker = maker,
-      role = role,
-      vars = vars,
-      args = list(label = label, id = id),
-      settings = list()
+    # residual variances: on the variable, or on an error node
+    is_self <- pt$op == "~~" & pt$lhs == pt$rhs
+    self <- pt[is_self, , drop = FALSE]
+    self_est <- est[is_self]
+    is_edge <- pt$op %in% c("=~", "~")
+    edges <- pt[is_edge, , drop = FALSE]
+    edge_to <- ifelse(edges$op == "=~", edges$rhs, edges$lhs)
+    has_error <- rep(FALSE, nrow(self))
+    err_nodes <- NULL
+    if (residuals == "error") {
+      has_error <- self$lhs %in% edge_to
+    }
+    if (any(has_error)) {
+      err_nodes <- path_bind(purrr::map(self$lhs[has_error], \(v) {
+        place(
+          error(id = paste0("e_", v)),
+          from = node(v),
+          where = outward[[v]],
+          sep = 0.75
+        )
+      }))
+    }
+
+    x <- S7::new_object(
+      S7::S7_object(),
+      observed = obs_nodes,
+      latent = lat_nodes,
+      errors = err_nodes,
+      error_labels = NULL,
+      paths = NULL,
+      variances = NULL,
+      covariances = NULL,
+      layout = lay,
+      data = pt,
+      recipes = list(),
+      alignments = list(),
+      makers = list(path = path, variance = variance, covariance = covariance),
+      outward = outward,
+      direction = direction,
+      error_text = stats::setNames(self_est[has_error], self$lhs[has_error])
     )
+    x@error_labels <- path_error_labels(x)
+
+    # intercepts: a triangle beside each variable, placed once its variance
+    # or error node is known (path_place_intercepts(), from path_rebuild())
+    int_est <- character(0)
+    if (nrow(ints) > 0) {
+      both <- path_estimate_labels(
+        structure(dplyr::bind_rows(pt, ints), fixed_coefficients = attr(pt, "fixed_coefficients")),
+        estimates,
+        signif,
+        call = call
+      )
+      int_est <- path_text(utils::tail(both, nrow(ints)))
+      x@intercepts <- path_bind(purrr::map(ints$lhs, \(v) {
+        intercept(label = "1", id = paste0("1_", v))
+      }))
+    }
+
+    # Each connector is kept as a recipe: its maker, its label and id, what it
+    # connects, and settings given later with restyle(). Its geometry (the
+    # nodes, and directions and curvature that depend on the layout) is
+    # filled in from the diagram by path_geometry(), so it can be redone when
+    # a node is moved.
+    recipe <- function(maker, role, vars, label, id) {
+      list(
+        maker = maker,
+        role = role,
+        vars = vars,
+        args = list(label = label, id = id),
+        settings = list()
+      )
+    }
+    recipes <- list()
+    edge_est <- est[is_edge]
+    for (i in seq_len(nrow(edges))) {
+      pid <- paste(edges$lhs[i], edges$op[i], edges$rhs[i])
+      from <- if (edges$op[i] == "=~") edges$lhs[i] else edges$rhs[i]
+      role <- if (edges$op[i] == "=~") "loading" else "regression"
+      recipes[[pid]] <- recipe(
+        "path",
+        role,
+        c(from, edge_to[i]),
+        path_label(edge_est[i]),
+        pid
+      )
+    }
+    for (v in self$lhs[has_error]) {
+      pid <- paste0("e_", v, " -> ", v)
+      recipes[[pid]] <- recipe("path", "error", v, character(0), pid)
+    }
+    for (i in seq_len(nrow(ints))) {
+      v <- ints$lhs[i]
+      pid <- paste(v, "~1")
+      recipes[[pid]] <- recipe("path", "intercept", v, path_label(int_est[i]), pid)
+    }
+    for (i in which(residuals != "none" & !has_error)) {
+      v <- self$lhs[i]
+      pid <- paste(v, "~~", v)
+      recipes[[pid]] <- recipe("variance", "variance", v, self_est[i], pid)
+    }
+    is_pair <- pt$op == "~~" & pt$lhs != pt$rhs
+    pairs <- pt[is_pair, , drop = FALSE]
+    pair_est <- est[is_pair]
+    for (i in seq_len(nrow(pairs))) {
+      pid <- paste(pairs$lhs[i], "~~", pairs$rhs[i])
+      recipes[[pid]] <- recipe(
+        "covariance",
+        "covariance",
+        c(pairs$lhs[i], pairs$rhs[i]),
+        path_label(pair_est[i]),
+        pid
+      )
+    }
+    x@recipes <- recipes
+    x <- path_rebuild(x, names(recipes))
+    if (!rlang::is_bool(align_loadings)) {
+      cli::cli_abort(
+        "{.arg align_loadings} must be {.code TRUE} or {.code FALSE}, not {.obj_type_friendly {align_loadings}}.",
+        call = call
+      )
+    }
+    has_loadings <- any(vapply(recipes, \(r) r$role == "loading", logical(1)))
+    if (align_loadings && has_loadings) {
+      x <- align_labels(x, "loadings", position = loading_position)
+    }
+    x
   }
-  recipes <- list()
-  edge_est <- est[is_edge]
-  for (i in seq_len(nrow(edges))) {
-    pid <- paste(edges$lhs[i], edges$op[i], edges$rhs[i])
-    from <- if (edges$op[i] == "=~") edges$lhs[i] else edges$rhs[i]
-    role <- if (edges$op[i] == "=~") "loading" else "regression"
-    recipes[[pid]] <- recipe(
-      "path",
-      role,
-      c(from, edge_to[i]),
-      path_label(edge_est[i]),
-      pid
-    )
-  }
-  for (v in self$lhs[has_error]) {
-    pid <- paste0("e_", v, " -> ", v)
-    recipes[[pid]] <- recipe("path", "error", v, character(0), pid)
-  }
-  for (i in seq_len(nrow(ints))) {
-    v <- ints$lhs[i]
-    pid <- paste(v, "~1")
-    recipes[[pid]] <- recipe("path", "intercept", v, path_label(int_est[i]), pid)
-  }
-  for (i in which(residuals != "none" & !has_error)) {
-    v <- self$lhs[i]
-    pid <- paste(v, "~~", v)
-    recipes[[pid]] <- recipe("variance", "variance", v, self_est[i], pid)
-  }
-  is_pair <- pt$op == "~~" & pt$lhs != pt$rhs
-  pairs <- pt[is_pair, , drop = FALSE]
-  pair_est <- est[is_pair]
-  for (i in seq_len(nrow(pairs))) {
-    pid <- paste(pairs$lhs[i], "~~", pairs$rhs[i])
-    recipes[[pid]] <- recipe(
-      "covariance",
-      "covariance",
-      c(pairs$lhs[i], pairs$rhs[i]),
-      path_label(pair_est[i]),
-      pid
-    )
-  }
-  x@recipes <- recipes
-  x <- path_rebuild(x, names(recipes))
-  if (!rlang::is_bool(align_loadings)) {
-    cli::cli_abort(
-      "{.arg align_loadings} must be {.code TRUE} or {.code FALSE}, not {.obj_type_friendly {align_loadings}}.",
-      call = call
-    )
-  }
-  has_loadings <- any(vapply(recipes, \(r) r$role == "loading", logical(1)))
-  if (align_loadings && has_loadings) {
-    x <- align_labels(x, "loadings", position = loading_position)
-  }
-  x
-}
+)
 
 #' The part of a path diagram that a maker's objects go in
 #' @keywords internal
@@ -2131,11 +2100,11 @@ S7::method(print, ob_path_diagram) <- function(x, ...) {
 #' Change parts of a path diagram
 #'
 #' Rebuilds chosen paths, variances, or covariances of a diagram made by
-#' [path_diagram()] with new settings, keeping everything else (their ends,
+#' [ob_path_diagram()] with new settings, keeping everything else (their ends,
 #' labels, and placement, and all other parts) as it was. Settings are
 #' passed to the function that made each part ([connect()],
 #' [ob_variance()], or [ob_covariance()], or the functions given to
-#' [path_diagram()]), so they can be any of its arguments or style
+#' [ob_path_diagram()]), so they can be any of its arguments or style
 #' properties, such as `looseness`, `color`, `linetype`, or `label`.
 #'
 #' Changes made by hand to the chosen parts (e.g., with `@color`) are
@@ -2177,7 +2146,7 @@ S7::method(print, ob_path_diagram) <- function(x, ...) {
 #' default. `NA`
 #' keeps a label's text. The new text is kept when the diagram is redrawn,
 #' but the layout does not make room for it; to have it do so, give the
-#' function as `path_labels` in [path_diagram()]. The text of a variable's
+#' function as `path_labels` in [ob_path_diagram()]. The text of a variable's
 #' label can also be changed by choosing the variable (e.g.,
 #' `restyle(dg, "visual", label = "Visual")`).
 #'
@@ -2189,7 +2158,7 @@ S7::method(print, ob_path_diagram) <- function(x, ...) {
 #' it is moved with [place()]. (A point, such as `dg@observed["x1"]@north`,
 #' can be given too, but stays where it is.) For a covariance, `from` is
 #' the first variable of its `id` and `to` the second.
-#' @param x a diagram made by [path_diagram()]
+#' @param x a diagram made by [ob_path_diagram()]
 #' @param id which parts to change, as one of:
 #'
 #'   * their `id`s, in lavaan syntax (e.g., `"visual =~ x1"`, `"x4 ~ x1"`,
@@ -2215,13 +2184,14 @@ S7::method(print, ob_path_diagram) <- function(x, ...) {
 #'     `ends_with("~~ x1")`, `contains("=~") & !starts_with("g =~")`, or
 #'     `all_of(my_ids)`. Keywords cannot be used inside a selection;
 #'   * parts chosen by their place in the model, with [indicators_of()],
-#'     [loadings_of()], [paths_to()], and the other relationship selectors
-#'     (e.g., `loadings_of("visual", primary = FALSE)`), alone or with
-#'     names, ids, and keywords in `c()`.
+#'     [loadings_of()], [paths_to()], [variances_of()], [labels_of()], and
+#'     the other relationship selectors (e.g., `loadings_of("visual",
+#'     primary = FALSE)`, or `indicators_of("visual") |> labels_of()`),
+#'     alone or with names, ids, and keywords in `c()`.
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> new settings, passed to
 #'   the function that makes each part, or set on the chosen variables
 #' @returns the diagram, with the chosen parts rebuilt
-#' @seealso [path_diagram()]
+#' @seealso [ob_path_diagram()]
 #' @export
 #' @examples
 #' model <- "
@@ -2229,7 +2199,7 @@ S7::method(print, ob_path_diagram) <- function(x, ...) {
 #' textual =~ x4 + x5 + x6
 #' "
 #' fit <- lavaan::cfa(model, data = lavaan::HolzingerSwineford1939)
-#' dg <- path_diagram(fit)
+#' dg <- ob_path_diagram(fit)
 #'
 #' # taller variance loops on the latent variables
 #' dg <- restyle(dg, "latent variances", looseness = 2)
@@ -2259,7 +2229,7 @@ S7::method(print, ob_path_diagram) <- function(x, ...) {
 restyle <- function(x, id, ...) {
   if (!S7::S7_inherits(x, ob_path_diagram)) {
     cli::cli_abort(
-      "{.arg x} must be a diagram made by {.fn path_diagram}, not {.obj_type_friendly {x}}."
+      "{.arg x} must be a diagram made by {.fn ob_path_diagram}, not {.obj_type_friendly {x}}."
     )
   }
   settings <- rlang::list2(...)
@@ -2674,16 +2644,16 @@ path_restyle_nodes <- function(x, ids, settings, call = rlang::caller_env()) {
 #' Remove parts of a path diagram
 #'
 #' Removes chosen paths, variances, or covariances from a diagram made by
-#' [path_diagram()], keeping everything else, including changes made with
+#' [ob_path_diagram()], keeping everything else, including changes made with
 #' [restyle()], [place()], and [align_labels()]. Removed parts stay removed
 #' when nodes are moved later. Removing a path from an error node also
 #' removes the error node and its label. Covariances are redrawn, so that
 #' they can use a side freed by a removed variance.
 #'
 #' To leave parts out from the start, leave them out of the model syntax
-#' or the parameter table given to [path_diagram()] (e.g., with
+#' or the parameter table given to [ob_path_diagram()] (e.g., with
 #' `residuals = "none"` for all variances).
-#' @param x a diagram made by [path_diagram()]
+#' @param x a diagram made by [ob_path_diagram()]
 #' @param id which parts to remove, chosen as in [restyle()]: their `id`s
 #'   (e.g., `"x1 ~~ x1"` or `"visual ~~ textual"`), keywords such as
 #'   `"observed variances"` or `"covariances"`, or a
@@ -2697,7 +2667,7 @@ path_restyle_nodes <- function(x, ids, settings, call = rlang::caller_env()) {
 #' textual =~ x4 + x5 + x6
 #' "
 #' fit <- lavaan::cfa(model, data = lavaan::HolzingerSwineford1939)
-#' dg <- path_diagram(fit)
+#' dg <- ob_path_diagram(fit)
 #'
 #' # one covariance and one variance, by their ids
 #' ggdiagram(font_size = 14) +
@@ -2709,7 +2679,7 @@ path_restyle_nodes <- function(x, ids, settings, call = rlang::caller_env()) {
 omit <- function(x, id) {
   if (!S7::S7_inherits(x, ob_path_diagram)) {
     cli::cli_abort(
-      "{.arg x} must be a diagram made by {.fn path_diagram}, not {.obj_type_friendly {x}}."
+      "{.arg x} must be a diagram made by {.fn ob_path_diagram}, not {.obj_type_friendly {x}}."
     )
   }
   chosen <- path_select(x, rlang::enquo(id))
@@ -2780,7 +2750,7 @@ path_eval_names <- function(quo, x = NULL) {
 #'
 #' @description
 #' These functions choose variables or connectors of a diagram made by
-#' [path_diagram()] by their place in the model, for the `id` of
+#' [ob_path_diagram()] by their place in the model, for the `id` of
 #' [restyle()], [omit()], [align_labels()], and (the variable selectors)
 #' [place()], [nudge()], and [arrange_indicators()]. They work only there,
 #' where the diagram is known, and can be combined with names, ids, and
@@ -2802,6 +2772,26 @@ path_eval_names <- function(quo, x = NULL) {
 #' * `paths_to(x)`, `paths_from(x)`: the loadings, regressions, and paths
 #'   from error nodes that point to or start at `x`.
 #' * `covariances_of(x)`: the covariances of `x` (not their variances).
+#' * `variances_of(x)`: the variances of `x`. `residual = TRUE` chooses
+#'   residual variances only (of variables with predictors: indicators and
+#'   outcomes), and `residual = FALSE` the variances of the others.
+#'
+#' Error nodes (with `residuals = "error"` in [ob_path_diagram()]):
+#'
+#' * `errors_of(x)`: the error nodes of `x` (e.g., `"e_x1"`). Their paths
+#'   are chosen with `paths_to(x)`, and the residual variances beside them
+#'   with `labels_of(errors_of(x))`.
+#'
+#' Labels (in [restyle()] only):
+#'
+#' * `labels_of(x)`: the labels of the variables, connectors, or error
+#'   nodes `x`, as other selectors give them (e.g.,
+#'   `labels_of(loadings_of("visual"))`). It is the same as adding
+#'   `" label"` to each.
+#'
+#' Selectors that give variables can be given to any selector (e.g.,
+#' `indicators_of("visual") |> paths_to()`), and any selector can be given
+#' to `labels_of()`.
 #'
 #' An indicator's primary loading is its largest standardized loading
 #' (`std.all`, or `est` without standardized estimates; without estimates,
@@ -2809,9 +2799,13 @@ path_eval_names <- function(quo, x = NULL) {
 #' the layout. Its other loadings are cross-loadings. `primary = TRUE`
 #' chooses primary loadings only, and `primary = FALSE` cross-loadings only.
 #' @param x names of variables in the diagram, or `NULL` (the default) for
-#'   all of them
+#'   all of them. For `labels_of()`, names of variables or ids of parts,
+#'   which it needs.
 #' @param primary `NULL` (the default) for all loadings, `TRUE` for primary
 #'   loadings only, or `FALSE` for cross-loadings only
+#' @param residual `NULL` (the default) for all variances, `TRUE` for
+#'   residual variances only, or `FALSE` for the variances of variables
+#'   without predictors only
 #' @returns In the `id` of the functions above, the names of variables or
 #'   the ids of connectors, in the order of the diagram. Elsewhere, an
 #'   error.
@@ -2824,11 +2818,14 @@ path_eval_names <- function(quo, x = NULL) {
 #' textual =~ x4 + x5 + x6
 #' "
 #' fit <- lavaan::cfa(model, data = lavaan::HolzingerSwineford1939)
-#' dg <- path_diagram(fit)
+#' dg <- ob_path_diagram(fit)
 #' dg <- restyle(dg, indicators_of("visual"), fill = "#DEEFEC")
 #' dg <- restyle(dg, loadings_of("speed"), color = "firebrick")
 #' # the cross-loading of x9 on whichever factor it loads on less
 #' dg <- restyle(dg, loadings_of(primary = FALSE), linetype = "dashed")
+#' # selectors chain: the labels of the loadings of speed
+#' dg <- restyle(dg, loadings_of("speed") |> labels_of(), fontface = "bold")
+#' dg <- restyle(dg, variances_of(residual = FALSE), color = "gray50")
 #' ggdiagram(font_size = 14) + dg
 NULL
 
@@ -2893,6 +2890,24 @@ covariances_of <- function(x = NULL) {
   path_selector_outside("covariances_of")
 }
 
+#' @rdname path_selectors
+#' @export
+variances_of <- function(x = NULL, residual = NULL) {
+  path_selector_outside("variances_of")
+}
+
+#' @rdname path_selectors
+#' @export
+errors_of <- function(x = NULL) {
+  path_selector_outside("errors_of")
+}
+
+#' @rdname path_selectors
+#' @export
+labels_of <- function(x) {
+  path_selector_outside("labels_of")
+}
+
 #' The relationship selectors, bound to diagram `x`, for path_eval_names()
 #'
 #' Relations come from the model's parameter table (`x@data`), and only
@@ -2901,6 +2916,7 @@ covariances_of <- function(x = NULL) {
 #' @keywords internal
 #' @noRd
 path_selector_mask <- function(x) {
+  error_nodes <- x@errors
   pt <- x@data
   vars <- x@layout$id
   recipes <- x@recipes
@@ -2988,6 +3004,34 @@ path_selector_mask <- function(x) {
     covariances_of = function(x = NULL) {
       x <- check(x, "covariances_of")
       names(recipes)[role == "covariance" & (first %in% x | to %in% x)]
+    },
+    variances_of = function(x = NULL, residual = NULL) {
+      x <- check(x, "variances_of")
+      if (!is.null(residual) && !rlang::is_bool(residual)) {
+        fail("{.arg residual} must be {.code NULL}, {.code TRUE}, or {.code FALSE}.", "variances_of")
+      }
+      # a variable with predictors (an indicator, or an outcome) has a
+      # residual variance
+      has_residual <- to %in% c(ld$rhs, pt$lhs[pt$op == "~"])
+      keep <- if (is.null(residual)) TRUE else has_residual == residual
+      names(recipes)[role == "variance" & to %in% x & keep]
+    },
+    errors_of = function(x = NULL) {
+      x <- check(x, "errors_of")
+      errors <- if (is.null(error_nodes)) character(0) else error_nodes@id
+      errors[errors %in% paste0("e_", x)]
+    },
+    labels_of = function(x) {
+      if (missing(x) || !is.character(x) || anyNA(x)) {
+        fail(
+          c(
+            "{.arg x} must be names of variables or ids of parts, as other selectors give them.",
+            i = "For example, {.code labels_of(indicators_of(\"visual\"))}."
+          ),
+          "labels_of"
+        )
+      }
+      paste0(x, path_one_label)
     }
   )
 }
@@ -3146,7 +3190,7 @@ path_restyle_ids <- function(x, id, nodes = FALSE, call = rlang::caller_env()) {
 #'
 #' @description
 #' `place(x, id, from = , where = , sep = )` moves the nodes named `id` in a
-#' diagram made by [path_diagram()] next to `from`, as [place()] does for
+#' diagram made by [ob_path_diagram()] next to `from`, as [place()] does for
 #' any shape, and redraws everything attached to them: their paths,
 #' variances, covariances, and error nodes. Their variances turn to point
 #' away from the variables they are connected to. Settings given with
@@ -3172,7 +3216,7 @@ path_restyle_ids <- function(x, id, nodes = FALSE, call = rlang::caller_env()) {
 #' by a distance (`x` and `y`, or an [ob_point()]); without `id`, it moves
 #' them all. To put a latent variable's indicators in a row on one side of
 #' it, use [arrange_indicators()].
-#' @param x a diagram made by [path_diagram()]
+#' @param x a diagram made by [ob_path_diagram()]
 #' @param from the name of another variable in the diagram, or any shape or
 #'   point to place `id` beside; or one of them for each variable moved
 #'   (names in a character vector, shapes or points combined with [bind()]);
@@ -3197,7 +3241,7 @@ path_restyle_ids <- function(x, id, nodes = FALSE, call = rlang::caller_env()) {
 #'   the names of variables (when one is moved), or a list with the names
 #'   for each variable moved. A variable that is itself moved is not
 #'   carried.
-#' @param object (in `nudge()`) a diagram made by [path_diagram()]
+#' @param object (in `nudge()`) a diagram made by [ob_path_diagram()]
 #' @param y (in `nudge()`) distance up; `x` (in `nudge()`) is the distance
 #'   to the right, or an [ob_point()] for both; one for all, or one for each
 #'   variable in `id`
@@ -3205,7 +3249,7 @@ path_restyle_ids <- function(x, id, nodes = FALSE, call = rlang::caller_env()) {
 #'   `place()`; all of them if `NULL`
 #' @returns the diagram, with the variables moved
 #' @name place_path_diagram
-#' @seealso [path_diagram()], [restyle()]
+#' @seealso [ob_path_diagram()], [restyle()]
 #' @examples
 #' model <- "
 #' visual  =~ x1 + x2 + x3
@@ -3214,7 +3258,7 @@ path_restyle_ids <- function(x, id, nodes = FALSE, call = rlang::caller_env()) {
 #' fit <- lavaan::cfa(model, data = lavaan::HolzingerSwineford1939)
 #'
 #' # put the indicators of visual in a column to its left
-#' dg <- path_diagram(fit) |>
+#' dg <- ob_path_diagram(fit) |>
 #'   place("x2", from = "visual", where = "left", sep = 2) |>
 #'   place("x1", from = "x2", where = "above", sep = 0.1) |>
 #'   place("x3", from = "x2", where = "below", sep = 0.1)
@@ -3227,7 +3271,7 @@ path_restyle_ids <- function(x, id, nodes = FALSE, call = rlang::caller_env()) {
 #' "
 #' # `from` as a formula of the diagram (`.x`), so that one chain can refer
 #' # to where things are at each step
-#' dg <- path_diagram(growth) |>
+#' dg <- ob_path_diagram(growth) |>
 #'   place(
 #'     c("i", "s"),
 #'     from = ~ bind(c(
@@ -3240,12 +3284,12 @@ path_restyle_ids <- function(x, id, nodes = FALSE, call = rlang::caller_env()) {
 #' ggdiagram(font_size = 14) + dg
 #'
 #' # move a factor with its indicators
-#' dg <- path_diagram(fit) |>
+#' dg <- ob_path_diagram(fit) |>
 #'   nudge(y = -2, id = "textual", with = "indicators")
 #' ggdiagram(font_size = 14) + dg
 #'
 #' # variables chosen with a selection
-#' dg <- path_diagram(fit) |>
+#' dg <- ob_path_diagram(fit) |>
 #'   nudge(y = -0.5, id = c(x4:x6))
 #' ggdiagram(font_size = 14) + dg
 NULL
@@ -3588,10 +3632,13 @@ S7::method(nudge, list(ob_path_diagram, ob_point, S7::class_missing)) <- functio
 #' column) on one side of it, centered on it, in the order of the model,
 #' and redraws what is attached to them once. A row above or below reads
 #' left to right, and a column to the left or right reads top to bottom.
-#' The indicators keep their sizes: neighbors are `between` apart at their
-#' edges, and the row is `sep` from the edge of the latent variable.
+#' The indicators keep their sizes and angles: neighbors are `between`
+#' apart at their edges, and the row is `sep` from the edge of the latent
+#' variable, measured on the outlines of the nodes, so rotated nodes and
+#' rows at any angle keep the same gaps. Rotate indicators (e.g., with
+#' `restyle(dg, "observed", angle = 45)`) before arranging them.
 #' An indicator of several latent variables is placed with the first.
-#' @param x a diagram made by [path_diagram()]
+#' @param x a diagram made by [ob_path_diagram()]
 #' @param id which latent variables: their names, the keyword `"latent"`
 #'   (the default) for all of them, or a
 #'   <[`tidy-select`][dplyr::dplyr_tidy_select]> selection of their names
@@ -3615,18 +3662,18 @@ S7::method(nudge, list(ob_path_diagram, ob_point, S7::class_missing)) <- functio
 #' eta =~ y1 + y2 + y3
 #' eta ~ xi
 #' "
-#' path_diagram(m, direction = "right") |>
+#' ob_path_diagram(m, direction = "right") |>
 #'   arrange_indicators(c("xi", "eta"), where = c("left", "right"))
 #'
 #' # move eta to the right of xi, then put the indicators below and above
-#' path_diagram(m, direction = "right") |>
+#' ob_path_diagram(m, direction = "right") |>
 #'   place("eta", from = "xi", where = "right", sep = 4) |>
 #'   arrange_indicators(c("xi", "eta"), where = c("below", "above"))
 arrange_indicators <- function(x, id = "latent", where = "below", sep = 2, between = 0.25) {
   call <- rlang::current_env()
   if (!S7::S7_inherits(x, ob_path_diagram)) {
     cli::cli_abort(
-      "{.arg x} must be a diagram made by {.fn path_diagram}, not {.obj_type_friendly {x}}.",
+      "{.arg x} must be a diagram made by {.fn ob_path_diagram}, not {.obj_type_friendly {x}}.",
       call = call
     )
   }
@@ -3680,10 +3727,18 @@ arrange_indicators <- function(x, id = "latent", where = "below", sep = 2, betwe
     }
     along <- cands[[k]]
     nodes <- lapply(ind, node_of)
-    boxes <- lapply(nodes, \(o) o@bounding_box)
-    extent <- \(b, d) abs(b@width * d[1]) + abs(b@height * d[2])
-    wide <- vapply(boxes, extent, numeric(1), d = along)
-    deep <- vapply(boxes, extent, numeric(1), d = out)
+    # the width of each node along a direction, from its outline, so that
+    # rotated nodes and rows at any angle are spaced by their true edges
+    extent <- \(o, d) {
+      pg <- tryCatch(o@polygon, error = \(e) NULL)
+      if (is.null(pg) || nrow(pg) == 0) {
+        bb <- o@bounding_box
+        return(abs(bb@width * d[1]) + abs(bb@height * d[2]))
+      }
+      diff(range(pg$x * d[1] + pg$y * d[2]))
+    }
+    wide <- vapply(nodes, extent, numeric(1), d = along)
+    deep <- vapply(nodes, extent, numeric(1), d = out)
     lv <- node_of(id[i])
     center <- c(lv@center@x, lv@center@y)
     edge <- lv@point_at(degree(where[i]))
@@ -3850,7 +3905,7 @@ path_reaches <- function(x) {
 #'
 #' @description
 #' `align_labels()` slides the labels of chosen paths in a diagram made by
-#' [path_diagram()] along their paths, so that the labels of paths between
+#' [ob_path_diagram()] along their paths, so that the labels of paths between
 #' the same two layers line up: at the same height when the layers are
 #' stacked (`direction = "up"` or `"down"`), or at the same `x` when they
 #' run side by side (`"left"` or `"right"`). Each label stays on its own
@@ -3869,7 +3924,7 @@ path_reaches <- function(x) {
 #'
 #' A path that does not reach the shared coordinate (e.g., one given a
 #' `value` beyond its ends) keeps its label where it was, with a warning.
-#' @param x a diagram made by [path_diagram()]
+#' @param x a diagram made by [ob_path_diagram()]
 #' @param id which paths, chosen as in [restyle()]: their `id`s, in lavaan
 #'   syntax (e.g., `"visual =~ x1"`, `"x4 ~ x1"`), as a character vector;
 #'   one or more of the keywords `"paths"` (all loadings, regressions, and
@@ -3887,7 +3942,7 @@ path_reaches <- function(x) {
 #' @param value a coordinate (`y`, or `x` when the layers run side by
 #'   side) for every chosen label, used instead of `position`
 #' @returns the diagram, with the labels of the chosen paths lined up
-#' @seealso [path_diagram()], [restyle()], [place_path_diagram]
+#' @seealso [ob_path_diagram()], [restyle()], [place_path_diagram]
 #' @export
 #' @examples
 #' model <- "
@@ -3897,20 +3952,20 @@ path_reaches <- function(x) {
 #' fit <- lavaan::cfa(model, data = lavaan::HolzingerSwineford1939)
 #'
 #' # loading labels at one height
-#' dg <- path_diagram(fit) |>
+#' dg <- ob_path_diagram(fit) |>
 #'   align_labels("loadings")
 #' ggdiagram(font_size = 14) + dg
 #'
 #' \donttest{
 #' # only the loadings of visual, nearer the indicators
-#' dg <- path_diagram(fit) |>
+#' dg <- ob_path_diagram(fit) |>
 #'   align_labels(starts_with("visual =~"), position = 0.7)
 #' ggdiagram(font_size = 14) + dg
 #' }
 align_labels <- function(x, id = "paths", position = 0.5, value = NULL) {
   if (!S7::S7_inherits(x, ob_path_diagram)) {
     cli::cli_abort(
-      "{.arg x} must be a diagram made by {.fn path_diagram}, not {.obj_type_friendly {x}}."
+      "{.arg x} must be a diagram made by {.fn ob_path_diagram}, not {.obj_type_friendly {x}}."
     )
   }
   # position = NULL (with no value) removes the alignment
@@ -3948,7 +4003,7 @@ align_labels <- function(x, id = "paths", position = 0.5, value = NULL) {
   })
   kept <- Filter(\(a) length(a$ids) > 0, kept)
   if (remove) {
-    # redraw the paths, which puts their labels back where path_diagram()
+    # redraw the paths, which puts their labels back where ob_path_diagram()
     # puts them, and keep the other alignments
     x@alignments <- kept
     return(path_rebuild(x, chosen, call = rlang::current_env()))

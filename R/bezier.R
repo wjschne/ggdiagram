@@ -568,7 +568,7 @@ S7::method(as.geom, ob_bezier) <- function(x, ...) {
     if (all(x@label_sloped)) {
       d_label <- tidyr::nest(dplyr::select(d, p_unnest, group), .by = group) |>
         dplyr::bind_cols(
-          dplyr::select(x@label@tibble, -c(x, y))
+          dplyr::select(label_tibble_on_curve(x@label), -c(x, y))
         ) |>
         tidyr::unnest(data)
 
@@ -604,7 +604,7 @@ S7::method(as.geom, ob_bezier) <- function(x, ...) {
         user_overrides = NULL
       )
     } else {
-      d_label <- x@label@tibble
+      d_label <- label_tibble_on_curve(x@label)
       d_label <- d_label[!is.na(d_label$label), , drop = FALSE]
 
       if ("size" %in% colnames(d_label)) {

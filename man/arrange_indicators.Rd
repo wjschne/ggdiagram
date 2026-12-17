@@ -7,7 +7,7 @@
 arrange_indicators(x, id = "latent", where = "below", sep = 2, between = 0.25)
 }
 \arguments{
-\item{x}{a diagram made by \code{\link[=path_diagram]{path_diagram()}}}
+\item{x}{a diagram made by \code{\link[=ob_path_diagram]{ob_path_diagram()}}}
 
 \item{id}{which latent variables: their names, the keyword \code{"latent"}
 (the default) for all of them, or a
@@ -33,8 +33,11 @@ Puts the indicators of each latent variable chosen in \code{id} in a row (or
 column) on one side of it, centered on it, in the order of the model,
 and redraws what is attached to them once. A row above or below reads
 left to right, and a column to the left or right reads top to bottom.
-The indicators keep their sizes: neighbors are \code{between} apart at their
-edges, and the row is \code{sep} from the edge of the latent variable.
+The indicators keep their sizes and angles: neighbors are \code{between}
+apart at their edges, and the row is \code{sep} from the edge of the latent
+variable, measured on the outlines of the nodes, so rotated nodes and
+rows at any angle keep the same gaps. Rotate indicators (e.g., with
+\code{restyle(dg, "observed", angle = 45)}) before arranging them.
 An indicator of several latent variables is placed with the first.
 }
 \examples{
@@ -43,11 +46,11 @@ xi =~ x1 + x2 + x3
 eta =~ y1 + y2 + y3
 eta ~ xi
 "
-path_diagram(m, direction = "right") |>
+ob_path_diagram(m, direction = "right") |>
   arrange_indicators(c("xi", "eta"), where = c("left", "right"))
 
 # move eta to the right of xi, then put the indicators below and above
-path_diagram(m, direction = "right") |>
+ob_path_diagram(m, direction = "right") |>
   place("eta", from = "xi", where = "right", sep = 4) |>
   arrange_indicators(c("xi", "eta"), where = c("below", "above"))
 }

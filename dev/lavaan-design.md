@@ -24,7 +24,7 @@ product.
 ```r
 fit <- lavaan::cfa(model, data = d)
 
-dg <- path_diagram(fit)        # build the objects
+dg <- ob_path_diagram(fit)        # build the objects
 ggdiagram() + dg              # plot them
 
 # change anything before plotting
@@ -41,8 +41,8 @@ Each decision lists the options and a recommendation (**R**).
 
 | Option | Notes |
 |---|---|
-| A. `path_diagram()` returns a plot | Simplest. Edits mean rebuilding with arguments, as in other packages. |
-| B. `path_diagram()` returns a named list of objects, with a `ggplot_add()` method so `ggdiagram() + dg` works | Every object stays editable; matches how the package works elsewhere. |
+| A. `ob_path_diagram()` returns a plot | Simplest. Edits mean rebuilding with arguments, as in other packages. |
+| B. `ob_path_diagram()` returns a named list of objects, with a `ggplot_add()` method so `ggdiagram() + dg` works | Every object stays editable; matches how the package works elsewhere. |
 | C. A new S7 class (`ob_sem`) | Most structured, but a large new class whose parts are other classes. Could follow later. |
 
 **R: B.** The list has class `ggdiagram_path_diagram`, with these elements:
@@ -55,7 +55,7 @@ Each decision lists the options and a recommendation (**R**).
 - `intercepts`: only when they are drawn.
 - `data`: the parameter table used.
 
-A `print()` method summarizes the parts. Because nodes are subset by `id`, `dg$observed["x1"]` works with no new code. The name `path_diagram()` avoids the `ob_` prefix, which the package keeps for single shape classes (CLASS-1).
+A `print()` method summarizes the parts. Because nodes are subset by `id`, `dg$observed["x1"]` works with no new code. The name `ob_path_diagram()` avoids the `ob_` prefix, which the package keeps for single shape classes (CLASS-1).
 
 ### 2. Input
 
@@ -118,7 +118,7 @@ The layout has two parts: which layer each variable goes in (rank), and its orde
 Styling builds on the new presets. The node and path makers are arguments, so users style a whole role with `redefault()`:
 
 ```r
-path_diagram(
+ob_path_diagram(
   fit,
   observed = ob_observed,             # node maker for observed variables
   latent   = redefault(ob_latent, fill = "dodgerblue4", color = NA),
@@ -148,7 +148,7 @@ Asking for a group or level the first version doesn't support gives a clear erro
 ## Implementation plan
 
 1. **Layout engine.** `path_layout()` returns a tibble with one row per variable (`id`, `type`, `rank`, `order`, `x`, `y`). It is internal at first. It's pure data and easy to test against small models with known answers.
-2. **Objects.** `path_diagram()` builds the `observed` and `latent` nodes from the layout, then paths, variances, covariances, and labels from the parameter table, using the presets and `connect()`.
+2. **Objects.** `ob_path_diagram()` builds the `observed` and `latent` nodes from the layout, then paths, variances, covariances, and labels from the parameter table, using the presets and `connect()`.
 3. **Methods.** `ggplot_add()`, `print()`, and `[`, if subsetting the diagram by variable proves useful.
 4. **Tests.** Value checks (TEST-1):
    - Node positions for a one-factor model, a hierarchical model, and a path model.
@@ -157,13 +157,13 @@ Asking for a group or level the first version doesn't support gives a clear erro
    - That labels hold the right estimates.
 5. **Documentation.**
    - A help page with a small CFA example.
-   - A new section in the automation article that replaces the manual `fig-lavaan` code with `path_diagram()`, followed by examples of editing the result.
+   - A new section in the automation article that replaces the manual `fig-lavaan` code with `ob_path_diagram()`, followed by examples of editing the result.
 
 ## Decisions made
 
-On 2026-12-07 the maintainer accepted every recommendation above, with one change: the function is named `path_diagram()` (not `sem_diagram()`). The settled design:
+On 2026-12-07 the maintainer accepted every recommendation above, with one change: the function is named `ob_path_diagram()` (not `sem_diagram()`). The settled design:
 
-1. **Return value:** `path_diagram()` returns a named list of objects (class `ggdiagram_path_diagram`) that is added to a plot with `+`. Changed on 2026-12-08 to option C: it returns an S7 `ob_path_diagram` object, whose parts are properties read and changed with `@` (e.g., `dg@latent["Gv"]@fill <- "gray90"`). Moving a node (with `place()` or by setting its `@center`) redraws what is attached to it, and `restyle()` and `align_labels()` change parts by `id` (see CLASS-1 in `dev/CONVENTIONS.md`).
+1. **Return value:** `ob_path_diagram()` returns a named list of objects (class `ggdiagram_path_diagram`) that is added to a plot with `+`. Changed on 2026-12-08 to option C: it returns an S7 `ob_path_diagram` object, whose parts are properties read and changed with `@` (e.g., `dg@latent["Gv"]@fill <- "gray90"`). Moving a node (with `place()` or by setting its `@center`) redraws what is attached to it, and `restyle()` and `align_labels()` change parts by `id` (see CLASS-1 in `dev/CONVENTIONS.md`).
 2. **Input:** a fit, model syntax, or a parameter table.
 3. **Layout:**
    - Layers come from loadings and regressions. Changed while writing the article (2026-12-07): in models with latent variables, layers come from loadings only, and regressions order the row of factors (predictors first), because stacking each outcome a layer above its predictor made a staircase with paths through nodes. A regression or covariance that passes over nodes in its row curves around them (`arc_bend` for paths; a wider `theta`, a new `ob_covariance()` argument, and more looseness for covariances). Models without latent variables keep layers by longest path.

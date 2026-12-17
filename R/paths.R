@@ -437,7 +437,7 @@ S7::method(as.geom, ob_path) <- function(x, ...) {
 
   if (S7::S7_inherits(x@label, ob_label)) {
     d <- tidyr::nest(d |> dplyr::select(x, y, group), .by = group) |>
-      dplyr::bind_cols(x@label@tibble |> dplyr::select(-c(x, y)))
+      dplyr::bind_cols(label_tibble_on_curve(x@label) |> dplyr::select(-c(x, y)))
     if (!("hjust" %in% colnames(d))) {
       pos <- x@label@position
       pos[is.na(pos)] <- 0.5
