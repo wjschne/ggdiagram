@@ -22,63 +22,31 @@ vignette: >
 #| include: false
 library(ggdiagram)
 library(ggplot2)
-library(dplyr)
-library(ggtext)
-library(ggarrow)
+
+my_font <- "Roboto Condensed"
+theme_set(
+  theme_minimal(base_size = 16, base_family = my_font) +
+    theme(
+      axis.title.x = element_text(face = "italic"),
+      axis.title.y = element_text(face = "italic", angle = 0, vjust = 0.5)
+    )
+)
 ```
 
-# Setup
+## Base Plot
 
-## Packages
+As in the [points](points.html) article, the plots keep a grid:
 
 ```{r}
 #| label: setup
 library(ggdiagram)
 library(ggplot2)
-library(dplyr)
-library(ggtext)
-library(ggarrow)
-```
-
-
-## Base Plot
-
-To avoid repetitive code, we make a base plot:
-
-```{r}
-#| label: baseplot
-
-my_font <- "Roboto Condensed"
-my_font_size <- 20
-my_point_size <- 2
-
-
 # my_colors <- viridis::viridis(2, begin = .25, end = .5)
 my_colors <- c("#3B528B", "#21908C")
 
-theme_set(
-  theme_minimal(
-    base_size = my_font_size,
-    base_family = my_font) +
-    theme(axis.title.y = element_text(angle = 0, vjust = 0.5)))
-
-bp <- ggdiagram(
-  font_family = my_font,
-  font_size = my_font_size,
-  point_size = my_point_size,
-  linewidth = 0.5,
-  theme_function = theme_minimal,
-  axis.title.x =  element_text(face = "italic"),
-  axis.title.y = element_text(
-    face = "italic",
-    angle = 0,
-    hjust = 0.5,
-    vjust = 0.5)) +
-  scale_x_continuous(labels = signs_centered,
-                     limits = c(-4, 4)) +
-  scale_y_continuous(labels = signs::signs,
-                     limits = c(-4, 4))
-
+bp <- ggdiagram(font_family = my_font, font_size = 16, theme_function = theme_minimal) +
+  scale_x_continuous(limits = c(-4, 4)) +
+  scale_y_continuous(limits = c(-4, 4))
 ```
 
 # Paths
@@ -103,7 +71,7 @@ The label of a path is created with `geomtextpath::geom_labelpath`, and thus wil
 ```{r}
 #| label: fig-pathlabel
 #| fig-cap: A path with a curved label
-p_curve <- tibble(x = seq(-4, 4, 0.1), 
+p_curve <- tibble::tibble(x = seq(-4, 4, 0.1), 
                   y = (pnorm(x) * 8 - 4)) |>
   ob_point()
 

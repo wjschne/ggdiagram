@@ -119,12 +119,37 @@ ob_latex(
 
 ob_latex object
 
+## Getting and setting properties
+
+The arguments are also properties of the object: get them with `@`
+(e.g., `obj@color`) and set them the same way (e.g.,
+`obj@color <- "red"`), except those marked *Read-only after creation.*
+(`x`, `y`, `xend`, and `yend` only set the coordinates of the object's
+points, and are not properties.) The additional properties are computed
+from the others and can only be read, except those marked *Settable.*
+
 ## Additional properties
 
 - `@rectangle`:
 
-  gets or sets rectangle that contains the image
+  gets or sets rectangle that contains the image. *Settable.*
 
 - `@image`:
 
-  raster bitmap
+  raster bitmap. *Settable.*
+
+## Examples
+
+``` r
+# \donttest{
+# Needs LaTeX (e.g., from tinytex::install_tinytex()). ob_latex() writes
+# files to the working directory, so use a temporary one.
+if (tinytex::is_tinytex() || nzchar(Sys.which("xelatex"))) {
+  old <- setwd(tempdir())
+  eq <- ob_latex("x^2 + y^2 = r^2", width = 2)
+  setwd(old)
+  ggdiagram() + ob_circle(radius = 2) + eq
+}
+
+# }
+```

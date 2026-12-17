@@ -32,7 +32,8 @@ ob_polar(
   size = numeric(0),
   stroke = numeric(0),
   style = S7::class_missing,
-  id = character(0)
+  id = character(0),
+  ...
 )
 ```
 
@@ -98,6 +99,15 @@ ob_polar(
 ## Value
 
 ob_point object
+
+## Getting and setting properties
+
+The arguments are also properties of the object: get them with `@`
+(e.g., `obj@color`) and set them the same way (e.g.,
+`obj@color <- "red"`), except those marked *Read-only after creation.*
+(`x`, `y`, `xend`, and `yend` only set the coordinates of the object's
+points, and are not properties.) The additional properties are computed
+from the others and can only be read, except those marked *Settable.*
 
 ## Additional properties
 

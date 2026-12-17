@@ -14,6 +14,7 @@ ob_variance(
   arrow_head = the$arrow_head,
   arrow_fins = the$arrow_head,
   resect = 2,
+  style = S7::class_missing,
   ...
 )
 
@@ -27,6 +28,7 @@ ob_variance(
   arrow_head = the$arrow_head,
   arrow_fins = the$arrow_head,
   resect = 2,
+  style = S7::class_missing,
   ...
 )
 ```
@@ -78,6 +80,13 @@ ob_variance(
   A numeric(1) denoting millimeters or
   [grid::unit](https://rdrr.io/r/grid/unit.html) to shorten the arrow
   head and fins.
+
+- style:
+
+  an
+  [ob_style](https://wjschne.github.io/ggdiagram/reference/ob_style.md)
+  object. Supplied arguments and `...` override it, and it overrides the
+  defaults.
 
 - ...:
 

@@ -88,7 +88,7 @@ s ~~ a
 '
 
 ggdiagram(font_family = "Roboto Condensed", font_size = 16) +
-  {dg <- path_diagram(
+  {dg <- ob_path_diagram(
       m,
       rank_spacing = 7,
       labels = c(
@@ -257,7 +257,7 @@ f_lb <- function(x) {
 }
 
 ggdiagram(font_family = my_font, font_size = 16) +
-  path_diagram(
+  ob_ob_path_diagram(
     m,
     rank_sep = 4,
     direction = "right",
@@ -324,7 +324,7 @@ xi_2 ~~ xi_3
 '
 
 ggdiagram(font_family = my_font) + 
-  path_diagram(
+  ob_ob_path_diagram(
   m,
   direction = "right",
   labels = f_lb,
@@ -465,7 +465,7 @@ ReadSC1 ~~ MathSC1
 mlr.fit <- sem(mlr.model, sample.cov = mlr.cov, sample.nobs = 1000)
 
 ggdiagram() + 
-  path_diagram(mlr.fit)
+  ob_ob_path_diagram(mlr.fit)
 
 ```
 
@@ -499,7 +499,7 @@ MathSC1 ~~ MathSC1
 '
 mvpa.fit.1 <- sem(mvpa.model1, sample.cov = covmat, sample.nobs = 1000)
 ggdiagram() + 
-  path_diagram(mvpa.fit.1, spacing = 7) |> 
+  ob_ob_path_diagram(mvpa.fit.1, spacing = 7) |> 
   restyle("Goals2 ~~ Goals2", where = "west")
 ```
 
@@ -511,7 +511,7 @@ SATmath ~ MathSC1
 '
 mvpa.fit.2 <- sem(mvpa.model2, sample.cov = covmat, sample.nobs = 1000)
 ggdiagram() + 
-  path_diagram(mvpa.fit.2) 
+  ob_path_diagram(mvpa.fit.2) 
 ```
 
 https://yifengedms.github.io/SEM/MVPA-mediation.html
@@ -525,7 +525,7 @@ m <- '
 '
 
 ggdiagram() + 
-  path_diagram(m, spacing = 5) |> 
+  ob_path_diagram(m, spacing = 5) |> 
   restyle("V3 ~~ V3", where = "north")
 ```
 
@@ -607,7 +607,7 @@ MC ~~ 0*self + 0*teach + 0*par + 0*peer
 mtmm.fit <- sem(mtmm.model, sample.cov = covmat, sample.nobs = 158)
 
 ggdiagram() + 
-  path_diagram(mtmm.fit,rank_spacing = 13) |> 
+  ob_path_diagram(mtmm.fit,rank_spacing = 13) |> 
   omit(paste0("SC ~~ ", c("self", "teach", "par", "peer"))) |> 
   omit(paste0("AC ~~ ", c("self", "teach", "par", "peer"))) |> 
   omit(paste0("EC ~~ ", c("self", "teach", "par", "peer"))) |> 
@@ -672,7 +672,7 @@ g =~ Gv + Gc + Gs
 # Fit model with converted names
 fit <- lavaan::sem(m, data = d)
 
-dg <- path_diagram(
+dg <- ob_path_diagram(
   fit, 
   labels = \(x) stringr::str_replace(x, "_", "<br>"), 
   rank_sep = 3)
@@ -680,8 +680,8 @@ dg <- path_diagram(
 
 
 # Oberved and latent names
-o_names <- dg@observed
-l_names <- dg@latent
+o_names <- dg@observed@id
+l_names <- dg@latent@id
 v_names <- c(l_names, o_names)
 
 # Make colors
@@ -699,7 +699,7 @@ loading_colors <- {parameterTable(fit) |> select(lhs, op, rhs) |>
   class_color()}@darken(.1)
 
 ggdiagram(font_family = my_font) + 
-  path_diagram(fit, labels = \(x) stringr::str_replace(x, "_", "<br>"), rank_sep = 3) |> 
+  ob_path_diagram(fit, labels = \(x) stringr::str_replace(x, "_", "<br>"), rank_sep = 3) |> 
   restyle("nodes", color = "transparent", fill = v_colors) |> 
   restyle("node labels", color = v_colors@darken(.6), size = c(rep(16, 4), rep(11, 9))) |> 
   restyle("loadings", color = loading_colors) |>

@@ -23,6 +23,9 @@ ob_ngon(
   fill = character(0),
   linewidth = numeric(0),
   linetype = numeric(0),
+  pattern = list(),
+  shade = list(),
+  shadow = list(),
   style = S7::class_missing,
   x = numeric(0),
   y = numeric(0),
@@ -56,16 +59,22 @@ ob_ngon(
 - side_length:
 
   Distance of each side (can be used instead of radius to set size of
-  ngon)
+  ngon) *Read-only after creation.*
 
 - apothem:
 
   Distance from center to a side's midpoint (can be used instead of the
-  radius to set size of ngon)
+  radius to set size of ngon) *Read-only after creation.*
 
 - vertex_radius:
 
-  A numeric or unit vector of length one, specifying the corner radius
+  A numeric or unit vector of length one, specifying the corner radius.
+  A number is in plot units, as for the radius of a circle (it is scaled
+  to the panel width, so it is exact when the axes have the same scale,
+  as with `coord_equal()`); a
+  [`grid::unit()`](https://rdrr.io/r/grid/unit.html) such as
+  `grid::unit(3, "mm")` is used as given. Larger than the shape, it
+  erases the shape.
 
 - alpha:
 
@@ -86,6 +95,38 @@ ob_ngon(
 - linetype:
 
   type of lines
+
+- pattern:
+
+  Lines or dots drawn over a shape's fill, made with
+  [`pattern_lines()`](https://wjschne.github.io/ggdiagram/reference/pattern_lines.md),
+  [`pattern_crosshatch()`](https://wjschne.github.io/ggdiagram/reference/pattern_lines.md),
+  or
+  [`pattern_dots()`](https://wjschne.github.io/ggdiagram/reference/pattern_lines.md)
+  (or a list of them, one per object). The name of a pattern (`"lines"`,
+  `"crosshatch"`, or `"dots"`) makes that pattern with its defaults.
+  Used by the same shapes as `shade`. Requires a graphics device that
+  supports clipping paths (e.g., ragg, svg, pdf).
+
+- shade:
+
+  A color gradient that fills a shape in place of `fill`, made with
+  [`shade_linear()`](https://wjschne.github.io/ggdiagram/reference/shade_linear.md)
+  or
+  [`shade_radial()`](https://wjschne.github.io/ggdiagram/reference/shade_linear.md)
+  (or a list of them, one per object). A character vector of colors is
+  the same as `shade_linear(colors)`. Used by circles, ellipses,
+  rectangles, polygons, regular polygons, stars, Reuleaux polygons,
+  intercepts, wedges, and circular segments (not by arcs drawn as
+  lines). Requires a graphics device that supports gradients (e.g.,
+  ragg, svg, pdf).
+
+- shadow:
+
+  A shadow drawn under a shape, made with
+  [`shadow_drop()`](https://wjschne.github.io/ggdiagram/reference/shadow_drop.md)
+  (or a list of them, one per object). `TRUE` makes a drop shadow with
+  the defaults. Used by the same shapes as `shade`.
 
 - style:
 
@@ -113,6 +154,15 @@ ob_ngon(
 ## Value
 
 `ob_ngon` object
+
+## Getting and setting properties
+
+The arguments are also properties of the object: get them with `@`
+(e.g., `obj@color`) and set them the same way (e.g.,
+`obj@color <- "red"`), except those marked *Read-only after creation.*
+(`x`, `y`, `xend`, and `yend` only set the coordinates of the object's
+points, and are not properties.) The additional properties are computed
+from the others and can only be read, except those marked *Settable.*
 
 ## Additional properties
 
@@ -216,7 +266,6 @@ ob_ngon(
 ob_ngon(center = ob_point(x = 3:8, y = 0),
         n = 3:8,
         radius = 0.4)
-#> 
 #> ── <ob_ngon> 
 #> # A tibble: 6 × 5
 #>       x     y radius     n angle

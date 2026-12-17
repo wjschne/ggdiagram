@@ -26,3 +26,17 @@ projection(p, object, ...)
 ## Value
 
 ob_point
+
+## Examples
+
+``` r
+l1 <- ob_line(slope = 0.5, intercept = 1)
+p <- ob_point(c(0, 2, 4), c(3, 4, 1))
+# The nearest point on the line to each point
+p_proj <- projection(p, l1)
+ggdiagram() +
+  l1 +
+  ob_segment(p, p_proj, linetype = "dashed") +
+  p +
+  p_proj
+```

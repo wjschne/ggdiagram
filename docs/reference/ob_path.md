@@ -15,9 +15,10 @@ ob_path(
   alpha = numeric(0),
   arrow_head = S7::class_missing,
   arrow_fins = S7::class_missing,
-  arrowhead_length = numeric(0),
-  gradient = list(),
+  arrowhead_length = the$arrowhead_length,
+  distort = character(0),
   force_arrow = logical(0),
+  gradient = list(),
   length_head = numeric(0),
   length_fins = numeric(0),
   color = character(0),
@@ -77,7 +78,23 @@ ob_path(
   `length` parameter in ggarrow functions. Numeric values set the
   ornament size relative to the linewidth. A
   [grid::unit](https://rdrr.io/r/grid/unit.html) value sets the ornament
-  size in an absolute manner.
+  size in an absolute manner. Segments, paths, Bezier curves, arcs, and
+  connectors default to
+  [`arrowhead_length()`](https://wjschne.github.io/ggdiagram/reference/arrowhead_length.md),
+  which is 7 unless changed with
+  [`set_default_arrowhead_length()`](https://wjschne.github.io/ggdiagram/reference/arrowhead_length.md).
+
+- distort:
+
+  a character string associated with a ggarrow distort function (or a
+  custom distort function with a distort prefix). If the custom function
+  is `distort_mydistortion`, then the `distort` slot here should be
+  `"mydistortion"`.
+
+- force_arrow:
+
+  Force arrow to be drawn even if the segment, path, curve, or arc is
+  too short.
 
 - gradient:
 
@@ -87,10 +104,6 @@ ob_path(
   [ob_segment](https://wjschne.github.io/ggdiagram/reference/ob_segment.md).
   Requires a graphics device that supports gradients (e.g., ragg, svg,
   pdf).
-
-- force_arrow:
-
-  Force arrow to be drawn even if the segment is too short.
 
 - length_head:
 
@@ -112,7 +125,9 @@ ob_path(
 
 - fill:
 
-  character string for fill color
+  Stored with the path but not drawn: ggarrow arrows have no fill. (In
+  [ob_arc](https://wjschne.github.io/ggdiagram/reference/ob_arc.md),
+  `fill` colors wedges and circular segments.)
 
 - lineend:
 
@@ -187,6 +202,15 @@ If you wish to specify multiple paths, you must supply a list of
 [`ob_point`](https://wjschne.github.io/ggdiagram/reference/ob_point.md)
 objects. When plotted, the `ob_path` function uses the
 ggarrow::geom_arrow function to create the geom.
+
+## Getting and setting properties
+
+The arguments are also properties of the object: get them with `@`
+(e.g., `obj@color`) and set them the same way (e.g.,
+`obj@color <- "red"`), except those marked *Read-only after creation.*
+(`x`, `y`, `xend`, and `yend` only set the coordinates of the object's
+points, and are not properties.) The additional properties are computed
+from the others and can only be read, except those marked *Settable.*
 
 ## Additional properties
 

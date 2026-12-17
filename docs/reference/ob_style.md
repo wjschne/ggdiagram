@@ -40,10 +40,13 @@ ob_style(
   n = numeric(0),
   nudge_x = numeric(0),
   nudge_y = numeric(0),
+  pattern = list(),
   polar_just = numeric(0),
   resect = numeric(0),
   resect_fins = numeric(0),
   resect_head = numeric(0),
+  shade = list(),
+  shadow = list(),
   shape = numeric(0),
   size = numeric(0),
   size.unit = numeric(0),
@@ -108,7 +111,8 @@ ob_style(
 
 - force_arrow:
 
-  Force arrow to be drawn even if the segment is too short.
+  Force arrow to be drawn even if the segment, path, curve, or arc is
+  too short.
 
 - gradient:
 
@@ -163,7 +167,11 @@ ob_style(
   `length` parameter in ggarrow functions. Numeric values set the
   ornament size relative to the linewidth. A
   [grid::unit](https://rdrr.io/r/grid/unit.html) value sets the ornament
-  size in an absolute manner.
+  size in an absolute manner. Segments, paths, Bezier curves, arcs, and
+  connectors default to
+  [`arrowhead_length()`](https://wjschne.github.io/ggdiagram/reference/arrowhead_length.md),
+  which is 7 unless changed with
+  [`set_default_arrowhead_length()`](https://wjschne.github.io/ggdiagram/reference/arrowhead_length.md).
 
 - length_head:
 
@@ -226,10 +234,22 @@ ob_style(
 
   Vertical adjustment to nudge labels by.
 
+- pattern:
+
+  Lines or dots drawn over a shape's fill, made with
+  [`pattern_lines()`](https://wjschne.github.io/ggdiagram/reference/pattern_lines.md),
+  [`pattern_crosshatch()`](https://wjschne.github.io/ggdiagram/reference/pattern_lines.md),
+  or
+  [`pattern_dots()`](https://wjschne.github.io/ggdiagram/reference/pattern_lines.md)
+  (or a list of them, one per object). The name of a pattern (`"lines"`,
+  `"crosshatch"`, or `"dots"`) makes that pattern with its defaults.
+  Used by the same shapes as `shade`. Requires a graphics device that
+  supports clipping paths (e.g., ragg, svg, pdf).
+
 - polar_just:
 
   an angle, polar point, or point that alters hjust and vjust (polar
-  polar_just not stored in style)
+  polar_just not stored in style). A number is read as degrees.
 
 - resect:
 
@@ -248,6 +268,26 @@ ob_style(
   A numeric(1) denoting millimeters or
   [grid::unit](https://rdrr.io/r/grid/unit.html) to shorten the arrow
   head.
+
+- shade:
+
+  A color gradient that fills a shape in place of `fill`, made with
+  [`shade_linear()`](https://wjschne.github.io/ggdiagram/reference/shade_linear.md)
+  or
+  [`shade_radial()`](https://wjschne.github.io/ggdiagram/reference/shade_linear.md)
+  (or a list of them, one per object). A character vector of colors is
+  the same as `shade_linear(colors)`. Used by circles, ellipses,
+  rectangles, polygons, regular polygons, stars, Reuleaux polygons,
+  intercepts, wedges, and circular segments (not by arcs drawn as
+  lines). Requires a graphics device that supports gradients (e.g.,
+  ragg, svg, pdf).
+
+- shadow:
+
+  A shadow drawn under a shape, made with
+  [`shadow_drop()`](https://wjschne.github.io/ggdiagram/reference/shadow_drop.md)
+  (or a list of them, one per object). `TRUE` makes a drop shadow with
+  the defaults. Used by the same shapes as `shade`.
 
 - shape:
 
@@ -293,8 +333,60 @@ ob_style(
 - ...:
 
   \<[`dynamic-dots`](https://rlang.r-lib.org/reference/dyn-dots.html)\>
-  unused
+  `colour`, `label.colour`, `text.colour`, and `stroke_colour` as other
+  spellings of the color properties. Other names are ignored with a
+  warning, so that a misspelled or renamed argument (e.g., `radius` for
+  `vertex_radius` in
+  [`ob_rectangle()`](https://wjschne.github.io/ggdiagram/reference/ob_rectangle.md))
+  does not fail silently. Constructors pass their own `...` here, so
+  they warn too.
 
 ## Value
 
 ob_style object
+
+A style with an `id` for each of several styles is a set of named
+styles: `[` chooses some of them by id or position, and
+[`unbind()`](https://wjschne.github.io/ggdiagram/reference/unbind.md)
+splits it into one style for each id. A property with one value for each
+id is split among them; any other (e.g., one `linewidth`) goes to each.
+
+## Examples
+
+``` r
+my_style <- ob_style(color = "steelblue", linewidth = 1.5, fill = "lightblue")
+ggdiagram() +
+  ob_circle(style = my_style) +
+  ob_rectangle(x = 3, style = my_style) +
+  # Arguments win over the style
+  ob_circle(x = 6, style = my_style, fill = "white")
+
+
+# a set of named styles
+roles <- ob_style(
+  id = c("input", "output"),
+  fill = c("#DEEFEC", "#FFF2E8"),
+  linewidth = 1
+)
+ggdiagram() +
+  ob_circle(style = roles["input"]) +
+  ob_circle(x = 3, style = roles["output"])
+
+unbind(roles)
+#> [[1]]
+#> 
+#> ── <ggdiagram::ob_style> ───────────────────────────────────────────────────────
+#> @ id       : chr "input"
+#> @ fill     : chr "#DEEFEC"
+#> @ linewidth: num 1
+#> 
+#> 
+#> [[2]]
+#> 
+#> ── <ggdiagram::ob_style> ───────────────────────────────────────────────────────
+#> @ id       : chr "output"
+#> @ fill     : chr "#FFF2E8"
+#> @ linewidth: num 1
+#> 
+#> 
+```

@@ -30,7 +30,6 @@ function
 ``` r
 squircle <- redefault(ob_ellipse, m1 = 4)
 squircle(a = 3)
-#> 
 #> ── <ob_ellipse> 
 #> # A tibble: 1 × 7
 #>       x     y     a     b angle    m1    m2

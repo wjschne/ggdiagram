@@ -13,7 +13,7 @@ ob_segment(
   alpha = numeric(0),
   arrow_head = class_arrowhead(ggarrow::arrow_head_minimal(90)),
   arrow_fins = list(),
-  arrowhead_length = 7,
+  arrowhead_length = the$arrowhead_length,
   distort = character(0),
   force_arrow = logical(0),
   gradient = list(),
@@ -32,10 +32,10 @@ ob_segment(
   stroke_color = character(0),
   stroke_width = numeric(0),
   style = S7::class_missing,
-  x = S7::class_missing,
-  xend = S7::class_missing,
-  y = S7::class_missing,
-  yend = S7::class_missing,
+  x = numeric(0),
+  y = numeric(0),
+  xend = numeric(0),
+  yend = numeric(0),
   id = character(0),
   ...
 )
@@ -82,7 +82,11 @@ ob_segment(
   `length` parameter in ggarrow functions. Numeric values set the
   ornament size relative to the linewidth. A
   [grid::unit](https://rdrr.io/r/grid/unit.html) value sets the ornament
-  size in an absolute manner.
+  size in an absolute manner. Segments, paths, Bezier curves, arcs, and
+  connectors default to
+  [`arrowhead_length()`](https://wjschne.github.io/ggdiagram/reference/arrowhead_length.md),
+  which is 7 unless changed with
+  [`set_default_arrowhead_length()`](https://wjschne.github.io/ggdiagram/reference/arrowhead_length.md).
 
 - distort:
 
@@ -93,7 +97,8 @@ ob_segment(
 
 - force_arrow:
 
-  Force arrow to be drawn even if the segment is too short.
+  Force arrow to be drawn even if the segment, path, curve, or arc is
+  too short.
 
 - gradient:
 
@@ -178,13 +183,13 @@ ob_segment(
 
   overrides the x-coordinate of p1
 
-- xend:
-
-  overrides the x-coordinate of p2
-
 - y:
 
   overrides the y-coordinate of p1
+
+- xend:
+
+  overrides the x-coordinate of p2
 
 - yend:
 
@@ -202,6 +207,15 @@ ob_segment(
 ## Value
 
 ob_segment object
+
+## Getting and setting properties
+
+The arguments are also properties of the object: get them with `@`
+(e.g., `obj@color`) and set them the same way (e.g.,
+`obj@color <- "red"`), except those marked *Read-only after creation.*
+(`x`, `y`, `xend`, and `yend` only set the coordinates of the object's
+points, and are not properties.) The additional properties are computed
+from the others and can only be read, except those marked *Settable.*
 
 ## Additional properties
 
@@ -227,10 +241,10 @@ ob_segment object
 
   A function that puts hatch (tally) marks on segments. Often used to
   indicate which segments have the same length. The `k` parameter
-  controls how many hatch marks to display. The `height` parameter
-  controls how long the hatch mark segment is. The `sep` parameter
-  controls the separation between hatch marks when `k > 2`. Additional
-  parameters sent to `ob_segment`.
+  controls how many hatch marks to display. The `height` parameter is
+  the length of each hatch mark (default 0.1), centered on the line. The
+  `sep` parameter controls the separation between hatch marks when
+  `k > 2`. Additional parameters sent to `ob_segment`.
 
 - `@length`:
 
@@ -256,7 +270,8 @@ ob_segment object
   `position` argument can be between 0 and 1, indicating how far along
   on the first segment the x coordinate is selected. If the `x` argument
   is set, the `position` argument is overridden, and the x-coordinate is
-  set directly.
+  set directly. With neither, the x-coordinate of the first label's
+  center is used.
 
 - `@set_label_y`:
 
@@ -264,9 +279,26 @@ ob_segment object
   `position` argument can be between 0 and 1, indicating how far along
   on the first segment the y coordinate is selected. If the `y` argument
   is set, the `position` argument is overridden, and the y-coordinate is
-  set directly.
+  set directly. With neither, the y-coordinate of the first label's
+  center is used.
 
 - `@tibble`:
 
   Gets a tibble (data.frame) containing parameters and styles used by
   [`ggarrow::geom_arrow_segment`](https://teunbrand.github.io/ggarrow/reference/geom_arrow_segment.html)
+
+## Examples
+
+``` r
+s <- ob_segment(ob_point(0, 0), ob_point(3, 2))
+ggdiagram() + s + s@midpoint(c(0.25, 0.5, 0.75))
+
+# Several segments with arrowheads
+s2 <- ob_segment(
+  ob_point(0, c(0, 1)),
+  ob_point(3, c(0, 1)),
+  color = c("firebrick", "steelblue"),
+  arrow_head = ggarrow::arrow_head_wings()
+)
+ggdiagram() + s2
+```

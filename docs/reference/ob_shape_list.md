@@ -18,3 +18,10 @@ ob_shape_list(.data = list())
 
 An object of `ob_shape_list` class. List of objects that can be
 converted to geoms
+
+## Examples
+
+``` r
+s <- ob_shape_list(list(ob_circle(), ob_rectangle(x = 3), ob_point(1.5, 2)))
+ggdiagram() + s
+```

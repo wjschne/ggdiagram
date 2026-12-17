@@ -28,19 +28,25 @@ ob_line(
 
 - slope:
 
-  coefficient in y = slope \* x + intercept
+  coefficient in y = slope \* x + intercept. If `slope` is given without
+  `intercept`, the line passes through the origin, or through
+  (`xintercept`, 0) when `xintercept` is given. *Read-only after
+  creation.*
 
 - intercept:
 
-  value of y when x is 0
+  value of y when x is 0. If `intercept` is given without `slope`, the
+  line is horizontal. *Read-only after creation.*
 
 - xintercept:
 
-  value of x when y is 0
+  value of x when y is 0. Given alone, it makes a vertical line.
+  *Read-only after creation.*
 
 - a:
 
-  coefficient in general form: a \* x + b \* y + c = 0
+  coefficient in general form: a \* x + b \* y + c = 0. Give `a`, `b`,
+  and `c` together.
 
 - b:
 
@@ -93,6 +99,15 @@ ob_line(
 
 ob_line object
 
+## Getting and setting properties
+
+The arguments are also properties of the object: get them with `@`
+(e.g., `obj@color`) and set them the same way (e.g.,
+`obj@color <- "red"`), except those marked *Read-only after creation.*
+(`x`, `y`, `xend`, and `yend` only set the coordinates of the object's
+points, and are not properties.) The additional properties are computed
+from the others and can only be read, except those marked *Settable.*
+
 ## Additional properties
 
 - `@aesthetics`:
@@ -136,3 +151,16 @@ ob_line object
 
   Returns a tibble (data frame) with object parameters, one row for each
   line in the line object
+
+## Examples
+
+``` r
+l1 <- ob_line(slope = 0.5, intercept = 1)
+# A vertical line
+l2 <- ob_line(xintercept = 2)
+ggdiagram() + l1 + l2 + intersection(l1, l2)
+
+# In general form, a * x + b * y + c = 0
+ob_line(a = 1, b = 2, c = -4)@slope
+#> [1] -0.5
+```

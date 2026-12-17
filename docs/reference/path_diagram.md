@@ -1,0 +1,292 @@
+# Path diagrams from lavaan models
+
+Makes a path diagram of a lavaan model as ordinary ggdiagram objects:
+nodes for the observed and latent variables, paths for loadings and
+regressions, and variances and covariances, labeled with the estimates.
+Add it to a plot with `ggdiagram() + path_diagram(fit)`. Because each
+part is an ordinary object, anything can be changed before plotting
+(e.g., `dg@latent["F"] <- nudge(dg@latent["F"], x = 1)`).
+
+## Usage
+
+``` r
+path_diagram(
+  model,
+  direction = NULL,
+  estimates = NULL,
+  residuals = c("variance", "error", "none"),
+  intercepts = NULL,
+  signif = FALSE,
+  labels = NULL,
+  path_labels = NULL,
+  align_loadings = TRUE,
+  observed = ob_observed,
+  latent = ob_latent,
+  error = ob_error,
+  intercept = redefault(ob_intercept, fill = "white", color = "black", vertex_radius =
+    grid::unit(2, units = "pt")),
+  path = redefault(connect, resect = 2),
+  variance = ob_variance,
+  covariance = redefault(ob_covariance, looseness = 0.8),
+  sep = 0.4,
+  rank_sep = 2.55,
+  spacing = NULL,
+  rank_spacing = NULL
+)
+```
+
+## Arguments
+
+- model:
+
+  a lavaan fit object, lavaan model syntax, or a lavaan parameter table.
+  Estimates are shown only when it has them: a fit, a table with
+  estimate columns, or syntax with coefficients. Syntax whose loadings,
+  regressions, and covariances all have coefficients from -1 to 1 (e.g.,
+  `"F =~ .7*x1 + .8*x2"`) is taken as a standardized model and completed
+  with
+  [`simstandard::model_complete()`](https://wjschne.github.io/simstandard/reference/model_complete.html),
+  which adds the residual variances, unless the syntax sets variances
+  itself; other coefficients in syntax are shown as given.
+
+- direction:
+
+  direction from the first layer to the last: `"up"`, `"right"`,
+  `"down"`, or `"left"`. The default is `"up"` for models with latent
+  variables and `"right"` for models without them.
+
+- estimates:
+
+  which estimates label the paths, variances, and covariances:
+  `"std.all"` (standardized), `"est"` (unstandardized), `"std.lv"`
+  (latent variables standardized), or `"none"` (or `FALSE`). The default
+  is `"std.all"` when `model` has estimates and `"none"` when it does
+  not. Where no number is shown, a parameter named in the model syntax
+  (e.g., `a` in `y ~ a*x`) is labeled with its name. Unstandardized
+  estimates have two decimals (`0.78`), but a parameter fixed in the
+  model shows the value it was fixed to, as it would be written (`1`,
+  `0.5`), so that set and estimated values can be told apart (e.g., the
+  loadings of a growth model, or a marker loading fixed at 1).
+
+- residuals:
+
+  how residual variances are drawn: `"variance"` (a double-headed arrow
+  on the variable), `"error"` (an error node with a path to each
+  variable that has predictors or is an indicator, labeled with the
+  residual variance just beyond it), or `"none"` (or `FALSE`). Variables
+  with no predictors get variance arrows unless `residuals = "none"`.
+
+- intercepts:
+
+  which intercepts (`~1`) are drawn: `NULL` (the default) draws those
+  written in the model syntax (e.g., `i ~ 1` in a growth model), not
+  those lavaan adds (e.g., with `meanstructure = TRUE`); `TRUE` draws
+  all of them, and `FALSE` none.
+
+- signif:
+
+  if `TRUE`, stars mark estimates by their p-values (`*` below .05, `**`
+  below .01, `***` below .001).
+
+- labels:
+
+  node labels: a named character vector (e.g.,
+  `c(x1 = "Visual<br>Perception")`), in which variables not named keep
+  their names, or a function (or a formula, as in
+  [`rlang::as_function()`](https://rlang.r-lib.org/reference/as_function.html))
+  that is given the names of all variables, observed and latent, and
+  returns their labels (e.g., `\(x) gsub("_", " ", x)` or
+  `~ toupper(.x)`). A function returning `NA` for a variable keeps its
+  name. Labels can use markdown, as in
+  [`ob_label()`](https://wjschne.github.io/ggdiagram/reference/ob_label.md).
+
+- path_labels:
+
+  `NULL`, or a function (or a formula) that is given the text of the
+  labels of all paths, variances, covariances, intercepts, and error
+  nodes, as they would be shown (estimates such as `".85"`, or the names
+  of parameters such as `"gamma_1"`), and returns their text (e.g.,
+  `path_labels = replace_greek_text`). It is applied before the layout
+  makes room for the labels, and the text is kept when the diagram is
+  redrawn (e.g., by
+  [`place()`](https://wjschne.github.io/ggdiagram/reference/place.md)).
+  A function returning `NA` for a label keeps its text.
+
+- align_loadings:
+
+  if `TRUE` (the default), the labels of loadings are lined up with
+  [`align_labels()`](https://wjschne.github.io/ggdiagram/reference/align_labels.md),
+  so that those between the same two layers sit at the same height (or
+  the same `x` when the layers run side by side). Use `FALSE`, or later
+  `align_labels(dg, "loadings", position = NULL)`, to leave each label
+  at the middle of its path. Aligned labels that would crowd their
+  neighbors (e.g., `estimates = "est"` with `signif = TRUE`) are moved
+  toward the indicators, up to 70% of the way, where the paths are
+  further apart. How much room labels need is estimated for text at
+  about 11 points in a figure 7 inches wide; in a large model, labels
+  can still crowd. Then use a wider figure, a smaller `font_size` in
+  [`ggdiagram()`](https://wjschne.github.io/ggdiagram/reference/ggdiagram.md),
+  or
+  [`align_labels()`](https://wjschne.github.io/ggdiagram/reference/align_labels.md).
+
+- observed, latent, error:
+
+  functions that make the nodes, called with `center`, `label`, and
+  `id`. Use
+  [`redefault()`](https://wjschne.github.io/ggdiagram/reference/redefault.md)
+  to style them (e.g.,
+  `latent = redefault(ob_latent, fill = "gray90")`).
+
+- intercept:
+
+  function that makes the triangles of intercepts, called with `label`
+  (`"1"`) and `id`, such as
+  [`ob_intercept()`](https://wjschne.github.io/ggdiagram/reference/ob_intercept.md)
+  or a
+  [`redefault()`](https://wjschne.github.io/ggdiagram/reference/redefault.md)
+  of it (the default is white with a black border)
+
+- path:
+
+  function that makes loadings and regressions, called with `from`,
+  `to`, `label`, and `id`, such as
+  [`connect()`](https://wjschne.github.io/ggdiagram/reference/connect.md)
+  or a
+  [`redefault()`](https://wjschne.github.io/ggdiagram/reference/redefault.md)
+  of it
+
+- variance, covariance:
+
+  functions that make variances and covariances, such as
+  [`ob_variance()`](https://wjschne.github.io/ggdiagram/reference/ob_variance.md)
+  and
+  [`ob_covariance()`](https://wjschne.github.io/ggdiagram/reference/ob_covariance.md)
+  or
+  [`redefault()`](https://wjschne.github.io/ggdiagram/reference/redefault.md)s
+  of them (e.g., `covariance = redefault(ob_covariance, arc_bend = 0.4)`
+  for covariances drawn as circular arcs). A covariance between
+  variables with others between them is made loose enough to clear their
+  variances at a `looseness` of 1, and the `looseness` of `covariance`
+  (e.g., `redefault(ob_covariance, looseness = 0.4)`) makes it looser or
+  tighter in proportion. To set one covariance exactly, use
+  [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md).
+
+- sep, rank_sep:
+
+  the distance between the edges of neighboring nodes in a layer (`sep`,
+  0.4), and between neighboring layers at their tallest nodes
+  (`rank_sep`, 2.55), as in
+  [`ob_array()`](https://wjschne.github.io/ggdiagram/reference/ob_array.md).
+  Each layer is spaced by its widest node plus `sep`, so larger shapes
+  from `observed` or `latent` keep the same gaps. A middle layer with
+  three or more variables gets more room (1.75 with variances, 2.25 with
+  error nodes), so that the variances of those between its ends fit
+  between them, and a layer whose path labels would crowd (e.g.,
+  estimates with stars) gets up to half again as much; see
+  `align_loadings`.
+
+- spacing, rank_spacing:
+
+  `NULL`, or distances between centers instead: of neighboring variables
+  in a layer (`spacing`), and of neighboring layers (`rank_spacing`).
+  Given, they replace `sep` (or `rank_sep`), which cannot be given with
+  them; nodes too large for them are spread so that they are at least
+  0.2 apart. With the default nodes, `spacing = 2.4` and
+  `rank_spacing = 5` give the default layout of a factor model.
+
+## Value
+
+An
+[`ob_path_diagram`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
+object. Its parts are properties, read and changed with `@` (e.g.,
+`dg@paths@color <- "gray40"`), each `NULL` if the model has none:
+
+- `observed`: an
+  [`ob_ellipse`](https://wjschne.github.io/ggdiagram/reference/ob_ellipse.md)
+  of the observed variables, with their names as `id`
+
+- `latent`: an
+  [`ob_circle`](https://wjschne.github.io/ggdiagram/reference/ob_circle.md)
+  of the latent variables, with their names as `id`
+
+- `errors`: an
+  [`ob_circle`](https://wjschne.github.io/ggdiagram/reference/ob_circle.md)
+  of error nodes (with `residuals = "error"`), with `id`s such as
+  `"e_x1"`
+
+- `error_labels`: an
+  [`ob_label`](https://wjschne.github.io/ggdiagram/reference/ob_label.md)
+  of the residual variances, beside the error nodes
+
+- `paths`: loadings, regressions, and paths from error nodes (an
+  [`ob_shape_list`](https://wjschne.github.io/ggdiagram/reference/ob_shape_list.md)
+  if some are arcs, which happens when a regression passes over other
+  variables), with `id`s in lavaan syntax (e.g., `"visual =~ x1"`,
+  `"x4 ~ x1"`) and `"e_x1 -> x1"` for paths from error nodes
+
+- `variances`: variances and residual variances, with `id`s such as
+  `"x1 ~~ x1"`
+
+- `covariances`: covariances, with `id`s such as `"visual ~~ textual"`
+
+- `layout`: the positions of the variables (a tibble with `id`, `type`,
+  `rank`, `order`, `x`, and `y`)
+
+- `data`: the parameter table the diagram was made from
+
+## Details
+
+The variables are placed in layers. In a model with latent variables,
+indicators form the first layer, each latent variable is one layer
+beyond its indicators, and the regressions among the latent variables
+order their row, predictors before outcomes, as in most published SEM
+figures. A regression or covariance between variables that are not
+neighbors in their row curves over the ones in between. In a model
+without latent variables, the layers run from the variables with no
+predictors to the last outcome. Each latent variable is centered over
+the indicators that load on it most, and each indicator group stays
+together.
+
+Intercepts (`~1`) are drawn as triangles labeled `1`, each with a path
+to its variable, beside the variable's variance (see `intercepts`).
+
+Models with several groups or levels, composites (`<~`), or feedback
+loops are not supported yet. Thresholds (`|`) and defined parameters
+(`:=`) are not drawn.
+
+## See also
+
+[`ob_observed()`](https://wjschne.github.io/ggdiagram/reference/sem_nodes.md),
+[`ob_latent()`](https://wjschne.github.io/ggdiagram/reference/sem_nodes.md),
+and
+[`ob_error()`](https://wjschne.github.io/ggdiagram/reference/sem_nodes.md)
+for the nodes, and
+[`get_depth()`](https://wjschne.github.io/ggdiagram/reference/get_depth.md)
+
+## Examples
+
+``` r
+model <- "
+visual  =~ x1 + x2 + x3
+textual =~ x4 + x5 + x6
+"
+fit <- lavaan::cfa(model, data = lavaan::HolzingerSwineford1939)
+dg <- path_diagram(fit)
+dg
+#> <ob_path_diagram>
+#> * observed: 6
+#> * latent: 2
+#> * errors: 0
+#> * error labels: 0
+#> * intercepts: 0
+#> * paths: 6
+#> * variances: 8
+#> * covariances: 1
+#> Add it to a plot with `ggdiagram() + x`.
+ggdiagram(font_size = 14) + dg
+
+
+# parts can be changed before plotting
+dg@latent@fill <- "gray90"
+ggdiagram(font_size = 14) + dg
+```

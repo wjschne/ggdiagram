@@ -9,6 +9,9 @@ ob_label(
   label = character(0),
   center = S7::class_missing,
   angle = numeric(0),
+  plot_point = FALSE,
+  position = 0.5,
+  spacing = numeric(0),
   alpha = numeric(0),
   color = character(0),
   family = character(0),
@@ -16,8 +19,8 @@ ob_label(
   fontface = character(0),
   hjust = numeric(0),
   label.color = character(0),
-  label.margin = class_margin(ggplot2::margin(1, 1, 1, 1, "pt")),
-  label.padding = class_margin(ggplot2::margin(2, 2, 2, 2, "pt")),
+  label.margin = list(),
+  label.padding = list(),
   label.r = numeric(0),
   label.size = numeric(0),
   lineheight = numeric(0),
@@ -29,11 +32,8 @@ ob_label(
   text.color = character(0),
   vjust = numeric(0),
   style = S7::class_missing,
-  plot_point = FALSE,
-  position = 0.5,
-  spacing = numeric(0),
-  x = S7::class_missing,
-  y = S7::class_missing,
+  x = numeric(0),
+  y = numeric(0),
   id = character(0),
   ...
 )
@@ -53,6 +53,26 @@ ob_label(
 - angle:
 
   angle of text
+
+- plot_point:
+
+  plot center
+  [ob_point](https://wjschne.github.io/ggdiagram/reference/ob_point.md)
+  (default = FALSE)
+
+- position:
+
+  position (0 to 1). Used to position a label on an
+  [ob_segment](https://wjschne.github.io/ggdiagram/reference/ob_segment.md),
+  [ob_arc](https://wjschne.github.io/ggdiagram/reference/ob_arc.md),
+  [ob_path](https://wjschne.github.io/ggdiagram/reference/ob_path.md),
+  or
+  [ob_bezier](https://wjschne.github.io/ggdiagram/reference/ob_bezier.md)
+  that is not given a `center`. `NA` means the middle (0.5).
+
+- spacing:
+
+  letter spacing for labels used with ob_path and ob_bezier
 
 - alpha:
 
@@ -112,7 +132,7 @@ ob_label(
 - polar_just:
 
   an angle, polar point, or point that alters hjust and vjust (polar
-  polar_just not stored in style)
+  polar_just not stored in style). A number is read as degrees.
 
 - nudge_x:
 
@@ -143,25 +163,6 @@ ob_label(
 
   a style list
 
-- plot_point:
-
-  plot center
-  [ob_point](https://wjschne.github.io/ggdiagram/reference/ob_point.md)
-  (default = FALSE)
-
-- position:
-
-  position (0 to 1). Used to position a label on an
-  [ob_segment](https://wjschne.github.io/ggdiagram/reference/ob_segment.md),
-  [ob_arc](https://wjschne.github.io/ggdiagram/reference/ob_arc.md),
-  [ob_path](https://wjschne.github.io/ggdiagram/reference/ob_path.md),
-  or
-  [ob_bezier](https://wjschne.github.io/ggdiagram/reference/ob_bezier.md)
-
-- spacing:
-
-  letter spacing for labels used with ob_path and ob_bezier
-
 - x:
 
   x-coordinate of center point. If specified, overrides x-coordinate of
@@ -184,6 +185,15 @@ ob_label(
 ## Value
 
 ob_label object
+
+## Getting and setting properties
+
+The arguments are also properties of the object: get them with `@`
+(e.g., `obj@color`) and set them the same way (e.g.,
+`obj@color <- "red"`), except those marked *Read-only after creation.*
+(`x`, `y`, `xend`, and `yend` only set the coordinates of the object's
+points, and are not properties.) The additional properties are computed
+from the others and can only be read, except those marked *Settable.*
 
 ## Additional properties
 
@@ -210,3 +220,16 @@ ob_label object
 
   Gets a 2-column matrix of the x and y coordinates of the label's
   `center`
+
+## Examples
+
+``` r
+ggdiagram() + ob_label("Hello", size = 20, color = "steelblue")
+
+# Several labels, with markdown
+ggdiagram() +
+  ob_label(
+    c("*x*<sub>1</sub>", "*x*<sub>2</sub>", "**bold**"),
+    center = ob_point(0:2, 0)
+  )
+```
