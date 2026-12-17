@@ -153,6 +153,7 @@ articles:
       - articles/transformations
       - articles/automation
       - articles/colors
+      - articles/styles
       - articles/equations
   - title: "Path diagrams"
     navbar: Path diagrams
