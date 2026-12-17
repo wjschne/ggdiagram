@@ -168,6 +168,11 @@ or renamed argument (e.g., \code{radius} for \code{vertex_radius} in
 }
 \value{
 ob_style object
+
+A style with an \code{id} for each of several styles is a set of named
+styles: \code{[} chooses some of them by id or position, and \code{\link[=unbind]{unbind()}} splits
+it into one style for each id. A property with one value for each id is
+split among them; any other (e.g., one \code{linewidth}) goes to each.
 }
 \description{
 ob_style class
@@ -179,4 +184,15 @@ ggdiagram() +
   ob_rectangle(x = 3, style = my_style) +
   # Arguments win over the style
   ob_circle(x = 6, style = my_style, fill = "white")
+
+# a set of named styles
+roles <- ob_style(
+  id = c("input", "output"),
+  fill = c("#DEEFEC", "#FFF2E8"),
+  linewidth = 1
+)
+ggdiagram() +
+  ob_circle(style = roles["input"]) +
+  ob_circle(x = 3, style = roles["output"])
+unbind(roles)
 }

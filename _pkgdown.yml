@@ -75,6 +75,7 @@ reference:
       - arrange_indicators
       - align_labels
       - restyle
+      - restyle_each
       - path_selectors
       - omit
       - ob_latent

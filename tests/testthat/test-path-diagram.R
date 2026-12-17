@@ -1956,3 +1956,61 @@ test_that("arrange_indicators() spaces rotated nodes and slanted rows by their o
     expect_equal(gap(dg, "x2", "x3"), 0.5, tolerance = 0.01)
   }
 })
+
+test_that("restyle_each() restyles once for each item, with .x and .y", {
+  fit <- lavaan::cfa(
+    "visual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6",
+    data = lavaan::HolzingerSwineford1939
+  )
+  dg <- ob_path_diagram(fit)
+  fc <- c(visual = "#A41E35", textual = "#2B748E")
+  col_of <- \(d, ids) d@paths@color[match(ids, d@paths@id)]
+  # a named vector: .x the value, .y the name
+  r <- restyle_each(dg, fc, c(.y, loadings_of(.y)), color = .x)
+  expect_equal(col_of(r, c("visual =~ x1", "textual =~ x6")), unname(fc))
+  expect_equal(r@latent@color, unname(fc))
+  # without id, the item's name is the part
+  r <- restyle_each(dg, fc, fill = .x)
+  expect_equal(r@latent@fill, unname(fc))
+  # a class_color with ids
+  r <- restyle_each(dg, class_color(fc), loadings_of(.y), color = .x)
+  expect_equal(col_of(r, c("visual =~ x2", "textual =~ x5")), unname(fc))
+  # an ob_style with ids: each property only on the parts that take it
+  st <- ob_style(id = names(fc), color = unname(fc), fill = c("gray90", "gray80"))
+  r <- restyle_each(dg, st, c(.y, indicators_of(.y), loadings_of(.y)))
+  expect_equal(r@latent@fill, c("gray90", "gray80"))
+  expect_equal(r@observed@fill, rep(c("gray90", "gray80"), each = 3))
+  expect_equal(col_of(r, c("visual =~ x3", "textual =~ x4")), unname(fc))
+  # settings override the style
+  r <- restyle_each(dg, st, loadings_of(.y), color = "black")
+  expect_equal(unique(r@paths@color), "black")
+  # parts of the diagram: .x is the node, as it is at this step
+  r0 <- restyle_each(dg, fc, color = .x)
+  r <- restyle_each(r0, "latent", labels_of(loadings_of(.x)), color = .x@color)
+  expect_equal(
+    r@paths[c("visual =~ x1", "textual =~ x4")]@label@color,
+    unname(fc)
+  )
+  # connectors: .from and .to are the nodes each joins
+  r <- restyle_each(r0, "covariances", gradient = c(.from@color, .to@color))
+  expect_equal(r@covariances@gradient[[1]], unname(fc))
+  r <- restyle_each(r0, "loadings", color = .from@color)
+  expect_equal(col_of(r, c("visual =~ x1", "textual =~ x6")), unname(fc))
+  r <- restyle_each(r0, "latent variances", color = .to@color)
+  expect_equal(r@variances@color[match(c("visual ~~ visual", "textual ~~ textual"), r@variances@id)], unname(fc))
+  # nodes have no ends
+  r <- restyle_each(dg, "latent", fill = if (is.null(.from)) "gray" else "red")
+  expect_equal(unique(r@latent@fill), "gray")
+  de <- ob_path_diagram(fit, residuals = "error")
+  r <- restyle_each(de, "error paths", color = if (startsWith(.from@id, "e_")) "red" else "black")
+  expect_equal(unique(r@paths[startsWith(r@paths@id, "e_")]@color), "red")
+  # labels_of() takes a node too
+  r <- restyle_each(dg, "latent", labels_of(.x), color = "red")
+  expect_equal(r@latent@label@color, c("red", "red"))
+  # errors
+  expect_error(restyle_each(dg, c(1, 2), color = "red"), "must be given")
+  expect_error(restyle_each(dg, "latent labels", color = "red"), "not labels")
+  expect_error(restyle_each(dg, fc, .y, "red"), "must be named")
+  expect_error(restyle_each("a", fc, color = .x), "must be a diagram")
+})
+

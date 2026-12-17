@@ -505,3 +505,32 @@ test_that("a fill left unset beside set fills is unfilled, not black (ARG-2b)", 
     expect_true("red" %in% f)
   }
 })
+
+test_that("[ and unbind() choose and split the named styles of a style", {
+  r <- ob_style(
+    id = c("a", "b", "c"),
+    fill = c("red", "green", "blue"),
+    linewidth = 1,
+    shade = list(c("red", "white"), c("blue", "white"), c("gray", "white"))
+  )
+  b <- r["b"]
+  expect_equal(b@id, "b")
+  expect_equal(b@fill, "green")
+  # a value for all is kept whole
+  expect_equal(b@linewidth, 1)
+  expect_equal(r[2]@fill, "green")
+  expect_equal(r[c("a", "c")]@fill, c("red", "blue"))
+  expect_length(r[c("a", "c")]@shade, 2)
+  u <- unbind(r)
+  expect_length(u, 3)
+  expect_equal(vapply(u, \(s) s@fill, character(1)), c("red", "green", "blue"))
+  expect_equal(vapply(u, \(s) s@id, character(1)), c("a", "b", "c"))
+  # usable as the style of a shape
+  expect_equal(ob_circle(style = r["c"])@fill, "blue")
+  expect_error(r["z"], "no objects")
+  expect_error(r[5], "positions must be")
+  # without ids, [ takes rows of the table, as bind() needs
+  expect_equal(ob_style(fill = "red")[1]@fill, "red")
+  expect_error(unbind(ob_style(fill = "red")), "must have an")
+})
+

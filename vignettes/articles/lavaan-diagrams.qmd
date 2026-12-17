@@ -428,6 +428,59 @@ ggdiagram(font_family = my_font, font_size = 16) +
 
 The ends of a path or covariance can be set at an anchor of its node with `from` and `to`: a named point (e.g., `to = "north"`) or an angle (e.g., `from = degree(30)`).
 
+## Restyling each group of parts
+
+In @fig-colors, the loadings of each factor took one `restyle()` call each. `restyle_each()` makes such repeated calls for you: it calls `restyle()` once for each item of a set, and in `id` and the settings, `.x` stands for the item and `.y` for its name (as in `purrr::imap()`). Here the set is the named colors, so `.y` is the name of a factor and `.x` its color:
+
+```{r}
+#| label: fig-each
+#| fig-cap: Each factor, its label, and its loadings in its own color, with one call
+#| fig-alt: The three-factor model with Visual in red, Textual in gold, and Speed in blue; each factor's node is a light tint of its color, and its label and loadings are in its color.
+#| fig-width: 10
+#| fig-height: 6
+ggdiagram(font_family = my_font, font_size = 16) +
+  ob_path_diagram(fit, labels = replace_subscript_text) |>
+  restyle_each(colors, .y, fill = .x@transparentize(0.2), color = .x) |>
+  restyle_each(colors, c(labels_of(.y), loadings_of(.y)), color = .x)
+```
+
+The set can also be a style with an `id` for each item, made with `ob_style()`. Then each style's properties are set on the parts chosen for it, each only on the parts that take it: `fill` on the nodes, but not on the paths. Without `id`, each style restyles the part it is named for.
+
+The set can also be parts of the diagram, chosen as in `restyle()` (e.g., `"latent"` or `indicators_of("Speed")`). Then `.x` is the part itself as the diagram has it at that step, so the settings can use its properties. When the parts are paths, variances, or covariances, `.from` and `.to` are the nodes each one joins. Here the factors are styled first; then the labels of each factor's loadings and variances take the color of its node, and each covariance fades from the color of one factor to the other's:
+
+```{r}
+#| label: fig-each-style
+#| fig-cap: Each factor and its indicators styled from a set of named styles, the labels of its paths in the color of its node, and covariances fading between the colors of the factors they join
+#| fig-alt: The three-factor model in which each factor and its three indicators share a fill and border color, the labels of each factor's loadings and variances are in that color, and each covariance changes color from one factor's color to the other's.
+#| fig-width: 10
+#| fig-height: 6
+factor_styles <- ob_style(
+  id = c("Visual", "Textual", "Speed"),
+  color = c("#A41E35", "#AD7422", "#2B748E"),
+  fill = c("#F6E3E6", "#F7EEE4", "#E3F0F3")
+)
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  ob_path_diagram(fit, labels = replace_subscript_text) |>
+  restyle_each(
+    factor_styles,
+    c(.y,
+      indicators_of(.y),
+      loadings_of(.y),
+      variances_of(.y),
+      variances_of(indicators_of(.y)))) |>
+  restyle_each(
+    "latent", 
+    c(labels_of(loadings_of(.x)),
+      labels_of(variances_of(indicators_of(.x))),
+      labels_of(variances_of(.x))), 
+    color = .x@color) |>
+  restyle_each(
+    "covariances", 
+    gradient = c(.from@color, .to@color)) |> 
+  restyle("covariance labels", color = "gray30")
+```
+
 ## Lining up labels
 
 The labels of loadings are lined up by default: `align_labels()` slides each along its path until the labels of paths between the same two layers sit at the same height. Use `align_labels()` to choose other paths, or to move the labels: `position` sets where along the paths they go (from 0 at the start to 1 at the end), and `value` sets the coordinate directly. The alignment stays with the diagram, so `restyle()` and `place()` keep it. To leave each label at the middle of its path, use `ob_path_diagram(align_loadings = FALSE)`, or `align_labels(dg, "loadings", position = NULL)` to remove the alignment later.
@@ -525,68 +578,61 @@ Putting the steps together, this chain draws the hierarchical model with descrip
 #| fig-width: 10
 #| fig-height: 6
 test_names <- c(
-  V_1 = "Visual<br>Perception", 
-  V_2 = "Cubes", 
+  V_1 = "Visual<br>Perception",
+  V_2 = "Cubes",
   V_3 = "Lozenges",
-  T_1 = "Paragraph<br>Comp.", 
-  T_2 = "Sentence<br>Comp.", 
+  T_1 = "Paragraph<br>Comp.",
+  T_2 = "Sentence<br>Comp.",
   T_3 = "Word<br>Meaning",
-  S_1 = "Addition", 
-  S_2 = "Counting<br>Dots", 
+  S_1 = "Addition",
+  S_2 = "Counting<br>Dots",
   S_3 = "Curved<br>Capitals"
 )
-factor_colors <- class_color(
-  c(Visual = "#A41E35", 
-    Textual = "#AD7422", 
-    Speed = "#2B748E"))
+factor_colors <- class_color(c(
+  g = "gray20",
+  Visual = "#A41E35",
+  Textual = "#AD7422",
+  Speed = "#2B748E"
+))
 
 ggdiagram(font_family = my_font, font_size = 14) +
   ob_path_diagram(
     fit_g,
-    labels = c(test_names, 
-               Visual = "Spatial", 
-               Textual = "Verbal", 
-               g = "*g*"),
+    labels = c(
+      test_names,
+      Visual = "Spatial",
+      Textual = "Verbal",
+      g = "*g*"
+    ),
     observed = redefault(
-      ob_rectangle, 
-      width = 3.2, 
-      height = 2, 
-      vertex_radius = 0.2),
+      ob_rectangle,
+      width = 3.2,
+      height = 2,
+      vertex_radius = 0.2
+    ),
     sep = 0.3
   ) |>
-  restyle(c("Visual", 
-            labels_of("Visual"),
-            variances_of("Visual"),
-            labels_of(variances_of("Visual")),
-            loadings_of("Visual"),
-            indicators_of("Visual"),
-            labels_of(indicators_of("Visual")),
-            labels_of(variances_of(indicators_of("Visual")))
-            ),
-          color = factor_colors["Visual"]) |> 
-    restyle(c("Textual", 
-            labels_of("Textual"),
-            variances_of("Textual"),
-            labels_of(variances_of("Textual")),
-            loadings_of("Textual"),
-            indicators_of("Textual"),
-            labels_of(indicators_of("Textual")),
-            labels_of(variances_of(indicators_of("Textual")))
-            ),
-          color = factor_colors["Textual"]) |> 
-    restyle(c("Speed", 
-            labels_of("Speed"),
-            variances_of("Speed"),
-            labels_of(variances_of("Speed")),
-            loadings_of("Speed"),
-            indicators_of("Speed"),
-            labels_of(indicators_of("Speed")),
-            labels_of(variances_of(indicators_of("Speed")))
-            ),
-          color = factor_colors["Speed"]) |> 
+  restyle_each(
+    factor_colors,
+    c(
+      .y,
+      labels_of(.y),
+      variances_of(.y),
+      labels_of(variances_of(.y)),
+      loadings_of(.y),
+      indicators_of(.y),
+      labels_of(indicators_of(.y)),
+      variances_of(indicators_of(.y)),
+      labels_of(variances_of(indicators_of(.y)))
+    ),
+      color = .x
+  ) |>
+  restyle_each(factor_colors, 
+               c(.y, indicators_of(.y)), 
+               fill = .x@lighten(.2)) |>
   restyle("latent variances", looseness = 1.2) |>
-  restyle("observed variances", theta = 80, looseness = 1.4) |>
-  restyle("latent labels", fontface = "bold", size = 18) |> 
+  restyle("observed variances", theta = 70, looseness = 1.4) |>
+  restyle("latent labels", fontface = "bold", size = 18) |>
   align_labels(position = .45)
 ```
 

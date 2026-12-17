@@ -2242,17 +2242,58 @@ restyle <- function(x, id, ...) {
     if (S7::S7_inherits(v, class_color)) c(v@color) else v
   })
   chosen <- path_select(x, rlang::enquo(id), nodes = TRUE)
+  path_restyle_chosen(x, chosen, settings)
+}
+
+#' Restyle parts already chosen (ids as path_select() gives them).
+#' `style` holds settings from a style (in restyle_each()), each applied
+#' only to the parts that take it; `settings` override them and are applied
+#' to every chosen part.
+#' @keywords internal
+#' @noRd
+path_restyle_chosen <- function(x, chosen, settings, style = list(), call = rlang::caller_env()) {
+  style <- style[setdiff(names(style), names(settings))]
+  with_style <- function(takes) c(style[intersect(names(style), takes)], settings)
   is_label <- startsWith(chosen, path_label_mark) |
     startsWith(chosen, path_error_label_mark)
   if (any(is_label)) {
-    x <- path_restyle_labels(x, chosen[is_label], settings)
+    x <- path_restyle_labels(
+      x, chosen[is_label],
+      with_style(S7::prop_names(ob_label("a"))),
+      call = call
+    )
   }
   chosen <- chosen[!is_label]
-  is_node <- chosen %in% unlist(path_node_ids(x), use.names = FALSE)
-  if (any(is_node)) {
-    x <- path_restyle_nodes(x, chosen[is_node], settings)
+  node_ids <- path_node_ids(x)
+  is_node <- chosen %in% unlist(node_ids, use.names = FALSE)
+  if (any(is_node) && length(style) == 0) {
+    x <- path_restyle_nodes(x, chosen[is_node], settings, call = call)
+  } else if (any(is_node)) {
+    for (part in names(node_ids)) {
+      k <- chosen[is_node & chosen %in% node_ids[[part]]]
+      if (length(k) > 0) {
+        takes <- S7::prop_names(S7::prop(x, part))
+        x <- path_restyle_nodes(x, k, with_style(takes), call = call)
+      }
+    }
   }
   connectors <- chosen[!is_node]
+  if (length(style) > 0 && length(connectors) > 0) {
+    # connectors grouped by the style properties they take
+    takes <- lapply(connectors, \(i) {
+      o <- path_connector_object(x, i)
+      if (is.null(o)) style_prop_names else intersect(style_prop_names, S7::prop_names(o))
+    })
+    key <- vapply(takes, \(t) paste(sort(intersect(t, names(style))), collapse = ","), character(1))
+    for (g in unique(key)) {
+      x <- path_restyle_chosen(
+        x, connectors[key == g],
+        with_style(takes[[match(g, key)]]),
+        call = call
+      )
+    }
+    return(x)
+  }
   if (length(connectors) == 0) {
     return(x)
   }
@@ -2266,6 +2307,227 @@ restyle <- function(x, id, ...) {
     x@recipes[[connectors[i]]]$settings[names(s)] <- s
   }
   path_rebuild(x, connectors)
+}
+
+#' Restyle a path diagram once for each item
+#'
+#' Calls [restyle()] once for each item of `.over`, with `.x` standing for
+#' the item (and `.y` for its id or name) in `id` and in the settings, so
+#' that one call styles many groups of parts, each its own way (e.g., each
+#' factor's loadings in the factor's color).
+#'
+#' `.over` can be:
+#'
+#' * parts of the diagram, chosen as in [restyle()]: names, ids,
+#'   keywords such as `"latent"`, or relationship selectors such as
+#'   `indicators_of("visual")`. `.x` is one node (e.g., an [`ob_circle`] with
+#'   its `id` and `fill`) or connector, as the diagram has it at this step,
+#'   and `.y` its id.
+#' * an [ob_style()] with an `id` for each style. `.x` is one style and
+#'   `.y` its id. Its properties are set on the parts chosen, each only on
+#'   the parts that take it (e.g., `fill` on nodes but not on paths);
+#'   settings in `...` override them.
+#' * a [class_color()] with ids, or another object with ids. `.x` is one of
+#'   them, and `.y` its id.
+#' * a named vector (e.g., `c(visual = "red", speed = "blue")`). `.x` is
+#'   one value and `.y` its name.
+#'
+#' When the items are connectors (e.g., `.over = "covariances"`), `.from`
+#' and `.to` are the nodes each joins, as the diagram has them at this
+#' step: the node a path starts at and the one it points to, a
+#' covariance's two variables in the order of its id, or a variance's node
+#' twice. For other items they are `NULL`. So
+#' `restyle_each(dg, "covariances", gradient = c(.from@color, .to@color))`
+#' fades each covariance from the color of one variable to the other's.
+#'
+#' Relationship selectors take a node as well as a name, so
+#' `loadings_of(.x)` is the loadings of the node `.x`.
+#' @param x a diagram made by [ob_path_diagram()]
+#' @param .over the items, as described above
+#' @param id the parts to restyle for each item, written as in [restyle()]
+#'   and using `.x`, `.y`, `.from`, and `.to` (e.g., `loadings_of(.x)`). Not given, the part
+#'   (or name) `.y` itself.
+#' @param ... <[`dynamic-dots`][rlang::dyn-dots]> settings, as in
+#'   [restyle()], using `.x`, `.y`, `.from`, and `.to` (e.g., `color =
+#'   .x@fill`)
+#' @returns the diagram, with the chosen parts rebuilt
+#' @seealso [restyle()], [path_selectors]
+#' @export
+#' @examples
+#' model <- "
+#' visual  =~ x1 + x2 + x3
+#' textual =~ x4 + x5 + x6
+#' speed   =~ x7 + x8 + x9
+#' "
+#' fit <- lavaan::cfa(model, data = lavaan::HolzingerSwineford1939)
+#'
+#' # each factor's loadings and their labels in the factor's color
+#' factor_colors <- c(visual = "#A41E35", textual = "#AD7422", speed = "#2B748E")
+#' ob_path_diagram(fit) |>
+#'   restyle_each(factor_colors, c(.y, loadings_of(.y)), color = .x) |>
+#'   (\(dg) ggdiagram(font_size = 14) + dg)()
+#'
+#' # styles with ids: each property goes to the parts that take it
+#' factor_styles <- ob_style(
+#'   id = c("visual", "textual", "speed"),
+#'   color = c("#A41E35", "#AD7422", "#2B748E"),
+#'   fill = c("#F6E3E6", "#F7EEE4", "#E3F0F3")
+#' )
+#' dg <- ob_path_diagram(fit) |>
+#'   restyle_each(factor_styles, c(.y, indicators_of(.y), loadings_of(.y)))
+#' ggdiagram(font_size = 14) + dg
+#'
+#' # iterate over the latent variables, using the fill each already has
+#' dg |>
+#'   restyle_each("latent", labels_of(loadings_of(.x)), color = .x@color) |>
+#'   # each covariance fades from one factor's color to the other's
+#'   restyle_each("covariances", gradient = c(.from@color, .to@color)) |>
+#'   (\(dg) ggdiagram(font_size = 14) + dg)()
+restyle_each <- function(x, .over, id, ...) {
+  call <- rlang::current_env()
+  if (!S7::S7_inherits(x, ob_path_diagram)) {
+    cli::cli_abort(
+      "{.arg x} must be a diagram made by {.fn ob_path_diagram}, not {.obj_type_friendly {x}}.",
+      call = call
+    )
+  }
+  over_quo <- rlang::enquo(.over)
+  id_quo <- rlang::enquo(id)
+  dots <- rlang::enquos(...)
+  if (length(dots) > 0 && (is.null(names(dots)) || any(!nzchar(names(dots))))) {
+    cli::cli_abort("Every setting in {.arg ...} must be named (e.g., {.code color = .x}).", call = call)
+  }
+  items <- path_each_items(x, over_quo, call = call)
+  for (i in seq_along(items$x)) {
+    item <- items$x[[i]]
+    y <- items$y[[i]]
+    # the nodes a connector joins, as the diagram has them now
+    ends <- if (is.character(y) && y %in% names(x@recipes)) path_connector_ends(x, y) else list(NULL, NULL)
+    pronouns <- list(.x = item, .y = y, .from = ends[[1]], .to = ends[[2]])
+    ids <- if (rlang::quo_is_missing(id_quo)) {
+      if (is.null(y) || !is.character(y)) {
+        cli::cli_abort(
+          c(
+            "{.arg id} must be given when the items of {.arg .over} have no ids or names.",
+            i = "Name the items (e.g., {.code c(visual = \"red\")}), or give {.arg id} (e.g., {.code loadings_of(.x)})."
+          ),
+          call = call
+        )
+      }
+      y
+    } else {
+      mask <- c(pronouns, list(all_of = function(x) x), path_selector_mask(x))
+      v <- tryCatch(rlang::eval_tidy(id_quo, data = mask), error = function(e) e)
+      if (inherits(v, "error")) {
+        cli::cli_abort(
+          "{.arg id} could not be evaluated for item {i} of {.arg .over}.",
+          parent = v,
+          call = call
+        )
+      }
+      v
+    }
+    chosen <- path_select(x, rlang::quo(!!ids), nodes = TRUE, call = call)
+    settings <- lapply(dots, \(q) rlang::eval_tidy(q, data = pronouns))
+    settings <- lapply(settings, \(v) {
+      if (S7::S7_inherits(v, class_color)) c(v@color) else v
+    })
+    style <- if (S7::S7_inherits(item, ob_style)) {
+      st <- get_non_empty_props(item)
+      st[setdiff(names(st), "id")]
+    } else {
+      list()
+    }
+    x <- path_restyle_chosen(x, chosen, settings, style = style, call = call)
+  }
+  x
+}
+
+#' The items of restyle_each()'s `.over`, as a list of `x` (the items) and
+#' `y` (their ids or names)
+#' @keywords internal
+#' @noRd
+path_each_items <- function(x, quo, call) {
+  value <- path_eval_names(quo, x)
+  if (is.null(value) || (is.character(value) && is.null(names(value)) && !S7::S7_inherits(value))) {
+    chosen <- path_select(x, quo, nodes = TRUE, call = call)
+    is_label <- startsWith(chosen, path_label_mark) |
+      startsWith(chosen, path_error_label_mark)
+    if (any(is_label)) {
+      cli::cli_abort(
+        c(
+          "{.arg .over} must choose variables or connectors, not labels.",
+          i = "Choose the parts, and their labels in {.arg id} (e.g., {.code labels_of(.x)})."
+        ),
+        call = call
+      )
+    }
+    node_ids <- path_node_ids(x)
+    items <- lapply(chosen, \(i) {
+      part <- names(node_ids)[vapply(node_ids, \(n) i %in% n, logical(1))]
+      if (length(part) > 0) S7::prop(x, part[1])[i] else path_connector_object(x, i)
+    })
+    return(list(x = items, y = as.list(chosen)))
+  }
+  if (S7::S7_inherits(value, ob_style)) {
+    return(list(x = style_unbind(value), y = as.list(value@id)))
+  }
+  if (S7::S7_inherits(value, class_color)) {
+    n <- length(c(value@color))
+    ids <- if (length(value@id) == n) value@id else NULL
+    return(list(x = lapply(seq_len(n), \(i) value[i]), y = if (is.null(ids)) as.list(rep(list(NULL), n)) else as.list(ids)))
+  }
+  if (S7::S7_inherits(value) && S7::prop_exists(value, "id")) {
+    parts <- unbind(value)
+    return(list(x = parts, y = lapply(parts, \(p) p@id)))
+  }
+  if (is.atomic(value) || is.list(value)) {
+    nm <- names(value)
+    return(list(
+      x = as.list(value),
+      y = if (is.null(nm)) rep(list(NULL), length(value)) else as.list(nm)
+    ))
+  }
+  cli::cli_abort(
+    "{.arg .over} must be parts of the diagram, an {.fn ob_style}, a {.fn class_color}, or a vector, not {.obj_type_friendly {value}}.",
+    call = call
+  )
+}
+
+#' The nodes at the two ends of connector `id`: for a path, the node it
+#' starts at and the one it points to (an error node or intercept triangle
+#' for their paths); for a variance, the same node twice; for a
+#' covariance, its two variables in the order of its id
+#' @keywords internal
+#' @noRd
+path_connector_ends <- function(x, id) {
+  r <- x@recipes[[id]]
+  vars <- r$vars
+  ends <- switch(
+    r$role,
+    error = c(paste0("e_", vars[1]), vars[1]),
+    intercept = c(paste0("1_", vars[1]), vars[1]),
+    variance = c(vars[1], vars[1]),
+    c(vars[1], vars[length(vars)])
+  )
+  node_ids <- path_node_ids(x)
+  lapply(ends, \(v) {
+    part <- names(node_ids)[vapply(node_ids, \(n) v %in% n, logical(1))]
+    if (length(part) == 0) NULL else S7::prop(x, part[1])[v]
+  })
+}
+
+#' The connector (path, variance, or covariance) with id `i`, or NULL
+#' @keywords internal
+#' @noRd
+path_connector_object <- function(x, i) {
+  for (part in c("paths", "variances", "covariances")) {
+    o <- S7::prop(x, part)
+    if (!is.null(o) && i %in% o@id) {
+      return(o[i])
+    }
+  }
+  NULL
 }
 
 # Settings whose value for one object is itself a vector or list (e.g., a
@@ -2941,6 +3203,10 @@ path_selector_mask <- function(x) {
     if (is.null(v)) {
       return(vars)
     }
+    # a node (e.g., `.x` in restyle_each()) stands for its variable
+    if (S7::S7_inherits(v) && S7::prop_exists(v, "id")) {
+      v <- v@id
+    }
     if (!is.character(v) || anyNA(v)) {
       fail("{.arg x} must be names of variables, not {.obj_type_friendly {v}}.", fn)
     }
@@ -3022,6 +3288,10 @@ path_selector_mask <- function(x) {
       errors[errors %in% paste0("e_", x)]
     },
     labels_of = function(x) {
+      # a node (e.g., `.x` in restyle_each()) stands for its variable
+      if (!missing(x) && S7::S7_inherits(x) && S7::prop_exists(x, "id")) {
+        x <- x@id
+      }
       if (missing(x) || !is.character(x) || anyNA(x)) {
         fail(
           c(

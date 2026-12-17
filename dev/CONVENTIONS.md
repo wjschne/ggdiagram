@@ -338,6 +338,15 @@ Exceptions: ggplot2 and ggtext names kept as those packages spell them
 (`label.color`, `label.margin`, `label.padding`, `label.r`, `label.size`,
 `text.color`, `size.unit`), and `as.geom`.
 
+**ARG-7: Functions that repeat a step for each item use purrr's
+names.** The items are `.over` (or `.x` and `.y`, as in `map_ob()`), and
+expressions evaluated for each item refer to it with the pronouns `.x`
+(the item) and `.y` (its id or name), as in `purrr::imap()`. When the
+items are connectors, `.from` and `.to` are the objects they join. Arguments
+that hold those expressions are quoted and evaluated with the pronouns in
+a data mask (e.g., `restyle_each(dg, "latent", loadings_of(.x), color =
+.x@color)`).
+
 ## Documentation
 
 **DOC-1: Every argument and every property is documented.**

@@ -217,6 +217,11 @@ columns_compatible <- function(l) {
 #'   `...` here, so they warn too.
 #' @export
 #' @returns ob_style object
+#'
+#' A style with an `id` for each of several styles is a set of named
+#' styles: `[` chooses some of them by id or position, and [unbind()] splits
+#' it into one style for each id. A property with one value for each id is
+#' split among them; any other (e.g., one `linewidth`) goes to each.
 #' @examples
 #' my_style <- ob_style(color = "steelblue", linewidth = 1.5, fill = "lightblue")
 #' ggdiagram() +
@@ -224,6 +229,17 @@ columns_compatible <- function(l) {
 #'   ob_rectangle(x = 3, style = my_style) +
 #'   # Arguments win over the style
 #'   ob_circle(x = 6, style = my_style, fill = "white")
+#'
+#' # a set of named styles
+#' roles <- ob_style(
+#'   id = c("input", "output"),
+#'   fill = c("#DEEFEC", "#FFF2E8"),
+#'   linewidth = 1
+#' )
+#' ggdiagram() +
+#'   ob_circle(style = roles["input"]) +
+#'   ob_circle(x = 3, style = roles["output"])
+#' unbind(roles)
 ob_style <- S7::new_class(
   name = "ob_style",
   package = "ggdiagram",
@@ -580,6 +596,70 @@ quiet_style <- function(...) {
   )
 }
 style_prop_names <- setdiff(style_all_prop_names, "polar_just")
+
+#' The styles `i` (positions or ids) of a style with an `id` for each: a
+#' property with one value for each id is subset, and any other is kept
+#' whole (e.g., one `linewidth` for all)
+#' @keywords internal
+#' @noRd
+style_subset <- function(x, i, call = rlang::caller_env()) {
+  ids <- x@id
+  n <- length(ids)
+  if (n == 0) {
+    cli::cli_abort(
+      c(
+        "A style must have an {.arg id} for each of its styles to be split or subset.",
+        i = "For example, {.code ob_style(id = c(\"a\", \"b\"), color = c(\"red\", \"blue\"))}."
+      ),
+      call = call
+    )
+  }
+  i <- character_index(i, ids, call = call)
+  if (is.logical(i)) {
+    i <- which(rep_len(i, n))
+  }
+  i <- seq_len(n)[i]
+  if (anyNA(i)) {
+    cli::cli_abort("The style has {n} id{?s}; positions must be from 1 to {n}.", call = call)
+  }
+  props <- get_non_empty_props(x)
+  props <- props[setdiff(names(props), "id")]
+  p <- lapply(props, \(v) {
+    if (n > 1 && length(v) == n) {
+      if (is.list(v) && !S7::S7_inherits(v)) v[i] else v[i]
+    } else {
+      v
+    }
+  })
+  # one style: list-valued properties hold the value itself
+  if (length(i) == 1) {
+    p <- lapply(p, \(v) if (is.list(v) && !S7::S7_inherits(v) && length(v) == 1 && n > 1) v[[1]] else v)
+  }
+  rlang::inject(ob_style(id = ids[i], !!!p))
+}
+
+#' One style for each id of a style
+#' @keywords internal
+#' @noRd
+style_unbind <- function(x, call = rlang::caller_env()) {
+  if (length(x@id) == 0) {
+    style_subset(x, 1, call = call)
+  }
+  lapply(seq_along(x@id), \(i) style_subset(x, i, call = call))
+}
+
+S7::method(unbind, ob_style) <- function(x) {
+  style_unbind(x)
+}
+
+S7::method(`[`, ob_style) <- function(x, i) {
+  if (length(x@id) == 0) {
+    # without ids, rows of the style's table (e.g., `style[0]`, an empty
+    # style, in bind())
+    return(data2shape(get_tibble(x)[i, ], ob_style))
+  }
+  style_subset(x, i)
+}
 style_class_attr <- c("ggdiagram::ob_style", "S7_object")
 
 S7::method(str, ob_style) <- function(
@@ -657,11 +737,6 @@ S7::method(get_tibble, ob_style) <- function(x) {
   tibble::tibble(!!!d)
 }
 
-S7::method(`[`, ob_style) <- function(x, i) {
-  i <- character_index(i, x@id)
-  get_tibble(x)[i, ] |>
-    data2shape(ob_style)
-}
 
 S7::method(as.geom, has_style) <- function(x, ...) {
   d <- get_tibble_defaults(x)
