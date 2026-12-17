@@ -9,8 +9,8 @@ format:
   html:
     toc: true
     html-math-method: katex
-    fig-width:  7
-    fig-height: 7
+    fig-width: 6
+    fig-height: 6
 vignette: >
   %\VignetteIndexEntry{segments}
   %\VignetteEngine{quarto::html}
@@ -20,325 +20,230 @@ vignette: >
 ```{r}
 #| label: presetup
 #| include: false
-
 library(ggdiagram)
 library(ggplot2)
-library(ggtext)
+
+my_font <- "Roboto Condensed"
+theme_set(
+  theme_minimal(base_size = 16, base_family = my_font) +
+    theme(
+      axis.title.x = element_text(face = "italic"),
+      axis.title.y = element_text(face = "italic", angle = 0, vjust = 0.5)
+    )
+)
 ```
+
+A segment is the part of a line between two points. It is the shape behind most arrows in ggdiagram: `connect()` makes a segment from the edge of one shape to the edge of another, and segments carry arrowheads, labels, and color gradients. This article shows how to make segments, find points along them, and dress them up as arrows.
 
 # Setup
 
-## Packages
+As in the [points](points.html) and [lines](lines.html) articles, the plots keep a grid:
 
 ```{r}
 #| label: setup
 library(ggdiagram)
 library(ggplot2)
-library(dplyr)
-library(ggtext)
-library(ggarrow)
-library(arrowheadr)
 
+bp <- ggdiagram(font_family = my_font, font_size = 16, theme_function = theme_minimal) +
+  scale_x_continuous(limits = c(-4, 4)) +
+  scale_y_continuous(limits = c(-4, 4))
 ```
 
-## Base Plot
+# Making segments
 
-To avoid repetitive code, we make a base plot:
-
-```{r}
-#| label: baseplot
-my_font <- "Roboto Condensed"
-my_font_size <- 20
-my_point_size <- 2
-
-# my_colors <- viridis::viridis(2, begin = .25, end = .5)
-my_colors <- c("#3B528B", "#21908C")
-
-theme_set(
-  theme_minimal(base_size = my_font_size, base_family = my_font) +
-    theme(axis.title.y = element_text(angle = 0, vjust = 0.5))
-)
-
-bp <- ggdiagram(
-  font_family = my_font,
-  font_size = my_font_size,
-  point_size = my_point_size,
-  linewidth = 0.5,
-  theme_function = theme_minimal,
-  axis.title.x =  element_text(face = "italic"),
-  axis.title.y = element_text(
-    face = "italic",
-    angle = 0,
-    hjust = 0.5,
-    vjust = 0.5
-  )
-) +
-  scale_x_continuous(labels = signs_centered, limits = c(-4, 4)) +
-  scale_y_continuous(labels = signs::signs, limits = c(-4, 4))
-```
-
-# Specifying a segment
-
-A segment is a portion of a line between two points.
-
-
-```{r}
-#| label: s1
-
-```
-
+`ob_segment()` makes a segment from two points:
 
 ```{r}
 #| label: fig-s1
-#| fig-cap: Plotting a segment and its endpoints
-bp + 
-  {p1 <- ob_point(-3, -1)} +
-  {p2 <- ob_point(3, 3)} +
-  {s1 <- ob_segment(p1, p2)}
-```
-
-
-# Features of a segment
-
-## Distance between points
-
-```{r}
-#| label: atdistance
-s1@distance
-```
-
-Alternately:
-
-```{r}
-#| label: distance
-distance(s1)
-```
-
-## Segment resection
-
-
-Sometimes a segment looks better when it reaches close to its endpoint but is resected a little. As seen in @fig-resect, the `resect` parameter sets the amount of resection in millimeters. If needed, the `resect_fins` and `resect_head` parameters control the start and and end point resection separately.
-
-```{r}
-#| label: fig-resect
-#| fig-cap: Plotting a resected segment between its endpoints
-
-bp + 
-  p1 + 
-  p2 +
-  ob_segment(p1, p2, resect = 3)
-
-```
-
-## Line passing through the segment
-
-The line that passes through the segment contains information about the segment, such as its slope, intercept, or angle.
-
-To access the line that passes between both points:
-
-```{r}
-#| label: segline
-s1@line
-s1@line@slope
-s1@line@intercept
-s1@line@angle
-```
-
-
-```{r}
-#| label: fig-line
-#| fig-cap: Line passing through segment
-#| code-fold: true
-bp +
-  s1@line |> set_props(color = "royalblue4") +
-  s1@midpoint(position = c(0, 1))@label(
-    polar_just = ob_polar(s1@line@angle + degree(90), 1.5),
-    plot_point = TRUE) +
-  ob_label(c(equation(s1@line),
-             paste0("Distance = ",
-                    round(s1@distance, 2))),
-           center = midpoint(s1),
-           vjust = c(-0.2, 1.1),
-           angle = s1@line@angle)
-```
-
-
-## Midpoints
-
-By default, the `midpoint` function's `position` argument is .5, which finds the point halfway between the point of a segment:
-
-```{r}
-#| label: midpoint
-s1@midpoint()
-```
-
-```{r}
-#| label: fig-midpoint
-#| fig-cap: Midpoint of a segment
-#| code-fold: true
-bp +
-  s1 +
-  s1@midpoint()@label("Midpoint", hjust = 0, vjust = 1) +
-  s1@midpoint(c(0, 0.5, 1))@label(
-    plot_point = TRUE,
-    hjust = 1,
-    vjust = 0)
-```
-
-
-To find the midpoint 25% of the distance between the endpoints of segment:
-
-```{r}
-#| label: midpoint25
-s1@midpoint(position = 0.25)
-```
-
-
-```{r}
-#| label: fig-midpoint25
-#| fig-cap: Midpoint
-#| code-fold: true
+#| fig-cap: A segment between two points
+#| fig-alt: A segment from (-3, -1) to (3, 3), with a point at each end.
+p1 <- ob_point(-3, -1)
+p2 <- ob_point(3, 3)
+s1 <- ob_segment(p1, p2)
 
 bp +
   s1 +
-  {p25 <- s1@midpoint(0.25)} +
-  p25@label(
-    label = c(
-      p25@auto_label,
-      "Midpoint a quarter the<br>way between endpoints"
-    ),
-    vjust = c(0, 1.05),
-    hjust = c(1, 0)
-  ) +
-  s1@midpoint(c(0, 1))@label(plot_point = TRUE,
-                             hjust = 1,
-                             vjust = 0)
+  p1 +
+  p2
 ```
 
-Multiple midpoints can be specified:
+Like points, one `ob_segment` can hold many segments. With several points in `p1` and several in `p2`, each point in `p1` is joined to the matching point in `p2`:
 
 ```{r}
-#| label: fig-multiplemidpoints
-#| fig-cap: Selecting multiple midpoints
+#| label: fig-many
+#| fig-cap: Three segments from one point to three others
+#| fig-alt: Three segments fanning out from the point (-3, 0) to points at (3, 3), (3, 0), and (3, -3).
+fan <- ob_segment(
+  p1 = ob_point(-3, 0),
+  p2 = ob_point(3, c(3, 0, -3)),
+  color = c("#A41E35", "#2B748E", "#AD7422")
+)
+
 bp +
-  s1 +
-    s1@midpoint(seq(0, 1, 0.2))
+  fan
 ```
 
-A quick way to get the endpoints of a segment is to specify "midpoints" at positions 0 and 1:
-
-```{r}
-#| label: fig-endpoints
-#| fig-cap: Selecting a segment's endpoints via the `midpoint` property.
-bp +
-  s1 +
-  s1@midpoint(c(0, 1))
-```
-
-# Segment chains
-
-If a point object with multiple points is placed in the `p1` slot, but the `p2` slot is left empty, a series of segments chained together will be created.
+With several points in `p1` and none in `p2`, the points are joined in order, making a chain:
 
 ```{r}
 #| label: fig-chain
-#| fig-cap: Chained segments
+#| fig-cap: A chain of segments through five points
+#| fig-alt: A zigzag of four segments joining five points from left to right.
 bp +
-  ob_segment(
-    ob_point(x = c(-4, -2, -1, 2, 4),
-             y = c(-2, 1, -2, 3, -3)))
+  ob_segment(ob_point(x = c(-4, -2, -1, 2, 4), y = c(-2, 1, -2, 3, -3)))
 ```
 
-# Arrowheads and fins
+# Measuring a segment
 
-In the `ob_segment` function, the `arrow_head` and `arrow_fins` arguments can be set with any arrowhead function from the [ggarrow](https://teunbrand.github.io/ggarrow/reference/arrow_ornaments.html) or the [arrowheadr](https://wjschne.github.io/arrowheadr/) packages. Any 2-column matrix will also be acceptable, as shown [here](https://teunbrand.github.io/ggarrow/articles/customisation.html). The default arrowhead can be used via the `arrowhead()` function. The size of the arrowhead and fins can also be controlled independently with the `length_head` and `length_fins` arguments.
+`@distance` is a segment's length, and `@line` is the [line](lines.html) it lies on, with its slope, intercept, and angle:
 
+```{r}
+#| label: measure
+s1@distance
+s1@line@slope
+s1@line@angle
+```
+
+# Points along a segment
+
+`@midpoint()` finds a point along a segment. `position` is how far along it is, from 0 at the start to 1 at the end; the default, 0.5, is halfway. Several positions give several points, so `c(0, 1)` gives the two ends:
+
+```{r}
+#| label: fig-midpoint
+#| fig-cap: Points at positions 0, 0.25, 0.5, and 1 along a segment
+#| fig-alt: The segment from (-3, -1) to (3, 3), with points at its two ends, a quarter of the way along, and halfway, each labeled with its position.
+positions <- c(0, 0.25, 0.5, 1)
+
+bp +
+  s1 +
+  s1@midpoint(positions)@label(
+    label = as.character(positions),
+    plot_point = TRUE,
+    polar_just = ob_polar(s1@line@angle + degree(90), 1.5)
+  )
+```
+
+The labels are placed at right angles to the segment, on its upper side: `polar_just` moves each label in the direction of the segment's angle plus 90°.
+
+# Arrows
+
+`arrow_head` and `arrow_fins` put an arrowhead at the end and fins at the start. `arrowhead()` is ggdiagram's default arrowhead; any arrowhead from [ggarrow](https://teunbrand.github.io/ggarrow/reference/arrow_ornaments.html) or [arrowheadr](https://wjschne.github.io/arrowheadr/) works too, as does any 2-column matrix of points. `length_head` and `length_fins` set their sizes in millimeters.
+
+`resect` shortens a segment at both ends, in millimeters, so that an arrow stops just short of its target (`resect_head` and `resect_fins` shorten one end only):
 
 ```{r}
 #| label: fig-arrow
-#| fig-cap: Segments with arrowheads and fins
-bp + ob_segment(p1, p2, 
-                arrow_head = arrowhead(), 
-                arrow_fins = ggarrow::arrow_fins_feather(), 
-                length_head = 5,
-                length_fins = 7, 
-                linewidth = 2)
+#| fig-cap: An arrow with a head and feathered fins, shortened by 3 mm at each end
+#| fig-alt: A thick arrow from near (-3, -1) to near (3, 3), stopping short of the two end points, with an arrowhead at the upper end and feathers at the lower end.
+bp +
+  ob_segment(
+    p1,
+    p2,
+    arrow_head = arrowhead(),
+    arrow_fins = ggarrow::arrow_fins_feather(),
+    length_head = 5,
+    length_fins = 7,
+    linewidth = 2,
+    resect = 3
+  ) +
+  p1 +
+  p2
 ```
 
-# Labeling segments
+To change the arrowhead used everywhere, see the [Styles](styles.html) article.
 
-By default, any label is set at the midpoint of the segment (see @fig-segmentlabel). If it is plain text, it will be just above the segment. Its angle will match that of the segment, but this can be turned off by setting `label_sloped` to `FALSE`. 
+# Labels
+
+A label is placed halfway along a segment by default. Plain text sits just above the segment and turns with it (set `label_sloped = FALSE` to keep it level):
 
 ```{r}
-#| label: fig-segmentlabel
-#| fig-cap: Segments with labels
-bp + ob_segment(p1, p2, label = "My label")
+#| label: fig-label
+#| fig-cap: A segment with a label
+#| fig-alt: The segment from (-3, -1) to (3, 3), with the words "My label" above its middle, tilted to match it.
+bp +
+  ob_segment(p1, p2, label = "My label")
 ```
 
-As shown @fig-segmentlabel2, the `ob_label` function gives much more control over how and where the label will appear.
+`ob_label()` sets where the label goes along the segment (`position`) and how it looks:
 
 ```{r}
-#| label: fig-segmentlabel2
-#| fig-cap: Segments with formatted labels
-
+#| label: fig-label2
+#| fig-cap: A label a quarter of the way along a segment, in a colored box
+#| fig-alt: The segment from (-3, -1) to (3, 3), with a label in a light blue box a quarter of the way along it.
 bp +
   ob_segment(
     p1,
     p2,
     label = ob_label(
-      label = "My label",
+      "My label",
       position = 0.25,
-      color = "blue",
-      fill = class_color("blue")@lighten(),
-      family = "serif",
-      vjust = -0.1,
-      label.padding = ggplot2::margin(
-        t = 5,
-        r = 4,
-        b = 3,
-        l = 4
-      )
+      color = "#2B748E",
+      fill = "#DEEFEC",
+      label.padding = ggplot2::margin(4, 4, 4, 4)
     )
   )
 ```
 
-# Color Gradients
+When several segments have labels, `@set_label_x()` and `@set_label_y()` move the labels along their segments so that they line up at the same *x* or *y*:
 
-The `color_gradient` parameter makes a smooth color gradient from the fins of an arrow to its head. It takes a vector of 2 or more colors. The gradient is a grid gradient fill, so it requires a graphics device that supports gradients (e.g., ragg, svg, or pdf). Because the gradient replaces the color of the arrow's body, set `stroke_color = NA` to hide the arrow's outline.
+```{r}
+#| label: fig-labely
+#| fig-cap: Labels lined up at the same height
+#| fig-alt: Three segments fanning out from the left, each labeled where it crosses the same height, so the labels form a column.
+fan_labeled <- ob_segment(
+  p1 = ob_point(-3, 0),
+  p2 = ob_point(3, c(3, 0, -3)),
+  label = c("a", "b", "c")
+)
+
+bp +
+  fan_labeled@set_label_x(x = 1)
+```
+
+# Hatch marks
+
+In geometry figures, equal hatch (tally) marks show which segments have the same length. `@hatch()` makes them: `k` is the number of marks, `height` their length, and `sep` the space between them:
+
+```{r}
+#| label: fig-hatch
+#| fig-cap: Two sides of a triangle marked as equal
+#| fig-alt: An isosceles triangle whose two equal sides each have two hatch marks across their middles.
+tri <- ob_point(c(-2, 0, 2), c(-2, 2.5, -2))
+sides <- ob_segment(tri[1:2], tri[2:3])
+
+bp +
+  ob_segment(tri[c(1:3, 1)]) +
+  sides@hatch(k = 2, height = 0.4, sep = 0.15)
+```
+
+# Color gradients
+
+`gradient` makes a smooth color change from the fins of a segment to its head. It takes 2 or more colors, which are spread evenly along the segment (after resection). It needs a graphics device that supports gradients (e.g., ragg, svg, or pdf).
 
 ```{r}
 #| label: fig-gradient
-#| fig-cap: Segments with color gradients
-#| fig-height: 3.5
-ggdiagram() +
-  {c1 <- ob_circle(fill = "dodgerblue4", color = NA)} + 
-  {c2 <- ob_circle(fill = "firebrick4", color = NA) |> 
-    place(from = c1, where = "right", sep = 2)} + 
-  ob_segment(c1@east,
-             c2@west,
-             arrow_head = arrowhead(),
-             arrowhead_length = 4,
-             linewidth = 2,
-             gradient = c("dodgerblue4", "firebrick4")) 
-
-```
-
-Gradients are interpolated in the OKLab color space, which is more perceptually even than RGB. A different space can be chosen for all gradients with `options(ggdiagram.gradient_space = "oklch")` (or `"lab"`, `"lch"`, or `"rgb"`).
-
-Resection works as usual with gradients. Here, the segment is shortened by 3 mm at each end, and the gradient spans the shortened arrow.
-
-```{r}
-#| label: fig-gradient2
-#| fig-cap: A resected segment with a three-color gradient
-#| fig-height: 3.5
+#| fig-cap: An arrow between two circles that fades from one circle's color to the other's
+#| fig-alt: A dark blue circle on the left and a dark red circle on the right, joined by a thick arrow that changes from blue to red.
+#| fig-height: 3
+c1 <- ob_circle(fill = "#2B748E", color = NA)
+c2 <- ob_circle(fill = "#A41E35", color = NA) |>
+  place(c1, where = "right", sep = 3)
 
 ggdiagram() +
-  c1 + 
-  c2 + 
-  ob_segment(c1@east, 
-             c2@west,
-             arrow_head = arrowhead(),
-             arrowhead_length = 4,
-             resect = 3,
-             linewidth = 2,
-             gradient = c("dodgerblue4", "orchid4", "firebrick4"))
+  c1 +
+  c2 +
+  ob_segment(
+    c1@east,
+    c2@west,
+    arrow_head = arrowhead(),
+    linewidth = 2,
+    resect = 2,
+    gradient = c(c1@fill, c2@fill)
+  )
 ```
+
+Colors are mixed in the OKLab color space, which looks more even than RGB. A different space can be chosen for all gradients with `options(ggdiagram.gradient_space = "oklch")` (or `"lab"`, `"lch"`, or `"rgb"`).
+
+# Segments between shapes
+
+To draw an arrow between two shapes, use `connect()` rather than `ob_segment()`: it finds where the line between the shapes crosses their edges, so the arrow runs from edge to edge. It takes the same arguments for arrowheads, labels, resection, and gradients. See the [circles](circles.html) article for examples.
