@@ -28,7 +28,6 @@ objects of different types)
 
 ``` r
 bind(c(ob_point(1,2), ob_point(3,4)))
-#> 
 #> ── <ob_point> 
 #> # A tibble: 2 × 2
 #>       x     y
@@ -37,7 +36,6 @@ bind(c(ob_point(1,2), ob_point(3,4)))
 #> 2     3     4
 bind(c(ob_circle(ob_point(0,0), radius = 1),
        ob_circle(ob_point(1,1), radius = 2)))
-#> 
 #> ── <ob_circle> 
 #> # A tibble: 2 × 3
 #>       x     y     r

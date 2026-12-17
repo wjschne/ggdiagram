@@ -5,8 +5,10 @@ Like
 but for
 [`ggarrow::geom_arrow()`](https://teunbrand.github.io/ggarrow/reference/geom_arrow.html),
 which draws paths and curves. The gradient runs in a straight line from
-each path's first point (fin) to its last point (head), so it follows
-the curve only approximately for strongly curved paths.
+each path's first point (fin) to its last point (head), with its stops
+placed so that the color changes evenly along the length of the shaft,
+leaving arrowheads and fins solid. Paths that double back on themselves
+(e.g., arcs of more than 180 degrees) are colored only approximately.
 
 ## Usage
 
@@ -65,8 +67,7 @@ geom_arrow_gradient(
 
   - A string naming the stat. To give the stat as a string, strip the
     function name of the `stat_` prefix. For example, to use
-    [`stat_count()`](https://ggplot2.tidyverse.org/reference/geom_bar.html),
-    give the stat as `"count"`.
+    `stat_count()`, give the stat as `"count"`.
 
   - For more information and other ways to specify the stat, see the
     [layer
@@ -80,14 +81,13 @@ geom_arrow_gradient(
   the display. The `position` argument accepts the following:
 
   - The result of calling a position function, such as
-    [`position_jitter()`](https://ggplot2.tidyverse.org/reference/position_jitter.html).
-    This method allows for passing extra arguments to the position.
+    `position_jitter()`. This method allows for passing extra arguments
+    to the position.
 
   - A string naming the position adjustment. To give the position as a
     string, strip the function name of the `position_` prefix. For
-    example, to use
-    [`position_jitter()`](https://ggplot2.tidyverse.org/reference/position_jitter.html),
-    give the position as `"jitter"`.
+    example, to use `position_jitter()`, give the position as
+    `"jitter"`.
 
   - For more information and other ways to specify the position, see the
     [layer
@@ -189,11 +189,10 @@ Gradients](https://observablehq.com/@mattdesl/perceptually-smooth-multi-color-li
 ## Examples
 
 ``` r
-library(ggplot2)
 d <- data.frame(x = c(0, 1, 2), y = c(0, 1, 0))
-ggplot(d) +
+ggplot2::ggplot(d) +
   geom_arrow_gradient(
-    aes(x, y),
+    ggplot2::aes(x, y),
     gradient = c("#DEEFEC", "#a41e35"),
     linewidth = 6,
     stroke_colour = NA

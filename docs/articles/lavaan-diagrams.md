@@ -1,0 +1,930 @@
+# Path Diagrams from lavaan Models
+
+The
+[`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
+function makes a path diagram of a model fitted with the
+[lavaan](https://lavaan.ugent.be/) package. The function is intended to
+find the right balance between competing needs:
+
+A. The software should reduce the number of choices the user must make.
+B. The software should not box the user in once choices have been made.
+
+Because of these design goals,
+[`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
+does not return a finished, uneditable picture. It returns ordinary
+ggdiagram objects (nodes, paths, variances, and covariances) laid out
+and labeled with sensible defaults. Should those defaults fall short of
+what is needed, any part can be moved, restyled, removed, or combined
+with other objects, usually in one chain of steps:
+
+``` r
+
+ggdiagram() +
+  ob_path_diagram(fit) |>   # make the diagram
+  place(...) |>          # move variables
+  restyle(...)           # change how parts look
+```
+
+Because `|>` binds more tightly than `+`, the whole chain is the diagram
+that is added to the plot.
+
+## Setup
+
+``` r
+
+library(ggdiagram)
+library(ggplot2)
+library(lavaan)
+library(dplyr)
+my_font <- "Roboto Condensed"
+```
+
+## A first diagram
+
+Fit a model with lavaan, give the fit to
+[`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
+and add the result to a plot made with
+[`ggdiagram()`](https://wjschne.github.io/ggdiagram/reference/ggdiagram.md).
+
+``` r
+
+d <- HolzingerSwineford1939 |>
+  rename(V_1 = x1, V_2 = x2, V_3 = x3,
+         T_1 = x4, T_2 = x5, T_3 = x6,
+         S_1 = x7, S_2 = x8, S_3 = x9)
+
+model <- "
+Visual  =~ V_1 + V_2 + V_3
+Textual =~ T_1 + T_2 + T_3
+Speed   =~ S_1 + S_2 + S_3
+"
+
+fit <- cfa(model, data = d)
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  ob_path_diagram(fit, labels = replace_subscript_text)
+```
+
+![Three latent variables, Visual, Textual, and Speed, each with arrows
+to three observed indicators, labeled with standardized loadings, with
+variances and
+covariances.](lavaan-diagrams_files/figure-html/fig-cfa-1.png)
+
+Figure 1: A confirmatory factor analysis
+
+Observed variables are rounded squares (made with
+[`ob_observed()`](https://wjschne.github.io/ggdiagram/reference/sem_nodes.md)),
+and latent variables are circles (made with
+[`ob_latent()`](https://wjschne.github.io/ggdiagram/reference/sem_nodes.md)).
+The paths are labeled with standardized estimates. Each variable has a
+variance, and each pair of latent variables that lavaan allows to
+correlate has a covariance. `labels = replace_subscript_text` writes
+`V_1` with a subscript.
+
+The variables are placed in layers. The indicators form the bottom
+layer, and each latent variable is centered over the indicators that
+load on it most. The order of the variables comes from the model syntax,
+so writing the model in the order you want to read it gives a tidy
+diagram.
+
+## Kinds of models
+
+The models in this section are drawn with the defaults, to show how
+[`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
+lays out each kind of model.
+
+### Hierarchical models
+
+A higher-order factor goes one layer above the factors it explains.
+
+``` r
+
+model <- "
+g       =~ Visual + Textual + Speed
+Visual  =~ V_1 + V_2 + V_3
+Textual =~ T_1 + T_2 + T_3
+Speed   =~ S_1 + S_2 + S_3
+"
+fit_g <- cfa(model, data = d)
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  ob_path_diagram(fit_g, labels = replace_subscript_text)
+```
+
+![A general factor g above three factors, Visual, Textual, and Speed,
+each above three
+indicators.](lavaan-diagrams_files/figure-html/fig-hierarchical-1.png)
+
+Figure 2: A hierarchical factor model
+
+### Structural models
+
+When latent variables predict each other, they stay in one row above
+their indicators, ordered from predictors to outcomes. A path between
+latent variables that are not neighbors arcs over the ones in between.
+Here is the classic political democracy model from Bollen (1989):
+
+``` r
+
+model <- "
+ind60 =~ x1 + x2 + x3
+dem60 =~ y1 + y2 + y3 + y4
+dem65 =~ y5 + y6 + y7 + y8
+dem60 ~ ind60
+dem65 ~ ind60 + dem60
+"
+
+fit_sem <- sem(model, data = PoliticalDemocracy)
+
+ggdiagram(font_family = my_font, font_size = 14) +
+  ob_path_diagram(fit_sem)
+```
+
+![Three latent variables in a row, ind60, dem60, and dem65, each above
+its indicators, with regression paths from left to right and an arc from
+ind60 to dem65.](lavaan-diagrams_files/figure-html/fig-sem-1.png)
+
+Figure 3: A structural equation model, as drawn by default
+
+[Figure 10](#fig-sem-straight), below, rearranges this model so that
+every path is straight.
+
+### Path models
+
+Without latent variables, the diagram runs from left to right, from the
+variables with no predictors to the last outcome.
+
+``` r
+
+model <- "
+x4 ~ x1 + x2 + x3
+x7 ~ x4
+"
+fit_path <- sem(model, data = HolzingerSwineford1939)
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  ob_path_diagram(fit_path,
+               residuals = "none",
+               covariance = redefault(ob_covariance, looseness = 1))
+```
+
+![Three observed predictors, x1, x2, and x3, with paths to x4, which has
+a path to x7.](lavaan-diagrams_files/figure-html/fig-pathmodel-1.png)
+
+Figure 4: A path model
+
+The `direction` argument (`"up"`, `"right"`, `"down"`, or `"left"`) sets
+the direction from the first layer to the last for any model.
+
+### Growth models
+
+A latent growth model describes how scores change over time. Each
+person’s scores are fitted with a line, whose intercept (the level at
+the first occasion) and slope (the change from one occasion to the next)
+are latent variables. The loadings are fixed: 1 on every occasion for
+the intercept, and the time since the first occasion for the slope. The
+means of the intercept and slope, the average starting level and the
+average change, are often what the model is for, so they are written in
+the syntax (`i ~ 1` and `s ~ 1`), and
+[`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
+draws each as a triangle labeled `1` with a path to its variable,
+labeled with the mean.
+
+Because the loadings are fixed, the unstandardized estimates
+(`estimates = "est"`) are the ones to show: the loadings read as the
+model defines them, and the means and variances are in the units of the
+scores. Fixed values are shown as they are written in the syntax (`1`,
+`0`, `2`), and estimates with two decimals, so the two can be told
+apart. Every occasion loads on both the intercept and the slope, so the
+loadings cross; more room between the layers (`rank_sep`) gives their
+labels room.
+
+``` r
+
+model <- "
+i =~ 1*t1 + 1*t2 + 1*t3 + 1*t4
+s =~ 0*t1 + 1*t2 + 2*t3 + 3*t4
+i ~ 1
+s ~ 1
+"
+fit_growth <- growth(model, data = Demo.growth)
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  ob_path_diagram(
+    fit_growth,
+    estimates = "est",
+    sep = 0.2,
+    rank_sep = 3.2,
+    labels = c(
+      i = "Intercept",
+      s = "Slope",
+      t1 = "Time 1",
+      t2 = "Time 2",
+      t3 = "Time 3",
+      t4 = "Time 4"
+    )
+  )
+```
+
+![Intercept and Slope latent variables above four occasions, with fixed
+loadings, and a triangle for each of their
+means.](lavaan-diagrams_files/figure-html/fig-growth-1.png)
+
+Figure 5: A latent growth model, with the means of its intercept and
+slope
+
+Here scores start at 0.61 on average and rise by 1.01 per occasion. The
+intercepts that lavaan adds to the observed variables (fixed at 0 in a
+growth model) are not drawn, because they are not in the syntax;
+`intercepts = TRUE` draws them too, and `intercepts = FALSE` draws none.
+The intercept triangles are made by
+[`ob_intercept()`](https://wjschne.github.io/ggdiagram/reference/ob_intercept.md),
+and can be styled with the `intercept` argument, as the nodes are.
+
+### Models written as syntax
+
+[`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
+also takes lavaan model syntax, so you can draw a model before (or
+without) fitting it. Without coefficients, the paths are labeled with
+the names of their parameters, if the syntax names them, and are
+otherwise unlabeled. If every loading, regression, and covariance has a
+coefficient from −1 to 1, the coefficients are taken as standardized,
+and the model is completed with `model_complete()` from the
+[simstandard](https://wjschne.github.io/simstandard/) package, which
+adds the residual variances that make them so.
+
+``` r
+
+model <- "
+Visual  =~ v_1 * V_1 + v_2 * V_2 + v_3 * V_3
+Textual =~ t_1 * T_1 + t_2 * T_2 + t_3 * T_3
+Visual ~~ r * Textual
+"
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  ob_path_diagram(
+    model,
+    labels = replace_subscript_text,
+    path_labels = replace_subscript_text
+  )
+```
+
+![Two correlated latent variables, Visual and Textual, each with three
+indicators; the paths are labeled with the names of their parameters,
+with subscripts.](lavaan-diagrams_files/figure-html/fig-syntax-1.png)
+
+Figure 6: A model drawn from its syntax, with its parameters named
+
+Other coefficients (e.g., values above 1) label their paths as given,
+without completing the model.
+
+## Options of `ob_path_diagram()`
+
+### Estimates and significance
+
+By default, the labels are standardized estimates
+(`estimates = "std.all"`). Use `estimates = "est"` for unstandardized
+estimates, `"std.lv"` for estimates with standardized latent variables,
+or `"none"` for no labels. With `signif = TRUE`, stars mark estimates by
+their p-values.
+
+### Residuals
+
+Residual variances are drawn as double-headed arrows by default. With
+`residuals = "error"`, each variable with a residual gets an error node
+instead, labeled with the residual variance. With `residuals = "none"`,
+residuals are left out.
+
+``` r
+
+model <- "
+visual  =~ x1 + x2 + x3
+textual =~ x4 + x5 + x6
+"
+fit2 <- cfa(model, data = HolzingerSwineford1939)
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  ob_path_diagram(
+    fit2,
+    estimates = "est",
+    signif = TRUE,
+    residuals = "error",
+    sep = 1.5
+  )
+```
+
+![Two latent variables with three indicators each; each indicator has a
+small error node below it, and the estimates have significance
+stars.](lavaan-diagrams_files/figure-html/fig-errors-1.png)
+
+Figure 7: Unstandardized estimates with stars, and error nodes
+
+### Spacing
+
+Neighboring nodes in a layer are `sep` apart at their edges (0.4 by
+default), and neighboring layers are `rank_sep` apart (2.55), as in
+[`ob_array()`](https://wjschne.github.io/ggdiagram/reference/ob_array.md)
+and [`place()`](https://wjschne.github.io/ggdiagram/reference/place.md).
+Because these are distances between edges, larger shapes keep the same
+gaps. A layer gets more room where it needs it: where the variances of
+its middle variables go between them, and where the labels of paths
+would crowd. To set the distances between centers instead, give
+`spacing` and `rank_spacing`.
+
+### Labels
+
+The `labels` argument names the variables: a named vector (as in
+[Figure 5](#fig-growth)), or a function given every name that returns
+the labels, such as
+[`replace_subscript_text()`](https://wjschne.github.io/ggdiagram/reference/replace_subscript_text.md)
+or
+[`replace_greek_text()`](https://wjschne.github.io/ggdiagram/reference/replace_greek_text.md).
+`path_labels` does the same for the labels of paths, variances, and
+covariances (as in [Figure 6](#fig-syntax)). Labels can use markdown and
+HTML, as in all ggdiagram labels.
+
+``` r
+
+model <- "
+xi_1  =~ x_1 + x_2 + x_3
+eta_1 =~ y_1 + y_2 + y_3
+eta_1 ~ xi_1
+"
+d_greek <- d |>
+  rename(x_1 = V_1, x_2 = V_2, x_3 = V_3,
+         y_1 = T_1, y_2 = T_2, y_3 = T_3)
+fit_greek <- sem(model, data = d_greek)
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  ob_path_diagram(
+    fit_greek,
+    labels = \(x) replace_subscript_text(replace_greek_text(x))
+  )
+```
+
+![Latent variables xi 1 and eta 1, each with three indicators, and a
+regression path from xi 1 to eta
+1.](lavaan-diagrams_files/figure-html/fig-greek-1.png)
+
+Figure 8: Greek letters and subscripts from the names of variables
+
+### Shapes for each role
+
+The node shapes come from the functions in the `observed`, `latent`,
+`error`, and `intercept` arguments, and the paths from `path`,
+`variance`, and `covariance`. To style a whole role at once, give a
+version of the function with new defaults, made with
+[`redefault()`](https://wjschne.github.io/ggdiagram/reference/redefault.md).
+
+``` r
+
+ggdiagram(font_family = my_font, font_size = 14) +
+  ob_path_diagram(
+    fit2,
+    labels = c(
+      x1 = "Visual<br>Perception",
+      x2 = "Cubes",
+      x3 = "Lozenges",
+      x4 = "Paragraph<br>Comp.",
+      x5 = "Sentence<br>Comp.",
+      x6 = "Word<br>Meaning",
+      visual = "Spatial Ability",
+      textual = "Verbal Ability"
+    ),
+    observed = redefault(ob_observed, fill = "#DEEFEC", color = NA),
+    latent = redefault(ob_ellipse, fill = "#3B528B", color = NA, a = 2, b = 1),
+    path = redefault(connect, color = "gray30", resect = 2),
+    covariance = redefault(ob_covariance, arc_bend = 0.6)
+  ) |>
+  restyle("latent labels", color = "white", size = 22)
+```
+
+![Two latent variables drawn as dark blue ellipses with white labels,
+above light teal boxes for their
+indicators.](lavaan-diagrams_files/figure-html/fig-style-1.png)
+
+Figure 9: Node labels and styles for each role
+
+## Styling a diagram in one chain
+
+After
+[`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
+a diagram is changed in steps, each of which takes the diagram and
+returns it changed, so the steps can be piped one after another. Moving
+variables usually comes first, because the parts attached to them are
+redrawn where they go; restyling comes after. Settings given with
+[`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
+are kept when parts are redrawn, so the order matters less than it might
+seem.
+
+### Choosing parts
+
+The functions that change a diagram choose its parts with `id`, in any
+of these ways:
+
+| Choose | With | Example |
+|----|----|----|
+| A path, variance, or covariance | its id, in lavaan syntax | `"Speed =~ S_1"`, `"Visual ~~ Textual"` |
+| A variable | its name | `"Speed"`, `"S_1"` |
+| The label of one part | its id or name, then `" label"` | `"Speed =~ S_1 label"`, `"Speed label"` |
+| A kind of part | a keyword | `"loadings"`, `"regressions"`, `"latent variances"`, `"covariances"`, `"latent"`, `"observed"` |
+| A kind of label | a label keyword | `"latent labels"`, `"loading labels"`, `"variance labels"` |
+| Parts by their place in the model | a relationship selector | `loadings_of("Speed")`, `indicators_of("Speed")`, `paths_to("S_1")`, `variances_of(residual = FALSE)`, `loadings_of(primary = FALSE)` |
+| The labels of parts chosen by a selector | [`labels_of()`](https://wjschne.github.io/ggdiagram/reference/path_selectors.md) | `labels_of(loadings_of("Speed"))`, `labels_of(indicators_of("Speed"))` |
+| Paths by the pattern of their ids | a tidyselect helper | `starts_with("Speed =~")`, `ends_with("~~ S_1")` |
+| Names kept elsewhere | a variable, or a call | `my_ids`, `names(my_colors)` |
+
+Names, ids, keywords, and relationship selectors can be combined in
+[`c()`](https://rdrr.io/r/base/c.html), and a selector that gives
+variables can be given to another (e.g.,
+`indicators_of("Speed") |> paths_to()`). A setting with one value for
+each chosen part gives each part its own value, in the order chosen;
+otherwise every part gets the whole value. See
+[`?restyle`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
+and
+[`?path_selectors`](https://wjschne.github.io/ggdiagram/reference/path_selectors.md)
+for the full lists.
+
+### Moving variables
+
+To move a variable, use
+[`place()`](https://wjschne.github.io/ggdiagram/reference/place.md) with
+its name, `from` (another variable, or any shape or point), `where`, and
+`sep`, as with any other shape. Its paths, variance, and covariances are
+redrawn, and its variance turns away from the variables it is connected
+to.
+[`arrange_indicators()`](https://wjschne.github.io/ggdiagram/reference/arrange_indicators.md)
+puts a latent variable’s indicators in a row or column on one side of
+it. Here `ind60` moves above `dem60`, its indicators go to its left, and
+the variance of `dem60` turns to the west, so that every path is
+straight.
+
+``` r
+
+ggdiagram(font_family = my_font, font_size = 14) +
+  ob_path_diagram(fit_sem) |>
+  place("ind60", from = "dem60", where = "above", sep = 4) |>
+  arrange_indicators("ind60", where = "left", sep = 4) |>
+  restyle("dem60 ~~ dem60", where = "west")
+```
+
+![ind60 above dem60, with its indicators in a column to its left; dem60
+and dem65 in a row above their
+indicators.](lavaan-diagrams_files/figure-html/fig-sem-straight-1.png)
+
+Figure 10: The structural equation model, rearranged so that all paths
+are straight
+
+Several variables can be moved at once, each beside its own `from`, with
+one `where` and `sep` for all or one for each. Here the latent variables
+are arranged in a circle around a point, with their indicators above or
+below them. With `with = "indicators"`,
+[`place()`](https://wjschne.github.io/ggdiagram/reference/place.md)
+would carry each factor’s indicators along instead, and
+[`nudge()`](https://wjschne.github.io/ggdiagram/reference/nudge.md)
+moves variables by a distance.
+
+``` r
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  ob_path_diagram(fit, residuals = "none", labels = replace_subscript_text) |>
+  place(
+    "latent",
+    from = ob_point(),
+    where = c(90, 210, 330),
+    sep = 3
+  ) |>
+  restyle("observed", angle = rep(c(90, 210, 330), each = 3)) |>
+  arrange_indicators(
+    "latent",
+    where = c(90, 210, 330),
+    sep = 3.5,
+    between = .25
+  )  |>
+  align_labels(position = .45)
+
+  # arrange_indicators("latent", where = c("above", "below", "below"), sep = 3)
+```
+
+![Visual at the top with its indicators above it, and Textual and Speed
+at the lower left and lower right with their indicators below
+them.](lavaan-diagrams_files/figure-html/fig-place-1.png)
+
+Figure 11: The latent variables arranged in a circle
+
+### Restyling parts
+
+[`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
+changes the chosen parts. Paths, variances, and covariances are rebuilt
+with the new settings, which can be any argument of the function that
+made them
+([`connect()`](https://wjschne.github.io/ggdiagram/reference/connect.md),
+[`ob_variance()`](https://wjschne.github.io/ggdiagram/reference/ob_variance.md),
+or
+[`ob_covariance()`](https://wjschne.github.io/ggdiagram/reference/ob_covariance.md)),
+such as `looseness` or `linetype`, or any style, such as `color` or
+`linewidth`. Variables and labels take the properties of their shapes
+and labels.
+
+``` r
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  ob_path_diagram(fit, labels = replace_subscript_text) |>
+  restyle("latent variances", looseness = 1.3) |>
+  restyle(loadings_of("Speed"), color = "#A41E35", linewidth = 0.75) |>
+  restyle(indicators_of("Speed"), fill = "#FFF2E8") |>
+  restyle("Speed label", fontface = "bold")
+```
+
+![The three-factor model with the loadings of Speed in red and its
+indicators shaded, and taller variance loops on the latent
+variables.](lavaan-diagrams_files/figure-html/fig-restyle-1.png)
+
+Figure 12: Looser variances on the latent variables, and one factor’s
+loadings and indicators highlighted
+
+A vector of values gives each chosen part its own. Colors made with
+[`class_color()`](https://wjschne.github.io/ggdiagram/reference/class_color.md)
+can be made lighter, darker, or more transparent together, and picked
+out by name, so one set of colors can style several parts:
+
+``` r
+
+colors <- class_color(c(Visual = "#A41E35", Textual = "#AD7422", Speed = "#2B748E"))
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  ob_path_diagram(fit, labels = replace_subscript_text) |>
+  restyle("latent", fill = colors@transparentize(0.2), color = colors) |>
+  restyle("latent labels", color = colors@darken(0.2), fontface = "bold") |>
+  restyle(loadings_of("Visual"), color = colors["Visual"]) |>
+  restyle(loadings_of("Textual"), color = colors["Textual"]) |>
+  restyle(loadings_of("Speed"), color = colors["Speed"])
+```
+
+![The three-factor model with Visual in red, Textual in gold, and Speed
+in blue; each factor's node is a light tint of its color, and its label
+and loadings are darker
+shades.](lavaan-diagrams_files/figure-html/fig-colors-1.png)
+
+Figure 13: One color for each factor, on its node, label, and loadings
+
+The ends of a path or covariance can be set at an anchor of its node
+with `from` and `to`: a named point (e.g., `to = "north"`) or an angle
+(e.g., `from = degree(30)`).
+
+### Restyling each group of parts
+
+In [Figure 13](#fig-colors), the loadings of each factor took one
+[`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
+call each.
+[`restyle_each()`](https://wjschne.github.io/ggdiagram/reference/restyle_each.md)
+makes such repeated calls for you: it calls
+[`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
+once for each item of a set, and in `id` and the settings, `.x` stands
+for the item and `.y` for its name (as in
+[`purrr::imap()`](https://purrr.tidyverse.org/reference/imap.html)).
+Here the set is the named colors, so `.y` is the name of a factor and
+`.x` its color:
+
+``` r
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  ob_path_diagram(fit, labels = replace_subscript_text) |>
+  restyle_each(colors, .y, fill = .x@transparentize(0.2), color = .x) |>
+  restyle_each(colors, c(labels_of(.y), loadings_of(.y)), color = .x)
+```
+
+![The three-factor model with Visual in red, Textual in gold, and Speed
+in blue; each factor's node is a light tint of its color, and its label
+and loadings are in its
+color.](lavaan-diagrams_files/figure-html/fig-each-1.png)
+
+Figure 14: Each factor, its label, and its loadings in its own color,
+with one call
+
+The set can also be a style with an `id` for each item, made with
+[`ob_style()`](https://wjschne.github.io/ggdiagram/reference/ob_style.md).
+Then each style’s properties are set on the parts chosen for it, each
+only on the parts that take it: `fill` on the nodes, but not on the
+paths. Without `id`, each style restyles the part it is named for.
+
+The set can also be parts of the diagram, chosen as in
+[`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
+(e.g., `"latent"` or `indicators_of("Speed")`). Then `.x` is the part
+itself as the diagram has it at that step, so the settings can use its
+properties. When the parts are paths, variances, or covariances, `.from`
+and `.to` are the nodes each one joins. Here the factors are styled
+first; then the labels of each factor’s loadings and variances take the
+color of its node, and each covariance fades from the color of one
+factor to the other’s:
+
+``` r
+
+factor_styles <- ob_style(
+  id = c("Visual", "Textual", "Speed"),
+  color = c("#A41E35", "#AD7422", "#2B748E"),
+  fill = c("#F6E3E6", "#F7EEE4", "#E3F0F3")
+)
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  ob_path_diagram(fit, labels = replace_subscript_text) |>
+  restyle_each(
+    factor_styles,
+    c(.y,
+      indicators_of(.y),
+      loadings_of(.y),
+      variances_of(.y),
+      variances_of(indicators_of(.y)))) |>
+  restyle_each(
+    "latent", 
+    c(labels_of(loadings_of(.x)),
+      labels_of(variances_of(indicators_of(.x))),
+      labels_of(variances_of(.x))), 
+    color = .x@color) |>
+  restyle_each(
+    "covariances", 
+    gradient = c(.from@color, .to@color)) |> 
+  restyle("covariance labels", color = "gray30")
+```
+
+![The three-factor model in which each factor and its three indicators
+share a fill and border color, the labels of each factor's loadings and
+variances are in that color, and each covariance changes color from one
+factor's color to the
+other's.](lavaan-diagrams_files/figure-html/fig-each-style-1.png)
+
+Figure 15: Each factor and its indicators styled from a set of named
+styles, the labels of its paths in the color of its node, and
+covariances fading between the colors of the factors they join
+
+### Lining up labels
+
+The labels of loadings are lined up by default:
+[`align_labels()`](https://wjschne.github.io/ggdiagram/reference/align_labels.md)
+slides each along its path until the labels of paths between the same
+two layers sit at the same height. Use
+[`align_labels()`](https://wjschne.github.io/ggdiagram/reference/align_labels.md)
+to choose other paths, or to move the labels: `position` sets where
+along the paths they go (from 0 at the start to 1 at the end), and
+`value` sets the coordinate directly. The alignment stays with the
+diagram, so
+[`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
+and [`place()`](https://wjschne.github.io/ggdiagram/reference/place.md)
+keep it. To leave each label at the middle of its path, use
+`ob_path_diagram(align_loadings = FALSE)`, or
+`align_labels(dg, "loadings", position = NULL)` to remove the alignment
+later.
+
+``` r
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  ob_path_diagram(fit, labels = replace_subscript_text) |>
+  align_labels("loadings", position = 0.65)
+```
+
+![The three-factor model with the loading labels lined up about two
+thirds of the way down their
+paths.](lavaan-diagrams_files/figure-html/fig-align-1.png)
+
+Figure 16: Loading labels lined up nearer the indicators
+
+### Removing parts
+
+[`omit()`](https://wjschne.github.io/ggdiagram/reference/omit.md)
+removes paths, variances, or covariances, chosen as in
+[`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md).
+The rest of the diagram stays where it is.
+
+``` r
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  ob_path_diagram(fit, labels = replace_subscript_text) |>
+  omit(c("covariances", "observed variances"))
+```
+
+![The three-factor model with no covariances between the factors and no
+variances on the
+indicators.](lavaan-diagrams_files/figure-html/fig-omit-1.png)
+
+Figure 17: The factor model without its covariances and residual
+variances
+
+## Adding other objects
+
+The parts of a diagram are ordinary shapes, so other objects can be
+placed beside them. To refer to the diagram later in the same chain,
+assign it inside curly braces as it is added. Here a brace groups the
+speeded tests, and its label explains them:
+
+``` r
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  {
+    dg <- ob_path_diagram(
+      fit,
+      residuals = "none",
+      latent = redefault(ob_ellipse, a = 2, b = 1),
+      observed = redefault(ob_rectangle, height = 1.75, width = 2.5),
+      sep = 0.5,
+      rank_sep = 4,
+      labels = replace_subscript_text
+    )
+  } +
+  ob_brace(
+    dg@observed["S_3"]@southeast,
+    dg@observed["S_1"]@southwest,
+    offset = 0.3,
+    depth = 0.4,
+    label = "Speeded tests"
+  )
+```
+
+![The three-factor model with ellipses for factors and rectangles for
+indicators; a brace under the Speed indicators is labeled Speeded
+tests.](lavaan-diagrams_files/figure-html/fig-combine-1.png)
+
+Figure 18: A path diagram with a brace
+
+A rectangle (or ellipse) can be drawn around a group of nodes with
+`fit`. Here a shaded, rounded box frames the indicators of `Textual`.
+Added before the diagram, it is drawn behind it.
+
+``` r
+
+dg <- ob_path_diagram(fit, residuals = "none", labels = replace_subscript_text)
+
+verbal <- ob_rectangle(
+  fit = dg@observed[c("T_1", "T_2", "T_3")],
+  fit_sep = 0.15,
+  vertex_radius = 0.25,
+  color = NA,
+  fill = "gray90"
+)
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  verbal +
+  dg +
+  ob_label("Verbal tests") |>
+  place(verbal, where = "below", sep = 0.1)
+```
+
+![The three-factor model with a light gray rounded box behind the three
+Textual indicators, labeled Verbal tests below
+it.](lavaan-diagrams_files/figure-html/fig-fitnodes-1.png)
+
+Figure 19: A path diagram with the indicators of one factor framed
+
+## A complete example
+
+Putting the steps together, this chain draws the hierarchical model with
+descriptive names, one color for each factor, and each factor’s loadings
+in its color. The variances of the wide boxes are widened with `theta`,
+an argument of
+[`ob_variance()`](https://wjschne.github.io/ggdiagram/reference/ob_variance.md).
+
+``` r
+
+test_names <- c(
+  V_1 = "Visual<br>Perception",
+  V_2 = "Cubes",
+  V_3 = "Lozenges",
+  T_1 = "Paragraph<br>Comp.",
+  T_2 = "Sentence<br>Comp.",
+  T_3 = "Word<br>Meaning",
+  S_1 = "Addition",
+  S_2 = "Counting<br>Dots",
+  S_3 = "Curved<br>Capitals"
+)
+factor_colors <- class_color(c(
+  g = "gray20",
+  Visual = "#A41E35",
+  Textual = "#AD7422",
+  Speed = "#2B748E"
+))
+
+ggdiagram(font_family = my_font, font_size = 14) +
+  ob_path_diagram(
+    fit_g,
+    labels = c(
+      test_names,
+      Visual = "Spatial",
+      Textual = "Verbal",
+      g = "*g*"
+    ),
+    observed = redefault(
+      ob_rectangle,
+      width = 3.2,
+      height = 2,
+      vertex_radius = 0.2
+    ),
+    sep = 0.3
+  ) |>
+  restyle_each(
+    factor_colors,
+    c(
+      .y,
+      labels_of(.y),
+      variances_of(.y),
+      labels_of(variances_of(.y)),
+      loadings_of(.y),
+      indicators_of(.y),
+      labels_of(indicators_of(.y)),
+      variances_of(indicators_of(.y)),
+      labels_of(variances_of(indicators_of(.y)))
+    ),
+      color = .x
+  ) |>
+  restyle_each(factor_colors, 
+               c(.y, indicators_of(.y)), 
+               fill = .x@lighten(.2)) |>
+  restyle("latent variances", looseness = 1.2) |>
+  restyle("observed variances", theta = 70, looseness = 1.4) |>
+  restyle("latent labels", fontface = "bold", size = 18) |>
+  align_labels(position = .45)
+```
+
+![A general factor above three colored factors, Spatial, Verbal, and
+Speed, each above its tests with descriptive names; each factor's
+loadings are drawn in its
+color.](lavaan-diagrams_files/figure-html/fig-complete-1.png)
+
+Figure 20: A hierarchical model of cognitive abilities, styled in one
+chain
+
+## Under the hood
+
+The diagram is an `ob_path_diagram` object. Its parts are properties,
+which you read and change with `@`, as with any other ggdiagram object:
+
+| Property | Contents |
+|----|----|
+| `observed` | an `ob_ellipse` holding the observed variables |
+| `latent` | an `ob_circle` holding the latent variables |
+| `paths` | loadings and regressions |
+| `variances` | variances and residual variances |
+| `covariances` | covariances |
+| `errors`, `error_labels` | error nodes and their labels (with `residuals = "error"`) |
+| `intercepts` | intercept triangles and their paths |
+| `layout` | the position of each variable |
+| `variables` | each variable’s name, type, and role (indicator, factor, outcome, or predictor) |
+| `data` | the lavaan parameter table the diagram was made from |
+
+Every node has its variable’s name as its `id`, and every path,
+variance, and covariance has its id in lavaan syntax, so any part can be
+read or changed directly:
+
+``` r
+
+dg <- ob_path_diagram(fit)
+dg@latent["Speed"]@center
+#> ── <ob_point> 
+#> # A tibble: 1 × 2
+#>       x     y
+#>   <dbl> <dbl>
+#> 1   7.2  4.99
+dg@paths@id
+#> [1] "Visual =~ V_1"  "Visual =~ V_2"  "Visual =~ V_3"  "Textual =~ T_1"
+#> [5] "Textual =~ T_2" "Textual =~ T_3" "Speed =~ S_1"   "Speed =~ S_2"  
+#> [9] "Speed =~ S_3"
+```
+
+``` r
+
+dg@latent["Speed"]@fill <- "gray90"
+dg@paths@color <- ifelse(startsWith(dg@paths@id, "Speed =~"), "#A41E35", "gray75")
+
+ggdiagram(font_family = my_font, font_size = 16) + dg
+```
+
+![The three-factor model with the Speed node shaded and its loadings in
+red, and the other loadings in light
+gray.](lavaan-diagrams_files/figure-html/fig-edit-1.png)
+
+Figure 21: One factor highlighted by changing the diagram’s properties
+
+Changes made with `@` are not kept when parts are redrawn (e.g., by
+[`place()`](https://wjschne.github.io/ggdiagram/reference/place.md)), so
+for changes that should last, use
+[`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md).
+Moving a node with `@` (e.g.,
+`dg@observed["V_1"]@center <- ob_point(-6, 0)`) redraws its paths,
+variance, and covariances, as
+[`place()`](https://wjschne.github.io/ggdiagram/reference/place.md)
+does.
+
+## Current limits
+
+[`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
+draws models with one group and one level. It stops with a clear message
+for models with several groups or levels, composites (`<~`), or feedback
+loops, and it does not draw thresholds or defined parameters. Intercepts
+are drawn when they are written in the model syntax (or with
+`intercepts = TRUE`).
+
+In large models, labels of neighboring paths can crowd each other. More
+room (`sep` and `rank_sep`), labels lined up farther along their paths
+([`align_labels()`](https://wjschne.github.io/ggdiagram/reference/align_labels.md)),
+a larger figure, or smaller text can help. Very short paths get smaller
+arrowheads so that they are still drawn; to change the size of all
+arrowheads, use
+[`set_default_arrowhead_length()`](https://wjschne.github.io/ggdiagram/reference/arrowhead_length.md).

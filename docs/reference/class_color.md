@@ -39,7 +39,11 @@ class_color(
 
 - id:
 
-  character identifier
+  character identifier, one for each color. If not given, the names of
+  `color` are used, so that `class_color(c(a = "red", b = "blue"))["b"]`
+  is blue. Colors made from others with `@transparentize()`,
+  `@lighten()`, `@darken()`, or `[` keep their ids. The colors
+  themselves are unnamed (e.g., in `c(x)` and `x@color`).
 
 ## Value
 

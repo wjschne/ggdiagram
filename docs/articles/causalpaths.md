@@ -76,13 +76,10 @@ Code
 
 ``` r
 
-observed <- redefault(
-  ob_ellipse, 
-  m1 = 15)
 lb_observed <- redefault(
   ob_label, 
   size = 48, 
-  nudge_y = -0.15, 
+  nudge_y = -0.15,
   fill = NA)
 direct <- redefault(
   connect, 
@@ -92,9 +89,9 @@ lb_direct <- redefault(
   angle = 0, 
   position = 0.47)
 
-ggdiagram(font_family = my_font, font_size = 16) + 
-  {X <- observed(label = lb_observed("X"))} +
-  {Y <- observed(label = lb_observed("Y")) |> 
+ggdiagram(font_family = my_font, font_size = 16) +
+  {X <- ob_observed(label = lb_observed("X"))} +
+  {Y <- ob_observed(label = lb_observed("Y")) |>
     place(X,where = "right")} +
   direct(X,Y)
 ```
@@ -152,7 +149,7 @@ ln_color <- "gray40"
 lb_color <- "gray20"
 
 # Observed variable, label, and variance
-observed <- redefault(ob_ellipse,
+observed <- redefault(ob_observed,
                       a = 0.6,
                       m1 = 10,
                       color = ln_color)
@@ -171,7 +168,7 @@ var_observed <- redefault(ob_variance,
 
 # Error variable, label, and variance
 
-error <- redefault(ob_circle, color = ln_color, radius = 0.5)
+error <- redefault(ob_error, color = ln_color)
 
 
 lb_error <- redefault(ob_label, 
@@ -234,7 +231,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
                       distance(X@center,Yhat@center)) + 
       ob_point(0,-0.2),
     width = 1.2,
-    radius = unit(2, "pt"),
+    vertex_radius = unit(2, "pt"),
     fill = NA, 
     linewidth = 0.5,
     color = ln_color, 
@@ -383,7 +380,7 @@ my_fills <- viridis::viridis(n = 3, begin = 0.3, end = 0.6) |>
   c()
 
 ggdiagram(font_family = my_font, font_size = 16) +
-  {x <- ob_array(ob_ellipse(m1 = 8, 
+  {x <- ob_array(ob_observed(m1 = 8, 
                                color = NA,
                                fill = my_fills[2]), 
                     k = 6, 
@@ -437,16 +434,16 @@ ggdiagram(font_family = my_font, font_size = 16) +
           arrowhead_length = 7,
           arrow_head = arrowhead(),
           arrow_fins = arrowhead(),
-          label = ob_label("&phi;~12~",
+          label = ob_label("*\u03C6*~12~",
                            color = my_fills[2],
                            vjust = 0.5,
                            size = 14))} +
-  {ob_label(paste0("*&lambda;*~2", 1:6, "~"), 
+  {ob_label(paste0("*\u03bb*~2", 1:6, "~"), 
             intersection(f1x[6] + ob_point(1.2,0), f2x), 
             size = 14,
             label.padding = margin(),
             color = my_fills[3])} +
-  {ob_label(paste0("*&lambda;*~1", 1:6, "~"), 
+  {ob_label(paste0("*\u03bb*~1", 1:6, "~"), 
             intersection(f2x[1] + ob_point(-1.2,0), f1x), 
             size = 14,
             label.padding = margin(t = 2, l = 2),
@@ -454,12 +451,12 @@ ggdiagram(font_family = my_font, font_size = 16) +
   ob_variance(
     x = f1,
     color = my_fills[1],
-    label = ob_label("&phi;~11~", color = my_fills[1], size = 14)
+    label = ob_label("*\u03C6*~11~", color = my_fills[1], size = 14)
   ) +
   ob_variance(
     x = f2,
     color = my_fills[3],
-    label = ob_label("&phi;~22~", color = my_fills[3], size = 14)
+    label = ob_label("*\u03C6*~22~", color = my_fills[3], size = 14)
   ) +
   {u <- ob_circle(
     radius = 0.75,
@@ -481,7 +478,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
     theta = 65,
     looseness = 2.3,
     label = ob_label(
-      paste0("*&theta;*~", 1:6 * 11, "~"),
+      paste0("*\u03B8*~", 1:6 * 11, "~"),
       color = my_fills[2],
       label.margin = margin(),
       size = 12
@@ -513,7 +510,7 @@ Code
 
 ggdiagram(font_family = my_font) +
   # observed variables
-  {o <- ob_ellipse(m1 = 10, a = 0.6, color = NA) |>
+  {o <- ob_observed(m1 = 10, a = 0.6, color = NA) |>
       ob_array(5, sep = 0.2, fill = class_color(my_fills[2])@lighten(seq(0.6, 0.9, length.out = 5)))} +
   # principal components
   {pc <- ob_circle(fill = my_fills[c(1,3)], color = NA) |> 
@@ -576,9 +573,9 @@ Code
 
 ggdiagram(font_family = my_font, font_size = 16) +
   # Place a latent variable at the top
-  {l1 <- ob_circle(radius = 2)} +
+  {l1 <- ob_latent(radius = 2)} +
   # Place an array of observed variables below the circle
-  {o3 <- ob_ellipse(m1 = 9) |> 
+  {o3 <- ob_observed(m1 = 9) |> 
     place(from = l1, 
           where = "below", 
           sep = 2) |> 
@@ -591,7 +588,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
                     o3@north, 
                     resect = 2)} + 
   # Place error terms below each observed variable
-  {e3 <- ob_circle(radius = 0.75) |>
+  {e3 <- ob_error(radius = 0.75) |>
     place(o3,
           where = "below",
           sep = 0.85)} +
@@ -652,7 +649,8 @@ broad2indicator <- list(Gv = c(0.78, 0.84, 0.91),
 
 broad_variance <- 1 - g2broad ^ 2
 
-latent <- redefault(ob_circle, 
+latent <- redefault(ob_latent, 
+                    radius = 1,
                     color = NA)  
 
 lb_latent <- redefault(ob_label, 
@@ -660,7 +658,7 @@ lb_latent <- redefault(ob_label,
                             fill = NA, 
                             color = "white")
 
-observed <- redefault(ob_ellipse, 
+observed <- redefault(ob_observed, 
                            a = 0.5, 
                            b = 0.5, 
                            m1 = 10, 
@@ -1224,14 +1222,14 @@ clr <-   class_color(
 
 clr <- c("#6B4B5E", "#515E72", "#376E6E", "#487956", "#747C3F")
 
-observed <- redefault(ob_ellipse, m1 = 10, color = NA)
+observed <- redefault(ob_observed, m1 = 10, color = NA)
 lb_observed <- redefault(ob_label, fill = NA, color = "white", size = 24)
 lb_slope <- redefault(ob_label, fill = NA, color = "white", size = 18)
 
 random_slope <- redefault(ob_circle, color = NA, radius = 0.5)
 tau_covariance <- redefault(ob_covariance, 
                             linewidth = 0.5, 
-                            head_length = 4, 
+                            arrowhead_length = 4, 
                             resect = 1)
 
 latent_slope_line <- ob_line(slope = -0.8, intercept = 1.3)
@@ -1405,13 +1403,11 @@ Code
 color_x <- class_color(my_fills[1])
 color_y <- class_color(my_fills[3])
 color_xy <- class_color(my_fills[2])
-my_observed <- redefault(ob_ellipse,
-                         m1 = 15,
+my_observed <- redefault(ob_observed,
                          fill = color_x@lighten(0.85),
                          color = NA)
 
-my_latent <- redefault(ob_circle,
-                       radius = sqrt(4 / pi),
+my_latent <- redefault(ob_latent,
                          fill = color_x,
                          color = NA)
 
@@ -1430,7 +1426,7 @@ my_connect2 <- redefault(connect,
                          length_head = 5,
                          resect = 1,
                          color = color_x@lighten(0.70))
-my_error <- redefault(ob_circle,
+my_error <- redefault(ob_error,
                       radius = 0.35,
                       fill = color_x@lighten(0.7),
                       color = NA)

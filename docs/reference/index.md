@@ -10,12 +10,20 @@ Functions for creating shape objects
   : ob_arc class
 - [`ob_bezier()`](https://wjschne.github.io/ggdiagram/reference/ob_bezier.md)
   : The ob_bezier (i.e., bezier curve) class
+- [`ob_brace()`](https://wjschne.github.io/ggdiagram/reference/ob_brace.md)
+  : The ob_brace class
+- [`ob_function()`](https://wjschne.github.io/ggdiagram/reference/ob_function.md)
+  : The ob_function class
 - [`ob_circle()`](https://wjschne.github.io/ggdiagram/reference/ob_circle.md)
   : ob_circle class
 - [`ob_covariance()`](https://wjschne.github.io/ggdiagram/reference/ob_covariance.md)
   : Covariance object
 - [`ob_ellipse()`](https://wjschne.github.io/ggdiagram/reference/ob_ellipse.md)
   : ob_ellipse class
+- [`ob_observed()`](https://wjschne.github.io/ggdiagram/reference/sem_nodes.md)
+  [`ob_latent()`](https://wjschne.github.io/ggdiagram/reference/sem_nodes.md)
+  [`ob_error()`](https://wjschne.github.io/ggdiagram/reference/sem_nodes.md)
+  : Structural equation model nodes
 - [`ob_intercept()`](https://wjschne.github.io/ggdiagram/reference/ob_intercept.md)
   : ob_intercept
 - [`ob_label()`](https://wjschne.github.io/ggdiagram/reference/ob_label.md)
@@ -39,6 +47,8 @@ Functions for creating shape objects
   : Reuleaux polygon
 - [`ob_segment()`](https://wjschne.github.io/ggdiagram/reference/ob_segment.md)
   : ob_segment class
+- [`ob_star()`](https://wjschne.github.io/ggdiagram/reference/ob_star.md)
+  : The ob_star class
 - [`ob_variance()`](https://wjschne.github.io/ggdiagram/reference/ob_variance.md)
   : Variance object
 
@@ -50,6 +60,12 @@ Functions that alter shapes
   Move an object
 - [`place()`](https://wjschne.github.io/ggdiagram/reference/place.md) :
   Place an object a specified distance from another object
+- [`reflect()`](https://wjschne.github.io/ggdiagram/reference/reflect.md)
+  : Reflect an object in 2 dimensions
+- [`stretch()`](https://wjschne.github.io/ggdiagram/reference/stretch.md)
+  [`slant()`](https://wjschne.github.io/ggdiagram/reference/stretch.md)
+  [`transform_shape()`](https://wjschne.github.io/ggdiagram/reference/stretch.md)
+  : Stretch, slant, or transform an object in 2 dimensions
 - [`rescale()`](https://wjschne.github.io/ggdiagram/reference/rescale.md)
   : Rescale an object in 2 dimensions
 - [`resect()`](https://wjschne.github.io/ggdiagram/reference/resect.md)
@@ -64,6 +80,7 @@ Functions that compute information about shapes
 - [`circle_from_3_points()`](https://wjschne.github.io/ggdiagram/reference/circle_from_3_points.md)
   : Get a circle from 3 points
 - [`connect()`](https://wjschne.github.io/ggdiagram/reference/connect.md)
+  [`connect_elbow()`](https://wjschne.github.io/ggdiagram/reference/connect.md)
   : Arrow connect one shape to another
 - [`distance()`](https://wjschne.github.io/ggdiagram/reference/distance.md)
   : Calculate distance between 2 points
@@ -107,6 +124,47 @@ Functions for working with many shapes
 - [`unbind()`](https://wjschne.github.io/ggdiagram/reference/unbind.md)
   : unbind
 
+## Path diagrams
+
+Functions for drawing and changing path diagrams of lavaan models
+
+- [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
+  : Path diagrams from lavaan models
+- [`place_path_diagram`](https://wjschne.github.io/ggdiagram/reference/place_path_diagram.md)
+  : Move variables in a path diagram
+- [`arrange_indicators()`](https://wjschne.github.io/ggdiagram/reference/arrange_indicators.md)
+  : Arrange the indicators of latent variables beside them
+- [`align_labels()`](https://wjschne.github.io/ggdiagram/reference/align_labels.md)
+  : Line up the labels of paths in a path diagram
+- [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
+  : Change parts of a path diagram
+- [`restyle_each()`](https://wjschne.github.io/ggdiagram/reference/restyle_each.md)
+  : Restyle a path diagram once for each item
+- [`indicators_of()`](https://wjschne.github.io/ggdiagram/reference/path_selectors.md)
+  [`factors_of()`](https://wjschne.github.io/ggdiagram/reference/path_selectors.md)
+  [`predictors_of()`](https://wjschne.github.io/ggdiagram/reference/path_selectors.md)
+  [`outcomes_of()`](https://wjschne.github.io/ggdiagram/reference/path_selectors.md)
+  [`loadings_of()`](https://wjschne.github.io/ggdiagram/reference/path_selectors.md)
+  [`paths_to()`](https://wjschne.github.io/ggdiagram/reference/path_selectors.md)
+  [`paths_from()`](https://wjschne.github.io/ggdiagram/reference/path_selectors.md)
+  [`covariances_of()`](https://wjschne.github.io/ggdiagram/reference/path_selectors.md)
+  [`variances_of()`](https://wjschne.github.io/ggdiagram/reference/path_selectors.md)
+  [`errors_of()`](https://wjschne.github.io/ggdiagram/reference/path_selectors.md)
+  [`labels_of()`](https://wjschne.github.io/ggdiagram/reference/path_selectors.md)
+  : Choose parts of a path diagram by how they are related in the model
+- [`omit()`](https://wjschne.github.io/ggdiagram/reference/omit.md) :
+  Remove parts of a path diagram
+- [`ob_observed()`](https://wjschne.github.io/ggdiagram/reference/sem_nodes.md)
+  [`ob_latent()`](https://wjschne.github.io/ggdiagram/reference/sem_nodes.md)
+  [`ob_error()`](https://wjschne.github.io/ggdiagram/reference/sem_nodes.md)
+  : Structural equation model nodes
+- [`ob_intercept()`](https://wjschne.github.io/ggdiagram/reference/ob_intercept.md)
+  : ob_intercept
+- [`ob_variance()`](https://wjschne.github.io/ggdiagram/reference/ob_variance.md)
+  : Variance object
+- [`ob_covariance()`](https://wjschne.github.io/ggdiagram/reference/ob_covariance.md)
+  : Covariance object
+
 ## Angles
 
 Functions about angles
@@ -119,9 +177,9 @@ Functions about angles
 - [`intersection_angle()`](https://wjschne.github.io/ggdiagram/reference/intersection_angle.md)
   : Compute the angle of the intersection of two objects
 
-## Color
+## Color, shading, patterns, and shadows
 
-Functions about colors
+Functions about colors, and the fills and shadows of shapes
 
 - [`class_color()`](https://wjschne.github.io/ggdiagram/reference/class_color.md)
   : color class
@@ -129,6 +187,16 @@ Functions about colors
   : Surround TeX expression with a color command
 - [`mean_color()`](https://wjschne.github.io/ggdiagram/reference/mean_color.md)
   : Average across colors
+- [`shade_linear()`](https://wjschne.github.io/ggdiagram/reference/shade_linear.md)
+  [`shade_radial()`](https://wjschne.github.io/ggdiagram/reference/shade_linear.md)
+  [`shade_ball()`](https://wjschne.github.io/ggdiagram/reference/shade_linear.md)
+  : Shade shapes with color gradients
+- [`pattern_lines()`](https://wjschne.github.io/ggdiagram/reference/pattern_lines.md)
+  [`pattern_crosshatch()`](https://wjschne.github.io/ggdiagram/reference/pattern_lines.md)
+  [`pattern_dots()`](https://wjschne.github.io/ggdiagram/reference/pattern_lines.md)
+  : Fill shapes with lines or dots
+- [`shadow_drop()`](https://wjschne.github.io/ggdiagram/reference/shadow_drop.md)
+  : Draw a shadow under a shape
 
 ## Labels
 
@@ -144,6 +212,10 @@ Functions making and altering labels
   : ob_latex class
 - [`polar2just()`](https://wjschne.github.io/ggdiagram/reference/polar2just.md)
   : Convert hjust and vjust parameters from polar coordinates
+- [`replace_greek_text()`](https://wjschne.github.io/ggdiagram/reference/replace_greek_text.md)
+  : Replace names of Greek letters with Greek letters
+- [`replace_subscript_text()`](https://wjschne.github.io/ggdiagram/reference/replace_subscript_text.md)
+  : Replace subscripts written with a separator by subscripts
 - [`round_probability()`](https://wjschne.github.io/ggdiagram/reference/round_probability.md)
   : Probability rounding
 - [`signs_centered()`](https://wjschne.github.io/ggdiagram/reference/signs_centered.md)
@@ -154,11 +226,14 @@ Functions making and altering labels
 
 ## Arrowheads
 
-Functions for getting and setting the default arrowhead
+Functions for getting and setting the default arrowhead and its size
 
 - [`arrowhead()`](https://wjschne.github.io/ggdiagram/reference/arrowhead.md)
   [`set_default_arrowhead()`](https://wjschne.github.io/ggdiagram/reference/arrowhead.md)
   : Return default arrowhead
+- [`arrowhead_length()`](https://wjschne.github.io/ggdiagram/reference/arrowhead_length.md)
+  [`set_default_arrowhead_length()`](https://wjschne.github.io/ggdiagram/reference/arrowhead_length.md)
+  : Return or set the default size of arrowheads
 
 ## Plotting functions
 

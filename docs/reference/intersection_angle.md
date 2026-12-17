@@ -28,3 +28,12 @@ intersection_angle(x, y)
 
 [ob_angle](https://wjschne.github.io/ggdiagram/reference/ob_angle.md)
 object
+
+## Examples
+
+``` r
+l1 <- ob_line(slope = 1, intercept = 0)
+l2 <- ob_line(slope = -1, intercept = 2)
+intersection_angle(l1, l2)
+#> [1] "−90°"
+```

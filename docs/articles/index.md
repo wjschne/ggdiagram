@@ -1,26 +1,35 @@
 # Articles
 
-### All vignettes
+### Shapes
 
-- [Angles](https://wjschne.github.io/ggdiagram/articles/angles.md):
+- [Points](https://wjschne.github.io/ggdiagram/articles/points.md):
+- [Lines](https://wjschne.github.io/ggdiagram/articles/lines.md):
+- [Segments](https://wjschne.github.io/ggdiagram/articles/segments.md):
+- [Circles](https://wjschne.github.io/ggdiagram/articles/circles.md):
+- [Ellipses](https://wjschne.github.io/ggdiagram/articles/ellipses.md):
 - [Arcs and
   Wedges](https://wjschne.github.io/ggdiagram/articles/arcwedges.md):
-- [Repetition and
-  Automation](https://wjschne.github.io/ggdiagram/articles/automation.md):
+- [Rectangles](https://wjschne.github.io/ggdiagram/articles/rectangles.md):
+- [Polygons](https://wjschne.github.io/ggdiagram/articles/polygons.md):
 - [Bézier
   Curves](https://wjschne.github.io/ggdiagram/articles/bezier.md):
-- [Path
-  Diagrams](https://wjschne.github.io/ggdiagram/articles/causalpaths.md):
-- [Circles](https://wjschne.github.io/ggdiagram/articles/circles.md):
-- [Colors](https://wjschne.github.io/ggdiagram/articles/colors.md):
-- [Ellipses](https://wjschne.github.io/ggdiagram/articles/ellipses.md):
+- [Paths](https://wjschne.github.io/ggdiagram/articles/paths.md):
+
+### Techniques
+
+- [Angles](https://wjschne.github.io/ggdiagram/articles/angles.md):
+- [Transformations](https://wjschne.github.io/ggdiagram/articles/transformations.md):
+- [Repetition and
+  Automation](https://wjschne.github.io/ggdiagram/articles/automation.md):
+- [Colors, Shadings, and
+  Patterns](https://wjschne.github.io/ggdiagram/articles/colors.md):
+- [Styles](https://wjschne.github.io/ggdiagram/articles/styles.md):
 - [Equations with
   LaTeX](https://wjschne.github.io/ggdiagram/articles/equations.md):
-- [Using
-  ggdiagram](https://wjschne.github.io/ggdiagram/articles/ggdiagram.md):
-- [Lines](https://wjschne.github.io/ggdiagram/articles/lines.md):
-- [Paths](https://wjschne.github.io/ggdiagram/articles/paths.md):
-- [Points](https://wjschne.github.io/ggdiagram/articles/points.md):
-- [Polygons](https://wjschne.github.io/ggdiagram/articles/polygons.md):
-- [Rectangles](https://wjschne.github.io/ggdiagram/articles/rectangles.md):
-- [Segments](https://wjschne.github.io/ggdiagram/articles/segments.md):
+
+### Path diagrams
+
+- [Path
+  Diagrams](https://wjschne.github.io/ggdiagram/articles/causalpaths.md):
+- [Path Diagrams from lavaan
+  Models](https://wjschne.github.io/ggdiagram/articles/lavaan-diagrams.md):

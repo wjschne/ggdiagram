@@ -385,7 +385,9 @@ rc_props <- list(
             tidyr::nest(.by = group) |>
             dplyr::bind_cols(dl) |>
             tidyr::unnest(data) |>
-            data2shape(ob_point)
+            data2shape(ob_point) |>
+            # styles given here (e.g., color = "red") win
+            (\(p) rlang::inject(set_props(p, !!!rlang::list2(...))))()
         }
       }
     )

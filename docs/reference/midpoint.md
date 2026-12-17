@@ -32,3 +32,27 @@ midpoint(x, y, position = 0.5, ...)
 ## Value
 
 ob_point
+
+## Examples
+
+``` r
+p1 <- ob_point(0, 0)
+p2 <- ob_point(4, 2)
+midpoint(p1, p2)
+#> ── <ob_point> 
+#> # A tibble: 1 × 2
+#>       x     y
+#>   <dbl> <dbl>
+#> 1     2     1
+# A quarter of the way from p1 to p2
+midpoint(p1, p2, position = 0.25)
+#> ── <ob_point> 
+#> # A tibble: 1 × 2
+#>       x     y
+#>   <dbl> <dbl>
+#> 1     1   0.5
+# Between the edges of two circles
+c1 <- ob_circle(x = 0)
+c2 <- ob_circle(x = 5)
+ggdiagram() + c1 + c2 + midpoint(c1, c2)
+```

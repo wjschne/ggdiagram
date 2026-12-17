@@ -7,7 +7,11 @@ with an arrowhead on the end. If `arc_bend` is specified, an
 an arrowhead will be created instead. If `from_offset` or `to_offset`
 are specified, an
 [`ob_bezier`](https://wjschne.github.io/ggdiagram/reference/ob_bezier.md)
-with an arrowhead will be created.
+with an arrowhead will be created. If `route` is `"hv"`, `"vh"`,
+`"hvh"`, or `"vhv"`, an
+[`ob_path`](https://wjschne.github.io/ggdiagram/reference/ob_path.md)
+made of horizontal and vertical legs (an elbow connector) will be
+created.
 
 ## Usage
 
@@ -17,13 +21,16 @@ connect(
   to,
   ...,
   label = character(0),
+  label_sloped = TRUE,
   arc_bend = NULL,
   from_offset = NULL,
   to_offset = NULL,
+  route = c("straight", "hv", "vh", "hvh", "vhv"),
+  vertex_radius = numeric(0),
   alpha = numeric(0),
   arrow_head = the$arrow_head,
   arrow_fins = list(),
-  arrowhead_length = 7,
+  arrowhead_length = the$arrowhead_length,
   length_head = numeric(0),
   length_fins = numeric(0),
   color = character(0),
@@ -39,7 +46,39 @@ connect(
   stroke_color = character(0),
   stroke_width = numeric(0),
   style = S7::class_missing,
+  id = character(0)
+)
+
+connect_elbow(
+  from,
+  to,
+  ...,
+  label = character(0),
   label_sloped = TRUE,
+  arc_bend = NULL,
+  from_offset = NULL,
+  to_offset = NULL,
+  route = "hv",
+  vertex_radius = numeric(0),
+  alpha = numeric(0),
+  arrow_head = the$arrow_head,
+  arrow_fins = list(),
+  arrowhead_length = the$arrowhead_length,
+  length_head = numeric(0),
+  length_fins = numeric(0),
+  color = character(0),
+  lineend = numeric(0),
+  linejoin = numeric(0),
+  linewidth = numeric(0),
+  linewidth_fins = numeric(0),
+  linewidth_head = numeric(0),
+  linetype = numeric(0),
+  resect = numeric(0),
+  resect_fins = numeric(0),
+  resect_head = numeric(0),
+  stroke_color = character(0),
+  stroke_width = numeric(0),
+  style = S7::class_missing,
   id = character(0)
 )
 ```
@@ -59,10 +98,17 @@ connect(
   \<[`dynamic-dots`](https://rlang.r-lib.org/reference/dyn-dots.html)\>
   Arguments passed to
   [ob_style](https://wjschne.github.io/ggdiagram/reference/ob_style.md)
+  (e.g., `distort`, `force_arrow`, or `gradient`), which apply whether
+  the connector is a segment, an arc, or a Bezier curve.
 
 - label:
 
   A character, angle, or label object
+
+- label_sloped:
+
+  A logical value indicating whether the label should be sloped with the
+  curve
 
 - arc_bend:
 
@@ -85,6 +131,29 @@ connect(
   (ob_point or ob_polar) that is added to `to` to act as a control point
   in the bezier curve.
 
+- route:
+
+  How the connector runs: `"straight"` (the default), or in
+  horizontal (h) and vertical (v) legs, as with TikZ's `-|` and `|-`:
+  `"hv"` runs horizontally and then vertically, with one corner, `"vh"`
+  vertically and then horizontally, `"hvh"` horizontally, vertically
+  halfway between the objects, and horizontally again, and `"vhv"`
+  vertically, horizontally, and vertically. The route runs between the
+  objects' centers (a brace's tip, or a point), and is cut where it
+  leaves `from` and enters `to`, so the legs meet the shapes' sides.
+  Legs of zero length are dropped, so objects in line give a straight
+  connector. Cannot be combined with `arc_bend`, `from_offset`, or
+  `to_offset`. Labels on elbow connectors are upright unless
+  `label_sloped` is given.
+
+- vertex_radius:
+
+  Corner radius of an elbow connector (a `route` other than
+  `"straight"`), in plot units, as for the radius of a circle. Each
+  corner becomes a quarter circle, made smaller where a leg is too short
+  for it. Empty (the default) or 0 gives square corners. One value, or
+  one per connector.
+
 - alpha:
 
   numeric value for alpha transparency
@@ -103,7 +172,11 @@ connect(
   `length` parameter in ggarrow functions. Numeric values set the
   ornament size relative to the linewidth. A
   [grid::unit](https://rdrr.io/r/grid/unit.html) value sets the ornament
-  size in an absolute manner.
+  size in an absolute manner. Segments, paths, Bezier curves, arcs, and
+  connectors default to
+  [`arrowhead_length()`](https://wjschne.github.io/ggdiagram/reference/arrowhead_length.md),
+  which is 7 unless changed with
+  [`set_default_arrowhead_length()`](https://wjschne.github.io/ggdiagram/reference/arrowhead_length.md).
 
 - length_head:
 
@@ -177,23 +250,62 @@ connect(
 
   Gets and sets the styles associated with ob_beziers
 
-- label_sloped:
-
-  A logical value indicating whether the label should be sloped with the
-  curve
-
 - id:
 
   character string to identify object
 
 ## Value
 
-ob_segment
+An
+[`ob_segment`](https://wjschne.github.io/ggdiagram/reference/ob_segment.md),
+or an
+[`ob_arc`](https://wjschne.github.io/ggdiagram/reference/ob_arc.md),
+[`ob_bezier`](https://wjschne.github.io/ggdiagram/reference/ob_bezier.md)
+(or, between shapes, the
+[`ob_path`](https://wjschne.github.io/ggdiagram/reference/ob_path.md)
+left when it is cut at their edges), or
+[`ob_path`](https://wjschne.github.io/ggdiagram/reference/ob_path.md),
+as described above
 
 ## Details
+
+`connect_elbow()` is `connect()` with `route = "hv"`.
 
 If `color` and `gradient` are not specified, the connector is drawn with
 a color gradient from the color of the `from` object to the color of the
 `to` object. The color of an object is its `color`, or its `fill` if
 `color` is `NA`, or black if both are `NA`. If the two colors are
 identical, no gradient is used and the connector has that color.
+
+## Examples
+
+``` r
+c1 <- ob_circle(x = 0, label = "A")
+c2 <- ob_circle(x = 4, label = "B")
+# A segment between the edges of two circles
+ggdiagram() + c1 + c2 + connect(c1, c2)
+
+# An arc, and a Bezier curve that leaves c1 upward
+ggdiagram() +
+  c1 +
+  c2 +
+  connect(c1, c2, arc_bend = 0.5, color = "steelblue") +
+  connect(c1, c2, from_offset = ob_polar(degree(90), 2), color = "firebrick")
+
+# Elbow connectors
+a <- ob_rectangle(ob_point(0, 2), width = 2, height = 1, label = "A")
+b <- ob_rectangle(ob_point(c(3, 3), c(0, 4)), width = 1.5, height = 1,
+                  label = c("B", "C"))
+ggdiagram() +
+  a +
+  b +
+  connect_elbow(a, b[1]) +
+  connect(a, b[2], route = "vhv")
+
+# Rounded corners
+ggdiagram() +
+  a +
+  b +
+  connect_elbow(a, b[1], vertex_radius = 0.3) +
+  connect(a, b[2], route = "vhv", vertex_radius = 0.3)
+```

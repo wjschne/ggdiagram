@@ -37,3 +37,12 @@ map2_ob(.x, .y, .f, ..., .progress = FALSE)
 ## Value
 
 a ggdiagram object
+
+## Examples
+
+``` r
+top <- ob_circle(ob_point(1:3, 2), radius = 0.4)
+bottom <- ob_circle(ob_point(1:3, 0), radius = 0.4)
+# Connect each circle on top with the circle below it
+ggdiagram() + top + bottom + map2_ob(top, bottom, \(a, b) connect(a, b))
+```

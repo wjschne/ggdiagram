@@ -4,7 +4,8 @@ ggarrow does not accept
 [grid::linearGradient](https://rdrr.io/r/grid/patterns.html) patterns as
 colors. This geom lets ggarrow draw each arrow and then replaces the
 arrow's fill with a gradient running from its first point (fin) to its
-last point (head).
+last point (head). The colors change along the shaft only, so arrowheads
+and fins stay solid.
 
 ## Usage
 
@@ -63,8 +64,7 @@ geom_arrow_segment_gradient(
 
   - A string naming the stat. To give the stat as a string, strip the
     function name of the `stat_` prefix. For example, to use
-    [`stat_count()`](https://ggplot2.tidyverse.org/reference/geom_bar.html),
-    give the stat as `"count"`.
+    `stat_count()`, give the stat as `"count"`.
 
   - For more information and other ways to specify the stat, see the
     [layer
@@ -78,14 +78,13 @@ geom_arrow_segment_gradient(
   the display. The `position` argument accepts the following:
 
   - The result of calling a position function, such as
-    [`position_jitter()`](https://ggplot2.tidyverse.org/reference/position_jitter.html).
-    This method allows for passing extra arguments to the position.
+    `position_jitter()`. This method allows for passing extra arguments
+    to the position.
 
   - A string naming the position adjustment. To give the position as a
     string, strip the function name of the `position_` prefix. For
-    example, to use
-    [`position_jitter()`](https://ggplot2.tidyverse.org/reference/position_jitter.html),
-    give the position as `"jitter"`.
+    example, to use `position_jitter()`, give the position as
+    `"jitter"`.
 
   - For more information and other ways to specify the position, see the
     [layer
@@ -194,11 +193,10 @@ Gradients](https://observablehq.com/@mattdesl/perceptually-smooth-multi-color-li
 ## Examples
 
 ``` r
-library(ggplot2)
 d <- data.frame(x = c(0, 0), y = c(0, 1), xend = c(1, 1), yend = c(0.3, 0.9))
-ggplot(d) +
+ggplot2::ggplot(d) +
   geom_arrow_segment_gradient(
-    aes(x, y, xend = xend, yend = yend),
+    ggplot2::aes(x, y, xend = xend, yend = yend),
     gradient = c("#DEEFEC", "#AD7422", "#a41e35"),
     linewidth = 6,
     stroke_colour = NA

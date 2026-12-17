@@ -18,7 +18,9 @@ ob_bezier(
   alpha = numeric(0),
   arrow_head = S7::class_missing,
   arrow_fins = S7::class_missing,
-  arrowhead_length = numeric(0),
+  arrowhead_length = the$arrowhead_length,
+  distort = character(0),
+  force_arrow = logical(0),
   gradient = list(),
   length_head = numeric(0),
   length_fins = numeric(0),
@@ -81,7 +83,23 @@ ob_bezier(
   `length` parameter in ggarrow functions. Numeric values set the
   ornament size relative to the linewidth. A
   [grid::unit](https://rdrr.io/r/grid/unit.html) value sets the ornament
-  size in an absolute manner.
+  size in an absolute manner. Segments, paths, Bezier curves, arcs, and
+  connectors default to
+  [`arrowhead_length()`](https://wjschne.github.io/ggdiagram/reference/arrowhead_length.md),
+  which is 7 unless changed with
+  [`set_default_arrowhead_length()`](https://wjschne.github.io/ggdiagram/reference/arrowhead_length.md).
+
+- distort:
+
+  a character string associated with a ggarrow distort function (or a
+  custom distort function with a distort prefix). If the custom function
+  is `distort_mydistortion`, then the `distort` slot here should be
+  `"mydistortion"`.
+
+- force_arrow:
+
+  Force arrow to be drawn even if the segment, path, curve, or arc is
+  too short.
 
 - gradient:
 
@@ -112,7 +130,9 @@ ob_bezier(
 
 - fill:
 
-  character string for fill color
+  Stored with the curve but not drawn: ggarrow arrows have no fill. (In
+  [ob_arc](https://wjschne.github.io/ggdiagram/reference/ob_arc.md),
+  `fill` colors wedges and circular segments.)
 
 - lineend:
 
@@ -188,6 +208,15 @@ ob_point objects. When plotted, the ob_bezier function uses the
 bezier::bezier function to create the point coordinates of the curve and
 the ggarrow::geom_arrow function to create the geom.
 
+## Getting and setting properties
+
+The arguments are also properties of the object: get them with `@`
+(e.g., `obj@color`) and set them the same way (e.g.,
+`obj@color <- "red"`), except those marked *Read-only after creation.*
+(`x`, `y`, `xend`, and `yend` only set the coordinates of the object's
+points, and are not properties.) The additional properties are computed
+from the others and can only be read, except those marked *Settable.*
+
 ## Additional properties
 
 - `@aesthetics`:
@@ -211,8 +240,8 @@ the ggarrow::geom_arrow function to create the geom.
 - `@midpoint`:
 
   A function that selects 1 or more midpoints of the ob_bezier. The
-  `position` argument can be between 0 and 1. Additional arguments are
-  passed to `ob_point`.
+  `position` argument can be between 0 and 1, a fraction of each curve's
+  length. Additional arguments are passed to `ob_point`.
 
 - `@path`:
 
@@ -220,13 +249,21 @@ the ggarrow::geom_arrow function to create the geom.
 
 - `@point_at_x`:
 
-  A function that finds the point on each curve where x is equal to the
-  `x` argument.
+  A function that finds the points where the curves cross the vertical
+  line at the `x` argument. It returns one `ob_point` with every
+  crossing (curve by curve, then for each value of `x`, in order along
+  the curve), as
+  [`intersection()`](https://wjschne.github.io/ggdiagram/reference/intersection.md)
+  does. The `ob_point` is empty when no curve crosses.
 
 - `@point_at_y`:
 
-  A function that finds the point on each curve where y is equal to the
-  `y` argument.
+  A function that finds the points where the curves cross the horizontal
+  line at the `y` argument. It returns one `ob_point` with every
+  crossing (curve by curve, then for each value of `y`, in order along
+  the curve), as
+  [`intersection()`](https://wjschne.github.io/ggdiagram/reference/intersection.md)
+  does. The `ob_point` is empty when no curve crosses.
 
 - `@set_label_x`:
 
@@ -234,7 +271,8 @@ the ggarrow::geom_arrow function to create the geom.
   `position` argument can be between 0 and 1, indicating how far along
   on the first curve the x coordinate is selected. If the `x` argument
   is set, the `position` argument is overridden, and the x-coordinate is
-  set directly.
+  set directly. With neither, the x-coordinate of the first label's
+  center is used.
 
 - `@set_label_y`:
 
@@ -242,7 +280,8 @@ the ggarrow::geom_arrow function to create the geom.
   `position` argument can be between 0 and 1, indicating how far along
   on the first curve the y coordinate is selected. If the `y` argument
   is set, the `position` argument is overridden, and the y-coordinate is
-  set directly.
+  set directly. With neither, the y-coordinate of the first label's
+  center is used.
 
 - `@tibble`:
 
@@ -254,10 +293,9 @@ the ggarrow::geom_arrow function to create the geom.
 ``` r
 control_points <- ob_point(c(0,1,2,4), c(0,4,0,1))
 ob_bezier(control_points, color = "blue")
-#> 
 #> ── <ob_bezier> 
-#> # A tibble: 1 × 4
-#>   p          group color     n
-#>   <list>     <int> <chr> <dbl>
-#> 1 <ggdgr::_>     1 blue    101
+#> # A tibble: 1 × 5
+#>   p          group arrowhead_length color     n
+#>   <list>     <int>            <dbl> <chr> <dbl>
+#> 1 <ggdgr::_>     1                7 blue    101
 ```

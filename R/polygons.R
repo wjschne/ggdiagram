@@ -181,7 +181,9 @@ ob_polygon_props <- list(
           map_ob(s@segment, \(ss) {
             intersection(ss, sg)
           })[1]
-        })
+        }) |>
+          # styles given here (e.g., color = "red") are applied
+          (\(p) rlang::inject(set_props(p, !!!rlang::list2(...))))()
       }
     })
   ),

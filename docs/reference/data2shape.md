@@ -33,7 +33,6 @@ d <- data.frame(
   radius = c(0.25, 0.5))
 
 data2shape(d, ob_circle)
-#> 
 #> ── <ob_circle> 
 #> # A tibble: 2 × 5
 #>       x     y     r color fill       

@@ -19,7 +19,9 @@ ob_arc(
   alpha = numeric(0),
   arrow_head = list(),
   arrow_fins = list(),
-  arrowhead_length = numeric(0),
+  arrowhead_length = the$arrowhead_length,
+  distort = character(0),
+  force_arrow = logical(0),
   gradient = list(),
   length_head = numeric(0),
   length_fins = numeric(0),
@@ -34,6 +36,9 @@ ob_arc(
   resect = numeric(0),
   resect_fins = numeric(0),
   resect_head = numeric(0),
+  pattern = list(),
+  shade = list(),
+  shadow = list(),
   stroke_color = character(0),
   stroke_width = numeric(0),
   style = S7::class_missing,
@@ -57,7 +62,9 @@ ob_wedge(
   alpha = numeric(0),
   arrow_head = list(),
   arrow_fins = list(),
-  arrowhead_length = numeric(0),
+  arrowhead_length = the$arrowhead_length,
+  distort = character(0),
+  force_arrow = logical(0),
   gradient = list(),
   length_head = numeric(0),
   length_fins = numeric(0),
@@ -72,6 +79,9 @@ ob_wedge(
   resect = numeric(0),
   resect_fins = numeric(0),
   resect_head = numeric(0),
+  pattern = list(),
+  shade = list(),
+  shadow = list(),
   stroke_color = character(0),
   stroke_width = numeric(0),
   style = S7::class_missing,
@@ -95,7 +105,9 @@ ob_circular_segment(
   alpha = numeric(0),
   arrow_head = list(),
   arrow_fins = list(),
-  arrowhead_length = numeric(0),
+  arrowhead_length = the$arrowhead_length,
+  distort = character(0),
+  force_arrow = logical(0),
   gradient = list(),
   length_head = numeric(0),
   length_fins = numeric(0),
@@ -110,6 +122,9 @@ ob_circular_segment(
   resect = numeric(0),
   resect_fins = numeric(0),
   resect_head = numeric(0),
+  pattern = list(),
+  shade = list(),
+  shadow = list(),
   stroke_color = character(0),
   stroke_width = numeric(0),
   style = S7::class_missing,
@@ -190,7 +205,23 @@ ob_circular_segment(
   `length` parameter in ggarrow functions. Numeric values set the
   ornament size relative to the linewidth. A
   [grid::unit](https://rdrr.io/r/grid/unit.html) value sets the ornament
-  size in an absolute manner.
+  size in an absolute manner. Segments, paths, Bezier curves, arcs, and
+  connectors default to
+  [`arrowhead_length()`](https://wjschne.github.io/ggdiagram/reference/arrowhead_length.md),
+  which is 7 unless changed with
+  [`set_default_arrowhead_length()`](https://wjschne.github.io/ggdiagram/reference/arrowhead_length.md).
+
+- distort:
+
+  a character string associated with a ggarrow distort function (or a
+  custom distort function with a distort prefix). If the custom function
+  is `distort_mydistortion`, then the `distort` slot here should be
+  `"mydistortion"`.
+
+- force_arrow:
+
+  Force arrow to be drawn even if the segment, path, curve, or arc is
+  too short.
 
 - gradient:
 
@@ -265,6 +296,38 @@ ob_circular_segment(
   [grid::unit](https://rdrr.io/r/grid/unit.html) to shorten the arrow
   head.
 
+- pattern:
+
+  Lines or dots drawn over a shape's fill, made with
+  [`pattern_lines()`](https://wjschne.github.io/ggdiagram/reference/pattern_lines.md),
+  [`pattern_crosshatch()`](https://wjschne.github.io/ggdiagram/reference/pattern_lines.md),
+  or
+  [`pattern_dots()`](https://wjschne.github.io/ggdiagram/reference/pattern_lines.md)
+  (or a list of them, one per object). The name of a pattern (`"lines"`,
+  `"crosshatch"`, or `"dots"`) makes that pattern with its defaults.
+  Used by the same shapes as `shade`. Requires a graphics device that
+  supports clipping paths (e.g., ragg, svg, pdf).
+
+- shade:
+
+  A color gradient that fills a shape in place of `fill`, made with
+  [`shade_linear()`](https://wjschne.github.io/ggdiagram/reference/shade_linear.md)
+  or
+  [`shade_radial()`](https://wjschne.github.io/ggdiagram/reference/shade_linear.md)
+  (or a list of them, one per object). A character vector of colors is
+  the same as `shade_linear(colors)`. Used by circles, ellipses,
+  rectangles, polygons, regular polygons, stars, Reuleaux polygons,
+  intercepts, wedges, and circular segments (not by arcs drawn as
+  lines). Requires a graphics device that supports gradients (e.g.,
+  ragg, svg, pdf).
+
+- shadow:
+
+  A shadow drawn under a shape, made with
+  [`shadow_drop()`](https://wjschne.github.io/ggdiagram/reference/shadow_drop.md)
+  (or a list of them, one per object). `TRUE` makes a drop shadow with
+  the defaults. Used by the same shapes as `shade`.
+
 - stroke_color:
 
   Color of point border line
@@ -301,6 +364,15 @@ ob_circular_segment(
 ## Value
 
 ob_arc object
+
+## Getting and setting properties
+
+The arguments are also properties of the object: get them with `@`
+(e.g., `obj@color`) and set them the same way (e.g.,
+`obj@color <- "red"`), except those marked *Read-only after creation.*
+(`x`, `y`, `xend`, and `yend` only set the coordinates of the object's
+points, and are not properties.) The additional properties are computed
+from the others and can only be read, except those marked *Settable.*
 
 ## Additional properties
 
@@ -348,10 +420,10 @@ ob_arc object
 
   A function that puts hatch (tally) marks on arcs. Often used to
   indicate which arcs have the same angle. The `k` parameter controls
-  how many hatch marks to display. The `height` parameter controls how
-  long the hatch mark segment is. The `sep` parameter controls the
-  separation between hatch marks when `k > 2`. Additional parameters
-  sent to
+  how many hatch marks to display. The `height` parameter is the length
+  of each hatch mark (default 0.1), centered on the line. The `sep`
+  parameter controls the separation between hatch marks when `k > 2`.
+  Additional parameters sent to
   [`ob_segment`](https://wjschne.github.io/ggdiagram/reference/ob_segment.md).
 
 - `@length`:
@@ -414,21 +486,18 @@ ob_arc object
 
 ``` r
 ob_arc(start = degree(0), end = degree(60))
-#> 
 #> ── <ob_arc> 
-#> # A tibble: 1 × 7
-#>       x     y radius start   end     n type 
-#>   <dbl> <dbl>  <dbl> <dbl> <dbl> <int> <chr>
-#> 1     0     0      1     0    60   360 arc  
+#> # A tibble: 1 × 8
+#>       x     y radius start   end arrowhead_length     n type 
+#>   <dbl> <dbl>  <dbl> <dbl> <dbl>            <dbl> <int> <chr>
+#> 1     0     0      1     0    60                7   360 arc  
 ob_circular_segment(start = degree(120), end = degree(180))
-#> 
 #> ── <ob_arc> 
 #> # A tibble: 1 × 9
 #>       x     y radius start   end color fill      n type   
 #>   <dbl> <dbl>  <dbl> <dbl> <dbl> <chr> <chr> <int> <chr>  
 #> 1     0     0      1   120   180 NA    black   360 segment
 ob_wedge(start = degree(240), end = degree(300))
-#> 
 #> ── <ob_arc> 
 #> # A tibble: 1 × 9
 #>       x     y radius start   end color fill      n type 

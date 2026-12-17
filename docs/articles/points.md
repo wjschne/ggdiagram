@@ -1,91 +1,178 @@
 # Points
 
+Every shape in ggdiagram is placed, measured, and connected by its
+points: a circle has a center, a rectangle has corners, and an arrow
+runs from one point to another. This article shows how to make points,
+label them, move them, and get them from other shapes. The same ideas
+return in every other article.
+
 ## Setup
 
-### Packages
+Because coordinates matter here, the plots in this article keep a grid.
+[`ggdiagram()`](https://wjschne.github.io/ggdiagram/reference/ggdiagram.md)
+starts the plot, with a theme and fixed limits:
 
 ``` r
 
 library(ggdiagram)
 library(ggplot2)
-library(dplyr)
-library(ggtext)
-library(ggarrow)
-library(arrowheadr)
+
+bp <- ggdiagram(font_family = my_font, font_size = 16, theme_function = theme_minimal) +
+  scale_x_continuous(limits = c(-4, 4)) +
+  scale_y_continuous(limits = c(-4, 4))
 ```
 
-### Base Plot
+## Making points
 
-To avoid repetitive code, we make a base plot:
+[`ob_point()`](https://wjschne.github.io/ggdiagram/reference/ob_point.md)
+makes a point from its *x* and *y* coordinates. Styles such as `color`,
+`size`, and `shape` can be set when it is made.
 
 ``` r
 
+p1 <- ob_point(1, 2, color = "#A41E35")
+p2 <- ob_point(3, -1, color = "#2B748E", size = 4)
 
-my_font <- "Roboto Condensed"
-my_font_size <- 20
-my_point_size <- 2
-
-
-# my_colors <- viridis::viridis(2, begin = .25, end = .5)
-my_colors <- c("#3B528B", "#21908C")
-
-theme_set(
-  theme_minimal(
-    base_size = my_font_size,
-    base_family = my_font) +
-    theme(axis.title.y = element_text(angle = 0, vjust = 0.5)))
-
-bp <- ggdiagram(
-  font_family = my_font,
-  font_size = my_font_size,
-  point_size = my_point_size,
-  linewidth = 0.5,
-  theme_function = theme_minimal,
-  axis.title.x =  element_text(face = "italic"),
-  axis.title.y = element_text(
-    face = "italic",
-    angle = 0,
-    hjust = 0.5,
-    vjust = 0.5)) +
-  scale_x_continuous(labels = signs_centered,
-                     limits = c(-4, 4)) +
-  scale_y_continuous(labels = signs::signs,
-                     limits = c(-4, 4))
-```
-
-## Points
-
-Points have x and y coordinates.
-
-``` r
-
-p1 <- ob_point(1, 2, color = "firebrick")
-p2 <- ob_point(3, 4, color = "royalblue3")
-
-bp + 
-  p1 + 
+bp +
+  p1 +
   p2
 ```
 
-![](points_files/figure-html/fig-points-1.png)
+![A grid with a red point at (1, 2) and a larger blue point at (3,
+-1).](points_files/figure-html/fig-points-1.png)
 
-Figure 1: Creating points
+Figure 1: Two points
 
-## Polar Coordinates
-
-A point’s x and y coordinates can be specified in polar coordinates
-
-- `@r`: The distance from the origin to the point (i.e., the vector’s
-  magnitude)
-- `@theta`: The angle (in radians) from the line on the x-axis to the
-  line containing the vector.
+An `ob_point` can hold many points. Arguments of length 1 are recycled,
+as in a data frame, and `[` picks points out by position or by `id`:
 
 ``` r
 
-p2@x
-#> [1] 3
-p2@y
-#> [1] 4
+pts <- ob_point(
+  x = c(-3, -1.5, 0, 1.5, 3),
+  y = c(-2, -1, 0.5, 2, 3.5),
+  color = rep(c("#A41E35", "#2B748E"), length.out = 5),
+  id = c("a", "b", "c", "d", "e")
+)
+
+pts[2]@x
+#> [1] -1.5
+pts["d"]@y
+#> [1] 2
+
+bp +
+  pts
+```
+
+![Five points along a rising curve, from (-3, -2) to (3, 3.5), in two
+alternating colors.](points_files/figure-html/fig-many-1.png)
+
+Figure 2: Five points made with one call
+
+## Labeling points
+
+`@label()` makes a label at each point. With `plot_point = TRUE`, the
+points are drawn too. By default, each label is centered on its point;
+`polar_just` moves it away in a direction, here 1.5 label-widths to the
+northwest:
+
+``` r
+
+bp +
+  pts@label(
+    label = c("A", "B", "C", "D", "E"),
+    plot_point = TRUE,
+    polar_just = ob_polar(degree(135), r = 1.5)
+  )
+```
+
+![The five points, each labeled with a letter above and to its
+left.](points_files/figure-html/fig-label-1.png)
+
+Figure 3: Labeled points
+
+By default, `@label()` writes the point’s coordinates.
+
+## Moving points
+
+Points can be added and subtracted like vectors, and multiplied or
+divided by numbers:
+
+``` r
+
+p1 <- ob_point(2, 3)
+p2 <- ob_point(2, 1)
+p1 + p2
+#> ── <ob_point> 
+#> # A tibble: 1 × 2
+#>       x     y
+#>   <dbl> <dbl>
+#> 1     4     4
+p1 - p2
+#> ── <ob_point> 
+#> # A tibble: 1 × 2
+#>       x     y
+#>   <dbl> <dbl>
+#> 1     0     2
+p2 * 2
+#> ── <ob_point> 
+#> # A tibble: 1 × 2
+#>       x     y
+#>   <dbl> <dbl>
+#> 1     4     2
+```
+
+[`ob_polar()`](https://wjschne.github.io/ggdiagram/reference/ob_point.md)
+makes a point from a distance and an angle. Adding it to a point moves
+that point by the distance in the direction of the angle, which is how
+one point is placed relative to another:
+`p + ob_polar(degree(30), r = 2)` is the point 2 units from `p` at 30°.
+
+``` r
+
+p <- ob_point(0, 0)
+q <- p + ob_polar(degree(c(0, 90, 210)), r = 2, color = "#2B748E")
+
+bp +
+  ob_segment(p, q, color = "gray60") +
+  p +
+  q@label(c("0°", "90°", "210°"), plot_point = TRUE,
+          polar_just = ob_polar(degree(c(0, 90, 210)), r = 1.5)) +
+  midpoint(q[1], q[2], color = "#A41E35")
+```
+
+![A black point at the origin with three points 2 units away at 0, 90,
+and 210 degrees, connected to it by gray segments; a small point lies
+halfway between the two at 0 and 90
+degrees.](points_files/figure-html/fig-move-1.png)
+
+Figure 4: Points 2 units from a point at three angles, and the midpoint
+between two of them
+
+[`midpoint()`](https://wjschne.github.io/ggdiagram/reference/midpoint.md)
+finds the point between two points (halfway, unless `position` says
+otherwise), and
+[`rotate()`](https://wjschne.github.io/ggdiagram/reference/rotate.md)
+turns points about the origin (or about a point given in `origin`):
+
+``` r
+
+rotate(ob_point(1, 0), degree(90))
+#> ── <ob_point> 
+#> # A tibble: 1 × 2
+#>       x     y
+#>   <dbl> <dbl>
+#> 1     0     1
+```
+
+## Polar coordinates
+
+Every point also has polar coordinates: `@r` is its distance from the
+origin, and `@theta` is the angle from the positive *x*-axis.
+
+``` r
+
+p2 <- ob_point(3, 4)
 p2@r
 #> [1] 5
 p2@theta
@@ -96,371 +183,175 @@ Code
 
 ``` r
 
-
 bp +
-  coord_equal(xlim = c(-p2@r, p2@r), 
-              ylim = c(-p2@r, p2@r)) +
-  scale_x_continuous(breaks = -10:10, 
-                     minor_breaks = NULL, 
-                     labels = signs_centered) +
-  scale_y_continuous(breaks = -10:10, 
-                     minor_breaks = NULL, 
-                     labels = signs::signs) +
-  ob_circle(radius = p2@r) +
-  p2@label(plot_point = TRUE, 
-           size = 16,
-           polar_just = ob_polar(p2@theta, r = 1.5)) +
-  ob_segment(p1 = ob_point(), 
-          p2 = p2, 
-          label = ob_label(paste0("*r* = ", round(p2@r, 2)),
-                           size = 16,
-                           vjust = 0)) + 
-   ob_arc(
-     end = p2@theta,
-     color = "royalblue3",
-     label = ob_label(
-       paste0("&theta; = ", 
-              degree(p2@theta)),
-       size = 16,
-        color = "royalblue3"))
+  ob_circle(radius = p2@r, color = "gray60") +
+  ob_segment(ob_point(), p2, label = paste0("*r* = ", p2@r)) +
+  ob_arc(end = p2@theta, radius = 1, color = "#2B748E",
+         label = paste0("&theta; = ", round(p2@theta@degree), "°")) +
+  p2@label(plot_point = TRUE, polar_just = ob_polar(p2@theta, r = 1.5)) +
+  scale_x_continuous(limits = c(-5.5, 5.5)) +
+  scale_y_continuous(limits = c(-5.5, 5.5))
 ```
 
-![](points_files/figure-html/fig-polar-1.png)
+![A circle of radius 5 centered on the origin; a segment labeled r = 5
+runs from the origin to the point (3, 4), and an arc near the origin
+marks the angle of about 53
+degrees.](points_files/figure-html/fig-polar-1.png)
 
-Figure 2: Polar Coordinates
+Figure 5: The polar coordinates of the point (3, 4)
 
-A point can be created with polar coordinates with `ob_polar` function:
+A numeric angle is taken as radians.
+[`degree()`](https://wjschne.github.io/ggdiagram/reference/ob_angle.md),
+[`radian()`](https://wjschne.github.io/ggdiagram/reference/ob_angle.md),
+and
+[`turn()`](https://wjschne.github.io/ggdiagram/reference/ob_angle.md)
+make angles in other units, and an angle prints in degrees:
 
 ``` r
 
-ob_polar(r = 5, theta = degree(60))
-#> 
-#> ── <ob_polar>
+ob_polar(degree(60), r = 5)
+#> ── <ob_polar> 
 #> # A tibble: 1 × 2
 #>       x     y
 #>   <dbl> <dbl>
 #> 1   2.5  4.33
-```
-
-If the angle is numeric instead of an angle, it is assumed to be in
-radians.
-
-``` r
-
-ob_polar(r = 1, theta = pi)@theta
+ob_polar(pi, r = 1)@theta
 #> [1] "π"
 ```
 
-## Convert to tibble
+## Points that shapes give you
 
-This will extract any styles that have been set.
-
-``` r
-
-get_tibble(ob_point(1,2, 
-                 color = "red", 
-                 shape = 16))
-#> # A tibble: 1 × 4
-#>       x     y color shape
-#>   <dbl> <dbl> <chr> <dbl>
-#> 1     1     2 red      16
-```
-
-As a convenience, the tibble associated with the point object can be
-accessed with the `@tibble` property.
+Shapes have points as properties, and functions that find points on
+them. These are the points that diagrams are built from:
 
 ``` r
 
-ob_point(1:5,2, 
-      color = "blue", 
-      shape = 1:5)@tibble
-#> # A tibble: 5 × 4
-#>       x     y color shape
-#>   <int> <dbl> <chr> <int>
-#> 1     1     2 blue      1
-#> 2     2     2 blue      2
-#> 3     3     2 blue      3
-#> 4     4     2 blue      4
-#> 5     5     2 blue      5
+c1 <- ob_circle(ob_point(-2, 0), radius = 1.5)
+r1 <- ob_rectangle(ob_point(2.5, 0), width = 2, height = 3)
+s1 <- ob_segment(r1@center, c1@center, color = "gray60")
+hit <- intersection(s1, c1)
+
+bp +
+  c1 + r1 + s1 +
+  c1@center@label("center", plot_point = TRUE, polar_just = ob_polar(degree(240), 1.5)) +
+  c1@point_at(degree(60))@label("60°", plot_point = TRUE, polar_just = ob_polar(degree(60), 1.5)) +
+  r1@north@label("north", plot_point = TRUE, vjust = -0.4) +
+  r1@northeast@label("northeast", plot_point = TRUE, hjust = 0, nudge_x = 0.1) +
+  hit@label("intersection", plot_point = TRUE, color = "#A41E35", polar_just = ob_polar(degree(300), 1.5))
 ```
 
-## Methods
+![A circle on the left and a rectangle on the right; points mark the
+circle's center, a point on the circle at 60 degrees, the rectangle's
+north side and northeast corner, and where a segment from the
+rectangle's center crosses the
+circle.](points_files/figure-html/fig-shapepoints-1.png)
 
-### Arithmetic
+Figure 6: Points from a circle, a rectangle, and where a segment crosses
+the circle
 
-Points can be added and subtracted:
+See the articles on
+[circles](https://wjschne.github.io/ggdiagram/articles/circles.md),
+[rectangles](https://wjschne.github.io/ggdiagram/articles/rectangles.md),
+and [lines](https://wjschne.github.io/ggdiagram/articles/lines.md) for
+the points each shape gives.
+
+## Measuring
+
+[`distance()`](https://wjschne.github.io/ggdiagram/reference/distance.md)
+measures from a point to another point, or to the nearest point of a
+line or a circle’s edge:
 
 ``` r
 
 p1 <- ob_point(2, 3)
-p2 <- ob_point(2, 1)
-p3 <- p1 + p2
-p3
-#> 
-#> ── <ob_point>
-#> # A tibble: 1 × 2
-#>       x     y
-#>   <dbl> <dbl>
-#> 1     4     4
-p3 - p2
-#> 
-#> ── <ob_point>
-#> # A tibble: 1 × 2
-#>       x     y
-#>   <dbl> <dbl>
-#> 1     2     3
-```
-
-Points can be scaled with constants
-
-``` r
-
-p2 * 2
-#> 
-#> ── <ob_point>
-#> # A tibble: 1 × 2
-#>       x     y
-#>   <dbl> <dbl>
-#> 1     4     2
-p3 / 4
-#> 
-#> ── <ob_point>
-#> # A tibble: 1 × 2
-#>       x     y
-#>   <dbl> <dbl>
-#> 1     1     1
-```
-
-The *x* and *y* coordinates can be scaled separately with other points:
-
-``` r
-
-p1 / p3
-#> 
-#> ── <ob_point>
-#> # A tibble: 1 × 2
-#>       x     y
-#>   <dbl> <dbl>
-#> 1   0.5  0.75
-p1 * p3
-#> 
-#> ── <ob_point>
-#> # A tibble: 1 × 2
-#>       x     y
-#>   <dbl> <dbl>
-#> 1     8    12
-```
-
-## Distance
-
-The distance between two points:
-
-``` r
-
+p2 <- ob_point(-1, -1)
 distance(p1, p2)
-#> [1] 2
-```
+#> [1] 5
 
-The shortest distance from a point to a line:
-
-``` r
-
-l1 <- ob_line(slope = 1, 
-           intercept = 2)
+l1 <- ob_line(slope = 1, intercept = 2)
 distance(p1, l1)
 #> [1] 0.7071068
-```
 
-The shortest distance from a point to a circle’s edge:
-
-``` r
-
-c1 <- ob_circle(center = ob_point(-1, -1), radius = 2)
-p1 <- c1@center + ob_polar(
-  r = c1@radius * 1, 
-  theta = degree(115), 
-  color = "royalblue3")
-
-p2 <- c1@center + ob_polar(
-  r = c1@radius * 2, 
-  theta = degree(45), 
-  color = "firebrick4")
-
-p3 <- c1@center + ob_polar(
-  r = c1@radius * 0.3, 
-  theta = degree(190), 
-  color = "orchid4")
-
-
-# p1 is on circle, so its distance is 0
+c1 <- ob_circle(radius = 2)
 distance(p1, c1)
-#> [1] 0
-# p2 is outside the circle
-distance(p2, c1)
-#> [1] 2
-# p3 is inside the circle
-distance(p3, c1)
-#> [1] 1.4
+#> [1] 1.605551
 ```
 
-Code
+To draw the distance from a point to a circle, find the point on the
+circle in the direction of the point:
 
 ``` r
 
-intersect_c1_p2 <- c1@point_at((p2 - c1@center)@theta)
-
-seg_style <- ob_style(
-  arrowhead_length = 7,
-  arrow_head = arrowhead(),
-  arrow_fins = arrowhead(),
-  resect = unit(5, "pt")
-)
-
-seg_c1_p2 <- ob_segment(
-  intersect_c1_p2,
-  p2,
-  style = seg_style,
-  label = scales::number(distance(intersect_c1_p2, p2), 0.1))
-
-intersect_c1_p3 <- c1@point_at((p3 - c1@center)@theta)
-
-seg_c1_p3 <- ob_segment(
-  intersect_c1_p3,
-  p3,
-  color = p3@color,
-  label = scales::number(distance(intersect_c1_p3, p3), 0.1),
-  style = seg_style)
-
-p_labels <- subscript("P", 1:3)
+nearest <- c1@point_at(p1@theta)
 
 bp +
   c1 +
-  p1@label(label = p_labels[1],
-           plot_point = TRUE,
-           polar_just = ob_polar(
-             theta = (p1 - c1@center)@theta,
-             r = 1.3)) +
-  seg_c1_p2 +
-  seg_c1_p2@midpoint(c(0, 1)) +
-  seg_c1_p2@midpoint(1)@label(
-    label = p_labels[2],
-    polar_just = ob_polar(theta = seg_c1_p3@line@angle, 1.5)) +
-  seg_c1_p3 +
-  seg_c1_p3@midpoint(c(0, 1)) +
-  seg_c1_p3@midpoint(c(1))@label(
-    label = p_labels[3],
-    polar_just = ob_polar(theta = seg_c1_p3@line@angle, 1.5))
+  p1 +
+  nearest +
+  ob_segment(nearest, p1, color = "#A41E35",
+             label = round(distance(p1, c1), 2))
 ```
 
-![](points_files/figure-html/fig-pointcircle-1.png)
+![A circle of radius 2 at the origin and a point at (2, 3) outside it; a
+segment from the circle's edge to the point is labeled with its length,
+1.61.](points_files/figure-html/fig-distance-1.png)
 
-Figure 3: Point to Circle Distances
-
-## Convert points to geoms
-
-The `as.geom` function is called implicitly whenever a point object is
-added to a ggplot.
-
-``` r
-
-pts <- ob_point(
-  x = c(3, 2),
-  y = c(4, 3),
-  color = c("red", "blue"),
-  size = c(3, 6)
-)
-
-ggplot() +
-  pts
-```
-
-![](points_files/figure-html/fig-pts-1.png)
-
-Figure 4
-
-This is equivalent to
-
-``` r
-
-ggplot() +
-  as.geom(pts)
-```
-
-![](points_files/figure-html/fig-asgeom-1.png)
-
-Figure 5
-
-And this is equivalent to
-
-``` r
-
-ggplot() +
-  geom_point(
-    aes(
-      x,
-      y,
-      color = I(color),
-      size = I(size)),
-    data = get_tibble_defaults(pts))
-```
-
-![](points_files/figure-html/fig-geompoint-1.png)
-
-Figure 6
-
-That is, any style information that can be mapped will be handled via
-the `I` (identity) function in the mapping statement (`aes`).
-
-Calling the `as.geom` function directly is useful for overriding any
-style information in the points.
-
-``` r
-
-ggplot() +
-  as.geom(pts,
-          stroke = 1.5,
-          fill = "yellow",
-          shape = "triangle filled")
-```
-
-![](points_files/figure-html/fig-yellowtriangle-1.png)
-
-Figure 7
-
-This is equivalent to
-
-``` r
-
-ggplot() +
-  geom_point(
-    aes(x = x,
-        y = y,
-        size = I(size),
-        color = I(color)),
-    stroke = 1.5,
-    fill = "yellow",
-    shape = "triangle filled",
-    data = pts@tibble
-  )
-```
-
-![](points_files/figure-html/fig-yellowtriangle_geom-1.png)
-
-Figure 8
+Figure 7: The distance from a point to a circle’s edge
 
 ## Bounding box
 
-It is possible to find the rectangle that bounds all the points in an
-`ob_point` object
+`@bounding_box` is the smallest rectangle, aligned with the axes, that
+holds all the points:
 
 ``` r
 
 bp +
-  {pts <- ob_point(x = 1:4, 
-                   y = c(3, 3, 4, 2))} +
+  pts +
   pts@bounding_box
 ```
 
-![](points_files/figure-html/fig-bounding-1.png)
+![Five points inside the smallest rectangle that holds
+them.](points_files/figure-html/fig-bounding-1.png)
 
-Figure 9: The bounding box of a set of points
+Figure 8: The bounding box of a set of points
+
+## Under the hood
+
+When a point is added to a plot,
+[`as.geom()`](https://wjschne.github.io/ggdiagram/reference/as.geom.md)
+turns it into a
+[`geom_point()`](https://ggplot2.tidyverse.org/reference/geom_point.html)
+layer, with its styles passed through the identity function
+[`I()`](https://rdrr.io/r/base/AsIs.html). `@tibble` (or
+[`get_tibble()`](https://wjschne.github.io/ggdiagram/reference/get_tibble.md))
+shows the data that the layer uses:
+
+``` r
+
+pts@tibble
+#> # A tibble: 5 × 4
+#>       x     y color   id   
+#>   <dbl> <dbl> <chr>   <chr>
+#> 1  -3    -2   #A41E35 a    
+#> 2  -1.5  -1   #2B748E b    
+#> 3   0     0.5 #A41E35 c    
+#> 4   1.5   2   #2B748E d    
+#> 5   3     3.5 #A41E35 e
+```
+
+Calling
+[`as.geom()`](https://wjschne.github.io/ggdiagram/reference/as.geom.md)
+directly overrides any style for that one layer, which is handy when the
+same points are drawn twice in different ways:
+
+``` r
+
+bp +
+  as.geom(pts, shape = "triangle filled", fill = "yellow", color = "black", size = 5)
+```
+
+![The five points drawn as large yellow triangles with black
+outlines.](points_files/figure-html/fig-asgeom-1.png)
+
+Figure 9: The same points drawn as filled triangles with
+[`as.geom()`](https://wjschne.github.io/ggdiagram/reference/as.geom.md)

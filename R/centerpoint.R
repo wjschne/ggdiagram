@@ -14,7 +14,15 @@ centerpoint <- S7::new_class(
       class = ob_point,
       default = quote(ob_point(0, 0))
     ),
-    label = S7::new_property(label_or_character_or_angle),
+    label = S7::new_property(
+      label_or_character_or_angle,
+      # a label set after the shape is made (e.g., with set_props()) is
+      # placed as the constructor would place it
+      setter = function(self, value) {
+        self@label <- place_text_label(self, value)
+        self
+      }
+    ),
     xy = S7::new_property(getter = function(self) {
       self@center@xy
     })
@@ -562,6 +570,32 @@ S7::method(
 }
 
 # Labels of shapes with a center ----
+
+#' Place a text label set on a shape after it was made
+#'
+#' Text, numbers, and angles become an `ob_label` placed as the shape's
+#' constructor would place it: at the center (turned with the shape when it
+#' has an angle), or, for an arc, an `ob_label` that the arc places when
+#' drawn. Other values are returned as they are.
+#' @keywords internal
+#' @noRd
+place_text_label <- function(self, value) {
+  is_text <- (is.character(value) && length(value) > 0) ||
+    S7::S7_inherits(value, ob_angle) ||
+    is.numeric(value)
+  if (!is_text || length(self@center@x) == 0) {
+    return(value)
+  }
+  if (S7::S7_inherits(self, ob_arc)) {
+    return(ob_label(label = value))
+  }
+  angle <- if ("angle" %in% S7::prop_names(self)) self@angle else NULL
+  if (is.null(angle) || length(angle) == 0) {
+    centerpoint_label(value, center = self@center)
+  } else {
+    centerpoint_label(value, center = self@center, angle = angle)
+  }
+}
 
 #' Make the label of a shape with a center
 #'

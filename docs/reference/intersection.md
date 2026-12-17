@@ -26,3 +26,19 @@ intersection(x, y, ...)
 ## Value
 
 shape object
+
+## Examples
+
+``` r
+l1 <- ob_line(slope = 1, intercept = 0)
+c1 <- ob_circle(radius = 2)
+p <- intersection(l1, c1)
+p
+#> ── <ob_point> 
+#> # A tibble: 2 × 2
+#>       x     y
+#>   <dbl> <dbl>
+#> 1  1.41  1.41
+#> 2 -1.41 -1.41
+ggdiagram() + c1 + l1 + p
+```

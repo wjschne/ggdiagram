@@ -131,6 +131,65 @@ ggplot() +
 
 Figure 3: Normal distribution’s probability density function
 
+Alternatively, the density can be drawn with
+[`ob_function()`](https://wjschne.github.io/ggdiagram/reference/ob_function.md),
+which sets the curve’s height in plot units. The plot then keeps its 1:1
+aspect ratio, so the equation needs no `aspect_ratio`. The `@area()`
+function shades the region under the curve, and `@point_at()` gives
+points on the curve without computing
+[`dnorm()`](https://rdrr.io/r/stats/Normal.html) by hand.
+
+``` r
+
+nd <- ob_function(
+  \(x) dnorm(x, mean = mu, sd = sigma),
+  xlim = mu + c(-4, 4) * sigma,
+  height = 4 * sigma
+)
+
+ggplot() +
+  coord_equal() +
+  theme_classic(base_family = "Roboto Condensed") +
+  theme(axis.line = element_blank()) +
+  nd@area(fill = "dodgerblue", alpha = 0.5) +
+  scale_x_continuous(NULL,
+                     breaks = mu + seq(-4 * sigma, 4 * sigma, sigma),
+                     limits = mu + c(-4 * sigma, 4 * sigma)) +
+  scale_y_continuous(NULL, breaks = NULL, expand = expansion()) +
+  ob_latex(
+    r"(f(x) =
+    \frac{1}{\sigma\sqrt{2\pi}}
+    e^{-\frac{1}{2}
+    \left(\frac{x-\mu}{\sigma}\right)^2})",
+    width = sigma * 3,
+    border = 1,
+    filename = "zscore_function",
+    density = 600
+  ) |>
+  place(nd@point_at(mu + sigma * 0.7), where = "right", sep = 3) +
+  ob_label(label = paste0("*&mu;* = ", mu),
+           ob_point(mu, 0),
+           vjust = 0,
+           fill = NA,
+           color = "gray30") +
+  connect(
+    {p_mu <- ob_point(mu, nd@point_at(mu + sigma)@y)},
+    {p_sigma <- nd@point_at(mu + sigma)},
+    label = ob_label(
+      paste0("*&sigma;* = ", sigma),
+      fill = NA,
+      vjust = 0,
+      color = "gray30"
+    )
+  )
+```
+
+![](equations_files/figure-html/fig-normalfunction-1.svg)
+
+Figure 4: The same density drawn with
+[`ob_function()`](https://wjschne.github.io/ggdiagram/reference/ob_function.md),
+in a plot with a 1:1 aspect ratio
+
 ## Text Color and Background Fill Color
 
 The text color is black by default. It can be set to any color via the
@@ -157,7 +216,7 @@ ggdiagram() +
 
 ![](equations_files/figure-html/fig-color-1.svg)
 
-Figure 4: Altering the text color and background fill color.
+Figure 5: Altering the text color and background fill color.
 
 Of course, you can always manipulate text color via LaTeX.
 
@@ -170,7 +229,7 @@ ggdiagram() +
 
 ![](equations_files/figure-html/fig-textcolor-1.svg)
 
-Figure 5: Latex Colors
+Figure 6: Latex Colors
 
 As a convenience, the `latex_color` function will surround the
 expression with the right LaTeX expression to change the color.
@@ -187,7 +246,7 @@ ggdiagram() +
 
 ![](equations_files/figure-html/fig-latexcolor-1.svg)
 
-Figure 6: Using `latex_color` to alter text color in LaTeX expressions.
+Figure 7: Using `latex_color` to alter text color in LaTeX expressions.
 
 ## Rotation
 
@@ -216,7 +275,7 @@ ggdiagram(theme_function = ggplot2::theme_minimal, font_size = 20) +
 
 ![](equations_files/figure-html/fig-rotated-1.svg)
 
-Figure 7: Rotated equation
+Figure 8: Rotated equation
 
 ## Image quality
 
@@ -234,7 +293,7 @@ ggdiagram() +
 
 ![](equations_files/figure-html/fig-pixelated300-1.svg)
 
-Figure 8: A latex expression with poor image quality
+Figure 9: A latex expression with poor image quality
 
 Setting the density to a higher value will usually create a better
 image.
@@ -250,7 +309,7 @@ ggdiagram() +
 
 ![](equations_files/figure-html/fig-pixelated900-1.svg)
 
-Figure 9: A latex expression with better image quality
+Figure 10: A latex expression with better image quality
 
 Higher densities are not always better, however. In addition to using
 more memory and rendering more slowly, images with very high densities

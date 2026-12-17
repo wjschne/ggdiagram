@@ -1,90 +1,66 @@
 # Bézier Curves
 
+A Bézier curve is a smooth curve shaped by a few *control points*. It
+starts at the first point and ends at the last, and the points in
+between pull it toward them without the curve passing through them. In
+diagrams, Bézier curves make S-shaped and looping arrows that an
+[arc](https://wjschne.github.io/ggdiagram/articles/arcwedges.md) cannot,
+such as an arrow that leaves one shape downward and enters another from
+the side.
+
 ## Setup
+
+As in the
+[points](https://wjschne.github.io/ggdiagram/articles/points.md)
+article, the plots keep a grid:
 
 ``` r
 
 library(ggdiagram)
 library(ggplot2)
-library(dplyr)
-library(ggtext)
-library(ggarrow)
-library(geomtextpath)
+
+bp <- ggdiagram(font_family = my_font, font_size = 16, theme_function = theme_minimal) +
+  scale_x_continuous(limits = c(-4, 4)) +
+  scale_y_continuous(limits = c(-4, 4))
 ```
 
-## Base Plot
+## Making a Bézier curve
 
-To avoid repetitive code, we set defaults and make a base plot:
+[`ob_bezier()`](https://wjschne.github.io/ggdiagram/reference/ob_bezier.md)
+takes the control points as one `ob_point`. Three points make a
+quadratic curve and four a cubic one. Drawing the control points and the
+dashed path through them (with
+[`ob_path()`](https://wjschne.github.io/ggdiagram/reference/ob_path.md))
+shows how they shape the curve:
 
 ``` r
 
-my_font <- "Roboto Condensed"
-my_font_size <- 20
-my_point_size <- 2
+cp <- ob_point(x = c(-4, 4, 4), y = c(4, -4, 0))
 
-# my_colors <- viridis::viridis(2, begin = 0.25, end = 0.5)
-my_colors <- c("#3B528B", "#21908C")
-
-theme_set(
-  theme_minimal(
-    base_size = my_font_size,
-    base_family = my_font) +
-    theme(axis.title.y = element_text(angle = 0, vjust = 0.5)))
-
-bp <- ggdiagram(
-  font_family = my_font,
-  font_size = my_font_size,
-  point_size = my_point_size,
-  linewidth = 0.5,
-  theme_function = theme_minimal,
-  axis.title.x =  element_text(face = "italic"),
-  axis.title.y = element_text(
-    face = "italic",
-    angle = 0,
-    hjust = 0.5,
-    vjust = 0.5)) +
-  scale_x_continuous(labels = signs_centered,
-                     limits = c(-4, 4)) +
-  scale_y_continuous(labels = signs::signs,
-                     limits = c(-4, 4))
+bp +
+  ob_path(cp, linetype = "dashed", color = "gray60") +
+  cp +
+  ob_bezier(cp)
 ```
 
-## Bézier curves
+![A curve from the upper left to the right edge of the plot, bending
+toward a control point at the lower right; a dashed path joins the three
+control points.](bezier_files/figure-html/fig-bezier-1.png)
 
-The `ob_bezier` function creates an object that specifies the control
-points for a bézier curve. A bézier curve is an extremely useful way of
-making elegantly curved lines between points.
+Figure 1: A Bézier curve and its three control points
 
-``` r
-
-bp + 
-  {control_points <- ob_point(
-    x = c(-4,4,4), 
-    y = c(4,-4, 0))} + 
-  ob_path(control_points, linetype = "dashed", linewidth = 0.25) +
-  ob_bezier(control_points)
-```
-
-![](bezier_files/figure-html/fig-ob_bezier-1.png)
-
-Figure 1: Bézier curve with contol points
-
-I like to make a list of control points setting the start and end points
-first. Then I find internal control points by offsetting from the end
-points—adding or subtracting a point at a specified x and y distance (or
-angle using the `polar` function).
-
-The `c` function creates a list of all the points, and the `bind`
-function binds the list into a single point object containing all the
-points.
+A handy way to set the inner control points is to offset them from the
+ends. Here the second point is 3 units straight up from the start, and
+the third is 3 units straight down from the end, so the curve leaves
+going up and arrives coming down:
 
 ``` r
 
 # start and end of control points
-p_start <- ob_point(-4,-2)
-p_end <- ob_point(4, 2)
+p_start <- ob_point(-3,-2)
+p_end <- ob_point(3, 2)
 # Offset ob_point from the endpoints
-p_offset <- ob_point(5,6)
+p_offset <- ob_point(4,5)
 
 # Make list of points and bind them into a single ob_point
 p <- c(p_start, 
@@ -103,123 +79,136 @@ bp +
           label = ob_label("Labels can follow the path of the bézier curve.")) 
 ```
 
-![](bezier_files/figure-html/fig-bzlabel-1.png)
+![An S-shaped curve from (-3, -2) to (3, 2), leaving its start going up
+and arriving at its end coming down from above, with a label along it;
+dashed lines join each end to its control
+point.](bezier_files/figure-html/fig-offset-1.png)
 
-Figure 2: Bézier curve with contol points and label
+Figure 2: A cubic Bézier curve whose inner control points are offset
+from its ends
 
-## Multiple bézier paths
+`bind(c(...))` joins separate points into one `ob_point`. As the figure
+shows, a label is placed along the curve.
 
-If multiple point objects are supplied as a list (or concatenated with
-the `c` function), a bézier curve will be created for each point object
-in the list.
+## Many curves at once
+
+Given a list of `ob_point`s (made with
+[`c()`](https://rdrr.io/r/base/c.html) or
+[`list()`](https://rdrr.io/r/base/list.html)),
+[`ob_bezier()`](https://wjschne.github.io/ggdiagram/reference/ob_bezier.md)
+makes one curve from each:
 
 ``` r
 
-control_point_list <- c(
-      ob_point(
-        x = c(-4, -3, 4), 
-        y = c(0.1,  4, 0.1), 
-        color = my_colors[1]),
-      ob_point(
-        x = c(-4, 3, 4), 
-        y = c(-0.1, -4, -0.1), 
-        color = my_colors[2] )
-      )
-bp + 
-  ob_bezier(control_point_list) +
-  ob_path(control_point_list, linetype = "dashed", linewidth = 0.25) +
-  bind(control_point_list)
+cps <- c(
+  ob_point(x = c(-4, -3, 4), y = c(0.1, 4, 0.1)),
+  ob_point(x = c(-4, 3, 4), y = c(-0.1, -4, -0.1))
+)
+
+bp +
+  ob_path(cps, linetype = "dashed", color = "gray60") +
+  bind(cps) +
+  ob_bezier(cps, color = c("#A41E35", "#2B748E"), linewidth = 1)
 ```
 
-![](bezier_files/figure-html/fig-multbz-1.png)
+![Two curves between the left and right edges of the plot, a red one
+arching up and a blue one dipping down, each with its control points and
+a dashed path through them.](bezier_files/figure-html/fig-many-1.png)
 
-Figure 3: Multiple bézier paths
+Figure 3: Two Bézier curves made with one call
 
-## Color Gradients
-
-Gradients can be applied to an `ob_bezier` object.
+Bézier curves take the same arrowheads and gradients as
+[segments](https://wjschne.github.io/ggdiagram/articles/segments.md):
 
 ``` r
 
 bp +
   ob_bezier(
-    control_point_list,
+    cps,
     arrow_head = arrowhead(),
     linewidth = 2,
-    gradient = c("blue", "green", "red")
+    gradient = c("#2B748E", "#AD7422", "#A41E35")
   )
 ```
 
-![](bezier_files/figure-html/fig-gradient-1.png)
+![The two curves drawn thick, each with an arrowhead at its right end,
+fading from blue at the left through gold to red at the
+right.](bezier_files/figure-html/fig-gradient-1.png)
 
-Figure 4: Gradient colers on Bézier curves
+Figure 4: Bézier curves with arrowheads and a color gradient
 
-At this time, gradients do not actually follow the curve but follow a
-straight line from the start to the end point. Thus, a complex path
-(e.g,. a loop) might not come out as expected.
+A gradient changes color along the straight line from the start of a
+curve to its end, not along the curve itself, so a curve that loops back
+on itself may not color as expected.
 
-## Curved Connectors
+## Curved connectors
 
-Drawing connectors between shapes is usually with straight line
-segments. However, a bezier curve with endpoints at the center of the
-objects can be drawn with a control point from the first object
-(`from_offset`) and/or a control point from second object (`to_offset`).
-These control points are relative to the endpoints, so
-`from_offset = ob_point(1, 0)` would be one unit to the right of the
-`from` endpoint, and `to_offset = ob_polar("north", 1)` would be one
-unit above the `to` endpoint.
+[`connect()`](https://wjschne.github.io/ggdiagram/reference/connect.md)
+draws a Bézier curve between two shapes when it is given `from_offset`,
+`to_offset`, or both. These set the inner control points relative to the
+ends: `from_offset = ob_polar("south", 3)` puts a control point 3 units
+below the start, so the curve leaves heading down. The curve is aimed at
+the shapes’ centers and cut where it crosses their edges:
 
 ``` r
 
-ggdiagram(font_family = "Roboto Condensed", 
-          font_size = 18) + 
-  {A <- ob_rectangle(width = sqrt(pi), 
-                     height = sqrt(pi))} + 
-  {B <- ob_ngon(n = 8, 
-                color = "black", 
-                fill = NA, 
-                radius = 1.1) %>% 
-    place(A, "southeast")} +
-  {C <- ob_circle() %>% 
-    place(B, "southeast")} + 
+A <- ob_rectangle(width = 1.8, height = 1.8, label = "A")
+B <- ob_ngon(n = 8, radius = 1.1, label = "B", fill = NA, color = "black") |> place(A, "southeast")
+C <- ob_circle(label = "C") |> place(B, "southeast")
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  A +
+  B +
+  C +
   connect(A, B, resect = 2) +
   connect(B, C, resect = 2) +
-  {AC <- connect(A,
-                 C, 
-                 from_offset = ob_polar("south", 3), 
-                 to_offset = ob_polar("west", 3),
-                 resect = 2)} 
+  connect(
+    A,
+    C,
+    from_offset = ob_polar("south", 3),
+    to_offset = ob_polar("west", 3),
+    resect = 2,
+    color = "#A41E35"
+  )
 ```
 
-![](bezier_files/figure-html/fig-connect-1.png)
+![A square A at the upper left, an octagon B below and to its right, and
+a circle C below and to the right of B, joined by straight arrows; a
+curved arrow leaves the bottom of A, swings down, and enters C from the
+left.](bezier_files/figure-html/fig-connect-1.png)
 
-Figure 5: Connecting shapes with offset control points creates bezier
-curves instead of straight lines.
+Figure 5: Straight connectors between neighbors and a curved connector
+that leaves A downward and enters C from the left
 
-Of course, if you want the endpoints to be placed on some part of the
-shapes other than their centers, you can specify them directly. Here we
-specify that the curve start the south anchor point of a rectangle and
-end at the southwest point of a circle.
+To end a curve somewhere other than where the line to the center crosses
+the edge, connect named points such as `A@south` or `C@southwest`; the
+offsets then usually point the same way, so the curve leaves and enters
+straight out from the edges:
 
 ``` r
 
-ggdiagram(font_family = "Roboto Condensed", 
-          font_size = 18) + 
-  {A <- ob_ngon(n = 3, 
-                radius = sqrt(pi * 2 / sqrt(3)), 
-                angle = 90, 
-                fill = NA, 
-                color = "black")} + 
-  {B <- ob_circle(x = 5, 
-                  y = -2, 
-                  radius = pi * 0.5)} + 
-  {AB <- connect(A@south,
-                 B@southwest, 
-                 from_offset = ob_polar("south", 2), 
-                 to_offset = ob_polar("southwest", 2),
-                 resect = 2)}
+tri <- ob_ngon(n = 3, radius = 1.4, angle = 90, label = "A", fill = NA, color = "black")
+circ <- ob_circle(x = 4.5, y = -2, radius = 1.4, label = "B")
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  tri +
+  circ +
+  connect(
+    tri@south,
+    circ@southwest,
+    from_offset = ob_polar("south", 2),
+    to_offset = ob_polar("southwest", 2),
+    resect = 2
+  )
 ```
 
-![](bezier_files/figure-html/fig-connect2-1.png)
+![A triangle at the upper left and a circle at the lower right; a curved
+arrow leaves the bottom of the triangle heading down and enters the
+circle at its lower left, heading up and to the
+right.](bezier_files/figure-html/fig-connect2-1.png)
 
-Figure 6: Connecting points with offset control points
+Figure 6: A curved connector from the bottom of a triangle to the lower
+left of a circle
+
+For connectors with right-angle bends, see `route` in the
+[paths](https://wjschne.github.io/ggdiagram/articles/paths.md) article.

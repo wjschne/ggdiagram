@@ -1,507 +1,364 @@
 # Arcs and Wedges
 
+As a [segment](https://wjschne.github.io/ggdiagram/articles/segments.md)
+is the part of a line between two points, an arc is the part of a circle
+between two angles. In diagrams, arcs mark angles, make curved arrows
+between shapes, and, filled in as wedges, make pie slices. An arc has
+everything a
+[circle](https://wjschne.github.io/ggdiagram/articles/circles.md) has (a
+center, a radius, points at angles), plus a start and an end.
+
 ## Setup
 
-### Packages
+As in the
+[points](https://wjschne.github.io/ggdiagram/articles/points.md)
+article, the plots keep a grid:
 
 ``` r
 
 library(ggdiagram)
 library(ggplot2)
-library(dplyr)
-library(ggtext)
-library(ggarrow)
+
+bp <- ggdiagram(font_family = my_font, font_size = 16, theme_function = theme_minimal) +
+  scale_x_continuous(limits = c(-4, 4)) +
+  scale_y_continuous(limits = c(-4, 4))
 ```
 
-### Base Plot
+## Making arcs
 
-To avoid repetitive code, we make a base plot:
+[`ob_arc()`](https://wjschne.github.io/ggdiagram/reference/ob_arc.md)
+takes a center, a radius, and the angles where the arc starts and ends,
+measured counterclockwise from straight right (east). A number is taken
+as degrees;
+[`degree()`](https://wjschne.github.io/ggdiagram/reference/ob_angle.md),
+[`radian()`](https://wjschne.github.io/ggdiagram/reference/ob_angle.md),
+and
+[`turn()`](https://wjschne.github.io/ggdiagram/reference/ob_angle.md)
+also work.
 
 ``` r
 
-my_font <- "Roboto Condensed"
-my_font_size <- 20
-my_point_size <- 2
-
-# my_colors <- viridis::viridis(2, begin = 0.25, end = 0.5)
-my_colors <- c("#3B528B", "#21908C")
-
-bp <- ggdiagram(
-  font_family = my_font,
-  font_size = my_font_size,
-  point_size = my_point_size,
-  linewidth = 0.5,
-  theme_function = theme_minimal,
-  axis.title.x =  element_text(face = "italic"),
-  axis.title.y = element_text(
-    face = "italic",
-    angle = 0,
-    hjust = 0.5,
-    vjust = 0.5)) +
-  scale_x_continuous(labels = signs_centered,
-                     limits = c(-4, 4)) +
-  scale_y_continuous(labels = signs::signs,
-                     limits = c(-4, 4))
-```
-
-## Arcs
-
-Just as a segment is part of a line between two points on the line, an
-arc is part of a circle between two points (on the circle). Thus, an arc
-has all the properties a circle, with the addition of starting and
-ending points. For the sake of simplicity, these starting points are
-specified as angles.
-
-Arc starting and ending points can be specified with any angle unit
-(e.g., `degree(180)`, `radian(pi)`, `turn(0.5)`). If a number is used,
-it will be interpreted as a degree unit.
-
-``` r
-
-ob_arc(center = ob_point(1,2), 
-    start = 25, 
-    end = 75, 
-    radius = 3)
-#> 
-#> ── <ob_arc>
-#> # A tibble: 1 × 7
-#>       x     y radius start   end     n type 
-#>   <dbl> <dbl>  <dbl> <dbl> <dbl> <int> <chr>
-#> 1     1     2      3    25    75   360 arc
-```
-
-Code
-
-``` r
-
-bp +
-  {p1 <- ob_point(0, 0)} + 
-  {a1 <- ob_arc(
-    center = p1,
-    radius = {r <- 4},
-    start = {ang_start <- degree(25)},
-    end = {ang_end <- degree(75)}
-    )} +
-  ob_label(
-    label = paste0("Center ", p1@auto_label), 
-    center = p1, 
-    vjust = 1.1) + 
-  connect(
-    p1, 
-    a1@midpoint(), 
-    label = paste0("Radius = ", r)) + 
-  ob_label(
-    label = ang_start, 
-    center = a1@midpoint(0),
-    polar_just = ob_polar(ang_start + degree(-90), 1.3), 
-    plot_point = TRUE) +
-  ob_label(
-    label = ang_end, 
-    center = a1@midpoint(1), 
-    polar_just = ob_polar(ang_end + degree(90), 1), 
-    plot_point = TRUE)
-```
-
-![](arcwedges_files/figure-html/fig_arc-1.png)
-
-Arc with starting and ending angles and center point.
-
-## Starting or ending points of arcs
-
-Sometimes you do not know where the center of an arc should be. Instead,
-you want the arc to start or end at a specific point. For example, you
-might want to specify the start point or the end point.
-
-``` r
-
-
-p1 <- ob_point(0, 0)
-
-bp +
-    ob_arc(start = -45, 
-      end = 45, 
-      radius = 2,
-      color = "orchid4", 
-      start_point = p1)  +
-  ob_arc(start = -45, 
-      end = 45, 
-      radius = 2,
-      color = "forestgreen", 
-      end_point = p1) +
-  p1 
-```
-
-![](arcwedges_files/figure-html/fig-startpoint-1.png)
-
-Figure 1: Fixing the start and end points of an arc
-
-As a example, I used the `start_point` argument to recreate a fun meme
-about a “square” object with 4 equal sides that meet at right angles:
-
-``` r
-
-little_r <- 1 / (2 * pi - 1)
-ggdiagram(font_family = my_font,
-          font_size = my_font_size) +
-  {p1 <- ob_point(0,0)} +
-  {p2 <- ob_point(1,0)} +
-  ob_segment(p1, p2) +
-  {a1 <- ob_arc(
-    start = 0, 
-    end = radian(1), 
-    radius = 1 + little_r, 
-    start_point = p2)} +
-  {p3 <- a1@midpoint(1)} +
-  {p4 <- a1@normal_at(radian(1), 
-                      distance = -1)} +
-  ob_segment(p3, p4) + 
-  ob_arc(start_point = p4, 
-         radius = little_r, 
-         start = radian(1), 
-         end = turn(1))
-```
-
-![](arcwedges_files/figure-html/fig-square-1.png)
-
-Figure 2: A “square” with four equal “sides” that meet at “right”
-angles.
-
-## Midpoints
-
-The midpoint function can find one or more midpoints at different
-positions. The default position is 0.5.
-
-``` r
+a1 <- ob_arc(center = ob_point(0, 0), radius = 3, start = 25, end = 120)
+arc_ends <- a1@midpoint(c(0, 1))
 
 bp +
   a1 +
-  a1@midpoint()
+  ob_segment(a1@center, arc_ends, color = "gray60") +
+  arc_ends@label(
+    paste0(c(a1@start@degree, a1@end@degree), "°"),
+    polar_just = ob_polar(degree(c(25, 120)), 1.5)
+  )
 ```
 
-![](arcwedges_files/figure-html/fig-midpoint-1.png)
+![An arc of radius 3 centered on the origin, running counterclockwise
+from 25 degrees to 120 degrees, with segments from the center to its two
+ends labeled with their
+angles.](arcwedges_files/figure-html/fig-arc-1.png)
 
-Figure 3: Default midpoint on a arc
+Figure 1: An arc of radius 3 from 25° to 120°
 
-The starting and ending points are at position 0 and 1, respectively.
+`@theta` is the angle the arc spans, and `@arc_length` its length:
 
 ``` r
+
+a1@theta
+#> [1] "95°"
+a1@arc_length
+#> [1] 4.974188
+```
+
+## Arcs from a point
+
+Sometimes the start or end of an arc must be at a particular point, and
+the center can go wherever that puts it. `start_point` and `end_point`
+do this:
+
+``` r
+
+p <- ob_point(0, 0)
+
+bp +
+  ob_arc(start = -45, end = 45, radius = 2, start_point = p, color = "#A41E35") +
+  ob_arc(start = -45, end = 45, radius = 2, end_point = p, color = "#2B748E") +
+  p
+```
+
+![Two arcs of radius 2 meeting at the origin; the red one starts there
+and curves to the right, and the blue one ends there, coming from the
+left.](arcwedges_files/figure-html/fig-startpoint-1.png)
+
+Figure 2: Two arcs from -45° to 45°, one starting and one ending at the
+origin
+
+## Points along an arc
+
+As with segments, `@midpoint()` finds points along an arc, from 0 at the
+start to 1 at the end (0.5, halfway, by default). `@point_at()` finds
+the point at an angle, as on a circle:
+
+``` r
+
+positions <- c(0, 0.5, 1)
 
 bp +
   a1 +
-  a1@midpoint(position = c(0,1))
+  a1@midpoint(positions)@label(
+    as.character(positions),
+    plot_point = TRUE,
+    polar_just = ob_polar(a1@start + a1@theta * positions, 1.5)
+  )
 ```
 
-![](arcwedges_files/figure-html/fig-multimidpoints-1.png)
+![The arc from 25 to 120 degrees with points at its start, middle, and
+end, labeled 0, 0.5, and
+1.](arcwedges_files/figure-html/fig-midpoint-1.png)
 
-Figure 4: Multiple midpoints can be specified
+Figure 3: Points at positions 0, 0.5, and 1 along an arc
 
-## Labelling arcs
+## Labels
 
-By default, the arc label will appear outside the midpoint of the arc
-
-``` r
-
-bp +
-  ob_arc(radius = 3, 
-      start = 20, 
-      end = 120, 
-      label = ob_label(degree(100)))
-```
-
-![](arcwedges_files/figure-html/fig-label-1.png)
-
-Figure 5: A labelled arc
-
-If a label is needed elsewhere, it can be set with the `label`
-function’s `position` property.
+A label is placed outside the middle of an arc by default. `position` in
+[`ob_label()`](https://wjschne.github.io/ggdiagram/reference/ob_label.md)
+puts labels elsewhere along it, and `vjust`, `hjust`, and `polar_just`
+adjust them:
 
 ``` r
 
 bp +
   ob_arc(
     radius = 3,
-    start = 20,
+    start = 25,
     end = 120,
-    label = ob_label(
-      c("Start", "Middle", "End"),
-      position = c(0, 0.5, 1),
-      plot_point = TRUE
-    )
+    label = ob_label(c("Start", "Middle", "End"), position = positions, plot_point = TRUE)
   )
 ```
 
-![](arcwedges_files/figure-html/fig-labelmultiple-1.png)
+![The arc from 25 to 120 degrees with the labels Start, Middle, and End
+at points along it.](arcwedges_files/figure-html/fig-label-1.png)
 
-Figure 6: Multiple labels on an arc
+Figure 4: Labels at the start, middle, and end of an arc
 
-If the orientation of the label needs to be changed, it can be set with
-`vjust`, `hjust`, or `polar_just`.
+To mark an angle, label the arc with the angle itself. `@auto_label()`
+does this for an arc that is already made:
+
+``` r
+
+theta <- degree(c(20, 75))
+rays <- ob_segment(ob_point(0, 0), ob_polar(theta, r = 3.5))
+mark <- ob_arc(radius = 1, start = theta[1], end = theta[2])
+
+bp +
+  rays +
+  mark +
+  mark@auto_label()
+```
+
+![Two segments from the origin at 20 and 75 degrees, with a small arc
+between them labeled 55°.](arcwedges_files/figure-html/fig-angle-1.png)
+
+Figure 5: An arc marking the angle between two segments
+
+## Arrows
+
+An arc can have arrowheads, like a segment, with `arrow_head`,
+`arrow_fins`, and `length_head`:
 
 ``` r
 
 bp +
   ob_arc(
     radius = 3,
-    start = 20,
-    end = 120,
-    label = ob_label(
-      "A",
-      vjust = 1.2,
-      hjust = 0.75
-    )
-  )
-```
-
-![](arcwedges_files/figure-html/fig-labeladjust-1.png)
-
-Figure 7: The arc’s labels can be adjusted.
-
-There are cases where the arc is already created and a label is needed.
-Although the `label` can be added after the arc has been created, the
-position would have to be set manually (otherwise the position will be
-at 0,0 by default). In such cases, the `auto_label` function can help
-place the label correctly. By default, the `auto_label` will show the
-the `theta` property (i.e., `end` − `start`).
-
-``` r
-
-bp + 
-  {a1 <- ob_arc(radius = 3, 
-      start = 20, 
-      end = 120)} + 
-  a1@auto_label()
-```
-
-![](arcwedges_files/figure-html/fig-autolabel-1.png)
-
-Figure 8: Using the arc’s autolabel
-
-However, any label can be inserted at any position.
-
-``` r
-
-bp + 
-  a1 +
-  a1@auto_label(label = "Start", 
-               position = 0)
-```
-
-![](arcwedges_files/figure-html/fig-autolabeladjust-1.png)
-
-Figure 9: Adjusting the arc’s autolabel
-
-## Arcs with color gradients
-
-A gradient can be applied to any `ob_arc` object by setting the
-`gradient` parameter to a vector of colors. Here, the arc is created
-with the `connect` function with `arc_bend = -1`. The gradient is
-created by default when connecting two objects of different colors or
-fills.
-
-``` r
-
-ggdiagram() +
-  {a <- ob_circle(fill = "dodgerblue",
-                   color = NA)} +
-  {b <- ob_circle(fill = "orchid1",
-                   color = NA,
-                   center = ob_point(3, 0))} +
-  connect(
-    a,
-    b,
-    arc_bend = -1,
-    resect = 2,
-    linewidth = 2,
-    arrowhead_length = 3,
+    start = 0,
+    end = 180,
     arrow_head = arrowhead(),
-    arrow_fins = arrowhead()
+    arrow_fins = arrowhead(),
+    length_head = 6,
+    length_fins = 6
   )
 ```
 
-![](arcwedges_files/figure-html/fig-arcgradient-1.png)
+![An arc over the top of a circle of radius 3, from 0 to 180 degrees,
+with an arrowhead at each
+end.](arcwedges_files/figure-html/fig-arrow-1.png)
 
-Figure 10: An arc with a color gradient
+Figure 6: A half circle with an arrowhead at each end
 
-## Arcs with arrows
+## Curved connectors
 
-The arc object is plotted using `ggarrow::arrow`. This means that arrows
-can be placed on either end of an arc.
+[`connect()`](https://wjschne.github.io/ggdiagram/reference/connect.md)
+draws an arc between two shapes when `arc_bend` is given. `arc_bend` is
+the ratio of the arc’s *sagitta* (its height above the straight line
+between the ends) to half that line’s length. Values near 0 make a
+nearly straight arc, and 1 or -1 make a half circle. Negative values
+bend left, and positive values bend right. (`arc_bend = 0` is not
+allowed; leave it out for a straight connector.)
 
-``` r
-
-bp + 
-  ob_arc(radius = 3, 
-      start = 0, 
-      end = 180, 
-      arrow_head = arrowhead(),
-      arrow_fins = arrowhead(), 
-      arrowhead_length = 8)
-```
-
-![](arcwedges_files/figure-html/fig-arcarrow-1.png)
-
-Figure 11: Arcs with arrowheads
-
-## Connecting Points and Shapes with Arcs
-
-The `connect` function makes it easy to draw connectors between points
-and/or shapes. Normally the connector is a line segment but it is
-possible to connect with arcs and bezier curves. To connect two shapes
-with an arc, set the `arc_bend` parameter.
-
-Negative values bend left, and positive values bend right. By default, a
-value of 1 or -1 makes a full semi-circular path between the centers of
-the shapes. Values close to 0 make the arc appear more straight. Large
-values make the circle the arc follows larger. The `arc_bend`
-specifically refers to ratio of arc’s sagitta to the arc’s radius. Thus,
-`arc_bend` cannot actually be set to 0, because this would cause an
-infinite ratio.
-
-By default, the connector is drawn such that the arc would pass through
-the shape’s center if allowed to continue. If you want the arc to begin
-or end somewhere else, specify the point. For example, the arc from A to
-C ends at the bottom of C.
+The arc is aimed at the shapes’ centers and cut where it crosses their
+edges. To end it at some other point, connect to that point, as with
+`C@south` here:
 
 ``` r
+
+A <- ob_circle(x = -2.5, label = "A")
+B <- ob_ellipse(x = 0.5, a = 1, b = 0.5, angle = 60, label = ob_label("B", angle = 0))
+C <- ob_rectangle(center = ob_point(3, 0), label = "C")
 
 bp +
-  {A <- ob_circle(x = -2, 
-                  label = "A")} +
-  {B <- ob_ellipse(x = 1, 
-                   a = 1, 
-                   b = 0.5, 
-                   angle = degree(60), 
-                   label = ob_label("B", angle = 0))} + 
-  {C <- ob_rectangle(center = ob_point(3,0), 
-                     label = "C")} +
+  A +
+  B +
+  C +
   connect(A, B, arc_bend = -0.75) +
   connect(B, C, arc_bend = -1) +
   connect(A, C@south, arc_bend = 0.6)
 ```
 
-![](arcwedges_files/figure-html/fig-arcconnectors-1.png)
+![A circle A, a tilted ellipse B, and a square C in a row; arcs curve
+over the top from A to B and from B to C, and a third arc curves under
+from A to the bottom of
+C.](arcwedges_files/figure-html/fig-connect-1.png)
 
-Figure 12: Arcs with arrowheads
+Figure 7: Shapes connected by arcs with different bends
 
-## Wedges
-
-The `ob_arc` function has a `@type` property that can be set to `"arc"`,
-`"wedge"`, or `"segment"`. When set to `arc`, the arc is drawn with
-`geom::arrow` so that the arc endpoints can be arrows. Otherwise, when
-`@type` is `wedge` or `segment`, `ob_arc` drawn with
-[`ggplot2::geom_polygon`](https://ggplot2.tidyverse.org/reference/geom_polygon.html).
-
-The `ob_wedge` function is a convenient wrapper function for `ob_arc`
-that sets the `@type` property to `wedge`.
+Curved connectors take the same arguments as straight ones, including
+`gradient`:
 
 ``` r
 
-theta <- turn(c(0, 
-                1 / 3, 
-                1 / 2, 
-                1))
-bp +
-  ob_wedge(radius = 3, 
-      start = theta[-length(theta)], 
-      end = theta[-1], 
-      fill = c("dodgerblue4", "orchid4", "darkgreen"), 
-      color = "white", 
-      linewidth = 1)
-```
-
-![](arcwedges_files/figure-html/fig-wedge-1.png)
-
-Figure 13: Arc wedges
-
-## Circular Segments
-
-A circular segment is an arc made into a polygon.
-
-The `ob_circular_segment` function is a convenient wrapper function for
-`ob_arc` that sets the `@type` property to `segment`.
-
-``` r
-
-theta <- turn(seq(0, 1, 1 / 3) + 1 / 12)
+c1 <- ob_circle(fill = "#2B748E", color = NA)
+c2 <- ob_circle(x = 3.5, fill = "#A41E35", color = NA)
 
 ggdiagram() +
-  ob_circular_segment(
-    start = theta[-length(theta)],
-    end = theta[-1],
-    fill = c("dodgerblue4", "orchid4", "darkgreen")
+  c1 +
+  c2 +
+  connect(
+    c1,
+    c2,
+    arc_bend = -0.6,
+    resect = 2,
+    linewidth = 2,
+    arrow_head = arrowhead(),
+    gradient = c(c1@fill, c2@fill)
   )
 ```
 
-![](arcwedges_files/figure-html/fig-threecircularsegments-1.png)
+![A blue circle and a red circle side by side, joined by a thick arc
+over the top that changes from blue to red, with an arrowhead at the red
+end.](arcwedges_files/figure-html/fig-gradient-1.png)
 
-Figure 14: Three circular segments
+Figure 8: A curved arrow that fades from one circle’s color to the
+other’s
 
-Objects made with `ob_arc`, `ob_wedge`, or `ob_circular_segment` can
-return important features of arcs, including the `chord`, `sagitta`, and
-`arc_length`. In [Figure 15](#fig-circularsegment), the `chord` is the
-`ob_segment` that connects the endpoints of the arc. The `sagitta` is
-`ob_segment` from the arc’s midpoint to the chord’s midpoint. Not shown
-in [Figure 15](#fig-circularsegment), the `apothem` is the `ob_segment`
-from the arc’s center point to the midpoint of the chord. The radius is
-the sum of the distances spanned by the apothem and the sagitta.
+For other curves, see the [Bézier
+curves](https://wjschne.github.io/ggdiagram/articles/bezier.md) and
+[paths](https://wjschne.github.io/ggdiagram/articles/paths.md) articles.
+
+## Wedges and circular segments
+
+`type` sets how an arc is drawn. The default, `"arc"`, is a curved line
+that can carry arrowheads. `"wedge"` fills the slice between the arc and
+its center, like a slice of pie; `"segment"` fills the region between
+the arc and its *chord*, the straight segment between its ends.
+[`ob_wedge()`](https://wjschne.github.io/ggdiagram/reference/ob_arc.md)
+and
+[`ob_circular_segment()`](https://wjschne.github.io/ggdiagram/reference/ob_arc.md)
+are shortcuts for these types.
 
 ``` r
 
-bp +
-  {cs <- ob_circular_segment(
-      radius = 3,
-      end = radian(-acos(1 / 3)) + degree(45),
-      start = radian(acos(1 / 3)) + degree(45),
-      fill = "dodgerblue3",
-      label_sloped = TRUE
-    ) 
-  cs <- cs %>% set_props(
-    label = ob_label(
-      paste0("Arc Length = ", round(cs@arc_length, 2)), 
-      vjust = -0.1,
-      size = 18,
-      color = "black"))
-    } +
-  ob_arc(
-    radius = 3,
-    start = cs@start,
-    end = cs@end + degree(360),
-    linetype = "dashed"
+cuts <- turn(c(0, 1 / 3, 1 / 2, 1))
+cuts2 <- turn(seq(0, 1, 1 / 3) + 1 / 12)
+fills <- c("#A41E35", "#AD7422", "#2B748E")
+
+ggdiagram() +
+  ob_wedge(
+    center = ob_point(-2.5, 0),
+    radius = 2,
+    start = cuts[-4],
+    end = cuts[-1],
+    fill = fills,
+    color = "white",
+    linewidth = 1
   ) +
-  cs@chord@midpoint()@label(
-    paste0("Chord Length = ", round(cs@chord@distance, 2)),
-    angle = cs@chord@line@angle ,
-    vjust = 1.1,
-    color = "black",
-    size = 18
-  ) +
-  cs@sagitta %>% set_props(color = "white", arrow_head = arrowhead()) +
-  cs@sagitta@midpoint()@label(
-    paste0("Sagitta = ", round(cs@sagitta@distance, 2)),
-    vjust = 0,
-    angle = cs@sagitta@line@angle,
-    size = 18,
-    fill = NA,
-    color = "white"
-  ) +
-  connect(
-    cs@center,
-    cs@point_at(degree(225)),
-    color = "black",
-    label = ob_label(
-      "Radius = 3",
-      angle = degree(45),
-      size = 18,
-      vjust = 0
-    )
+  ob_circular_segment(
+    center = ob_point(2.5, 0),
+    radius = 2,
+    start = cuts2[-4],
+    end = cuts2[-1],
+    fill = fills,
+    color = NA
   )
-  
 ```
 
-![](arcwedges_files/figure-html/fig-circularsegment-1.png)
+![On the left, a circle cut into three colored wedges of one third, one
+sixth, and one half of the circle; on the right, a circle's edge cut
+into three colored circular segments, leaving a white triangle in the
+middle.](arcwedges_files/figure-html/fig-wedge-1.png)
 
-Figure 15: A circular segment and arc and its chord.
+Figure 9: A circle cut into wedges, and three circular segments
 
-Fun fact: Our geometric concepts *arc*, *chord*, and *sagitta* are all
-archery terms, deriving from the Latin words *arcus* (bow), *chorda*
-(string), and *sagitta* (arrow).
+Any arc can return its `@chord`; its `@sagitta`, the segment from the
+middle of the chord to the middle of the arc; and its `@apothem`, the
+segment from the center to the middle of the chord. The apothem and the
+sagitta add up to the radius:
+
+``` r
+
+a2 <- ob_arc(radius = 3, start = 30, end = 150)
+
+bp +
+  a2 +
+  a2@chord +
+  a2@center +
+  set_props(a2@sagitta, color = "#A41E35", linewidth = 1) +
+  set_props(a2@apothem, color = "#2B748E", linewidth = 1) +
+  a2@sagitta@midpoint()@label("sagitta", color = "#A41E35", hjust = 0, nudge_x = 0.15) +
+  a2@apothem@midpoint()@label("apothem", color = "#2B748E", hjust = 0, nudge_x = 0.15) +
+  a2@chord@midpoint(0.8)@label("chord", vjust = 1.3)
+```
+
+![An arc of radius 3 over the top of a circle, with its chord as a
+horizontal segment below it, the sagitta as a red segment from the chord
+up to the arc, and the apothem as a blue segment from the center up to
+the chord, each labeled.](arcwedges_files/figure-html/fig-parts-1.png)
+
+Figure 10: The chord, sagitta, and apothem of an arc
+
+``` r
+
+a2@chord@distance
+#> [1] 5.196152
+a2@sagitta@distance + a2@apothem@distance
+#> [1] 3
+```
+
+The words *arc*, *chord*, and *sagitta* all come from archery: in Latin,
+*arcus* is a bow, *chorda* a string, and *sagitta* an arrow.
+
+## A puzzle
+
+`start_point` makes it easy to draw a well-known joke: a “square” with
+four equal “sides” that meet at “right” angles. Each side is 1 unit
+long, and each angle is 1 radian:
+
+``` r
+
+little_r <- 1 / (2 * pi - 1)
+p1 <- ob_point(0, 0)
+p2 <- ob_point(1, 0)
+side2 <- ob_arc(start = 0, end = radian(1), radius = 1 + little_r, start_point = p2)
+p3 <- side2@midpoint(1)
+p4 <- side2@normal_at(radian(1), distance = -1)
+
+ggdiagram() +
+  ob_segment(p1, p2) +
+  side2 +
+  ob_segment(p3, p4) +
+  ob_arc(start_point = p4, radius = little_r, start = radian(1), end = turn(1))
+```
+
+![A closed figure made of a straight segment of length 1, an arc,
+another segment, and a second arc, so that its four parts have equal
+lengths.](arcwedges_files/figure-html/fig-square-1.png)
+
+Figure 11: A “square” with four equal “sides” that meet at “right”
+angles

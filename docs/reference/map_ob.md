@@ -33,3 +33,12 @@ map_ob(.x, .f, ..., .progress = FALSE)
 ## Value
 
 a ggdiagram object
+
+## Examples
+
+``` r
+p <- ob_point(1:3, 0)
+# A circle, labeled with its coordinates, at each point
+ggdiagram() +
+  map_ob(p, \(pp) ob_circle(pp, radius = 0.4, label = label_object(pp)))
+```

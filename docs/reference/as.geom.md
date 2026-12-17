@@ -33,10 +33,9 @@ many objects), it is sometimes necessary to make the call explicitly.
 ## Examples
 
 ``` r
-library(ggplot2)
 c1 <- ob_circle(radius = 3)
-ggplot() +
+ggplot2::ggplot() +
   as.geom(c1, fill = "black") +
-  coord_equal()
+  ggplot2::coord_equal()
 
 ```

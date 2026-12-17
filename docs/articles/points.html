@@ -13,7 +13,7 @@
 <link rel="manifest" href="../site.webmanifest">
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
-<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/Roboto_Condensed-0.4.10/font.css" rel="stylesheet">
+<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/Roboto_Condensed-0.5.0/font.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><script src="points_files/libs/quarto-html/popper.min.js"></script><script src="points_files/libs/quarto-html/tippy.umd.min.js"></script><link href="points_files/libs/quarto-html/tippy.css" rel="stylesheet">
@@ -29,7 +29,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggdiagram</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -43,21 +43,30 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/angles.html">Angles</a></li>
-    <li><a class="dropdown-item" href="../articles/arcwedges.html">Arcs and Wedges</a></li>
-    <li><a class="dropdown-item" href="../articles/automation.html">Repetition and Automation</a></li>
-    <li><a class="dropdown-item" href="../articles/bezier.html">Bézier Curves</a></li>
-    <li><a class="dropdown-item" href="../articles/causalpaths.html">Path Diagrams</a></li>
-    <li><a class="dropdown-item" href="../articles/circles.html">Circles</a></li>
-    <li><a class="dropdown-item" href="../articles/colors.html">Colors</a></li>
-    <li><a class="dropdown-item" href="../articles/ellipses.html">Ellipses</a></li>
-    <li><a class="dropdown-item" href="../articles/equations.html">Equations with LaTeX</a></li>
-    <li><a class="dropdown-item" href="../articles/lines.html">Lines</a></li>
-    <li><a class="dropdown-item" href="../articles/paths.html">Paths</a></li>
+<li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Shapes</h6></li>
     <li><a class="dropdown-item" href="../articles/points.html">Points</a></li>
-    <li><a class="dropdown-item" href="../articles/polygons.html">Polygons</a></li>
-    <li><a class="dropdown-item" href="../articles/rectangles.html">Rectangles</a></li>
+    <li><a class="dropdown-item" href="../articles/lines.html">Lines</a></li>
     <li><a class="dropdown-item" href="../articles/segments.html">Segments</a></li>
+    <li><a class="dropdown-item" href="../articles/circles.html">Circles</a></li>
+    <li><a class="dropdown-item" href="../articles/ellipses.html">Ellipses</a></li>
+    <li><a class="dropdown-item" href="../articles/arcwedges.html">Arcs and Wedges</a></li>
+    <li><a class="dropdown-item" href="../articles/rectangles.html">Rectangles</a></li>
+    <li><a class="dropdown-item" href="../articles/polygons.html">Polygons</a></li>
+    <li><a class="dropdown-item" href="../articles/bezier.html">Bézier Curves</a></li>
+    <li><a class="dropdown-item" href="../articles/paths.html">Paths</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Techniques</h6></li>
+    <li><a class="dropdown-item" href="../articles/angles.html">Angles</a></li>
+    <li><a class="dropdown-item" href="../articles/transformations.html">Transformations</a></li>
+    <li><a class="dropdown-item" href="../articles/automation.html">Repetition and Automation</a></li>
+    <li><a class="dropdown-item" href="../articles/colors.html">Colors, Shadings, and Patterns</a></li>
+    <li><a class="dropdown-item" href="../articles/styles.html">Styles</a></li>
+    <li><a class="dropdown-item" href="../articles/equations.html">Equations with LaTeX</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Path diagrams</h6></li>
+    <li><a class="dropdown-item" href="../articles/causalpaths.html">Path Diagrams</a></li>
+    <li><a class="dropdown-item" href="../articles/lavaan-diagrams.html">Path Diagrams from lavaan Models</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -89,470 +98,310 @@
 
 
 
-    <section class="section level2"><h2 id="setup">Setup<a class="anchor" aria-label="anchor" href="#setup"></a>
+    <p>Every shape in ggdiagram is placed, measured, and connected by its points: a circle has a center, a rectangle has corners, and an arrow runs from one point to another. This article shows how to make points, label them, move them, and get them from other shapes. The same ideas return in every other article.</p>
+<section class="section level2"><h2 id="setup">Setup<a class="anchor" aria-label="anchor" href="#setup"></a>
 </h2>
-<section class="level2"><h3 id="packages">Packages<a class="anchor" aria-label="anchor" href="#packages"></a>
-</h3>
+<p>Because coordinates matter here, the plots in this article keep a grid. <code><a href="../reference/ggdiagram.html">ggdiagram()</a></code> starts the plot, with a theme and fixed limits:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/wjschne/ggdiagram" class="external-link">ggdiagram</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://wilkelab.org/ggtext/" class="external-link">ggtext</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://teunbrand.github.io/ggarrow/" class="external-link">ggarrow</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/wjschne/arrowheadr" class="external-link">arrowheadr</a></span><span class="op">)</span></span></code></pre></div>
+<span></span>
+<span><span class="va">bp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">16</span>, theme_function <span class="op">=</span> <span class="va">theme_minimal</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_continuous</a></span><span class="op">(</span>limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">4</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_y_continuous</a></span><span class="op">(</span>limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">4</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
-</section><section class="level2"><h3 id="base-plot">Base Plot<a class="anchor" aria-label="anchor" href="#base-plot"></a>
-</h3>
-<p>To avoid repetitive code, we make a base plot:</p>
+</section><section class="section level2"><h2 id="making-points">Making points<a class="anchor" aria-label="anchor" href="#making-points"></a>
+</h2>
+<p><code><a href="../reference/ob_point.html">ob_point()</a></code> makes a point from its <em>x</em> and <em>y</em> coordinates. Styles such as <code>color</code>, <code>size</code>, and <code>shape</code> can be set when it is made.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span></span>
-<span><span class="va">my_font</span> <span class="op">&lt;-</span> <span class="st">"Roboto Condensed"</span></span>
-<span><span class="va">my_font_size</span> <span class="op">&lt;-</span> <span class="fl">20</span></span>
-<span><span class="va">my_point_size</span> <span class="op">&lt;-</span> <span class="fl">2</span></span>
+<code class="sourceCode R"><span><span class="va">p1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, color <span class="op">=</span> <span class="st">"#A41E35"</span><span class="op">)</span></span>
+<span><span class="va">p2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">3</span>, <span class="op">-</span><span class="fl">1</span>, color <span class="op">=</span> <span class="st">"#2B748E"</span>, size <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span>
 <span></span>
-<span></span>
-<span><span class="co"># my_colors &lt;- viridis::viridis(2, begin = .25, end = .5)</span></span>
-<span><span class="va">my_colors</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#3B528B"</span>, <span class="st">"#21908C"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/get_theme.html" class="external-link">theme_set</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span></span>
-<span>    base_size <span class="op">=</span> <span class="va">my_font_size</span>,</span>
-<span>    base_family <span class="op">=</span> <span class="va">my_font</span><span class="op">)</span> <span class="op">+</span></span>
-<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>axis.title.y <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>angle <span class="op">=</span> <span class="fl">0</span>, vjust <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">bp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span></span>
-<span>  font_family <span class="op">=</span> <span class="va">my_font</span>,</span>
-<span>  font_size <span class="op">=</span> <span class="va">my_font_size</span>,</span>
-<span>  point_size <span class="op">=</span> <span class="va">my_point_size</span>,</span>
-<span>  linewidth <span class="op">=</span> <span class="fl">0.5</span>,</span>
-<span>  theme_function <span class="op">=</span> <span class="va">theme_minimal</span>,</span>
-<span>  axis.title.x <span class="op">=</span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>face <span class="op">=</span> <span class="st">"italic"</span><span class="op">)</span>,</span>
-<span>  axis.title.y <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span></span>
-<span>    face <span class="op">=</span> <span class="st">"italic"</span>,</span>
-<span>    angle <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>    hjust <span class="op">=</span> <span class="fl">0.5</span>,</span>
-<span>    vjust <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_continuous</a></span><span class="op">(</span>labels <span class="op">=</span> <span class="va">signs_centered</span>,</span>
-<span>                     limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">4</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_y_continuous</a></span><span class="op">(</span>labels <span class="op">=</span> <span class="fu">signs</span><span class="fu">::</span><span class="va"><a href="https://benjaminwolfe.github.io/signs/reference/signs.html" class="external-link">signs</a></span>,</span>
-<span>                     limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">4</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-</div>
-</section></section><section class="section level2"><h2 id="points">Points<a class="anchor" aria-label="anchor" href="#points"></a>
-</h2>
-<p>Points have x and y coordinates.</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">p1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, color <span class="op">=</span> <span class="st">"firebrick"</span><span class="op">)</span></span>
-<span><span class="va">p2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">4</span>, color <span class="op">=</span> <span class="st">"royalblue3"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">bp</span> <span class="op">+</span> </span>
-<span>  <span class="va">p1</span> <span class="op">+</span> </span>
+<span><span class="va">bp</span> <span class="op">+</span></span>
+<span>  <span class="va">p1</span> <span class="op">+</span></span>
 <span>  <span class="va">p2</span></span></code></pre></div>
 <div class="cell-output-display">
-<div id="fig-points" class="quarto-float quarto-figure quarto-figure-center">
+<div id="fig-points" class="quarto-float quarto-figure quarto-figure-center" alt="A grid with a red point at (1, 2) and a larger blue point at (3, -1).">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-points-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="points_files/figure-html/fig-points-1.png" width="672">
+<img src="points_files/figure-html/fig-points-1.png" alt="A grid with a red point at (1, 2) and a larger blue point at (3, -1)." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-points-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 1: Creating points
+Figure 1: Two points
 </figcaption></figure>
 </div>
 </div>
 </div>
-</section><section class="section level2"><h2 id="polar-coordinates">Polar Coordinates<a class="anchor" aria-label="anchor" href="#polar-coordinates"></a>
+<p>An <code>ob_point</code> can hold many points. Arguments of length 1 are recycled, as in a data frame, and <code>[</code> picks points out by position or by <code>id</code>:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">pts</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span></span>
+<span>  x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">3</span>, <span class="op">-</span><span class="fl">1.5</span>, <span class="fl">0</span>, <span class="fl">1.5</span>, <span class="fl">3</span><span class="op">)</span>,</span>
+<span>  y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">2</span>, <span class="op">-</span><span class="fl">1</span>, <span class="fl">0.5</span>, <span class="fl">2</span>, <span class="fl">3.5</span><span class="op">)</span>,</span>
+<span>  color <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#A41E35"</span>, <span class="st">"#2B748E"</span><span class="op">)</span>, length.out <span class="op">=</span> <span class="fl">5</span><span class="op">)</span>,</span>
+<span>  id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span>, <span class="st">"d"</span>, <span class="st">"e"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">pts</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">@</span><span class="va">x</span></span>
+<span><span class="co">#&gt; [1] -1.5</span></span>
+<span><span class="va">pts</span><span class="op">[</span><span class="st">"d"</span><span class="op">]</span><span class="op">@</span><span class="va">y</span></span>
+<span><span class="co">#&gt; [1] 2</span></span>
+<span></span>
+<span><span class="va">bp</span> <span class="op">+</span></span>
+<span>  <span class="va">pts</span></span></code></pre></div>
+<div class="cell-output-display">
+<div id="fig-many" class="quarto-float quarto-figure quarto-figure-center" alt="Five points along a rising curve, from (-3, -2) to (3, 3.5), in two alternating colors.">
+<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-many-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="points_files/figure-html/fig-many-1.png" alt="Five points along a rising curve, from (-3, -2) to (3, 3.5), in two alternating colors." width="576">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-many-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 2: Five points made with one call
+</figcaption></figure>
+</div>
+</div>
+</div>
+</section><section class="section level2"><h2 id="labeling-points">Labeling points<a class="anchor" aria-label="anchor" href="#labeling-points"></a>
 </h2>
-<p>A point’s x and y coordinates can be specified in polar coordinates</p>
-<ul>
-<li>
-<code>@r</code>: The distance from the origin to the point (i.e., the vector’s magnitude)</li>
-<li>
-<code>@theta</code>: The angle (in radians) from the line on the x-axis to the line containing the vector.</li>
-</ul>
+<p><code>@label()</code> makes a label at each point. With <code>plot_point = TRUE</code>, the points are drawn too. By default, each label is centered on its point; <code>polar_just</code> moves it away in a direction, here 1.5 label-widths to the northwest:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">p2</span><span class="op">@</span><span class="va">x</span></span>
-<span><span class="co">#&gt; [1] 3</span></span>
-<span><span class="va">p2</span><span class="op">@</span><span class="va">y</span></span>
-<span><span class="co">#&gt; [1] 4</span></span>
+<code class="sourceCode R"><span><span class="va">bp</span> <span class="op">+</span></span>
+<span>  <span class="va">pts</span><span class="op">@</span><span class="va">label</span><span class="op">(</span></span>
+<span>    label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"C"</span>, <span class="st">"D"</span>, <span class="st">"E"</span><span class="op">)</span>,</span>
+<span>    plot_point <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>    polar_just <span class="op">=</span> <span class="fu"><a href="../reference/ob_point.html">ob_polar</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fl">135</span><span class="op">)</span>, r <span class="op">=</span> <span class="fl">1.5</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div id="fig-label" class="quarto-float quarto-figure quarto-figure-center" alt="The five points, each labeled with a letter above and to its left.">
+<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-label-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="points_files/figure-html/fig-label-1.png" alt="The five points, each labeled with a letter above and to its left." width="576">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-label-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 3: Labeled points
+</figcaption></figure>
+</div>
+</div>
+</div>
+<p>By default, <code>@label()</code> writes the point’s coordinates.</p>
+</section><section class="section level2"><h2 id="moving-points">Moving points<a class="anchor" aria-label="anchor" href="#moving-points"></a>
+</h2>
+<p>Points can be added and subtracted like vectors, and multiplied or divided by numbers:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">p1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="va">p2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">p1</span> <span class="op">+</span> <span class="va">p2</span></span>
+<span><span class="co">#&gt; ── &lt;ob_point&gt; </span></span>
+<span><span class="co">#&gt; # A tibble: 1 × 2</span></span>
+<span><span class="co">#&gt;       x     y</span></span>
+<span><span class="co">#&gt;   &lt;dbl&gt; &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1     4     4</span></span>
+<span><span class="va">p1</span> <span class="op">-</span> <span class="va">p2</span></span>
+<span><span class="co">#&gt; ── &lt;ob_point&gt; </span></span>
+<span><span class="co">#&gt; # A tibble: 1 × 2</span></span>
+<span><span class="co">#&gt;       x     y</span></span>
+<span><span class="co">#&gt;   &lt;dbl&gt; &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1     0     2</span></span>
+<span><span class="va">p2</span> <span class="op">*</span> <span class="fl">2</span></span>
+<span><span class="co">#&gt; ── &lt;ob_point&gt; </span></span>
+<span><span class="co">#&gt; # A tibble: 1 × 2</span></span>
+<span><span class="co">#&gt;       x     y</span></span>
+<span><span class="co">#&gt;   &lt;dbl&gt; &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1     4     2</span></span></code></pre></div>
+</div>
+<p><code><a href="../reference/ob_point.html">ob_polar()</a></code> makes a point from a distance and an angle. Adding it to a point moves that point by the distance in the direction of the angle, which is how one point is placed relative to another: <code>p + ob_polar(degree(30), r = 2)</code> is the point 2 units from <code>p</code> at 30°.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="va">q</span> <span class="op">&lt;-</span> <span class="va">p</span> <span class="op">+</span> <span class="fu"><a href="../reference/ob_point.html">ob_polar</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">90</span>, <span class="fl">210</span><span class="op">)</span><span class="op">)</span>, r <span class="op">=</span> <span class="fl">2</span>, color <span class="op">=</span> <span class="st">"#2B748E"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">bp</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/ob_segment.html">ob_segment</a></span><span class="op">(</span><span class="va">p</span>, <span class="va">q</span>, color <span class="op">=</span> <span class="st">"gray60"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="va">p</span> <span class="op">+</span></span>
+<span>  <span class="va">q</span><span class="op">@</span><span class="va">label</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"0°"</span>, <span class="st">"90°"</span>, <span class="st">"210°"</span><span class="op">)</span>, plot_point <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>          polar_just <span class="op">=</span> <span class="fu"><a href="../reference/ob_point.html">ob_polar</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">90</span>, <span class="fl">210</span><span class="op">)</span><span class="op">)</span>, r <span class="op">=</span> <span class="fl">1.5</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/midpoint.html">midpoint</a></span><span class="op">(</span><span class="va">q</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="va">q</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>, color <span class="op">=</span> <span class="st">"#A41E35"</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div id="fig-move" class="quarto-float quarto-figure quarto-figure-center" alt="A black point at the origin with three points 2 units away at 0, 90, and 210 degrees, connected to it by gray segments; a small point lies halfway between the two at 0 and 90 degrees.">
+<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-move-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="points_files/figure-html/fig-move-1.png" alt="A black point at the origin with three points 2 units away at 0, 90, and 210 degrees, connected to it by gray segments; a small point lies halfway between the two at 0 and 90 degrees." width="576">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-move-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 4: Points 2 units from a point at three angles, and the midpoint between two of them
+</figcaption></figure>
+</div>
+</div>
+</div>
+<p><code><a href="../reference/midpoint.html">midpoint()</a></code> finds the point between two points (halfway, unless <code>position</code> says otherwise), and <code><a href="../reference/rotate.html">rotate()</a></code> turns points about the origin (or about a point given in <code>origin</code>):</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/rotate.html">rotate</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fl">90</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ── &lt;ob_point&gt; </span></span>
+<span><span class="co">#&gt; # A tibble: 1 × 2</span></span>
+<span><span class="co">#&gt;       x     y</span></span>
+<span><span class="co">#&gt;   &lt;dbl&gt; &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1     0     1</span></span></code></pre></div>
+</div>
+</section><section class="section level2"><h2 id="polar-coordinates">Polar coordinates<a class="anchor" aria-label="anchor" href="#polar-coordinates"></a>
+</h2>
+<p>Every point also has polar coordinates: <code>@r</code> is its distance from the origin, and <code>@theta</code> is the angle from the positive <em>x</em>-axis.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">p2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">4</span><span class="op">)</span></span>
 <span><span class="va">p2</span><span class="op">@</span><span class="va">r</span></span>
 <span><span class="co">#&gt; [1] 5</span></span>
 <span><span class="va">p2</span><span class="op">@</span><span class="va">theta</span></span>
 <span><span class="co">#&gt; [1] "0.3π"</span></span></code></pre></div>
 </div>
 <div class="cell">
-<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span></span>
-<span><span class="va">bp</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html" class="external-link">coord_equal</a></span><span class="op">(</span>xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="va">p2</span><span class="op">@</span><span class="va">r</span>, <span class="va">p2</span><span class="op">@</span><span class="va">r</span><span class="op">)</span>, </span>
-<span>              ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="va">p2</span><span class="op">@</span><span class="va">r</span>, <span class="va">p2</span><span class="op">@</span><span class="va">r</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_continuous</a></span><span class="op">(</span>breaks <span class="op">=</span> <span class="op">-</span><span class="fl">10</span><span class="op">:</span><span class="fl">10</span>, </span>
-<span>                     minor_breaks <span class="op">=</span> <span class="cn">NULL</span>, </span>
-<span>                     labels <span class="op">=</span> <span class="va">signs_centered</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_y_continuous</a></span><span class="op">(</span>breaks <span class="op">=</span> <span class="op">-</span><span class="fl">10</span><span class="op">:</span><span class="fl">10</span>, </span>
-<span>                     minor_breaks <span class="op">=</span> <span class="cn">NULL</span>, </span>
-<span>                     labels <span class="op">=</span> <span class="fu">signs</span><span class="fu">::</span><span class="va"><a href="https://benjaminwolfe.github.io/signs/reference/signs.html" class="external-link">signs</a></span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span>radius <span class="op">=</span> <span class="va">p2</span><span class="op">@</span><span class="va">r</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="va">p2</span><span class="op">@</span><span class="va">label</span><span class="op">(</span>plot_point <span class="op">=</span> <span class="cn">TRUE</span>, </span>
-<span>           size <span class="op">=</span> <span class="fl">16</span>,</span>
-<span>           polar_just <span class="op">=</span> <span class="fu"><a href="../reference/ob_point.html">ob_polar</a></span><span class="op">(</span><span class="va">p2</span><span class="op">@</span><span class="va">theta</span>, r <span class="op">=</span> <span class="fl">1.5</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/ob_segment.html">ob_segment</a></span><span class="op">(</span>p1 <span class="op">=</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="op">)</span>, </span>
-<span>          p2 <span class="op">=</span> <span class="va">p2</span>, </span>
-<span>          label <span class="op">=</span> <span class="fu"><a href="../reference/ob_label.html">ob_label</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"*r* = "</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">p2</span><span class="op">@</span><span class="va">r</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>                           size <span class="op">=</span> <span class="fl">16</span>,</span>
-<span>                           vjust <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> </span>
-<span>   <span class="fu"><a href="../reference/ob_arc.html">ob_arc</a></span><span class="op">(</span></span>
-<span>     end <span class="op">=</span> <span class="va">p2</span><span class="op">@</span><span class="va">theta</span>,</span>
-<span>     color <span class="op">=</span> <span class="st">"royalblue3"</span>,</span>
-<span>     label <span class="op">=</span> <span class="fu"><a href="../reference/ob_label.html">ob_label</a></span><span class="op">(</span></span>
-<span>       <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"&amp;theta; = "</span>, </span>
-<span>              <span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="va">p2</span><span class="op">@</span><span class="va">theta</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>       size <span class="op">=</span> <span class="fl">16</span>,</span>
-<span>        color <span class="op">=</span> <span class="st">"royalblue3"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">bp</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span>radius <span class="op">=</span> <span class="va">p2</span><span class="op">@</span><span class="va">r</span>, color <span class="op">=</span> <span class="st">"gray60"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/ob_segment.html">ob_segment</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">p2</span>, label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"*r* = "</span>, <span class="va">p2</span><span class="op">@</span><span class="va">r</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/ob_arc.html">ob_arc</a></span><span class="op">(</span>end <span class="op">=</span> <span class="va">p2</span><span class="op">@</span><span class="va">theta</span>, radius <span class="op">=</span> <span class="fl">1</span>, color <span class="op">=</span> <span class="st">"#2B748E"</span>,</span>
+<span>         label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"&amp;theta; = "</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">p2</span><span class="op">@</span><span class="va">theta</span><span class="op">@</span><span class="va">degree</span><span class="op">)</span>, <span class="st">"°"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="va">p2</span><span class="op">@</span><span class="va">label</span><span class="op">(</span>plot_point <span class="op">=</span> <span class="cn">TRUE</span>, polar_just <span class="op">=</span> <span class="fu"><a href="../reference/ob_point.html">ob_polar</a></span><span class="op">(</span><span class="va">p2</span><span class="op">@</span><span class="va">theta</span>, r <span class="op">=</span> <span class="fl">1.5</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_continuous</a></span><span class="op">(</span>limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">5.5</span>, <span class="fl">5.5</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_y_continuous</a></span><span class="op">(</span>limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">5.5</span>, <span class="fl">5.5</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </details><div class="cell-output-display">
-<div id="fig-polar" class="quarto-float quarto-figure quarto-figure-center">
+<div id="fig-polar" class="quarto-float quarto-figure quarto-figure-center" alt="A circle of radius 5 centered on the origin; a segment labeled r = 5 runs from the origin to the point (3, 4), and an arc near the origin marks the angle of about 53 degrees.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-polar-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="points_files/figure-html/fig-polar-1.png" width="672">
+<img src="points_files/figure-html/fig-polar-1.png" alt="A circle of radius 5 centered on the origin; a segment labeled r = 5 runs from the origin to the point (3, 4), and an arc near the origin marks the angle of about 53 degrees." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-polar-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 2: Polar Coordinates
+Figure 5: The polar coordinates of the point (3, 4)
 </figcaption></figure>
 </div>
 </div>
 </div>
-<p>A point can be created with polar coordinates with <code>ob_polar</code> function:</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ob_point.html">ob_polar</a></span><span class="op">(</span>r <span class="op">=</span> <span class="fl">5</span>, theta <span class="op">=</span> <span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fl">60</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ── &lt;ob_polar&gt;</span></span>
-<span><span class="co">#&gt; # A tibble: 1 × 2</span></span>
-<span><span class="co">#&gt;       x     y</span></span>
-<span><span class="co">#&gt;   &lt;dbl&gt; &lt;dbl&gt;</span></span>
-<span><span class="co">#&gt; 1   2.5  4.33</span></span></code></pre></div>
-</div>
-<p>If the angle is numeric instead of an angle, it is assumed to be in radians.</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ob_point.html">ob_polar</a></span><span class="op">(</span>r <span class="op">=</span> <span class="fl">1</span>, theta <span class="op">=</span> <span class="va">pi</span><span class="op">)</span><span class="op">@</span><span class="va">theta</span></span>
-<span><span class="co">#&gt; [1] "π"</span></span></code></pre></div>
-</div>
-</section><section class="section level2"><h2 id="convert-to-tibble">Convert to tibble<a class="anchor" aria-label="anchor" href="#convert-to-tibble"></a>
-</h2>
-<p>This will extract any styles that have been set.</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/get_tibble.html">get_tibble</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">1</span>,<span class="fl">2</span>, </span>
-<span>                 color <span class="op">=</span> <span class="st">"red"</span>, </span>
-<span>                 shape <span class="op">=</span> <span class="fl">16</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # A tibble: 1 × 4</span></span>
-<span><span class="co">#&gt;       x     y color shape</span></span>
-<span><span class="co">#&gt;   &lt;dbl&gt; &lt;dbl&gt; &lt;chr&gt; &lt;dbl&gt;</span></span>
-<span><span class="co">#&gt; 1     1     2 red      16</span></span></code></pre></div>
-</div>
-<p>As a convenience, the tibble associated with the point object can be accessed with the <code>@tibble</code> property.</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>,<span class="fl">2</span>, </span>
-<span>      color <span class="op">=</span> <span class="st">"blue"</span>, </span>
-<span>      shape <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">)</span><span class="op">@</span><span class="va">tibble</span></span>
-<span><span class="co">#&gt; # A tibble: 5 × 4</span></span>
-<span><span class="co">#&gt;       x     y color shape</span></span>
-<span><span class="co">#&gt;   &lt;int&gt; &lt;dbl&gt; &lt;chr&gt; &lt;int&gt;</span></span>
-<span><span class="co">#&gt; 1     1     2 blue      1</span></span>
-<span><span class="co">#&gt; 2     2     2 blue      2</span></span>
-<span><span class="co">#&gt; 3     3     2 blue      3</span></span>
-<span><span class="co">#&gt; 4     4     2 blue      4</span></span>
-<span><span class="co">#&gt; 5     5     2 blue      5</span></span></code></pre></div>
-</div>
-</section><section class="section level2"><h2 id="methods">Methods<a class="anchor" aria-label="anchor" href="#methods"></a>
-</h2>
-<section class="level2"><h3 id="arithmetic">Arithmetic<a class="anchor" aria-label="anchor" href="#arithmetic"></a>
-</h3>
-<p>Points can be added and subtracted:</p>
+<p>A numeric angle is taken as radians. <code><a href="../reference/ob_angle.html">degree()</a></code>, <code><a href="../reference/ob_angle.html">radian()</a></code>, and <code><a href="../reference/ob_angle.html">turn()</a></code> make angles in other units, and an angle prints in degrees:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">p1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="va">p2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="va">p3</span> <span class="op">&lt;-</span> <span class="va">p1</span> <span class="op">+</span> <span class="va">p2</span></span>
-<span><span class="va">p3</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ── &lt;ob_point&gt;</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/ob_point.html">ob_polar</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fl">60</span><span class="op">)</span>, r <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ── &lt;ob_polar&gt; </span></span>
 <span><span class="co">#&gt; # A tibble: 1 × 2</span></span>
 <span><span class="co">#&gt;       x     y</span></span>
 <span><span class="co">#&gt;   &lt;dbl&gt; &lt;dbl&gt;</span></span>
-<span><span class="co">#&gt; 1     4     4</span></span>
-<span><span class="va">p3</span> <span class="op">-</span> <span class="va">p2</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ── &lt;ob_point&gt;</span></span>
-<span><span class="co">#&gt; # A tibble: 1 × 2</span></span>
-<span><span class="co">#&gt;       x     y</span></span>
-<span><span class="co">#&gt;   &lt;dbl&gt; &lt;dbl&gt;</span></span>
-<span><span class="co">#&gt; 1     2     3</span></span></code></pre></div>
+<span><span class="co">#&gt; 1   2.5  4.33</span></span>
+<span><span class="fu"><a href="../reference/ob_point.html">ob_polar</a></span><span class="op">(</span><span class="va">pi</span>, r <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">@</span><span class="va">theta</span></span>
+<span><span class="co">#&gt; [1] "π"</span></span></code></pre></div>
 </div>
-<p>Points can be scaled with constants</p>
+</section><section class="section level2"><h2 id="points-that-shapes-give-you">Points that shapes give you<a class="anchor" aria-label="anchor" href="#points-that-shapes-give-you"></a>
+</h2>
+<p>Shapes have points as properties, and functions that find points on them. These are the points that diagrams are built from:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">p2</span> <span class="op">*</span> <span class="fl">2</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ── &lt;ob_point&gt;</span></span>
-<span><span class="co">#&gt; # A tibble: 1 × 2</span></span>
-<span><span class="co">#&gt;       x     y</span></span>
-<span><span class="co">#&gt;   &lt;dbl&gt; &lt;dbl&gt;</span></span>
-<span><span class="co">#&gt; 1     4     2</span></span>
-<span><span class="va">p3</span> <span class="op">/</span> <span class="fl">4</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ── &lt;ob_point&gt;</span></span>
-<span><span class="co">#&gt; # A tibble: 1 × 2</span></span>
-<span><span class="co">#&gt;       x     y</span></span>
-<span><span class="co">#&gt;   &lt;dbl&gt; &lt;dbl&gt;</span></span>
-<span><span class="co">#&gt; 1     1     1</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">c1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="op">-</span><span class="fl">2</span>, <span class="fl">0</span><span class="op">)</span>, radius <span class="op">=</span> <span class="fl">1.5</span><span class="op">)</span></span>
+<span><span class="va">r1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_rectangle.html">ob_rectangle</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">2.5</span>, <span class="fl">0</span><span class="op">)</span>, width <span class="op">=</span> <span class="fl">2</span>, height <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="va">s1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_segment.html">ob_segment</a></span><span class="op">(</span><span class="va">r1</span><span class="op">@</span><span class="va">center</span>, <span class="va">c1</span><span class="op">@</span><span class="va">center</span>, color <span class="op">=</span> <span class="st">"gray60"</span><span class="op">)</span></span>
+<span><span class="va">hit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/intersection.html">intersection</a></span><span class="op">(</span><span class="va">s1</span>, <span class="va">c1</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">bp</span> <span class="op">+</span></span>
+<span>  <span class="va">c1</span> <span class="op">+</span> <span class="va">r1</span> <span class="op">+</span> <span class="va">s1</span> <span class="op">+</span></span>
+<span>  <span class="va">c1</span><span class="op">@</span><span class="va">center</span><span class="op">@</span><span class="va">label</span><span class="op">(</span><span class="st">"center"</span>, plot_point <span class="op">=</span> <span class="cn">TRUE</span>, polar_just <span class="op">=</span> <span class="fu"><a href="../reference/ob_point.html">ob_polar</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fl">240</span><span class="op">)</span>, <span class="fl">1.5</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="va">c1</span><span class="op">@</span><span class="va">point_at</span><span class="op">(</span><span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fl">60</span><span class="op">)</span><span class="op">)</span><span class="op">@</span><span class="va">label</span><span class="op">(</span><span class="st">"60°"</span>, plot_point <span class="op">=</span> <span class="cn">TRUE</span>, polar_just <span class="op">=</span> <span class="fu"><a href="../reference/ob_point.html">ob_polar</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fl">60</span><span class="op">)</span>, <span class="fl">1.5</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="va">r1</span><span class="op">@</span><span class="va">north</span><span class="op">@</span><span class="va">label</span><span class="op">(</span><span class="st">"north"</span>, plot_point <span class="op">=</span> <span class="cn">TRUE</span>, vjust <span class="op">=</span> <span class="op">-</span><span class="fl">0.4</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="va">r1</span><span class="op">@</span><span class="va">northeast</span><span class="op">@</span><span class="va">label</span><span class="op">(</span><span class="st">"northeast"</span>, plot_point <span class="op">=</span> <span class="cn">TRUE</span>, hjust <span class="op">=</span> <span class="fl">0</span>, nudge_x <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="va">hit</span><span class="op">@</span><span class="va">label</span><span class="op">(</span><span class="st">"intersection"</span>, plot_point <span class="op">=</span> <span class="cn">TRUE</span>, color <span class="op">=</span> <span class="st">"#A41E35"</span>, polar_just <span class="op">=</span> <span class="fu"><a href="../reference/ob_point.html">ob_polar</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fl">300</span><span class="op">)</span>, <span class="fl">1.5</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div id="fig-shapepoints" class="quarto-float quarto-figure quarto-figure-center" alt="A circle on the left and a rectangle on the right; points mark the circle's center, a point on the circle at 60 degrees, the rectangle's north side and northeast corner, and where a segment from the rectangle's center crosses the circle.">
+<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-shapepoints-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="points_files/figure-html/fig-shapepoints-1.png" alt="A circle on the left and a rectangle on the right; points mark the circle's center, a point on the circle at 60 degrees, the rectangle's north side and northeast corner, and where a segment from the rectangle's center crosses the circle." width="576">
 </div>
-<p>The <em>x</em> and <em>y</em> coordinates can be scaled separately with other points:</p>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-shapepoints-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 6: Points from a circle, a rectangle, and where a segment crosses the circle
+</figcaption></figure>
+</div>
+</div>
+</div>
+<p>See the articles on <a href="circles.html">circles</a>, <a href="rectangles.html">rectangles</a>, and <a href="lines.html">lines</a> for the points each shape gives.</p>
+</section><section class="section level2"><h2 id="measuring">Measuring<a class="anchor" aria-label="anchor" href="#measuring"></a>
+</h2>
+<p><code><a href="../reference/distance.html">distance()</a></code> measures from a point to another point, or to the nearest point of a line or a circle’s edge:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">p1</span> <span class="op">/</span> <span class="va">p3</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ── &lt;ob_point&gt;</span></span>
-<span><span class="co">#&gt; # A tibble: 1 × 2</span></span>
-<span><span class="co">#&gt;       x     y</span></span>
-<span><span class="co">#&gt;   &lt;dbl&gt; &lt;dbl&gt;</span></span>
-<span><span class="co">#&gt; 1   0.5  0.75</span></span>
-<span><span class="va">p1</span> <span class="op">*</span> <span class="va">p3</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; ── &lt;ob_point&gt;</span></span>
-<span><span class="co">#&gt; # A tibble: 1 × 2</span></span>
-<span><span class="co">#&gt;       x     y</span></span>
-<span><span class="co">#&gt;   &lt;dbl&gt; &lt;dbl&gt;</span></span>
-<span><span class="co">#&gt; 1     8    12</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">p1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="va">p2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/distance.html">distance</a></span><span class="op">(</span><span class="va">p1</span>, <span class="va">p2</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 5</span></span>
+<span></span>
+<span><span class="va">l1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_line.html">ob_line</a></span><span class="op">(</span>slope <span class="op">=</span> <span class="fl">1</span>, intercept <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/distance.html">distance</a></span><span class="op">(</span><span class="va">p1</span>, <span class="va">l1</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 0.7071068</span></span>
+<span></span>
+<span><span class="va">c1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span>radius <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/distance.html">distance</a></span><span class="op">(</span><span class="va">p1</span>, <span class="va">c1</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 1.605551</span></span></code></pre></div>
 </div>
-</section></section><section class="section level2"><h2 id="distance">Distance<a class="anchor" aria-label="anchor" href="#distance"></a>
-</h2>
-<p>The distance between two points:</p>
+<p>To draw the distance from a point to a circle, find the point on the circle in the direction of the point:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/distance.html">distance</a></span><span class="op">(</span><span class="va">p1</span>, <span class="va">p2</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 2</span></span></code></pre></div>
-</div>
-<p>The shortest distance from a point to a line:</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">l1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_line.html">ob_line</a></span><span class="op">(</span>slope <span class="op">=</span> <span class="fl">1</span>, </span>
-<span>           intercept <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/distance.html">distance</a></span><span class="op">(</span><span class="va">p1</span>, <span class="va">l1</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 0.7071068</span></span></code></pre></div>
-</div>
-<p>The shortest distance from a point to a circle’s edge:</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">c1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span>center <span class="op">=</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span>, radius <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="va">p1</span> <span class="op">&lt;-</span> <span class="va">c1</span><span class="op">@</span><span class="va">center</span> <span class="op">+</span> <span class="fu"><a href="../reference/ob_point.html">ob_polar</a></span><span class="op">(</span></span>
-<span>  r <span class="op">=</span> <span class="va">c1</span><span class="op">@</span><span class="va">radius</span> <span class="op">*</span> <span class="fl">1</span>, </span>
-<span>  theta <span class="op">=</span> <span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fl">115</span><span class="op">)</span>, </span>
-<span>  color <span class="op">=</span> <span class="st">"royalblue3"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">p2</span> <span class="op">&lt;-</span> <span class="va">c1</span><span class="op">@</span><span class="va">center</span> <span class="op">+</span> <span class="fu"><a href="../reference/ob_point.html">ob_polar</a></span><span class="op">(</span></span>
-<span>  r <span class="op">=</span> <span class="va">c1</span><span class="op">@</span><span class="va">radius</span> <span class="op">*</span> <span class="fl">2</span>, </span>
-<span>  theta <span class="op">=</span> <span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fl">45</span><span class="op">)</span>, </span>
-<span>  color <span class="op">=</span> <span class="st">"firebrick4"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">p3</span> <span class="op">&lt;-</span> <span class="va">c1</span><span class="op">@</span><span class="va">center</span> <span class="op">+</span> <span class="fu"><a href="../reference/ob_point.html">ob_polar</a></span><span class="op">(</span></span>
-<span>  r <span class="op">=</span> <span class="va">c1</span><span class="op">@</span><span class="va">radius</span> <span class="op">*</span> <span class="fl">0.3</span>, </span>
-<span>  theta <span class="op">=</span> <span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fl">190</span><span class="op">)</span>, </span>
-<span>  color <span class="op">=</span> <span class="st">"orchid4"</span><span class="op">)</span></span>
-<span></span>
-<span></span>
-<span><span class="co"># p1 is on circle, so its distance is 0</span></span>
-<span><span class="fu"><a href="../reference/distance.html">distance</a></span><span class="op">(</span><span class="va">p1</span>, <span class="va">c1</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 0</span></span>
-<span><span class="co"># p2 is outside the circle</span></span>
-<span><span class="fu"><a href="../reference/distance.html">distance</a></span><span class="op">(</span><span class="va">p2</span>, <span class="va">c1</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 2</span></span>
-<span><span class="co"># p3 is inside the circle</span></span>
-<span><span class="fu"><a href="../reference/distance.html">distance</a></span><span class="op">(</span><span class="va">p3</span>, <span class="va">c1</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 1.4</span></span></code></pre></div>
-</div>
-<div class="cell">
-<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">intersect_c1_p2</span> <span class="op">&lt;-</span> <span class="va">c1</span><span class="op">@</span><span class="va">point_at</span><span class="op">(</span><span class="op">(</span><span class="va">p2</span> <span class="op">-</span> <span class="va">c1</span><span class="op">@</span><span class="va">center</span><span class="op">)</span><span class="op">@</span><span class="va">theta</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">seg_style</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_style.html">ob_style</a></span><span class="op">(</span></span>
-<span>  arrowhead_length <span class="op">=</span> <span class="fl">7</span>,</span>
-<span>  arrow_head <span class="op">=</span> <span class="fu"><a href="../reference/arrowhead.html">arrowhead</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>  arrow_fins <span class="op">=</span> <span class="fu"><a href="../reference/arrowhead.html">arrowhead</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>  resect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grid/unit.html" class="external-link">unit</a></span><span class="op">(</span><span class="fl">5</span>, <span class="st">"pt"</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">seg_c1_p2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_segment.html">ob_segment</a></span><span class="op">(</span></span>
-<span>  <span class="va">intersect_c1_p2</span>,</span>
-<span>  <span class="va">p2</span>,</span>
-<span>  style <span class="op">=</span> <span class="va">seg_style</span>,</span>
-<span>  label <span class="op">=</span> <span class="fu">scales</span><span class="fu">::</span><span class="fu"><a href="https://scales.r-lib.org/reference/number.html" class="external-link">number</a></span><span class="op">(</span><span class="fu"><a href="../reference/distance.html">distance</a></span><span class="op">(</span><span class="va">intersect_c1_p2</span>, <span class="va">p2</span><span class="op">)</span>, <span class="fl">0.1</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">intersect_c1_p3</span> <span class="op">&lt;-</span> <span class="va">c1</span><span class="op">@</span><span class="va">point_at</span><span class="op">(</span><span class="op">(</span><span class="va">p3</span> <span class="op">-</span> <span class="va">c1</span><span class="op">@</span><span class="va">center</span><span class="op">)</span><span class="op">@</span><span class="va">theta</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">seg_c1_p3</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_segment.html">ob_segment</a></span><span class="op">(</span></span>
-<span>  <span class="va">intersect_c1_p3</span>,</span>
-<span>  <span class="va">p3</span>,</span>
-<span>  color <span class="op">=</span> <span class="va">p3</span><span class="op">@</span><span class="va">color</span>,</span>
-<span>  label <span class="op">=</span> <span class="fu">scales</span><span class="fu">::</span><span class="fu"><a href="https://scales.r-lib.org/reference/number.html" class="external-link">number</a></span><span class="op">(</span><span class="fu"><a href="../reference/distance.html">distance</a></span><span class="op">(</span><span class="va">intersect_c1_p3</span>, <span class="va">p3</span><span class="op">)</span>, <span class="fl">0.1</span><span class="op">)</span>,</span>
-<span>  style <span class="op">=</span> <span class="va">seg_style</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">p_labels</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/subscript.html">subscript</a></span><span class="op">(</span><span class="st">"P"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">nearest</span> <span class="op">&lt;-</span> <span class="va">c1</span><span class="op">@</span><span class="va">point_at</span><span class="op">(</span><span class="va">p1</span><span class="op">@</span><span class="va">theta</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">bp</span> <span class="op">+</span></span>
 <span>  <span class="va">c1</span> <span class="op">+</span></span>
-<span>  <span class="va">p1</span><span class="op">@</span><span class="va">label</span><span class="op">(</span>label <span class="op">=</span> <span class="va">p_labels</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>,</span>
-<span>           plot_point <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>           polar_just <span class="op">=</span> <span class="fu"><a href="../reference/ob_point.html">ob_polar</a></span><span class="op">(</span></span>
-<span>             theta <span class="op">=</span> <span class="op">(</span><span class="va">p1</span> <span class="op">-</span> <span class="va">c1</span><span class="op">@</span><span class="va">center</span><span class="op">)</span><span class="op">@</span><span class="va">theta</span>,</span>
-<span>             r <span class="op">=</span> <span class="fl">1.3</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="va">seg_c1_p2</span> <span class="op">+</span></span>
-<span>  <span class="va">seg_c1_p2</span><span class="op">@</span><span class="va">midpoint</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="va">seg_c1_p2</span><span class="op">@</span><span class="va">midpoint</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">@</span><span class="va">label</span><span class="op">(</span></span>
-<span>    label <span class="op">=</span> <span class="va">p_labels</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>,</span>
-<span>    polar_just <span class="op">=</span> <span class="fu"><a href="../reference/ob_point.html">ob_polar</a></span><span class="op">(</span>theta <span class="op">=</span> <span class="va">seg_c1_p3</span><span class="op">@</span><span class="va">line</span><span class="op">@</span><span class="va">angle</span>, <span class="fl">1.5</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="va">seg_c1_p3</span> <span class="op">+</span></span>
-<span>  <span class="va">seg_c1_p3</span><span class="op">@</span><span class="va">midpoint</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="va">seg_c1_p3</span><span class="op">@</span><span class="va">midpoint</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">@</span><span class="va">label</span><span class="op">(</span></span>
-<span>    label <span class="op">=</span> <span class="va">p_labels</span><span class="op">[</span><span class="fl">3</span><span class="op">]</span>,</span>
-<span>    polar_just <span class="op">=</span> <span class="fu"><a href="../reference/ob_point.html">ob_polar</a></span><span class="op">(</span>theta <span class="op">=</span> <span class="va">seg_c1_p3</span><span class="op">@</span><span class="va">line</span><span class="op">@</span><span class="va">angle</span>, <span class="fl">1.5</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-</details><div class="cell-output-display">
-<div id="fig-pointcircle" class="quarto-float quarto-figure quarto-figure-center">
-<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-pointcircle-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="points_files/figure-html/fig-pointcircle-1.png" width="672">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pointcircle-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 3: Point to Circle Distances
-</figcaption></figure>
-</div>
-</div>
-</div>
-</section><section class="section level2"><h2 id="convert-points-to-geoms">Convert points to geoms<a class="anchor" aria-label="anchor" href="#convert-points-to-geoms"></a>
-</h2>
-<p>The <code>as.geom</code> function is called implicitly whenever a point object is added to a ggplot.</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">pts</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span></span>
-<span>  x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">2</span><span class="op">)</span>,</span>
-<span>  y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">3</span><span class="op">)</span>,</span>
-<span>  color <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"red"</span>, <span class="st">"blue"</span><span class="op">)</span>,</span>
-<span>  size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">6</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="va">pts</span></span></code></pre></div>
+<span>  <span class="va">p1</span> <span class="op">+</span></span>
+<span>  <span class="va">nearest</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/ob_segment.html">ob_segment</a></span><span class="op">(</span><span class="va">nearest</span>, <span class="va">p1</span>, color <span class="op">=</span> <span class="st">"#A41E35"</span>,</span>
+<span>             label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="../reference/distance.html">distance</a></span><span class="op">(</span><span class="va">p1</span>, <span class="va">c1</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
-<div id="fig-pts" class="quarto-float quarto-figure quarto-figure-center" width="672">
-<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-pts-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="points_files/figure-html/fig-pts-1.png" id="fig-pts" width="672">
+<div id="fig-distance" class="quarto-float quarto-figure quarto-figure-center" alt="A circle of radius 2 at the origin and a point at (2, 3) outside it; a segment from the circle's edge to the point is labeled with its length, 1.61.">
+<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-distance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="points_files/figure-html/fig-distance-1.png" alt="A circle of radius 2 at the origin and a point at (2, 3) outside it; a segment from the circle's edge to the point is labeled with its length, 1.61." width="576">
 </div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-pts-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 4
-</figcaption></figure>
-</div>
-</div>
-</div>
-<p>This is equivalent to</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/as.geom.html">as.geom</a></span><span class="op">(</span><span class="va">pts</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output-display">
-<div id="fig-asgeom" class="quarto-float quarto-figure quarto-figure-center" width="672">
-<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-asgeom-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="points_files/figure-html/fig-asgeom-1.png" id="fig-asgeom" width="672">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-asgeom-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 5
-</figcaption></figure>
-</div>
-</div>
-</div>
-<p>And this is equivalent to</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span></span>
-<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span></span>
-<span>      <span class="va">x</span>,</span>
-<span>      <span class="va">y</span>,</span>
-<span>      color <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I</a></span><span class="op">(</span><span class="va">color</span><span class="op">)</span>,</span>
-<span>      size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I</a></span><span class="op">(</span><span class="va">size</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    data <span class="op">=</span> <span class="fu"><a href="../reference/get_tibble.html">get_tibble_defaults</a></span><span class="op">(</span><span class="va">pts</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output-display">
-<div id="fig-geompoint" class="quarto-float quarto-figure quarto-figure-center" width="672">
-<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-geompoint-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="points_files/figure-html/fig-geompoint-1.png" id="fig-geompoint" width="672">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-geompoint-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 6
-</figcaption></figure>
-</div>
-</div>
-</div>
-<p>That is, any style information that can be mapped will be handled via the <code>I</code> (identity) function in the mapping statement (<code>aes</code>).</p>
-<p>Calling the <code>as.geom</code> function directly is useful for overriding any style information in the points.</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb20"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/as.geom.html">as.geom</a></span><span class="op">(</span><span class="va">pts</span>,</span>
-<span>          stroke <span class="op">=</span> <span class="fl">1.5</span>,</span>
-<span>          fill <span class="op">=</span> <span class="st">"yellow"</span>,</span>
-<span>          shape <span class="op">=</span> <span class="st">"triangle filled"</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output-display">
-<div id="fig-yellowtriangle" class="quarto-float quarto-figure quarto-figure-center" width="672">
-<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-yellowtriangle-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="points_files/figure-html/fig-yellowtriangle-1.png" id="fig-yellowtriangle" width="672">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-yellowtriangle-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 7
-</figcaption></figure>
-</div>
-</div>
-</div>
-<p>This is equivalent to</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb21"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span></span>
-<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">x</span>,</span>
-<span>        y <span class="op">=</span> <span class="va">y</span>,</span>
-<span>        size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I</a></span><span class="op">(</span><span class="va">size</span><span class="op">)</span>,</span>
-<span>        color <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I</a></span><span class="op">(</span><span class="va">color</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    stroke <span class="op">=</span> <span class="fl">1.5</span>,</span>
-<span>    fill <span class="op">=</span> <span class="st">"yellow"</span>,</span>
-<span>    shape <span class="op">=</span> <span class="st">"triangle filled"</span>,</span>
-<span>    data <span class="op">=</span> <span class="va">pts</span><span class="op">@</span><span class="va">tibble</span></span>
-<span>  <span class="op">)</span></span></code></pre></div>
-<div class="cell-output-display">
-<div id="fig-yellowtriangle_geom" class="quarto-float quarto-figure quarto-figure-center" width="672">
-<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-yellowtriangle_geom-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="points_files/figure-html/fig-yellowtriangle_geom-1.png" id="fig-yellowtriangle_geom" width="672">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-yellowtriangle_geom-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 8
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-distance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 7: The distance from a point to a circle’s edge
 </figcaption></figure>
 </div>
 </div>
 </div>
 </section><section class="section level2"><h2 id="bounding-box">Bounding box<a class="anchor" aria-label="anchor" href="#bounding-box"></a>
 </h2>
-<p>It is possible to find the rectangle that bounds all the points in an <code>ob_point</code> object</p>
+<p><code>@bounding_box</code> is the smallest rectangle, aligned with the axes, that holds all the points:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bp</span> <span class="op">+</span></span>
-<span>  <span class="op">{</span><span class="va">pts</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, </span>
-<span>                   y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">3</span>, <span class="fl">4</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">}</span> <span class="op">+</span></span>
+<span>  <span class="va">pts</span> <span class="op">+</span></span>
 <span>  <span class="va">pts</span><span class="op">@</span><span class="va">bounding_box</span></span></code></pre></div>
 <div class="cell-output-display">
-<div id="fig-bounding" class="quarto-float quarto-figure quarto-figure-center">
+<div id="fig-bounding" class="quarto-float quarto-figure quarto-figure-center" alt="Five points inside the smallest rectangle that holds them.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-bounding-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="points_files/figure-html/fig-bounding-1.png" width="672">
+<img src="points_files/figure-html/fig-bounding-1.png" alt="Five points inside the smallest rectangle that holds them." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-bounding-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 9: The bounding box of a set of points
+Figure 8: The bounding box of a set of points
+</figcaption></figure>
+</div>
+</div>
+</div>
+</section><section class="section level2"><h2 id="under-the-hood">Under the hood<a class="anchor" aria-label="anchor" href="#under-the-hood"></a>
+</h2>
+<p>When a point is added to a plot, <code><a href="../reference/as.geom.html">as.geom()</a></code> turns it into a <code><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point()</a></code> layer, with its styles passed through the identity function <code><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I()</a></code>. <code>@tibble</code> (or <code><a href="../reference/get_tibble.html">get_tibble()</a></code>) shows the data that the layer uses:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">pts</span><span class="op">@</span><span class="va">tibble</span></span>
+<span><span class="co">#&gt; # A tibble: 5 × 4</span></span>
+<span><span class="co">#&gt;       x     y color   id   </span></span>
+<span><span class="co">#&gt;   &lt;dbl&gt; &lt;dbl&gt; &lt;chr&gt;   &lt;chr&gt;</span></span>
+<span><span class="co">#&gt; 1  -3    -2   #A41E35 a    </span></span>
+<span><span class="co">#&gt; 2  -1.5  -1   #2B748E b    </span></span>
+<span><span class="co">#&gt; 3   0     0.5 #A41E35 c    </span></span>
+<span><span class="co">#&gt; 4   1.5   2   #2B748E d    </span></span>
+<span><span class="co">#&gt; 5   3     3.5 #A41E35 e</span></span></code></pre></div>
+</div>
+<p>Calling <code><a href="../reference/as.geom.html">as.geom()</a></code> directly overrides any style for that one layer, which is handy when the same points are drawn twice in different ways:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">bp</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/as.geom.html">as.geom</a></span><span class="op">(</span><span class="va">pts</span>, shape <span class="op">=</span> <span class="st">"triangle filled"</span>, fill <span class="op">=</span> <span class="st">"yellow"</span>, color <span class="op">=</span> <span class="st">"black"</span>, size <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div id="fig-asgeom" class="quarto-float quarto-figure quarto-figure-center" alt="The five points drawn as large yellow triangles with black outlines.">
+<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-asgeom-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="points_files/figure-html/fig-asgeom-1.png" alt="The five points drawn as large yellow triangles with black outlines." width="576">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-asgeom-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 9: The same points drawn as filled triangles with <code><a href="../reference/as.geom.html">as.geom()</a></code>
 </figcaption></figure>
 </div>
 </div>
@@ -566,7 +415,8 @@ Figure 9: The bounding box of a set of points
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -575,8 +425,69 @@ Figure 9: The bounding box of a set of points
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
+          if (!link.classList.contains('no-external-icon')) {
+          }
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -590,6 +501,7 @@ Figure 9: The bounding box of a set of points
         interactiveBorder: 10,
         theme: 'light-border',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -640,8 +552,7 @@ Figure 9: The bounding box of a set of points
       }
     }
   });
-  </script></main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
-    </nav></aside>
+  </script></main>
 </div>
 
 

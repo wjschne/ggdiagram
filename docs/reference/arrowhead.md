@@ -30,20 +30,18 @@ previous default arrowhead
 
 ``` r
 arrowhead()
-#> 
 #> ── <class_arrowhead> 
 #> A matrix with 2 columns and 200 rows. First 6 rows:
-#>          x    y
-#> [1,] -0.39 0.00
-#> [2,] -0.39 0.02
-#> [3,] -0.39 0.04
-#> [4,] -0.40 0.06
-#> [5,] -0.40 0.08
-#> [6,] -0.40 0.10
+#>         x    y
+#> [1,] 0.02 0.00
+#> [2,] 0.02 0.01
+#> [3,] 0.02 0.03
+#> [4,] 0.02 0.04
+#> [5,] 0.02 0.06
+#> [6,] 0.02 0.07
 # Set new default
 set_default_arrowhead(ggarrow::arrow_head_wings(offset = 25))
 arrowhead()
-#> 
 #> ── <class_arrowhead> 
 #> A matrix with 2 columns and 4 rows.
 #>          x     y
@@ -54,14 +52,13 @@ arrowhead()
 # restore default
 set_default_arrowhead()
 arrowhead()
-#> 
 #> ── <class_arrowhead> 
 #> A matrix with 2 columns and 200 rows. First 6 rows:
-#>          x    y
-#> [1,] -0.39 0.00
-#> [2,] -0.39 0.02
-#> [3,] -0.39 0.04
-#> [4,] -0.40 0.06
-#> [5,] -0.40 0.08
-#> [6,] -0.40 0.10
+#>         x    y
+#> [1,] 0.02 0.00
+#> [2,] 0.02 0.01
+#> [3,] 0.02 0.03
+#> [4,] 0.02 0.04
+#> [5,] 0.02 0.06
+#> [6,] 0.02 0.07
 ```

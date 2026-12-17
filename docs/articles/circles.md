@@ -1,397 +1,271 @@
 # Circles
 
+Circles are the simplest closed shapes in ggdiagram, and the ideas in
+this article apply to the other shapes too: every shape has points on
+its edge at any angle, can be placed beside other shapes, and can be
+connected to them with arrows that run from edge to edge.
+
 ## Setup
 
-### Packages
+As in the
+[points](https://wjschne.github.io/ggdiagram/articles/points.md)
+article, the plots keep a grid:
 
 ``` r
 
 library(ggdiagram)
 library(ggplot2)
-library(dplyr)
-library(ggtext)
-library(ggarrow)
+
+bp <- ggdiagram(font_family = my_font, font_size = 16, theme_function = theme_minimal) +
+  scale_x_continuous(limits = c(-4, 4)) +
+  scale_y_continuous(limits = c(-4, 4))
 ```
 
-### Base Plot
+## Making circles
 
-To avoid repetitive code, we make a base plot:
+A circle is set by its center and its radius, the distance from the
+center to its edge. Both have defaults: the origin and 1.
 
 ``` r
 
-#| label: baseplot
+c1 <- ob_circle(center = ob_point(0, 0), radius = 3)
 
-my_font <- "Roboto Condensed"
-my_font_size <- 20
-my_point_size <- 2
-
-# my_colors <- viridis::viridis(2, begin = .25, end = .5)
-my_colors <- c("#3B528B", "#21908C")
-
-theme_set(
-  theme_minimal(
-    base_size = my_font_size,
-    base_family = my_font) +
-    theme(axis.title.y = element_text(angle = 0, vjust = 0.5)))
-
-bp <- ggdiagram(
-  font_family = my_font,
-  font_size = my_font_size,
-  point_size = my_point_size,
-  linewidth = 0.5,
-  theme_function = theme_minimal,
-  axis.title.x =  element_text(face = "italic"),
-  axis.title.y = element_text(
-    face = "italic",
-    angle = 0,
-    hjust = 0.5,
-    vjust = 0.5)) +
-  scale_x_continuous(labels = signs_centered,
-                     limits = c(-4, 4)) +
-  scale_y_continuous(labels = signs::signs,
-                     limits = c(-4, 4))
+bp +
+  c1 +
+  c1@center +
+  ob_segment(c1@center, c1@east, label = paste0("*r* = ", c1@radius), label_sloped = FALSE)
 ```
 
-## Specifying a Circle
+![A circle of radius 3 centered on the origin, with its center marked
+and a segment from the center to the right edge labeled r =
+3.](circles_files/figure-html/fig-circle-1.png)
 
-Circles can be specified by a point at the circle’s center (*x*₀, *y*₀)
-and a radius *r* (the distance from the center to the circle’s edge).
+Figure 1: A circle with a center at the origin and a radius of 3
 
-``` math
-(x-x_0)^2+(y-y_0)^2=r^2
-```
+`c1@east` is the point on the edge straight to the right of the center.
+A circle knows more about itself:
 
 ``` r
 
-p <- ob_point(0,0)
-r <- 3
-c1 <-  ob_circle(center = p, radius = r)
-c1
-#> 
-#> ── <ob_circle>
-#> # A tibble: 1 × 3
-#>       x     y     r
-#>   <dbl> <dbl> <dbl>
-#> 1     0     0     3
+c1@diameter
+#> [1] 6
+c1@circumference
+#> [1] 18.84956
+c1@area
+#> [1] 28.27433
 ```
 
-Code
+`x` and `y` can be given in place of `center`. Like points, one
+`ob_circle` can hold many circles, with styles for each:
 
 ``` r
 
 bp +
-  c1 +
-  ob_segment(
-    c1@center,
-    c1@point_at(0),
-    color = my_colors[1],
-    label = ob_label(paste0("*r* = ", c1@radius), angle = 0, vjust = 0)
-  ) +
-  c1@center@label(vjust = 1.2, plot_point = TRUE) 
+  ob_circle(
+    x = c(-2.5, 0, 2.7),
+    radius = c(0.5, 1, 1.25),
+    fill = c("#A41E35", "#AD7422", "#2B748E"),
+    color = NA
+  )
 ```
 
-![](circles_files/figure-html/fig-circle-1.png)
+![Three filled circles of growing size in a row, colored red, gold, and
+blue.](circles_files/figure-html/fig-many-1.png)
 
-Figure 1: A circle can be specified with a center and a radius,
+Figure 2: Three circles made with one call
 
-### Point on the circle at a specific angle
+## Points on a circle
 
-It is common to need one or more points at a specific angle.
+`@point_at()` finds the point on the edge at an angle, measured
+counterclockwise from straight right (east):
 
 ``` r
 
-c1@point_at(degree(60))
-#> 
-#> ── <ob_polar>
-#> # A tibble: 1 × 2
-#>       x     y
-#>   <dbl> <dbl>
-#> 1   1.5  2.60
-```
+theta <- degree(60)
+p60 <- c1@point_at(theta)
 
-Code
-
-``` r
-
-deg <- degree(60)
-
-bp + 
+bp +
   c1 +
-  {p45 <- c1@point_at(deg)} +
-  p45@label(polar_just = ob_polar(deg, 1.5)) +
-  ob_segment(c1@center, p45) +
-  ob_arc(radius = 1, start = degree(0), end = deg, label = deg)
+  ob_segment(c1@center, p60) +
+  ob_arc(radius = 1, end = theta, label = theta) +
+  p60@label(plot_point = TRUE, polar_just = ob_polar(theta, 1.5))
 ```
 
-![](circles_files/figure-html/fig-ptheta-1.png)
+![A circle of radius 3 with a segment from its center to the point on
+its edge at 60 degrees; an arc near the center marks the 60 degree
+angle.](circles_files/figure-html/fig-pointat-1.png)
 
-Figure 2: Point on circle that is 45° from the x-axis.
+Figure 3: The point on a circle at 60°
 
-Multiple points can be specified at once.
-
-``` r
-
-bp + 
-  c1 +
-  c1@point_at(degree(seq(0,340, 20)))
-  
-```
-
-![](circles_files/figure-html/fig-pthetas-1.png)
-
-Figure 3: Points on circle 20 degrees apart.
-
-These can be named points (e.g., north\|top\|above,
-south\|bottom\|below, east\|right, west\|left, northwest\|top
-left\|above left, southeast\|bottom right\|below right,
-north-northwest).
+Several angles give several points, and named directions (e.g., `"top"`,
+`"northeast"`, `"north-northeast"`) work in place of angles. The compass
+points also have their own properties, such as `@north` and
+`@southwest`.
 
 ``` r
 
 positions <- c("top", "bottom", "left", "right", "northeast", "north-northeast")
+p <- c1@point_at(positions)
 
 bp +
   c1 +
-  {p <- c1@point_at(positions)} +
+  p +
   ob_label(positions, p, polar_just = ob_polar(p@theta, 1.7))
 ```
 
-![](circles_files/figure-html/fig_namedpoints-1.png)
+![A circle with six points on its edge, each labeled with a direction
+name such as top, left, and
+northeast.](circles_files/figure-html/fig-named-1.png)
 
-The `@point_at` property can take angles or named positions
+Figure 4: Points on a circle at named directions
+
+`@tangent_at()` gives the
+[line](https://wjschne.github.io/ggdiagram/articles/lines.md) that
+touches the circle at an angle, and
+[`intersection()`](https://wjschne.github.io/ggdiagram/reference/intersection.md)
+finds where a circle crosses a line, a segment, or another circle:
+
+``` r
+
+c2 <- ob_circle(ob_point(2.4, -1.6), radius = 1.2)
+
+bp +
+  c1 +
+  c2 +
+  c1@tangent_at(degree(45)) +
+  c1@point_at(degree(45)) +
+  intersection(c1, c2, color = "#A41E35", size = 3)
+```
+
+![A large circle with a line touching it at 45 degrees; a smaller circle
+overlaps it on the right, and the two points where the circles cross are
+marked in red.](circles_files/figure-html/fig-tangent-1.png)
+
+Figure 5: A tangent line, and where two circles cross
 
 ## Placing circles
 
-### Placing circles next to each other
-
-The `place` function places an object at a specified direction and
-distance from another object.
-
-``` r
-
-bp + 
-  {A <- ob_circle(
-    center = ob_point(-2, 0), 
-    radius = 1, 
-    label = ob_label("A", size = 30))} + 
-  place(
-    ob_circle(radius = 1.5,
-           label = ob_label("B", size = 30)),
-    from = A,
-    where = "right",
-    sep = 1)
-```
-
-![](circles_files/figure-html/fig-place-1.png)
-
-Figure 4: Place Circle B one unit to the right of Circle A
-
-The `where` argument can take degrees or named positions:
-
-east, right, east-northeast, northeast, top right, above right,
-north-northeast, north, top, above, north-northwest, northwest, top
-left, above left, west-northwest, west, left, west-southwest, southwest,
-bottom left, below left, south-southwest, south, bottom, below,
-south-southeast, southeast, bottom right, below right, east-southeast
-
-Multiple circles can be created at once with named directions:
+[`place()`](https://wjschne.github.io/ggdiagram/reference/place.md)
+moves a shape so that it sits in a direction from another, with a gap of
+`sep` between their edges. `where` takes named directions or angles, and
+several give several copies:
 
 ``` r
 
-bp + 
-  {c3 <- ob_circle(ob_point(0, 0), radius = 1)} + 
-  place(ob_circle(radius = 0.5), 
-        from = c3, 
-        where = c("northwest", 
-                  "northeast", 
-                  "south-southeast", 
-                  "south-southwest"), 
-        sep = 1)
-```
-
-![](circles_files/figure-html/fig-multplace-1.png)
-
-Figure 5: Place mutliple circles using named directions
-
-Or with numbers (degrees):
-
-``` r
-
-bp + 
-  c3 + 
-  place(ob_circle(radius = 0.5), 
-        from = c3, 
-        where = c(0, 30, -30), 
-        sep = 1)
-```
-
-![](circles_files/figure-html/fig-multdegree-1.png)
-
-Figure 6: Place mutliple circles using degrees
-
-With styles:
-
-``` r
+hub <- ob_circle(radius = 1, fill = "gray35", color = NA)
+spokes <- ob_circle(
+  radius = 0.6,
+  fill = c("#A41E35", "#AD7422", "#2B748E", "#7C878E", "#A41E35", "#AD7422"),
+  color = NA
+) |>
+  place(hub, where = degree(seq(0, 300, 60)), sep = 0.5)
 
 bp +
-  {c4 <- ob_circle(
-      radius = 1,
-      color = NA,
-      fill = "gray35")} +
-  place(
-    ob_circle(
-      color = NA,
-      fill = class_color(viridis::viridis(
-        n = 6, 
-        option = "D"))@lighten(.7)@color
-    ),
-    from = c4,
-    where = degree(seq(0, 300, 60)),
-    sep = 1
-  ) 
+  hub +
+  spokes
 ```
 
-![](circles_files/figure-html/fig-style-1.png)
+![A gray circle in the center with six smaller colored circles around
+it, evenly spaced, each the same distance from its
+edge.](circles_files/figure-html/fig-place-1.png)
 
-Figure 7: Place mutliple circles with styling
+Figure 6: Six circles placed around a circle, 0.5 units from its edge
 
-### Placing circles next to points and points next to circles
+The named directions are east, right, east-northeast, northeast, top
+right, above right, north-northeast, north, top, above, north-northwest,
+northwest, top left, above left, west-northwest, west, left,
+west-southwest, southwest, bottom left, below left, south-southwest,
+south, bottom, below, south-southeast, southeast, bottom right, below
+right, east-southeast.
 
-This works the same as placing circles next to each other. Here we
-create a point in the center, place six circles around it, and then
-place 12 points around each circle using the
-[`map_ob`](https://wjschne.github.io/ggdiagram/articles/reference/map_ob.md)
-function to “map” objects like the [`map_*`
-functions](https://purrr.tidyverse.org/reference/map.html) in the purrr
-package.
+[`place()`](https://wjschne.github.io/ggdiagram/reference/place.md)
+works the same way for points and lines: a point can be placed beside a
+circle, and a circle beside a point.
+
+With `fit`, a circle is drawn around other shapes instead. Its center is
+the center of their bounding box, and it reaches the corners of that box
+grown by `fit_sep` (0.25 by default):
 
 ``` r
+
+pts <- ob_point(c(-2, 0, 2), c(-1, 1.5, -1))
 
 bp +
-  {p1 <- ob_point(0, 0)} +
-  {c6 <- place(
-      x = ob_circle(
-        radius = 0.5,
-        fill = viridis::viridis(6),
-        color = NA
-      ),
-      from = p1,
-      where = degree(seq(0, 300, 60)),
-      sep = 2
-    )} +
-  map_ob(unbind(c6),
-         \(x) ob_point(color = x@fill) |>
-           place(
-             from = x,
-             where = degree(seq(0, 330, 30)),
-             sep = 0.5
-           ))
+  pts +
+  ob_rectangle(fit = pts, fit_sep = 0, linetype = "dashed", color = "gray60") +
+  ob_circle(fit = pts, fit_sep = 0)
 ```
 
-![](circles_files/figure-html/fig-multimulti-1.png)
+![Three points, the dashed rectangle that bounds them, and a circle
+passing through the rectangle's
+corners.](circles_files/figure-html/fig-fit-1.png)
 
-Figure 8: Place circles around a point, and points around each circle
+Figure 7: A circle fitted around three points, with no padding
 
-### Placing lines next to circles
+## Connecting circles
+
+[`connect()`](https://wjschne.github.io/ggdiagram/reference/connect.md)
+draws an arrow between two shapes, from edge to edge along the line
+between their centers. It takes labels and styles:
 
 ``` r
+
+this <- ob_circle(
+  ob_point(-2, 2),
+  radius = 1,
+  fill = "#2B748E",
+  color = NA,
+  label = ob_label("This", color = "white", fill = NA, size = 28)
+)
+that <- ob_circle(
+  ob_point(1.5, -1.5),
+  radius = 1.5,
+  fill = "#A41E35",
+  color = NA,
+  label = ob_label("That", color = "white", fill = NA, size = 40)
+)
 
 bp +
-  {c7 <- ob_circle()} +
-  place(ob_line(), c7, where = degree(45), sep = 1)
+  this +
+  that +
+  connect(this, that, resect = 2, label = "Causes", color = "black")
 ```
 
-![](circles_files/figure-html/fig-linecircle-1.png)
+![A blue circle labeled This at the upper left and a larger red circle
+labeled That at the lower right, with an arrow labeled Causes from the
+edge of one to the edge of the
+other.](circles_files/figure-html/fig-connect-1.png)
 
-Figure 9: Placing a line one unit northeast of a circle
+Figure 8: Two labeled circles connected by a labeled arrow
 
-## Drawing path connectors between circles
+`resect = 2` leaves a 2 mm gap at each end. A connector takes its style
+from the shape it starts at, so `color = "black"` keeps the arrow from
+taking the first circle’s colors.
 
-Let’s make two circles and draw an arrow path between them
+A circle can also be connected to a line, along the shortest path. To
+reach the line elsewhere, connect to a point on it, such as
+`@point_at_x()` straight across from the circle’s center:
 
 ``` r
 
-bp + 
-  {c1 <- ob_circle(ob_point(-2, 2), radius = 1)} + 
-  {c2 <- ob_circle(ob_point(1.5,-1.5), radius = 1.5)} +
-  connect(c1, c2)
-```
-
-![](circles_files/figure-html/fig-connectcircles-1.png)
-
-Figure 10: Connect two circles
-
-That is fine, but we often need labels and styling to make scientific
-diagrams. For example:
-
-``` r
+cl <- ob_circle(ob_point(-2, 2), radius = 1)
+l1 <- ob_line(slope = 2, intercept = 0)
 
 bp +
-  {cthis <- ob_circle(
-    ob_point(-2, 2),
-    radius = 1,
-    fill = my_colors[1],
-    color = NA,
-    label = ob_label(
-      "This",
-      color = "white",
-      fill = NA,
-      size = 35
-    )
-  )} + 
-  {cthat <- ob_circle(
-    ob_point(1.5, -1.5),
-    radius = 1.5,
-    fill = my_colors[2],
-    color = NA,
-    label = ob_label(
-      "That",
-      color = "white",
-      fill = NA,
-      size = 55
-    )
-  )} +
-  connect(cthis, cthat, 
-       resect = 2, 
-       label = ob_label("Causes", size = 20, vjust = 0),
-       color = "black")
-```
-
-![](circles_files/figure-html/fig-connectcirclesstyles-1.png)
-
-Figure 11: Connect two circles with labels and styles
-
-## Paths between circles and lines
-
-To connect a circle and the shortest distance to a line:
-
-``` r
-
-bp + 
-  c1 +
-  {l1 <- ob_line(slope = 2, intercept = 0)} +
-  connect(c1, l1) +
-  {c2 <- ob_circle(ob_point(2, -2))} + 
-  connect(l1, c2)
-```
-
-![](circles_files/figure-html/fig-connectcircleline-1.png)
-
-Figure 12: Connect a circle to a line and a line to a circle
-
-To connect a circle to some other point on the line, we can use the the
-`@point_at_x` or `@point_at_y` function from the `ob_line` object. For
-example, to connect from a circle to a line horizontally and vertically:
-
-``` r
-
-bp + 
-  c1 +
+  cl +
   l1 +
-  connect(c1, l1@point_at_x(c1@center@x)) +
-  connect(c1, l1@point_at_y(c1@center@y)) 
+  connect(cl, l1) +
+  connect(cl, l1@point_at_x(cl@center@x), color = "#A41E35")
 ```
 
-![](circles_files/figure-html/fig-connectcirclelinehv-1.png)
+![A circle at the upper left and a rising line; one arrow runs from the
+circle to the line at a right angle, and another runs straight down to
+it.](circles_files/figure-html/fig-connectline-1.png)
 
-Figure 13: Connect a circle to a line via horiztonal and vertical lines
+Figure 9: Arrows from a circle to a line, by the shortest path and
+straight across
+
+For curved, elbowed, and other kinds of arrows, see the
+[paths](https://wjschne.github.io/ggdiagram/articles/paths.md) and
+[Bézier curves](https://wjschne.github.io/ggdiagram/articles/bezier.md)
+articles.

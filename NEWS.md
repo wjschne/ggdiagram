@@ -93,6 +93,8 @@
 
 ## Bug fixes
 
+* A text label set on a shape after it is made (e.g., `set_props(x, label = "A")` or `x@label <- "A"`) is placed as the constructor would place it: at the center of a shape (turned with it), along an arc, or at the middle of a segment. Before, it was not drawn.
+* `@point_at()` of rectangles and polygons takes styles (e.g., `color = "red"`), as it does for other shapes.
 * A segment's text label takes the segment's style, not the style of its start point. Before, `connect()` from a shape with `color = NA` drew no label, even with `color = "black"` given.
 * A label made without a `size` takes the font size in effect when it is drawn (e.g., from `ggdiagram(font_size = 16)`), not the one in effect when its shape was made. Before, a shape made before the first `ggdiagram(font_size)` call kept a smaller label.
 * `@normal_at()` of a rotated ellipse or superellipse used a point of the rotated shape as if it were unrotated, so its normals pointed the wrong way, and some were `NaN` (a negative number raised to a fractional power). Variances of rotated nodes (from `ob_variance()`, which uses the normals) were misshapen or failed to draw, e.g., when a rotated observed variable of a path diagram was moved.

@@ -30,7 +30,30 @@ sg_props <- list(
   ),
   # extra ----
   extra = list(
-    label = S7::new_property(label_or_character_or_angle),
+    label = S7::new_property(
+      label_or_character_or_angle,
+      # a text label set after the segment is made (e.g., with
+      # set_props()) is placed as the constructor would place it
+      setter = function(self, value) {
+        is_text <- (is.character(value) && length(value) > 0) ||
+          S7::S7_inherits(value, ob_angle) ||
+          is.numeric(value)
+        if (is_text && length(self@p1@x) > 0) {
+          sloped <- !isFALSE(self@label_sloped[1])
+          m <- midpoint(self@p1, self@p2)
+          value <- ob_label(
+            label = value,
+            center = ob_point(m@x, m@y),
+            vjust = ifelse(sloped, 0, 0.5),
+            angle = if (sloped) degree((self@p2 - self@p1)@theta) else degree(0),
+            fill = ifelse(sloped, NA, "white")
+          )
+          value@style <- self@style + value@style
+        }
+        self@label <- value
+        self
+      }
+    ),
     label_sloped = S7::new_property(S7::class_logical)
   ),
   styles = ob_style@properties[sg_styles],
