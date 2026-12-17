@@ -349,91 +349,233 @@ p <- ob_point(1:3, 4:6, id = c("A", "B", "C"))
 p[c("B", "A")]
 ```
 
-## Creating objects from data.frames/tibbles
+## Creating objects from data frames
 
-The `data2shape` function will convert a data.frame (or tibble) to a ggdiagram `ob_...` function. For example, @fig-data2shape, a sequence of regular polygons was created quickly and efficiently.
+The `data2shape()` function makes shapes from a data frame (or tibble): each row becomes one shape, and each column whose name is an argument of the shape function (e.g., `x`, `y`, `width`, `label`, `fill`, `id`) sets that argument. It is most useful when what the diagram shows has to be computed, and the computing is easiest in a data frame: counts from raw data, positions from dates, or shapes from a matrix of statistics. The shapes that result are ordinary ggdiagram objects, so they can be connected, subset by `id`, and placed beside other objects.
+
+If all you need is to display data, the standard ggplot2 functions are a better choice. They are optimized for that purpose, particularly when the data set is large, and they render more quickly than their ggdiagram counterparts. Convert data to shapes when you need something that would otherwise be difficult with ggplot2 alone, such as connectors between shapes, anchors, or labels placed relative to shapes.
+
+### A participant flow diagram computed from the data
+
+Studies often report how many participants were enrolled, excluded, assigned, and retained, in a flow diagram like those that the CONSORT guidelines recommend. The counts in each box should come from the data, so that they add up and change when the data do. Here the data are simulated: one row per participant, with their eligibility, their group, and whether they completed the study. Each box is one row of `boxes`, computed with dplyr, and the connections are a second table of `id`s.
 
 ```{r}
-#| label: fig-data2shape
-#| fig-cap: A sequence of regular polygons
-
-d <- tibble(
-  x = 3:10,
-  y = x,
-  alpha = x * 0.1,
-  radius = 0.6,
-  angle = 90,
-  fill = "dodgerblue4",
-  n = x
+#| label: fig-flow
+#| fig-cap: A participant flow diagram whose counts are computed from (simulated) data
+#| fig-alt: Boxes from top to bottom; Enrolled leads to Randomly assigned, with a branch to an Excluded box that lists the reasons; Randomly assigned splits into two groups, Tutoring and Comparison, each leading to a Completed box. Each box shows its count.
+#| fig-width: 7
+#| fig-height: 7
+set.seed(2026)
+participants <- tibble(
+  id = 1:300,
+  status = sample(
+    c("eligible", "Did not meet criteria", "Declined"),
+    size = 300,
+    replace = TRUE,
+    prob = c(0.82, 0.12, 0.06)
+  ),
+  arm = if_else(
+    status == "eligible",
+    sample(c("Tutoring", "Comparison"), 300, replace = TRUE),
+    NA
+  ),
+  completed = status == "eligible" & runif(300) > 0.12
 )
 
-ggdiagram() +
-  data2shape(data = d, shape = ob_ngon)
+# box text: a description and its count
+n_box <- \(text, n) paste0(text, "<br>(*n* = ", n, ")")
+
+excluded <- participants |>
+  filter(status != "eligible") |>
+  count(status)
+
+eligible <- participants |>
+  filter(status == "eligible")
+
+boxes <- bind_rows(
+  tibble(
+    id = "enrolled",
+    label = n_box("Enrolled", nrow(participants)),
+    x = 0,
+    y = 4
+  ),
+  tibble(
+    id = "excluded",
+    label = paste0(
+      n_box("Excluded", sum(excluded$n)), "<br>",
+      paste(excluded$status, excluded$n, sep = ": ", collapse = "<br>")
+    ),
+    x = 4.2,
+    y = 3
+  ),
+  eligible |>
+    summarise(id = "assigned", label = n_box("Randomly assigned", n()), x = 0, y = 2),
+  eligible |>
+    summarise(label = n_box(paste("Assigned to", arm[1]), n()), .by = arm) |>
+    mutate(id = paste0("assigned_", arm), y = 0),
+  eligible |>
+    summarise(label = n_box("Completed", sum(completed)), .by = arm) |>
+    mutate(id = paste0("completed_", arm), y = -2)
+) |>
+  mutate(
+    x = case_when(
+      arm == "Tutoring" ~ -2.5,
+      arm == "Comparison" ~ 2.5,
+      .default = x
+    ),
+    width = 3.6,
+    height = if_else(id == "excluded", 2, 1.3)
+  ) |>
+  select(-arm) |>
+  data2shape(ob_rectangle)
+
+edges <- tribble(
+  ~from,                 ~to,
+  "enrolled",            "assigned",
+  "assigned",            "assigned_Tutoring",
+  "assigned",            "assigned_Comparison",
+  "assigned_Tutoring",   "completed_Tutoring",
+  "assigned_Comparison", "completed_Comparison"
+)
+
+# the exclusions branch off halfway between the first two boxes
+branch <- midpoint(boxes["enrolled"]@south, boxes["assigned"]@north)
+
+ggdiagram(font_family = my_font, font_size = 14) +
+  boxes +
+  connect(boxes[edges$from], boxes[edges$to], route = "vhv", resect = 1) +
+  connect(branch, boxes["excluded"], resect = 1)
 ```
 
-Although `data2shape` is sometimes less verbose than standard ggplot2 syntax, using it is not always the best choice. If you start with a data.frame (or tibble), and all you need to do is display data, the standard ggplot2 functions are optimized for this purpose, particularly when the data set is large. In general, the direct use of a ggplot2 function will render more quickly than its analogous ggdiagram function. The reason to convert data to shapes via `data2shape` is to do something  that would be otherwise difficult with the standard ggplot2 functions.
+Because `boxes` has an `id` for each box, `boxes[edges$from]` and `boxes[edges$to]` pick out the ends of every connection at once, and `route = "vhv"` makes the elbows where the groups split.
 
-For example, one of the problems that prompted me to make the ggdiagram package was that I wanted to make path diagrams for structural equation models with full control of every aspect of the diagram. There are excellent functions from other packages that automate the process of making a path diagram (e.g., [`semPlot`](https://cran.r-project.org/package=semPlot), [semptools](https://sfcheung.github.io/semptools/index.html), and [`lavaanPlot`](https://lavaanplot.alexlishinski.com/)), with options for greater flexibility. Even so, I could not figure out how to make the plots fully customizable.
+### A correlation matrix drawn as ellipses
 
-The `ob_path_diagram` function now automates the tedious parts of making a path diagram while keeping every part customizable. It lays out a lavaan model and returns ordinary ggdiagram objects (nodes, paths, variances, and covariances), so any of them can be changed before plotting. @fig-lavaan shows a model with a cross-loading, with the variables renamed and the factors colored. See the [Path Diagrams from lavaan Models](lavaan-diagrams.html) article for more.
+A correlation can be drawn as an ellipse that narrows as the correlation grows, tilted up for positive correlations and down for negative ones. Every property of the ellipses (position, width, tilt, and color) is computed from the correlation matrix, after it is reshaped into one row per pair of variables.
 
 ```{r}
-#| label: fig-lavaan
-#| fig-cap: A latent variable model
-#| fig-width: 10
+#| label: fig-corellipse
+#| fig-cap: Correlations among six cognitive tests, as ellipses that narrow as the correlations grow
+#| fig-alt: A lower-triangular matrix of ellipses below the names of six tests; ellipses for the three verbal tests, which correlate about .7, are narrow and dark red, and the others are rounder and paler.
+#| fig-width: 6
 #| fig-height: 6
-
-library(lavaan)
-
-# Observed variable name conversion
-onames <- c(VisualPerception = "x1",
-            Cubes = "x2",
-            Lozenges = "x3",
-            CapitalsSpeed = "x9",
-            AdditionSpeed = "x7",
-            CountingSpeed = "x8",
-            ParagraphComp = "x4",
-            SentenceComp = "x5",
-            WordMeaning = "x6")
-
-# Data
-d <- lavaan::HolzingerSwineford1939 |>
-  dplyr::select(x1:x9) |>
-  dplyr::rename(dplyr::all_of(onames))
-
-# Structural Model
-m <- '
-Gv =~ VisualPerception + Cubes + Lozenges + CapitalsSpeed
-Gs =~ CapitalsSpeed + CountingSpeed + AdditionSpeed
-Gc =~ ParagraphComp + SentenceComp + WordMeaning
-g =~ Gv + Gc + Gs
-'
-
-fit <- sem(m, data = d)
-
-# Make the diagram, with labels split into lines between words:
-# "VisualPerception" becomes "Visual<br>Perception"
-dg <- ob_path_diagram(
-  fit,
-  labels = \(x) gsub("([a-z])([A-Z])", "\\1<br>\\2", x),
-  residuals = "none"
+tests <- c(
+  x1 = "Visual",
+  x2 = "Cubes",
+  x3 = "Lozenges",
+  x4 = "Paragraph",
+  x5 = "Sentence",
+  x6 = "Word"
 )
-o_names <- lavNames(fit, "ov")
+r <- cor(lavaan::HolzingerSwineford1939[names(tests)])
 
-# Color each factor, and each indicator like the factor it loads on most
-latent_colors <- c(g = "gray30", Gv = "#3B528B", Gs = "#21908C", Gc = "#5DC863")
-dg@latent@fill <- latent_colors[dg@latent@id]
-dg@latent@color <- NA_character_
-dg@latent@label@color <- "white"
-primary <- dg@data |>
-  dplyr::filter(op == "=~", rhs %in% o_names) |>
-  dplyr::slice_max(abs(std.all), by = rhs)
-dg@observed@fill <- class_color(latent_colors[primary$lhs[match(dg@observed@id, primary$rhs)]])@lighten(0.6)@color
-dg@observed@color <- NA_character_
+# one row per pair of tests, below the diagonal
+cells <- as_tibble(r, rownames = "row") |>
+  tidyr::pivot_longer(-row, names_to = "col", values_to = "r") |>
+  mutate(
+    i = match(row, names(tests)),
+    j = match(col, names(tests))
+  ) |>
+  filter(i > j) |>
+  mutate(
+    x = j,
+    y = -i,
+    a = 0.45,
+    b = 0.45 * sqrt(1 - abs(r)),
+    angle = if_else(r > 0, 45, -45),
+    fill = colorRampPalette(c("#2B748E", "white", "#A41E35"))(201)[round(r * 100) + 101],
+    color = NA
+  )
+
+ellipses <- cells |>
+  select(x, y, a, b, angle, fill, color) |>
+  data2shape(ob_ellipse)
 
 ggdiagram(font_family = my_font, font_size = 12) +
-  dg
+  ellipses +
+  ob_label(
+    sub("^0", "", sprintf("%.2f", cells$r)),
+    center = ellipses@center,
+    fill = NA
+  ) +
+  ob_label(
+    unname(tests),
+    center = ob_point(seq_along(tests), -seq_along(tests)),
+    fill = NA
+  )
 ```
+
+The labels are placed at `ellipses@center` rather than made with the ellipses, so that they stay level instead of tilting with them.
+
+### A project timeline
+
+In a timeline, each phase's bar starts at its start date and is as long as the phase lasts, so the positions and widths are date arithmetic, which is easy in a data frame. Which phase must wait for which is a second table, and its rows become elbow connectors from the end of one bar to the start of the next.
+
+```{r}
+#| label: fig-timeline
+#| fig-cap: A project timeline, with each phase's bar placed and sized by its dates
+#| fig-alt: Six horizontal bars, one per row, for Recruit schools, Train tutors, Pretest, Tutoring, Posttest, and Analysis, each labeled on the left with its dates and colored by team; arrows run from the end of each phase to the start of the phases that wait for it.
+#| fig-width: 10
+#| fig-height: 5
+phases <- tribble(
+  ~id,               ~team,        ~start,       ~end,
+  "Recruit schools", "Outreach",   "2027-01-11", "2027-03-05",
+  "Train tutors",    "Program",    "2027-02-15", "2027-03-26",
+  "Pretest",         "Assessment", "2027-03-29", "2027-04-09",
+  "Tutoring",        "Program",    "2027-04-12", "2027-06-04",
+  "Posttest",        "Assessment", "2027-06-07", "2027-06-18",
+  "Analysis",        "Assessment", "2027-06-21", "2027-08-13"
+) |>
+  mutate(
+    start = as.Date(start),
+    end = as.Date(end),
+    # one unit is one week
+    width = as.numeric(end - start) / 7,
+    x = as.numeric(start - min(start)) / 7 + width / 2,
+    y = -1.6 * row_number(),
+    height = 1,
+    fill = c(Outreach = "#8CC5C0", Program = "#E8B98A", Assessment = "#D98A97")[team],
+    color = NA
+  )
+
+bars <- phases |>
+  select(id, x, y, width, height, fill, color) |>
+  data2shape(ob_rectangle)
+
+waits_for <- tribble(
+  ~from,             ~to,
+  "Recruit schools", "Pretest",
+  "Train tutors",    "Tutoring",
+  "Pretest",         "Tutoring",
+  "Tutoring",        "Posttest",
+  "Posttest",        "Analysis"
+)
+
+ggdiagram(font_family = my_font, font_size = 12) +
+  bars +
+  connect(
+    bars[waits_for$from]@east,
+    bars[waits_for$to]@west,
+    route = "hvh",
+    resect = 0.5,
+    color = "gray30"
+  ) +
+  ob_label(
+    paste0(
+      "**", phases$id, "**<br>",
+      format(phases$start, "%b %d"), "–", format(phases$end, "%b %d")
+    ),
+    center = ob_point(-0.5, phases$y),
+    hjust = 1,
+    fill = NA
+  ) +
+  # room on the left for the labels, whose widths ggplot2 does not know
+  expand_limits(x = -9)
+```
+
+Points on a shape, such as `bars@east`, carry the shape's style, so the connectors are given a `color` of their own here; otherwise they would take the bars' `color = NA` and not be drawn.
+
+For path diagrams of structural equation models, which ggdiagram was first made for, `ob_path_diagram()` now lays out a fitted lavaan model and returns ordinary ggdiagram objects; see the [Path Diagrams from lavaan Models](lavaan-diagrams.html) article.
 
 ```{r}
 #| label: fig-efa
