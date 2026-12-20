@@ -70,7 +70,7 @@ A handy way to set the inner control points is to offset them from the ends. Her
 ```{r}
 #| label: fig-offset
 #| fig-cap: A cubic Bézier curve whose inner control points are offset from its ends
-#| fig-alt: An S-shaped curve from (-3, -2) to (3, 2), with a label along it; a dashed gray path runs through its four control points: its two ends and two inner points, one above and one below its middle.
+#| fig-alt: "An S-shaped curve from (-3, -2) to (3, 2), with a label along it; a dashed gray path runs through its four control points: its two ends and two inner points, one above and one below its middle."
 # start and end of control points
 p_start <- ob_point(-3,-2)
 p_end <- ob_point(3, 2)
