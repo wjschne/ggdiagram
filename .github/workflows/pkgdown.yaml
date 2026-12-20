@@ -35,13 +35,15 @@ jobs:
       - uses: r-lib/actions/setup-tinytex@v2
 
       # the articles draw figures (and ob_latex() equations) in Roboto
-      # Condensed; fail early if it is not installed
+      # Condensed, and some in Liberation Serif (causalpaths.qmd); fail
+      # early if either is not installed
       - name: Install fonts
         run: |
           sudo apt-get update
-          sudo apt-get install -y fonts-roboto-unhinted
+          sudo apt-get install -y fonts-roboto-unhinted fonts-liberation
           fc-cache -f
           fc-list | grep -i "Roboto Condensed"
+          fc-list | grep -i "Liberation Serif"
 
       - uses: r-lib/actions/setup-r@v2
 

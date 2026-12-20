@@ -879,7 +879,7 @@ ggdiagram(font_family = my_font, font_size = 13) +
 #| fig-height: 8
 #| code-fold: true
 
-my_serif_font <- "Equity Text A"
+my_serif_font <- "Liberation Serif"
 str_narrow <- "Narrow Abilities"
 str_tests <- "Tests"
 str_specifics <- "Specifics"
