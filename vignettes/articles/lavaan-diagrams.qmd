@@ -118,21 +118,37 @@ When latent variables predict each other, they stay in one row above their indic
 ```{r}
 #| label: fig-sem
 #| fig-cap: A structural equation model, as drawn by default
-#| fig-alt: Three latent variables in a row, ind60, dem60, and dem65, each above its indicators, with regression paths from left to right and an arc from ind60 to dem65.
+#| fig-alt: Three latent variables in a row, X, Y, and Z, each above its indicators, with regression paths from left to right and an arc from X to Z.
 #| fig-width: 10
 #| fig-height: 6
+
+d_democracy <- PoliticalDemocracy |> 
+  rename(all_of(c(X_1 = "x1",
+                  X_2 = "x2",
+                  X_3 = "x3",
+                  Y_1 = "y1",
+                  Y_2 = "y2",
+                  Y_3 = "y3",
+                  Y_4 = "y4",
+                  Z_1 = "y5",
+                  Z_2 = "y6",
+                  Z_3 = "y7",
+                  Z_4 = "y8")))
+
 model <- "
-ind60 =~ x1 + x2 + x3
-dem60 =~ y1 + y2 + y3 + y4
-dem65 =~ y5 + y6 + y7 + y8
-dem60 ~ ind60
-dem65 ~ ind60 + dem60
+X =~ X_1 + X_2 + X_3
+Y =~ Y_1 + Y_2 + Y_3 + Y_4
+Z =~ Z_1 + Z_2 + Z_3 + Z_4
+Y ~ X
+Z ~ X + Y
 "
 
-fit_sem <- sem(model, data = PoliticalDemocracy)
 
-ggdiagram(font_family = my_font, font_size = 14) +
-  ob_path_diagram(fit_sem)
+
+fit_sem <- sem(model, data = d_democracy)
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  ob_path_diagram(fit_sem, labels = replace_subscript_text)
 ```
 
 @fig-sem-straight, below, rearranges this model so that every path is straight.
@@ -209,7 +225,7 @@ Here scores start at `r scales::number(coef(fit_growth)[["i~1"]], accuracy = 0.0
 #| label: fig-syntax
 #| fig-cap: A model drawn from its syntax, with its parameters named
 #| fig-alt: Two correlated latent variables, Visual and Textual, each with three indicators; the paths are labeled with the names of their parameters, with subscripts.
-#| fig-width: 10
+#| fig-width: 9
 #| fig-height: 6
 model <- "
 Visual  =~ v_1 * V_1 + v_2 * V_2 + v_3 * V_3
@@ -244,10 +260,10 @@ Residual variances are drawn as double-headed arrows by default. With `residuals
 #| fig-width: 10
 #| fig-height: 6
 model <- "
-visual  =~ x1 + x2 + x3
-textual =~ x4 + x5 + x6
+Visual  =~ V_1 + V_2 + V_3
+Textual =~ T_1 + T_2 + T_3
 "
-fit2 <- cfa(model, data = HolzingerSwineford1939)
+fit2 <- cfa(model, data = d)
 
 ggdiagram(font_family = my_font, font_size = 16) +
   ob_path_diagram(
@@ -255,13 +271,66 @@ ggdiagram(font_family = my_font, font_size = 16) +
     estimates = "est",
     signif = TRUE,
     residuals = "error",
-    sep = 1.5
+    sep = 1.5,
+    labels = replace_subscript_text
   )
 ```
 
 ## Spacing
 
-Neighboring nodes in a layer are `sep` apart at their edges (0.4 by default), and neighboring layers are `rank_sep` apart (2.55), as in `ob_array()` and `place()`. Because these are distances between edges, larger shapes keep the same gaps. A layer gets more room where it needs it: where the variances of its middle variables go between them, and where the labels of paths would crowd. To set the distances between centers instead, give `spacing` and `rank_spacing`.
+Neighboring nodes in a layer are `sep` apart at their edges (0.4 by default), and neighboring layers are `rank_sep` apart (2.55), as in `ob_array()` and `place()`. Because these are distances between edges, larger shapes keep the same gaps. A layer gets more room where it needs it: where the variances of its middle variables go between them, and where the labels of paths would crowd. To set the distances between centers instead, give `spacing` and `rank_spacing`. That is:
+
+- `sep` = distance separating indicators
+- `rank_sep` = distance separating layer
+- `spacing` = distance between indicator centers
+- `rank_spacing` = distance between layer centers"
+
+```{r}
+#| label: fig-spacing
+#| fig-cap: "Layout spacing"
+#| fig-width: 4.25
+#| fig-height: 5.5
+#| code-fold: true
+
+model <- 'X =~ x1 + x2'
+s_distance <- redefault(ob_segment, 
+                        linetype = "dashed", 
+                        color = "dodgerblue")
+
+ggdiagram() +
+  {dg <- ob_path_diagram(
+    model,
+    sep = 2,
+    rank_sep = 4,
+    residuals = "none")} +
+  s_distance(
+    dg@observed["x1"]@east,
+    dg@observed["x2"]@west,
+    label = "sep = 2")  +
+  s_distance(
+    dg@latent["X"]@south,
+    dg@observed@bounding_box@north,
+    label = "rank_sep = 4"
+  ) +
+  s_distance(
+    dg@latent["X"]@center,
+    dg@observed@bounding_box@center,
+    label = paste0(
+      "rank_spacing = ", 
+      round(distance(dg@latent["X"]@center,
+                     dg@observed@bounding_box@center), 2))
+  ) |> nudge(3.5) +
+  s_distance(
+    dg@observed["x1"]@center,
+    dg@observed["x2"]@center,
+    label = paste0(
+      "spacing = ", 
+      round(distance(dg@observed["x1"]@center, 
+                     dg@observed["x2"]@center), 2))
+  ) |> nudge(y = -1.5)
+
+```
+
 
 ## Labels
 
@@ -272,22 +341,22 @@ The `labels` argument names the variables: a named vector (as in @fig-growth), o
 #| fig-cap: Greek letters and subscripts from the names of variables
 #| fig-alt: Latent variables xi 1 and eta 1, each with three indicators, and a regression path from xi 1 to eta 1.
 #| fig-width: 9
-#| fig-height: 6
+#| fig-height: 6.5
 model <- "
-xi_1  =~ x_1 + x_2 + x_3
-eta_1 =~ y_1 + y_2 + y_3
+xi_1  =~ X_1 + X_2 + X_3
+eta_1 =~ Y_1 + Y_2 + Y_3
 eta_1 ~ xi_1
 "
 d_greek <- d |>
-  rename(x_1 = V_1, x_2 = V_2, x_3 = V_3,
-         y_1 = T_1, y_2 = T_2, y_3 = T_3)
+  rename(X_1 = V_1, X_2 = V_2, X_3 = V_3,
+         Y_1 = T_1, Y_2 = T_2, Y_3 = T_3)
+
 fit_greek <- sem(model, data = d_greek)
 
-ggdiagram(font_family = my_font, font_size = 16) +
+ggdiagram(font_family = my_font, font_size = 18) +
   ob_path_diagram(
     fit_greek,
-    labels = \(x) replace_subscript_text(replace_greek_text(x))
-  )
+    labels = \(x) replace_greek_text(x) |> replace_subscript_text())
 ```
 
 ## Shapes for each role
@@ -298,27 +367,51 @@ The node shapes come from the functions in the `observed`, `latent`, `error`, an
 #| label: fig-style
 #| fig-cap: Node labels and styles for each role
 #| fig-alt: Two latent variables drawn as dark blue ellipses with white labels, above light teal boxes for their indicators.
-#| fig-height: 6
+#| fig-height: 5
 #| fig-width: 8
-ggdiagram(font_family = my_font, font_size = 14) +
-  ob_path_diagram(
+ggdiagram(font_family = my_font, font_size = 11) +
+  {dg <- ob_path_diagram(
     fit2,
+    residuals = "error",
     labels = c(
-      x1 = "Visual<br>Perception",
-      x2 = "Cubes",
-      x3 = "Lozenges",
-      x4 = "Paragraph<br>Comp.",
-      x5 = "Sentence<br>Comp.",
-      x6 = "Word<br>Meaning",
-      visual = "Spatial Ability",
-      textual = "Verbal Ability"
+      V_1 = "Visual<br>Perception",
+      V_2 = "Cubes",
+      V_3 = "Lozenges",
+      T_1 = "Paragraph<br>Comprehension",
+      T_2 = "Sentence<br>Comprehension",
+      T_3 = "Word<br>Meaning",
+      Visual = "Spatial Ability",
+      Textual = "Verbal Ability"
     ),
-    observed = redefault(ob_observed, fill = "#DEEFEC", color = NA),
-    latent = redefault(ob_ellipse, fill = "#3B528B", color = NA, a = 2, b = 1),
+    observed = redefault(
+      ob_observed,
+      fill = "#c3d3f7",
+      color = NA,
+      a = 1,
+      b = .5
+    ),
+    latent = redefault(
+      ob_ellipse,
+      fill = "#3B528B",
+      color = NA,
+      a = 2,
+      b = 1
+    ),
     path = redefault(connect, color = "gray30", resect = 2),
-    covariance = redefault(ob_covariance, arc_bend = 0.6)
-  ) |>
-  restyle("latent labels", color = "white", size = 22)
+    covariance = redefault(ob_covariance, arc_bend = 0.35),
+    variance = redefault(ob_variance, theta = 80, looseness = 1.1),
+    error = redefault(
+      ob_ellipse,
+      fill = "#ccd5e8",
+      color = NA,
+      a = .6,
+      b = .3
+    ),
+    rank_sep = 2,
+    sep = .2
+  )} |>
+  restyle("latent labels", color = "white", size = 18) |> 
+  restyle("error labels", color = "transparent") 
 ```
 
 # Styling a diagram in one chain
@@ -345,19 +438,19 @@ Names, ids, keywords, and relationship selectors can be combined in `c()`, and a
 
 ## Moving variables
 
-To move a variable, use `place()` with its name, `from` (another variable, or any shape or point), `where`, and `sep`, as with any other shape. Its paths, variance, and covariances are redrawn, and its variance turns away from the variables it is connected to. `arrange_indicators()` puts a latent variable's indicators in a row or column on one side of it. Here `ind60` moves above `dem60`, its indicators go to its left, and the variance of `dem60` turns to the west, so that every path is straight.
+To move a variable, use `place()` with its name, `from` (another variable, or any shape or point), `where`, and `sep`, as with any other shape. Its paths, variance, and covariances are redrawn, and its variance turns away from the variables it is connected to. `arrange_indicators()` puts a latent variable's indicators in a row or column on one side of it. Here `X` moves above `Y`, its indicators go to its left, and the variance of `Y` turns to the west, so that every path is straight.
 
 ```{r}
 #| label: fig-sem-straight
 #| fig-cap: The structural equation model, rearranged so that all paths are straight
-#| fig-alt: ind60 above dem60, with its indicators in a column to its left; dem60 and dem65 in a row above their indicators.
+#| fig-alt: X above Y, with its indicators in a column to its left; Y and Z in a row above their indicators.
 #| fig-width: 9
 #| fig-height: 7
-ggdiagram(font_family = my_font, font_size = 14) +
-  ob_path_diagram(fit_sem) |>
-  place("ind60", from = "dem60", where = "above", sep = 4) |>
-  arrange_indicators("ind60", where = "left", sep = 4) |>
-  restyle("dem60 ~~ dem60", where = "west")
+ggdiagram(font_family = my_font, font_size = 16) +
+  ob_path_diagram(fit_sem, labels = replace_subscript_text, rank_sep = 3) |>
+  place("X", from = "Y", where = "above", sep = 4) |>
+  arrange_indicators("X", where = "left", sep = 3) |>
+  restyle("Y ~~ Y", where = "west")
 ```
 
 Several variables can be moved at once, each beside its own `from`, with one `where` and `sep` for all or one for each. Here the latent variables are arranged in a circle around a point, with their indicators above or below them. With `with = "indicators"`, `place()` would carry each factor's indicators along instead, and `nudge()` moves variables by a distance.
@@ -370,22 +463,28 @@ Several variables can be moved at once, each beside its own `from`, with one `wh
 #| fig-height: 6
 #| warning: false
 ggdiagram(font_family = my_font, font_size = 16) +
-  ob_path_diagram(fit, residuals = "none", labels = replace_subscript_text) |>
+  {dg <- ob_path_diagram(
+    fit, 
+    residuals = "none", 
+    covariance = redefault(ob_covariance, arc_bend = 0.577350, resect = 0),
+    labels = replace_subscript_text) |>
   place(
     "latent",
     from = ob_point(),
     where = c(90, 210, 330),
     sep = 3
   ) |>
-  restyle("observed", angle = rep(c(90, 210, 330), each = 3)) |>
+  restyle("observed", angle = rep(c(0, 210, 330), each = 3)) |>
   arrange_indicators(
     "latent",
     where = c(90, 210, 330),
     sep = 3.5,
     between = .25
   )  |>
-  align_labels(position = .45)
-
+  align_labels(position = .45)} +
+  dg@covariances["Visual ~~ Textual"]@circle +
+  ob_covariance(dg@latent["Visual"], dg@latent["Textual"], arc_bend = -0.577350, looseness = .8, resect = 0)
+dg@recipes$`Visual ~~ Textual`$settings
   # arrange_indicators("latent", where = c("above", "below", "below"), sep = 3)
 ```
 
@@ -526,10 +625,6 @@ ggdiagram(font_family = my_font, font_size = 16) +
     dg <- ob_path_diagram(
       fit,
       residuals = "none",
-      latent = redefault(ob_ellipse, a = 2, b = 1),
-      observed = redefault(ob_rectangle, height = 1.75, width = 2.5),
-      sep = 0.5,
-      rank_sep = 4,
       labels = replace_subscript_text
     )
   } +
@@ -575,8 +670,8 @@ Putting the steps together, this chain draws the hierarchical model with descrip
 #| label: fig-complete
 #| fig-cap: A hierarchical model of cognitive abilities, styled in one chain
 #| fig-alt: A general factor above three colored factors, Spatial, Verbal, and Speed, each above its tests with descriptive names; each factor's loadings are drawn in its color.
-#| fig-width: 10
-#| fig-height: 6
+#| fig-width: 9
+#| fig-height: 7
 test_names <- c(
   V_1 = "Visual<br>Perception",
   V_2 = "Cubes",
@@ -595,7 +690,7 @@ factor_colors <- class_color(c(
   Speed = "#2B748E"
 ))
 
-ggdiagram(font_family = my_font, font_size = 14) +
+ggdiagram(font_family = my_font, font_size = 11.5) +
   ob_path_diagram(
     fit_g,
     labels = c(
@@ -604,13 +699,15 @@ ggdiagram(font_family = my_font, font_size = 14) +
       Textual = "Verbal",
       g = "*g*"
     ),
+    latent = redefault(ob_ellipse, a = 3.2 * .8, b = 2 * .8),
     observed = redefault(
       ob_rectangle,
       width = 3.2,
       height = 2,
       vertex_radius = 0.2
     ),
-    sep = 0.3
+    sep = 0.3,
+    rank_sep = 4
   ) |>
   restyle_each(
     factor_colors,
@@ -629,11 +726,12 @@ ggdiagram(font_family = my_font, font_size = 14) +
   ) |>
   restyle_each(factor_colors, 
                c(.y, indicators_of(.y)), 
-               fill = .x@lighten(.2)) |>
-  restyle("latent variances", looseness = 1.2) |>
-  restyle("observed variances", theta = 70, looseness = 1.4) |>
+               fill = .x@lighten(0.2)) |>
+  restyle("observed variances", theta = 75, looseness = 1.4) |>
   restyle("latent labels", fontface = "bold", size = 18) |>
-  align_labels(position = .45)
+  restyle("observed labels", lineheight = 0.95) |> 
+  restyle(variances_of(indicators_of("g")), theta = 25, looseness = 0.8) |> 
+  align_labels(position = 0.47)
 ```
 
 # Under the hood

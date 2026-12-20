@@ -96,6 +96,11 @@ The articles rebuild the same structural equation model shapes with `redefault()
     Explain why `purrr::map()` does not work: each call starts from the original diagram, so it returns a list of diagrams, each with one factor changed, while `reduce()` passes each result to the next step. Keep the explicit `restyle()` lines in `fig-complete`, the introductory example, and point from there to the advanced section for models with many factors. Function-valued settings in `restyle()` (e.g., `color = \(from) factor_colors[from]`) were considered as an alternative and set aside.
   - [ ] Long-term (added 2026-12-09; not started): an option to show proportions of variance, as `fig-wedge` in `causalpaths.qmd` does by hand: nodes sized by their variance, and pie wedges (or stacked bars) in each node showing the shares of its variance explained by each source, colored to match the source. Decide which proportions are shown (R-squared, or the share from each predictor, which needs a decomposition when predictors correlate), how sources get colors, and whether node sizes follow variances.
   - [ ] Long-term (added 2026-12-10; not started): rewrite the figures in `causalpaths.qmd` with `ob_path_diagram()` where possible. They are teaching figures about SEM, drawn from model syntax rather than from fitted results, so they test whether `ob_path_diagram()` serves instruction as well as reporting (e.g., models without estimates, highlighting parts of a model, and building a model up figure by figure). Figures that need something `ob_path_diagram()` lacks (such as `fig-wedge`) stay hand-built for now, and each such gap becomes an item here.
+  - [ ] Address how error variances are plotted in `ob_path_diagram`. Not all keywords and selectors work yet. For example, `labels_of(variances_of(errors_of("observed")))` is not understood by `restyle`, `omit`, etc.
+  - [ ] Add label to `ob_point`
+  - [ ] `connect` with `arc_bend` does not appear to correct for centerpoint objects.
+  - [ ] Rename `rank_sep` and `rank_spacing` to `layer_sep` and `layer_spacing`, respectively.
+  - [ ] Find ways to make `ob_path_diagram` render faster.
 
 ## 6. Major TikZ features (long-term)
 
@@ -166,6 +171,7 @@ Ordered by value for the diagrams ggdiagram is used for (path diagrams, flowchar
 - [ ] Long-term goal (added 2026-12-09): give ggdiagram most of the major features of TikZ. The survey of TikZ's features against ggdiagram's was done on 2026-12-09; the gaps are roadmap items in section 6.
 - [ ] Let `ob_label()` draw with marquee (`marquee::geom_marquee()`) instead of ggtext (`ggtext::geom_richtext()`), as an option (added 2026-12-09; not started). Decide how it is chosen (an argument, a style property, or a package option), which label properties map to marquee's (e.g., `label.padding`, `label.r`, `fill`, `angle`, and text along curves), and whether markdown that works in ggtext renders the same.
 - [ ] `connect_elbow` seems to take a long time when connecting shapes instead of points.
+
 
 ## Done
 

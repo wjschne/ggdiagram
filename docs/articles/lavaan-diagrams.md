@@ -126,27 +126,42 @@ Here is the classic political democracy model from Bollen (1989):
 
 ``` r
 
+d_democracy <- PoliticalDemocracy |> 
+  rename(all_of(c(X_1 = "x1",
+                  X_2 = "x2",
+                  X_3 = "x3",
+                  Y_1 = "y1",
+                  Y_2 = "y2",
+                  Y_3 = "y3",
+                  Y_4 = "y4",
+                  Z_1 = "y5",
+                  Z_2 = "y6",
+                  Z_3 = "y7",
+                  Z_4 = "y8")))
+
 model <- "
-ind60 =~ x1 + x2 + x3
-dem60 =~ y1 + y2 + y3 + y4
-dem65 =~ y5 + y6 + y7 + y8
-dem60 ~ ind60
-dem65 ~ ind60 + dem60
+X =~ X_1 + X_2 + X_3
+Y =~ Y_1 + Y_2 + Y_3 + Y_4
+Z =~ Z_1 + Z_2 + Z_3 + Z_4
+Y ~ X
+Z ~ X + Y
 "
 
-fit_sem <- sem(model, data = PoliticalDemocracy)
 
-ggdiagram(font_family = my_font, font_size = 14) +
-  ob_path_diagram(fit_sem)
+
+fit_sem <- sem(model, data = d_democracy)
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  ob_path_diagram(fit_sem, labels = replace_subscript_text)
 ```
 
-![Three latent variables in a row, ind60, dem60, and dem65, each above
-its indicators, with regression paths from left to right and an arc from
-ind60 to dem65.](lavaan-diagrams_files/figure-html/fig-sem-1.png)
+![Three latent variables in a row, X, Y, and Z, each above its
+indicators, with regression paths from left to right and an arc from X
+to Z.](lavaan-diagrams_files/figure-html/fig-sem-1.png)
 
 Figure 3: A structural equation model, as drawn by default
 
-[Figure 10](#fig-sem-straight), below, rearranges this model so that
+[Figure 11](#fig-sem-straight), below, rearranges this model so that
 every path is straight.
 
 ### Path models
@@ -298,10 +313,10 @@ residuals are left out.
 ``` r
 
 model <- "
-visual  =~ x1 + x2 + x3
-textual =~ x4 + x5 + x6
+Visual  =~ V_1 + V_2 + V_3
+Textual =~ T_1 + T_2 + T_3
 "
-fit2 <- cfa(model, data = HolzingerSwineford1939)
+fit2 <- cfa(model, data = d)
 
 ggdiagram(font_family = my_font, font_size = 16) +
   ob_path_diagram(
@@ -309,7 +324,8 @@ ggdiagram(font_family = my_font, font_size = 16) +
     estimates = "est",
     signif = TRUE,
     residuals = "error",
-    sep = 1.5
+    sep = 1.5,
+    labels = replace_subscript_text
   )
 ```
 
@@ -329,7 +345,58 @@ Because these are distances between edges, larger shapes keep the same
 gaps. A layer gets more room where it needs it: where the variances of
 its middle variables go between them, and where the labels of paths
 would crowd. To set the distances between centers instead, give
-`spacing` and `rank_spacing`.
+`spacing` and `rank_spacing`. That is:
+
+- `sep` = distance separating indicators
+- `rank_sep` = distance separating layer
+- `spacing` = distance between indicator centers
+- `rank_spacing` = distance between layer centers”
+
+Code
+
+``` r
+
+model <- 'X =~ x1 + x2'
+s_distance <- redefault(ob_segment, 
+                        linetype = "dashed", 
+                        color = "dodgerblue")
+
+ggdiagram() +
+  {dg <- ob_path_diagram(
+    model,
+    sep = 2,
+    rank_sep = 4,
+    residuals = "none")} +
+  s_distance(
+    dg@observed["x1"]@east,
+    dg@observed["x2"]@west,
+    label = "sep = 2")  +
+  s_distance(
+    dg@latent["X"]@south,
+    dg@observed@bounding_box@north,
+    label = "rank_sep = 4"
+  ) +
+  s_distance(
+    dg@latent["X"]@center,
+    dg@observed@bounding_box@center,
+    label = paste0(
+      "rank_spacing = ", 
+      round(distance(dg@latent["X"]@center,
+                     dg@observed@bounding_box@center), 2))
+  ) |> nudge(3.5) +
+  s_distance(
+    dg@observed["x1"]@center,
+    dg@observed["x2"]@center,
+    label = paste0(
+      "spacing = ", 
+      round(distance(dg@observed["x1"]@center, 
+                     dg@observed["x2"]@center), 2))
+  ) |> nudge(y = -1.5)
+```
+
+![](lavaan-diagrams_files/figure-html/fig-spacing-1.png)
+
+Figure 8: Layout spacing
 
 ### Labels
 
@@ -346,27 +413,27 @@ HTML, as in all ggdiagram labels.
 ``` r
 
 model <- "
-xi_1  =~ x_1 + x_2 + x_3
-eta_1 =~ y_1 + y_2 + y_3
+xi_1  =~ X_1 + X_2 + X_3
+eta_1 =~ Y_1 + Y_2 + Y_3
 eta_1 ~ xi_1
 "
 d_greek <- d |>
-  rename(x_1 = V_1, x_2 = V_2, x_3 = V_3,
-         y_1 = T_1, y_2 = T_2, y_3 = T_3)
+  rename(X_1 = V_1, X_2 = V_2, X_3 = V_3,
+         Y_1 = T_1, Y_2 = T_2, Y_3 = T_3)
+
 fit_greek <- sem(model, data = d_greek)
 
-ggdiagram(font_family = my_font, font_size = 16) +
+ggdiagram(font_family = my_font, font_size = 18) +
   ob_path_diagram(
     fit_greek,
-    labels = \(x) replace_subscript_text(replace_greek_text(x))
-  )
+    labels = \(x) replace_greek_text(x) |> replace_subscript_text())
 ```
 
 ![Latent variables xi 1 and eta 1, each with three indicators, and a
 regression path from xi 1 to eta
 1.](lavaan-diagrams_files/figure-html/fig-greek-1.png)
 
-Figure 8: Greek letters and subscripts from the names of variables
+Figure 9: Greek letters and subscripts from the names of variables
 
 ### Shapes for each role
 
@@ -378,32 +445,56 @@ version of the function with new defaults, made with
 
 ``` r
 
-ggdiagram(font_family = my_font, font_size = 14) +
-  ob_path_diagram(
+ggdiagram(font_family = my_font, font_size = 11) +
+  {dg <- ob_path_diagram(
     fit2,
+    residuals = "error",
     labels = c(
-      x1 = "Visual<br>Perception",
-      x2 = "Cubes",
-      x3 = "Lozenges",
-      x4 = "Paragraph<br>Comp.",
-      x5 = "Sentence<br>Comp.",
-      x6 = "Word<br>Meaning",
-      visual = "Spatial Ability",
-      textual = "Verbal Ability"
+      V_1 = "Visual<br>Perception",
+      V_2 = "Cubes",
+      V_3 = "Lozenges",
+      T_1 = "Paragraph<br>Comprehension",
+      T_2 = "Sentence<br>Comprehension",
+      T_3 = "Word<br>Meaning",
+      Visual = "Spatial Ability",
+      Textual = "Verbal Ability"
     ),
-    observed = redefault(ob_observed, fill = "#DEEFEC", color = NA),
-    latent = redefault(ob_ellipse, fill = "#3B528B", color = NA, a = 2, b = 1),
+    observed = redefault(
+      ob_observed,
+      fill = "#c3d3f7",
+      color = NA,
+      a = 1,
+      b = .5
+    ),
+    latent = redefault(
+      ob_ellipse,
+      fill = "#3B528B",
+      color = NA,
+      a = 2,
+      b = 1
+    ),
     path = redefault(connect, color = "gray30", resect = 2),
-    covariance = redefault(ob_covariance, arc_bend = 0.6)
-  ) |>
-  restyle("latent labels", color = "white", size = 22)
+    covariance = redefault(ob_covariance, arc_bend = 0.35),
+    variance = redefault(ob_variance, theta = 80, looseness = 1.1),
+    error = redefault(
+      ob_ellipse,
+      fill = "#ccd5e8",
+      color = NA,
+      a = .6,
+      b = .3
+    ),
+    rank_sep = 2,
+    sep = .2
+  )} |>
+  restyle("latent labels", color = "white", size = 18) |> 
+  restyle("error labels", color = "transparent") 
 ```
 
 ![Two latent variables drawn as dark blue ellipses with white labels,
 above light teal boxes for their
 indicators.](lavaan-diagrams_files/figure-html/fig-style-1.png)
 
-Figure 9: Node labels and styles for each role
+Figure 10: Node labels and styles for each role
 
 ## Styling a diagram in one chain
 
@@ -455,24 +546,23 @@ redrawn, and its variance turns away from the variables it is connected
 to.
 [`arrange_indicators()`](https://wjschne.github.io/ggdiagram/reference/arrange_indicators.md)
 puts a latent variable’s indicators in a row or column on one side of
-it. Here `ind60` moves above `dem60`, its indicators go to its left, and
-the variance of `dem60` turns to the west, so that every path is
-straight.
+it. Here `X` moves above `Y`, its indicators go to its left, and the
+variance of `Y` turns to the west, so that every path is straight.
 
 ``` r
 
-ggdiagram(font_family = my_font, font_size = 14) +
-  ob_path_diagram(fit_sem) |>
-  place("ind60", from = "dem60", where = "above", sep = 4) |>
-  arrange_indicators("ind60", where = "left", sep = 4) |>
-  restyle("dem60 ~~ dem60", where = "west")
+ggdiagram(font_family = my_font, font_size = 16) +
+  ob_path_diagram(fit_sem, labels = replace_subscript_text, rank_sep = 3) |>
+  place("X", from = "Y", where = "above", sep = 4) |>
+  arrange_indicators("X", where = "left", sep = 3) |>
+  restyle("Y ~~ Y", where = "west")
 ```
 
-![ind60 above dem60, with its indicators in a column to its left; dem60
-and dem65 in a row above their
+![X above Y, with its indicators in a column to its left; Y and Z in a
+row above their
 indicators.](lavaan-diagrams_files/figure-html/fig-sem-straight-1.png)
 
-Figure 10: The structural equation model, rearranged so that all paths
+Figure 11: The structural equation model, rearranged so that all paths
 are straight
 
 Several variables can be moved at once, each beside its own `from`, with
@@ -487,22 +577,29 @@ moves variables by a distance.
 ``` r
 
 ggdiagram(font_family = my_font, font_size = 16) +
-  ob_path_diagram(fit, residuals = "none", labels = replace_subscript_text) |>
+  {dg <- ob_path_diagram(
+    fit, 
+    residuals = "none", 
+    covariance = redefault(ob_covariance, arc_bend = 0.577350, resect = 0),
+    labels = replace_subscript_text) |>
   place(
     "latent",
     from = ob_point(),
     where = c(90, 210, 330),
     sep = 3
   ) |>
-  restyle("observed", angle = rep(c(90, 210, 330), each = 3)) |>
+  restyle("observed", angle = rep(c(0, 210, 330), each = 3)) |>
   arrange_indicators(
     "latent",
     where = c(90, 210, 330),
     sep = 3.5,
     between = .25
   )  |>
-  align_labels(position = .45)
-
+  align_labels(position = .45)} +
+  dg@covariances["Visual ~~ Textual"]@circle +
+  ob_covariance(dg@latent["Visual"], dg@latent["Textual"], arc_bend = -0.577350, looseness = .8, resect = 0)
+dg@recipes$`Visual ~~ Textual`$settings
+#> list()
   # arrange_indicators("latent", where = c("above", "below", "below"), sep = 3)
 ```
 
@@ -510,7 +607,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 at the lower left and lower right with their indicators below
 them.](lavaan-diagrams_files/figure-html/fig-place-1.png)
 
-Figure 11: The latent variables arranged in a circle
+Figure 12: The latent variables arranged in a circle
 
 ### Restyling parts
 
@@ -540,7 +637,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 indicators shaded, and taller variance loops on the latent
 variables.](lavaan-diagrams_files/figure-html/fig-restyle-1.png)
 
-Figure 12: Looser variances on the latent variables, and one factor’s
+Figure 13: Looser variances on the latent variables, and one factor’s
 loadings and indicators highlighted
 
 A vector of values gives each chosen part its own. Colors made with
@@ -566,7 +663,7 @@ in blue; each factor's node is a light tint of its color, and its label
 and loadings are darker
 shades.](lavaan-diagrams_files/figure-html/fig-colors-1.png)
 
-Figure 13: One color for each factor, on its node, label, and loadings
+Figure 14: One color for each factor, on its node, label, and loadings
 
 The ends of a path or covariance can be set at an anchor of its node
 with `from` and `to`: a named point (e.g., `to = "north"`) or an angle
@@ -574,7 +671,7 @@ with `from` and `to`: a named point (e.g., `to = "north"`) or an angle
 
 ### Restyling each group of parts
 
-In [Figure 13](#fig-colors), the loadings of each factor took one
+In [Figure 14](#fig-colors), the loadings of each factor took one
 [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
 call each.
 [`restyle_each()`](https://wjschne.github.io/ggdiagram/reference/restyle_each.md)
@@ -599,7 +696,7 @@ in blue; each factor's node is a light tint of its color, and its label
 and loadings are in its
 color.](lavaan-diagrams_files/figure-html/fig-each-1.png)
 
-Figure 14: Each factor, its label, and its loadings in its own color,
+Figure 15: Each factor, its label, and its loadings in its own color,
 with one call
 
 The set can also be a style with an `id` for each item, made with
@@ -653,7 +750,7 @@ variances are in that color, and each covariance changes color from one
 factor's color to the
 other's.](lavaan-diagrams_files/figure-html/fig-each-style-1.png)
 
-Figure 15: Each factor and its indicators styled from a set of named
+Figure 16: Each factor and its indicators styled from a set of named
 styles, the labels of its paths in the color of its node, and
 covariances fading between the colors of the factors they join
 
@@ -686,7 +783,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 thirds of the way down their
 paths.](lavaan-diagrams_files/figure-html/fig-align-1.png)
 
-Figure 16: Loading labels lined up nearer the indicators
+Figure 17: Loading labels lined up nearer the indicators
 
 ### Removing parts
 
@@ -706,7 +803,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 variances on the
 indicators.](lavaan-diagrams_files/figure-html/fig-omit-1.png)
 
-Figure 17: The factor model without its covariances and residual
+Figure 18: The factor model without its covariances and residual
 variances
 
 ## Adding other objects
@@ -723,10 +820,6 @@ ggdiagram(font_family = my_font, font_size = 16) +
     dg <- ob_path_diagram(
       fit,
       residuals = "none",
-      latent = redefault(ob_ellipse, a = 2, b = 1),
-      observed = redefault(ob_rectangle, height = 1.75, width = 2.5),
-      sep = 0.5,
-      rank_sep = 4,
       labels = replace_subscript_text
     )
   } +
@@ -743,7 +836,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 indicators; a brace under the Speed indicators is labeled Speeded
 tests.](lavaan-diagrams_files/figure-html/fig-combine-1.png)
 
-Figure 18: A path diagram with a brace
+Figure 19: A path diagram with a brace
 
 A rectangle (or ellipse) can be drawn around a group of nodes with
 `fit`. Here a shaded, rounded box frames the indicators of `Textual`.
@@ -772,7 +865,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 Textual indicators, labeled Verbal tests below
 it.](lavaan-diagrams_files/figure-html/fig-fitnodes-1.png)
 
-Figure 19: A path diagram with the indicators of one factor framed
+Figure 20: A path diagram with the indicators of one factor framed
 
 ## A complete example
 
@@ -802,7 +895,7 @@ factor_colors <- class_color(c(
   Speed = "#2B748E"
 ))
 
-ggdiagram(font_family = my_font, font_size = 14) +
+ggdiagram(font_family = my_font, font_size = 11.5) +
   ob_path_diagram(
     fit_g,
     labels = c(
@@ -811,13 +904,15 @@ ggdiagram(font_family = my_font, font_size = 14) +
       Textual = "Verbal",
       g = "*g*"
     ),
+    latent = redefault(ob_ellipse, a = 3.2 * .8, b = 2 * .8),
     observed = redefault(
       ob_rectangle,
       width = 3.2,
       height = 2,
       vertex_radius = 0.2
     ),
-    sep = 0.3
+    sep = 0.3,
+    rank_sep = 4
   ) |>
   restyle_each(
     factor_colors,
@@ -836,11 +931,12 @@ ggdiagram(font_family = my_font, font_size = 14) +
   ) |>
   restyle_each(factor_colors, 
                c(.y, indicators_of(.y)), 
-               fill = .x@lighten(.2)) |>
-  restyle("latent variances", looseness = 1.2) |>
-  restyle("observed variances", theta = 70, looseness = 1.4) |>
+               fill = .x@lighten(0.2)) |>
+  restyle("observed variances", theta = 75, looseness = 1.4) |>
   restyle("latent labels", fontface = "bold", size = 18) |>
-  align_labels(position = .45)
+  restyle("observed labels", lineheight = 0.95) |> 
+  restyle(variances_of(indicators_of("g")), theta = 25, looseness = 0.8) |> 
+  align_labels(position = 0.47)
 ```
 
 ![A general factor above three colored factors, Spatial, Verbal, and
@@ -848,7 +944,7 @@ Speed, each above its tests with descriptive names; each factor's
 loadings are drawn in its
 color.](lavaan-diagrams_files/figure-html/fig-complete-1.png)
 
-Figure 20: A hierarchical model of cognitive abilities, styled in one
+Figure 21: A hierarchical model of cognitive abilities, styled in one
 chain
 
 ## Under the hood
@@ -900,7 +996,7 @@ ggdiagram(font_family = my_font, font_size = 16) + dg
 red, and the other loadings in light
 gray.](lavaan-diagrams_files/figure-html/fig-edit-1.png)
 
-Figure 21: One factor highlighted by changing the diagram’s properties
+Figure 22: One factor highlighted by changing the diagram’s properties
 
 Changes made with `@` are not kept when parts are redrawn (e.g., by
 [`place()`](https://wjschne.github.io/ggdiagram/reference/place.md)), so

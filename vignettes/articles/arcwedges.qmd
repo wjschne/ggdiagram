@@ -175,9 +175,20 @@ The arc is aimed at the shapes' centers and cut where it crosses their edges. To
 #| label: fig-connect
 #| fig-cap: Shapes connected by arcs with different bends
 #| fig-alt: A circle A, a tilted ellipse B, and a square C in a row; arcs curve over the top from A to B and from B to C, and a third arc curves under from A to the bottom of C.
-A <- ob_circle(x = -2.5, label = "A")
-B <- ob_ellipse(x = 0.5, a = 1, b = 0.5, angle = 60, label = ob_label("B", angle = 0))
-C <- ob_rectangle(center = ob_point(3, 0), label = "C")
+A <- ob_circle(
+  x = -2.5, 
+  label = "A")
+
+B <- ob_ellipse(
+  x = 0.5, 
+  a = 1, 
+  b = 0.5, 
+  angle = 60, 
+  label = ob_label("B", angle = 0))
+
+C <- ob_rectangle(
+  center = ob_point(3, 0), 
+  label = "C")
 
 bp +
   A +

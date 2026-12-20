@@ -9,10 +9,11 @@ library(ggdiagram)
 The [ggplot2](https://ggplot2.tidyverse.org/) package draws shapes well,
 but once a shape is drawn, ggplot2 cannot tell you where its edge is,
 where a line from it would meet another shape, or where to put the next
-shape so that it sits just so. By contrast, ggdiagram makes shapes that
-know their own geometry. You can ask a shape for its corners, its sides,
-or a point at any angle on its edge, and you can build new shapes from
-those answers. Shapes are added to a ggplot like any geom.
+shape so that it is precisely aligned with other shapes. By contrast,
+ggdiagram makes shapes that know their own geometry. You can ask a shape
+for its corners, its sides, or a point at any angle on its edge, and you
+can build new shapes from those answers. Shapes are added to a ggplot
+like any geom.
 
 To demonstrate the use of ggdiagram, the cycle of planning, teaching,
 and assessing will be constructed one step at a time.
@@ -162,30 +163,29 @@ placed from `assess`, and a dashed elbow connects it to the top of
 ``` r
 
 revise <- connect(
-  assess,
-  plan,
+  assess@southwest,
+  plan@southeast,
   arc_bend = -0.3,
   resect = 2,
-  label = "Revise"
-)
+  label = "Revise")
 
-note <- ob_rectangle(width = 3,
-                     height = 1.5,
-                     label = "Share results<br>with families") |>
+note <- ob_rectangle(
+  width = 3,
+  height = 1.5,
+  label = "Share results<br>with families") |>
   place(assess, where = "above", sep = 1.2)
 
 ggdiagram() +
   steps +
-  connect(steps[1:2], steps[2:3], resect = 1) +
+  connect(steps[1:2], steps[2:3], resect = 2) +
   revise +
   note +
   connect_elbow(
     teach@north,
     note@west,
     route = "vh",
-    resect = 1,
-    linetype = "dashed"
-  )
+    resect = 2,
+    linetype = "dashed")
 ```
 
 ![](ggdiagram_files/figure-html/fig-ask-1.png)
@@ -203,7 +203,7 @@ where two shapes cross:
 ``` r
 
 
-point_at_60 <- plan@point_at(60, color = "firebrick")
+point_at_60 <- plan@point_at(90, color = "firebrick")
 mid_plan_teach <- midpoint(plan, teach, color = "#2B748E")
 seg_between <- ob_segment(point_at_60, mid_plan_teach, linetype = "dotted")
 intersect_with_side <- intersection(seg_between, plan@side@east)
@@ -213,7 +213,7 @@ ggdiagram() +
   teach +
   seg_between +
   point_at_60@label(
-    "Point at 60 degrees",
+    "Point at 90 degrees",
     vjust = -.2,
     plot_point = TRUE) +
   mid_plan_teach@label(
@@ -250,9 +250,7 @@ and pass it to each:
 ``` r
 
 step_style <- ob_style(fill = "#DEEFEC", color = "#2B748E", linewidth = 0.8)
-
 steps@style <- step_style
-
 steps@label@color <- "#2B748E"
 
 note@linetype <- "dashed"
@@ -270,8 +268,7 @@ ggdiagram() +
     note@west,
     route = "vh",
     resect = 1,
-    linetype = "dashed"
-  )
+    linetype = "dashed")
 ```
 
 ![](ggdiagram_files/figure-html/fig-style-1.png)

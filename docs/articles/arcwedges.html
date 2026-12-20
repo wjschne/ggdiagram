@@ -269,9 +269,20 @@ Figure 6: A half circle with an arrowhead at each end
 <p>The arc is aimed at the shapes’ centers and cut where it crosses their edges. To end it at some other point, connect to that point, as with <code>C@south</code> here:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">A</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span>x <span class="op">=</span> <span class="op">-</span><span class="fl">2.5</span>, label <span class="op">=</span> <span class="st">"A"</span><span class="op">)</span></span>
-<span><span class="va">B</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_ellipse.html">ob_ellipse</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fl">0.5</span>, a <span class="op">=</span> <span class="fl">1</span>, b <span class="op">=</span> <span class="fl">0.5</span>, angle <span class="op">=</span> <span class="fl">60</span>, label <span class="op">=</span> <span class="fu"><a href="../reference/ob_label.html">ob_label</a></span><span class="op">(</span><span class="st">"B"</span>, angle <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">C</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_rectangle.html">ob_rectangle</a></span><span class="op">(</span>center <span class="op">=</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">0</span><span class="op">)</span>, label <span class="op">=</span> <span class="st">"C"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">A</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span></span>
+<span>  x <span class="op">=</span> <span class="op">-</span><span class="fl">2.5</span>, </span>
+<span>  label <span class="op">=</span> <span class="st">"A"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">B</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_ellipse.html">ob_ellipse</a></span><span class="op">(</span></span>
+<span>  x <span class="op">=</span> <span class="fl">0.5</span>, </span>
+<span>  a <span class="op">=</span> <span class="fl">1</span>, </span>
+<span>  b <span class="op">=</span> <span class="fl">0.5</span>, </span>
+<span>  angle <span class="op">=</span> <span class="fl">60</span>, </span>
+<span>  label <span class="op">=</span> <span class="fu"><a href="../reference/ob_label.html">ob_label</a></span><span class="op">(</span><span class="st">"B"</span>, angle <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">C</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_rectangle.html">ob_rectangle</a></span><span class="op">(</span></span>
+<span>  center <span class="op">=</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">0</span><span class="op">)</span>, </span>
+<span>  label <span class="op">=</span> <span class="st">"C"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">bp</span> <span class="op">+</span></span>
 <span>  <span class="va">A</span> <span class="op">+</span></span>

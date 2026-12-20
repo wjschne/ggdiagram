@@ -184,22 +184,37 @@ Figure 2: A hierarchical factor model
 <p>When latent variables predict each other, they stay in one row above their indicators, ordered from predictors to outcomes. A path between latent variables that are not neighbors arcs over the ones in between. Here is the classic political democracy model from Bollen (1989):</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="st">"</span></span>
-<span><span class="st">ind60 =~ x1 + x2 + x3</span></span>
-<span><span class="st">dem60 =~ y1 + y2 + y3 + y4</span></span>
-<span><span class="st">dem65 =~ y5 + y6 + y7 + y8</span></span>
-<span><span class="st">dem60 ~ ind60</span></span>
-<span><span class="st">dem65 ~ ind60 + dem60</span></span>
+<code class="sourceCode R"><span><span class="va">d_democracy</span> <span class="op">&lt;-</span> <span class="va">PoliticalDemocracy</span> <span class="op">|&gt;</span> </span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span><span class="fu"><a href="https://tidyselect.r-lib.org/reference/all_of.html" class="external-link">all_of</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>X_1 <span class="op">=</span> <span class="st">"x1"</span>,</span>
+<span>                  X_2 <span class="op">=</span> <span class="st">"x2"</span>,</span>
+<span>                  X_3 <span class="op">=</span> <span class="st">"x3"</span>,</span>
+<span>                  Y_1 <span class="op">=</span> <span class="st">"y1"</span>,</span>
+<span>                  Y_2 <span class="op">=</span> <span class="st">"y2"</span>,</span>
+<span>                  Y_3 <span class="op">=</span> <span class="st">"y3"</span>,</span>
+<span>                  Y_4 <span class="op">=</span> <span class="st">"y4"</span>,</span>
+<span>                  Z_1 <span class="op">=</span> <span class="st">"y5"</span>,</span>
+<span>                  Z_2 <span class="op">=</span> <span class="st">"y6"</span>,</span>
+<span>                  Z_3 <span class="op">=</span> <span class="st">"y7"</span>,</span>
+<span>                  Z_4 <span class="op">=</span> <span class="st">"y8"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">model</span> <span class="op">&lt;-</span> <span class="st">"</span></span>
+<span><span class="st">X =~ X_1 + X_2 + X_3</span></span>
+<span><span class="st">Y =~ Y_1 + Y_2 + Y_3 + Y_4</span></span>
+<span><span class="st">Z =~ Z_1 + Z_2 + Z_3 + Z_4</span></span>
+<span><span class="st">Y ~ X</span></span>
+<span><span class="st">Z ~ X + Y</span></span>
 <span><span class="st">"</span></span>
 <span></span>
-<span><span class="va">fit_sem</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/lavaan/man/sem.html" class="external-link">sem</a></span><span class="op">(</span><span class="va">model</span>, data <span class="op">=</span> <span class="va">PoliticalDemocracy</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">14</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/ob_path_diagram.html">ob_path_diagram</a></span><span class="op">(</span><span class="va">fit_sem</span><span class="op">)</span></span></code></pre></div>
+<span></span>
+<span><span class="va">fit_sem</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/lavaan/man/sem.html" class="external-link">sem</a></span><span class="op">(</span><span class="va">model</span>, data <span class="op">=</span> <span class="va">d_democracy</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">16</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/ob_path_diagram.html">ob_path_diagram</a></span><span class="op">(</span><span class="va">fit_sem</span>, labels <span class="op">=</span> <span class="va">replace_subscript_text</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
-<div id="fig-sem" class="quarto-float quarto-figure quarto-figure-center" alt="Three latent variables in a row, ind60, dem60, and dem65, each above its indicators, with regression paths from left to right and an arc from ind60 to dem65.">
+<div id="fig-sem" class="quarto-float quarto-figure quarto-figure-center" alt="Three latent variables in a row, X, Y, and Z, each above its indicators, with regression paths from left to right and an arc from X to Z.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-sem-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="lavaan-diagrams_files/figure-html/fig-sem-1.png" alt="Three latent variables in a row, ind60, dem60, and dem65, each above its indicators, with regression paths from left to right and an arc from ind60 to dem65." width="960">
+<img src="lavaan-diagrams_files/figure-html/fig-sem-1.png" alt="Three latent variables in a row, X, Y, and Z, each above its indicators, with regression paths from left to right and an arc from X to Z." width="960">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-sem-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure 3: A structural equation model, as drawn by default
@@ -207,7 +222,7 @@ Figure 3: A structural equation model, as drawn by default
 </div>
 </div>
 </div>
-<p><a href="#fig-sem-straight" class="quarto-xref">Figure 10</a>, below, rearranges this model so that every path is straight.</p>
+<p><a href="#fig-sem-straight" class="quarto-xref">Figure 11</a>, below, rearranges this model so that every path is straight.</p>
 </section><section class="level2"><h3 id="path-models">Path models<a class="anchor" aria-label="anchor" href="#path-models"></a>
 </h3>
 <p>Without latent variables, the diagram runs from left to right, from the variables with no predictors to the last outcome.</p>
@@ -296,7 +311,7 @@ Figure 5: A latent growth model, with the means of its intercept and slope
 <div class="cell-output-display">
 <div id="fig-syntax" class="quarto-float quarto-figure quarto-figure-center" alt="Two correlated latent variables, Visual and Textual, each with three indicators; the paths are labeled with the names of their parameters, with subscripts.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-syntax-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="lavaan-diagrams_files/figure-html/fig-syntax-1.png" alt="Two correlated latent variables, Visual and Textual, each with three indicators; the paths are labeled with the names of their parameters, with subscripts." width="960">
+<img src="lavaan-diagrams_files/figure-html/fig-syntax-1.png" alt="Two correlated latent variables, Visual and Textual, each with three indicators; the paths are labeled with the names of their parameters, with subscripts." width="864">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-syntax-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure 6: A model drawn from its syntax, with its parameters named
@@ -317,10 +332,10 @@ Figure 6: A model drawn from its syntax, with its parameters named
 <div class="cell">
 <div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="st">"</span></span>
-<span><span class="st">visual  =~ x1 + x2 + x3</span></span>
-<span><span class="st">textual =~ x4 + x5 + x6</span></span>
+<span><span class="st">Visual  =~ V_1 + V_2 + V_3</span></span>
+<span><span class="st">Textual =~ T_1 + T_2 + T_3</span></span>
 <span><span class="st">"</span></span>
-<span><span class="va">fit2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/lavaan/man/cfa.html" class="external-link">cfa</a></span><span class="op">(</span><span class="va">model</span>, data <span class="op">=</span> <span class="va">HolzingerSwineford1939</span><span class="op">)</span></span>
+<span><span class="va">fit2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/lavaan/man/cfa.html" class="external-link">cfa</a></span><span class="op">(</span><span class="va">model</span>, data <span class="op">=</span> <span class="va">d</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">16</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/ob_path_diagram.html">ob_path_diagram</a></span><span class="op">(</span></span>
@@ -328,7 +343,8 @@ Figure 6: A model drawn from its syntax, with its parameters named
 <span>    estimates <span class="op">=</span> <span class="st">"est"</span>,</span>
 <span>    signif <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>    residuals <span class="op">=</span> <span class="st">"error"</span>,</span>
-<span>    sep <span class="op">=</span> <span class="fl">1.5</span></span>
+<span>    sep <span class="op">=</span> <span class="fl">1.5</span>,</span>
+<span>    labels <span class="op">=</span> <span class="va">replace_subscript_text</span></span>
 <span>  <span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div id="fig-errors" class="quarto-float quarto-figure quarto-figure-center" alt="Two latent variables with three indicators each; each indicator has a small error node below it, and the estimates have significance stars.">
@@ -343,34 +359,93 @@ Figure 7: Unstandardized estimates with stars, and error nodes
 </div>
 </section><section class="level2"><h3 id="spacing">Spacing<a class="anchor" aria-label="anchor" href="#spacing"></a>
 </h3>
-<p>Neighboring nodes in a layer are <code>sep</code> apart at their edges (0.4 by default), and neighboring layers are <code>rank_sep</code> apart (2.55), as in <code><a href="../reference/ob_array.html">ob_array()</a></code> and <code><a href="../reference/place.html">place()</a></code>. Because these are distances between edges, larger shapes keep the same gaps. A layer gets more room where it needs it: where the variances of its middle variables go between them, and where the labels of paths would crowd. To set the distances between centers instead, give <code>spacing</code> and <code>rank_spacing</code>.</p>
+<p>Neighboring nodes in a layer are <code>sep</code> apart at their edges (0.4 by default), and neighboring layers are <code>rank_sep</code> apart (2.55), as in <code><a href="../reference/ob_array.html">ob_array()</a></code> and <code><a href="../reference/place.html">place()</a></code>. Because these are distances between edges, larger shapes keep the same gaps. A layer gets more room where it needs it: where the variances of its middle variables go between them, and where the labels of paths would crowd. To set the distances between centers instead, give <code>spacing</code> and <code>rank_spacing</code>. That is:</p>
+<ul>
+<li>
+<code>sep</code> = distance separating indicators</li>
+<li>
+<code>rank_sep</code> = distance separating layer</li>
+<li>
+<code>spacing</code> = distance between indicator centers</li>
+<li>
+<code>rank_spacing</code> = distance between layer centers”</li>
+</ul>
+<div class="cell">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="st">'X =~ x1 + x2'</span></span>
+<span><span class="va">s_distance</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/redefault.html">redefault</a></span><span class="op">(</span><span class="va">ob_segment</span>, </span>
+<span>                        linetype <span class="op">=</span> <span class="st">"dashed"</span>, </span>
+<span>                        color <span class="op">=</span> <span class="st">"dodgerblue"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="op">{</span><span class="va">dg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_path_diagram.html">ob_path_diagram</a></span><span class="op">(</span></span>
+<span>    <span class="va">model</span>,</span>
+<span>    sep <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>    rank_sep <span class="op">=</span> <span class="fl">4</span>,</span>
+<span>    residuals <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span><span class="op">}</span> <span class="op">+</span></span>
+<span>  <span class="fu">s_distance</span><span class="op">(</span></span>
+<span>    <span class="va">dg</span><span class="op">@</span><span class="va">observed</span><span class="op">[</span><span class="st">"x1"</span><span class="op">]</span><span class="op">@</span><span class="va">east</span>,</span>
+<span>    <span class="va">dg</span><span class="op">@</span><span class="va">observed</span><span class="op">[</span><span class="st">"x2"</span><span class="op">]</span><span class="op">@</span><span class="va">west</span>,</span>
+<span>    label <span class="op">=</span> <span class="st">"sep = 2"</span><span class="op">)</span>  <span class="op">+</span></span>
+<span>  <span class="fu">s_distance</span><span class="op">(</span></span>
+<span>    <span class="va">dg</span><span class="op">@</span><span class="va">latent</span><span class="op">[</span><span class="st">"X"</span><span class="op">]</span><span class="op">@</span><span class="va">south</span>,</span>
+<span>    <span class="va">dg</span><span class="op">@</span><span class="va">observed</span><span class="op">@</span><span class="va">bounding_box</span><span class="op">@</span><span class="va">north</span>,</span>
+<span>    label <span class="op">=</span> <span class="st">"rank_sep = 4"</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">s_distance</span><span class="op">(</span></span>
+<span>    <span class="va">dg</span><span class="op">@</span><span class="va">latent</span><span class="op">[</span><span class="st">"X"</span><span class="op">]</span><span class="op">@</span><span class="va">center</span>,</span>
+<span>    <span class="va">dg</span><span class="op">@</span><span class="va">observed</span><span class="op">@</span><span class="va">bounding_box</span><span class="op">@</span><span class="va">center</span>,</span>
+<span>    label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span></span>
+<span>      <span class="st">"rank_spacing = "</span>, </span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="../reference/distance.html">distance</a></span><span class="op">(</span><span class="va">dg</span><span class="op">@</span><span class="va">latent</span><span class="op">[</span><span class="st">"X"</span><span class="op">]</span><span class="op">@</span><span class="va">center</span>,</span>
+<span>                     <span class="va">dg</span><span class="op">@</span><span class="va">observed</span><span class="op">@</span><span class="va">bounding_box</span><span class="op">@</span><span class="va">center</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/nudge.html">nudge</a></span><span class="op">(</span><span class="fl">3.5</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">s_distance</span><span class="op">(</span></span>
+<span>    <span class="va">dg</span><span class="op">@</span><span class="va">observed</span><span class="op">[</span><span class="st">"x1"</span><span class="op">]</span><span class="op">@</span><span class="va">center</span>,</span>
+<span>    <span class="va">dg</span><span class="op">@</span><span class="va">observed</span><span class="op">[</span><span class="st">"x2"</span><span class="op">]</span><span class="op">@</span><span class="va">center</span>,</span>
+<span>    label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span></span>
+<span>      <span class="st">"spacing = "</span>, </span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="../reference/distance.html">distance</a></span><span class="op">(</span><span class="va">dg</span><span class="op">@</span><span class="va">observed</span><span class="op">[</span><span class="st">"x1"</span><span class="op">]</span><span class="op">@</span><span class="va">center</span>, </span>
+<span>                     <span class="va">dg</span><span class="op">@</span><span class="va">observed</span><span class="op">[</span><span class="st">"x2"</span><span class="op">]</span><span class="op">@</span><span class="va">center</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/nudge.html">nudge</a></span><span class="op">(</span>y <span class="op">=</span> <span class="op">-</span><span class="fl">1.5</span><span class="op">)</span></span></code></pre></div>
+</details><div class="cell-output-display">
+<div id="fig-spacing" class="quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-spacing-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="lavaan-diagrams_files/figure-html/fig-spacing-1.png" width="408">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-spacing-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 8: Layout spacing
+</figcaption></figure>
+</div>
+</div>
+</div>
 </section><section class="level2"><h3 id="labels">Labels<a class="anchor" aria-label="anchor" href="#labels"></a>
 </h3>
 <p>The <code>labels</code> argument names the variables: a named vector (as in <a href="#fig-growth" class="quarto-xref">Figure 5</a>), or a function given every name that returns the labels, such as <code><a href="../reference/replace_subscript_text.html">replace_subscript_text()</a></code> or <code><a href="../reference/replace_greek_text.html">replace_greek_text()</a></code>. <code>path_labels</code> does the same for the labels of paths, variances, and covariances (as in <a href="#fig-syntax" class="quarto-xref">Figure 6</a>). Labels can use markdown and HTML, as in all ggdiagram labels.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="st">"</span></span>
-<span><span class="st">xi_1  =~ x_1 + x_2 + x_3</span></span>
-<span><span class="st">eta_1 =~ y_1 + y_2 + y_3</span></span>
+<span><span class="st">xi_1  =~ X_1 + X_2 + X_3</span></span>
+<span><span class="st">eta_1 =~ Y_1 + Y_2 + Y_3</span></span>
 <span><span class="st">eta_1 ~ xi_1</span></span>
 <span><span class="st">"</span></span>
 <span><span class="va">d_greek</span> <span class="op">&lt;-</span> <span class="va">d</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span>x_1 <span class="op">=</span> <span class="va">V_1</span>, x_2 <span class="op">=</span> <span class="va">V_2</span>, x_3 <span class="op">=</span> <span class="va">V_3</span>,</span>
-<span>         y_1 <span class="op">=</span> <span class="va">T_1</span>, y_2 <span class="op">=</span> <span class="va">T_2</span>, y_3 <span class="op">=</span> <span class="va">T_3</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html" class="external-link">rename</a></span><span class="op">(</span>X_1 <span class="op">=</span> <span class="va">V_1</span>, X_2 <span class="op">=</span> <span class="va">V_2</span>, X_3 <span class="op">=</span> <span class="va">V_3</span>,</span>
+<span>         Y_1 <span class="op">=</span> <span class="va">T_1</span>, Y_2 <span class="op">=</span> <span class="va">T_2</span>, Y_3 <span class="op">=</span> <span class="va">T_3</span><span class="op">)</span></span>
+<span></span>
 <span><span class="va">fit_greek</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/lavaan/man/sem.html" class="external-link">sem</a></span><span class="op">(</span><span class="va">model</span>, data <span class="op">=</span> <span class="va">d_greek</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">16</span><span class="op">)</span> <span class="op">+</span></span>
+<span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">18</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/ob_path_diagram.html">ob_path_diagram</a></span><span class="op">(</span></span>
 <span>    <span class="va">fit_greek</span>,</span>
-<span>    labels <span class="op">=</span> \<span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="../reference/replace_subscript_text.html">replace_subscript_text</a></span><span class="op">(</span><span class="fu"><a href="../reference/replace_greek_text.html">replace_greek_text</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="op">)</span></span></code></pre></div>
+<span>    labels <span class="op">=</span> \<span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="../reference/replace_greek_text.html">replace_greek_text</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/replace_subscript_text.html">replace_subscript_text</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div id="fig-greek" class="quarto-float quarto-figure quarto-figure-center" alt="Latent variables xi 1 and eta 1, each with three indicators, and a regression path from xi 1 to eta 1.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-greek-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="lavaan-diagrams_files/figure-html/fig-greek-1.png" alt="Latent variables xi 1 and eta 1, each with three indicators, and a regression path from xi 1 to eta 1." width="864">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-greek-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 8: Greek letters and subscripts from the names of variables
+Figure 9: Greek letters and subscripts from the names of variables
 </figcaption></figure>
 </div>
 </div>
@@ -379,33 +454,57 @@ Figure 8: Greek letters and subscripts from the names of variables
 </h3>
 <p>The node shapes come from the functions in the <code>observed</code>, <code>latent</code>, <code>error</code>, and <code>intercept</code> arguments, and the paths from <code>path</code>, <code>variance</code>, and <code>covariance</code>. To style a whole role at once, give a version of the function with new defaults, made with <code><a href="../reference/redefault.html">redefault()</a></code>.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">14</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/ob_path_diagram.html">ob_path_diagram</a></span><span class="op">(</span></span>
+<div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">11</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="op">{</span><span class="va">dg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_path_diagram.html">ob_path_diagram</a></span><span class="op">(</span></span>
 <span>    <span class="va">fit2</span>,</span>
+<span>    residuals <span class="op">=</span> <span class="st">"error"</span>,</span>
 <span>    labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>      x1 <span class="op">=</span> <span class="st">"Visual&lt;br&gt;Perception"</span>,</span>
-<span>      x2 <span class="op">=</span> <span class="st">"Cubes"</span>,</span>
-<span>      x3 <span class="op">=</span> <span class="st">"Lozenges"</span>,</span>
-<span>      x4 <span class="op">=</span> <span class="st">"Paragraph&lt;br&gt;Comp."</span>,</span>
-<span>      x5 <span class="op">=</span> <span class="st">"Sentence&lt;br&gt;Comp."</span>,</span>
-<span>      x6 <span class="op">=</span> <span class="st">"Word&lt;br&gt;Meaning"</span>,</span>
-<span>      visual <span class="op">=</span> <span class="st">"Spatial Ability"</span>,</span>
-<span>      textual <span class="op">=</span> <span class="st">"Verbal Ability"</span></span>
+<span>      V_1 <span class="op">=</span> <span class="st">"Visual&lt;br&gt;Perception"</span>,</span>
+<span>      V_2 <span class="op">=</span> <span class="st">"Cubes"</span>,</span>
+<span>      V_3 <span class="op">=</span> <span class="st">"Lozenges"</span>,</span>
+<span>      T_1 <span class="op">=</span> <span class="st">"Paragraph&lt;br&gt;Comprehension"</span>,</span>
+<span>      T_2 <span class="op">=</span> <span class="st">"Sentence&lt;br&gt;Comprehension"</span>,</span>
+<span>      T_3 <span class="op">=</span> <span class="st">"Word&lt;br&gt;Meaning"</span>,</span>
+<span>      Visual <span class="op">=</span> <span class="st">"Spatial Ability"</span>,</span>
+<span>      Textual <span class="op">=</span> <span class="st">"Verbal Ability"</span></span>
 <span>    <span class="op">)</span>,</span>
-<span>    observed <span class="op">=</span> <span class="fu"><a href="../reference/redefault.html">redefault</a></span><span class="op">(</span><span class="va">ob_observed</span>, fill <span class="op">=</span> <span class="st">"#DEEFEC"</span>, color <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span>,</span>
-<span>    latent <span class="op">=</span> <span class="fu"><a href="../reference/redefault.html">redefault</a></span><span class="op">(</span><span class="va">ob_ellipse</span>, fill <span class="op">=</span> <span class="st">"#3B528B"</span>, color <span class="op">=</span> <span class="cn">NA</span>, a <span class="op">=</span> <span class="fl">2</span>, b <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span>
+<span>    observed <span class="op">=</span> <span class="fu"><a href="../reference/redefault.html">redefault</a></span><span class="op">(</span></span>
+<span>      <span class="va">ob_observed</span>,</span>
+<span>      fill <span class="op">=</span> <span class="st">"#c3d3f7"</span>,</span>
+<span>      color <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>      a <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>      b <span class="op">=</span> <span class="fl">.5</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    latent <span class="op">=</span> <span class="fu"><a href="../reference/redefault.html">redefault</a></span><span class="op">(</span></span>
+<span>      <span class="va">ob_ellipse</span>,</span>
+<span>      fill <span class="op">=</span> <span class="st">"#3B528B"</span>,</span>
+<span>      color <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>      a <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>      b <span class="op">=</span> <span class="fl">1</span></span>
+<span>    <span class="op">)</span>,</span>
 <span>    path <span class="op">=</span> <span class="fu"><a href="../reference/redefault.html">redefault</a></span><span class="op">(</span><span class="va">connect</span>, color <span class="op">=</span> <span class="st">"gray30"</span>, resect <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>,</span>
-<span>    covariance <span class="op">=</span> <span class="fu"><a href="../reference/redefault.html">redefault</a></span><span class="op">(</span><span class="va">ob_covariance</span>, arc_bend <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span></span>
-<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/restyle.html">restyle</a></span><span class="op">(</span><span class="st">"latent labels"</span>, color <span class="op">=</span> <span class="st">"white"</span>, size <span class="op">=</span> <span class="fl">22</span><span class="op">)</span></span></code></pre></div>
+<span>    covariance <span class="op">=</span> <span class="fu"><a href="../reference/redefault.html">redefault</a></span><span class="op">(</span><span class="va">ob_covariance</span>, arc_bend <span class="op">=</span> <span class="fl">0.35</span><span class="op">)</span>,</span>
+<span>    variance <span class="op">=</span> <span class="fu"><a href="../reference/redefault.html">redefault</a></span><span class="op">(</span><span class="va">ob_variance</span>, theta <span class="op">=</span> <span class="fl">80</span>, looseness <span class="op">=</span> <span class="fl">1.1</span><span class="op">)</span>,</span>
+<span>    error <span class="op">=</span> <span class="fu"><a href="../reference/redefault.html">redefault</a></span><span class="op">(</span></span>
+<span>      <span class="va">ob_ellipse</span>,</span>
+<span>      fill <span class="op">=</span> <span class="st">"#ccd5e8"</span>,</span>
+<span>      color <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>      a <span class="op">=</span> <span class="fl">.6</span>,</span>
+<span>      b <span class="op">=</span> <span class="fl">.3</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    rank_sep <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>    sep <span class="op">=</span> <span class="fl">.2</span></span>
+<span>  <span class="op">)</span><span class="op">}</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/restyle.html">restyle</a></span><span class="op">(</span><span class="st">"latent labels"</span>, color <span class="op">=</span> <span class="st">"white"</span>, size <span class="op">=</span> <span class="fl">18</span><span class="op">)</span> <span class="op">|&gt;</span> </span>
+<span>  <span class="fu"><a href="../reference/restyle.html">restyle</a></span><span class="op">(</span><span class="st">"error labels"</span>, color <span class="op">=</span> <span class="st">"transparent"</span><span class="op">)</span> </span></code></pre></div>
 <div class="cell-output-display">
 <div id="fig-style" class="quarto-float quarto-figure quarto-figure-center" alt="Two latent variables drawn as dark blue ellipses with white labels, above light teal boxes for their indicators.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-style-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="lavaan-diagrams_files/figure-html/fig-style-1.png" alt="Two latent variables drawn as dark blue ellipses with white labels, above light teal boxes for their indicators." width="768">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-style-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 9: Node labels and styles for each role
+Figure 10: Node labels and styles for each role
 </figcaption></figure>
 </div>
 </div>
@@ -497,45 +596,52 @@ Figure 9: Node labels and styles for each role
 <p>Names, ids, keywords, and relationship selectors can be combined in <code><a href="https://rdrr.io/r/base/c.html" class="external-link">c()</a></code>, and a selector that gives variables can be given to another (e.g., <code>indicators_of("Speed") |&gt; paths_to()</code>). A setting with one value for each chosen part gives each part its own value, in the order chosen; otherwise every part gets the whole value. See <code><a href="../reference/restyle.html">?restyle</a></code> and <code><a href="../reference/path_selectors.html">?path_selectors</a></code> for the full lists.</p>
 </section><section class="level2"><h3 id="moving-variables">Moving variables<a class="anchor" aria-label="anchor" href="#moving-variables"></a>
 </h3>
-<p>To move a variable, use <code><a href="../reference/place.html">place()</a></code> with its name, <code>from</code> (another variable, or any shape or point), <code>where</code>, and <code>sep</code>, as with any other shape. Its paths, variance, and covariances are redrawn, and its variance turns away from the variables it is connected to. <code><a href="../reference/arrange_indicators.html">arrange_indicators()</a></code> puts a latent variable’s indicators in a row or column on one side of it. Here <code>ind60</code> moves above <code>dem60</code>, its indicators go to its left, and the variance of <code>dem60</code> turns to the west, so that every path is straight.</p>
+<p>To move a variable, use <code><a href="../reference/place.html">place()</a></code> with its name, <code>from</code> (another variable, or any shape or point), <code>where</code>, and <code>sep</code>, as with any other shape. Its paths, variance, and covariances are redrawn, and its variance turns away from the variables it is connected to. <code><a href="../reference/arrange_indicators.html">arrange_indicators()</a></code> puts a latent variable’s indicators in a row or column on one side of it. Here <code>X</code> moves above <code>Y</code>, its indicators go to its left, and the variance of <code>Y</code> turns to the west, so that every path is straight.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">14</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/ob_path_diagram.html">ob_path_diagram</a></span><span class="op">(</span><span class="va">fit_sem</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/place.html">place</a></span><span class="op">(</span><span class="st">"ind60"</span>, from <span class="op">=</span> <span class="st">"dem60"</span>, where <span class="op">=</span> <span class="st">"above"</span>, sep <span class="op">=</span> <span class="fl">4</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/arrange_indicators.html">arrange_indicators</a></span><span class="op">(</span><span class="st">"ind60"</span>, where <span class="op">=</span> <span class="st">"left"</span>, sep <span class="op">=</span> <span class="fl">4</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/restyle.html">restyle</a></span><span class="op">(</span><span class="st">"dem60 ~~ dem60"</span>, where <span class="op">=</span> <span class="st">"west"</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">16</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/ob_path_diagram.html">ob_path_diagram</a></span><span class="op">(</span><span class="va">fit_sem</span>, labels <span class="op">=</span> <span class="va">replace_subscript_text</span>, rank_sep <span class="op">=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/place.html">place</a></span><span class="op">(</span><span class="st">"X"</span>, from <span class="op">=</span> <span class="st">"Y"</span>, where <span class="op">=</span> <span class="st">"above"</span>, sep <span class="op">=</span> <span class="fl">4</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/arrange_indicators.html">arrange_indicators</a></span><span class="op">(</span><span class="st">"X"</span>, where <span class="op">=</span> <span class="st">"left"</span>, sep <span class="op">=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/restyle.html">restyle</a></span><span class="op">(</span><span class="st">"Y ~~ Y"</span>, where <span class="op">=</span> <span class="st">"west"</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
-<div id="fig-sem-straight" class="quarto-float quarto-figure quarto-figure-center" alt="ind60 above dem60, with its indicators in a column to its left; dem60 and dem65 in a row above their indicators.">
+<div id="fig-sem-straight" class="quarto-float quarto-figure quarto-figure-center" alt="X above Y, with its indicators in a column to its left; Y and Z in a row above their indicators.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-sem-straight-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="lavaan-diagrams_files/figure-html/fig-sem-straight-1.png" alt="ind60 above dem60, with its indicators in a column to its left; dem60 and dem65 in a row above their indicators." width="864">
+<img src="lavaan-diagrams_files/figure-html/fig-sem-straight-1.png" alt="X above Y, with its indicators in a column to its left; Y and Z in a row above their indicators." width="864">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-sem-straight-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 10: The structural equation model, rearranged so that all paths are straight
+Figure 11: The structural equation model, rearranged so that all paths are straight
 </figcaption></figure>
 </div>
 </div>
 </div>
 <p>Several variables can be moved at once, each beside its own <code>from</code>, with one <code>where</code> and <code>sep</code> for all or one for each. Here the latent variables are arranged in a circle around a point, with their indicators above or below them. With <code>with = "indicators"</code>, <code><a href="../reference/place.html">place()</a></code> would carry each factor’s indicators along instead, and <code><a href="../reference/nudge.html">nudge()</a></code> moves variables by a distance.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">16</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/ob_path_diagram.html">ob_path_diagram</a></span><span class="op">(</span><span class="va">fit</span>, residuals <span class="op">=</span> <span class="st">"none"</span>, labels <span class="op">=</span> <span class="va">replace_subscript_text</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="op">{</span><span class="va">dg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_path_diagram.html">ob_path_diagram</a></span><span class="op">(</span></span>
+<span>    <span class="va">fit</span>, </span>
+<span>    residuals <span class="op">=</span> <span class="st">"none"</span>, </span>
+<span>    covariance <span class="op">=</span> <span class="fu"><a href="../reference/redefault.html">redefault</a></span><span class="op">(</span><span class="va">ob_covariance</span>, arc_bend <span class="op">=</span> <span class="fl">0.577350</span>, resect <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>,</span>
+<span>    labels <span class="op">=</span> <span class="va">replace_subscript_text</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/place.html">place</a></span><span class="op">(</span></span>
 <span>    <span class="st">"latent"</span>,</span>
 <span>    from <span class="op">=</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>    where <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">90</span>, <span class="fl">210</span>, <span class="fl">330</span><span class="op">)</span>,</span>
 <span>    sep <span class="op">=</span> <span class="fl">3</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/restyle.html">restyle</a></span><span class="op">(</span><span class="st">"observed"</span>, angle <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">90</span>, <span class="fl">210</span>, <span class="fl">330</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/restyle.html">restyle</a></span><span class="op">(</span><span class="st">"observed"</span>, angle <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">210</span>, <span class="fl">330</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/arrange_indicators.html">arrange_indicators</a></span><span class="op">(</span></span>
 <span>    <span class="st">"latent"</span>,</span>
 <span>    where <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">90</span>, <span class="fl">210</span>, <span class="fl">330</span><span class="op">)</span>,</span>
 <span>    sep <span class="op">=</span> <span class="fl">3.5</span>,</span>
 <span>    between <span class="op">=</span> <span class="fl">.25</span></span>
 <span>  <span class="op">)</span>  <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/align_labels.html">align_labels</a></span><span class="op">(</span>position <span class="op">=</span> <span class="fl">.45</span><span class="op">)</span></span>
-<span></span>
+<span>  <span class="fu"><a href="../reference/align_labels.html">align_labels</a></span><span class="op">(</span>position <span class="op">=</span> <span class="fl">.45</span><span class="op">)</span><span class="op">}</span> <span class="op">+</span></span>
+<span>  <span class="va">dg</span><span class="op">@</span><span class="va">covariances</span><span class="op">[</span><span class="st">"Visual ~~ Textual"</span><span class="op">]</span><span class="op">@</span><span class="va">circle</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/ob_covariance.html">ob_covariance</a></span><span class="op">(</span><span class="va">dg</span><span class="op">@</span><span class="va">latent</span><span class="op">[</span><span class="st">"Visual"</span><span class="op">]</span>, <span class="va">dg</span><span class="op">@</span><span class="va">latent</span><span class="op">[</span><span class="st">"Textual"</span><span class="op">]</span>, arc_bend <span class="op">=</span> <span class="op">-</span><span class="fl">0.577350</span>, looseness <span class="op">=</span> <span class="fl">.8</span>, resect <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="va">dg</span><span class="op">@</span><span class="va">recipes</span><span class="op">$</span><span class="va">`Visual ~~ Textual`</span><span class="op">$</span><span class="va">settings</span></span>
+<span><span class="co">#&gt; list()</span></span>
 <span>  <span class="co"># arrange_indicators("latent", where = c("above", "below", "below"), sep = 3)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div id="fig-place" class="quarto-float quarto-figure quarto-figure-center" alt="Visual at the top with its indicators above it, and Textual and Speed at the lower left and lower right with their indicators below them.">
@@ -543,7 +649,7 @@ Figure 10: The structural equation model, rearranged so that all paths are stra
 <img src="lavaan-diagrams_files/figure-html/fig-place-1.png" alt="Visual at the top with its indicators above it, and Textual and Speed at the lower left and lower right with their indicators below them." width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-place-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 11: The latent variables arranged in a circle
+Figure 12: The latent variables arranged in a circle
 </figcaption></figure>
 </div>
 </div>
@@ -552,7 +658,7 @@ Figure 11: The latent variables arranged in a circle
 </h3>
 <p><code><a href="../reference/restyle.html">restyle()</a></code> changes the chosen parts. Paths, variances, and covariances are rebuilt with the new settings, which can be any argument of the function that made them (<code><a href="../reference/connect.html">connect()</a></code>, <code><a href="../reference/ob_variance.html">ob_variance()</a></code>, or <code><a href="../reference/ob_covariance.html">ob_covariance()</a></code>), such as <code>looseness</code> or <code>linetype</code>, or any style, such as <code>color</code> or <code>linewidth</code>. Variables and labels take the properties of their shapes and labels.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">16</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/ob_path_diagram.html">ob_path_diagram</a></span><span class="op">(</span><span class="va">fit</span>, labels <span class="op">=</span> <span class="va">replace_subscript_text</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/restyle.html">restyle</a></span><span class="op">(</span><span class="st">"latent variances"</span>, looseness <span class="op">=</span> <span class="fl">1.3</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -565,14 +671,14 @@ Figure 11: The latent variables arranged in a circle
 <img src="lavaan-diagrams_files/figure-html/fig-restyle-1.png" alt="The three-factor model with the loadings of Speed in red and its indicators shaded, and taller variance loops on the latent variables." width="960">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-restyle-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 12: Looser variances on the latent variables, and one factor’s loadings and indicators highlighted
+Figure 13: Looser variances on the latent variables, and one factor’s loadings and indicators highlighted
 </figcaption></figure>
 </div>
 </div>
 </div>
 <p>A vector of values gives each chosen part its own. Colors made with <code><a href="../reference/class_color.html">class_color()</a></code> can be made lighter, darker, or more transparent together, and picked out by name, so one set of colors can style several parts:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">colors</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/class_color.html">class_color</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Visual <span class="op">=</span> <span class="st">"#A41E35"</span>, Textual <span class="op">=</span> <span class="st">"#AD7422"</span>, Speed <span class="op">=</span> <span class="st">"#2B748E"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">16</span><span class="op">)</span> <span class="op">+</span></span>
@@ -588,7 +694,7 @@ Figure 12: Looser variances on the latent variables, and one factor’s loading
 <img src="lavaan-diagrams_files/figure-html/fig-colors-1.png" alt="The three-factor model with Visual in red, Textual in gold, and Speed in blue; each factor's node is a light tint of its color, and its label and loadings are darker shades." width="960">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-colors-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 13: One color for each factor, on its node, label, and loadings
+Figure 14: One color for each factor, on its node, label, and loadings
 </figcaption></figure>
 </div>
 </div>
@@ -596,9 +702,9 @@ Figure 13: One color for each factor, on its node, label, and loadings
 <p>The ends of a path or covariance can be set at an anchor of its node with <code>from</code> and <code>to</code>: a named point (e.g., <code>to = "north"</code>) or an angle (e.g., <code>from = degree(30)</code>).</p>
 </section><section class="level2"><h3 id="restyling-each-group-of-parts">Restyling each group of parts<a class="anchor" aria-label="anchor" href="#restyling-each-group-of-parts"></a>
 </h3>
-<p>In <a href="#fig-colors" class="quarto-xref">Figure 13</a>, the loadings of each factor took one <code><a href="../reference/restyle.html">restyle()</a></code> call each. <code><a href="../reference/restyle_each.html">restyle_each()</a></code> makes such repeated calls for you: it calls <code><a href="../reference/restyle.html">restyle()</a></code> once for each item of a set, and in <code>id</code> and the settings, <code>.x</code> stands for the item and <code>.y</code> for its name (as in <code><a href="https://purrr.tidyverse.org/reference/imap.html" class="external-link">purrr::imap()</a></code>). Here the set is the named colors, so <code>.y</code> is the name of a factor and <code>.x</code> its color:</p>
+<p>In <a href="#fig-colors" class="quarto-xref">Figure 14</a>, the loadings of each factor took one <code><a href="../reference/restyle.html">restyle()</a></code> call each. <code><a href="../reference/restyle_each.html">restyle_each()</a></code> makes such repeated calls for you: it calls <code><a href="../reference/restyle.html">restyle()</a></code> once for each item of a set, and in <code>id</code> and the settings, <code>.x</code> stands for the item and <code>.y</code> for its name (as in <code><a href="https://purrr.tidyverse.org/reference/imap.html" class="external-link">purrr::imap()</a></code>). Here the set is the named colors, so <code>.y</code> is the name of a factor and <code>.x</code> its color:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">16</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/ob_path_diagram.html">ob_path_diagram</a></span><span class="op">(</span><span class="va">fit</span>, labels <span class="op">=</span> <span class="va">replace_subscript_text</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/restyle_each.html">restyle_each</a></span><span class="op">(</span><span class="va">colors</span>, <span class="va">.y</span>, fill <span class="op">=</span> <span class="va">.x</span><span class="op">@</span><span class="va">transparentize</span><span class="op">(</span><span class="fl">0.2</span><span class="op">)</span>, color <span class="op">=</span> <span class="va">.x</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -609,7 +715,7 @@ Figure 13: One color for each factor, on its node, label, and loadings
 <img src="lavaan-diagrams_files/figure-html/fig-each-1.png" alt="The three-factor model with Visual in red, Textual in gold, and Speed in blue; each factor's node is a light tint of its color, and its label and loadings are in its color." width="960">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-each-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 14: Each factor, its label, and its loadings in its own color, with one call
+Figure 15: Each factor, its label, and its loadings in its own color, with one call
 </figcaption></figure>
 </div>
 </div>
@@ -617,7 +723,7 @@ Figure 14: Each factor, its label, and its loadings in its own color, with one 
 <p>The set can also be a style with an <code>id</code> for each item, made with <code><a href="../reference/ob_style.html">ob_style()</a></code>. Then each style’s properties are set on the parts chosen for it, each only on the parts that take it: <code>fill</code> on the nodes, but not on the paths. Without <code>id</code>, each style restyles the part it is named for.</p>
 <p>The set can also be parts of the diagram, chosen as in <code><a href="../reference/restyle.html">restyle()</a></code> (e.g., <code>"latent"</code> or <code>indicators_of("Speed")</code>). Then <code>.x</code> is the part itself as the diagram has it at that step, so the settings can use its properties. When the parts are paths, variances, or covariances, <code>.from</code> and <code>.to</code> are the nodes each one joins. Here the factors are styled first; then the labels of each factor’s loadings and variances take the color of its node, and each covariance fades from the color of one factor to the other’s:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">factor_styles</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_style.html">ob_style</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Visual"</span>, <span class="st">"Textual"</span>, <span class="st">"Speed"</span><span class="op">)</span>,</span>
 <span>  color <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#A41E35"</span>, <span class="st">"#AD7422"</span>, <span class="st">"#2B748E"</span><span class="op">)</span>,</span>
@@ -649,7 +755,7 @@ Figure 14: Each factor, its label, and its loadings in its own color, with one 
 <img src="lavaan-diagrams_files/figure-html/fig-each-style-1.png" alt="The three-factor model in which each factor and its three indicators share a fill and border color, the labels of each factor's loadings and variances are in that color, and each covariance changes color from one factor's color to the other's." width="960">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-each-style-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 15: Each factor and its indicators styled from a set of named styles, the labels of its paths in the color of its node, and covariances fading between the colors of the factors they join
+Figure 16: Each factor and its indicators styled from a set of named styles, the labels of its paths in the color of its node, and covariances fading between the colors of the factors they join
 </figcaption></figure>
 </div>
 </div>
@@ -658,7 +764,7 @@ Figure 15: Each factor and its indicators styled from a set of named styles, th
 </h3>
 <p>The labels of loadings are lined up by default: <code><a href="../reference/align_labels.html">align_labels()</a></code> slides each along its path until the labels of paths between the same two layers sit at the same height. Use <code><a href="../reference/align_labels.html">align_labels()</a></code> to choose other paths, or to move the labels: <code>position</code> sets where along the paths they go (from 0 at the start to 1 at the end), and <code>value</code> sets the coordinate directly. The alignment stays with the diagram, so <code><a href="../reference/restyle.html">restyle()</a></code> and <code><a href="../reference/place.html">place()</a></code> keep it. To leave each label at the middle of its path, use <code>ob_path_diagram(align_loadings = FALSE)</code>, or <code>align_labels(dg, "loadings", position = NULL)</code> to remove the alignment later.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">16</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/ob_path_diagram.html">ob_path_diagram</a></span><span class="op">(</span><span class="va">fit</span>, labels <span class="op">=</span> <span class="va">replace_subscript_text</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/align_labels.html">align_labels</a></span><span class="op">(</span><span class="st">"loadings"</span>, position <span class="op">=</span> <span class="fl">0.65</span><span class="op">)</span></span></code></pre></div>
@@ -668,7 +774,7 @@ Figure 15: Each factor and its indicators styled from a set of named styles, th
 <img src="lavaan-diagrams_files/figure-html/fig-align-1.png" alt="The three-factor model with the loading labels lined up about two thirds of the way down their paths." width="960">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-align-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 16: Loading labels lined up nearer the indicators
+Figure 17: Loading labels lined up nearer the indicators
 </figcaption></figure>
 </div>
 </div>
@@ -677,7 +783,7 @@ Figure 16: Loading labels lined up nearer the indicators
 </h3>
 <p><code><a href="../reference/omit.html">omit()</a></code> removes paths, variances, or covariances, chosen as in <code><a href="../reference/restyle.html">restyle()</a></code>. The rest of the diagram stays where it is.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">16</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/ob_path_diagram.html">ob_path_diagram</a></span><span class="op">(</span><span class="va">fit</span>, labels <span class="op">=</span> <span class="va">replace_subscript_text</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/omit.html">omit</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"covariances"</span>, <span class="st">"observed variances"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -687,7 +793,7 @@ Figure 16: Loading labels lined up nearer the indicators
 <img src="lavaan-diagrams_files/figure-html/fig-omit-1.png" alt="The three-factor model with no covariances between the factors and no variances on the indicators." width="960">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-omit-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 17: The factor model without its covariances and residual variances
+Figure 18: The factor model without its covariances and residual variances
 </figcaption></figure>
 </div>
 </div>
@@ -696,16 +802,12 @@ Figure 17: The factor model without its covariances and residual variances
 </h2>
 <p>The parts of a diagram are ordinary shapes, so other objects can be placed beside them. To refer to the diagram later in the same chain, assign it inside curly braces as it is added. Here a brace groups the speeded tests, and its label explains them:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">16</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="op">{</span></span>
 <span>    <span class="va">dg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_path_diagram.html">ob_path_diagram</a></span><span class="op">(</span></span>
 <span>      <span class="va">fit</span>,</span>
 <span>      residuals <span class="op">=</span> <span class="st">"none"</span>,</span>
-<span>      latent <span class="op">=</span> <span class="fu"><a href="../reference/redefault.html">redefault</a></span><span class="op">(</span><span class="va">ob_ellipse</span>, a <span class="op">=</span> <span class="fl">2</span>, b <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span>
-<span>      observed <span class="op">=</span> <span class="fu"><a href="../reference/redefault.html">redefault</a></span><span class="op">(</span><span class="va">ob_rectangle</span>, height <span class="op">=</span> <span class="fl">1.75</span>, width <span class="op">=</span> <span class="fl">2.5</span><span class="op">)</span>,</span>
-<span>      sep <span class="op">=</span> <span class="fl">0.5</span>,</span>
-<span>      rank_sep <span class="op">=</span> <span class="fl">4</span>,</span>
 <span>      labels <span class="op">=</span> <span class="va">replace_subscript_text</span></span>
 <span>    <span class="op">)</span></span>
 <span>  <span class="op">}</span> <span class="op">+</span></span>
@@ -722,14 +824,14 @@ Figure 17: The factor model without its covariances and residual variances
 <img src="lavaan-diagrams_files/figure-html/fig-combine-1.png" alt="The three-factor model with ellipses for factors and rectangles for indicators; a brace under the Speed indicators is labeled Speeded tests." width="960">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-combine-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 18: A path diagram with a brace
+Figure 19: A path diagram with a brace
 </figcaption></figure>
 </div>
 </div>
 </div>
 <p>A rectangle (or ellipse) can be drawn around a group of nodes with <code>fit</code>. Here a shaded, rounded box frames the indicators of <code>Textual</code>. Added before the diagram, it is drawn behind it.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_path_diagram.html">ob_path_diagram</a></span><span class="op">(</span><span class="va">fit</span>, residuals <span class="op">=</span> <span class="st">"none"</span>, labels <span class="op">=</span> <span class="va">replace_subscript_text</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">verbal</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_rectangle.html">ob_rectangle</a></span><span class="op">(</span></span>
@@ -751,7 +853,7 @@ Figure 18: A path diagram with a brace
 <img src="lavaan-diagrams_files/figure-html/fig-fitnodes-1.png" alt="The three-factor model with a light gray rounded box behind the three Textual indicators, labeled Verbal tests below it." width="960">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fitnodes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 19: A path diagram with the indicators of one factor framed
+Figure 20: A path diagram with the indicators of one factor framed
 </figcaption></figure>
 </div>
 </div>
@@ -760,7 +862,7 @@ Figure 19: A path diagram with the indicators of one factor framed
 </h2>
 <p>Putting the steps together, this chain draws the hierarchical model with descriptive names, one color for each factor, and each factor’s loadings in its color. The variances of the wide boxes are widened with <code>theta</code>, an argument of <code><a href="../reference/ob_variance.html">ob_variance()</a></code>.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">test_names</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  V_1 <span class="op">=</span> <span class="st">"Visual&lt;br&gt;Perception"</span>,</span>
 <span>  V_2 <span class="op">=</span> <span class="st">"Cubes"</span>,</span>
@@ -779,7 +881,7 @@ Figure 19: A path diagram with the indicators of one factor framed
 <span>  Speed <span class="op">=</span> <span class="st">"#2B748E"</span></span>
 <span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">14</span><span class="op">)</span> <span class="op">+</span></span>
+<span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">11.5</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/ob_path_diagram.html">ob_path_diagram</a></span><span class="op">(</span></span>
 <span>    <span class="va">fit_g</span>,</span>
 <span>    labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
@@ -788,13 +890,15 @@ Figure 19: A path diagram with the indicators of one factor framed
 <span>      Textual <span class="op">=</span> <span class="st">"Verbal"</span>,</span>
 <span>      g <span class="op">=</span> <span class="st">"*g*"</span></span>
 <span>    <span class="op">)</span>,</span>
+<span>    latent <span class="op">=</span> <span class="fu"><a href="../reference/redefault.html">redefault</a></span><span class="op">(</span><span class="va">ob_ellipse</span>, a <span class="op">=</span> <span class="fl">3.2</span> <span class="op">*</span> <span class="fl">.8</span>, b <span class="op">=</span> <span class="fl">2</span> <span class="op">*</span> <span class="fl">.8</span><span class="op">)</span>,</span>
 <span>    observed <span class="op">=</span> <span class="fu"><a href="../reference/redefault.html">redefault</a></span><span class="op">(</span></span>
 <span>      <span class="va">ob_rectangle</span>,</span>
 <span>      width <span class="op">=</span> <span class="fl">3.2</span>,</span>
 <span>      height <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>      vertex_radius <span class="op">=</span> <span class="fl">0.2</span></span>
 <span>    <span class="op">)</span>,</span>
-<span>    sep <span class="op">=</span> <span class="fl">0.3</span></span>
+<span>    sep <span class="op">=</span> <span class="fl">0.3</span>,</span>
+<span>    rank_sep <span class="op">=</span> <span class="fl">4</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/restyle_each.html">restyle_each</a></span><span class="op">(</span></span>
 <span>    <span class="va">factor_colors</span>,</span>
@@ -813,18 +917,19 @@ Figure 19: A path diagram with the indicators of one factor framed
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/restyle_each.html">restyle_each</a></span><span class="op">(</span><span class="va">factor_colors</span>, </span>
 <span>               <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">.y</span>, <span class="fu"><a href="../reference/path_selectors.html">indicators_of</a></span><span class="op">(</span><span class="va">.y</span><span class="op">)</span><span class="op">)</span>, </span>
-<span>               fill <span class="op">=</span> <span class="va">.x</span><span class="op">@</span><span class="va">lighten</span><span class="op">(</span><span class="fl">.2</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/restyle.html">restyle</a></span><span class="op">(</span><span class="st">"latent variances"</span>, looseness <span class="op">=</span> <span class="fl">1.2</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/restyle.html">restyle</a></span><span class="op">(</span><span class="st">"observed variances"</span>, theta <span class="op">=</span> <span class="fl">70</span>, looseness <span class="op">=</span> <span class="fl">1.4</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>               fill <span class="op">=</span> <span class="va">.x</span><span class="op">@</span><span class="va">lighten</span><span class="op">(</span><span class="fl">0.2</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/restyle.html">restyle</a></span><span class="op">(</span><span class="st">"observed variances"</span>, theta <span class="op">=</span> <span class="fl">75</span>, looseness <span class="op">=</span> <span class="fl">1.4</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/restyle.html">restyle</a></span><span class="op">(</span><span class="st">"latent labels"</span>, fontface <span class="op">=</span> <span class="st">"bold"</span>, size <span class="op">=</span> <span class="fl">18</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/align_labels.html">align_labels</a></span><span class="op">(</span>position <span class="op">=</span> <span class="fl">.45</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu"><a href="../reference/restyle.html">restyle</a></span><span class="op">(</span><span class="st">"observed labels"</span>, lineheight <span class="op">=</span> <span class="fl">0.95</span><span class="op">)</span> <span class="op">|&gt;</span> </span>
+<span>  <span class="fu"><a href="../reference/restyle.html">restyle</a></span><span class="op">(</span><span class="fu"><a href="../reference/path_selectors.html">variances_of</a></span><span class="op">(</span><span class="fu"><a href="../reference/path_selectors.html">indicators_of</a></span><span class="op">(</span><span class="st">"g"</span><span class="op">)</span><span class="op">)</span>, theta <span class="op">=</span> <span class="fl">25</span>, looseness <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span> <span class="op">|&gt;</span> </span>
+<span>  <span class="fu"><a href="../reference/align_labels.html">align_labels</a></span><span class="op">(</span>position <span class="op">=</span> <span class="fl">0.47</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div id="fig-complete" class="quarto-float quarto-figure quarto-figure-center" alt="A general factor above three colored factors, Spatial, Verbal, and Speed, each above its tests with descriptive names; each factor's loadings are drawn in its color.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-complete-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="lavaan-diagrams_files/figure-html/fig-complete-1.png" alt="A general factor above three colored factors, Spatial, Verbal, and Speed, each above its tests with descriptive names; each factor's loadings are drawn in its color." width="960">
+<img src="lavaan-diagrams_files/figure-html/fig-complete-1.png" alt="A general factor above three colored factors, Spatial, Verbal, and Speed, each above its tests with descriptive names; each factor's loadings are drawn in its color." width="864">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-complete-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 20: A hierarchical model of cognitive abilities, styled in one chain
+Figure 21: A hierarchical model of cognitive abilities, styled in one chain
 </figcaption></figure>
 </div>
 </div>
@@ -888,7 +993,7 @@ Figure 20: A hierarchical model of cognitive abilities, styled in one chain
 </table>
 <p>Every node has its variable’s name as its <code>id</code>, and every path, variance, and covariance has its id in lavaan syntax, so any part can be read or changed directly:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_path_diagram.html">ob_path_diagram</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
 <span><span class="va">dg</span><span class="op">@</span><span class="va">latent</span><span class="op">[</span><span class="st">"Speed"</span><span class="op">]</span><span class="op">@</span><span class="va">center</span></span>
 <span><span class="co">#&gt; ── &lt;ob_point&gt; </span></span>
@@ -902,7 +1007,7 @@ Figure 20: A hierarchical model of cognitive abilities, styled in one chain
 <span><span class="co">#&gt; [9] "Speed =~ S_3"</span></span></code></pre></div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dg</span><span class="op">@</span><span class="va">latent</span><span class="op">[</span><span class="st">"Speed"</span><span class="op">]</span><span class="op">@</span><span class="va">fill</span> <span class="op">&lt;-</span> <span class="st">"gray90"</span></span>
 <span><span class="va">dg</span><span class="op">@</span><span class="va">paths</span><span class="op">@</span><span class="va">color</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/startsWith.html" class="external-link">startsWith</a></span><span class="op">(</span><span class="va">dg</span><span class="op">@</span><span class="va">paths</span><span class="op">@</span><span class="va">id</span>, <span class="st">"Speed =~"</span><span class="op">)</span>, <span class="st">"#A41E35"</span>, <span class="st">"gray75"</span><span class="op">)</span></span>
 <span></span>
@@ -913,7 +1018,7 @@ Figure 20: A hierarchical model of cognitive abilities, styled in one chain
 <img src="lavaan-diagrams_files/figure-html/fig-edit-1.png" alt="The three-factor model with the Speed node shaded and its loadings in red, and the other loadings in light gray." width="960">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-edit-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 21: One factor highlighted by changing the diagram’s properties
+Figure 22: One factor highlighted by changing the diagram’s properties
 </figcaption></figure>
 </div>
 </div>

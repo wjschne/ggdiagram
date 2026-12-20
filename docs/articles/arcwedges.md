@@ -199,9 +199,20 @@ edges. To end it at some other point, connect to that point, as with
 
 ``` r
 
-A <- ob_circle(x = -2.5, label = "A")
-B <- ob_ellipse(x = 0.5, a = 1, b = 0.5, angle = 60, label = ob_label("B", angle = 0))
-C <- ob_rectangle(center = ob_point(3, 0), label = "C")
+A <- ob_circle(
+  x = -2.5, 
+  label = "A")
+
+B <- ob_ellipse(
+  x = 0.5, 
+  a = 1, 
+  b = 0.5, 
+  angle = 60, 
+  label = ob_label("B", angle = 0))
+
+C <- ob_rectangle(
+  center = ob_point(3, 0), 
+  label = "C")
 
 bp +
   A +

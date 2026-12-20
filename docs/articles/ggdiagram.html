@@ -103,7 +103,7 @@
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/wjschne/ggdiagram" class="external-link">ggdiagram</a></span><span class="op">)</span></span></code></pre></div>
 </div>
-<p>The <a href="https://ggplot2.tidyverse.org/" class="external-link">ggplot2</a> package draws shapes well, but once a shape is drawn, ggplot2 cannot tell you where its edge is, where a line from it would meet another shape, or where to put the next shape so that it sits just so. By contrast, ggdiagram makes shapes that know their own geometry. You can ask a shape for its corners, its sides, or a point at any angle on its edge, and you can build new shapes from those answers. Shapes are added to a ggplot like any geom.</p>
+<p>The <a href="https://ggplot2.tidyverse.org/" class="external-link">ggplot2</a> package draws shapes well, but once a shape is drawn, ggplot2 cannot tell you where its edge is, where a line from it would meet another shape, or where to put the next shape so that it is precisely aligned with other shapes. By contrast, ggdiagram makes shapes that know their own geometry. You can ask a shape for its corners, its sides, or a point at any angle on its edge, and you can build new shapes from those answers. Shapes are added to a ggplot like any geom.</p>
 <p>To demonstrate the use of ggdiagram, the cycle of planning, teaching, and assessing will be constructed one step at a time.</p>
 <section class="section level2"><h2 id="shapes-are-objects">Shapes are objects<a class="anchor" aria-label="anchor" href="#shapes-are-objects"></a>
 </h2>
@@ -221,30 +221,29 @@ Figure 3: Arrows from each step to the next
 <div class="cell">
 <div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">revise</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/connect.html">connect</a></span><span class="op">(</span></span>
-<span>  <span class="va">assess</span>,</span>
-<span>  <span class="va">plan</span>,</span>
+<span>  <span class="va">assess</span><span class="op">@</span><span class="va">southwest</span>,</span>
+<span>  <span class="va">plan</span><span class="op">@</span><span class="va">southeast</span>,</span>
 <span>  arc_bend <span class="op">=</span> <span class="op">-</span><span class="fl">0.3</span>,</span>
 <span>  resect <span class="op">=</span> <span class="fl">2</span>,</span>
-<span>  label <span class="op">=</span> <span class="st">"Revise"</span></span>
-<span><span class="op">)</span></span>
+<span>  label <span class="op">=</span> <span class="st">"Revise"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">note</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_rectangle.html">ob_rectangle</a></span><span class="op">(</span>width <span class="op">=</span> <span class="fl">3</span>,</span>
-<span>                     height <span class="op">=</span> <span class="fl">1.5</span>,</span>
-<span>                     label <span class="op">=</span> <span class="st">"Share results&lt;br&gt;with families"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span><span class="va">note</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_rectangle.html">ob_rectangle</a></span><span class="op">(</span></span>
+<span>  width <span class="op">=</span> <span class="fl">3</span>,</span>
+<span>  height <span class="op">=</span> <span class="fl">1.5</span>,</span>
+<span>  label <span class="op">=</span> <span class="st">"Share results&lt;br&gt;with families"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/place.html">place</a></span><span class="op">(</span><span class="va">assess</span>, where <span class="op">=</span> <span class="st">"above"</span>, sep <span class="op">=</span> <span class="fl">1.2</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="va">steps</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/connect.html">connect</a></span><span class="op">(</span><span class="va">steps</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span>, <span class="va">steps</span><span class="op">[</span><span class="fl">2</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span>, resect <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/connect.html">connect</a></span><span class="op">(</span><span class="va">steps</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span>, <span class="va">steps</span><span class="op">[</span><span class="fl">2</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span>, resect <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="va">revise</span> <span class="op">+</span></span>
 <span>  <span class="va">note</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/connect.html">connect_elbow</a></span><span class="op">(</span></span>
 <span>    <span class="va">teach</span><span class="op">@</span><span class="va">north</span>,</span>
 <span>    <span class="va">note</span><span class="op">@</span><span class="va">west</span>,</span>
 <span>    route <span class="op">=</span> <span class="st">"vh"</span>,</span>
-<span>    resect <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>    linetype <span class="op">=</span> <span class="st">"dashed"</span></span>
-<span>  <span class="op">)</span></span></code></pre></div>
+<span>    resect <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>    linetype <span class="op">=</span> <span class="st">"dashed"</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div id="fig-ask" class="quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-ask-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -260,7 +259,7 @@ Figure 4: A feedback arc between the two boxes, and an elbow connector to a not
 <div class="cell">
 <div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
-<span><span class="va">point_at_60</span> <span class="op">&lt;-</span> <span class="va">plan</span><span class="op">@</span><span class="va">point_at</span><span class="op">(</span><span class="fl">60</span>, color <span class="op">=</span> <span class="st">"firebrick"</span><span class="op">)</span></span>
+<span><span class="va">point_at_60</span> <span class="op">&lt;-</span> <span class="va">plan</span><span class="op">@</span><span class="va">point_at</span><span class="op">(</span><span class="fl">90</span>, color <span class="op">=</span> <span class="st">"firebrick"</span><span class="op">)</span></span>
 <span><span class="va">mid_plan_teach</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/midpoint.html">midpoint</a></span><span class="op">(</span><span class="va">plan</span>, <span class="va">teach</span>, color <span class="op">=</span> <span class="st">"#2B748E"</span><span class="op">)</span></span>
 <span><span class="va">seg_between</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_segment.html">ob_segment</a></span><span class="op">(</span><span class="va">point_at_60</span>, <span class="va">mid_plan_teach</span>, linetype <span class="op">=</span> <span class="st">"dotted"</span><span class="op">)</span></span>
 <span><span class="va">intersect_with_side</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/intersection.html">intersection</a></span><span class="op">(</span><span class="va">seg_between</span>, <span class="va">plan</span><span class="op">@</span><span class="va">side</span><span class="op">@</span><span class="va">east</span><span class="op">)</span></span>
@@ -270,7 +269,7 @@ Figure 4: A feedback arc between the two boxes, and an elbow connector to a not
 <span>  <span class="va">teach</span> <span class="op">+</span></span>
 <span>  <span class="va">seg_between</span> <span class="op">+</span></span>
 <span>  <span class="va">point_at_60</span><span class="op">@</span><span class="va">label</span><span class="op">(</span></span>
-<span>    <span class="st">"Point at 60 degrees"</span>,</span>
+<span>    <span class="st">"Point at 90 degrees"</span>,</span>
 <span>    vjust <span class="op">=</span> <span class="op">-</span><span class="fl">.2</span>,</span>
 <span>    plot_point <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="va">mid_plan_teach</span><span class="op">@</span><span class="va">label</span><span class="op">(</span></span>
@@ -301,9 +300,7 @@ Figure 5: Asking for midpoints, points on edges, and intersections.
 <div class="cell">
 <div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">step_style</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_style.html">ob_style</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"#DEEFEC"</span>, color <span class="op">=</span> <span class="st">"#2B748E"</span>, linewidth <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span></span>
-<span></span>
 <span><span class="va">steps</span><span class="op">@</span><span class="va">style</span> <span class="op">&lt;-</span> <span class="va">step_style</span></span>
-<span></span>
 <span><span class="va">steps</span><span class="op">@</span><span class="va">label</span><span class="op">@</span><span class="va">color</span> <span class="op">&lt;-</span> <span class="st">"#2B748E"</span></span>
 <span></span>
 <span><span class="va">note</span><span class="op">@</span><span class="va">linetype</span> <span class="op">&lt;-</span> <span class="st">"dashed"</span></span>
@@ -321,8 +318,7 @@ Figure 5: Asking for midpoints, points on edges, and intersections.
 <span>    <span class="va">note</span><span class="op">@</span><span class="va">west</span>,</span>
 <span>    route <span class="op">=</span> <span class="st">"vh"</span>,</span>
 <span>    resect <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>    linetype <span class="op">=</span> <span class="st">"dashed"</span></span>
-<span>  <span class="op">)</span></span></code></pre></div>
+<span>    linetype <span class="op">=</span> <span class="st">"dashed"</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div id="fig-style" class="quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-style-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
