@@ -63,7 +63,7 @@ Suggests:
 VignetteBuilder: 
     knitr,
     quarto
-Config/Needs/website: quarto
+Config/Needs/website: quarto, scico, svglite
 Config/roxygen2/markdown: TRUE
 Config/roxygen2/version: 8.1.2
 Config/testthat/edition: 3

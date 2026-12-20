@@ -27,6 +27,22 @@ jobs:
 
       - uses: r-lib/actions/setup-pandoc@v2
 
+      # the articles are Quarto documents
+      - uses: quarto-dev/quarto-actions/setup@v2
+
+      # ob_latex() in the articles runs xelatex (tinytex installs missing
+      # LaTeX packages as needed)
+      - uses: r-lib/actions/setup-tinytex@v2
+
+      # the articles draw figures (and ob_latex() equations) in Roboto
+      # Condensed; fail early if it is not installed
+      - name: Install fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-roboto-unhinted
+          fc-cache -f
+          fc-list | grep -i "Roboto Condensed"
+
       - uses: r-lib/actions/setup-r@v2
 
       - uses: r-lib/actions/setup-r-dependencies@v2
