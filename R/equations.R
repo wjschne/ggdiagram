@@ -1,7 +1,22 @@
 #' ob_latex class
 #'
 #' make a latex equation
-#' @param tex LaTeX equation
+#'
+#' @section Marked terms:
+#' Terms written as `\eqmark[color]{name}{term}` in `tex` can be labeled or
+#' pointed to, as the LaTeX package annotate-equations does. `color` is
+#' optional: an R color (e.g., `red` or `#A41E35`) or an xcolor name. The
+#' term keeps the math style where it stands (e.g., in the numerator of a
+#' displayed fraction), and `\eqmark` also works outside math (with
+#' `math_mode = FALSE`). Each `name` should be unique among the equations of
+#' one `ob_latex`. After the equation is made, `@marks` gives a rectangle
+#' around each marked term (with `name` as its `id`), so that labels can be
+#' placed beside it and connected to it, e.g., with
+#' `connect(p, eq@marks["err"]@north)` from a point `p` beside a label. The rectangles follow the
+#' equation when it is moved, resized, or turned. Marks need the LaTeX
+#' package zref (included in TinyTeX).
+#' @param tex LaTeX equation. Terms may be marked with
+#'   `\eqmark[color]{name}{term}` (see Marked terms).
 #' @param center An [ob_point]
 #' @param width width (specify width or height but not both)
 #' @param height height (specify width or height but not both)
@@ -14,6 +29,14 @@
 #' @param latex_packages load latex packages
 #' @param preamble additional latex commands to load in preamble
 #' @prop image raster bitmap. *Settable.*
+#' @prop marks an [ob_rectangle] around each term marked with `\eqmark`
+#'   (with its name as `id`), in diagram coordinates, turned with the
+#'   equation; `NULL` when no term is marked
+#' @prop mark_boxes a data frame of the marked terms, as LaTeX placed them:
+#'   `equation` (which equation of the object), `id` (the name), and `x`,
+#'   `y`, `width`, and `height` of each term's box, as fractions of its
+#'   equation's image from the lower-left corner. `@marks` is computed from
+#'   it.
 #' @param border border space (in points) around image
 #' @param family font family (installed on system) of plain text. If not
 #'   given, Arial where it is installed, and LaTeX's default font elsewhere
@@ -32,8 +55,21 @@
 #' if (tinytex::is_tinytex() || nzchar(Sys.which("xelatex"))) {
 #'   old <- setwd(tempdir())
 #'   eq <- ob_latex("x^2 + y^2 = r^2", width = 2)
+#'   # a marked term, labeled below and connected to its box
+#'   eq2 <- ob_latex(
+#'     "X = T + \\eqmark[red]{err}{E}",
+#'     center = ob_point(0, -3),
+#'     width = 2
+#'   )
 #'   setwd(old)
-#'   ggdiagram() + ob_circle(radius = 2) + eq
+#'   err <- eq2@marks["err"]
+#'   lb <- ob_label("Error", center = err@south + ob_point(0, -1.2), color = "red")
+#'   ggdiagram() +
+#'     ob_circle(radius = 2) +
+#'     eq +
+#'     eq2 +
+#'     lb +
+#'     connect(err@south + ob_point(0, -0.9), err@south, color = "red", resect = 1)
 #' }
 #' }
 #' @template properties
@@ -95,6 +131,13 @@ ob_latex <- S7::new_class(
     ),
     delete_files = S7::new_property(S7::class_logical, default = TRUE),
     image = S7::class_list,
+    mark_boxes = S7::new_property(
+      S7::class_data.frame,
+      default = quote(latex_no_marks())
+    ),
+    marks = S7::new_property(getter = function(self) {
+      latex_marks(self)
+    }),
     place = pr_place
   ),
   constructor = function(
@@ -179,6 +222,16 @@ ob_latex <- S7::new_class(
       "\\IfFontExistsTF{Arial}{\\setmainfont{Arial}}{}"
     }
 
+    # terms marked with \eqmark{}: their colors defined, and the commands
+    # that record where they are, only where they are used
+    marked <- latex_mark_colors(tex)
+    tex_marked <- marked$tex
+    mark_tex <- ifelse(
+      grepl("\\eqmark", tex_marked, fixed = TRUE),
+      paste0(latex_mark_preamble, "\n", marked$colors),
+      ""
+    )
+
     txt <- paste0(
       "\\documentclass[",
       txt_border,
@@ -188,13 +241,15 @@ ob_latex <- S7::new_class(
       "\n",
       lp,
       "\n",
+      mark_tex,
+      "\n",
       preamble,
       "\n",
       fill_tex,
       "\n\\begin{document}\n",
       latex_color,
       ifelse(math_mode, "$", ""),
-      tex,
+      tex_marked,
       ifelse(math_mode, "$", ""),
       "\n\\end{document}"
     )
@@ -220,19 +275,24 @@ ob_latex <- S7::new_class(
       center = unbind(center),
       theta = angle@degree,
       hj = hjust,
-      vj = vjust
+      vj = vjust,
+      mk = grepl("\\eqmark", tex_marked, fixed = TRUE)
     )
     n <- nrow(d)
 
-    image <- purrr::pmap_df(d, \(tx, fn, imgsz, center, theta, hj, vj) {
+    image <- purrr::pmap_df(d, \(tx, fn, imgsz, center, theta, hj, vj, mk) {
       f_pdf <- paste0(fn, ".pdf")
       f_tex <- paste0(fn, ".tex")
       f_aux <- paste0(fn, ".aux")
       f_log <- paste0(fn, ".log")
-      if (force_recompile || !file.exists(f_pdf)) {
+      # marks are read from the .aux file, which tinytex deletes unless
+      # told not to
+      if (force_recompile || !file.exists(f_pdf) || (mk && !file.exists(f_aux))) {
         cat(tx, file = f_tex)
         if (tinytex::is_tinytex()) {
+          old_clean <- options(tinytex.clean = !mk)
           try(tinytex::xelatex(f_tex)) # nocov
+          options(old_clean)
         } else {
           try(system2("xelatex", c("-interaction=nonstopmode", f_tex))) # nocov
         }
@@ -252,6 +312,7 @@ ob_latex <- S7::new_class(
 
       i <- magick::image_read_pdf(f_pdf, density = density)
       i <- magick::image_raster(i, tidy = FALSE)
+      boxes <- if (mk) latex_read_marks(f_aux, ps) else latex_no_marks()
 
       if (delete_files) {
         if (file.exists(f_pdf)) {
@@ -271,6 +332,7 @@ ob_latex <- S7::new_class(
 
       tibble::tibble(
         image = list(i),
+        marks = list(boxes),
         width = img_width,
         height = img_height,
         angle = theta,
@@ -300,6 +362,7 @@ ob_latex <- S7::new_class(
       force_recompile = force_recompile,
       delete_files = delete_files,
       image = image$image,
+      mark_boxes = latex_bind_marks(image$marks),
       math_mode = math_mode,
       id = id
     )
@@ -411,5 +474,175 @@ latex_fail <- function(f_tex, f_pdf, f_log) {
       i = "A {.arg family} must be the name of a font installed on this system."
     ),
     call = NULL
+  )
+}
+
+# Marked terms ----
+
+#' LaTeX commands for `\eqmark[color]{name}{term}`
+#'
+#' The term is drawn (in `color`, if given) in the math style where it
+#' stands (with `\mathchoice`), or as text outside math. Its box, with the
+#' position saved inside it at its left edge and baseline (after TeX's math
+#' spacing), and its width, height, and depth, is written to the `.aux` file
+#' as the zref label `ggd:name`.
+#' @keywords internal
+#' @noRd
+latex_mark_preamble <- r"(\usepackage{zref-savepos}
+\makeatletter
+\zref@newprop{ggdwd}{0pt}
+\zref@newprop{ggdht}{0pt}
+\zref@newprop{ggddp}{0pt}
+\zref@addprops{savepos}{ggdwd,ggdht,ggddp}
+\newcommand{\ggd@color}[1]{\ifx\relax#1\relax\else\color{#1}\fi}
+\newcommand{\ggd@save}[1]{%
+  \zref@setcurrent{ggdwd}{\the\wd0}%
+  \zref@setcurrent{ggdht}{\the\ht0}%
+  \zref@setcurrent{ggddp}{\the\dp0}%
+  \hbox{\zsavepos{ggd:#1}\copy0}}
+\newcommand{\ggd@mathmark}[4]{%
+  \setbox0=\hbox{$\m@th#1\ggd@color{#2}#4$}\ggd@save{#3}}
+\newcommand{\eqmark}[3][]{%
+  \ifmmode
+    \mathchoice{\ggd@mathmark{\displaystyle}{#1}{#2}{#3}}%
+      {\ggd@mathmark{\textstyle}{#1}{#2}{#3}}%
+      {\ggd@mathmark{\scriptstyle}{#1}{#2}{#3}}%
+      {\ggd@mathmark{\scriptscriptstyle}{#1}{#2}{#3}}%
+  \else
+    \setbox0=\hbox{\ggd@color{#1}#3}\ggd@save{#2}%
+  \fi}
+\makeatother)"
+
+#' Colors of `\eqmark[color]` given as R colors (e.g., `"red"` or
+#' `"#A41E35"`), defined for xcolor; others are left as xcolor names
+#' @returns a list: `tex`, with each R color replaced by its LaTeX name, and
+#'   `colors`, the `\definecolor` lines each element of `tex` needs
+#' @keywords internal
+#' @noRd
+latex_mark_colors <- function(tex) {
+  pattern <- "\\\\eqmark\\[([^]]*)\\]"
+  found <- unique(unlist(lapply(
+    regmatches(tex, gregexpr(pattern, tex)),
+    \(m) sub(pattern, "\\1", m)
+  )))
+  is_r_color <- vapply(
+    found,
+    \(col) !inherits(try(grDevices::col2rgb(col), silent = TRUE), "try-error"),
+    logical(1)
+  )
+  r_colors <- found[is_r_color]
+  if (length(r_colors) == 0) {
+    return(list(tex = tex, colors = rep("", length(tex))))
+  }
+  names_tex <- paste0("ggdmark", seq_along(r_colors))
+  hex <- toupper(substr(c(class_color(r_colors)), 2, 7))
+  definitions <- paste0(
+    "\\definecolor{", names_tex, "}{HTML}{", hex, "}",
+    collapse = "\n"
+  )
+  for (k in seq_along(r_colors)) {
+    tex <- gsub(
+      paste0("\\eqmark[", r_colors[k], "]"),
+      paste0("\\eqmark[", names_tex[k], "]"),
+      tex,
+      fixed = TRUE
+    )
+  }
+  list(tex = tex, colors = rep(definitions, length(tex)))
+}
+
+#' An empty table of marked terms
+#' @keywords internal
+#' @noRd
+latex_no_marks <- function() {
+  data.frame(
+    equation = integer(0),
+    id = character(0),
+    x = numeric(0),
+    y = numeric(0),
+    width = numeric(0),
+    height = numeric(0)
+  )
+}
+
+#' The boxes of the marked terms of one equation, as fractions of its page
+#' (from its lower-left corner), read from the `.aux` file
+#' @param ps the page size, from `pdftools::pdf_pagesize()` (in big points)
+#' @keywords internal
+#' @noRd
+latex_read_marks <- function(f_aux, ps) {
+  if (!file.exists(f_aux)) {
+    return(latex_no_marks())
+  }
+  l <- grep("^\\\\zref@newlabel\\{ggd:", readLines(f_aux, warn = FALSE), value = TRUE)
+  if (length(l) == 0) {
+    return(latex_no_marks())
+  }
+  get <- function(prop) {
+    sub(paste0(".*\\\\", prop, "\\{([^}]*)\\}.*"), "\\1", l)
+  }
+  # positions are in scaled points, sizes in TeX points; both to big points
+  sp <- function(s) as.numeric(s) / 65536 * 72 / 72.27
+  pt <- function(s) as.numeric(sub("pt$", "", s)) * 72 / 72.27
+  x <- sp(get("posx"))
+  baseline <- sp(get("posy"))
+  depth <- pt(get("ggddp"))
+  data.frame(
+    equation = 1L,
+    id = sub("^\\\\zref@newlabel\\{ggd:([^}]*)\\}.*", "\\1", l),
+    x = x / ps$width,
+    y = (baseline - depth) / ps$height,
+    width = pt(get("ggdwd")) / ps$width,
+    height = (pt(get("ggdht")) + depth) / ps$height
+  )
+}
+
+#' The marked terms of every equation in one table
+#' @keywords internal
+#' @noRd
+latex_bind_marks <- function(marks) {
+  marks <- lapply(seq_along(marks), \(k) {
+    m <- marks[[k]]
+    m$equation <- rep(k, nrow(m))
+    m
+  })
+  out <- do.call(rbind, c(list(latex_no_marks()), marks))
+  rownames(out) <- NULL
+  out
+}
+
+#' The marked terms of an `ob_latex` as rectangles in the diagram, turned
+#' and moved with their equation
+#' @keywords internal
+#' @noRd
+latex_marks <- function(x) {
+  m <- x@mark_boxes
+  # ob_rectangle() cannot hold zero rectangles
+  if (nrow(m) == 0) {
+    return(NULL)
+  }
+  k <- m$equation
+  n <- length(x@width)
+  pick <- \(v) rep_len(v, n)[k]
+  width <- pick(x@width)
+  height <- pick(x@height)
+  hjust <- pick(x@hjust)
+  vjust <- pick(x@vjust)
+  theta <- pick(x@angle@degree) * pi / 180
+  center <- x@center
+  cx <- pick(center@x)
+  cy <- pick(center@y)
+  # each term's center from its image's center, before the image turns
+  dx <- (m$x + m$width / 2 - hjust) * width
+  dy <- (m$y + m$height / 2 - vjust) * height
+  ob_rectangle(
+    center = ob_point(
+      cx + dx * cos(theta) - dy * sin(theta),
+      cy + dx * sin(theta) + dy * cos(theta)
+    ),
+    width = m$width * width,
+    height = m$height * height,
+    angle = degree(theta * 180 / pi),
+    id = m$id
   )
 }

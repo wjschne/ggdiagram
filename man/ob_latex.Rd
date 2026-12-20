@@ -28,7 +28,8 @@ ob_latex(
 )
 }
 \arguments{
-\item{tex}{LaTeX equation}
+\item{tex}{LaTeX equation. Terms may be marked with
+\verb{\\eqmark[color]\{name\}\{term\}} (see Marked terms).}
 
 \item{center}{An \link{ob_point}}
 
@@ -76,6 +77,22 @@ ob_latex object
 \description{
 make a latex equation
 }
+\section{Marked terms}{
+
+Terms written as \verb{\\eqmark[color]\{name\}\{term\}} in \code{tex} can be labeled or
+pointed to, as the LaTeX package annotate-equations does. \code{color} is
+optional: an R color (e.g., \code{red} or \verb{#A41E35}) or an xcolor name. The
+term keeps the math style where it stands (e.g., in the numerator of a
+displayed fraction), and \verb{\\eqmark} also works outside math (with
+\code{math_mode = FALSE}). Each \code{name} should be unique among the equations of
+one \code{ob_latex}. After the equation is made, \verb{@marks} gives a rectangle
+around each marked term (with \code{name} as its \code{id}), so that labels can be
+placed beside it and connected to it, e.g., with
+\code{connect(p, eq@marks["err"]@north)} from a point \code{p} beside a label. The rectangles follow the
+equation when it is moved, resized, or turned. Marks need the LaTeX
+package zref (included in TinyTeX).
+}
+
 \section{Getting and setting properties}{
 
 The arguments are also properties of the object: get them with \code{@} (e.g.,
@@ -93,8 +110,21 @@ read, except those marked \emph{Settable.}
 if (tinytex::is_tinytex() || nzchar(Sys.which("xelatex"))) {
   old <- setwd(tempdir())
   eq <- ob_latex("x^2 + y^2 = r^2", width = 2)
+  # a marked term, labeled below and connected to its box
+  eq2 <- ob_latex(
+    "X = T + \\\\eqmark[red]{err}{E}",
+    center = ob_point(0, -3),
+    width = 2
+  )
   setwd(old)
-  ggdiagram() + ob_circle(radius = 2) + eq
+  err <- eq2@marks["err"]
+  lb <- ob_label("Error", center = err@south + ob_point(0, -1.2), color = "red")
+  ggdiagram() +
+    ob_circle(radius = 2) +
+    eq +
+    eq2 +
+    lb +
+    connect(err@south + ob_point(0, -0.9), err@south, color = "red", resect = 1)
 }
 }
 }
@@ -104,5 +134,15 @@ if (tinytex::is_tinytex() || nzchar(Sys.which("xelatex"))) {
 \item{\code{@rectangle}}{gets or sets rectangle that contains the image. \emph{Settable.}}
 
 \item{\code{@image}}{raster bitmap. \emph{Settable.}}
+
+\item{\code{@marks}}{an \link{ob_rectangle} around each term marked with \verb{\\eqmark}
+(with its name as \code{id}), in diagram coordinates, turned with the
+equation; \code{NULL} when no term is marked}
+
+\item{\code{@mark_boxes}}{a data frame of the marked terms, as LaTeX placed them:
+\code{equation} (which equation of the object), \code{id} (the name), and \code{x},
+\code{y}, \code{width}, and \code{height} of each term's box, as fractions of its
+equation's image from the lower-left corner. \verb{@marks} is computed from
+it.}
 }}
 
