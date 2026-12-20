@@ -1,0 +1,43 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='525.00pt' height='324.47pt' viewBox='0 0 525.00 324.47'>
+<g class='svglite'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite text {
+      white-space: pre;
+    }
+    .svglite g.glyphgroup path {
+      fill: inherit;
+      stroke: none;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: none;'/>
+<defs>
+  <clipPath id='cpMC4wMHw1MjUuMDB8MC4wMHwzMjQuNDc='>
+    <rect x='0.00' y='0.00' width='525.00' height='324.47' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw1MjUuMDB8MC4wMHwzMjQuNDc=)'>
+</g>
+<defs>
+  <clipPath id='cpMTkuMTR8NTA1Ljg2fDAuMDB8MzI0LjQ3'>
+    <rect x='19.14' y='0.00' width='486.71' height='324.47' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMTkuMTR8NTA1Ljg2fDAuMDB8MzI0LjQ3)'>
+<rect x='19.14' y='0.00' width='486.71' height='324.47' style='stroke-width: 0.00; stroke: none;' />
+</g>
+<g clip-path='url(#cpMC4wMHw1MjUuMDB8MC4wMHwzMjQuNDc=)'>
+<path d='M 41.80 236.25 L 336.57 15.17 L 336.24 14.75 L 335.93 14.32 L 40.95 235.55 L 40.90 235.59 L 40.86 235.64 L 40.82 235.69 L 40.79 235.74 L 40.77 235.80 L 40.75 235.86 L 40.74 235.92 L 40.73 235.98 L 40.73 309.73 L 41.80 309.73 Z' style='fill-rule: evenodd; fill: #FF0000; stroke-width: 0.53; stroke: none; stroke-linecap: butt;' />
+<path d='M 189.04 236.45 L 409.72 162.89 L 483.26 309.97 L 483.73 309.73 L 484.21 309.49 L 410.47 162.00 L 410.44 161.95 L 410.40 161.90 L 410.36 161.86 L 410.32 161.82 L 410.27 161.78 L 410.22 161.76 L 410.17 161.73 L 410.11 161.72 L 410.05 161.71 L 409.99 161.70 L 409.93 161.71 L 409.88 161.72 L 409.82 161.73 L 188.59 235.48 L 188.51 235.51 L 188.44 235.55 L 188.38 235.60 L 114.63 309.35 L 115.39 310.10 Z' style='fill-rule: evenodd; fill: #0000FF; stroke-width: 0.53; stroke: none; stroke-linecap: butt;' />
+</g>
+</g>
+</svg>

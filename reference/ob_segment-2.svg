@@ -1,0 +1,43 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='525.00pt' height='324.47pt' viewBox='0 0 525.00 324.47'>
+<g class='svglite'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite text {
+      white-space: pre;
+    }
+    .svglite g.glyphgroup path {
+      fill: inherit;
+      stroke: none;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: none;'/>
+<defs>
+  <clipPath id='cpMC4wMHw1MjUuMDB8MC4wMHwzMjQuNDc='>
+    <rect x='0.00' y='0.00' width='525.00' height='324.47' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw1MjUuMDB8MC4wMHwzMjQuNDc=)'>
+</g>
+<defs>
+  <clipPath id='cpMC4wMHw1MjUuMDB8NzQuNzR8MjQ5Ljc0'>
+    <rect x='0.00' y='74.74' width='525.00' height='175.00' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw1MjUuMDB8NzQuNzR8MjQ5Ljc0)'>
+<rect x='0.00' y='74.74' width='525.00' height='175.00' style='stroke-width: 0.00; stroke: none;' />
+</g>
+<g clip-path='url(#cpMC4wMHw1MjUuMDB8MC4wMHwzMjQuNDc=)'>
+<path d='M 501.14 241.78 L 490.38 237.87 L 493.22 241.24 L 23.86 241.25 L 23.86 242.32 L 493.22 242.32 L 490.38 245.70 Z' style='fill-rule: evenodd; fill: #B22222; stroke-width: 0.53; stroke: none; stroke-linecap: butt;' />
+<path d='M 501.14 82.69 L 490.38 78.78 L 493.22 82.15 L 23.86 82.16 L 23.86 83.23 L 493.22 83.23 L 490.38 86.61 Z' style='fill-rule: evenodd; fill: #4682B4; stroke-width: 0.53; stroke: none; stroke-linecap: butt;' />
+</g>
+</g>
+</svg>

@@ -1,0 +1,43 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='525.00pt' height='324.47pt' viewBox='0 0 525.00 324.47'>
+<g class='svglite'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite text {
+      white-space: pre;
+    }
+    .svglite g.glyphgroup path {
+      fill: inherit;
+      stroke: none;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: none;'/>
+<defs>
+  <clipPath id='cpMC4wMHw1MjUuMDB8MC4wMHwzMjQuNDc='>
+    <rect x='0.00' y='0.00' width='525.00' height='324.47' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw1MjUuMDB8MC4wMHwzMjQuNDc=)'>
+</g>
+<defs>
+  <clipPath id='cpMTAwLjI2fDQyNC43NHwwLjAwfDMyNC40Nw=='>
+    <rect x='100.26' y='0.00' width='324.47' height='324.47' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMTAwLjI2fDQyNC43NHwwLjAwfDMyNC40Nw==)'>
+<rect x='100.26' y='0.00' width='324.47' height='324.47' style='stroke-width: 0.00; stroke: none;' />
+</g>
+<g clip-path='url(#cpMC4wMHw1MjUuMDB8MC4wMHwzMjQuNDc=)'>
+<polygon points='237.31,173.73 287.69,173.73 287.60,173.73 287.95,173.71 288.29,173.64 288.62,173.52 288.92,173.35 289.19,173.13 289.42,172.87 289.60,172.57 289.74,172.25 289.82,171.92 289.85,171.57 289.85,171.57 289.85,152.90 289.85,152.90 289.82,152.56 289.74,152.22 289.60,151.90 289.42,151.61 289.19,151.35 288.92,151.13 288.62,150.95 288.29,150.83 287.95,150.76 287.69,150.74 237.31,150.74 237.57,150.76 237.22,150.75 236.88,150.79 236.54,150.89 236.23,151.03 235.94,151.23 235.69,151.47 235.48,151.75 235.32,152.06 235.21,152.39 235.16,152.73 235.15,152.90 235.15,171.57 235.16,171.40 235.16,171.74 235.21,172.09 235.32,172.42 235.48,172.72 235.69,173.00 235.94,173.24 236.23,173.44 236.54,173.59 236.88,173.69 237.22,173.73 ' style='stroke-width: 0.53; stroke: none; fill: #FFFFFF;' />
+<text x='237.14' y='167.74' style='font-size: 20.00px;fill: #4682B4; font-family: "DejaVu Sans";' textLength='50.72px' lengthAdjust='spacingAndGlyphs'>Hello</text>
+</g>
+</g>
+</svg>

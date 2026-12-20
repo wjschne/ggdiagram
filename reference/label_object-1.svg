@@ -1,0 +1,47 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='525.00pt' height='324.47pt' viewBox='0 0 525.00 324.47'>
+<g class='svglite'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite text {
+      white-space: pre;
+    }
+    .svglite g.glyphgroup path {
+      fill: inherit;
+      stroke: none;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: none;'/>
+<defs>
+  <clipPath id='cpMC4wMHw1MjUuMDB8MC4wMHwzMjQuNDc='>
+    <rect x='0.00' y='0.00' width='525.00' height='324.47' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw1MjUuMDB8MC4wMHwzMjQuNDc=)'>
+</g>
+<defs>
+  <clipPath id='cpMTIuOTB8NTEyLjEwfDAuMDB8MzI0LjQ3'>
+    <rect x='12.90' y='0.00' width='499.19' height='324.47' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMTIuOTB8NTEyLjEwfDAuMDB8MzI0LjQ3)'>
+<rect x='12.90' y='0.00' width='499.19' height='324.47' style='stroke-width: 0.00; stroke: none;' />
+</g>
+<g clip-path='url(#cpMC4wMHw1MjUuMDB8MC4wMHwzMjQuNDc=)'>
+<circle cx='35.59' cy='82.82' r='1.95' style='stroke-width: 0.71; fill: #000000;' />
+<circle cx='489.41' cy='309.73' r='1.95' style='stroke-width: 0.71; fill: #000000;' />
+<polygon points='22.72,21.74 48.47,21.74 48.39,21.74 48.73,21.73 49.07,21.66 49.40,21.53 49.70,21.36 49.97,21.14 50.20,20.88 50.39,20.59 50.52,20.27 50.61,19.93 50.63,19.58 50.63,19.58 50.63,9.92 50.63,9.92 50.61,9.57 50.52,9.23 50.39,8.91 50.20,8.62 49.97,8.36 49.70,8.14 49.40,7.96 49.07,7.84 48.73,7.77 48.47,7.76 22.72,7.76 22.98,7.77 22.63,7.76 22.28,7.80 21.95,7.90 21.64,8.05 21.35,8.24 21.10,8.48 20.89,8.76 20.73,9.07 20.62,9.40 20.56,9.74 20.56,9.92 20.56,19.58 20.56,19.41 20.56,19.76 20.62,20.10 20.73,20.43 20.89,20.74 21.10,21.01 21.35,21.25 21.64,21.45 21.95,21.60 22.28,21.70 22.63,21.74 ' style='stroke-width: 0.53; stroke: none; fill: #FFFFFF;' />
+<text x='22.55' y='17.75' style='font-size: 11.00px; font-family: "DejaVu Sans";' textLength='26.09px' lengthAdjust='spacingAndGlyphs'>(1,2)</text>
+<polygon points='476.53,248.65 502.28,248.65 502.20,248.64 502.55,248.63 502.89,248.56 503.21,248.44 503.51,248.26 503.78,248.04 504.01,247.78 504.20,247.49 504.33,247.17 504.42,246.83 504.44,246.49 504.44,246.49 504.44,236.82 504.44,236.82 504.42,236.48 504.33,236.14 504.20,235.82 504.01,235.52 503.78,235.26 503.51,235.04 503.21,234.87 502.89,234.75 502.55,234.68 502.28,234.66 476.53,234.66 476.79,234.68 476.44,234.66 476.09,234.71 475.76,234.80 475.45,234.95 475.16,235.15 474.91,235.39 474.70,235.67 474.54,235.98 474.43,236.30 474.37,236.65 474.37,236.82 474.37,246.49 474.37,246.31 474.37,246.66 474.43,247.00 474.54,247.33 474.70,247.64 474.91,247.92 475.16,248.16 475.45,248.36 475.76,248.51 476.09,248.60 476.44,248.64 ' style='stroke-width: 0.53; stroke: none; fill: #FFFFFF;' />
+<text x='476.36' y='244.65' style='font-size: 11.00px; font-family: "DejaVu Sans";' textLength='26.09px' lengthAdjust='spacingAndGlyphs'>(3,1)</text>
+</g>
+</g>
+</svg>

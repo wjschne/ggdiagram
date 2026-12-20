@@ -1,0 +1,232 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='525.00pt' height='324.47pt' viewBox='0 0 525.00 324.47'>
+<g class='svglite'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite text {
+      white-space: pre;
+    }
+    .svglite g.glyphgroup path {
+      fill: inherit;
+      stroke: none;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: none;'/>
+<defs>
+  <clipPath id='cpMC4wMHw1MjUuMDB8MC4wMHwzMjQuNDc='>
+    <rect x='0.00' y='0.00' width='525.00' height='324.47' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw1MjUuMDB8MC4wMHwzMjQuNDc=)'>
+<rect x='0.000000000000064' y='0.00' width='525.00' height='324.47' style='stroke-width: 1.07; stroke: #FFFFFF; fill: #FFFFFF;' />
+</g>
+<defs>
+  <clipPath id='cpNDIuNzV8NTE5LjUyfDUuNDh8MjkzLjMw'>
+    <rect x='42.75' y='5.48' width='476.77' height='287.82' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpNDIuNzV8NTE5LjUyfDUuNDh8MjkzLjMw)'>
+<rect x='42.75' y='5.48' width='476.77' height='287.82' style='stroke-width: 1.07; stroke: none; fill: #EBEBEB;' />
+<polyline points='42.75,247.51 519.52,247.51 ' style='stroke-width: 0.53; stroke: #FFFFFF; stroke-linecap: butt;' />
+<polyline points='42.75,182.10 519.52,182.10 ' style='stroke-width: 0.53; stroke: #FFFFFF; stroke-linecap: butt;' />
+<polyline points='42.75,116.68 519.52,116.68 ' style='stroke-width: 0.53; stroke: #FFFFFF; stroke-linecap: butt;' />
+<polyline points='42.75,51.27 519.52,51.27 ' style='stroke-width: 0.53; stroke: #FFFFFF; stroke-linecap: butt;' />
+<polyline points='118.60,293.30 118.60,5.48 ' style='stroke-width: 0.53; stroke: #FFFFFF; stroke-linecap: butt;' />
+<polyline points='226.96,293.30 226.96,5.48 ' style='stroke-width: 0.53; stroke: #FFFFFF; stroke-linecap: butt;' />
+<polyline points='335.31,293.30 335.31,5.48 ' style='stroke-width: 0.53; stroke: #FFFFFF; stroke-linecap: butt;' />
+<polyline points='443.67,293.30 443.67,5.48 ' style='stroke-width: 0.53; stroke: #FFFFFF; stroke-linecap: butt;' />
+<polyline points='42.75,280.22 519.52,280.22 ' style='stroke-width: 1.07; stroke: #FFFFFF; stroke-linecap: butt;' />
+<polyline points='42.75,214.80 519.52,214.80 ' style='stroke-width: 1.07; stroke: #FFFFFF; stroke-linecap: butt;' />
+<polyline points='42.75,149.39 519.52,149.39 ' style='stroke-width: 1.07; stroke: #FFFFFF; stroke-linecap: butt;' />
+<polyline points='42.75,83.98 519.52,83.98 ' style='stroke-width: 1.07; stroke: #FFFFFF; stroke-linecap: butt;' />
+<polyline points='42.75,18.56 519.52,18.56 ' style='stroke-width: 1.07; stroke: #FFFFFF; stroke-linecap: butt;' />
+<polyline points='64.42,293.30 64.42,5.48 ' style='stroke-width: 1.07; stroke: #FFFFFF; stroke-linecap: butt;' />
+<polyline points='172.78,293.30 172.78,5.48 ' style='stroke-width: 1.07; stroke: #FFFFFF; stroke-linecap: butt;' />
+<polyline points='281.14,293.30 281.14,5.48 ' style='stroke-width: 1.07; stroke: #FFFFFF; stroke-linecap: butt;' />
+<polyline points='389.49,293.30 389.49,5.48 ' style='stroke-width: 1.07; stroke: #FFFFFF; stroke-linecap: butt;' />
+<polyline points='497.85,293.30 497.85,5.48 ' style='stroke-width: 1.07; stroke: #FFFFFF; stroke-linecap: butt;' />
+</g>
+<g clip-path='url(#cpMC4wMHw1MjUuMDB8MC4wMHwzMjQuNDc=)'>
+</g>
+<defs>
+<linearGradient id='pat-0' gradientUnits='userSpaceOnUse' spreadMethod='pad' x1='64.42' y1='280.22' x2='497.85' y2='201.72'>
+  <stop offset='0.00' stop-color='#DEEFEC' stop-opacity='1.00'/>
+  <stop offset='0.016' stop-color='#DDEBE5' stop-opacity='1.00'/>
+  <stop offset='0.032' stop-color='#DBE6DE' stop-opacity='1.00'/>
+  <stop offset='0.048' stop-color='#DAE2D7' stop-opacity='1.00'/>
+  <stop offset='0.063' stop-color='#D8DDD0' stop-opacity='1.00'/>
+  <stop offset='0.079' stop-color='#D7D9CA' stop-opacity='1.00'/>
+  <stop offset='0.095' stop-color='#D5D4C3' stop-opacity='1.00'/>
+  <stop offset='0.11' stop-color='#D3D0BC' stop-opacity='1.00'/>
+  <stop offset='0.13' stop-color='#D2CBB5' stop-opacity='1.00'/>
+  <stop offset='0.14' stop-color='#D0C7AE' stop-opacity='1.00'/>
+  <stop offset='0.16' stop-color='#CFC3A8' stop-opacity='1.00'/>
+  <stop offset='0.17' stop-color='#CDBEA1' stop-opacity='1.00'/>
+  <stop offset='0.19' stop-color='#CBBA9A' stop-opacity='1.00'/>
+  <stop offset='0.21' stop-color='#C9B593' stop-opacity='1.00'/>
+  <stop offset='0.22' stop-color='#C8B18C' stop-opacity='1.00'/>
+  <stop offset='0.24' stop-color='#C6AD86' stop-opacity='1.00'/>
+  <stop offset='0.25' stop-color='#C4A87F' stop-opacity='1.00'/>
+  <stop offset='0.27' stop-color='#C2A478' stop-opacity='1.00'/>
+  <stop offset='0.29' stop-color='#C09F71' stop-opacity='1.00'/>
+  <stop offset='0.30' stop-color='#BF9B6A' stop-opacity='1.00'/>
+  <stop offset='0.32' stop-color='#BD9763' stop-opacity='1.00'/>
+  <stop offset='0.33' stop-color='#BB925C' stop-opacity='1.00'/>
+  <stop offset='0.35' stop-color='#B98E54' stop-opacity='1.00'/>
+  <stop offset='0.37' stop-color='#B7894D' stop-opacity='1.00'/>
+  <stop offset='0.38' stop-color='#B58545' stop-opacity='1.00'/>
+  <stop offset='0.40' stop-color='#B3813D' stop-opacity='1.00'/>
+  <stop offset='0.41' stop-color='#B17C35' stop-opacity='1.00'/>
+  <stop offset='0.43' stop-color='#AF782B' stop-opacity='1.00'/>
+  <stop offset='0.44' stop-color='#AD7422' stop-opacity='1.00'/>
+  <stop offset='0.46' stop-color='#AD7124' stop-opacity='1.00'/>
+  <stop offset='0.48' stop-color='#AD6F25' stop-opacity='1.00'/>
+  <stop offset='0.49' stop-color='#AD6C26' stop-opacity='1.00'/>
+  <stop offset='0.51' stop-color='#AD6927' stop-opacity='1.00'/>
+  <stop offset='0.52' stop-color='#AC6728' stop-opacity='1.00'/>
+  <stop offset='0.54' stop-color='#AC6429' stop-opacity='1.00'/>
+  <stop offset='0.56' stop-color='#AC622A' stop-opacity='1.00'/>
+  <stop offset='0.57' stop-color='#AC5F2B' stop-opacity='1.00'/>
+  <stop offset='0.59' stop-color='#AC5C2C' stop-opacity='1.00'/>
+  <stop offset='0.60' stop-color='#AB5A2D' stop-opacity='1.00'/>
+  <stop offset='0.62' stop-color='#AB572E' stop-opacity='1.00'/>
+  <stop offset='0.63' stop-color='#AB542E' stop-opacity='1.00'/>
+  <stop offset='0.65' stop-color='#AA512F' stop-opacity='1.00'/>
+  <stop offset='0.67' stop-color='#AA4F30' stop-opacity='1.00'/>
+  <stop offset='0.68' stop-color='#AA4C30' stop-opacity='1.00'/>
+  <stop offset='0.70' stop-color='#A94931' stop-opacity='1.00'/>
+  <stop offset='0.71' stop-color='#A94631' stop-opacity='1.00'/>
+  <stop offset='0.73' stop-color='#A94332' stop-opacity='1.00'/>
+  <stop offset='0.75' stop-color='#A84032' stop-opacity='1.00'/>
+  <stop offset='0.76' stop-color='#A83C33' stop-opacity='1.00'/>
+  <stop offset='0.78' stop-color='#A73933' stop-opacity='1.00'/>
+  <stop offset='0.79' stop-color='#A73633' stop-opacity='1.00'/>
+  <stop offset='0.81' stop-color='#A63234' stop-opacity='1.00'/>
+  <stop offset='0.83' stop-color='#A62E34' stop-opacity='1.00'/>
+  <stop offset='0.84' stop-color='#A52A34' stop-opacity='1.00'/>
+  <stop offset='0.86' stop-color='#A52635' stop-opacity='1.00'/>
+  <stop offset='0.87' stop-color='#A42135' stop-opacity='1.00'/>
+  <stop offset='0.89' stop-color='#A41E35' stop-opacity='1.00'/>
+  <stop offset='0.90' stop-color='#A41E35' stop-opacity='1.00'/>
+  <stop offset='0.92' stop-color='#A41E35' stop-opacity='1.00'/>
+  <stop offset='0.94' stop-color='#A41E35' stop-opacity='1.00'/>
+  <stop offset='0.95' stop-color='#A41E35' stop-opacity='1.00'/>
+  <stop offset='0.97' stop-color='#A41E35' stop-opacity='1.00'/>
+  <stop offset='0.98' stop-color='#A41E35' stop-opacity='1.00'/>
+  <stop offset='1.00' stop-color='#A41E35' stop-opacity='1.00'/>
+</linearGradient>
+</defs>
+<g clip-path='url(#cpMC4wMHw1MjUuMDB8MC4wMHwzMjQuNDc=)'>
+</g>
+<g clip-path='url(#cpNDIuNzV8NTE5LjUyfDUuNDh8MjkzLjMw)'>
+</g>
+<g clip-path='url(#cpMC4wMHw1MjUuMDB8MC4wMHwzMjQuNDc=)'>
+</g>
+<defs>
+<linearGradient id='pat-1' gradientUnits='userSpaceOnUse' spreadMethod='pad' x1='64.42' y1='18.56' x2='497.85' y2='44.73'>
+  <stop offset='0.00' stop-color='#DEEFEC' stop-opacity='1.00'/>
+  <stop offset='0.016' stop-color='#DDEBE5' stop-opacity='1.00'/>
+  <stop offset='0.032' stop-color='#DBE6DE' stop-opacity='1.00'/>
+  <stop offset='0.048' stop-color='#DAE2D7' stop-opacity='1.00'/>
+  <stop offset='0.063' stop-color='#D8DDD0' stop-opacity='1.00'/>
+  <stop offset='0.079' stop-color='#D7D9CA' stop-opacity='1.00'/>
+  <stop offset='0.095' stop-color='#D5D4C3' stop-opacity='1.00'/>
+  <stop offset='0.11' stop-color='#D3D0BC' stop-opacity='1.00'/>
+  <stop offset='0.13' stop-color='#D2CBB5' stop-opacity='1.00'/>
+  <stop offset='0.14' stop-color='#D0C7AE' stop-opacity='1.00'/>
+  <stop offset='0.16' stop-color='#CEC3A8' stop-opacity='1.00'/>
+  <stop offset='0.17' stop-color='#CDBEA1' stop-opacity='1.00'/>
+  <stop offset='0.19' stop-color='#CBBA9A' stop-opacity='1.00'/>
+  <stop offset='0.21' stop-color='#C9B593' stop-opacity='1.00'/>
+  <stop offset='0.22' stop-color='#C8B18C' stop-opacity='1.00'/>
+  <stop offset='0.24' stop-color='#C6AD85' stop-opacity='1.00'/>
+  <stop offset='0.25' stop-color='#C4A87F' stop-opacity='1.00'/>
+  <stop offset='0.27' stop-color='#C2A478' stop-opacity='1.00'/>
+  <stop offset='0.29' stop-color='#C09F71' stop-opacity='1.00'/>
+  <stop offset='0.30' stop-color='#BE9B6A' stop-opacity='1.00'/>
+  <stop offset='0.32' stop-color='#BD9663' stop-opacity='1.00'/>
+  <stop offset='0.33' stop-color='#BB925B' stop-opacity='1.00'/>
+  <stop offset='0.35' stop-color='#B98E54' stop-opacity='1.00'/>
+  <stop offset='0.37' stop-color='#B7894D' stop-opacity='1.00'/>
+  <stop offset='0.38' stop-color='#B58545' stop-opacity='1.00'/>
+  <stop offset='0.40' stop-color='#B3803D' stop-opacity='1.00'/>
+  <stop offset='0.41' stop-color='#B17C34' stop-opacity='1.00'/>
+  <stop offset='0.43' stop-color='#AF782B' stop-opacity='1.00'/>
+  <stop offset='0.44' stop-color='#AD7322' stop-opacity='1.00'/>
+  <stop offset='0.46' stop-color='#AD7124' stop-opacity='1.00'/>
+  <stop offset='0.48' stop-color='#AD6E25' stop-opacity='1.00'/>
+  <stop offset='0.49' stop-color='#AD6C26' stop-opacity='1.00'/>
+  <stop offset='0.51' stop-color='#AD6927' stop-opacity='1.00'/>
+  <stop offset='0.52' stop-color='#AC6728' stop-opacity='1.00'/>
+  <stop offset='0.54' stop-color='#AC6429' stop-opacity='1.00'/>
+  <stop offset='0.56' stop-color='#AC622A' stop-opacity='1.00'/>
+  <stop offset='0.57' stop-color='#AC5F2B' stop-opacity='1.00'/>
+  <stop offset='0.59' stop-color='#AC5C2C' stop-opacity='1.00'/>
+  <stop offset='0.60' stop-color='#AB5A2D' stop-opacity='1.00'/>
+  <stop offset='0.62' stop-color='#AB572E' stop-opacity='1.00'/>
+  <stop offset='0.63' stop-color='#AB542E' stop-opacity='1.00'/>
+  <stop offset='0.65' stop-color='#AA512F' stop-opacity='1.00'/>
+  <stop offset='0.67' stop-color='#AA4E30' stop-opacity='1.00'/>
+  <stop offset='0.68' stop-color='#AA4C30' stop-opacity='1.00'/>
+  <stop offset='0.70' stop-color='#A94931' stop-opacity='1.00'/>
+  <stop offset='0.71' stop-color='#A94631' stop-opacity='1.00'/>
+  <stop offset='0.73' stop-color='#A94332' stop-opacity='1.00'/>
+  <stop offset='0.75' stop-color='#A83F32' stop-opacity='1.00'/>
+  <stop offset='0.76' stop-color='#A83C33' stop-opacity='1.00'/>
+  <stop offset='0.78' stop-color='#A73933' stop-opacity='1.00'/>
+  <stop offset='0.79' stop-color='#A73533' stop-opacity='1.00'/>
+  <stop offset='0.81' stop-color='#A63234' stop-opacity='1.00'/>
+  <stop offset='0.83' stop-color='#A62E34' stop-opacity='1.00'/>
+  <stop offset='0.84' stop-color='#A52A34' stop-opacity='1.00'/>
+  <stop offset='0.86' stop-color='#A52635' stop-opacity='1.00'/>
+  <stop offset='0.87' stop-color='#A42135' stop-opacity='1.00'/>
+  <stop offset='0.89' stop-color='#A41E35' stop-opacity='1.00'/>
+  <stop offset='0.90' stop-color='#A41E35' stop-opacity='1.00'/>
+  <stop offset='0.92' stop-color='#A41E35' stop-opacity='1.00'/>
+  <stop offset='0.94' stop-color='#A41E35' stop-opacity='1.00'/>
+  <stop offset='0.95' stop-color='#A41E35' stop-opacity='1.00'/>
+  <stop offset='0.97' stop-color='#A41E35' stop-opacity='1.00'/>
+  <stop offset='0.98' stop-color='#A41E35' stop-opacity='1.00'/>
+  <stop offset='1.00' stop-color='#A41E35' stop-opacity='1.00'/>
+</linearGradient>
+</defs>
+<g clip-path='url(#cpMC4wMHw1MjUuMDB8MC4wMHwzMjQuNDc=)'>
+</g>
+<g clip-path='url(#cpNDIuNzV8NTE5LjUyfDUuNDh8MjkzLjMw)'>
+<path d='M 443.27 218.17 L 430.08 241.27 L 497.85 201.72 L 420.51 188.45 L 440.97 205.46 L 63.28 273.92 L 65.56 286.52 Z' style='fill-rule: evenodd; fill: url(#pat-0); stroke-width: 0.53; stroke: none; stroke-linecap: butt;' />
+<path d='M 497.85 44.73 L 425.87 13.50 L 441.71 34.87 L 64.81 12.17 L 64.04 24.95 L 440.93 47.76 L 422.63 67.07 Z' style='fill-rule: evenodd; fill: url(#pat-1); stroke-width: 0.53; stroke: none; stroke-linecap: butt;' />
+</g>
+<g clip-path='url(#cpMC4wMHw1MjUuMDB8MC4wMHwzMjQuNDc=)'>
+<text x='37.82' y='283.43' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "DejaVu Sans";' textLength='19.58px' lengthAdjust='spacingAndGlyphs'>0.00</text>
+<text x='37.82' y='218.01' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "DejaVu Sans";' textLength='19.58px' lengthAdjust='spacingAndGlyphs'>0.25</text>
+<text x='37.82' y='152.60' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "DejaVu Sans";' textLength='19.58px' lengthAdjust='spacingAndGlyphs'>0.50</text>
+<text x='37.82' y='87.18' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "DejaVu Sans";' textLength='19.58px' lengthAdjust='spacingAndGlyphs'>0.75</text>
+<text x='37.82' y='21.77' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "DejaVu Sans";' textLength='19.58px' lengthAdjust='spacingAndGlyphs'>1.00</text>
+<polyline points='40.01,280.22 42.75,280.22 ' style='stroke-width: 1.07; stroke: #333333; stroke-linecap: butt;' />
+<polyline points='40.01,214.80 42.75,214.80 ' style='stroke-width: 1.07; stroke: #333333; stroke-linecap: butt;' />
+<polyline points='40.01,149.39 42.75,149.39 ' style='stroke-width: 1.07; stroke: #333333; stroke-linecap: butt;' />
+<polyline points='40.01,83.98 42.75,83.98 ' style='stroke-width: 1.07; stroke: #333333; stroke-linecap: butt;' />
+<polyline points='40.01,18.56 42.75,18.56 ' style='stroke-width: 1.07; stroke: #333333; stroke-linecap: butt;' />
+<polyline points='64.42,296.04 64.42,293.30 ' style='stroke-width: 1.07; stroke: #333333; stroke-linecap: butt;' />
+<polyline points='172.78,296.04 172.78,293.30 ' style='stroke-width: 1.07; stroke: #333333; stroke-linecap: butt;' />
+<polyline points='281.14,296.04 281.14,293.30 ' style='stroke-width: 1.07; stroke: #333333; stroke-linecap: butt;' />
+<polyline points='389.49,296.04 389.49,293.30 ' style='stroke-width: 1.07; stroke: #333333; stroke-linecap: butt;' />
+<polyline points='497.85,296.04 497.85,293.30 ' style='stroke-width: 1.07; stroke: #333333; stroke-linecap: butt;' />
+<text x='64.42' y='304.65' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "DejaVu Sans";' textLength='19.58px' lengthAdjust='spacingAndGlyphs'>0.00</text>
+<text x='172.78' y='304.65' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "DejaVu Sans";' textLength='19.58px' lengthAdjust='spacingAndGlyphs'>0.25</text>
+<text x='281.14' y='304.65' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "DejaVu Sans";' textLength='19.58px' lengthAdjust='spacingAndGlyphs'>0.50</text>
+<text x='389.49' y='304.65' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "DejaVu Sans";' textLength='19.58px' lengthAdjust='spacingAndGlyphs'>0.75</text>
+<text x='497.85' y='304.65' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "DejaVu Sans";' textLength='19.58px' lengthAdjust='spacingAndGlyphs'>1.00</text>
+<text x='281.14' y='317.00' text-anchor='middle' style='font-size: 11.00px; font-family: "DejaVu Sans";' textLength='6.52px' lengthAdjust='spacingAndGlyphs'>x</text>
+<text transform='translate(13.50,149.39) rotate(-90.00)' text-anchor='middle' style='font-size: 11.00px; font-family: "DejaVu Sans";' textLength='6.52px' lengthAdjust='spacingAndGlyphs'>y</text>
+</g>
+</g>
+</svg>

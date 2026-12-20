@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='525.00pt' height='324.47pt' viewBox='0 0 525.00 324.47'>
+<g class='svglite'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite text {
+      white-space: pre;
+    }
+    .svglite g.glyphgroup path {
+      fill: inherit;
+      stroke: none;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: none;'/>
+<defs>
+  <clipPath id='cpMC4wMHw1MjUuMDB8MC4wMHwzMjQuNDc='>
+    <rect x='0.00' y='0.00' width='525.00' height='324.47' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw1MjUuMDB8MC4wMHwzMjQuNDc=)'>
+</g>
+<defs>
+  <clipPath id='cpMTAwLjI2fDQyNC43NHwwLjAwfDMyNC40Nw=='>
+    <rect x='100.26' y='0.00' width='324.47' height='324.47' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMTAwLjI2fDQyNC43NHwwLjAwfDMyNC40Nw==)'>
+<rect x='100.26' y='0.00' width='324.47' height='324.47' style='stroke-width: 0.00; stroke: none;' />
+</g>
+<g clip-path='url(#cpMC4wMHw1MjUuMDB8MC4wMHwzMjQuNDc=)'>
+<polygon points='115.01,309.73 409.99,309.73 262.50,14.75 ' style='stroke-width: 1.07; stroke: none; fill: #FFD700;' />
+<polygon points='259.31,218.39 265.69,218.39 265.60,218.39 265.95,218.38 266.29,218.31 266.62,218.18 266.92,218.01 267.19,217.79 267.42,217.53 267.60,217.24 267.74,216.92 267.82,216.58 267.85,216.23 267.85,216.23 267.85,206.57 267.85,206.57 267.82,206.22 267.74,205.88 267.60,205.56 267.42,205.27 267.19,205.01 266.92,204.79 266.62,204.62 266.29,204.49 265.95,204.42 265.69,204.41 259.31,204.41 259.57,204.42 259.22,204.41 258.88,204.45 258.54,204.55 258.23,204.70 257.94,204.89 257.69,205.14 257.48,205.41 257.32,205.72 257.21,206.05 257.16,206.39 257.15,206.57 257.15,216.23 257.16,216.06 257.16,216.41 257.21,216.75 257.32,217.08 257.48,217.39 257.69,217.67 257.94,217.91 258.23,218.10 258.54,218.25 258.88,218.35 259.22,218.39 ' style='stroke-width: 0.53; stroke: none; fill: #FFD700;' />
+<text x='259.14' y='214.40' style='font-size: 11.00px; font-family: "DejaVu Sans";' textLength='6.72px' lengthAdjust='spacingAndGlyphs'>T</text>
+</g>
+</g>
+</svg>
