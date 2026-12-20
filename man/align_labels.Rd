@@ -51,6 +51,9 @@ does not matter. Aligning a path again replaces its earlier alignment.
 
 A path that does not reach the shared coordinate (e.g., one given a
 \code{value} beyond its ends) keeps its label where it was, with a warning.
+When the alignment is applied again (by \code{\link[=restyle]{restyle()}}, \code{\link[=place]{place()}}, and
+others, often while a layout is half rearranged), such a label goes
+quietly to \code{position} along its path instead.
 }
 \examples{
 model <- "

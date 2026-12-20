@@ -133,3 +133,29 @@ test_that("ob_latex: basic construction produces correct S7 class", {
   expect_s3_class(placed, "ggdiagram::ob_latex") # place(ob_latex, centerpoint) returns ob_latex
 
 })
+
+# fonts ----
+test_that("ob_latex: Arial is the default font only where it is installed", {
+  skip_on_cran()
+  skip_if_not(latex_available, "xelatex not available")
+  withr::local_dir(withr::local_tempdir())
+  ob_latex("x^2", width = 1, filename = "dflt", delete_files = FALSE)
+  tex <- readLines("dflt.tex", warn = FALSE)
+  expect_true(any(grepl("\\IfFontExistsTF{Arial}{\\setmainfont{Arial}}{}", tex, fixed = TRUE)))
+  # a family given is set as it is
+  ob_latex("x^2", width = 1, filename = "fam", family = "Arial", delete_files = FALSE)
+  expect_true(any(readLines("fam.tex", warn = FALSE) == "\\setmainfont{Arial}"))
+})
+
+test_that("ob_latex: a font that is not installed stops with LaTeX's reason", {
+  skip_on_cran()
+  skip_if_not(latex_available, "xelatex not available")
+  withr::local_dir(withr::local_tempdir())
+  expect_error(
+    suppressWarnings(utils::capture.output(
+      ob_latex("x^2", width = 1, filename = "nofont", family = "No Such Font ggdiagram"),
+      type = "message"
+    )),
+    "LaTeX did not make.*nofont.pdf.*cannot be found"
+  )
+})

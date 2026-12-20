@@ -94,6 +94,7 @@
 
 ## Bug fixes
 
+* `ob_latex()` without a `family` works where Arial is not installed (e.g., on Linux): it uses Arial where it is installed and LaTeX's default font elsewhere. Before, LaTeX stopped on the missing font. And when LaTeX makes no PDF (e.g., for a `family` that is not installed), `ob_latex()` stops with LaTeX's own reason (such as `The font "X" cannot be found`) and points to the log, instead of a missing-file error from `pdftools`.
 * In `ob_path_diagram()`, `place()`, `restyle()`, and other steps that redraw paths no longer warn that aligned labels do not reach their shared coordinate. These steps line up the labels again, often while the layout is half rearranged (e.g., factors moved before their indicators with `arrange_indicators()`), and the warning named a coordinate the user had not given. Such a label now goes to the alignment's `position` along its path. `align_labels()` still warns about the paths it is given.
 * A text label set on a shape after it is made (e.g., `set_props(x, label = "A")` or `x@label <- "A"`) is placed as the constructor would place it: at the center of a shape (turned with it), along an arc, or at the middle of a segment. Before, it was not drawn.
 * `@point_at()` of rectangles and polygons takes styles (e.g., `color = "red"`), as it does for other shapes.

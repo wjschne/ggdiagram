@@ -46,7 +46,9 @@ ob_latex(
 
 \item{border}{border space (in points) around image}
 
-\item{family}{font family (installed on system) of plain text}
+\item{family}{font family (installed on system) of plain text. If not
+given, Arial where it is installed, and LaTeX's default font elsewhere
+(e.g., on Linux without Arial).}
 
 \item{math_mode}{include dollar signs automatically. Set to \code{FALSE} when the latex command is not in math mode}
 

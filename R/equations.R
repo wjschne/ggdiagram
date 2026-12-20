@@ -15,7 +15,9 @@
 #' @param preamble additional latex commands to load in preamble
 #' @prop image raster bitmap. *Settable.*
 #' @param border border space (in points) around image
-#' @param family font family (installed on system) of plain text
+#' @param family font family (installed on system) of plain text. If not
+#'   given, Arial where it is installed, and LaTeX's default font elsewhere
+#'   (e.g., on Linux without Arial).
 #' @param math_mode include dollar signs automatically. Set to `FALSE` when the latex command is not in math mode
 #' @param filename bare file name without extension (e.g., `myequation`)
 #' @param force_recompile Will re-run xelatex even if .pdf file exists already
@@ -168,18 +170,22 @@ ob_latex <- S7::new_class(
       )
     }
 
-    txt_family <- "Arial"
-    if (length(family) > 0) {
-      txt_family <- family
+    # A family that is given must be installed. Without one, Arial is used
+    # where it is installed (Windows and macOS), and LaTeX's own font
+    # elsewhere (e.g., Linux), rather than failing.
+    txt_family <- if (length(family) > 0) {
+      paste0("\\setmainfont{", family, "}")
+    } else {
+      "\\IfFontExistsTF{Arial}{\\setmainfont{Arial}}{}"
     }
 
     txt <- paste0(
       "\\documentclass[",
       txt_border,
       "]{standalone}\n\\usepackage{amsmath}\n\\usepackage{xcolor}\n",
-      "\\usepackage{fontspec}\n\\setmainfont{",
+      "\\usepackage{fontspec}\n",
       txt_family,
-      "}\n",
+      "\n",
       lp,
       "\n",
       preamble,
@@ -230,6 +236,9 @@ ob_latex <- S7::new_class(
         } else {
           try(system2("xelatex", c("-interaction=nonstopmode", f_tex))) # nocov
         }
+      }
+      if (!file.exists(f_pdf)) {
+        latex_fail(f_tex, f_pdf, f_log)
       }
 
       ps <- pdftools::pdf_pagesize(f_pdf)
@@ -373,4 +382,34 @@ S7::method(place, list(ob_latex, ob_point)) <- function(
   r1 <- x@rectangle
   x@rectangle <- place(r1, from, where, sep)
   x
+}
+
+#' Stop when xelatex made no PDF, quoting LaTeX's first error from the log
+#' @keywords internal
+#' @noRd
+latex_fail <- function(f_tex, f_pdf, f_log) {
+  why <- character(0)
+  if (file.exists(f_log)) {
+    l <- readLines(f_log, warn = FALSE)
+    first <- grep("^! ", l)[1]
+    if (!is.na(first)) {
+      # the error line and the lines that continue it, up to a blank line
+      rest <- l[seq(first, min(first + 6, length(l)))]
+      end <- which(!nzchar(trimws(rest)))[1]
+      if (!is.na(end)) {
+        rest <- rest[seq_len(end - 1)]
+      }
+      why <- trimws(sub("^(! |\\([a-z]+\\))", "", rest))
+      why <- paste(why[nzchar(why)], collapse = " ")
+    }
+  }
+  cli::cli_abort(
+    c(
+      "LaTeX did not make {.file {f_pdf}} from {.file {f_tex}}.",
+      if (length(why) > 0) c(x = "{why}"),
+      i = if (file.exists(f_log)) "See {.file {f_log}} for LaTeX's messages.",
+      i = "A {.arg family} must be the name of a font installed on this system."
+    ),
+    call = NULL
+  )
 }
