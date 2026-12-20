@@ -1,0 +1,75 @@
+# R CMD check on every push to main and every pull request, with the CRAN
+# versions of the dependencies, on Linux, Windows, and macOS (TEST-4).
+# Built on the R-CMD-check example of https://github.com/r-lib/actions.
+# For checks before a CRAN submission on more platforms, see rhub.yaml.
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+name: R-CMD-check.yaml
+
+permissions: read-all
+
+jobs:
+  R-CMD-check:
+    runs-on: ${{ matrix.config.os }}
+
+    name: ${{ matrix.config.os }} (${{ matrix.config.r }})
+
+    # A newer push to the same branch cancels the run of the older one
+    concurrency:
+      group: R-CMD-check-${{ github.ref }}-${{ matrix.config.os }}-${{ matrix.config.r }}
+      cancel-in-progress: true
+
+    strategy:
+      fail-fast: false
+      matrix:
+        config:
+          - {os: macos-latest, r: 'release'}
+          - {os: windows-latest, r: 'release'}
+          - {os: ubuntu-latest, r: 'devel', http-user-agent: 'release'}
+          - {os: ubuntu-latest, r: 'release'}
+          - {os: ubuntu-latest, r: 'oldrel-1'}
+
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      R_KEEP_PKG_SOURCE: yes
+      # Runs the tests that are skipped on CRAN (e.g., the vdiffr snapshots
+      # in test-visual.R), as devtools::check() does
+      NOT_CRAN: true
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: r-lib/actions/setup-pandoc@v2
+
+      # The ggdiagram.qmd vignette needs Quarto
+      - uses: quarto-dev/quarto-actions/setup@v2
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: ${{ matrix.config.r }}
+          http-user-agent: ${{ matrix.config.http-user-agent }}
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::rcmdcheck
+          needs: check
+
+      # On Windows, the R session Quarto starts can't see the temporary
+      # library R CMD build installs ggdiagram into, so install it first
+      # (as in apa7)
+      - name: Install ggdiagram for the Quarto vignette (Windows)
+        if: runner.os == 'Windows'
+        run: R CMD INSTALL .
+        shell: bash
+
+      # A failed snapshot test uploads the new images, to compare with the
+      # ones in tests/testthat/_snaps
+      - uses: r-lib/actions/check-r-package@v2
+        with:
+          upload-snapshots: true
+          build_args: 'c("--no-manual", "--compact-vignettes=gs+qpdf")'

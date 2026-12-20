@@ -409,8 +409,15 @@ is not installed.
 **TEST-3: One test file per shape**, named `test-<shape>.R`, with sections
 for each part of the shape.
 
-**TEST-4: Check cadence.** Targeted tests after each change; the full
-`R CMD check --as-cran` before a push or a CRAN submission.
+**TEST-4: Check cadence.** Targeted tests after each change (the test files
+it affects, `devtools::document()` and `run_examples()` for help pages,
+`quarto render` for articles), then the full `devtools::test()` before a
+commit that finishes a feature. After a push, GitHub Actions runs
+`R CMD check` with the CRAN versions of the dependencies on Linux, Windows,
+and macOS, with the snapshot tests (`R-CMD-check.yaml`); a failure there is
+fixed next. A changed snapshot is accepted only after the change is seen to
+be the one intended (TEST-5). The full local `R CMD check --as-cran`,
+win-builder, and R-hub (`rhub.yaml`) run before a CRAN submission.
 
 **TEST-5: Drawing is checked by snapshot.** `tests/testthat/test-visual.R`
 draws one plot of each kind of shape and connector, and the main kinds of
