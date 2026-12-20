@@ -1244,12 +1244,11 @@ path_geometry <- function(x, r, reach = NULL, call = rlang::caller_env()) {
         args$theta <- theta
       }
     } else if (path_draws_arc(x, r)) {
-      # An arc ignores theta and looseness (and warns), and would aim at the
-      # centers of the nodes, so it is drawn between the points where a
-      # Bezier curve would leave and enter them
-      d <- (args$y@center - args$x@center)@theta@degree
-      args$x <- args$x@point_at(degree(d + theta))
-      args$y <- args$y@point_at(degree(d + 180 - theta))
+      # An arc ignores theta and looseness (and warns). It is drawn between
+      # the nodes themselves, as ob_covariance() draws it: on the circle
+      # through their centers, cut at their edges. The order of the nodes
+      # (from path_cov_ends()) makes it bulge away from the diagram's center.
+      NULL
     } else if (widened) {
       span <- sqrt(sum(e$v^2))
       args$theta <- theta
@@ -4194,6 +4193,9 @@ path_reaches <- function(x) {
 #'
 #' A path that does not reach the shared coordinate (e.g., one given a
 #' `value` beyond its ends) keeps its label where it was, with a warning.
+#' When the alignment is applied again (by [restyle()], [place()], and
+#' others, often while a layout is half rearranged), such a label goes
+#' quietly to `position` along its path instead.
 #' @param x a diagram made by [ob_path_diagram()]
 #' @param id which paths, chosen as in [restyle()]: their `id`s, in lavaan
 #'   syntax (e.g., `"visual =~ x1"`, `"x4 ~ x1"`), as a character vector;
@@ -4282,24 +4284,39 @@ align_labels <- function(x, id = "paths", position = 0.5, value = NULL) {
     kept,
     list(list(ids = chosen, position = position %||% 0.5, value = value))
   )
-  path_realign(x, call = rlang::current_env())
+  path_realign(x, warn_last = TRUE, call = rlang::current_env())
 }
 
 #' Apply the diagram's label alignments, in the order they were given
+#'
+#' Alignments are applied again whenever paths are redrawn (by [place()],
+#' [restyle()], and others), often while a layout is half changed. Those
+#' applications are quiet: a label that its path does not reach goes to the
+#' alignment's position along its own path. Only the alignment just given
+#' to [align_labels()] (`warn_last = TRUE`) warns about such labels.
 #' @keywords internal
 #' @noRd
-path_realign <- function(x, call = rlang::caller_env()) {
-  for (a in x@alignments) {
-    x <- path_align(x, a, call = call)
+path_realign <- function(x, warn_last = FALSE, call = rlang::caller_env()) {
+  n <- length(x@alignments)
+  for (i in seq_len(n)) {
+    x <- path_align(
+      x,
+      x@alignments[[i]],
+      warn = warn_last && i == n,
+      call = call
+    )
   }
   x
 }
 
 #' Line up the labels of the paths in one alignment: paths between the same
 #' two layers share a coordinate along the direction of the layers
+#'
+#' A path that does not reach its target keeps its label where it was, with
+#' a warning (`warn = TRUE`), or quietly has it at `a$position` along it.
 #' @keywords internal
 #' @noRd
-path_align <- function(x, a, call) {
+path_align <- function(x, a, warn = FALSE, call) {
   objects <- path_objects(x@paths)
   if (length(objects) == 0) {
     return(x)
@@ -4350,8 +4367,11 @@ path_align <- function(x, a, call) {
       o <- objects[[i]]
       p <- path_point_at(o, axis, targets[j])
       if (is.null(p)) {
-        missed <- c(missed, ids[i])
-        next
+        if (warn) {
+          missed <- c(missed, ids[i])
+          next
+        }
+        p <- o@midpoint(a$position)
       }
       if (!S7::S7_inherits(o, ob_segment)) {
         o@label_sloped <- FALSE

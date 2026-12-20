@@ -94,6 +94,7 @@
 
 ## Bug fixes
 
+* In `ob_path_diagram()`, `place()`, `restyle()`, and other steps that redraw paths no longer warn that aligned labels do not reach their shared coordinate. These steps line up the labels again, often while the layout is half rearranged (e.g., factors moved before their indicators with `arrange_indicators()`), and the warning named a coordinate the user had not given. Such a label now goes to the alignment's `position` along its path. `align_labels()` still warns about the paths it is given.
 * A text label set on a shape after it is made (e.g., `set_props(x, label = "A")` or `x@label <- "A"`) is placed as the constructor would place it: at the center of a shape (turned with it), along an arc, or at the middle of a segment. Before, it was not drawn.
 * `@point_at()` of rectangles and polygons takes styles (e.g., `color = "red"`), as it does for other shapes.
 * A segment's text label takes the segment's style, not the style of its start point. Before, `connect()` from a shape with `color = NA` drew no label, even with `color = "black"` given.

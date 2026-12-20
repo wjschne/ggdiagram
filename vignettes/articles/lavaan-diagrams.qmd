@@ -461,12 +461,11 @@ Several variables can be moved at once, each beside its own `from`, with one `wh
 #| fig-alt: Visual at the top with its indicators above it, and Textual and Speed at the lower left and lower right with their indicators below them.
 #| fig-width: 7
 #| fig-height: 6
-#| warning: false
 ggdiagram(font_family = my_font, font_size = 16) +
-  {dg <- ob_path_diagram(
-    fit, 
-    residuals = "none", 
-    covariance = redefault(ob_covariance, arc_bend = 0.577350, resect = 0),
+  ob_path_diagram(
+    fit,
+    residuals = "none",
+    covariance = redefault(ob_covariance, arc_bend = tan(pi / 6)),
     labels = replace_subscript_text) |>
   place(
     "latent",
@@ -480,12 +479,9 @@ ggdiagram(font_family = my_font, font_size = 16) +
     where = c(90, 210, 330),
     sep = 3.5,
     between = .25
-  )  |>
-  align_labels(position = .45)} +
-  dg@covariances["Visual ~~ Textual"]@circle +
-  ob_covariance(dg@latent["Visual"], dg@latent["Textual"], arc_bend = -0.577350, looseness = .8, resect = 0)
-dg@recipes$`Visual ~~ Textual`$settings
-  # arrange_indicators("latent", where = c("above", "below", "below"), sep = 3)
+  ) |>
+  align_labels(position = .45)
+
 ```
 
 ## Restyling parts

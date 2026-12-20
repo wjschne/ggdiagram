@@ -14,6 +14,8 @@
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/Roboto_Condensed-0.5.0/font.css" rel="stylesheet">
+<link href="../deps/JetBrains_Mono-0.5.0/font.css" rel="stylesheet">
+<link href="../deps/Roboto-0.5.0/font.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><script src="lavaan-diagrams_files/libs/quarto-html/popper.min.js"></script><script src="lavaan-diagrams_files/libs/quarto-html/tippy.umd.min.js"></script><link href="lavaan-diagrams_files/libs/quarto-html/tippy.css" rel="stylesheet">
@@ -622,7 +624,6 @@ Figure 11: The structural equation model, rearranged so that all paths are stra
 <span>  <span class="op">{</span><span class="va">dg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_path_diagram.html">ob_path_diagram</a></span><span class="op">(</span></span>
 <span>    <span class="va">fit</span>, </span>
 <span>    residuals <span class="op">=</span> <span class="st">"none"</span>, </span>
-<span>    covariance <span class="op">=</span> <span class="fu"><a href="../reference/redefault.html">redefault</a></span><span class="op">(</span><span class="va">ob_covariance</span>, arc_bend <span class="op">=</span> <span class="fl">0.577350</span>, resect <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>,</span>
 <span>    labels <span class="op">=</span> <span class="va">replace_subscript_text</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/place.html">place</a></span><span class="op">(</span></span>
 <span>    <span class="st">"latent"</span>,</span>
@@ -637,12 +638,7 @@ Figure 11: The structural equation model, rearranged so that all paths are stra
 <span>    sep <span class="op">=</span> <span class="fl">3.5</span>,</span>
 <span>    between <span class="op">=</span> <span class="fl">.25</span></span>
 <span>  <span class="op">)</span>  <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/align_labels.html">align_labels</a></span><span class="op">(</span>position <span class="op">=</span> <span class="fl">.45</span><span class="op">)</span><span class="op">}</span> <span class="op">+</span></span>
-<span>  <span class="va">dg</span><span class="op">@</span><span class="va">covariances</span><span class="op">[</span><span class="st">"Visual ~~ Textual"</span><span class="op">]</span><span class="op">@</span><span class="va">circle</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/ob_covariance.html">ob_covariance</a></span><span class="op">(</span><span class="va">dg</span><span class="op">@</span><span class="va">latent</span><span class="op">[</span><span class="st">"Visual"</span><span class="op">]</span>, <span class="va">dg</span><span class="op">@</span><span class="va">latent</span><span class="op">[</span><span class="st">"Textual"</span><span class="op">]</span>, arc_bend <span class="op">=</span> <span class="op">-</span><span class="fl">0.577350</span>, looseness <span class="op">=</span> <span class="fl">.8</span>, resect <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
-<span><span class="va">dg</span><span class="op">@</span><span class="va">recipes</span><span class="op">$</span><span class="va">`Visual ~~ Textual`</span><span class="op">$</span><span class="va">settings</span></span>
-<span><span class="co">#&gt; list()</span></span>
-<span>  <span class="co"># arrange_indicators("latent", where = c("above", "below", "below"), sep = 3)</span></span></code></pre></div>
+<span>  <span class="fu"><a href="../reference/align_labels.html">align_labels</a></span><span class="op">(</span>position <span class="op">=</span> <span class="fl">.45</span><span class="op">)</span><span class="op">}</span> </span></code></pre></div>
 <div class="cell-output-display">
 <div id="fig-place" class="quarto-float quarto-figure quarto-figure-center" alt="Visual at the top with its indicators above it, and Textual and Speed at the lower left and lower right with their indicators below them.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-place-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">

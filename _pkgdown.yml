@@ -4,6 +4,8 @@ template:
   bootswatch: flatly
   bslib:
     base_font: {google: "Roboto Condensed"}
+    heading_font: {google: "Roboto"}
+    code_font: {google: "JetBrains Mono"}
 reference:
   - title: "Shapes"
     desc: "Functions for creating shape objects"
@@ -160,3 +162,6 @@ articles:
     contents:
       - articles/causalpaths
       - articles/lavaan-diagrams
+figures:
+  dev: svglite::svglite
+  fig.ext: svg

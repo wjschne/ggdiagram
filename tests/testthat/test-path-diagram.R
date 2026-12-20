@@ -623,11 +623,35 @@ test_that("align_labels() warns for paths that miss, and stops for bad input", {
     "This path does not reach `y = 100`, so its label stays"
   )
   expect_equal(out@paths@label@center, dg@paths@label@center)
+  # redrawn later (or aligning other paths), the label goes quietly to the
+  # alignment's position along its path
+  expect_no_warning(rs <- restyle(out, "visual =~ x1", color = "red"))
+  p <- rs@paths["visual =~ x1"]
+  expect_equal(p@label@center@xy, p@midpoint(0.5)@xy)
+  expect_no_warning(align_labels(out, "visual =~ x2", position = 0.4))
   expect_error(align_labels(dg@paths), "made by")
   expect_error(align_labels(dg, "visual ~~ textual"), "must choose paths")
   expect_error(align_labels(dg, "nope"), "does not have")
   expect_error(align_labels(dg, position = 2), "from 0 to 1")
   expect_error(align_labels(dg, value = "a"), "single number")
+})
+
+test_that("moving factors does not warn about aligned loadings", {
+  skip_if_not_installed("lavaan")
+  fit <- lavaan::cfa(
+    "visual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6\nspeed =~ x7 + x8 + x9",
+    data = lavaan::HolzingerSwineford1939
+  )
+  # as in fig-place in lavaan-diagrams.qmd: the factors move around a point
+  # while their indicators are still in a row, so some aligned loadings are
+  # too short to reach their shared height until the indicators move too
+  expect_no_warning(
+    dg <- ob_path_diagram(fit, residuals = "none") |>
+      place("latent", from = ob_point(), where = c(90, 210, 330), sep = 3)
+  )
+  expect_no_warning(
+    arrange_indicators(dg, "latent", where = c(90, 210, 330), sep = 3.5)
+  )
 })
 
 test_that("restyle() takes tidyselect selections of the ids", {
@@ -891,7 +915,7 @@ test_that("without variances, covariances leave from free sides, spread apart", 
   expect_gt(path_geometry(with_var, with_var@recipes[["x1 ~~ x3"]])$theta, 45)
 })
 
-test_that("arc covariances end where Bezier covariances would", {
+test_that("arc covariances on free sides end where Bezier covariances would", {
   model <- "
   x4 ~ .3*x1 + .2*x2 + .1*x3
   x1 ~~ .4*x2 + .3*x3
@@ -909,15 +933,40 @@ test_that("arc covariances end where Bezier covariances would", {
   expect_equal(c(g$x@y, g$y@y), c(gb$x@y, gb$y@y))
   expect_null(g$theta)
   expect_s7_class(none@covariances["x1 ~~ x2"], ob_arc)
-  # with variances: 45 degrees from the line between the nodes (corners)
+  # with variances: drawn between the nodes, as ob_covariance() draws it
   with_var <- ob_path_diagram(model, covariance = arc)
   g <- path_geometry(with_var, with_var@recipes[["x1 ~~ x2"]])
-  n1 <- with_var@observed["x1"]
-  n2 <- with_var@observed["x2"]
-  expect_equal(c(g$x@x, g$x@y, g$y@x, g$y@y),
-    c(n2@northwest@x, n2@northwest@y, n1@southwest@x, n1@southwest@y),
-    ignore_attr = TRUE
+  expect_s7_class(g$x, ob_ellipse)
+  expect_equal(g$x@center@xy, with_var@observed["x2"]@center@xy)
+  expect_equal(g$y@center@xy, with_var@observed["x1"]@center@xy)
+})
+
+test_that("arc covariances lie on the circle through the nodes' centers", {
+  skip_if_not_installed("lavaan")
+  fit <- lavaan::cfa(
+    "visual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6\nspeed =~ x7 + x8 + x9",
+    data = lavaan::HolzingerSwineford1939
   )
+  # the latent variables in a circle, as in fig-place in lavaan-diagrams.qmd
+  dg <- ob_path_diagram(
+    fit,
+    residuals = "none",
+    align_loadings = FALSE,
+    covariance = redefault(ob_covariance, arc_bend = 0.544)
+  ) |>
+    place("latent", from = ob_point(), where = c(90, 210, 330), sep = 3)
+  a <- dg@covariances["visual ~~ textual"]
+  m <- ob_covariance(dg@latent["textual"], dg@latent["visual"], arc_bend = 0.544)
+  expect_s7_class(a, ob_arc)
+  expect_equal(a@center@xy, m@center@xy, ignore_attr = TRUE)
+  expect_equal(a@radius, m@radius)
+  # the circle passes through both centers
+  for (v in c("visual", "textual")) {
+    expect_equal(distance(a@center, dg@latent[v]@center), a@radius)
+  }
+  # and bulges away from the diagram's center
+  chord_mid <- midpoint(dg@latent["visual"]@center, dg@latent["textual"]@center)
+  expect_gt(distance(a@midpoint(), ob_point()), distance(chord_mid, ob_point()))
 })
 
 test_that("a variance moved with restyle() has its label beside the loop", {

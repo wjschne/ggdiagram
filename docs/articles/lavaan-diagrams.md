@@ -580,7 +580,6 @@ ggdiagram(font_family = my_font, font_size = 16) +
   {dg <- ob_path_diagram(
     fit, 
     residuals = "none", 
-    covariance = redefault(ob_covariance, arc_bend = 0.577350, resect = 0),
     labels = replace_subscript_text) |>
   place(
     "latent",
@@ -595,12 +594,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
     sep = 3.5,
     between = .25
   )  |>
-  align_labels(position = .45)} +
-  dg@covariances["Visual ~~ Textual"]@circle +
-  ob_covariance(dg@latent["Visual"], dg@latent["Textual"], arc_bend = -0.577350, looseness = .8, resect = 0)
-dg@recipes$`Visual ~~ Textual`$settings
-#> list()
-  # arrange_indicators("latent", where = c("above", "below", "below"), sep = 3)
+  align_labels(position = .45)} 
 ```
 
 ![Visual at the top with its indicators above it, and Textual and Speed
