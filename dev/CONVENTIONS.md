@@ -105,7 +105,7 @@ parts, in this order, spliced into `properties` with `rlang::list2(!!!...)`:
 | Part | Holds |
 |---|---|
 | `primary` | The geometry the user sets (e.g., `radius`) |
-| `extra` | Other arguments that are neither geometry nor style, such as `label` and `label_sloped` (only in shapes that have them) |
+| `extra` | Other arguments that are neither geometry nor style, such as `label` and `label_sloped` (only in shapes that have them; points never do, CLASS-8) |
 | `styles` | `ob_style@properties[<prefix>_styles]` (CLASS-3) |
 | `derived` | Computed values with getters (e.g., `area`, `bounding_box`, `length`, `polygon`, `style`, `tibble`) |
 | `funs` | Functions of the object (CLASS-4) |
@@ -181,6 +181,23 @@ other arguments: `connect_elbow()` is `connect()` with `route = "hv"`, on
 `connect()`'s help page. Choices checked with `rlang::arg_match()` in a
 function that has presets give the choices explicitly, because the preset
 changes the default.
+
+**CLASS-8: Points are coordinates, with no label of their own.** As in
+TikZ, where a coordinate has no text and a node does, `ob_point` takes no
+`label` argument and stores no label. A labeled point is a point plus an
+`ob_label` centered on it, made with the point's `@label()` function (e.g.,
+`p@label("A", polar_just = ob_polar(degree(135), r = 1.5))`); the node role
+belongs to `ob_label` and to shapes with a `label` (CLASS-2). Decided
+2026-12-21.
+*Why:* `ob_label@center` is an `ob_point`, so a label on points would make
+each class contain the other (against the `Collate` order, and open to a
+label whose center has a label). Points are the most-made objects (anchors,
+point arithmetic, `@point_at()`, connector ends), so an extra property
+slows every diagram. Every operation that returns points (`+`,
+`midpoint()`, `intersection()`, compass points, the points of
+`ob_function()`) would need a rule for what happens to the label. A helper
+that returns a point and its label together is allowed, as long as it
+leaves both classes unchanged.
 
 ## Arguments
 
