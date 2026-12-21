@@ -218,9 +218,13 @@ ob_point <- S7::new_class(
       id = id
     )
 
-    if (identical(style, S7::class_missing) && ...length() == 0L) {
+    if (
+      (identical(style, S7::class_missing) || identical(style, empty_style())) &&
+        ...length() == 0L
+    ) {
       # Fast path: equivalent to the style handling below without building
-      # ob_style objects. ob_style() converts colors to character.
+      # ob_style objects (an empty style adds nothing). ob_style() converts
+      # colors to character.
       non_empty_list <- get_non_empty_list(args)
       for (cl in intersect(c("color", "fill"), names(non_empty_list))) {
         non_empty_list[[cl]] <- as.character(non_empty_list[[cl]])

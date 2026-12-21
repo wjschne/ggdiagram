@@ -207,6 +207,17 @@ class_margin <- S7::new_class(
     if (S7::S7_inherits(x, class_margin)) {
       return(x)
     }
+    # a plain list of margins (as labels hold them) is already what the
+    # list case below would make of it, so it is returned as it is
+    if (
+      typeof(x) == "list" &&
+        !is.object(x) &&
+        length(x) > 0 &&
+        all(names(attributes(x)) == "names") &&
+        all(vapply(x, \(o) S7::S7_inherits(o, class_margin), logical(1)))
+    ) {
+      return(x)
+    }
     if (length(x) > 0) {
       if (is.numeric(x) && !grid::is.unit(x)) {
         x <- grid::unit(x, units = units)

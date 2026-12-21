@@ -111,9 +111,23 @@ style_with_defaults <- function(
       }
     }
   }
-  s <- rlang::inject(ob_style(!!!defaults))
+  s <- if (length(defaults) == 0) empty_style() else rlang::inject(ob_style(!!!defaults))
   if (S7::S7_inherits(style, ob_style)) {
     s <- s + style
+  }
+  s
+}
+
+#' An `ob_style()` with no properties set, made once and kept
+#' (style_with_defaults() returns it when there are no defaults and no
+#' style, so that constructors can tell that nothing was set)
+#' @keywords internal
+#' @noRd
+empty_style <- function() {
+  s <- .ggd_cache$empty_style
+  if (is.null(s)) {
+    s <- ob_style()
+    .ggd_cache$empty_style <- s
   }
   s
 }

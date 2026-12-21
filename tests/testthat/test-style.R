@@ -564,3 +564,27 @@ test_that("styles and points made from the template match those S7 makes", {
   # a class_color is not plain text, so it goes through the setter
   expect_identical(ob_style(color = cc)@color, c(cc@color))
 })
+
+test_that("points without style take the fast path and match the full one", {
+  # style_with_defaults() gives the kept empty style when nothing is set, and
+  # ob_point() then skips making styles; what it makes must not change
+  no_defaults <- function(alpha = numeric(0), style = S7::class_missing) style_with_defaults(style, pt_styles)
+  expect_identical(no_defaults(), empty_style())
+  full <- function(...) ob_point(..., style = ob_style(alpha = numeric(0)), colour = character(0))
+  for (args in list(
+    list(1, 2),
+    list(1:3, 0, color = "red"),
+    list(1:2, 0, alpha = c(0.2, 0.5), shape = 21, size = 3, id = c("a", "b")),
+    list(1, 1:4, fill = c("red", NA, "blue", "gold")),
+    list(1:2, 0, color = class_color(c("red", "blue")))
+  )) {
+    expect_equal(do.call(ob_point, args), suppressWarnings(do.call(full, args)), ignore_attr = "_S7_class")
+  }
+})
+
+test_that("class_margin() returns a plain list of margins as it is", {
+  m <- class_margin(ggplot2::margin(1, 1, 1, 1, "pt"))
+  expect_identical(class_margin(list(m, m)), list(m, m))
+  expect_identical(class_margin(list(a = m)), list(a = m))
+  expect_identical(class_margin(list(ggplot2::margin(2, 2, 2, 2))), list(class_margin(ggplot2::margin(2, 2, 2, 2))))
+})

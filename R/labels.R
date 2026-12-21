@@ -398,12 +398,7 @@ ob_label <- S7::new_class(
       # size is left unset, so that a label takes the font size in effect
       # when it is drawn (e.g., from ggdiagram(font_size)), not when it is
       # made
-      ob_style(
-        label.color = NA,
-        label.margin = class_margin(ggplot2::margin(1, 1, 1, 1, "pt")),
-        label.padding = class_margin(ggplot2::margin(2, 2, 2, 2, "pt")),
-        fill = "white"
-      ) +
+      label_base_style() +
       style +
       ob_style(
         alpha = alpha,
@@ -452,14 +447,14 @@ ob_label <- S7::new_class(
     non_empty_list <- get_non_empty_props(l_style)
 
     if (!is.null(non_empty_list$label.margin)) {
-      non_empty_list$label.margin <- purrr::map(
+      non_empty_list$label.margin <- lapply(
         non_empty_list$label.margin,
         class_margin
       )
     }
 
     if (!is.null(non_empty_list$label.padding)) {
-      non_empty_list$label.padding <- purrr::map(
+      non_empty_list$label.padding <- lapply(
         non_empty_list$label.padding,
         class_margin
       )
@@ -503,6 +498,25 @@ ob_label <- S7::new_class(
     )
   }
 )
+
+#' The style every label starts from (beneath its center's style and its
+#' arguments): no border, 1pt margins, 2pt padding, and a white fill. Made
+#' once and kept, as it is the same for every label.
+#' @keywords internal
+#' @noRd
+label_base_style <- function() {
+  s <- .ggd_cache$label_base_style
+  if (is.null(s)) {
+    s <- ob_style(
+      label.color = NA,
+      label.margin = class_margin(ggplot2::margin(1, 1, 1, 1, "pt")),
+      label.padding = class_margin(ggplot2::margin(2, 2, 2, 2, "pt")),
+      fill = "white"
+    )
+    .ggd_cache$label_base_style <- s
+  }
+  s
+}
 
 label_or_character_or_angle <- S7::new_union(
   ob_label,
