@@ -57,11 +57,16 @@ class_color object
 
 - `@lighten`:
 
-  function to return a lighter color
+  function to return a lighter color by mixing it with white. Its
+  `amount` (default 0.2) is the share of white, from 0 (the color
+  itself) to 1 (white). On a white background, `@lighten(a)` looks like
+  `@transparentize(1 - a)` but is solid.
 
 - `@darken`:
 
-  function to return a darker color
+  function to return a darker color by mixing it with black. Its
+  `amount` (default 0.2) is the share of black, from 0 (the color
+  itself) to 1 (black).
 
 - `@red`:
 
@@ -77,7 +82,9 @@ class_color object
 
 - `@mean`:
 
-  Averages the rbga components of the colors
+  the average of the colors, in the OKLab color space (see
+  [`mean_color()`](https://wjschne.github.io/ggdiagram/reference/mean_color.md));
+  [`mean()`](https://rdrr.io/r/base/mean.html) gives the same color
 
 - `@tex`:
 

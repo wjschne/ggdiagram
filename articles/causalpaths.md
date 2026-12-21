@@ -511,7 +511,7 @@ Code
 ggdiagram(font_family = my_font) +
   # observed variables
   {o <- ob_observed(m1 = 10, a = 0.6, color = NA) |>
-      ob_array(5, sep = 0.2, fill = class_color(my_fills[2])@lighten(seq(0.6, 0.9, length.out = 5)))} +
+      ob_array(5, sep = 0.2, fill = class_color(my_fills[2])@lighten(seq(0.4, 0.1, length.out = 5)))} +
   # principal components
   {pc <- ob_circle(fill = my_fills[c(1,3)], color = NA) |> 
     place(o[c(2, 4)], "above", 2)} +
@@ -869,7 +869,7 @@ ggdiagram(font_family = my_font, font_size = 13) +
     
     error_variance <- 1 - broad2indicator[[b_text]] ^ 2
     
-    error_color <- class_color(my_fills[i])@lighten(.5)@color
+    error_color <- class_color(my_fills[i])@lighten(0.5)@color
     
     r_unique <- ob_rectangle(
       north = r_broad@south, 
@@ -1404,7 +1404,7 @@ color_x <- class_color(my_fills[1])
 color_y <- class_color(my_fills[3])
 color_xy <- class_color(my_fills[2])
 my_observed <- redefault(ob_observed,
-                         fill = color_x@lighten(0.85),
+                         fill = color_x@lighten(0.15),
                          color = NA)
 
 my_latent <- redefault(ob_latent,
@@ -1421,14 +1421,14 @@ my_label <- redefault(
 )
 my_connect <- redefault(connect, 
                         resect = 2, 
-                        color = color_x@lighten(0.85))
+                        color = color_x@lighten(0.15))
 my_connect2 <- redefault(connect,
                          length_head = 5,
                          resect = 1,
-                         color = color_x@lighten(0.70))
+                         color = color_x@lighten(0.3))
 my_error <- redefault(ob_error,
                       radius = 0.35,
-                      fill = color_x@lighten(0.7),
+                      fill = color_x@lighten(0.3),
                       color = NA)
 my_font <- "Roboto Condensed"
 k <- 4
@@ -1443,33 +1443,33 @@ ggdiagram(font_family = my_font, font_size = 24) +
              where = "south",
              label = my_label(paste0("*X*~" , 1:k, "~")))} +
   {y <- my_observed(label = my_label(paste0("*Y*~", 1:k, "~")), 
-                    fill = color_y@lighten(0.85)) |>
+                    fill = color_y@lighten(0.15)) |>
     place(x, "right", sep = 7)} +
   {e_x <- my_error(radius = 0.5) |> place(x, "right", sep = e_sep)} +
   {e_y <- my_error(radius = 0.5, 
-                   fill = color_y@lighten(0.70)) |> 
+                   fill = color_y@lighten(0.3)) |> 
     place(y, "left", sep = e_sep)} +
-  {ee_x <- my_error(fill = color_x@lighten(0.55)) |> place(e_x[-1], "right", sep = e_sep)} +
-  {ee_y <- my_error(fill = color_y@lighten(0.55)) |> place(e_y[-1], "left", sep = e_sep)} +
-  {lxx <- my_connect(e_x[-k], e_x[-1], color = color_x@lighten(0.70))} +
+  {ee_x <- my_error(fill = color_x@lighten(0.45)) |> place(e_x[-1], "right", sep = e_sep)} +
+  {ee_y <- my_error(fill = color_y@lighten(0.45)) |> place(e_y[-1], "left", sep = e_sep)} +
+  {lxx <- my_connect(e_x[-k], e_x[-1], color = color_x@lighten(0.3))} +
   ob_label("*b~XX~*", lxx@midpoint(0.47), size = 14) +
-  {lxy <- my_connect(e_x[-k], e_y[-1], color = color_x@lighten(0.70))} +
-  ob_label("*b~XY~*", lxy@midpoint(0.27, color = color_x@lighten(0.70)), size = 14) +
+  {lxy <- my_connect(e_x[-k], e_y[-1], color = color_x@lighten(0.3))} +
+  ob_label("*b~XY~*", lxy@midpoint(0.27, color = color_x@lighten(0.3)), size = 14) +
   {lyx <- my_connect(e_y[-k], e_x[-1], color = color_y)} +
-  ob_label("*b~YX~*", lyx@midpoint(0.27, color = color_y@lighten(0.70)), size = 14) +
-  {lyy <- my_connect(e_y[-k], e_y[-1], color = color_y@lighten(0.70))} + 
+  ob_label("*b~YX~*", lyx@midpoint(0.27, color = color_y@lighten(0.3)), size = 14) +
+  {lyy <- my_connect(e_y[-k], e_y[-1], color = color_y@lighten(0.3))} + 
   ob_label("*b~YY~*", lyy@midpoint(0.47), size = 14) +
-  my_connect2(e_x, x, color = color_x@lighten(0.70)) + 
-  my_connect2(e_y, y, color = color_y@lighten(0.70)) +
-  my_connect2(ee_x, e_x[-1], color = color_x@lighten(0.55)) +
-  my_connect2(ee_y, e_y[-1], color = color_y@lighten(0.55)) +
-  ob_covariance(e_x[1], e_y[1], color = color_xy@lighten(0.70)) + 
+  my_connect2(e_x, x, color = color_x@lighten(0.3)) + 
+  my_connect2(e_y, y, color = color_y@lighten(0.3)) +
+  my_connect2(ee_x, e_x[-1], color = color_x@lighten(0.45)) +
+  my_connect2(ee_y, e_y[-1], color = color_y@lighten(0.45)) +
+  ob_covariance(e_x[1], e_y[1], color = color_xy@lighten(0.3)) + 
   ob_covariance(ee_y, ee_x, 
                 resect = 1,
                 length_head = 4, 
                 length_fins = 4, 
                 looseness = 1.3,
-                color = color_xy@lighten(0.55)) +
+                color = color_xy@lighten(0.45)) +
   {ix <- my_latent(label = my_label("*i*~*X*~")) |> 
     place(x[2]@point_at("left"), "left", 
           sep = my_sep)} +
@@ -1485,7 +1485,7 @@ ggdiagram(font_family = my_font, font_size = 24) +
   {sy <- my_latent(label = my_label("*s*~*Y*~"), fill = color_y) |> 
     place(y[3]@point_at("right"), "right", sep = my_sep)} + 
   {lx <- my_connect(ix, x@point_at(degree(175)))} +
-  {ly <- my_connect(iy, y@point_at(degree(5)), color = color_y@lighten(0.85))} + 
+  {ly <- my_connect(iy, y@point_at(degree(5)), color = color_y@lighten(0.15))} + 
   ob_label("1",
            center = lx@line@point_at_x(lx[2]@midpoint(l_dist)@x),
            size = 12) +
@@ -1504,30 +1504,30 @@ ggdiagram(font_family = my_font, font_size = 24) +
                 iy@point_at(degree(100)), 
                 looseness = 1.1, 
                 bend = 40,
-                color = color_xy@lighten(0.85)) +
+                color = color_xy@lighten(0.15)) +
   ob_covariance(ix@point_at(degree(95)), 
                 sy@point_at(degree(55)), 
                 looseness = 1.5, 
                 bend = 60,
-                color = color_xy@lighten(0.85)) +
+                color = color_xy@lighten(0.15)) +
   ob_covariance(sy@point_at(degree(260)), 
                 sx@point_at(degree(280)), 
                 looseness = 1.1, 
                 bend = 40,
-                color = color_xy@lighten(0.85)) +
+                color = color_xy@lighten(0.15)) +
   ob_covariance(sy@point_at(degree(285)), 
                 ix@point_at(degree(235)), 
                 looseness = 1.5, 
                 bend = 60,
-                color = color_xy@lighten(0.85)) +
+                color = color_xy@lighten(0.15)) +
   ob_covariance(iy@point_at(degree(-70)), 
                 sy@point_at(degree(70)), 
                 bend = degree(-20),
-                color = color_y@lighten(0.85)) +
+                color = color_y@lighten(0.15)) +
   ob_covariance(sx@point_at(degree(110)), 
                 ix@point_at(degree(-110)), 
                 bend = degree(-20),
-                color = color_x@lighten(0.85))
+                color = color_x@lighten(0.15))
 ```
 
 ![](causalpaths_files/figure-html/fig-bivariate-change-1.png)

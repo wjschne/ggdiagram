@@ -1,45 +1,41 @@
 # Changelog
 
-## ggdiagram (development version)
-
-- ggdiagram objects and plots serialize much faster and smaller (e.g.,
-  in knitr/Quarto chunks with `cache: true`). When the package is
-  installed with source references kept, S7 classes no longer embed the
-  whole package source, and plot layers no longer capture the internal
-  calling frames. A labeled shape plot dropped from about 250 MB to
-  about 2 MB.
-- Error messages now use cli. They name the function you called (e.g.,
-  [`inside()`](https://wjschne.github.io/ggdiagram/reference/inside.md)
-  or
-  [`ob_array()`](https://wjschne.github.io/ggdiagram/reference/ob_array.md))
-  rather than an internal helper or method, and they show the values
-  that were wrong (e.g., the unknown position name, the `id` that
-  matched no object, or the lengths that differ). Code that matches
-  error text with `expect_error()` or
-  [`grepl()`](https://rdrr.io/r/base/grep.html) may need updating,
-  because the wording changed.
+## ggdiagram 0.4.0 *2026-12-21*
 
 ### Breaking changes
 
-- [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
-  spaces variables by the distance between the edges of their nodes by
-  default (`node_sep = 0.4` in a layer, `layer_sep = 2.55` between
-  layers), as
-  [`ob_array()`](https://wjschne.github.io/ggdiagram/reference/ob_array.md),
-  [`place()`](https://wjschne.github.io/ggdiagram/reference/place.md),
-  and
-  [`arrange_indicators()`](https://wjschne.github.io/ggdiagram/reference/arrange_indicators.md)
-  do, so that larger shapes from `observed` or `latent` keep the same
-  gaps. Before, the defaults were distances between centers
-  (`spacing = 2.4`, `layer_spacing = 5`). Factor models, structural
-  models, and growth models look the same (layers are 0.015 closer); a
-  higher-order factor is 0.4 farther from its factors, layers of latent
-  variables drawn as wide ellipses are closer, and path models without
-  latent variables are narrower (layers 4.55 apart instead of 5).
-  `spacing` and `layer_spacing` now default to `NULL`; given, they space
-  by centers as before (e.g.,
-  `ob_path_diagram(fit, spacing = 2.4, layer_spacing = 5)` for the old
-  layout), and cannot be given with `sep` or `layer_sep`.
+- [`mean_color()`](https://wjschne.github.io/ggdiagram/reference/mean_color.md),
+  [`mean()`](https://rdrr.io/r/base/mean.html) on a `class_color`, and
+  its `@mean` property now give the same color: the average in the OKLab
+  color space, in which gradients and shades are blended, so the mean of
+  two colors is the middle of a gradient between them. Before, the three
+  disagreed:
+  [`mean_color()`](https://wjschne.github.io/ggdiagram/reference/mean_color.md)
+  gave the middle of a 3-step ramp in Lab (for 3 or more colors, just
+  the middle color), `@mean` averaged red, green, and blue, and
+  [`mean()`](https://rdrr.io/r/base/mean.html) averaged hue, saturation,
+  and brightness one at a time on white, so
+  `mean(class_color(c("red", "blue")))` was red.
+  [`mean_color()`](https://wjschne.github.io/ggdiagram/reference/mean_color.md)
+  also takes a `class_color`.
+- `class_color`’s `@lighten(amount)` now takes the share of white, as
+  `@darken(amount)` takes the share of black, so a larger `amount` makes
+  a color lighter: 0 is the color itself and 1 is white. Before,
+  `amount` was the share of the color kept, and 0 was white. To keep a
+  color made with `x@lighten(a)`, write `x@lighten(1 - a)`. The default,
+  0.2, now gives a slightly lighter color, as `@darken()`’s default
+  gives a slightly darker one; before, it gave a color close to white.
+- Arithmetic between two angles keeps the unit of the first, as
+  [`c()`](https://rdrr.io/r/base/c.html) does: `degree(30) + radian(pi)`
+  is `210°`. Before, the result took the unit of the second (`1.17π`);
+  the size was the same, only the printing and the class differ. The
+  quotient of two angles is now the ratio of their sizes, a plain number
+  (`degree(30) / degree(10)` is `3`); before, it was an angle of that
+  many turns, which printed as `0°`. Multiplying two angles or raising
+  one to the power of another is now an error, because the result is not
+  an angle; before, it gave an angle in turns. Multiply an angle by a
+  number instead (`degree(30) * 2`), or use `c(x)` for the size of `x`
+  in turns.
 - The default arrowhead meets curved lines without a bend. It is the
   same deltoid at the same size, but its notch, where the line enters
   it, is now where ggarrow cuts the line and points the head along it;
@@ -51,50 +47,6 @@
   [`set_default_arrowhead_length()`](https://wjschne.github.io/ggdiagram/reference/arrowhead_length.md))
   for them, or restore the old head with
   `set_default_arrowhead(arrowheadr::arrow_head_deltoid(d = 2.3, n = 100))`.
-- In
-  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
-  with `residuals = "none"`, covariances between latent variables leave
-  them as they do beside variances (at 45 degrees, wider over variables
-  in between), and no longer straight out of their outer sides with
-  their ends spread along them. Covariances between observed variables
-  still use the free sides.
-- In
-  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
-  a covariance drawn as an arc (e.g.,
-  `covariance = redefault(ob_covariance, arc_bend = 0.5)`) is the arc
-  `ob_covariance(x, y, arc_bend = )` draws between the same nodes: on
-  the circle through their centers, cut at their edges, bulging away
-  from the diagram’s center. Before, it was bent between the points
-  where a Bézier covariance would leave the nodes (45 degrees from the
-  line between their centers), so the same `arc_bend` drew a smaller
-  circle that missed the centers. Arcs between free sides (observed
-  variables without variances, with `residuals = "none"`) are unchanged.
-  For ends like the old ones, set them as anchors with
-  [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)’s
-  `from` and `to` (e.g.,
-  `restyle(dg, "visual ~~ textual", from = 45, to = 135)` when `visual`
-  is left of `textual` and the arc bulges up).
-- [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
-  draws covariances a little tighter by default
-  (`covariance = redefault(ob_covariance, looseness = 0.8)`, before
-  `ob_covariance` with a looseness of 1), including those between
-  variables with others between them. For the old curves, give
-  `covariance = ob_covariance`.
-- [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
-  draws intercept triangles with slightly rounded corners
-  (`vertex_radius = grid::unit(2, "pt")`). For sharp corners, give
-  `intercept = redefault(ob_intercept, fill = "white", color = "black")`.
-- With `estimates = "est"`,
-  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
-  labels a parameter fixed in the model with the value it was fixed to,
-  as it would be written (`1`, `0.5`, `3`), and keeps two decimals for
-  estimates (`0.78`). Before, fixed values had two decimals too
-  (`1.00`), so the fixed loadings of a growth model read `0.00`, `1.00`,
-  `2.00`, `3.00`, and a marker loading fixed at 1 looked like an
-  estimate. Coefficients written in syntax that is not standardized
-  (e.g., `y ~ 2*x`) also show as written (`2`, before `2.00`).
-  Standardized labels are unchanged. To get the old labels, set them on
-  the paths (e.g., `dg@paths["F =~ x1"]@label@label <- "1.00"`).
 - [`place()`](https://wjschne.github.io/ggdiagram/reference/place.md) of
   a label (beside a point, a label, or now a shape) sets its `hjust` and
   `vjust` so that the text lies on the far side of the object: centered
@@ -256,8 +208,42 @@
   they were points of the drawn curve, up to about 0.004 units off.
   Several values (e.g., `point_at_x(c(0.5, 1))`) returned `NULL` before;
   each is now used.
+- [`ob_covariance()`](https://wjschne.github.io/ggdiagram/reference/ob_covariance.md)
+  now takes its color the way
+  [`connect()`](https://wjschne.github.io/ggdiagram/reference/connect.md)
+  does: unless `color` is given (directly or in `style`), it runs as a
+  gradient from the color of `x` to that of `y`, or takes their shared
+  color. Before, it was black unless a color was given. For black, give
+  `color = "black"`.
 
 ### New features
+
+- [`connect()`](https://wjschne.github.io/ggdiagram/reference/connect.md)
+  joins labels (`ob_label`) to each other and to shapes and points
+  ([\#4](https://github.com/wjschne/ggdiagram/issues/4)). Before, it had
+  no method for labels, so a flowchart of labels needed a rectangle
+  sized by hand around each one. A connector runs to the label’s point
+  and is cut back to the edge of the label’s box when the plot is drawn,
+  since the box has no size until then; straight connectors, elbows
+  (`route`), arcs (`arc_bend`), and curves (`from_offset`, `to_offset`)
+  all are, for labels that are turned or placed beside their point (as
+  [`place()`](https://wjschne.github.io/ggdiagram/reference/place.md)
+  places them). Segments, paths, arcs, and Bezier curves gain
+  `from_label` and `to_label`, which hold the labels and can also be set
+  by hand. A label gives a connector the color of its box’s border
+  (`label.color`), or black, not the color of its text.
+
+- [`ggdiagram()`](https://wjschne.github.io/ggdiagram/reference/ggdiagram.md)
+  widens the plot’s limits so that labels’ text fits inside the figure.
+  Before, the limits came only from the labels’ points, so text near an
+  edge was cut off unless the limits were widened by hand (e.g., with
+  [`ggplot2::expand_limits()`](https://ggplot2.tidyverse.org/reference/expand_limits.html)).
+  The boxes are measured on the device the plot is drawn on, so the room
+  fits the figure’s size and fonts. Diagrams with labels near an edge
+  (e.g., the variances above factors in
+  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md))
+  are drawn a little smaller. Limits set with
+  `coord_equal(xlim = , ylim = )` are kept.
 
 - [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
   sets how far error nodes are from their variables with `error_sep`
@@ -349,10 +335,12 @@
   cross-loadings (e.g.,
   `restyle(dg, loadings_of(primary = FALSE), linetype = "dashed")`), and
   `residual = TRUE` or `FALSE` residual variances from the variances of
-  variables without predictors. They can be combined with names, ids,
-  and keywords in [`c()`](https://rdrr.io/r/base/c.html), and they
-  chain: a selector that gives variables or error nodes can be given to
-  another (e.g.,
+  variables without predictors. Instead of names, they take the keywords
+  `"latent"`, `"observed"`, `"error nodes"`, and `"nodes"` (e.g.,
+  `errors_of("observed")`, or `labels_of("latent")`). They can be
+  combined with names, ids, and keywords in
+  [`c()`](https://rdrr.io/r/base/c.html), and they chain: a selector
+  that gives variables or error nodes can be given to another (e.g.,
   `restyle(dg, indicators_of("Gc") |> labels_of(), fontface = "italic")`).
   An error node stands for its variable’s residual:
   `variances_of(errors_of("x1"))` chooses the residual variance drawn
@@ -572,10 +560,6 @@
   `nudge(x, 1, fill = "red")`), as the other transformations do.
   [`nudge()`](https://wjschne.github.io/ggdiagram/reference/nudge.md)
   documented this before, but failed with “unused argument”.
-
-- Subsetting a rectangle with `[` (and so
-  [`unbind()`](https://wjschne.github.io/ggdiagram/reference/unbind.md))
-  no longer drops its `vertex_radius`.
 
 - Shadows: the shapes that take a `shade` also gain a `shadow` style
   property that draws a drop shadow under the shape, as in TikZ’s
@@ -1065,6 +1049,34 @@
 
 ### Bug fixes
 
+- Subsetting a rectangle with `[` (and so
+  [`unbind()`](https://wjschne.github.io/ggdiagram/reference/unbind.md))
+  no longer drops its `vertex_radius`.
+
+- A `class_color` set with `@` as a shape’s `color` or `fill` (e.g.,
+  `x@fill <- class_color(c("red", "blue"))`) is now stored as text, as
+  the constructors store it. Before, it stayed a `class_color`, and
+  shapes with several colors set this way failed to draw. The same holds
+  for the other colors of a style and for the colors of patterns and
+  shadows.
+
+- [`ob_latex()`](https://wjschne.github.io/ggdiagram/reference/ob_latex.md)
+  images now count toward a plot’s limits. They were drawn with
+  [`ggplot2::annotation_raster()`](https://ggplot2.tidyverse.org/reference/annotation_raster.html),
+  which leaves the scales alone, so a plot whose other objects were
+  narrower than an equation cut off the equation’s ends (e.g., an
+  equation with short annotation arrows in a wide figure). Each equation
+  now also adds an invisible
+  [`geom_blank()`](https://ggplot2.tidyverse.org/reference/geom_blank.html)
+  layer at its corners, so it adds two layers to a plot instead of one.
+
+- [`ob_path()`](https://wjschne.github.io/ggdiagram/reference/ob_path.md)
+  ignored `label_sloped = FALSE`: its labels were always set along the
+  path, bending at its corners. They are now drawn level, at their
+  `position` along the path (or at their `center`, if given), as on
+  Bézier curves and arcs. This also makes labels on elbow connectors
+  (`connect(route = )`) upright, as documented.
+
 - [`ob_latex()`](https://wjschne.github.io/ggdiagram/reference/ob_latex.md)
   without a `family` works where Arial is not installed (e.g., on
   Linux): it uses Arial where it is installed and LaTeX’s default font
@@ -1074,20 +1086,6 @@
   stops with LaTeX’s own reason (such as `The font "X" cannot be found`)
   and points to the log, instead of a missing-file error from
   `pdftools`.
-
-- In
-  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
-  [`place()`](https://wjschne.github.io/ggdiagram/reference/place.md),
-  [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md),
-  and other steps that redraw paths no longer warn that aligned labels
-  do not reach their shared coordinate. These steps line up the labels
-  again, often while the layout is half rearranged (e.g., factors moved
-  before their indicators with
-  [`arrange_indicators()`](https://wjschne.github.io/ggdiagram/reference/arrange_indicators.md)),
-  and the warning named a coordinate the user had not given. Such a
-  label now goes to the alignment’s `position` along its path.
-  [`align_labels()`](https://wjschne.github.io/ggdiagram/reference/align_labels.md)
-  still warns about the paths it is given.
 
 - A text label set on a shape after it is made (e.g.,
   `set_props(x, label = "A")` or `x@label <- "A"`) is placed as the
@@ -1116,12 +1114,6 @@
   which uses the normals) were misshapen or failed to draw, e.g., when a
   rotated observed variable of a path diagram was moved.
 
-- [`arrange_indicators()`](https://wjschne.github.io/ggdiagram/reference/arrange_indicators.md)
-  measures `between` and `sep` on the outlines of the nodes, not on
-  their bounding boxes, so rotated indicators, and rows at angles other
-  than above, below, left, or right, are spaced by their true edges.
-  Before, their gaps were too wide or too narrow.
-
 - A number set as the `@angle` of an ellipse, rectangle, or Reuleaux
   polygon is read as degrees and stored as an `ob_angle`, as
   constructors read it (ARG-4). Before, the plain number was kept, and
@@ -1144,19 +1136,6 @@
   example, `restyle(dg, c("x4", "x5", "x6"), fill = "gray90")` on a path
   diagram turned the other observed variables black.
 
-- [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
-  gives each chosen part its own color when given colors made with
-  [`class_color()`](https://wjschne.github.io/ggdiagram/reference/class_color.md)
-  (e.g., `color = class_color(cols)@darken(0.6)`), as it does with a
-  character vector. Before, every label got the first color, with
-  warnings, and each chosen variance was drawn once in every color.
-
-- [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
-  with a label keyword moves the labels of paths with `position` (e.g.,
-  `restyle(dg, "path labels", position = 0.25)`). Before, the position
-  was stored but the labels stayed where they were, and the labels of
-  loadings were held in place by their alignment.
-
 - Replacing part of an object (`[<-`) with a part whose color is none
   (`NA`) no longer turns the colors of the other parts to none. For
   example, `dg@observed[c("a", "b")]@label@label <- "..."` after setting
@@ -1164,59 +1143,11 @@
   `"transparent"` made every observed variable borderless, because the
   slice gave the transparent colors back as `NA`.
 
-- [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
-  no longer lets nodes overlap when they are too large for
-  `node_spacing` or `layer_spacing`: such layers are spread so that
-  their nodes are at least 0.2 apart. This happened with larger shapes
-  from `observed` or `latent`, and with latent variables that share
-  indicators, which the default circles (2.87 wide) are too large for at
-  the default `spacing` (2.4).
-
-- [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
-  gives each chosen path, variance, or covariance its own value when a
-  setting has one value for each (e.g.,
-  `restyle(dg, "latent variances", color = c("red", "gold", "blue"))`).
-  Before, each was given the whole vector, and the colors did not change
-  as asked. For settings whose value for one part is itself a vector
-  (`gradient`, `shade`, `pattern`, `shadow`, `label.margin`, and
-  `label.padding`), a list gives one for each (e.g.,
-  `gradient = list(c("red", "gold"), c("red", "blue"))`), and a vector
-  is one for all.
-
 - [`ob_covariance()`](https://wjschne.github.io/ggdiagram/reference/ob_covariance.md)
-  gives each pair of objects its own `theta`, `where`, and `looseness`
-  (e.g., `theta = c(45, 60, 45)` for three covariances). Before, only
-  `bend` was matched to each pair, and every curve was given all of the
-  values. Lengths other than 1 that do not match now give an error.
-
-- Curved connectors (arcs and Bezier curves) are cut where they meet a
-  shape with fewer calls to
-  [`inside()`](https://wjschne.github.io/ggdiagram/reference/inside.md),
-  which makes drawing them, and
-  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
-  with paths that bend, a little faster.
-
-- [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
-  is faster again (about 40% for a model with 18 loadings). Checking
-  whether each path would pass through a node rebuilt every node for
-  every path; the sizes of the nodes are now measured once.
-
-- In a diagram made by
-  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
-  moving a node (e.g., with
-  [`place()`](https://wjschne.github.io/ggdiagram/reference/place.md))
-  now also redraws loadings and regressions elsewhere that bent around
-  it, or that would now pass through it. Before, only the paths attached
-  to the moved node were redrawn, so moving several nodes one after
-  another could leave a path curved around where a node used to be.
-
-- In
-  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
-  the `looseness` of the `covariance` maker (e.g.,
-  `covariance = redefault(ob_covariance, looseness = 0.4)`) now also
-  changes covariances between variables with others between them. Their
-  looseness, computed to clear the variances in between, was used as is;
-  it is now multiplied by the given looseness.
+  gives each pair of objects its own `where` and `looseness` (e.g.,
+  `looseness = c(1, 0.8, 1)` for three covariances). Before, only `bend`
+  was matched to each pair, and every curve was given all of the values.
+  Lengths other than 1 that do not match now give an error.
 
 - Replacing part of a shape (`x[i] <- value`) no longer fails with
   “Cannot create zero-length unit vector” when its `vertex_radius` is a
@@ -1239,92 +1170,6 @@
   [`intersection()`](https://wjschne.github.io/ggdiagram/reference/intersection.md)
   of a circle and a point used a fixed tolerance that rounding exceeds
   on large circles. The tolerance is now relative to the radius.
-
-- In
-  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
-  wide labels of paths (e.g., `estimates = "est"` with `signif = TRUE`)
-  no longer crowd their neighbors as much. Their widths are estimated,
-  aligned labels of loadings that would overlap move toward the
-  indicators (up to 70% of the way), and the layer is widened (up to 1.5
-  times `spacing`) for what is left. Diagrams whose labels fit, such as
-  standardized estimates without stars, are unchanged. In large models
-  at small figure sizes labels can still crowd; a wider figure or a
-  smaller `font_size` helps.
-
-- In
-  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
-  middle layers are laid out with room for variances:
-
-  - The variables at the ends of a middle layer point their variances
-    (or error nodes) away from it (e.g., the top one north and the
-    bottom one south in a diagram that runs right), rather than all to
-    one side, where the top one’s pointed into its neighbor.
-  - A middle layer with three or more variables is spaced wider (by 1.75
-    with variances, 2.25 with error nodes), so that the variances of
-    those between its ends fit between them.
-  - A path whose straight line would cross a variable (e.g., `x7 ~ x1`
-    with `x4 ~ x1` and `x7 ~ x4`) bends around it, away from that
-    variable’s variance. A path that passes between variables on both
-    sides stays straight.
-  - A covariance can use a side of its variables that has no variance on
-    it; before, any variance on the variables kept it to their corners.
-
-- [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
-  with `color = NA` (or another color set to `NA`) hid every variance,
-  covariance, or path of the diagram rather than the chosen ones,
-  because the others’ colors were also `NA` when the parts were bound
-  together. A color set to `NA` is now drawn as `"transparent"`.
-
-- [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
-  of model syntax with a covariance that has no coefficient (e.g.,
-  `V2 ~~ V3`) failed when drawn (“Can’t subset rows with
-  `!is.na(d_label$label)`”).
-  [`ob_covariance()`](https://wjschne.github.io/ggdiagram/reference/ob_covariance.md)
-  took an empty `label` (`character(0)`) as a label with no text rather
-  than as no label, and a Bezier with such a label could not be drawn.
-  An empty label is now no label, and a Bezier with a label that has no
-  text is drawn without it.
-
-- A variance moved to another side with
-  [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
-  (e.g., `restyle(dg, "dem60 ~~ dem60", where = "west")`) has its label
-  beside the loop on that side. Before, the loop moved, but its label
-  stayed justified for the old side, so it sat beside the loop’s end.
-
-- The label of an arc covariance
-  ([`ob_covariance()`](https://wjschne.github.io/ggdiagram/reference/ob_covariance.md)
-  with `arc_bend`) is centered on the arc, as the label of a Bezier
-  covariance is on its curve. Before, it was set beside the arc, on its
-  outer side. Set `hjust` or `vjust` for another placement.
-
-- In
-  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
-  covariances between variables of the same rank with no variances or
-  error nodes (e.g., with `residuals = "none"`) leave from the
-  variables’ outer sides, and covariances that share a side are spread
-  along it, nested so they do not cross, rather than meeting at one
-  point. Before, they kept to the corners, as if making room for
-  variances that were not drawn, so covariances between neighbors were
-  squeezed into the gap between them. Arc covariances (e.g.,
-  `covariance = redefault(ob_covariance, arc_bend = 0.6)`) now end where
-  Bezier covariances do; before, they were aimed at the centers of the
-  variables, so arcs between neighbors were hidden inside them and
-  longer arcs ran along the variables in between.
-
-- [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
-  with arc covariances (e.g.,
-  `covariance = redefault(ob_covariance, arc_bend = 0.6)`) warned that
-  `theta` does not apply when `arc_bend` is given, for covariances that
-  pass over other nodes. The wider `theta` and `looseness` it sets for
-  those are for Bézier curves, and are now left out for arcs.
-
-- [`ob_covariance()`](https://wjschne.github.io/ggdiagram/reference/ob_covariance.md)
-  drawn as a Bézier curve (without `arc_bend`) now takes its color the
-  way arc covariances and
-  [`connect()`](https://wjschne.github.io/ggdiagram/reference/connect.md)
-  do: unless `color` is given (directly or in `style`), it runs as a
-  gradient from the color of `x` to that of `y`, or takes their shared
-  color. Before, it was black unless a color was given.
 
 - [`inside()`](https://wjschne.github.io/ggdiagram/reference/inside.md)
   of a superellipse with an odd exponent, such as
@@ -1685,6 +1530,47 @@
 
 ### Documentation and internal changes
 
+- ggdiagram objects and plots serialize much faster and smaller (e.g.,
+  in knitr/Quarto chunks with `cache: true`). When the package is
+  installed with source references kept, S7 classes no longer embed the
+  whole package source, and plot layers no longer capture the internal
+  calling frames. A labeled shape plot dropped from about 250 MB to
+  about 2 MB.
+- [`inside()`](https://wjschne.github.io/ggdiagram/reference/inside.md)
+  is faster for rectangles and polygons, and so is everything that calls
+  it, such as cutting connectors where they meet a shape. The results
+  are the same.
+- A rectangle’s `@point_at()` and `@normal_at()` are about three times
+  faster. The points are the same.
+- Making objects is faster: an
+  [`ob_style()`](https://wjschne.github.io/ggdiagram/reference/ob_style.md)
+  with colors about ten times,
+  [`ob_point()`](https://wjschne.github.io/ggdiagram/reference/ob_point.md)
+  about three times, and
+  [`ob_label()`](https://wjschne.github.io/ggdiagram/reference/ob_label.md)
+  about three times, which makes subsetting (`[`) and
+  [`unbind()`](https://wjschne.github.io/ggdiagram/reference/unbind.md)
+  of shapes with labels about 30% faster. Colors given as text no longer
+  go through their setter, the styles of points are combined directly in
+  point arithmetic (e.g., `p2 - p1` and
+  [`midpoint()`](https://wjschne.github.io/ggdiagram/reference/midpoint.md)),
+  constructors find their own defaults without searching the call stack,
+  and the style every label starts from is made once. The objects are
+  the same.
+- Curved connectors (arcs and Bezier curves) are cut where they meet a
+  shape with fewer calls to
+  [`inside()`](https://wjschne.github.io/ggdiagram/reference/inside.md),
+  which makes drawing them a little faster.
+- Error messages now use cli. They name the function you called (e.g.,
+  [`inside()`](https://wjschne.github.io/ggdiagram/reference/inside.md)
+  or
+  [`ob_array()`](https://wjschne.github.io/ggdiagram/reference/ob_array.md))
+  rather than an internal helper or method, and they show the values
+  that were wrong (e.g., the unknown position name, the `id` that
+  matched no object, or the lengths that differ). Code that matches
+  error text with `expect_error()` or
+  [`grepl()`](https://rdrr.io/r/base/grep.html) may need updating,
+  because the wording changed.
 - The lavaan diagrams article has a new “Growth models” section: a
   latent growth model with the means of its intercept and slope. Its
   “Current limits” section no longer says that intercepts are not drawn.
@@ -1746,6 +1632,10 @@
 ### Dependency changes
 
 - Now requires cli \>= 3.6.0.
+- Now imports compiler, gridtext, and tidyselect. gridtext and
+  tidyselect were already installed with ggtext and dplyr, and compiler
+  comes with R.
+- Now suggests svglite and vdiffr, for the visual tests.
 
 ## ggdiagram 0.3.0 *2026-11-16*
 

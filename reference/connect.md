@@ -274,8 +274,24 @@ as described above
 If `color` and `gradient` are not specified, the connector is drawn with
 a color gradient from the color of the `from` object to the color of the
 `to` object. The color of an object is its `color`, or its `fill` if
-`color` is `NA`, or black if both are `NA`. If the two colors are
-identical, no gradient is used and the connector has that color.
+`color` is `NA`, or black if both are `NA`. The color of a label is the
+line around its box (`label.color`), or black: its `color` is its text,
+and its `fill` a background. If the two colors are identical, no
+gradient is used and the connector has that color.
+
+A connector from or to an
+[`ob_label`](https://wjschne.github.io/ggdiagram/reference/ob_label.md)
+runs to the label's point (its `center`, moved by `nudge_x` and
+`nudge_y`), and is cut back to the edge of the label's box when the plot
+is drawn, because the box has no size until then: its text, font,
+padding, and the size of the figure decide it. The labels are kept in
+the connector's `from_label` and `to_label`, so its `@p1` and `@p2`, and
+a label on it, are at the labels' points, and `resect` is measured from
+the box's edge. The cut follows the direction in which the connector
+leaves the label, as
+[`ggdiagram()`](https://wjschne.github.io/ggdiagram/reference/ggdiagram.md)
+draws it (with equal scales on both axes, as
+[`ggplot2::coord_equal()`](https://ggplot2.tidyverse.org/reference/coord_fixed.html)).
 
 ## Examples
 
@@ -308,4 +324,15 @@ ggdiagram() +
   b +
   connect_elbow(a, b[1], vertex_radius = 0.3) +
   connect(a, b[2], route = "vhv", vertex_radius = 0.3)
+
+# Labels, joined at the edges of their boxes
+start <- ob_label("Start", fill = "lightblue", label.padding = ggplot2::margin(5, 5, 5, 5))
+step <- ob_label("A much longer step", center = ob_point(0, -1.5), fill = "lightblue",
+                label.padding = ggplot2::margin(5, 5, 5, 5))
+done <- ob_label("Done", center = ob_point(3, 0), fill = "lightblue",
+                label.padding = ggplot2::margin(5, 5, 5, 5))
+ggdiagram() +
+  start + step + done +
+  connect(start, step) +
+  connect_elbow(step, done)
 ```

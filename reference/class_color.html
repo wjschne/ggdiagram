@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggdiagram</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,7 +36,7 @@
     <li><a class="dropdown-item" href="../articles/angles.html">Angles</a></li>
     <li><a class="dropdown-item" href="../articles/transformations.html">Transformations</a></li>
     <li><a class="dropdown-item" href="../articles/automation.html">Repetition and Automation</a></li>
-    <li><a class="dropdown-item" href="../articles/colors.html">Colors, Shadings, and Patterns</a></li>
+    <li><a class="dropdown-item" href="../articles/colors.html">Colors, Shades, Patterns, and Shadows</a></li>
     <li><a class="dropdown-item" href="../articles/styles.html">Styles</a></li>
     <li><a class="dropdown-item" href="../articles/equations.html">Equations with LaTeX</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -117,11 +117,11 @@
 
 
 <dt><code>@lighten</code></dt>
-<dd><p>function to return a lighter color</p></dd>
+<dd><p>function to return a lighter color by mixing it with white. Its <code>amount</code> (default 0.2) is the share of white, from 0 (the color itself) to 1 (white). On a white background, <code>@lighten(a)</code> looks like <code>@transparentize(1 - a)</code> but is solid.</p></dd>
 
 
 <dt><code>@darken</code></dt>
-<dd><p>function to return a darker color</p></dd>
+<dd><p>function to return a darker color by mixing it with black. Its <code>amount</code> (default 0.2) is the share of black, from 0 (the color itself) to 1 (black).</p></dd>
 
 
 <dt><code>@red</code></dt>
@@ -137,7 +137,7 @@
 
 
 <dt><code>@mean</code></dt>
-<dd><p>Averages the rbga components of the colors</p></dd>
+<dd><p>the average of the colors, in the OKLab color space (see <code><a href="mean_color.html">mean_color()</a></code>); <code><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean()</a></code> gives the same color</p></dd>
 
 
 <dt><code>@tex</code></dt>

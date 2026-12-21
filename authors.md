@@ -11,13 +11,13 @@ Source:
 [`DESCRIPTION`](https://github.com/wjschne/ggdiagram/blob/main/DESCRIPTION)
 
 Schneider W (2026). *ggdiagram: Object-Oriented Diagram Plots with
-'ggplot2'*. R package version 0.3.0.9000,
+'ggplot2'*. R package version 0.4.0,
 <https://github.com/wjschne/ggdiagram>.
 
     @Manual{,
       title = {ggdiagram: Object-Oriented Diagram Plots with 'ggplot2'},
       author = {W. Joel Schneider},
       year = {2026},
-      note = {R package version 0.3.0.9000},
+      note = {R package version 0.4.0},
       url = {https://github.com/wjschne/ggdiagram},
     }

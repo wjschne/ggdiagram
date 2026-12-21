@@ -113,10 +113,13 @@ dg <- ob_path_diagram(fit) |>
 ggdiagram(font_size = 14) + dg
 
 
+# \donttest{
 # iterate over the latent variables, using the fill each already has
 dg |>
   restyle_each("latent", labels_of(loadings_of(.x)), color = .x@color) |>
   # each covariance fades from one factor's color to the other's
   restyle_each("covariances", gradient = c(.from@color, .to@color)) |>
   (\(dg) ggdiagram(font_size = 14) + dg)()
+
+# }
 ```

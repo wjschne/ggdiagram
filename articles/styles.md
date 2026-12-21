@@ -1,35 +1,29 @@
 # Styles
 
-## Styling an object
-
-Objects in ggdiagram can be styled in any way that its underlying geom
-can be styled. Let’s create a segment and its two endpoints.
+A diagram reads well when its look is consistent: the same fill for
+every variable, the same arrow for every path. ggdiagram lets you style
+one shape, make a style the default for a kind of shape, or save a style
+and give it to many shapes.
 
 ``` r
 
-p1 <- ob_point(-3, 2)
-p2 <- ob_point(1, 5)
-s1 <- ob_segment(p1, p2)
-bp <- ggdiagram(theme_function = ggplot2::theme_minimal,
-                font_size = 18)
-bp +
-  p1 +
-  p2 +
-  s1
+library(ggdiagram)
+library(ggplot2)
+bp <- ggdiagram(font_family = my_font, font_size = 16)
 ```
 
-![](styles_files/figure-html/s1-1.png)
+## Styling a shape
 
-The primary options for styling a segment are alpha, color, linetype,
-and linewidth. However, it can take any style from
-[`ggarrow::geom_arrow_segment`](https://teunbrand.github.io/ggarrow/reference/geom_arrow_segment.html)
-
-If you are not sure which properties can be set, you an see them in the
-`@aesthetics@style` slot.
+A shape can take any style that its underlying geom takes. A segment,
+for example, takes `color`, `linewidth`, `linetype`, and `alpha`, along
+with the arrow styles of
+[`ggarrow::geom_arrow_segment()`](https://teunbrand.github.io/ggarrow/reference/geom_arrow_segment.html).
+A shape’s `@aesthetics@style` lists the styles it takes:
 
 ``` r
 
-s1@aesthetics@style
+s <- ob_segment(ob_point(-3, -1), ob_point(3, 1))
+s@aesthetics@style
 #>  [1] "alpha"            "arrow_head"       "arrow_fins"       "arrowhead_length"
 #>  [5] "color"            "distort"          "force_arrow"      "gradient"        
 #>  [9] "length_head"      "length_fins"      "lineend"          "linejoin"        
@@ -38,204 +32,127 @@ s1@aesthetics@style
 #> [21] "stroke_width"
 ```
 
-Styles can be specified when the object is created.
+Styles can be set in three ways: when the shape is made, by assigning a
+property, or with
+[`set_props()`](https://rconsortium.github.io/S7/reference/props.html)
+(re-exported from S7), which fits in a pipe. Like other properties,
+styles are vectorized, so each shape in an object can have its own.
 
 ``` r
 
-s2 <- ob_segment(p1, p2, color = "green4")
-bp + s2
-```
+s1 <- ob_segment(ob_point(-3, 0), ob_point(3, 2), color = "#2B748E")
 
-![](styles_files/figure-html/fig-segcolor-1.png)
-
-Figure 1: Styling an object
-
-Styles can be modified after the segment is created:
-
-``` r
-
+s2 <- s1 + ob_point(0, -1.5)
+s2@color <- "#AD7422"
 s2@linewidth <- 3
-bp + s2
+
+s3 <- (s1 + ob_point(0, -3)) |>
+  set_props(color = "#A41E35", linetype = "dashed")
+
+bp + s1 + s2 + s3
 ```
 
-![](styles_files/figure-html/fig-seglinewidth-1.png)
+![Three parallel diagonal segments; the top one is thin and teal, the
+middle one thick and gold, and the bottom one dashed and cherry
+red.](styles_files/figure-html/fig-setstyle-1.png)
 
-Figure 2: Changing an object’s style after it has been created.
+Figure 1: Three ways to set a style
 
-A “pipe-friendly” way to modify any ggdiagram object is to use S7’s
-`set_props` function, which has been re-exported to ggdiagram for the
-sake of convenience.
+## Changing the defaults with `redefault()`
+
+To make many shapes the same way,
+[`redefault()`](https://wjschne.github.io/ggdiagram/reference/redefault.md)
+makes a copy of a function with new default arguments. Unlike
+[`purrr::partial()`](https://purrr.tidyverse.org/reference/partial.html),
+the new defaults can still be overridden. It works on any R function.
 
 ``` r
+
+ob_squircle <- redefault(ob_ellipse, m1 = 4, color = NA, fill = "#A41E35")
 
 bp +
-  s1 |>
-  set_props(color = "red",
-            linetype = "dashed")
-```
-
-![](styles_files/figure-html/fig-setprops-1.png)
-
-Figure 3: Setting styles in a ggplot pipeline.
-
-## Making Styles Stick with `redefault`
-
-To style an object the same way repeatedly, use the `redefault` function
-to create an alternate version of an `ob_*` function with the default
-arguments set differently. The `redefault` function is like
-[`purrr::partial`](https://purrr.tidyverse.org/reference/partial.html)
-except that preset arguments can still be modified. It can be used on
-any R function.
-
-``` r
-
-ob_squircle <- redefault(
-  .f = ob_ellipse,
-  m1 = 4,
-  color = NA,
-  fill = "black")
-
-ggdiagram() +
   ob_squircle() +
-  ob_squircle(x = 3, fill = "dodgerblue")
+  ob_squircle(x = 3, fill = "#2B748E")
 ```
 
-![](styles_files/figure-html/fig-squircle-1.png)
+![Two rounded squares side by side, the left one cherry red and the
+right one teal.](styles_files/figure-html/fig-squircle-1.png)
 
-Figure 4: The `redefault` function creates a copy of a function with new
-defaults
+Figure 2: A new shape function made with redefault()
 
-## Apply Styles Across Shapes with `ob_style`
+## Saving a style with `ob_style()`
 
-Suppose you want to create a list of styles that you want to pass to
-multiple objects to create a cohesive style. The `ob_style` function can
-contain styles that can be passed along to other functions.
+[`ob_style()`](https://wjschne.github.io/ggdiagram/reference/ob_style.md)
+holds a set of styles that any shape can take through its `style`
+argument, so shapes of different kinds can share a look. Arguments given
+directly to a shape take precedence over its `style`. Styles combine
+with `+`, the one on the right winning where both set a value, so a
+variant can be built from a base.
 
 ``` r
 
-style_shape <- ob_style(color = NA,
-                        fill = "dodgerblue4",
-                        family = "serif")
+base_style <- ob_style(color = NA, fill = "#2B748E")
+accent_style <- base_style + ob_style(fill = "#A41E35")
 
-my_label <- redefault(
-  ob_label,
-  color = "white",
-  fill = NA,
-  family = "serif",
-  size = 18
-)
+my_label <- redefault(ob_label, color = "white", fill = NA, size = 18)
 
-ggdiagram() +
-  ob_circle(
-    x = -3,
-    style = style_shape,
-    label = my_label("Circle")) +
-  ob_rectangle(
-    width = 3,
-    style = style_shape,
-    label = my_label("Rectangle")
-  )  +
-  ob_ellipse(
-    x = 3,
-    b = 1.5,
-    style = style_shape,
-    label = my_label("Ellipse")
-  ) + 
+bp +
+  ob_circle(x = -3, style = base_style, label = my_label("Circle")) +
+  ob_rectangle(width = 3, style = accent_style, label = my_label("Rectangle")) +
+  ob_ellipse(x = 3, b = 1.5, style = base_style, label = my_label("Ellipse")) +
   ob_ngon(
     y = 2,
     n = 6,
-    angle = degree(90), 
-    style = style_shape,
-    label = my_label("Hexagon")) +
+    angle = 90,
+    style = base_style,
+    label = my_label("Hexagon")
+  ) +
   ob_ngon(
     y = -2,
     n = 3,
-    angle = degree(90),
-    style = style_shape,
-    label = my_label("Triangle", nudge_y = -0.25))
+    angle = 90,
+    style = base_style,
+    label = my_label("Triangle", nudge_y = -0.25)
+  )
 ```
 
-![](styles_files/figure-html/fig-applystyles-1.png)
+![Five dark teal shapes, a hexagon at the top, a circle, rectangle, and
+ellipse across the middle, and a triangle at the bottom, each labeled in
+white with its name; the rectangle is cherry
+red.](styles_files/figure-html/fig-applystyles-1.png)
 
-Figure 5: The `ob_style` function creates a list of styles that can be
-passed to other ggdiagram functions
+Figure 3: One saved style shared by five kinds of shapes
 
 ## Changing the default arrowhead
 
-Functions that can make arrows (e.g., `connect`, `ob_segment`, `ob_arc`,
-`ob_path`, `ob_bezier`) use functions from the
-[ggarrow](https://teunbrand.github.io/ggarrow/) package. The arrowheads
-are [fully
-customizable](https://teunbrand.github.io/ggarrow/articles/customisation.html).
-The [arrowheadr](https://wjschne.github.io/arrowheadr/) package has
-functions for many custom arrowheads and for creating new arrowheads.
-
-The `arrowhead` function returns a matrix that draws the default
-arrowhead.
+To change the arrowhead of every arrow, use
+[`set_default_arrowhead()`](https://wjschne.github.io/ggdiagram/reference/arrowhead.md).
+It lasts for the R session, and calling it with no argument restores the
+original. To set the arrowhead of one arrow, and for other arrowheads to
+choose from, see the
+[segments](https://wjschne.github.io/ggdiagram/articles/segments.html#arrows)
+article.
 
 ``` r
 
-arrowhead()
-#> ── <class_arrowhead> 
-#> A matrix with 2 columns and 200 rows. First 6 rows:
-#>          x    y
-#> [1,]  0.00 0.00
-#> [2,]  0.00 0.01
-#> [3,]  0.00 0.03
-#> [4,] -0.01 0.04
-#> [5,] -0.01 0.06
-#> [6,] -0.01 0.07
-```
+make_pair <- function(x) {
+  circle <- ob_circle(x = x, radius = 0.6)
+  box <- ob_rectangle(width = 1.2, height = 0.8) |>
+    place(circle, "above", sep = 1.2)
+  list(circle, box, connect(circle, box, resect = 0.1, linewidth = 1.5))
+}
 
-The default arrowhead is an elongated deltoid shape (i.e.,
-`arrowheadr::arrow_head_deltoid(d = 2.3)`). Specifying a different
-arrowhead repeatedly is tedious.
-
-Within the current R session, the default arrowhead can be changed to
-anything desired. For example,
-
-``` r
-
+before <- make_pair(-2)
 set_default_arrowhead(ggarrow::arrow_head_wings(offset = 30))
-arrowhead()
-#> ── <class_arrowhead> 
-#> A matrix with 2 columns and 4 rows.
-#>         x     y
-#> [1,]  1.0  0.00
-#> [2,] -0.5  0.87
-#> [3,]  0.0  0.00
-#> [4,] -0.5 -0.87
-```
-
-Now any function that uses the default arrow will use the new default.
-
-``` r
-
-x <- ob_circle()
-y <- ob_rectangle() |>
-  place(x, "above", sep = 0.5)
-
-ggdiagram() +
-  x +
-  y +
-  connect(x, y, resect = 2)
-```
-
-![](styles_files/figure-html/demonstratenewarrowhead-1.png)
-
-The original default can be restored like so:
-
-``` r
-
+after <- make_pair(2)
 set_default_arrowhead()
-arrowhead()
-#> ── <class_arrowhead> 
-#> A matrix with 2 columns and 200 rows. First 6 rows:
-#>          x    y
-#> [1,]  0.00 0.00
-#> [2,]  0.00 0.01
-#> [3,]  0.00 0.03
-#> [4,] -0.01 0.04
-#> [5,] -0.01 0.06
-#> [6,] -0.01 0.07
+
+bp + before + after
 ```
+
+![Two pairs of shapes, each a circle with an arrow up to a rectangle;
+the left arrow has a long, narrow head, and the right arrow has a head
+with swept-back wings.](styles_files/figure-html/fig-arrowhead-1.png)
+
+Figure 4: The default arrowhead (left) and one set with
+set_default_arrowhead() (right)

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggdiagram</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,7 +36,7 @@
     <li><a class="dropdown-item" href="../articles/angles.html">Angles</a></li>
     <li><a class="dropdown-item" href="../articles/transformations.html">Transformations</a></li>
     <li><a class="dropdown-item" href="../articles/automation.html">Repetition and Automation</a></li>
-    <li><a class="dropdown-item" href="../articles/colors.html">Colors, Shadings, and Patterns</a></li>
+    <li><a class="dropdown-item" href="../articles/colors.html">Colors, Shades, Patterns, and Shadows</a></li>
     <li><a class="dropdown-item" href="../articles/styles.html">Styles</a></li>
     <li><a class="dropdown-item" href="../articles/equations.html">Equations with LaTeX</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -107,6 +107,7 @@
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Angles turns can be any real number, but degrees are displayed as values between -360 and +360, and radians are between -2pi and +2pi.</p>
+<p>A number added to, subtracted from, or multiplying an angle is read in the angle's unit. The sum or difference of two angles has the unit of the first, as with <code><a href="https://rdrr.io/r/base/c.html" class="external-link">c()</a></code>. The quotient of two angles is the ratio of their sizes, a number. Two angles cannot be multiplied or raised to a power.</p>
     </div>
     <div class="section level2">
     <h2 id="additional-properties">Additional properties<a class="anchor" aria-label="anchor" href="#additional-properties"></a></h2>
@@ -162,6 +163,11 @@
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "20°"</span>
 <span class="r-in"><span><span class="fu">turn</span><span class="op">(</span><span class="fl">0.25</span><span class="op">)</span> <span class="op">+</span> <span class="fl">0.25</span> <span class="co"># added or subtracted numbers are turns</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] ".50"</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="fu">degree</span><span class="op">(</span><span class="fl">30</span><span class="op">)</span> <span class="op">+</span> <span class="fu">radian</span><span class="op">(</span><span class="va">pi</span><span class="op">)</span> <span class="co"># the unit of the first angle</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "210°"</span>
+<span class="r-in"><span><span class="fu">degree</span><span class="op">(</span><span class="fl">90</span><span class="op">)</span> <span class="op">/</span> <span class="fu">degree</span><span class="op">(</span><span class="fl">30</span><span class="op">)</span> <span class="co"># a ratio: 3</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 3</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Trigonometric functions work as normal</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="fu">degree</span><span class="op">(</span><span class="fl">30</span><span class="op">)</span><span class="op">)</span></span></span>

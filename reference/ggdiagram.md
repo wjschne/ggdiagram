@@ -57,6 +57,20 @@ ggdiagram(
 
 ggplot function
 
+## Details
+
+The plot has equal scales (as with
+[`ggplot2::coord_equal()`](https://ggplot2.tidyverse.org/reference/coord_fixed.html)),
+and its limits leave room for the text of labels
+([`ob_label()`](https://wjschne.github.io/ggdiagram/reference/ob_label.md),
+and the labels of shapes and connectors), whose size in data units is
+known only when the plot is drawn. The labels' boxes are measured on the
+device the plot is drawn on, so text near an edge fits the figure at its
+size. The room is figured for a panel that fills the figure, so a title
+or legend can still crowd it. Limits set with
+`coord_equal(xlim = , ylim = )` are kept, and another coordinate system
+added to the plot replaces this one.
+
 ## Examples
 
 ``` r

@@ -30,7 +30,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggdiagram</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -61,7 +61,7 @@
     <li><a class="dropdown-item" href="../articles/angles.html">Angles</a></li>
     <li><a class="dropdown-item" href="../articles/transformations.html">Transformations</a></li>
     <li><a class="dropdown-item" href="../articles/automation.html">Repetition and Automation</a></li>
-    <li><a class="dropdown-item" href="../articles/colors.html">Colors, Shadings, and Patterns</a></li>
+    <li><a class="dropdown-item" href="../articles/colors.html">Colors, Shades, Patterns, and Shadows</a></li>
     <li><a class="dropdown-item" href="../articles/styles.html">Styles</a></li>
     <li><a class="dropdown-item" href="../articles/equations.html">Equations with LaTeX</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -603,7 +603,7 @@ Figure 10: Node labels and styles for each role
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">16</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/ob_path_diagram.html">ob_path_diagram</a></span><span class="op">(</span><span class="va">fit_sem</span>, labels <span class="op">=</span> <span class="va">replace_subscript_text</span>, layer_sep <span class="op">=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/place.html">place</a></span><span class="op">(</span><span class="st">"X"</span>, from <span class="op">=</span> <span class="st">"Y"</span>, where <span class="op">=</span> <span class="st">"above"</span>, sep <span class="op">=</span> <span class="fl">4</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/arrange_indicators.html">arrange_indicators</a></span><span class="op">(</span><span class="st">"X"</span>, where <span class="op">=</span> <span class="st">"left"</span>, sep <span class="op">=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/arrange_indicators.html">arrange_indicators</a></span><span class="op">(</span><span class="st">"X"</span>, where <span class="op">=</span> <span class="st">"left"</span>, layer_sep <span class="op">=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/restyle.html">restyle</a></span><span class="op">(</span><span class="st">"Y ~~ Y"</span>, where <span class="op">=</span> <span class="st">"west"</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div id="fig-sem-straight" class="quarto-float quarto-figure quarto-figure-center" alt="X above Y, with its indicators in a column to its left; Y and Z in a row above their indicators.">
@@ -635,8 +635,8 @@ Figure 11: The structural equation model, rearranged so that all paths are stra
 <span>  <span class="fu"><a href="../reference/arrange_indicators.html">arrange_indicators</a></span><span class="op">(</span></span>
 <span>    <span class="st">"latent"</span>,</span>
 <span>    where <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">90</span>, <span class="fl">210</span>, <span class="fl">330</span><span class="op">)</span>,</span>
-<span>    sep <span class="op">=</span> <span class="fl">3.5</span>,</span>
-<span>    between <span class="op">=</span> <span class="fl">.25</span></span>
+<span>    layer_sep <span class="op">=</span> <span class="fl">3.5</span>,</span>
+<span>    node_sep <span class="op">=</span> <span class="fl">.25</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/align_labels.html">align_labels</a></span><span class="op">(</span>position <span class="op">=</span> <span class="fl">.45</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
@@ -913,7 +913,7 @@ Figure 20: A path diagram with the indicators of one factor framed
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/restyle_each.html">restyle_each</a></span><span class="op">(</span><span class="va">factor_colors</span>, </span>
 <span>               <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">.y</span>, <span class="fu"><a href="../reference/path_selectors.html">indicators_of</a></span><span class="op">(</span><span class="va">.y</span><span class="op">)</span><span class="op">)</span>, </span>
-<span>               fill <span class="op">=</span> <span class="va">.x</span><span class="op">@</span><span class="va">lighten</span><span class="op">(</span><span class="fl">0.2</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>               fill <span class="op">=</span> <span class="va">.x</span><span class="op">@</span><span class="va">lighten</span><span class="op">(</span><span class="fl">0.8</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/restyle.html">restyle</a></span><span class="op">(</span><span class="st">"observed variances"</span>, theta <span class="op">=</span> <span class="fl">75</span>, looseness <span class="op">=</span> <span class="fl">1.4</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/restyle.html">restyle</a></span><span class="op">(</span><span class="st">"latent labels"</span>, fontface <span class="op">=</span> <span class="st">"bold"</span>, size <span class="op">=</span> <span class="fl">18</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/restyle.html">restyle</a></span><span class="op">(</span><span class="st">"observed labels"</span>, lineheight <span class="op">=</span> <span class="fl">0.95</span><span class="op">)</span> <span class="op">|&gt;</span> </span>

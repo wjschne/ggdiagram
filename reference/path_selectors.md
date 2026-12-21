@@ -76,6 +76,12 @@ only):
   `labels_of(loadings_of("visual"))`). It is the same as adding
   `" label"` to each.
 
+Instead of names, any selector takes the keywords `"latent"`,
+`"observed"`, `"error nodes"`, and `"nodes"` (e.g.,
+`errors_of("observed")`, or `labels_of("latent")`). As in
+[`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md),
+a keyword wins over a variable with the same name.
+
 Selectors that give variables or error nodes can be given to any
 selector (e.g., `indicators_of("visual") |> paths_to()`), and any
 selector can be given to `labels_of()`.
@@ -117,9 +123,11 @@ labels_of(x)
 
 - x:
 
-  names of variables or error nodes in the diagram, or `NULL` (the
-  default) for all variables. For `labels_of()`, names of variables or
-  ids of parts, which it needs.
+  names of variables or error nodes in the diagram, the keywords
+  `"latent"`, `"observed"`, `"error nodes"`, and `"nodes"` (variables
+  and error nodes), or `NULL` (the default) for all variables. For
+  `labels_of()`, names of variables, keywords, or ids of parts, which it
+  needs.
 
 - primary:
 
@@ -156,8 +164,14 @@ dg <- restyle(dg, indicators_of("visual"), fill = "#DEEFEC")
 dg <- restyle(dg, loadings_of("speed"), color = "firebrick")
 # the cross-loading of x9 on whichever factor it loads on less
 dg <- restyle(dg, loadings_of(primary = FALSE), linetype = "dashed")
+ggdiagram(font_size = 14) + dg
+
+
+# \donttest{
 # selectors chain: the labels of the loadings of speed
 dg <- restyle(dg, loadings_of("speed") |> labels_of(), fontface = "bold")
 dg <- restyle(dg, variances_of(residual = FALSE), color = "gray50")
 ggdiagram(font_size = 14) + dg
+
+# }
 ```

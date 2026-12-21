@@ -46,6 +46,12 @@ ob_angle
 Angles turns can be any real number, but degrees are displayed as values
 between -360 and +360, and radians are between -2pi and +2pi.
 
+A number added to, subtracted from, or multiplying an angle is read in
+the angle's unit. The sum or difference of two angles has the unit of
+the first, as with [`c()`](https://rdrr.io/r/base/c.html). The quotient
+of two angles is the ratio of their sizes, a number. Two angles cannot
+be multiplied or raised to a power.
+
 ## Additional properties
 
 - `@positive`:
@@ -99,6 +105,11 @@ degree(10) + 10 # added or subtracted numbers are degrees
 #> [1] "20°"
 turn(0.25) + 0.25 # added or subtracted numbers are turns
 #> [1] ".50"
+
+degree(30) + radian(pi) # the unit of the first angle
+#> [1] "210°"
+degree(90) / degree(30) # a ratio: 3
+#> [1] 3
 
 # Trigonometric functions work as normal
 sin(degree(30))

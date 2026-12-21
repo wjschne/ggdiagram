@@ -362,8 +362,8 @@ Helper functions
 - [Transformations](https://wjschne.github.io/ggdiagram/articles/transformations.md):
 - [Repetition and
   Automation](https://wjschne.github.io/ggdiagram/articles/automation.md):
-- [Colors, Shadings, and
-  Patterns](https://wjschne.github.io/ggdiagram/articles/colors.md):
+- [Colors, Shades, Patterns, and
+  Shadows](https://wjschne.github.io/ggdiagram/articles/colors.md):
 - [Styles](https://wjschne.github.io/ggdiagram/articles/styles.md):
 - [Equations with
   LaTeX](https://wjschne.github.io/ggdiagram/articles/equations.md):

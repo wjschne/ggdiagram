@@ -192,6 +192,12 @@ from the others and can only be read, except those marked *Settable.*
 
   A function that finds the angle from the center to a point
 
+- `@geom`:
+
+  A function that converts the object to a geom. Any additional
+  parameters are passed to
+  [`ggforce::geom_shape`](https://ggforce.data-imaginist.com/reference/geom_shape.html).
+
 - `@normal_at`:
 
   A function that finds a point at a distance from the edge, straight

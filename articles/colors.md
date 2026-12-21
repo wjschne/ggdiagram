@@ -1,166 +1,260 @@
-# Colors, Shadings, and Patterns
+# Colors, Shades, Patterns, and Shadows
+
+Color carries meaning in a diagram: it groups related parts, marks what
+matters, and ties a label to the thing it names. ggdiagram’s
+`class_color` makes colors that can be lightened, darkened, made
+transparent, and changed by hue, saturation, or brightness, so a whole
+set of related colors can come from one. Shapes can also be filled with
+gradients (shades), covered with lines or dots (patterns), and given
+drop shadows. This article shows each in turn.
+
+## Setup
 
 ``` r
 
 library(ggdiagram)
+library(ggplot2)
 ```
 
-The `class_color` object has some useful utilities for working with
-colors. It mostly makes use of functions from the
-[tinter](https://github.com/sebdalgarno/tinter) and
-[farver](https://github.com/thomasp85/farver) packages.
+## Making colors
 
-The `class_color` object takes R color names or hex strings as input.
+[`class_color()`](https://wjschne.github.io/ggdiagram/reference/class_color.md)
+takes R color names or hex codes:
 
 ``` r
 
-my_color <- class_color("orchid")
+my_color <- class_color("#A41E35")
 ```
 
-The underlying data of `class_color` can be retrieved with the `c`
-function or via the `@color` property:
+[`c()`](https://rdrr.io/r/base/c.html) or `@color` gives the hex codes
+as plain text:
 
 ``` r
 
 c(my_color)
-#> [1] "#DA70D6FF"
+#> [1] "#A41E35FF"
 my_color@color
-#> [1] "#DA70D6FF"
+#> [1] "#A41E35FF"
 ```
 
-The `ob_*` classes have fill and color properties that can take direct
-character strings or `class_color` objects as input.
+The `color` and `fill` of every shape take a `class_color` as well as
+text:
 
 ``` r
 
 ggdiagram() +
-  ob_circle(fill = my_color)
+  ob_circle(fill = my_color, color = NA)
 ```
 
-![](colors_files/figure-html/ob_circle-1.png)
+![A dark red circle.](colors_files/figure-html/fig-fill-1.png)
 
-A variety of color manipulation functions are available. Colors can be
-darkened:
+Figure 1: A circle filled with a `class_color`
+
+Colors with names are named sets: the names become the colors’ `id`s,
+and `[` picks colors by them. A set like this keeps a diagram’s colors
+in one place:
+
+``` r
+
+roles <- class_color(c(
+  input = "#2B748E",
+  output = "#A41E35",
+  note = "#AD7422"
+))
+roles["output"]@color
+#> [1] "#A41E35"
+```
+
+## Lighter, darker, and transparent
+
+`@lighten()`, `@darken()`, and `@transparentize()` make new colors from
+old ones, one for each value given:
+
+- `@transparentize(alpha)` sets the opacity, from 0 (invisible) to 1
+  (solid).
+- `@lighten(amount)` mixes the color with white. `amount` is the share
+  of white: 0 is the color itself, and 1 is white. On a white
+  background, `@lighten(a)` looks the same as `@transparentize(1 - a)`,
+  but it is solid, so lines and text behind it do not show through.
+- `@darken(amount)` mixes the color with black. `amount` is the share of
+  black: 0 is the color itself, and 1 is black. On a black background,
+  `@darken(a)` looks the same as `@transparentize(1 - a)`.
+
+``` r
+
+amounts <- c(0.1, 0.3, 0.5, 0.7, 0.9)
+lighter <- ob_circle(radius = 0.45, color = NA) |>
+  ob_array(k = 5, sep = 0.25, fill = my_color@lighten(amounts))
+darker <- ob_circle(radius = 0.45, color = NA) |>
+  ob_array(k = 5, sep = 0.25, fill = my_color@darken(amounts)) |>
+  nudge(y = -1.6)
+
+# the amounts go halfway between the rows, at plain points: a circle's
+# own points carry its style (here, no border color), which a label
+# would take on
+between <- ob_point(lighter@center@x, -0.8)
+
+ggdiagram(font_family = my_font, font_size = 14) +
+  lighter +
+  darker +
+  ob_label(amounts, between)
+```
+
+![Two rows of five circles. The top row goes from dark red to nearly
+white; the bottom row goes from dark red to nearly black. Between the
+rows are the amounts 0.1, 0.3, 0.5, 0.7, and
+0.9.](colors_files/figure-html/fig-lightdark-1.png)
+
+Figure 2: Colors made with `@lighten()` (top) and `@darken()` (bottom),
+with the amounts between them
+
+Transparent shapes show what is under them:
 
 ``` r
 
 ggdiagram() +
-  ob_circle(fill = my_color@darken(0.5))
+  ob_circle(fill = my_color@transparentize(0.5), color = NA) +
+  ob_circle(ob_point(1, 0), fill = my_color@transparentize(0.5), color = NA)
 ```
 
-![](colors_files/figure-html/darken-1.png)
+![Two half-transparent dark red circles that overlap; where they
+overlap, the color is
+darker.](colors_files/figure-html/fig-transparent-1.png)
 
-Colors can be lightened:
+Figure 3: Overlapping circles with `@transparentize(0.5)`
 
-``` r
+## Hue, saturation, and brightness
 
-ggdiagram() +
-  ob_circle(fill = my_color@lighten(0.5))
-```
-
-![](colors_files/figure-html/lighten-1.png)
-
-Colors can be made transparent:
-
-``` r
-
-ggdiagram() +
-  ob_circle(fill = my_color@transparentize(0.5)) +
-  ob_circle(fill = my_color@transparentize(0.5), 
-            center = ob_point(1, 0))
-```
-
-![](colors_files/figure-html/transparent-1.png)
-
-Here we create sequences of shades with the `@lighten` and `@darken`
-properties:
-
-``` r
-
-ggdiagram() + 
-  {my_array <- ob_circle(color = NA) %>% 
-    ob_array(fill = my_color@lighten(seq(0.1,1,length.out = 5)), 
-             k = 5, 
-             sep = 0.2)} + 
-  ob_circle(color = NA) %>% 
-    ob_array(fill = my_color@darken(seq(0,0.9,length.out = 5)), 
-             k = 5, 
-             sep = 0.2) %>% 
-    place(my_array, "below", sep = 0.2) 
-```
-
-![](colors_files/figure-html/makesequence-1.png)
-
-The `@lighten` function makes colors appear the same as
-`@transparentize` with a white background. This feature can make be
-useful when text labels need to be placed over transparent shapes. The
-`@darken` function makes colors appear the same as `@transparentize`
-with a black background (with `@darken`’s `amount` values subtracted
-from 1).
-
-## Color Properties
-
-Different properties of colors and be retrieved and set. Using the HSV
-color model for Hue (0–360), Saturation (0–1), and Value/Brightness
-(0–1)
+In the HSV color model, a color has a hue (its place on the color wheel,
+from 0 to 360), a saturation (from 0, gray, to 1, vivid), and a
+brightness, or value (from 0, black, to 1, full). `@hue`, `@saturation`,
+and `@brightness` get them:
 
 ``` r
 
 my_color@hue
-#> [1] 302.2642
+#> [1] 349.7015
 my_color@saturation
-#> [1] 0.4862385
+#> [1] 0.8170732
 my_color@brightness
-#> [1] 0.854902
+#> [1] 0.6431373
 ```
 
-We can set a sequence of colors with the same brightness and saturation
-as the original color but with different hues:
+They can be set with `@`, which changes the color:
 
 ``` r
 
-my_color_array <- class_color(
-  my_color, 
-  hue = my_color@hue + seq(0,720, length.out = 12))
-
-ggdiagram() +
-  ob_circle(color = NA) %>%
-  ob_array(fill = my_color_array,
-           k = 12,
-           sep = 0.2)
+blue_version <- my_color
+blue_version@hue <- 210
+blue_version@color
+#> [1] "#1E61A4FF"
 ```
 
-![](colors_files/figure-html/hsvsequence-1.png)
-
-We can set an array of colors with the same hue as the original color
-but with different saturation and/or brightness:
+[`class_color()`](https://wjschne.github.io/ggdiagram/reference/class_color.md)
+also takes `hue`, `saturation`, `brightness`, and `alpha`, which replace
+those of the colors given. With several values, it makes several colors,
+so one color can give a whole family:
 
 ``` r
 
-my_color_array <- class_color(my_color, 
-                              saturation = seq(0.1, 0.6, 0.1))
+hues <- class_color(my_color, hue = my_color@hue + seq(0, 330, 30))
+saturations <- class_color(my_color, saturation = seq(0.1, 1, length.out = 12))
+brightnesses <- class_color(my_color, brightness = seq(0.1, 1, length.out = 12))
+
+make_row <- function(colors, y) {
+  ob_circle(radius = 0.4, color = NA) |>
+    ob_array(k = 12, sep = 0.15, fill = colors) |>
+    nudge(y = y)
+}
 
 ggdiagram() +
-  ob_circle(color = NA) %>%
-  ob_array(fill = my_color_array, 
-           k = 6, 
-           sep = 0.2)
+  make_row(hues, 0) +
+  make_row(saturations, -1) +
+  make_row(brightnesses, -2)
 ```
 
-![](colors_files/figure-html/samehue-1.png)
+![Three rows of circles. The top row has twelve colors around the color
+wheel, from red through yellow, green, blue, and purple, all equally
+vivid and bright. The middle row goes from grayish to vivid red. The
+bottom row goes from nearly black to bright
+red.](colors_files/figure-html/fig-hsv-1.png)
 
-Alternately, the RGB (Red/Green/Blue) color properties can also be
-retrieved or set. Values are integers ranging from 0 to 255.
+Figure 4: Colors made from one color by changing its hue (top),
+saturation (middle), and brightness (bottom)
+
+The red, green, and blue parts of a color (from 0 to 255) and its
+opacity (`@alpha`, from 0 to 1) can be read and set the same way:
 
 ``` r
 
 my_color@red
-#> [1] 218
+#> [1] 164
 my_color@green
-#> [1] 112
+#> [1] 30
 my_color@blue
-#> [1] 214
+#> [1] 53
+my_color@alpha
+#> [1] 1
 ```
+
+## Mixing colors
+
+[`mean_color()`](https://wjschne.github.io/ggdiagram/reference/mean_color.md)
+gives the average of colors, mixed in the OKLab color space, which looks
+more even than mixing red, green, and blue. OKLab is the space in which
+gradients and shades are blended, so the mean of two colors is the color
+halfway along a gradient between them.
+[`mean()`](https://rdrr.io/r/base/mean.html) on a `class_color` gives
+the same color. The mean suits a connector between two shapes of
+different colors:
+
+``` r
+
+a <- ob_circle(fill = roles["input"], color = NA)
+b <- ob_circle(ob_point(4, 0), fill = roles["output"], color = NA)
+
+ggdiagram() +
+  a +
+  b +
+  connect(
+    a,
+    b,
+    color = mean_color(c(roles["input"], roles["output"])),
+    linewidth = 1.5,
+    resect = 2
+  )
+```
+
+![A blue circle on the left and a red circle on the right, joined by an
+arrow in a purple between the
+two.](colors_files/figure-html/fig-mean-1.png)
+
+Figure 5: An arrow in the color halfway between two circles’ colors
+
+To fade from one color to the other along the arrow instead, see
+`gradient` in the
+[segments](https://wjschne.github.io/ggdiagram/articles/segments.html#color-gradients)
+article.
+
+## Colors in LaTeX
+
+`@tex` gives the LaTeX command for a color, and
+[`latex_color()`](https://wjschne.github.io/ggdiagram/reference/latex_color.md)
+wraps an expression in it, so that an equation made with
+[`ob_latex()`](https://wjschne.github.io/ggdiagram/reference/ob_latex.md)
+can match the diagram’s colors:
+
+``` r
+
+my_color@tex
+#> [1] "\\color[HTML]{A41E35}"
+latex_color("X^2", my_color)
+#> [1] "{\\color[HTML]{A41E35} X^2}"
+```
+
+See the
+[equations](https://wjschne.github.io/ggdiagram/articles/equations.md)
+article.
 
 ## Shading
 
@@ -200,9 +294,12 @@ ggdiagram() +
   )
 ```
 
-![](colors_files/figure-html/fig-shade-linear-1.png)
+![A rectangle that fades from white on the left to dark red on the
+right, a rounded rectangle that fades from white at the bottom to dark
+red at the top, and an ellipse that is navy at both sides and white in
+the middle.](colors_files/figure-html/fig-shade-linear-1.png)
 
-Figure 1: Linear shades
+Figure 6: Linear shades
 
 A radial shade runs out from a `center`, given as proportions of the
 width and height of the shape’s bounding box (`c(0.5, 0.5)`, the
@@ -226,9 +323,13 @@ ggdiagram() +
   )
 ```
 
-![](colors_files/figure-html/fig-shade-radial-1.png)
+![A circle that is white in the middle and dark red at its edge, a star
+that is yellow in the middle, orange, then red at its tips, and two
+circles shaded like lit balls, one dark red and one steel blue, each
+with a highlight at its upper
+left.](colors_files/figure-html/fig-shade-radial-1.png)
 
-Figure 2: Radial shades
+Figure 7: Radial shades
 
 Each shape gets a shade of its own, as the list of two balls above
 shows. When a shape is turned with
@@ -250,9 +351,12 @@ ggdiagram() +
   reflect(tri, ob_line(xintercept = 5))
 ```
 
-![](colors_files/figure-html/fig-shade-rotate-1.png)
+![Three right triangles shaded from gold to dark red. The second is the
+first turned upside down, and the third is the first mirrored; in each,
+the shade turns with the
+triangle.](colors_files/figure-html/fig-shade-rotate-1.png)
 
-Figure 3: A triangle, turned 180 degrees, and mirrored left to right
+Figure 8: A triangle, turned 180 degrees, and mirrored left to right
 
 Shades are blended in the OKLab color space, as arrow gradients are,
 which keeps the middle colors from turning gray. They need a graphics
@@ -296,9 +400,12 @@ ggdiagram() +
   )
 ```
 
-![](colors_files/figure-html/fig-patterns-1.png)
+![A square filled with diagonal lines, a light yellow circle with a gray
+crosshatch, an ellipse covered with dark red dots, and a sky blue ball
+with white horizontal lines across
+it.](colors_files/figure-html/fig-patterns-1.png)
 
-Figure 4: Patterns
+Figure 9: Patterns
 
 The spacing of lines and dots (in mm) and the width of lines stay the
 same however large the shape is. A pattern is cut to the shape’s edge,
@@ -351,9 +458,12 @@ ggdiagram() +
   )
 ```
 
-![](colors_files/figure-html/fig-shadows-1.png)
+![A white rounded rectangle with a small shadow at its lower right, a
+light yellow circle with a larger, blurred shadow farther down and to
+the right, a sky blue hexagon with a soft shadow, and a dark red star
+with a gray shadow.](colors_files/figure-html/fig-shadows-1.png)
 
-Figure 5: Shadows
+Figure 10: Shadows
 
 Shadows stay put when their shapes are turned with
 [`rotate()`](https://wjschne.github.io/ggdiagram/reference/rotate.md) or

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggdiagram</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,7 +36,7 @@
     <li><a class="dropdown-item" href="../articles/angles.html">Angles</a></li>
     <li><a class="dropdown-item" href="../articles/transformations.html">Transformations</a></li>
     <li><a class="dropdown-item" href="../articles/automation.html">Repetition and Automation</a></li>
-    <li><a class="dropdown-item" href="../articles/colors.html">Colors, Shadings, and Patterns</a></li>
+    <li><a class="dropdown-item" href="../articles/colors.html">Colors, Shades, Patterns, and Shadows</a></li>
     <li><a class="dropdown-item" href="../articles/styles.html">Styles</a></li>
     <li><a class="dropdown-item" href="../articles/equations.html">Equations with LaTeX</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -280,7 +280,8 @@ shapes, the <code><a href="ob_path.html">ob_path</a></code> left when it is cut 
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p><code>connect_elbow()</code> is <code>connect()</code> with <code>route = "hv"</code>.</p>
-<p>If <code>color</code> and <code>gradient</code> are not specified, the connector is drawn with a color gradient from the color of the <code>from</code> object to the color of the <code>to</code> object. The color of an object is its <code>color</code>, or its <code>fill</code> if <code>color</code> is <code>NA</code>, or black if both are <code>NA</code>. If the two colors are identical, no gradient is used and the connector has that color.</p>
+<p>If <code>color</code> and <code>gradient</code> are not specified, the connector is drawn with a color gradient from the color of the <code>from</code> object to the color of the <code>to</code> object. The color of an object is its <code>color</code>, or its <code>fill</code> if <code>color</code> is <code>NA</code>, or black if both are <code>NA</code>. The color of a label is the line around its box (<code>label.color</code>), or black: its <code>color</code> is its text, and its <code>fill</code> a background. If the two colors are identical, no gradient is used and the connector has that color.</p>
+<p>A connector from or to an <code><a href="ob_label.html">ob_label</a></code> runs to the label's point (its <code>center</code>, moved by <code>nudge_x</code> and <code>nudge_y</code>), and is cut back to the edge of the label's box when the plot is drawn, because the box has no size until then: its text, font, padding, and the size of the figure decide it. The labels are kept in the connector's <code>from_label</code> and <code>to_label</code>, so its <code>@p1</code> and <code>@p2</code>, and a label on it, are at the labels' points, and <code>resect</code> is measured from the box's edge. The cut follows the direction in which the connector leaves the label, as <code><a href="ggdiagram.html">ggdiagram()</a></code> draws it (with equal scales on both axes, as <code><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html" class="external-link">ggplot2::coord_equal()</a></code>).</p>
     </div>
 
     <div class="section level2">
@@ -314,6 +315,17 @@ shapes, the <code><a href="ob_path.html">ob_path</a></code> left when it is cut 
 <span class="r-in"><span>  <span class="fu">connect_elbow</span><span class="op">(</span><span class="va">a</span>, <span class="va">b</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, vertex_radius <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span> <span class="op">+</span></span></span>
 <span class="r-in"><span>  <span class="fu">connect</span><span class="op">(</span><span class="va">a</span>, <span class="va">b</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>, route <span class="op">=</span> <span class="st">"vhv"</span>, vertex_radius <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="connect-4.svg" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="co"># Labels, joined at the edges of their boxes</span></span></span>
+<span class="r-in"><span><span class="va">start</span> <span class="op">&lt;-</span> <span class="fu"><a href="ob_label.html">ob_label</a></span><span class="op">(</span><span class="st">"Start"</span>, fill <span class="op">=</span> <span class="st">"lightblue"</span>, label.padding <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">margin</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">5</span>, <span class="fl">5</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">step</span> <span class="op">&lt;-</span> <span class="fu"><a href="ob_label.html">ob_label</a></span><span class="op">(</span><span class="st">"A much longer step"</span>, center <span class="op">=</span> <span class="fu"><a href="ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">0</span>, <span class="op">-</span><span class="fl">1.5</span><span class="op">)</span>, fill <span class="op">=</span> <span class="st">"lightblue"</span>,</span></span>
+<span class="r-in"><span>                label.padding <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">margin</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">5</span>, <span class="fl">5</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">done</span> <span class="op">&lt;-</span> <span class="fu"><a href="ob_label.html">ob_label</a></span><span class="op">(</span><span class="st">"Done"</span>, center <span class="op">=</span> <span class="fu"><a href="ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">0</span><span class="op">)</span>, fill <span class="op">=</span> <span class="st">"lightblue"</span>,</span></span>
+<span class="r-in"><span>                label.padding <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">margin</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">5</span>, <span class="fl">5</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="ggdiagram.html">ggdiagram</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>  <span class="va">start</span> <span class="op">+</span> <span class="va">step</span> <span class="op">+</span> <span class="va">done</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>  <span class="fu">connect</span><span class="op">(</span><span class="va">start</span>, <span class="va">step</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>  <span class="fu">connect_elbow</span><span class="op">(</span><span class="va">step</span>, <span class="va">done</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="connect-5.svg" alt="" width="700" height="433"></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

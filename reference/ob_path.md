@@ -12,6 +12,8 @@ ob_path(
   p = S7::class_missing,
   label = character(0),
   label_sloped = TRUE,
+  from_label = list(),
+  to_label = list(),
   alpha = numeric(0),
   arrow_head = S7::class_missing,
   arrow_fins = S7::class_missing,
@@ -59,6 +61,17 @@ ob_path(
 
   A logical value indicating whether the label should be sloped with the
   curve
+
+- from_label, to_label:
+
+  the
+  [`ob_label`](https://wjschne.github.io/ggdiagram/reference/ob_label.md)
+  objects the connectors start and end at, if any (one for all, one for
+  each, or a list with `NULL` for those whose end is not at a label).
+  When the plot is drawn, those ends are cut back to the edge of the
+  label's box, which has no size until then.
+  [`connect()`](https://wjschne.github.io/ggdiagram/reference/connect.md)
+  sets them for connectors between labels.
 
 - alpha:
 

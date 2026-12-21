@@ -1,6 +1,12 @@
 # Average across colors
 
-Average across colors
+Averages colors in the OKLab color space, in which arrow gradients and
+shades are blended, so the mean of two colors is the color halfway along
+a gradient between them. Opacities are averaged as well.
+[`mean()`](https://rdrr.io/r/base/mean.html) and the `@mean` property of
+a
+[class_color](https://wjschne.github.io/ggdiagram/reference/class_color.md)
+give the same color.
 
 ## Usage
 
@@ -12,11 +18,12 @@ mean_color(x)
 
 - x:
 
-  color
+  colors (R color names, hex codes, or a
+  [class_color](https://wjschne.github.io/ggdiagram/reference/class_color.md))
 
 ## Value
 
-string
+a hex code
 
 ## Examples
 
@@ -24,5 +31,5 @@ string
 color_A <- "dodgerblue"
 color_B <- "violet"
 mean_color(c(color_A, color_B))
-#> [1] "#A68BF6"
+#> [1] "#A08EF7FF"
 ```

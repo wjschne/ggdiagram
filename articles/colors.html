@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Colors, Shadings, and Patterns • ggdiagram</title>
+<title>Colors, Shades, Patterns, and Shadows • ggdiagram</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
@@ -19,7 +19,7 @@
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><script src="colors_files/libs/quarto-html/popper.min.js"></script><script src="colors_files/libs/quarto-html/tippy.umd.min.js"></script><link href="colors_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="colors_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Colors, Shadings, and Patterns">
+<!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Colors, Shades, Patterns, and Shadows">
 <meta property="og:image" content="https://wjschne.github.io/ggdiagram/logo.png">
 </head>
 <body>
@@ -30,7 +30,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggdiagram</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -61,7 +61,7 @@
     <li><a class="dropdown-item" href="../articles/angles.html">Angles</a></li>
     <li><a class="dropdown-item" href="../articles/transformations.html">Transformations</a></li>
     <li><a class="dropdown-item" href="../articles/automation.html">Repetition and Automation</a></li>
-    <li><a class="dropdown-item" href="../articles/colors.html">Colors, Shadings, and Patterns</a></li>
+    <li><a class="dropdown-item" href="../articles/colors.html">Colors, Shades, Patterns, and Shadows</a></li>
     <li><a class="dropdown-item" href="../articles/styles.html">Styles</a></li>
     <li><a class="dropdown-item" href="../articles/equations.html">Equations with LaTeX</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -85,7 +85,7 @@
 </nav><div class="container template-quarto">
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../logo.png" class="logo" alt=""><h1>Colors, Shadings, and Patterns</h1>
+      <img src="../logo.png" class="logo" alt=""><h1>Colors, Shades, Patterns, and Shadows</h1>
 
 
 
@@ -99,160 +99,220 @@
 
 
 
-    <div class="cell">
+    <p>Color carries meaning in a diagram: it groups related parts, marks what matters, and ties a label to the thing it names. ggdiagram’s <code>class_color</code> makes colors that can be lightened, darkened, made transparent, and changed by hue, saturation, or brightness, so a whole set of related colors can come from one. Shapes can also be filled with gradients (shades), covered with lines or dots (patterns), and given drop shadows. This article shows each in turn.</p>
+<section class="section level2"><h2 id="setup">Setup<a class="anchor" aria-label="anchor" href="#setup"></a>
+</h2>
+<div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/wjschne/ggdiagram" class="external-link">ggdiagram</a></span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/wjschne/ggdiagram" class="external-link">ggdiagram</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span></code></pre></div>
 </div>
-<p>The <code>class_color</code> object has some useful utilities for working with colors. It mostly makes use of functions from the <a href="https://github.com/sebdalgarno/tinter" class="external-link">tinter</a> and <a href="https://github.com/thomasp85/farver" class="external-link">farver</a> packages.</p>
-<p>The <code>class_color</code> object takes R color names or hex strings as input.</p>
+</section><section class="section level2"><h2 id="making-colors">Making colors<a class="anchor" aria-label="anchor" href="#making-colors"></a>
+</h2>
+<p><code><a href="../reference/class_color.html">class_color()</a></code> takes R color names or hex codes:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">my_color</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/class_color.html">class_color</a></span><span class="op">(</span><span class="st">"orchid"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">my_color</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/class_color.html">class_color</a></span><span class="op">(</span><span class="st">"#A41E35"</span><span class="op">)</span></span></code></pre></div>
 </div>
-<p>The underlying data of <code>class_color</code> can be retrieved with the <code>c</code> function or via the <code>@color</code> property:</p>
+<p><code><a href="https://rdrr.io/r/base/c.html" class="external-link">c()</a></code> or <code>@color</code> gives the hex codes as plain text:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">my_color</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "#DA70D6FF"</span></span>
+<span><span class="co">#&gt; [1] "#A41E35FF"</span></span>
 <span><span class="va">my_color</span><span class="op">@</span><span class="va">color</span></span>
-<span><span class="co">#&gt; [1] "#DA70D6FF"</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] "#A41E35FF"</span></span></code></pre></div>
 </div>
-<p>The <code>ob_*</code> classes have fill and color properties that can take direct character strings or <code>class_color</code> objects as input.</p>
+<p>The <code>color</code> and <code>fill</code> of every shape take a <code>class_color</code> as well as text:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">my_color</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">my_color</span>, color <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
-<div>
-<figure><p><img src="colors_files/figure-html/ob_circle-1.png" width="672"></p>
-</figure>
+<div id="fig-fill" class="quarto-float quarto-figure quarto-figure-center" alt="A dark red circle.">
+<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-fill-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="colors_files/figure-html/fig-fill-1.png" alt="A dark red circle." width="192">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fill-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 1: A circle filled with a <code>class_color</code>
+</figcaption></figure>
 </div>
 </div>
 </div>
-<p>A variety of color manipulation functions are available. Colors can be darkened:</p>
+<p>Colors with names are named sets: the names become the colors’ <code>id</code>s, and <code>[</code> picks colors by them. A set like this keeps a diagram’s colors in one place:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">my_color</span><span class="op">@</span><span class="va">darken</span><span class="op">(</span><span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output-display">
-<div>
-<figure><p><img src="colors_files/figure-html/darken-1.png" width="672"></p>
-</figure>
+<code class="sourceCode R"><span><span class="va">roles</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/class_color.html">class_color</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  input <span class="op">=</span> <span class="st">"#2B748E"</span>,</span>
+<span>  output <span class="op">=</span> <span class="st">"#A41E35"</span>,</span>
+<span>  note <span class="op">=</span> <span class="st">"#AD7422"</span></span>
+<span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">roles</span><span class="op">[</span><span class="st">"output"</span><span class="op">]</span><span class="op">@</span><span class="va">color</span></span>
+<span><span class="co">#&gt; [1] "#A41E35"</span></span></code></pre></div>
 </div>
-</div>
-</div>
-<p>Colors can be lightened:</p>
+</section><section class="section level2"><h2 id="lighter-darker-and-transparent">Lighter, darker, and transparent<a class="anchor" aria-label="anchor" href="#lighter-darker-and-transparent"></a>
+</h2>
+<p><code>@lighten()</code>, <code>@darken()</code>, and <code>@transparentize()</code> make new colors from old ones, one for each value given:</p>
+<ul>
+<li>
+<code>@transparentize(alpha)</code> sets the opacity, from 0 (invisible) to 1 (solid).</li>
+<li>
+<code>@lighten(amount)</code> mixes the color with white. <code>amount</code> is the share of white: 0 is the color itself, and 1 is white. On a white background, <code>@lighten(a)</code> looks the same as <code>@transparentize(1 - a)</code>, but it is solid, so lines and text behind it do not show through.</li>
+<li>
+<code>@darken(amount)</code> mixes the color with black. <code>amount</code> is the share of black: 0 is the color itself, and 1 is black. On a black background, <code>@darken(a)</code> looks the same as <code>@transparentize(1 - a)</code>.</li>
+</ul>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">my_color</span><span class="op">@</span><span class="va">lighten</span><span class="op">(</span><span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">amounts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.3</span>, <span class="fl">0.5</span>, <span class="fl">0.7</span>, <span class="fl">0.9</span><span class="op">)</span></span>
+<span><span class="va">lighter</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span>radius <span class="op">=</span> <span class="fl">0.45</span>, color <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/ob_array.html">ob_array</a></span><span class="op">(</span>k <span class="op">=</span> <span class="fl">5</span>, sep <span class="op">=</span> <span class="fl">0.25</span>, fill <span class="op">=</span> <span class="va">my_color</span><span class="op">@</span><span class="va">lighten</span><span class="op">(</span><span class="va">amounts</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">darker</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span>radius <span class="op">=</span> <span class="fl">0.45</span>, color <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/ob_array.html">ob_array</a></span><span class="op">(</span>k <span class="op">=</span> <span class="fl">5</span>, sep <span class="op">=</span> <span class="fl">0.25</span>, fill <span class="op">=</span> <span class="va">my_color</span><span class="op">@</span><span class="va">darken</span><span class="op">(</span><span class="va">amounts</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/nudge.html">nudge</a></span><span class="op">(</span>y <span class="op">=</span> <span class="op">-</span><span class="fl">1.6</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># the amounts go halfway between the rows, at plain points: a circle's</span></span>
+<span><span class="co"># own points carry its style (here, no border color), which a label</span></span>
+<span><span class="co"># would take on</span></span>
+<span><span class="va">between</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="va">lighter</span><span class="op">@</span><span class="va">center</span><span class="op">@</span><span class="va">x</span>, <span class="op">-</span><span class="fl">0.8</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">14</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="va">lighter</span> <span class="op">+</span></span>
+<span>  <span class="va">darker</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/ob_label.html">ob_label</a></span><span class="op">(</span><span class="va">amounts</span>, <span class="va">between</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
-<div>
-<figure><p><img src="colors_files/figure-html/lighten-1.png" width="672"></p>
-</figure>
+<div id="fig-lightdark" class="quarto-float quarto-figure quarto-figure-center" alt="Two rows of five circles. The top row goes from dark red to nearly white; the bottom row goes from dark red to nearly black. Between the rows are the amounts 0.1, 0.3, 0.5, 0.7, and 0.9.">
+<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-lightdark-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="colors_files/figure-html/fig-lightdark-1.png" alt="Two rows of five circles. The top row goes from dark red to nearly white; the bottom row goes from dark red to nearly black. Between the rows are the amounts 0.1, 0.3, 0.5, 0.7, and 0.9." width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-lightdark-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 2: Colors made with <code>@lighten()</code> (top) and <code>@darken()</code> (bottom), with the amounts between them
+</figcaption></figure>
 </div>
 </div>
 </div>
-<p>Colors can be made transparent:</p>
+<p>Transparent shapes show what is under them:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">my_color</span><span class="op">@</span><span class="va">transparentize</span><span class="op">(</span><span class="fl">0.5</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">my_color</span><span class="op">@</span><span class="va">transparentize</span><span class="op">(</span><span class="fl">0.5</span><span class="op">)</span>, </span>
-<span>            center <span class="op">=</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">my_color</span><span class="op">@</span><span class="va">transparentize</span><span class="op">(</span><span class="fl">0.5</span><span class="op">)</span>, color <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span>, fill <span class="op">=</span> <span class="va">my_color</span><span class="op">@</span><span class="va">transparentize</span><span class="op">(</span><span class="fl">0.5</span><span class="op">)</span>, color <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
-<div>
-<figure><p><img src="colors_files/figure-html/transparent-1.png" width="672"></p>
-</figure>
+<div id="fig-transparent" class="quarto-float quarto-figure quarto-figure-center" alt="Two half-transparent dark red circles that overlap; where they overlap, the color is darker.">
+<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-transparent-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="colors_files/figure-html/fig-transparent-1.png" alt="Two half-transparent dark red circles that overlap; where they overlap, the color is darker." width="288">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-transparent-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 3: Overlapping circles with <code>@transparentize(0.5)</code>
+</figcaption></figure>
 </div>
 </div>
 </div>
-<p>Here we create sequences of shades with the <code>@lighten</code> and <code>@darken</code> properties:</p>
+</section><section class="section level2"><h2 id="hue-saturation-and-brightness">Hue, saturation, and brightness<a class="anchor" aria-label="anchor" href="#hue-saturation-and-brightness"></a>
+</h2>
+<p>In the HSV color model, a color has a hue (its place on the color wheel, from 0 to 360), a saturation (from 0, gray, to 1, vivid), and a brightness, or value (from 0, black, to 1, full). <code>@hue</code>, <code>@saturation</code>, and <code>@brightness</code> get them:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> </span>
-<span>  <span class="op">{</span><span class="va">my_array</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span>color <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span> </span>
-<span>    <span class="fu"><a href="../reference/ob_array.html">ob_array</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">my_color</span><span class="op">@</span><span class="va">lighten</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0.1</span>,<span class="fl">1</span>,length.out <span class="op">=</span> <span class="fl">5</span><span class="op">)</span><span class="op">)</span>, </span>
-<span>             k <span class="op">=</span> <span class="fl">5</span>, </span>
-<span>             sep <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span><span class="op">}</span> <span class="op">+</span> </span>
-<span>  <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span>color <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span> </span>
-<span>    <span class="fu"><a href="../reference/ob_array.html">ob_array</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">my_color</span><span class="op">@</span><span class="va">darken</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>,<span class="fl">0.9</span>,length.out <span class="op">=</span> <span class="fl">5</span><span class="op">)</span><span class="op">)</span>, </span>
-<span>             k <span class="op">=</span> <span class="fl">5</span>, </span>
-<span>             sep <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span> </span>
-<span>    <span class="fu"><a href="../reference/place.html">place</a></span><span class="op">(</span><span class="va">my_array</span>, <span class="st">"below"</span>, sep <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span> </span></code></pre></div>
-<div class="cell-output-display">
-<div>
-<figure><p><img src="colors_files/figure-html/makesequence-1.png" width="672"></p>
-</figure>
+<code class="sourceCode R"><span><span class="va">my_color</span><span class="op">@</span><span class="va">hue</span></span>
+<span><span class="co">#&gt; [1] 349.7015</span></span>
+<span><span class="va">my_color</span><span class="op">@</span><span class="va">saturation</span></span>
+<span><span class="co">#&gt; [1] 0.8170732</span></span>
+<span><span class="va">my_color</span><span class="op">@</span><span class="va">brightness</span></span>
+<span><span class="co">#&gt; [1] 0.6431373</span></span></code></pre></div>
 </div>
-</div>
-</div>
-<p>The <code>@lighten</code> function makes colors appear the same as <code>@transparentize</code> with a white background. This feature can make be useful when text labels need to be placed over transparent shapes. The <code>@darken</code> function makes colors appear the same as <code>@transparentize</code> with a black background (with <code>@darken</code>’s <code>amount</code> values subtracted from 1).</p>
-<section class="section level2"><h2 id="color-properties">Color Properties<a class="anchor" aria-label="anchor" href="#color-properties"></a>
-</h2>
-<p>Different properties of colors and be retrieved and set. Using the HSV color model for Hue (0–360), Saturation (0–1), and Value/Brightness (0–1)</p>
+<p>They can be set with <code>@</code>, which changes the color:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">my_color</span><span class="op">@</span><span class="va">hue</span></span>
-<span><span class="co">#&gt; [1] 302.2642</span></span>
-<span><span class="va">my_color</span><span class="op">@</span><span class="va">saturation</span></span>
-<span><span class="co">#&gt; [1] 0.4862385</span></span>
-<span><span class="va">my_color</span><span class="op">@</span><span class="va">brightness</span></span>
-<span><span class="co">#&gt; [1] 0.854902</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">blue_version</span> <span class="op">&lt;-</span> <span class="va">my_color</span></span>
+<span><span class="va">blue_version</span><span class="op">@</span><span class="va">hue</span> <span class="op">&lt;-</span> <span class="fl">210</span></span>
+<span><span class="va">blue_version</span><span class="op">@</span><span class="va">color</span></span>
+<span><span class="co">#&gt; [1] "#1E61A4FF"</span></span></code></pre></div>
 </div>
-<p>We can set a sequence of colors with the same brightness and saturation as the original color but with different hues:</p>
+<p><code><a href="../reference/class_color.html">class_color()</a></code> also takes <code>hue</code>, <code>saturation</code>, <code>brightness</code>, and <code>alpha</code>, which replace those of the colors given. With several values, it makes several colors, so one color can give a whole family:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">my_color_array</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/class_color.html">class_color</a></span><span class="op">(</span></span>
-<span>  <span class="va">my_color</span>, </span>
-<span>  hue <span class="op">=</span> <span class="va">my_color</span><span class="op">@</span><span class="va">hue</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>,<span class="fl">720</span>, length.out <span class="op">=</span> <span class="fl">12</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">hues</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/class_color.html">class_color</a></span><span class="op">(</span><span class="va">my_color</span>, hue <span class="op">=</span> <span class="va">my_color</span><span class="op">@</span><span class="va">hue</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">330</span>, <span class="fl">30</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">saturations</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/class_color.html">class_color</a></span><span class="op">(</span><span class="va">my_color</span>, saturation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">1</span>, length.out <span class="op">=</span> <span class="fl">12</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">brightnesses</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/class_color.html">class_color</a></span><span class="op">(</span><span class="va">my_color</span>, brightness <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">1</span>, length.out <span class="op">=</span> <span class="fl">12</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">make_row</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">colors</span>, <span class="va">y</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span>radius <span class="op">=</span> <span class="fl">0.4</span>, color <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="../reference/ob_array.html">ob_array</a></span><span class="op">(</span>k <span class="op">=</span> <span class="fl">12</span>, sep <span class="op">=</span> <span class="fl">0.15</span>, fill <span class="op">=</span> <span class="va">colors</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="../reference/nudge.html">nudge</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">y</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span>color <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
-<span>  <span class="fu"><a href="../reference/ob_array.html">ob_array</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">my_color_array</span>,</span>
-<span>           k <span class="op">=</span> <span class="fl">12</span>,</span>
-<span>           sep <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu">make_row</span><span class="op">(</span><span class="va">hues</span>, <span class="fl">0</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">make_row</span><span class="op">(</span><span class="va">saturations</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">make_row</span><span class="op">(</span><span class="va">brightnesses</span>, <span class="op">-</span><span class="fl">2</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
-<div>
-<figure><p><img src="colors_files/figure-html/hsvsequence-1.png" width="672"></p>
-</figure>
+<div id="fig-hsv" class="quarto-float quarto-figure quarto-figure-center" alt="Three rows of circles. The top row has twelve colors around the color wheel, from red through yellow, green, blue, and purple, all equally vivid and bright. The middle row goes from grayish to vivid red. The bottom row goes from nearly black to bright red.">
+<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-hsv-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="colors_files/figure-html/fig-hsv-1.png" alt="Three rows of circles. The top row has twelve colors around the color wheel, from red through yellow, green, blue, and purple, all equally vivid and bright. The middle row goes from grayish to vivid red. The bottom row goes from nearly black to bright red." width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-hsv-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 4: Colors made from one color by changing its hue (top), saturation (middle), and brightness (bottom)
+</figcaption></figure>
 </div>
 </div>
 </div>
-<p>We can set an array of colors with the same hue as the original color but with different saturation and/or brightness:</p>
+<p>The red, green, and blue parts of a color (from 0 to 255) and its opacity (<code>@alpha</code>, from 0 to 1) can be read and set the same way:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">my_color_array</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/class_color.html">class_color</a></span><span class="op">(</span><span class="va">my_color</span>, </span>
-<span>                              saturation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.6</span>, <span class="fl">0.1</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span>color <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
-<span>  <span class="fu"><a href="../reference/ob_array.html">ob_array</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">my_color_array</span>, </span>
-<span>           k <span class="op">=</span> <span class="fl">6</span>, </span>
-<span>           sep <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span></span></code></pre></div>
-<div class="cell-output-display">
-<div>
-<figure><p><img src="colors_files/figure-html/samehue-1.png" width="672"></p>
-</figure>
+<code class="sourceCode R"><span><span class="va">my_color</span><span class="op">@</span><span class="va">red</span></span>
+<span><span class="co">#&gt; [1] 164</span></span>
+<span><span class="va">my_color</span><span class="op">@</span><span class="va">green</span></span>
+<span><span class="co">#&gt; [1] 30</span></span>
+<span><span class="va">my_color</span><span class="op">@</span><span class="va">blue</span></span>
+<span><span class="co">#&gt; [1] 53</span></span>
+<span><span class="va">my_color</span><span class="op">@</span><span class="va">alpha</span></span>
+<span><span class="co">#&gt; [1] 1</span></span></code></pre></div>
 </div>
-</div>
-</div>
-<p>Alternately, the RGB (Red/Green/Blue) color properties can also be retrieved or set. Values are integers ranging from 0 to 255.</p>
+</section><section class="section level2"><h2 id="mixing-colors">Mixing colors<a class="anchor" aria-label="anchor" href="#mixing-colors"></a>
+</h2>
+<p><code><a href="../reference/mean_color.html">mean_color()</a></code> gives the average of colors, mixed in the OKLab color space, which looks more even than mixing red, green, and blue. OKLab is the space in which gradients and shades are blended, so the mean of two colors is the color halfway along a gradient between them. <code><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean()</a></code> on a <code>class_color</code> gives the same color. The mean suits a connector between two shapes of different colors:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">my_color</span><span class="op">@</span><span class="va">red</span></span>
-<span><span class="co">#&gt; [1] 218</span></span>
-<span><span class="va">my_color</span><span class="op">@</span><span class="va">green</span></span>
-<span><span class="co">#&gt; [1] 112</span></span>
-<span><span class="va">my_color</span><span class="op">@</span><span class="va">blue</span></span>
-<span><span class="co">#&gt; [1] 214</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">roles</span><span class="op">[</span><span class="st">"input"</span><span class="op">]</span>, color <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span></span>
+<span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">0</span><span class="op">)</span>, fill <span class="op">=</span> <span class="va">roles</span><span class="op">[</span><span class="st">"output"</span><span class="op">]</span>, color <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="va">a</span> <span class="op">+</span></span>
+<span>  <span class="va">b</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/connect.html">connect</a></span><span class="op">(</span></span>
+<span>    <span class="va">a</span>,</span>
+<span>    <span class="va">b</span>,</span>
+<span>    color <span class="op">=</span> <span class="fu"><a href="../reference/mean_color.html">mean_color</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">roles</span><span class="op">[</span><span class="st">"input"</span><span class="op">]</span>, <span class="va">roles</span><span class="op">[</span><span class="st">"output"</span><span class="op">]</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    linewidth <span class="op">=</span> <span class="fl">1.5</span>,</span>
+<span>    resect <span class="op">=</span> <span class="fl">2</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div id="fig-mean" class="quarto-float quarto-figure quarto-figure-center" alt="A blue circle on the left and a red circle on the right, joined by an arrow in a purple between the two.">
+<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-mean-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="colors_files/figure-html/fig-mean-1.png" alt="A blue circle on the left and a red circle on the right, joined by an arrow in a purple between the two." width="384">
 </div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-mean-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 5: An arrow in the color halfway between two circles’ colors
+</figcaption></figure>
+</div>
+</div>
+</div>
+<p>To fade from one color to the other along the arrow instead, see <code>gradient</code> in the <a href="segments.html#color-gradients">segments</a> article.</p>
+</section><section class="section level2"><h2 id="colors-in-latex">Colors in LaTeX<a class="anchor" aria-label="anchor" href="#colors-in-latex"></a>
+</h2>
+<p><code>@tex</code> gives the LaTeX command for a color, and <code><a href="../reference/latex_color.html">latex_color()</a></code> wraps an expression in it, so that an equation made with <code><a href="../reference/ob_latex.html">ob_latex()</a></code> can match the diagram’s colors:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">my_color</span><span class="op">@</span><span class="va">tex</span></span>
+<span><span class="co">#&gt; [1] "\\color[HTML]{A41E35}"</span></span>
+<span><span class="fu"><a href="../reference/latex_color.html">latex_color</a></span><span class="op">(</span><span class="st">"X^2"</span>, <span class="va">my_color</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "{\\color[HTML]{A41E35} X^2}"</span></span></code></pre></div>
+</div>
+<p>See the <a href="equations.html">equations</a> article.</p>
 </section><section class="section level2"><h2 id="shading">Shading<a class="anchor" aria-label="anchor" href="#shading"></a>
 </h2>
 <p>The <code>shade</code> property fills a shape with a color gradient in place of its <code>fill</code>. It works with circles, ellipses, rectangles, polygons, regular polygons, stars, Reuleaux polygons, intercepts, wedges, and circular segments. The border is still drawn with <code>color</code>.</p>
 <p>A linear shade runs across the shape from one edge to the other. <code><a href="../reference/shade_linear.html">shade_linear()</a></code> takes 2 or more colors and an <code>angle</code>: 0 (the default) runs left to right, and 90 runs bottom to top. A character vector of colors given as <code>shade</code> is the same as <code><a href="../reference/shade_linear.html">shade_linear()</a></code> with those colors.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/ob_rectangle.html">ob_rectangle</a></span><span class="op">(</span></span>
 <span>    width <span class="op">=</span> <span class="fl">3</span>,</span>
@@ -273,19 +333,19 @@
 <span>    shade <span class="op">=</span> <span class="fu"><a href="../reference/shade_linear.html">shade_linear</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"navy"</span>, <span class="st">"white"</span>, <span class="st">"navy"</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
-<div id="fig-shade-linear" class="quarto-float quarto-figure quarto-figure-center">
+<div id="fig-shade-linear" class="quarto-float quarto-figure quarto-figure-center" alt="A rectangle that fades from white on the left to dark red on the right, a rounded rectangle that fades from white at the bottom to dark red at the top, and an ellipse that is navy at both sides and white in the middle.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-shade-linear-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="colors_files/figure-html/fig-shade-linear-1.png" width="672">
+<img src="colors_files/figure-html/fig-shade-linear-1.png" alt="A rectangle that fades from white on the left to dark red on the right, a rounded rectangle that fades from white at the bottom to dark red at the top, and an ellipse that is navy at both sides and white in the middle." width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-shade-linear-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 1: Linear shades
+Figure 6: Linear shades
 </figcaption></figure>
 </div>
 </div>
 </div>
 <p>A radial shade runs out from a <code>center</code>, given as proportions of the width and height of the shape’s bounding box (<code>c(0.5, 0.5)</code>, the default, is the middle). It reaches its last color at the farthest point of the shape, or at a fraction of that distance set with <code>radius</code>. <code><a href="../reference/shade_linear.html">shade_ball()</a></code> is a radial shade with a highlight near the upper left and a darker edge, so that circles look like lit balls.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span>shade <span class="op">=</span> <span class="fu"><a href="../reference/shade_linear.html">shade_radial</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"white"</span>, <span class="va">my_color</span><span class="op">@</span><span class="va">color</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/ob_star.html">ob_star</a></span><span class="op">(</span></span>
@@ -297,19 +357,19 @@ Figure 1: Linear shades
 <span>    shade <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="../reference/shade_linear.html">shade_ball</a></span><span class="op">(</span><span class="va">my_color</span><span class="op">)</span>, <span class="fu"><a href="../reference/shade_linear.html">shade_ball</a></span><span class="op">(</span><span class="st">"steelblue"</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
-<div id="fig-shade-radial" class="quarto-float quarto-figure quarto-figure-center">
+<div id="fig-shade-radial" class="quarto-float quarto-figure quarto-figure-center" alt="A circle that is white in the middle and dark red at its edge, a star that is yellow in the middle, orange, then red at its tips, and two circles shaded like lit balls, one dark red and one steel blue, each with a highlight at its upper left.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-shade-radial-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="colors_files/figure-html/fig-shade-radial-1.png" width="672">
+<img src="colors_files/figure-html/fig-shade-radial-1.png" alt="A circle that is white in the middle and dark red at its edge, a star that is yellow in the middle, orange, then red at its tips, and two circles shaded like lit balls, one dark red and one steel blue, each with a highlight at its upper left." width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-shade-radial-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 2: Radial shades
+Figure 7: Radial shades
 </figcaption></figure>
 </div>
 </div>
 </div>
 <p>Each shape gets a shade of its own, as the list of two balls above shows. When a shape is turned with <code><a href="../reference/rotate.html">rotate()</a></code> or mirrored with <code><a href="../reference/reflect.html">reflect()</a></code>, its shade turns with it, so a ball’s highlight stays in the same place on the ball.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tri</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_polygon.html">ob_polygon</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">1.5</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  shade <span class="op">=</span> <span class="fu"><a href="../reference/shade_linear.html">shade_linear</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"gold"</span>, <span class="st">"firebrick4"</span><span class="op">)</span>, angle <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
@@ -319,12 +379,12 @@ Figure 2: Radial shades
 <span>  <span class="fu"><a href="../reference/rotate.html">rotate</a></span><span class="op">(</span><span class="va">tri</span>, <span class="fl">180</span>, origin <span class="op">=</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">0.75</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/reflect.html">reflect</a></span><span class="op">(</span><span class="va">tri</span>, <span class="fu"><a href="../reference/ob_line.html">ob_line</a></span><span class="op">(</span>xintercept <span class="op">=</span> <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
-<div id="fig-shade-rotate" class="quarto-float quarto-figure quarto-figure-center">
+<div id="fig-shade-rotate" class="quarto-float quarto-figure quarto-figure-center" alt="Three right triangles shaded from gold to dark red. The second is the first turned upside down, and the third is the first mirrored; in each, the shade turns with the triangle.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-shade-rotate-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="colors_files/figure-html/fig-shade-rotate-1.png" width="672">
+<img src="colors_files/figure-html/fig-shade-rotate-1.png" alt="Three right triangles shaded from gold to dark red. The second is the first turned upside down, and the third is the first mirrored; in each, the shade turns with the triangle." width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-shade-rotate-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 3: A triangle, turned 180 degrees, and mirrored left to right
+Figure 8: A triangle, turned 180 degrees, and mirrored left to right
 </figcaption></figure>
 </div>
 </div>
@@ -334,7 +394,7 @@ Figure 3: A triangle, turned 180 degrees, and mirrored left to right
 </h2>
 <p>The <code>pattern</code> property draws lines or dots over a shape’s fill, which keeps shapes apart in diagrams printed in black and white. <code><a href="../reference/pattern_lines.html">pattern_lines()</a></code> draws evenly spaced lines at an <code>angle</code>, <code><a href="../reference/pattern_lines.html">pattern_crosshatch()</a></code> adds a second set at right angles, and <code><a href="../reference/pattern_lines.html">pattern_dots()</a></code> draws a grid of dots. The name of a pattern (<code>"lines"</code>, <code>"crosshatch"</code>, or <code>"dots"</code>) makes that pattern with its defaults. Patterns work with the same shapes as shades.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/ob_rectangle.html">ob_rectangle</a></span><span class="op">(</span>width <span class="op">=</span> <span class="fl">2</span>, height <span class="op">=</span> <span class="fl">2</span>, pattern <span class="op">=</span> <span class="st">"lines"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span></span>
@@ -354,12 +414,12 @@ Figure 3: A triangle, turned 180 degrees, and mirrored left to right
 <span>    pattern <span class="op">=</span> <span class="fu"><a href="../reference/pattern_lines.html">pattern_lines</a></span><span class="op">(</span>angle <span class="op">=</span> <span class="fl">0</span>, color <span class="op">=</span> <span class="st">"white"</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
-<div id="fig-patterns" class="quarto-float quarto-figure quarto-figure-center">
+<div id="fig-patterns" class="quarto-float quarto-figure quarto-figure-center" alt="A square filled with diagonal lines, a light yellow circle with a gray crosshatch, an ellipse covered with dark red dots, and a sky blue ball with white horizontal lines across it.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-patterns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="colors_files/figure-html/fig-patterns-1.png" width="672">
+<img src="colors_files/figure-html/fig-patterns-1.png" alt="A square filled with diagonal lines, a light yellow circle with a gray crosshatch, an ellipse covered with dark red dots, and a sky blue ball with white horizontal lines across it." width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-patterns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 4: Patterns
+Figure 9: Patterns
 </figcaption></figure>
 </div>
 </div>
@@ -369,7 +429,7 @@ Figure 4: Patterns
 </h2>
 <p>The <code>shadow</code> property draws a drop shadow under a shape. <code>shadow = TRUE</code> makes one with the defaults: black at 30% opacity, moved 1 mm right and 1 mm down. <code><a href="../reference/shadow_drop.html">shadow_drop()</a></code> sets how far the shadow moves (<code>x_offset</code> and <code>y_offset</code>, in mm), its <code>color</code> and <code>alpha</code>, and how far its edge fades out (<code>blur</code>, in mm). Shadows work with the same shapes as shades and patterns.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/ob_rectangle.html">ob_rectangle</a></span><span class="op">(</span></span>
 <span>    width <span class="op">=</span> <span class="fl">2</span>,</span>
@@ -398,12 +458,12 @@ Figure 4: Patterns
 <span>    shadow <span class="op">=</span> <span class="fu"><a href="../reference/shadow_drop.html">shadow_drop</a></span><span class="op">(</span>color <span class="op">=</span> <span class="st">"gray20"</span>, alpha <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
-<div id="fig-shadows" class="quarto-float quarto-figure quarto-figure-center">
+<div id="fig-shadows" class="quarto-float quarto-figure quarto-figure-center" alt="A white rounded rectangle with a small shadow at its lower right, a light yellow circle with a larger, blurred shadow farther down and to the right, a sky blue hexagon with a soft shadow, and a dark red star with a gray shadow.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-shadows-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="colors_files/figure-html/fig-shadows-1.png" width="672">
+<img src="colors_files/figure-html/fig-shadows-1.png" alt="A white rounded rectangle with a small shadow at its lower right, a light yellow circle with a larger, blurred shadow farther down and to the right, a sky blue hexagon with a soft shadow, and a dark red star with a gray shadow." width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-shadows-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 5: Shadows
+Figure 10: Shadows
 </figcaption></figure>
 </div>
 </div>

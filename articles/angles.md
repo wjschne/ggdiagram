@@ -1,22 +1,27 @@
 # Angles
 
+Angles are everywhere in a diagram: the direction of a point from a
+center, how far a shape is turned, where an arc starts and ends, which
+side of a shape another is placed on, and how a label is tilted.
+ggdiagram keeps angles as `ob_angle` objects, which can be made,
+printed, and combined in degrees, radians, or turns, and which take care
+of the conversions between them. This article shows how to make angles,
+do arithmetic and trigonometry with them, and use them to place things.
+
 ## Setup
 
 ``` r
 
 library(ggdiagram)
 library(ggplot2)
-library(dplyr)
-library(ggtext)
-library(ggarrow)
-my_font <- "Roboto Condensed"
+
+my_colors <- c("#2B748E", "#A41E35", "#AD7422")
 ```
 
-## Angles
+## Making angles
 
-Angles have different kinds of units associated with them: turns (1 turn
-= one full rotation a circle), degrees (1 turn = 360 degrees), and
-radians (1 turn = $`2\pi`$ = $`\tau`$).
+An angle can be measured in turns (1 turn is one full rotation of a
+circle), degrees (1 turn = 360°), or radians (1 turn = 2π = τ).
 
 I like π just fine, but I agree with Michael Hartl’s [Tau
 Manifesto](https://tauday.com/tau-manifesto) that we would have been
@@ -38,46 +43,43 @@ Code
 
 ``` r
 
-theta <- degree(seq(0,330, 30))
-angle_types <- c("Turns", "Radians", "Degrees")
-theta_list <- lapply(list(turn, radian, degree), \(.a) .a(theta))
+theta <- degree(seq(0, 330, 30))
+units <- c("turn", "radian", "degree")
+r <- c(1, 0.75, 0.5)
+ring_fill <- c("#C6DAE1", "#AAC7D2", "#8EB4C3")
 
-p <- ob_polar(theta, r = 1)
-
-
-r <- seq(1, 0.5, length.out = length(angle_types))
-my_shades <- (tinter::tinter("royalblue", 
-                            steps = 7, 
-                            direction = "tints")[seq_along(angle_types)])
-
-ggplot() +
-  coord_equal() +
-  theme_void() +
-  ob_circle(
-    center = ob_point(),
-    radius = r,
-    fill = my_shades,
-    color = NA,
-    linewidth = 0.25
-  ) +
-  ob_segment(ob_point(), p, linewidth = 0.25) +
-  purrr::pmap(
-    .l = list(r, theta_list, my_shades), 
-    .f = \(rs, ts, ss) {
-      ob_circle(radius = rs - 1/8)@point_at(ts)@label(ts, fill = ss, size = 16)@geom(family = my_font)
-      }) +
-  ob_point(0, y = r - 1 / 18)@label(angle_types, 
-                               fill = my_shades, 
-                               fontface = "bold", 
-                               family = my_font,
-                               size = 16)
+ggdiagram(font_family = my_font, font_size = 16) +
+  ob_circle(radius = r, fill = ring_fill, color = NA) +
+  ob_segment(ob_point(0, 0), ob_polar(theta, 1), linewidth = 0.25) +
+  ob_label(
+    c(
+      as.character(theta, type = "turn"),
+      as.character(theta, type = "radian"),
+      as.character(theta, type = "degree")
+    ),
+    center = bind(c(
+      ob_polar(theta, r[1] - 0.125),
+      ob_polar(theta, r[2] - 0.125),
+      ob_polar(theta, r[3] - 0.125)
+    )),
+    fill = rep(ring_fill, each = length(theta)),
+    size = 13
+  )
 ```
 
-![](angles_files/figure-html/fig-angles-1.png)
+![Three nested disks in shades of blue, cut into twelve slices by rays
+every 30 degrees. Each ray is labeled with its angle in turns on the
+outer ring, in radians on the middle ring, and in degrees on the inner
+ring.](angles_files/figure-html/fig-angles-1.png)
 
-Figure 1: Angle Metrics
+Figure 1: The same twelve angles in turns, radians, and degrees
 
-One can create equivalent angles with any of the three metrics.
+[`degree()`](https://wjschne.github.io/ggdiagram/reference/ob_angle.md),
+[`radian()`](https://wjschne.github.io/ggdiagram/reference/ob_angle.md),
+and
+[`turn()`](https://wjschne.github.io/ggdiagram/reference/ob_angle.md)
+each make an angle from a number in their own unit. These are the same
+right angle:
 
 ``` r
 
@@ -89,180 +91,150 @@ radian(pi / 2)
 #> [1] "0.5π"
 ```
 
-Although these methods have convenient printing, under the hood they are
-`ob_angle` objects can retrieve angles in any of the the three metrics.
+Angles can also be named by the compass (`"north"`, `"southwest"`,
+`"east-northeast"`) or by side (`"above"`, `"left"`, `"top right"`):
 
 ``` r
 
-radian(pi)
-#> [1] "π"
-radian(pi)@degree
-#> [1] 180
-radian(pi)@turn
-#> [1] 0.5
-
-degree(180)
-#> [1] "180°"
-degree(180)@turn
-#> [1] 0.5
-degree(180)@radian
-#> [1] 3.141593
-
-turn(0.5)
-#> [1] ".50"
-turn(0.5)@radian
-#> [1] 3.141593
-turn(0.5)@degree
-#> [1] 180
+degree(c("north", "southwest", "above right"))
+#> [1] "90°"  "225°" "45°"
 ```
 
-## Character Printing
+Wherever ggdiagram asks for an angle (e.g., the `angle` of a shape, the
+`where` of
+[`place()`](https://wjschne.github.io/ggdiagram/reference/place.md), or
+the `start` of an arc), it also takes a plain number, read as degrees,
+or one of these names.
 
-For labeling, sometimes is convenient to convert angles to text:
+## Converting between units
+
+An angle prints in the unit it was made in, but `@degree`, `@radian`,
+and `@turn` give its size in any unit, as a number:
 
 ``` r
 
-as.character(degree(90))
-#> [1] "90°"
-as.character(turn(0.25))
-#> [1] ".25"
-as.character(radian(0.5 * pi))
-#> [1] "0.5π"
+a <- degree(270)
+a@degree
+#> [1] 270
+a@radian
+#> [1] 4.712389
+a@turn
+#> [1] 0.75
 ```
 
-### Angle Metric Conversions
-
-Any of the metrics can be converted to any other:
+[`degree()`](https://wjschne.github.io/ggdiagram/reference/ob_angle.md),
+[`radian()`](https://wjschne.github.io/ggdiagram/reference/ob_angle.md),
+and
+[`turn()`](https://wjschne.github.io/ggdiagram/reference/ob_angle.md)
+convert an angle to their unit:
 
 ``` r
 
-a <- degree(degree = 270)
-a
-#> [1] "270°"
 radian(a)
 #> [1] "1.5π"
 turn(a)
 #> [1] ".75"
 ```
 
-## Arithmetic Operations
-
-Angles can be added, subtracted, multiplied, and divided. The underlying
-value stored can be any real number (in turn units), but degrees,
-radians, and turns are always displayed as between −1 and +1 turns, ±360
-degrees, or ±2π radians.
-
-30° + 60° = 90°
-
-Code
+For labels, [`as.character()`](https://rdrr.io/r/base/character.html)
+writes an angle as text. `type` chooses the unit, and `digits` the
+number of decimal places:
 
 ``` r
 
-make_angles <- function(a = c(80, 300), 
-                        r = c(0.1, 0.2, 0.3), 
-                        label_adjust = c(0,0,0), 
-                        multiplier = c(1.4,1.4,1.4)) {
-start_angles <- degree(c(0,a[1], 0))
-end_angles <- degree(c(a[1], sum(a), degree(sum(a))@degree))
-
-arc_labels <- as.character(end_angles - start_angles)
-
-mycolors <- c("firebrick4", "royalblue3", "orchid4")
-
-
-arc_labels[3] <- paste0(arc_labels[1],
-                        " + ", 
-                        arc_labels[2],
-                        " = ", 
-                        arc_labels[3])
-
-arcs <- ob_arc(radius = r, 
-      start = start_angles, 
-      end = end_angles,
-      label = ob_label(arc_labels, 
-                       color = mycolors, 
-                       family = my_font),
-      linewidth = 0.25,
-      length_head = 10,
-      arrow_head =  arrowhead(),
-      color = mycolors)
-
-ggplot() +
-  theme_void() +
-  coord_equal()  +
-  arcs +
-  ob_segment(
-    p1 = ob_point(), 
-    p2 = ob_polar(theta = degree(c(0,a[1],sum(a))), r = 1), 
-    length_head = 5,
-    linewidth = 0.75,
-    arrow_head =  arrowhead(),
-    color = c("firebrick", "firebrick", "royalblue")) 
-}
+as.character(a)
+#> [1] "270°"
+as.character(a, type = "radian")
+#> [1] "1.5π"
+as.character(degree(33.33), digits = 1)
+#> [1] "33.3°"
 ```
 
-Code
+## Arithmetic
 
-``` r
-
-make_angles(a = c(30, 60), 
-            r = c(0.12, 0.24, 0.36), 
-            multiplier = c(1.5, 1.5, 1.5)) 
-```
-
-![](angles_files/figure-html/fig-3060-1.png)
-
-Figure 2: 30° + 60° = 90°
+Angles can be added, subtracted, multiplied, and divided. A number
+combined with an angle is read in the angle’s unit:
 
 ``` r
 
 degree(30) + degree(60)
 #> [1] "90°"
-```
-
-Adding a number to the degree class assumes the number is in the degree
-metric.
-
-``` r
-
 degree(30) + 10
+#> [1] "40°"
+radian(pi) + 0.5 * pi
+#> [1] "1.5π"
+turn(0.1) + 0.2
+#> [1] ".30"
+2 * degree(20)
 #> [1] "40°"
 ```
 
-Likewise, adding a number to a radian (or an angle by default) makes a
-radian:
-
-``` r
-
-radian(pi) + 0.5 * pi
-#> [1] "1.5π"
-```
-
-Turns work the same way:
-
-``` r
-
-turn(0.1) + 0.2
-#> [1] ".30"
-```
-
-When degrees are outside the range of ±360, they recalculate:
-
-``` math
-\begin{aligned}
-80^{\circ} + 300^\circ &= 380^\circ\\
-&= 380^\circ-360^\circ\\
-&=20^\circ\end{aligned}
-```
+The function below draws two angles end to end, and their sum.
 
 Code
 
 ``` r
 
-make_angles(c(80, 300)) 
+draw_sum <- function(a, r = c(0.12, 0.24, 0.36)) {
+  start <- degree(c(0, a[1], 0))
+  end <- degree(c(a[1], sum(a), sum(a)))
+  sizes <- as.character(end - start)
+  sizes[3] <- paste0(sizes[1], " + ", sizes[2], " = ", sizes[3])
+
+  ggdiagram(font_family = my_font, font_size = 16) +
+    ob_arc(
+      radius = r,
+      start = start,
+      end = end,
+      label = ob_label(sizes, color = my_colors),
+      arrow_head = arrowhead(),
+      length_head = 10,
+      linewidth = 0.25,
+      color = my_colors
+    ) +
+    ob_segment(
+      ob_point(0, 0),
+      ob_polar(degree(c(0, a[1], sum(a))), 1),
+      arrow_head = arrowhead(),
+      length_head = 5,
+      linewidth = 0.75,
+      color = my_colors[c(1, 1, 2)]
+    )
+}
 ```
 
-![](angles_files/figure-html/fig-80300-1.png)
+``` r
+
+draw_sum(c(30, 60))
+```
+
+![Three arrows from a common center, at 0, 30, and 90 degrees. Small
+arcs mark the 30-degree angle and the 60-degree angle after it, and a
+larger arc marks their sum, labeled 30° + 60° =
+90°.](angles_files/figure-html/fig-3060-1.png)
+
+Figure 2: 30° + 60° = 90°
+
+An angle’s size is kept as any number of turns, but it prints as less
+than one full turn, so going past 360° starts over at 0°:
+
+``` math
+\begin{aligned}
+80^\circ + 300^\circ &= 380^\circ\\
+&= 380^\circ - 360^\circ\\
+&= 20^\circ
+\end{aligned}
+```
+
+``` r
+
+draw_sum(c(80, 300))
+```
+
+![Arrows at 0, 80, and 20 degrees from a common center. An arc marks 80
+degrees, a second arc goes on another 300 degrees, past a full turn, and
+the outer arc, labeled 80° + 300° = 20°, goes all the way around and
+stops at 20 degrees.](angles_files/figure-html/fig-80300-1.png)
 
 Figure 3: 80° + 300° = 380° = 20°
 
@@ -272,20 +244,17 @@ degree(80) + degree(300)
 #> [1] "20°"
 ```
 
-``` math
-\begin{aligned}
-20^\circ - 40^\circ &= -20^\circ\\&=340^\circ
-\end{aligned}
-```
-
-Code
+Below 0°, an angle is negative:
 
 ``` r
 
-make_angles(c(40, -60)) 
+draw_sum(c(40, -60))
 ```
 
-![](angles_files/figure-html/fig-neg-1.png)
+![Arrows at 0, 40, and minus 20 degrees from a common center. An arc
+marks 40 degrees, a second arc turns back 60 degrees, clockwise, and a
+third, labeled 40° + −60° = −20°, turns clockwise from 0 to minus 20
+degrees.](angles_files/figure-html/fig-neg-1.png)
 
 Figure 4: 40° − 60° = −20°
 
@@ -295,48 +264,51 @@ degree(40) - degree(60)
 #> [1] "−20°"
 ```
 
-``` math
-2\cdot20^\circ=40^\circ
-```
+`@positive` gives the same direction as a positive angle, and
+`@negative` as a negative one:
 
 ``` r
 
-2 * degree(20)
-#> [1] "40°"
+degree(-20)@positive
+#> [1] "340°"
+degree(340)@negative
+#> [1] "−20°"
 ```
 
-``` math
-\begin{aligned}
-2\cdot180 &= 360^\circ\\&=0^\circ
-\end{aligned}
-```
+Angles in different units can be combined. The result has the unit of
+the first angle, and dividing one angle by another gives how many times
+the second fits in the first:
 
 ``` r
 
-2 * degree(180)
-#> [1] "0°"
+degree(30) + radian(pi)
+#> [1] "210°"
+radian(pi) + degree(30)
+#> [1] "1.17π"
+degree(90) / degree(30)
+#> [1] 3
 ```
 
-### Positive and Negative Angles
+Two angles cannot be multiplied, because the result would not be an
+angle. Multiply an angle by a number instead.
 
-You can ensure that an angle is always positive or negative with the
-`@positive` and `@negative` attributes.
+## Comparing angles
+
+Angles can be compared whatever their units:
 
 ``` r
 
-# Display a negative angle as a positive angle
-degree(-30)@positive
-#> [1] "330°"
-
-# Display a positive angle as a negative angle
-degree(330)@negative
-#> [1] "−30°"
+degree(45) == turn(1 / 8)
+#> [1] TRUE
+degree(30) < radian(pi / 4)
+#> [1] TRUE
 ```
 
 ## Trigonometry
 
-The outputs of `degree`, `radian`, and `turn` can take the three
-standard trigonometric functions
+[`cos()`](https://rdrr.io/r/base/Trig.html),
+[`sin()`](https://rdrr.io/r/base/Trig.html), and
+[`tan()`](https://rdrr.io/r/base/Trig.html) take angles in any unit:
 
 ``` r
 
@@ -355,158 +327,143 @@ Code
 
 o <- ob_point(0, 0)
 p <- ob_polar(theta, 1)
+trig_colors <- c("#A41E35", "#2B748E", "#AD7422", "#5B6236", "#9E9597", "#000000")
+trig_label <- \(fn, value) paste0(fn, "(", theta, ") = ", round(value, 2))
 
-# # colors made this way:
-# my_colors <- purrr::map2_chr(
-#   scico::scico(6, palette = "hawaii"),
-#   c(0.01, 0.01, 0.01, 0.01, 0.15, 0.4),
-#   tinter::darken
-# )
-
-my_colors <- c("#8C0172", "#944046", "#9B7424", 
-               "#8EB63B", "#53BD91", "#6C939A")
-ggdiagram() +
-  ob_circle(fill = NA, color = "gray") +
-  # axes
-  ob_line(intercept = 0,
-       color = "gray",
-       linewidth = 0.25) +
-  ob_line(xintercept = 0,
-       color = "gray",
-       linewidth = 0.25) +
-  # degree arc
-  ob_arc(
-    end = theta,
-    radius = 0.25,
-    label = theta,
-    linewidth = 0.2
-  ) +
-  # angle arrow
+ggdiagram(font_family = my_font, font_size = 14) +
+  ob_circle(color = "gray") +
+  ob_line(intercept = 0, color = "gray", linewidth = 0.25) +
+  ob_line(xintercept = 0, color = "gray", linewidth = 0.25) +
+  ob_arc(end = theta, radius = 0.25, label = theta, linewidth = 0.2) +
   connect(o, p, label = "*r* = 1", resect_head = 1) +
-  # sin(theta)
   ob_segment(
-    ob_polar(theta = 0, r = cos(theta)),
+    ob_point(cos(theta), 0),
     p,
-    label = paste0("sin(", 
-                   theta,  
-                   ") = ", 
-                   round(sin(theta), 2)),
-    color = my_colors[1],
-    linewidth = 0.5
+    label = trig_label("sin", sin(theta)),
+    color = trig_colors[1]
   ) +
-  # cos(theta)
   ob_segment(
     ob_point(0, sin(theta)),
-    ob_point(cos(theta), sin(theta)),
-    label = ob_label(
-      paste0(
-        "cos(",
-        theta,
-        ") = ",
-        round(cos(theta), 2)), vjust = 1),
-    color = my_colors[2],
-    linewidth = 0.5
+    p,
+    label = ob_label(trig_label("cos", cos(theta)), vjust = 1),
+    color = trig_colors[2]
   ) +
-  # tan(theta)
   ob_segment(
     p,
-    p + ob_polar(theta - 90, r = tan(theta)),
-    label = paste0(
-      "tan(",
-      theta,
-      ") = ",
-      round(tan(theta), 2)),
-    color = my_colors[3],
-    linewidth = 0.5
+    p + ob_polar(theta - 90, tan(theta)),
+    label = trig_label("tan", tan(theta)),
+    color = trig_colors[3]
   ) +
-  # sec(theta)
+  ob_segment(
+    p + ob_polar(theta + 90, 1 / tan(theta)),
+    p,
+    label = trig_label("cot", 1 / tan(theta)),
+    color = trig_colors[4]
+  ) +
   ob_segment(
     o,
-    ob_point(1 / cos(theta)),
-    label = ob_label(
-      label = paste0(
-        "sec(",
-        theta,
-        ") = ",
-        round(1 / cos(theta), 2)),
-      vjust = 1
-    ),
-    color = my_colors[5]
+    ob_point(1 / cos(theta), 0),
+    label = ob_label(trig_label("sec", 1 / cos(theta)), vjust = 1),
+    color = trig_colors[5]
   ) +
-  # cot(theta)
-  ob_segment(
-    p + ob_polar(theta + 90, r = 1 / tan(theta)),
-    p,
-    label = paste0(
-      "cot(",
-      theta,
-      ") = ",
-      round(1 / tan(theta), 2)),
-    color = my_colors[4],
-    linewidth = 0.5
-  ) +
-  # csc(theta)
   ob_segment(
     o,
     ob_point(0, 1 / sin(theta)),
-    label = paste0(
-      "csc(",
-      theta,
-      ") = ",
-      round(1 / sin(theta), 2)),
-    color = my_colors[6]
-  ) 
-   
+    label = trig_label("csc", 1 / sin(theta)),
+    color = trig_colors[6]
+  )
 ```
 
-![](angles_files/figure-html/fig-trig-1.png)
+![A unit circle with gray axes and a radius at 60 degrees, labeled r
+= 1. Colored segments show the six trigonometric functions: sine, the
+vertical drop from the end of the radius to the x-axis; cosine, the
+horizontal run from the y-axis to that point; tangent and cotangent, the
+two parts of the tangent line there; and secant and cosecant, where the
+tangent line crosses the x- and
+y-axes.](angles_files/figure-html/fig-trig-1.png)
 
-Figure 5: Trigonometric functions
+Figure 5: Trigonometric functions of 60° on a unit circle
 
-Benefits of using trigonometric functions with angles instead of numeric
-radians include:
-
-- Angle metric conversions are handled automatically.
-- Under the hood, the `cospi`, `sinpi`, and `tanpi` functions are used
-  to get the rounding right on key locations (e.g., 90 degrees, 180
-  degrees)
-
-For example, `tan(pi)` is slightly off from its true value of 0.
+Two things make angles easier than numbers here. Units are converted for
+you, so `sin(degree(30))` needs no `* pi / 180`. And the functions are
+exact where it matters: they use
+[`cospi()`](https://rdrr.io/r/base/Trig.html),
+[`sinpi()`](https://rdrr.io/r/base/Trig.html), and
+[`tanpi()`](https://rdrr.io/r/base/Trig.html), so a half turn gives
+exactly 0, where `tan(pi)` is slightly off:
 
 ``` r
 
 tan(pi)
 #> [1] -1.224647e-16
-```
-
-By contrast, `tan(radian(pi))` rounds to 0 exactly.
-
-``` r
-
 tan(radian(pi))
 #> [1] 0
 ```
 
-## Retrieving the underlying data from a `ob_angle` object
+## Angles in diagrams
 
-Angles created with the `degree`, `radian`, or `turn` function are
-`ob_angle` objects. The `ob_angle` function exists but is not meant to
-be used directly. Its underlying data is a vector of numeric data
-representing the number of turns. The underlying turn data from any
-`ob_angle` object can be extracted with the `c` function (or with the
-[`S7::S7_data`](https://rconsortium.github.io/S7/reference/S7_data.html)
-function).
+[`ob_polar()`](https://wjschne.github.io/ggdiagram/reference/ob_point.md)
+makes a point from an angle and a distance from the origin, and a
+point’s `@theta` is its angle from the origin:
 
 ``` r
 
-theta <- degree(c(0,180,360, 720))
-# Degrees range: 0<= degree < 360
+ob_polar(degree(30), r = 2)
+#> ── <ob_polar> 
+#> # A tibble: 1 × 2
+#>       x     y
+#>   <dbl> <dbl>
+#> 1  1.73     1
+ob_point(1, 1)@theta
+#> [1] "0.25π"
+```
+
+Text turned by more than a quarter turn reads upside down. `@upright`
+turns such angles by a half turn, so text set at them is never upside
+down. Here each label is turned to lie along its ray:
+
+``` r
+
+rays <- degree(seq(0, 330, 30))
+ggdiagram(font_family = my_font, font_size = 16) +
+  ob_segment(ob_point(0, 0), ob_polar(rays, 1), color = my_colors[1]) +
+  ob_label(
+    as.character(rays),
+    center = ob_polar(rays, 1.2),
+    angle = rays@upright,
+    color = my_colors[2]
+  )
+```
+
+![Twelve rays from a center, every 30 degrees, each with a label lying
+along it, such as 30° and 150°. No label is upside
+down.](angles_files/figure-html/fig-upright-1.png)
+
+Figure 6: Labels turned along rays with `@upright`
+
+Shapes take angles too: the `angle` of a rectangle, ellipse, or regular
+polygon turns it, an arc runs from `start` to `end`,
+[`place()`](https://wjschne.github.io/ggdiagram/reference/place.md) puts
+one shape beside another in the direction `where`, and
+[`rotate()`](https://wjschne.github.io/ggdiagram/reference/rotate.md)
+turns any shape about a point. See the
+[arcs](https://wjschne.github.io/ggdiagram/articles/arcwedges.md) and
+[transformations](https://wjschne.github.io/ggdiagram/articles/transformations.md)
+articles.
+
+## The number inside an angle
+
+An `ob_angle` is a number of turns, with a unit for printing. `@degree`
+and the other unit properties give the size within one turn, while
+[`c()`](https://rdrr.io/r/base/c.html) and
+[`as.numeric()`](https://rdrr.io/r/base/numeric.html) give the turns as
+stored, which can be more than one:
+
+``` r
+
+theta <- degree(c(0, 180, 360, 720))
 theta@degree
 #> [1]   0 180   0   0
-# Underlying data in turns
 c(theta)
-#> [1] 0.0 0.5 1.0 2.0
-# Alternative method of extracting data
-S7::S7_data(theta)
 #> [1] 0.0 0.5 1.0 2.0
 ```

@@ -30,7 +30,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggdiagram</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -61,7 +61,7 @@
     <li><a class="dropdown-item" href="../articles/angles.html">Angles</a></li>
     <li><a class="dropdown-item" href="../articles/transformations.html">Transformations</a></li>
     <li><a class="dropdown-item" href="../articles/automation.html">Repetition and Automation</a></li>
-    <li><a class="dropdown-item" href="../articles/colors.html">Colors, Shadings, and Patterns</a></li>
+    <li><a class="dropdown-item" href="../articles/colors.html">Colors, Shades, Patterns, and Shadows</a></li>
     <li><a class="dropdown-item" href="../articles/styles.html">Styles</a></li>
     <li><a class="dropdown-item" href="../articles/equations.html">Equations with LaTeX</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -99,20 +99,19 @@
 
 
 
-    <section class="section level2"><h2 id="setup">Setup<a class="anchor" aria-label="anchor" href="#setup"></a>
+    <p>Angles are everywhere in a diagram: the direction of a point from a center, how far a shape is turned, where an arc starts and ends, which side of a shape another is placed on, and how a label is tilted. ggdiagram keeps angles as <code>ob_angle</code> objects, which can be made, printed, and combined in degrees, radians, or turns, and which take care of the conversions between them. This article shows how to make angles, do arithmetic and trigonometry with them, and use them to place things.</p>
+<section class="section level2"><h2 id="setup">Setup<a class="anchor" aria-label="anchor" href="#setup"></a>
 </h2>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/wjschne/ggdiagram" class="external-link">ggdiagram</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://wilkelab.org/ggtext/" class="external-link">ggtext</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://teunbrand.github.io/ggarrow/" class="external-link">ggarrow</a></span><span class="op">)</span></span>
-<span><span class="va">my_font</span> <span class="op">&lt;-</span> <span class="st">"Roboto Condensed"</span></span></code></pre></div>
+<span></span>
+<span><span class="va">my_colors</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#2B748E"</span>, <span class="st">"#A41E35"</span>, <span class="st">"#AD7422"</span><span class="op">)</span></span></code></pre></div>
 </div>
-</section><section class="section level2"><h2 id="angles">Angles<a class="anchor" aria-label="anchor" href="#angles"></a>
+</section><section class="section level2"><h2 id="making-angles">Making angles<a class="anchor" aria-label="anchor" href="#making-angles"></a>
 </h2>
-<p>Angles have different kinds of units associated with them: turns (1 turn = one full rotation a circle), degrees (1 turn = 360 degrees), and radians (1 turn = <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>π</mi></mrow><annotation encoding="application/x-tex">2\pi</annotation></semantics></math> = <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>).</p>
+<p>An angle can be measured in turns (1 turn is one full rotation of a circle), degrees (1 turn = 360°), or radians (1 turn = 2π = τ).</p>
 <p>I like π just fine, but I agree with Michael Hartl’s <a href="https://tauday.com/tau-manifesto" class="external-link">Tau Manifesto</a> that we would have been better off if we had recognized that the number of radians to complete a full turn of a circle (τ = 2π ≈ 6.283185) is more fundamental than the number of radians to complete a half turn (π).</p>
 <table class="table caption-top">
 <thead><tr class="header">
@@ -160,51 +159,40 @@
 </table>
 <div class="cell">
 <details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">theta</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>,<span class="fl">330</span>, <span class="fl">30</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">angle_types</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Turns"</span>, <span class="st">"Radians"</span>, <span class="st">"Degrees"</span><span class="op">)</span></span>
-<span><span class="va">theta_list</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">turn</span>, <span class="va">radian</span>, <span class="va">degree</span><span class="op">)</span>, \<span class="op">(</span><span class="va">.a</span><span class="op">)</span> <span class="fu">.a</span><span class="op">(</span><span class="va">theta</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">theta</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">330</span>, <span class="fl">30</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">units</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"turn"</span>, <span class="st">"radian"</span>, <span class="st">"degree"</span><span class="op">)</span></span>
+<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0.75</span>, <span class="fl">0.5</span><span class="op">)</span></span>
+<span><span class="va">ring_fill</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#C6DAE1"</span>, <span class="st">"#AAC7D2"</span>, <span class="st">"#8EB4C3"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_point.html">ob_polar</a></span><span class="op">(</span><span class="va">theta</span>, r <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span></span>
-<span></span>
-<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0.5</span>, length.out <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">angle_types</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">my_shades</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fu">tinter</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/tinter/man/tinter.html" class="external-link">tinter</a></span><span class="op">(</span><span class="st">"royalblue"</span>, </span>
-<span>                            steps <span class="op">=</span> <span class="fl">7</span>, </span>
-<span>                            direction <span class="op">=</span> <span class="st">"tints"</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">angle_types</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html" class="external-link">coord_equal</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_void</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span></span>
-<span>    center <span class="op">=</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>    radius <span class="op">=</span> <span class="va">r</span>,</span>
-<span>    fill <span class="op">=</span> <span class="va">my_shades</span>,</span>
-<span>    color <span class="op">=</span> <span class="cn">NA</span>,</span>
-<span>    linewidth <span class="op">=</span> <span class="fl">0.25</span></span>
-<span>  <span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/ob_segment.html">ob_segment</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">p</span>, linewidth <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">purrr</span><span class="fu">::</span><span class="fu"><a href="https://purrr.tidyverse.org/reference/pmap.html" class="external-link">pmap</a></span><span class="op">(</span></span>
-<span>    .l <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">r</span>, <span class="va">theta_list</span>, <span class="va">my_shades</span><span class="op">)</span>, </span>
-<span>    .f <span class="op">=</span> \<span class="op">(</span><span class="va">rs</span>, <span class="va">ts</span>, <span class="va">ss</span><span class="op">)</span> <span class="op">{</span></span>
-<span>      <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span>radius <span class="op">=</span> <span class="va">rs</span> <span class="op">-</span> <span class="fl">1</span><span class="op">/</span><span class="fl">8</span><span class="op">)</span><span class="op">@</span><span class="va">point_at</span><span class="op">(</span><span class="va">ts</span><span class="op">)</span><span class="op">@</span><span class="va">label</span><span class="op">(</span><span class="va">ts</span>, fill <span class="op">=</span> <span class="va">ss</span>, size <span class="op">=</span> <span class="fl">16</span><span class="op">)</span><span class="op">@</span><span class="va">geom</span><span class="op">(</span>family <span class="op">=</span> <span class="va">my_font</span><span class="op">)</span></span>
-<span>      <span class="op">}</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">0</span>, y <span class="op">=</span> <span class="va">r</span> <span class="op">-</span> <span class="fl">1</span> <span class="op">/</span> <span class="fl">18</span><span class="op">)</span><span class="op">@</span><span class="va">label</span><span class="op">(</span><span class="va">angle_types</span>, </span>
-<span>                               fill <span class="op">=</span> <span class="va">my_shades</span>, </span>
-<span>                               fontface <span class="op">=</span> <span class="st">"bold"</span>, </span>
-<span>                               family <span class="op">=</span> <span class="va">my_font</span>,</span>
-<span>                               size <span class="op">=</span> <span class="fl">16</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">16</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span>radius <span class="op">=</span> <span class="va">r</span>, fill <span class="op">=</span> <span class="va">ring_fill</span>, color <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/ob_segment.html">ob_segment</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="../reference/ob_point.html">ob_polar</a></span><span class="op">(</span><span class="va">theta</span>, <span class="fl">1</span><span class="op">)</span>, linewidth <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/ob_label.html">ob_label</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">theta</span>, type <span class="op">=</span> <span class="st">"turn"</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">theta</span>, type <span class="op">=</span> <span class="st">"radian"</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">theta</span>, type <span class="op">=</span> <span class="st">"degree"</span><span class="op">)</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    center <span class="op">=</span> <span class="fu"><a href="../reference/bind.html">bind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>      <span class="fu"><a href="../reference/ob_point.html">ob_polar</a></span><span class="op">(</span><span class="va">theta</span>, <span class="va">r</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">-</span> <span class="fl">0.125</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="../reference/ob_point.html">ob_polar</a></span><span class="op">(</span><span class="va">theta</span>, <span class="va">r</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">-</span> <span class="fl">0.125</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="../reference/ob_point.html">ob_polar</a></span><span class="op">(</span><span class="va">theta</span>, <span class="va">r</span><span class="op">[</span><span class="fl">3</span><span class="op">]</span> <span class="op">-</span> <span class="fl">0.125</span><span class="op">)</span></span>
+<span>    <span class="op">)</span><span class="op">)</span>,</span>
+<span>    fill <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="va">ring_fill</span>, each <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">theta</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    size <span class="op">=</span> <span class="fl">13</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
 </details><div class="cell-output-display">
-<div id="fig-angles" class="quarto-float quarto-figure quarto-figure-center">
+<div id="fig-angles" class="quarto-float quarto-figure quarto-figure-center" alt="Three nested disks in shades of blue, cut into twelve slices by rays every 30 degrees. Each ray is labeled with its angle in turns on the outer ring, in radians on the middle ring, and in degrees on the inner ring.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-angles-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="angles_files/figure-html/fig-angles-1.png" width="768">
+<img src="angles_files/figure-html/fig-angles-1.png" alt="Three nested disks in shades of blue, cut into twelve slices by rays every 30 degrees. Each ray is labeled with its angle in turns on the outer ring, in radians on the middle ring, and in degrees on the inner ring." width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-angles-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 1: Angle Metrics
+Figure 1: The same twelve angles in turns, radians, and degrees
 </figcaption></figure>
 </div>
 </div>
 </div>
-<p>One can create equivalent angles with any of the three metrics.</p>
+<p><code><a href="../reference/ob_angle.html">degree()</a></code>, <code><a href="../reference/ob_angle.html">radian()</a></code>, and <code><a href="../reference/ob_angle.html">turn()</a></code> each make an angle from a number in their own unit. These are the same right angle:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fl">90</span><span class="op">)</span></span>
@@ -214,113 +202,98 @@ Figure 1: Angle Metrics
 <span><span class="fu"><a href="../reference/ob_angle.html">radian</a></span><span class="op">(</span><span class="va">pi</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "0.5π"</span></span></code></pre></div>
 </div>
-<p>Although these methods have convenient printing, under the hood they are <code>ob_angle</code> objects can retrieve angles in any of the the three metrics.</p>
+<p>Angles can also be named by the compass (<code>"north"</code>, <code>"southwest"</code>, <code>"east-northeast"</code>) or by side (<code>"above"</code>, <code>"left"</code>, <code>"top right"</code>):</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ob_angle.html">radian</a></span><span class="op">(</span><span class="va">pi</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "π"</span></span>
-<span><span class="fu"><a href="../reference/ob_angle.html">radian</a></span><span class="op">(</span><span class="va">pi</span><span class="op">)</span><span class="op">@</span><span class="va">degree</span></span>
-<span><span class="co">#&gt; [1] 180</span></span>
-<span><span class="fu"><a href="../reference/ob_angle.html">radian</a></span><span class="op">(</span><span class="va">pi</span><span class="op">)</span><span class="op">@</span><span class="va">turn</span></span>
-<span><span class="co">#&gt; [1] 0.5</span></span>
-<span></span>
-<span><span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fl">180</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "180°"</span></span>
-<span><span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fl">180</span><span class="op">)</span><span class="op">@</span><span class="va">turn</span></span>
-<span><span class="co">#&gt; [1] 0.5</span></span>
-<span><span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fl">180</span><span class="op">)</span><span class="op">@</span><span class="va">radian</span></span>
-<span><span class="co">#&gt; [1] 3.141593</span></span>
-<span></span>
-<span><span class="fu"><a href="../reference/ob_angle.html">turn</a></span><span class="op">(</span><span class="fl">0.5</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] ".50"</span></span>
-<span><span class="fu"><a href="../reference/ob_angle.html">turn</a></span><span class="op">(</span><span class="fl">0.5</span><span class="op">)</span><span class="op">@</span><span class="va">radian</span></span>
-<span><span class="co">#&gt; [1] 3.141593</span></span>
-<span><span class="fu"><a href="../reference/ob_angle.html">turn</a></span><span class="op">(</span><span class="fl">0.5</span><span class="op">)</span><span class="op">@</span><span class="va">degree</span></span>
-<span><span class="co">#&gt; [1] 180</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"north"</span>, <span class="st">"southwest"</span>, <span class="st">"above right"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "90°"  "225°" "45°"</span></span></code></pre></div>
 </div>
-</section><section class="section level2"><h2 id="character-printing">Character Printing<a class="anchor" aria-label="anchor" href="#character-printing"></a>
+<p>Wherever ggdiagram asks for an angle (e.g., the <code>angle</code> of a shape, the <code>where</code> of <code><a href="../reference/place.html">place()</a></code>, or the <code>start</code> of an arc), it also takes a plain number, read as degrees, or one of these names.</p>
+</section><section class="section level2"><h2 id="converting-between-units">Converting between units<a class="anchor" aria-label="anchor" href="#converting-between-units"></a>
 </h2>
-<p>For labeling, sometimes is convenient to convert angles to text:</p>
+<p>An angle prints in the unit it was made in, but <code>@degree</code>, <code>@radian</code>, and <code>@turn</code> give its size in any unit, as a number:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fl">90</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "90°"</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_angle.html">turn</a></span><span class="op">(</span><span class="fl">0.25</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] ".25"</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_angle.html">radian</a></span><span class="op">(</span><span class="fl">0.5</span> <span class="op">*</span> <span class="va">pi</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "0.5π"</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fl">270</span><span class="op">)</span></span>
+<span><span class="va">a</span><span class="op">@</span><span class="va">degree</span></span>
+<span><span class="co">#&gt; [1] 270</span></span>
+<span><span class="va">a</span><span class="op">@</span><span class="va">radian</span></span>
+<span><span class="co">#&gt; [1] 4.712389</span></span>
+<span><span class="va">a</span><span class="op">@</span><span class="va">turn</span></span>
+<span><span class="co">#&gt; [1] 0.75</span></span></code></pre></div>
 </div>
-<section class="level2"><h3 id="angle-metric-conversions">Angle Metric Conversions<a class="anchor" aria-label="anchor" href="#angle-metric-conversions"></a>
-</h3>
-<p>Any of the metrics can be converted to any other:</p>
+<p><code><a href="../reference/ob_angle.html">degree()</a></code>, <code><a href="../reference/ob_angle.html">radian()</a></code>, and <code><a href="../reference/ob_angle.html">turn()</a></code> convert an angle to their unit:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span>degree <span class="op">=</span> <span class="fl">270</span><span class="op">)</span></span>
-<span><span class="va">a</span></span>
-<span><span class="co">#&gt; [1] "270°"</span></span>
-<span><span class="fu"><a href="../reference/ob_angle.html">radian</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/ob_angle.html">radian</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "1.5π"</span></span>
 <span><span class="fu"><a href="../reference/ob_angle.html">turn</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] ".75"</span></span></code></pre></div>
 </div>
-</section></section><section class="section level2"><h2 id="arithmetic-operations">Arithmetic Operations<a class="anchor" aria-label="anchor" href="#arithmetic-operations"></a>
-</h2>
-<p>Angles can be added, subtracted, multiplied, and divided. The underlying value stored can be any real number (in turn units), but degrees, radians, and turns are always displayed as between −1 and +1 turns, ±360 degrees, or ±2π radians.</p>
-<p>30° + 60° = 90°</p>
+<p>For labels, <code><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character()</a></code> writes an angle as text. <code>type</code> chooses the unit, and <code>digits</code> the number of decimal places:</p>
 <div class="cell">
-<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">make_angles</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">a</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">80</span>, <span class="fl">300</span><span class="op">)</span>, </span>
-<span>                        <span class="va">r</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.2</span>, <span class="fl">0.3</span><span class="op">)</span>, </span>
-<span>                        <span class="va">label_adjust</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>,<span class="fl">0</span>,<span class="fl">0</span><span class="op">)</span>, </span>
-<span>                        <span class="va">multiplier</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.4</span>,<span class="fl">1.4</span>,<span class="fl">1.4</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
-<span><span class="va">start_angles</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>,<span class="va">a</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">end_angles</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">a</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span>, <span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span><span class="op">)</span><span class="op">@</span><span class="va">degree</span><span class="op">)</span><span class="op">)</span></span>
+<div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "270°"</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">a</span>, type <span class="op">=</span> <span class="st">"radian"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "1.5π"</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fl">33.33</span><span class="op">)</span>, digits <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "33.3°"</span></span></code></pre></div>
+</div>
+</section><section class="section level2"><h2 id="arithmetic">Arithmetic<a class="anchor" aria-label="anchor" href="#arithmetic"></a>
+</h2>
+<p>Angles can be added, subtracted, multiplied, and divided. A number combined with an angle is read in the angle’s unit:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fl">30</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fl">60</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "90°"</span></span>
+<span><span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fl">30</span><span class="op">)</span> <span class="op">+</span> <span class="fl">10</span></span>
+<span><span class="co">#&gt; [1] "40°"</span></span>
+<span><span class="fu"><a href="../reference/ob_angle.html">radian</a></span><span class="op">(</span><span class="va">pi</span><span class="op">)</span> <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="va">pi</span></span>
+<span><span class="co">#&gt; [1] "1.5π"</span></span>
+<span><span class="fu"><a href="../reference/ob_angle.html">turn</a></span><span class="op">(</span><span class="fl">0.1</span><span class="op">)</span> <span class="op">+</span> <span class="fl">0.2</span></span>
+<span><span class="co">#&gt; [1] ".30"</span></span>
+<span><span class="fl">2</span> <span class="op">*</span> <span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fl">20</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "40°"</span></span></code></pre></div>
+</div>
+<p>The function below draws two angles end to end, and their sum.</p>
+<div class="cell">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">draw_sum</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">a</span>, <span class="va">r</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.12</span>, <span class="fl">0.24</span>, <span class="fl">0.36</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">start</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">a</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">end</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">a</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">sizes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">end</span> <span class="op">-</span> <span class="va">start</span><span class="op">)</span></span>
+<span>  <span class="va">sizes</span><span class="op">[</span><span class="fl">3</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">sizes</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="st">" + "</span>, <span class="va">sizes</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>, <span class="st">" = "</span>, <span class="va">sizes</span><span class="op">[</span><span class="fl">3</span><span class="op">]</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">arc_labels</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">end_angles</span> <span class="op">-</span> <span class="va">start_angles</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">mycolors</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"firebrick4"</span>, <span class="st">"royalblue3"</span>, <span class="st">"orchid4"</span><span class="op">)</span></span>
-<span></span>
-<span></span>
-<span><span class="va">arc_labels</span><span class="op">[</span><span class="fl">3</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">arc_labels</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>,</span>
-<span>                        <span class="st">" + "</span>, </span>
-<span>                        <span class="va">arc_labels</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>,</span>
-<span>                        <span class="st">" = "</span>, </span>
-<span>                        <span class="va">arc_labels</span><span class="op">[</span><span class="fl">3</span><span class="op">]</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">arcs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_arc.html">ob_arc</a></span><span class="op">(</span>radius <span class="op">=</span> <span class="va">r</span>, </span>
-<span>      start <span class="op">=</span> <span class="va">start_angles</span>, </span>
-<span>      end <span class="op">=</span> <span class="va">end_angles</span>,</span>
-<span>      label <span class="op">=</span> <span class="fu"><a href="../reference/ob_label.html">ob_label</a></span><span class="op">(</span><span class="va">arc_labels</span>, </span>
-<span>                       color <span class="op">=</span> <span class="va">mycolors</span>, </span>
-<span>                       family <span class="op">=</span> <span class="va">my_font</span><span class="op">)</span>,</span>
-<span>      linewidth <span class="op">=</span> <span class="fl">0.25</span>,</span>
+<span>  <span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">16</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="../reference/ob_arc.html">ob_arc</a></span><span class="op">(</span></span>
+<span>      radius <span class="op">=</span> <span class="va">r</span>,</span>
+<span>      start <span class="op">=</span> <span class="va">start</span>,</span>
+<span>      end <span class="op">=</span> <span class="va">end</span>,</span>
+<span>      label <span class="op">=</span> <span class="fu"><a href="../reference/ob_label.html">ob_label</a></span><span class="op">(</span><span class="va">sizes</span>, color <span class="op">=</span> <span class="va">my_colors</span><span class="op">)</span>,</span>
+<span>      arrow_head <span class="op">=</span> <span class="fu"><a href="../reference/arrowhead.html">arrowhead</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>      length_head <span class="op">=</span> <span class="fl">10</span>,</span>
-<span>      arrow_head <span class="op">=</span>  <span class="fu"><a href="../reference/arrowhead.html">arrowhead</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>      color <span class="op">=</span> <span class="va">mycolors</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_void</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html" class="external-link">coord_equal</a></span><span class="op">(</span><span class="op">)</span>  <span class="op">+</span></span>
-<span>  <span class="va">arcs</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/ob_segment.html">ob_segment</a></span><span class="op">(</span></span>
-<span>    p1 <span class="op">=</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="op">)</span>, </span>
-<span>    p2 <span class="op">=</span> <span class="fu"><a href="../reference/ob_point.html">ob_polar</a></span><span class="op">(</span>theta <span class="op">=</span> <span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>,<span class="va">a</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>,<span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, r <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, </span>
-<span>    length_head <span class="op">=</span> <span class="fl">5</span>,</span>
-<span>    linewidth <span class="op">=</span> <span class="fl">0.75</span>,</span>
-<span>    arrow_head <span class="op">=</span>  <span class="fu"><a href="../reference/arrowhead.html">arrowhead</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>    color <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"firebrick"</span>, <span class="st">"firebrick"</span>, <span class="st">"royalblue"</span><span class="op">)</span><span class="op">)</span> </span>
+<span>      linewidth <span class="op">=</span> <span class="fl">0.25</span>,</span>
+<span>      color <span class="op">=</span> <span class="va">my_colors</span></span>
+<span>    <span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="../reference/ob_segment.html">ob_segment</a></span><span class="op">(</span></span>
+<span>      <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="../reference/ob_point.html">ob_polar</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">a</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span>,</span>
+<span>      arrow_head <span class="op">=</span> <span class="fu"><a href="../reference/arrowhead.html">arrowhead</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>      length_head <span class="op">=</span> <span class="fl">5</span>,</span>
+<span>      linewidth <span class="op">=</span> <span class="fl">0.75</span>,</span>
+<span>      color <span class="op">=</span> <span class="va">my_colors</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span><span class="op">]</span></span>
+<span>    <span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 </details>
 </div>
 <div class="cell">
-<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">make_angles</span><span class="op">(</span>a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">30</span>, <span class="fl">60</span><span class="op">)</span>, </span>
-<span>            r <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.12</span>, <span class="fl">0.24</span>, <span class="fl">0.36</span><span class="op">)</span>, </span>
-<span>            multiplier <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.5</span>, <span class="fl">1.5</span>, <span class="fl">1.5</span><span class="op">)</span><span class="op">)</span> </span></code></pre></div>
-</details><div class="cell-output-display">
-<div id="fig-3060" class="quarto-float quarto-figure quarto-figure-center">
+<div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">draw_sum</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">30</span>, <span class="fl">60</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div id="fig-3060" class="quarto-float quarto-figure quarto-figure-center" alt="Three arrows from a common center, at 0, 30, and 90 degrees. Small arcs mark the 30-degree angle and the 60-degree angle after it, and a larger arc marks their sum, labeled 30° + 60° = 90°.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-3060-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="angles_files/figure-html/fig-3060-1.png" width="672">
+<img src="angles_files/figure-html/fig-3060-1.png" alt="Three arrows from a common center, at 0, 30, and 90 degrees. Small arcs mark the 30-degree angle and the 60-degree angle after it, and a larger arc marks their sum, labeled 30° + 60° = 90°." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-3060-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure 2: 30° + 60° = 90°
@@ -328,43 +301,21 @@ Figure 2: 30° + 60° = 90°
 </div>
 </div>
 </div>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fl">30</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fl">60</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "90°"</span></span></code></pre></div>
-</div>
-<p>Adding a number to the degree class assumes the number is in the degree metric.</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fl">30</span><span class="op">)</span> <span class="op">+</span> <span class="fl">10</span></span>
-<span><span class="co">#&gt; [1] "40°"</span></span></code></pre></div>
-</div>
-<p>Likewise, adding a number to a radian (or an angle by default) makes a radian:</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ob_angle.html">radian</a></span><span class="op">(</span><span class="va">pi</span><span class="op">)</span> <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="va">pi</span></span>
-<span><span class="co">#&gt; [1] "1.5π"</span></span></code></pre></div>
-</div>
-<p>Turns work the same way:</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ob_angle.html">turn</a></span><span class="op">(</span><span class="fl">0.1</span><span class="op">)</span> <span class="op">+</span> <span class="fl">0.2</span></span>
-<span><span class="co">#&gt; [1] ".30"</span></span></code></pre></div>
-</div>
-<p>When degrees are outside the range of ±360, they recalculate:</p>
+<p>An angle’s size is kept as any number of turns, but it prints as less than one full turn, so going past 360° starts over at 0°:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msup><mn>80</mn><mo>∘</mo></msup><mo>+</mo><msup><mn>300</mn><mo>∘</mo></msup></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msup><mn>380</mn><mo>∘</mo></msup></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msup><mn>380</mn><mo>∘</mo></msup><mo>−</mo><msup><mn>360</mn><mo>∘</mo></msup></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msup><mn>20</mn><mo>∘</mo></msup></mtd></mtr></mtable><annotation encoding="application/x-tex">
 \begin{aligned}
-80^{\circ} + 300^\circ &amp;= 380^\circ\\
-&amp;= 380^\circ-360^\circ\\
-&amp;=20^\circ\end{aligned}
+80^\circ + 300^\circ &amp;= 380^\circ\\
+&amp;= 380^\circ - 360^\circ\\
+&amp;= 20^\circ
+\end{aligned}
 </annotation></semantics></math></p>
 <div class="cell">
-<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">make_angles</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">80</span>, <span class="fl">300</span><span class="op">)</span><span class="op">)</span> </span></code></pre></div>
-</details><div class="cell-output-display">
-<div id="fig-80300" class="quarto-float quarto-figure quarto-figure-center">
+<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">draw_sum</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">80</span>, <span class="fl">300</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div id="fig-80300" class="quarto-float quarto-figure quarto-figure-center" alt="Arrows at 0, 80, and 20 degrees from a common center. An arc marks 80 degrees, a second arc goes on another 300 degrees, past a full turn, and the outer arc, labeled 80° + 300° = 20°, goes all the way around and stops at 20 degrees.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-80300-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="angles_files/figure-html/fig-80300-1.png" width="672">
+<img src="angles_files/figure-html/fig-80300-1.png" alt="Arrows at 0, 80, and 20 degrees from a common center. An arc marks 80 degrees, a second arc goes on another 300 degrees, past a full turn, and the outer arc, labeled 80° + 300° = 20°, goes all the way around and stops at 20 degrees." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-80300-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure 3: 80° + 300° = 380° = 20°
@@ -373,22 +324,18 @@ Figure 3: 80° + 300° = 380° = 20°
 </div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fl">80</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fl">300</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "20°"</span></span></code></pre></div>
 </div>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><msup><mn>20</mn><mo>∘</mo></msup><mo>−</mo><msup><mn>40</mn><mo>∘</mo></msup></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><mi>−</mi><msup><mn>20</mn><mo>∘</mo></msup></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msup><mn>340</mn><mo>∘</mo></msup></mtd></mtr></mtable><annotation encoding="application/x-tex">
-\begin{aligned}
-20^\circ - 40^\circ &amp;= -20^\circ\\&amp;=340^\circ
-\end{aligned}
-</annotation></semantics></math></p>
+<p>Below 0°, an angle is negative:</p>
 <div class="cell">
-<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">make_angles</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">40</span>, <span class="op">-</span><span class="fl">60</span><span class="op">)</span><span class="op">)</span> </span></code></pre></div>
-</details><div class="cell-output-display">
-<div id="fig-neg" class="quarto-float quarto-figure quarto-figure-center">
+<div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">draw_sum</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">40</span>, <span class="op">-</span><span class="fl">60</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div id="fig-neg" class="quarto-float quarto-figure quarto-figure-center" alt="Arrows at 0, 40, and minus 20 degrees from a common center. An arc marks 40 degrees, a second arc turns back 60 degrees, clockwise, and a third, labeled 40° + −60° = −20°, turns clockwise from 0 to minus 20 degrees.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-neg-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="angles_files/figure-html/fig-neg-1.png" width="672">
+<img src="angles_files/figure-html/fig-neg-1.png" alt="Arrows at 0, 40, and minus 20 degrees from a common center. An arc marks 40 degrees, a second arc turns back 60 degrees, clockwise, and a third, labeled 40° + −60° = −20°, turns clockwise from 0 to minus 20 degrees." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-neg-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure 4: 40° − 60° = −20°
@@ -397,46 +344,44 @@ Figure 4: 40° − 60° = −20°
 </div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fl">40</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fl">60</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "−20°"</span></span></code></pre></div>
 </div>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>⋅</mo><msup><mn>20</mn><mo>∘</mo></msup><mo>=</mo><msup><mn>40</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">
-2\cdot20^\circ=40^\circ
-</annotation></semantics></math></p>
+<p><code>@positive</code> gives the same direction as a positive angle, and <code>@negative</code> as a negative one:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="op">-</span><span class="fl">20</span><span class="op">)</span><span class="op">@</span><span class="va">positive</span></span>
+<span><span class="co">#&gt; [1] "340°"</span></span>
+<span><span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fl">340</span><span class="op">)</span><span class="op">@</span><span class="va">negative</span></span>
+<span><span class="co">#&gt; [1] "−20°"</span></span></code></pre></div>
+</div>
+<p>Angles in different units can be combined. The result has the unit of the first angle, and dividing one angle by another gives how many times the second fits in the first:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fl">30</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="../reference/ob_angle.html">radian</a></span><span class="op">(</span><span class="va">pi</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "210°"</span></span>
+<span><span class="fu"><a href="../reference/ob_angle.html">radian</a></span><span class="op">(</span><span class="va">pi</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fl">30</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "1.17π"</span></span>
+<span><span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fl">90</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fl">30</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 3</span></span></code></pre></div>
+</div>
+<p>Two angles cannot be multiplied, because the result would not be an angle. Multiply an angle by a number instead.</p>
+</section><section class="section level2"><h2 id="comparing-angles">Comparing angles<a class="anchor" aria-label="anchor" href="#comparing-angles"></a>
+</h2>
+<p>Angles can be compared whatever their units:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fl">2</span> <span class="op">*</span> <span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fl">20</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "40°"</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fl">45</span><span class="op">)</span> <span class="op">==</span> <span class="fu"><a href="../reference/ob_angle.html">turn</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="fl">8</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] TRUE</span></span>
+<span><span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fl">30</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fu"><a href="../reference/ob_angle.html">radian</a></span><span class="op">(</span><span class="va">pi</span> <span class="op">/</span> <span class="fl">4</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
 </div>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mn>2</mn><mo>⋅</mo><mn>180</mn></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msup><mn>360</mn><mo>∘</mo></msup></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mo>=</mo><msup><mn>0</mn><mo>∘</mo></msup></mtd></mtr></mtable><annotation encoding="application/x-tex">
-\begin{aligned}
-2\cdot180 &amp;= 360^\circ\\&amp;=0^\circ
-\end{aligned}
-</annotation></semantics></math></p>
+</section><section class="section level2"><h2 id="trigonometry">Trigonometry<a class="anchor" aria-label="anchor" href="#trigonometry"></a>
+</h2>
+<p><code><a href="https://rdrr.io/r/base/Trig.html" class="external-link">cos()</a></code>, <code><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin()</a></code>, and <code><a href="https://rdrr.io/r/base/Trig.html" class="external-link">tan()</a></code> take angles in any unit:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fl">2</span> <span class="op">*</span> <span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fl">180</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "0°"</span></span></code></pre></div>
-</div>
-<section class="level2"><h3 id="positive-and-negative-angles">Positive and Negative Angles<a class="anchor" aria-label="anchor" href="#positive-and-negative-angles"></a>
-</h3>
-<p>You can ensure that an angle is always positive or negative with the <code>@positive</code> and <code>@negative</code> attributes.</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Display a negative angle as a positive angle</span></span>
-<span><span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="op">-</span><span class="fl">30</span><span class="op">)</span><span class="op">@</span><span class="va">positive</span></span>
-<span><span class="co">#&gt; [1] "330°"</span></span>
-<span></span>
-<span><span class="co"># Display a positive angle as a negative angle</span></span>
-<span><span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fl">330</span><span class="op">)</span><span class="op">@</span><span class="va">negative</span></span>
-<span><span class="co">#&gt; [1] "−30°"</span></span></code></pre></div>
-</div>
-</section></section><section class="section level2"><h2 id="trigonometry">Trigonometry<a class="anchor" aria-label="anchor" href="#trigonometry"></a>
-</h2>
-<p>The outputs of <code>degree</code>, <code>radian</code>, and <code>turn</code> can take the three standard trigonometric functions</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">theta</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fl">60</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">cos</a></span><span class="op">(</span><span class="va">theta</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.5</span></span>
@@ -446,153 +391,120 @@ Figure 4: 40° − 60° = −20°
 <span><span class="co">#&gt; [1] 1.732051</span></span></code></pre></div>
 </div>
 <div class="cell">
-<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb21"><pre class="downlit sourceCode r">
+<details class="code-fold"><summary>Code</summary><div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">o</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_point.html">ob_polar</a></span><span class="op">(</span><span class="va">theta</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">trig_colors</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#A41E35"</span>, <span class="st">"#2B748E"</span>, <span class="st">"#AD7422"</span>, <span class="st">"#5B6236"</span>, <span class="st">"#9E9597"</span>, <span class="st">"#000000"</span><span class="op">)</span></span>
+<span><span class="va">trig_label</span> <span class="op">&lt;-</span> \<span class="op">(</span><span class="va">fn</span>, <span class="va">value</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">fn</span>, <span class="st">"("</span>, <span class="va">theta</span>, <span class="st">") = "</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">value</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># # colors made this way:</span></span>
-<span><span class="co"># my_colors &lt;- purrr::map2_chr(</span></span>
-<span><span class="co">#   scico::scico(6, palette = "hawaii"),</span></span>
-<span><span class="co">#   c(0.01, 0.01, 0.01, 0.01, 0.15, 0.4),</span></span>
-<span><span class="co">#   tinter::darken</span></span>
-<span><span class="co"># )</span></span>
-<span></span>
-<span><span class="va">my_colors</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#8C0172"</span>, <span class="st">"#944046"</span>, <span class="st">"#9B7424"</span>, </span>
-<span>               <span class="st">"#8EB63B"</span>, <span class="st">"#53BD91"</span>, <span class="st">"#6C939A"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="cn">NA</span>, color <span class="op">=</span> <span class="st">"gray"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="co"># axes</span></span>
-<span>  <span class="fu"><a href="../reference/ob_line.html">ob_line</a></span><span class="op">(</span>intercept <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>       color <span class="op">=</span> <span class="st">"gray"</span>,</span>
-<span>       linewidth <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/ob_line.html">ob_line</a></span><span class="op">(</span>xintercept <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>       color <span class="op">=</span> <span class="st">"gray"</span>,</span>
-<span>       linewidth <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="co"># degree arc</span></span>
-<span>  <span class="fu"><a href="../reference/ob_arc.html">ob_arc</a></span><span class="op">(</span></span>
-<span>    end <span class="op">=</span> <span class="va">theta</span>,</span>
-<span>    radius <span class="op">=</span> <span class="fl">0.25</span>,</span>
-<span>    label <span class="op">=</span> <span class="va">theta</span>,</span>
-<span>    linewidth <span class="op">=</span> <span class="fl">0.2</span></span>
-<span>  <span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="co"># angle arrow</span></span>
+<span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">14</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span>color <span class="op">=</span> <span class="st">"gray"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/ob_line.html">ob_line</a></span><span class="op">(</span>intercept <span class="op">=</span> <span class="fl">0</span>, color <span class="op">=</span> <span class="st">"gray"</span>, linewidth <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/ob_line.html">ob_line</a></span><span class="op">(</span>xintercept <span class="op">=</span> <span class="fl">0</span>, color <span class="op">=</span> <span class="st">"gray"</span>, linewidth <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/ob_arc.html">ob_arc</a></span><span class="op">(</span>end <span class="op">=</span> <span class="va">theta</span>, radius <span class="op">=</span> <span class="fl">0.25</span>, label <span class="op">=</span> <span class="va">theta</span>, linewidth <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/connect.html">connect</a></span><span class="op">(</span><span class="va">o</span>, <span class="va">p</span>, label <span class="op">=</span> <span class="st">"*r* = 1"</span>, resect_head <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="co"># sin(theta)</span></span>
 <span>  <span class="fu"><a href="../reference/ob_segment.html">ob_segment</a></span><span class="op">(</span></span>
-<span>    <span class="fu"><a href="../reference/ob_point.html">ob_polar</a></span><span class="op">(</span>theta <span class="op">=</span> <span class="fl">0</span>, r <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">cos</a></span><span class="op">(</span><span class="va">theta</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">cos</a></span><span class="op">(</span><span class="va">theta</span><span class="op">)</span>, <span class="fl">0</span><span class="op">)</span>,</span>
 <span>    <span class="va">p</span>,</span>
-<span>    label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"sin("</span>, </span>
-<span>                   <span class="va">theta</span>,  </span>
-<span>                   <span class="st">") = "</span>, </span>
-<span>                   <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="va">theta</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    color <span class="op">=</span> <span class="va">my_colors</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>,</span>
-<span>    linewidth <span class="op">=</span> <span class="fl">0.5</span></span>
+<span>    label <span class="op">=</span> <span class="fu">trig_label</span><span class="op">(</span><span class="st">"sin"</span>, <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="va">theta</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    color <span class="op">=</span> <span class="va">trig_colors</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
 <span>  <span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="co"># cos(theta)</span></span>
 <span>  <span class="fu"><a href="../reference/ob_segment.html">ob_segment</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="va">theta</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">cos</a></span><span class="op">(</span><span class="va">theta</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="va">theta</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    label <span class="op">=</span> <span class="fu"><a href="../reference/ob_label.html">ob_label</a></span><span class="op">(</span></span>
-<span>      <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span></span>
-<span>        <span class="st">"cos("</span>,</span>
-<span>        <span class="va">theta</span>,</span>
-<span>        <span class="st">") = "</span>,</span>
-<span>        <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">cos</a></span><span class="op">(</span><span class="va">theta</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span>, vjust <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span>
-<span>    color <span class="op">=</span> <span class="va">my_colors</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>,</span>
-<span>    linewidth <span class="op">=</span> <span class="fl">0.5</span></span>
+<span>    <span class="va">p</span>,</span>
+<span>    label <span class="op">=</span> <span class="fu"><a href="../reference/ob_label.html">ob_label</a></span><span class="op">(</span><span class="fu">trig_label</span><span class="op">(</span><span class="st">"cos"</span>, <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">cos</a></span><span class="op">(</span><span class="va">theta</span><span class="op">)</span><span class="op">)</span>, vjust <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span>
+<span>    color <span class="op">=</span> <span class="va">trig_colors</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span></span>
 <span>  <span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="co"># tan(theta)</span></span>
 <span>  <span class="fu"><a href="../reference/ob_segment.html">ob_segment</a></span><span class="op">(</span></span>
 <span>    <span class="va">p</span>,</span>
-<span>    <span class="va">p</span> <span class="op">+</span> <span class="fu"><a href="../reference/ob_point.html">ob_polar</a></span><span class="op">(</span><span class="va">theta</span> <span class="op">-</span> <span class="fl">90</span>, r <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">tan</a></span><span class="op">(</span><span class="va">theta</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span></span>
-<span>      <span class="st">"tan("</span>,</span>
-<span>      <span class="va">theta</span>,</span>
-<span>      <span class="st">") = "</span>,</span>
-<span>      <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">tan</a></span><span class="op">(</span><span class="va">theta</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    color <span class="op">=</span> <span class="va">my_colors</span><span class="op">[</span><span class="fl">3</span><span class="op">]</span>,</span>
-<span>    linewidth <span class="op">=</span> <span class="fl">0.5</span></span>
+<span>    <span class="va">p</span> <span class="op">+</span> <span class="fu"><a href="../reference/ob_point.html">ob_polar</a></span><span class="op">(</span><span class="va">theta</span> <span class="op">-</span> <span class="fl">90</span>, <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">tan</a></span><span class="op">(</span><span class="va">theta</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    label <span class="op">=</span> <span class="fu">trig_label</span><span class="op">(</span><span class="st">"tan"</span>, <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">tan</a></span><span class="op">(</span><span class="va">theta</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    color <span class="op">=</span> <span class="va">trig_colors</span><span class="op">[</span><span class="fl">3</span><span class="op">]</span></span>
 <span>  <span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="co"># sec(theta)</span></span>
+<span>  <span class="fu"><a href="../reference/ob_segment.html">ob_segment</a></span><span class="op">(</span></span>
+<span>    <span class="va">p</span> <span class="op">+</span> <span class="fu"><a href="../reference/ob_point.html">ob_polar</a></span><span class="op">(</span><span class="va">theta</span> <span class="op">+</span> <span class="fl">90</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">tan</a></span><span class="op">(</span><span class="va">theta</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    <span class="va">p</span>,</span>
+<span>    label <span class="op">=</span> <span class="fu">trig_label</span><span class="op">(</span><span class="st">"cot"</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">tan</a></span><span class="op">(</span><span class="va">theta</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    color <span class="op">=</span> <span class="va">trig_colors</span><span class="op">[</span><span class="fl">4</span><span class="op">]</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/ob_segment.html">ob_segment</a></span><span class="op">(</span></span>
 <span>    <span class="va">o</span>,</span>
-<span>    <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">cos</a></span><span class="op">(</span><span class="va">theta</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    label <span class="op">=</span> <span class="fu"><a href="../reference/ob_label.html">ob_label</a></span><span class="op">(</span></span>
-<span>      label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span></span>
-<span>        <span class="st">"sec("</span>,</span>
-<span>        <span class="va">theta</span>,</span>
-<span>        <span class="st">") = "</span>,</span>
-<span>        <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">cos</a></span><span class="op">(</span><span class="va">theta</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>      vjust <span class="op">=</span> <span class="fl">1</span></span>
-<span>    <span class="op">)</span>,</span>
-<span>    color <span class="op">=</span> <span class="va">my_colors</span><span class="op">[</span><span class="fl">5</span><span class="op">]</span></span>
+<span>    <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">cos</a></span><span class="op">(</span><span class="va">theta</span><span class="op">)</span>, <span class="fl">0</span><span class="op">)</span>,</span>
+<span>    label <span class="op">=</span> <span class="fu"><a href="../reference/ob_label.html">ob_label</a></span><span class="op">(</span><span class="fu">trig_label</span><span class="op">(</span><span class="st">"sec"</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">cos</a></span><span class="op">(</span><span class="va">theta</span><span class="op">)</span><span class="op">)</span>, vjust <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span>
+<span>    color <span class="op">=</span> <span class="va">trig_colors</span><span class="op">[</span><span class="fl">5</span><span class="op">]</span></span>
 <span>  <span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="co"># cot(theta)</span></span>
-<span>  <span class="fu"><a href="../reference/ob_segment.html">ob_segment</a></span><span class="op">(</span></span>
-<span>    <span class="va">p</span> <span class="op">+</span> <span class="fu"><a href="../reference/ob_point.html">ob_polar</a></span><span class="op">(</span><span class="va">theta</span> <span class="op">+</span> <span class="fl">90</span>, r <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">tan</a></span><span class="op">(</span><span class="va">theta</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    <span class="va">p</span>,</span>
-<span>    label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span></span>
-<span>      <span class="st">"cot("</span>,</span>
-<span>      <span class="va">theta</span>,</span>
-<span>      <span class="st">") = "</span>,</span>
-<span>      <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">tan</a></span><span class="op">(</span><span class="va">theta</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    color <span class="op">=</span> <span class="va">my_colors</span><span class="op">[</span><span class="fl">4</span><span class="op">]</span>,</span>
-<span>    linewidth <span class="op">=</span> <span class="fl">0.5</span></span>
-<span>  <span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="co"># csc(theta)</span></span>
 <span>  <span class="fu"><a href="../reference/ob_segment.html">ob_segment</a></span><span class="op">(</span></span>
 <span>    <span class="va">o</span>,</span>
 <span>    <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="va">theta</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span></span>
-<span>      <span class="st">"csc("</span>,</span>
-<span>      <span class="va">theta</span>,</span>
-<span>      <span class="st">") = "</span>,</span>
-<span>      <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="va">theta</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    color <span class="op">=</span> <span class="va">my_colors</span><span class="op">[</span><span class="fl">6</span><span class="op">]</span></span>
-<span>  <span class="op">)</span> </span>
-<span>   </span></code></pre></div>
+<span>    label <span class="op">=</span> <span class="fu">trig_label</span><span class="op">(</span><span class="st">"csc"</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="va">theta</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    color <span class="op">=</span> <span class="va">trig_colors</span><span class="op">[</span><span class="fl">6</span><span class="op">]</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
 </details><div class="cell-output-display">
-<div id="fig-trig" class="quarto-float quarto-figure quarto-figure-center">
+<div id="fig-trig" class="quarto-float quarto-figure quarto-figure-center" alt="A unit circle with gray axes and a radius at 60 degrees, labeled r = 1. Colored segments show the six trigonometric functions: sine, the vertical drop from the end of the radius to the x-axis; cosine, the horizontal run from the y-axis to that point; tangent and cotangent, the two parts of the tangent line there; and secant and cosecant, where the tangent line crosses the x- and y-axes.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-trig-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="angles_files/figure-html/fig-trig-1.png" width="864">
+<img src="angles_files/figure-html/fig-trig-1.png" alt="A unit circle with gray axes and a radius at 60 degrees, labeled r = 1. Colored segments show the six trigonometric functions: sine, the vertical drop from the end of the radius to the x-axis; cosine, the horizontal run from the y-axis to that point; tangent and cotangent, the two parts of the tangent line there; and secant and cosecant, where the tangent line crosses the x- and y-axes." width="768">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-trig-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 5: Trigonometric functions
+Figure 5: Trigonometric functions of 60° on a unit circle
 </figcaption></figure>
 </div>
 </div>
 </div>
-<p>Benefits of using trigonometric functions with angles instead of numeric radians include:</p>
-<ul>
-<li>Angle metric conversions are handled automatically.</li>
-<li>Under the hood, the <code>cospi</code>, <code>sinpi</code>, and <code>tanpi</code> functions are used to get the rounding right on key locations (e.g., 90 degrees, 180 degrees)</li>
-</ul>
-<p>For example, <code>tan(pi)</code> is slightly off from its true value of 0.</p>
+<p>Two things make angles easier than numbers here. Units are converted for you, so <code>sin(degree(30))</code> needs no <code>* pi / 180</code>. And the functions are exact where it matters: they use <code><a href="https://rdrr.io/r/base/Trig.html" class="external-link">cospi()</a></code>, <code><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sinpi()</a></code>, and <code><a href="https://rdrr.io/r/base/Trig.html" class="external-link">tanpi()</a></code>, so a half turn gives exactly 0, where <code>tan(pi)</code> is slightly off:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">tan</a></span><span class="op">(</span><span class="va">pi</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] -1.224647e-16</span></span></code></pre></div>
-</div>
-<p>By contrast, <code>tan(radian(pi))</code> rounds to 0 exactly.</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb23"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">tan</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_angle.html">radian</a></span><span class="op">(</span><span class="va">pi</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] -1.224647e-16</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">tan</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_angle.html">radian</a></span><span class="op">(</span><span class="va">pi</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0</span></span></code></pre></div>
 </div>
-</section><section class="section level2"><h2 id="retrieving-the-underlying-data-from-a-ob_angle-object">Retrieving the underlying data from a <code>ob_angle</code> object<a class="anchor" aria-label="anchor" href="#retrieving-the-underlying-data-from-a-ob_angle-object"></a>
+</section><section class="section level2"><h2 id="angles-in-diagrams">Angles in diagrams<a class="anchor" aria-label="anchor" href="#angles-in-diagrams"></a>
 </h2>
-<p>Angles created with the <code>degree</code>, <code>radian</code>, or <code>turn</code> function are <code>ob_angle</code> objects. The <code>ob_angle</code> function exists but is not meant to be used directly. Its underlying data is a vector of numeric data representing the number of turns. The underlying turn data from any <code>ob_angle</code> object can be extracted with the <code>c</code> function (or with the <code><a href="https://rconsortium.github.io/S7/reference/S7_data.html" class="external-link">S7::S7_data</a></code> function).</p>
+<p><code><a href="../reference/ob_point.html">ob_polar()</a></code> makes a point from an angle and a distance from the origin, and a point’s <code>@theta</code> is its angle from the origin:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb24"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">theta</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>,<span class="fl">180</span>,<span class="fl">360</span>, <span class="fl">720</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co"># Degrees range: 0&lt;= degree &lt; 360</span></span>
+<div class="sourceCode cell-code" id="cb21"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/ob_point.html">ob_polar</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fl">30</span><span class="op">)</span>, r <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ── &lt;ob_polar&gt; </span></span>
+<span><span class="co">#&gt; # A tibble: 1 × 2</span></span>
+<span><span class="co">#&gt;       x     y</span></span>
+<span><span class="co">#&gt;   &lt;dbl&gt; &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1  1.73     1</span></span>
+<span><span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span><span class="op">@</span><span class="va">theta</span></span>
+<span><span class="co">#&gt; [1] "0.25π"</span></span></code></pre></div>
+</div>
+<p>Text turned by more than a quarter turn reads upside down. <code>@upright</code> turns such angles by a half turn, so text set at them is never upside down. Here each label is turned to lie along its ray:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb22"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">rays</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">330</span>, <span class="fl">30</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">16</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/ob_segment.html">ob_segment</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="../reference/ob_point.html">ob_polar</a></span><span class="op">(</span><span class="va">rays</span>, <span class="fl">1</span><span class="op">)</span>, color <span class="op">=</span> <span class="va">my_colors</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/ob_label.html">ob_label</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">rays</span><span class="op">)</span>,</span>
+<span>    center <span class="op">=</span> <span class="fu"><a href="../reference/ob_point.html">ob_polar</a></span><span class="op">(</span><span class="va">rays</span>, <span class="fl">1.2</span><span class="op">)</span>,</span>
+<span>    angle <span class="op">=</span> <span class="va">rays</span><span class="op">@</span><span class="va">upright</span>,</span>
+<span>    color <span class="op">=</span> <span class="va">my_colors</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div id="fig-upright" class="quarto-float quarto-figure quarto-figure-center" alt="Twelve rays from a center, every 30 degrees, each with a label lying along it, such as 30° and 150°. No label is upside down.">
+<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-upright-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="angles_files/figure-html/fig-upright-1.png" alt="Twelve rays from a center, every 30 degrees, each with a label lying along it, such as 30° and 150°. No label is upside down." width="576">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-upright-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 6: Labels turned along rays with <code>@upright</code>
+</figcaption></figure>
+</div>
+</div>
+</div>
+<p>Shapes take angles too: the <code>angle</code> of a rectangle, ellipse, or regular polygon turns it, an arc runs from <code>start</code> to <code>end</code>, <code><a href="../reference/place.html">place()</a></code> puts one shape beside another in the direction <code>where</code>, and <code><a href="../reference/rotate.html">rotate()</a></code> turns any shape about a point. See the <a href="arcwedges.html">arcs</a> and <a href="transformations.html">transformations</a> articles.</p>
+</section><section class="section level2"><h2 id="the-number-inside-an-angle">The number inside an angle<a class="anchor" aria-label="anchor" href="#the-number-inside-an-angle"></a>
+</h2>
+<p>An <code>ob_angle</code> is a number of turns, with a unit for printing. <code>@degree</code> and the other unit properties give the size within one turn, while <code><a href="https://rdrr.io/r/base/c.html" class="external-link">c()</a></code> and <code><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric()</a></code> give the turns as stored, which can be more than one:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb23"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">theta</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">180</span>, <span class="fl">360</span>, <span class="fl">720</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">theta</span><span class="op">@</span><span class="va">degree</span></span>
 <span><span class="co">#&gt; [1]   0 180   0   0</span></span>
-<span><span class="co"># Underlying data in turns</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">theta</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 0.0 0.5 1.0 2.0</span></span>
-<span><span class="co"># Alternative method of extracting data</span></span>
-<span><span class="fu">S7</span><span class="fu">::</span><span class="fu"><a href="https://rconsortium.github.io/S7/reference/S7_data.html" class="external-link">S7_data</a></span><span class="op">(</span><span class="va">theta</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.0 0.5 1.0 2.0</span></span></code></pre></div>
 </div>
 </section><script id="quarto-html-after-body" type="application/javascript">
@@ -741,8 +653,7 @@ Figure 5: Trigonometric functions
       }
     }
   });
-  </script></main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
-    </nav></aside>
+  </script></main>
 </div>
 
 

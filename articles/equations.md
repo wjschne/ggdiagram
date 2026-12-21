@@ -291,18 +291,19 @@ it and connected to it like any other shape.
 eq <- ob_latex(
   r"(\eqmark[#A41E35]{obs}{X_i} = \eqmark[#2B748E]{true}{T_i} + \eqmark[#AD7422]{err}{E_i})",
   width = 5,
-  filename = "annotated"
+  filename = "annotated",
+  density = 900 
 )
 mk <- eq@marks
 # above the first and last terms, below the middle one
 side <- c(1, -1, 1)
 tips <- bind(c(mk["obs"]@north, mk["true"]@south, mk["err"]@north))
-starts <- tips + ob_point(0, side * 1.2)
+starts <- tips + ob_point(0, side * .5)
 ggdiagram(font_family = my_font, font_size = 16) +
   eq +
   ob_label(
     c("Observed score", "True score", "Error"),
-    center = starts + ob_point(0, side * 0.3),
+    center = starts + ob_point(0, side * 0.1),
     color = c("#A41E35", "#2B748E", "#AD7422")
   ) +
   connect(

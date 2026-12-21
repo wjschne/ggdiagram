@@ -125,14 +125,22 @@ textual =~ x4 + x5 + x6
 "
 fit <- lavaan::cfa(model, data = lavaan::HolzingerSwineford1939)
 
+dg <- ob_path_diagram(fit)
+
 # put the indicators of visual in a column to its left
-dg <- ob_path_diagram(fit) |>
+dg_column <- dg |>
   place("x2", from = "visual", where = "left", sep = 2) |>
   place("x1", from = "x2", where = "above", sep = 0.1) |>
   place("x3", from = "x2", where = "below", sep = 0.1)
-ggdiagram(font_size = 14) + dg
+ggdiagram(font_size = 14) + dg_column
 
 
+# move a factor with its indicators
+ggdiagram(font_size = 14) +
+  nudge(dg, y = -2, id = "textual", with = "indicators")
+
+
+# \donttest{
 # several at once: each factor above its own pair of indicators
 growth <- "
 i =~ 1*t1 + 1*t2 + 1*t3 + 1*t4
@@ -140,7 +148,7 @@ s =~ 0*t1 + 1*t2 + 2*t3 + 3*t4
 "
 # `from` as a formula of the diagram (`.x`), so that one chain can refer
 # to where things are at each step
-dg <- ob_path_diagram(growth) |>
+dg_growth <- ob_path_diagram(growth) |>
   place(
     c("i", "s"),
     from = ~ bind(c(
@@ -150,17 +158,11 @@ dg <- ob_path_diagram(growth) |>
     where = "above",
     sep = 3
   )
-ggdiagram(font_size = 14) + dg
-
-
-# move a factor with its indicators
-dg <- ob_path_diagram(fit) |>
-  nudge(y = -2, id = "textual", with = "indicators")
-ggdiagram(font_size = 14) + dg
+ggdiagram(font_size = 14) + dg_growth
 
 
 # variables chosen with a selection
-dg <- ob_path_diagram(fit) |>
-  nudge(y = -0.5, id = c(x4:x6))
-ggdiagram(font_size = 14) + dg
+ggdiagram(font_size = 14) + nudge(dg, y = -0.5, id = c(x4:x6))
+
+# }
 ```

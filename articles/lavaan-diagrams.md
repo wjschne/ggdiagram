@@ -554,7 +554,7 @@ variance of `Y` turns to the west, so that every path is straight.
 ggdiagram(font_family = my_font, font_size = 16) +
   ob_path_diagram(fit_sem, labels = replace_subscript_text, layer_sep = 3) |>
   place("X", from = "Y", where = "above", sep = 4) |>
-  arrange_indicators("X", where = "left", sep = 3) |>
+  arrange_indicators("X", where = "left", layer_sep = 3) |>
   restyle("Y ~~ Y", where = "west")
 ```
 
@@ -592,8 +592,8 @@ ggdiagram(font_family = my_font, font_size = 16) +
   arrange_indicators(
     "latent",
     where = c(90, 210, 330),
-    sep = 3.5,
-    between = .25
+    layer_sep = 3.5,
+    node_sep = .25
   ) |>
   align_labels(position = .45)
 ```
@@ -926,7 +926,7 @@ ggdiagram(font_family = my_font, font_size = 11.5) +
   ) |>
   restyle_each(factor_colors, 
                c(.y, indicators_of(.y)), 
-               fill = .x@lighten(0.2)) |>
+               fill = .x@lighten(0.8)) |>
   restyle("observed variances", theta = 75, looseness = 1.4) |>
   restyle("latent labels", fontface = "bold", size = 18) |>
   restyle("observed labels", lineheight = 0.95) |> 
