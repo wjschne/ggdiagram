@@ -9,8 +9,8 @@ format:
   html:
     toc: true
     html-math-method: katex
-    fig-width: 7
-    fig-height: 7
+    fig-width: 6
+    fig-height: 6
 vignette: >
   %\VignetteIndexEntry{automation}
   %\VignetteEngine{quarto::html}
@@ -23,339 +23,205 @@ vignette: >
 library(ggdiagram)
 library(ggplot2)
 library(dplyr)
-library(ggtext)
-library(ggarrow)
-library(lavaan)
-
 my_font <- "Roboto Condensed"
-
-update_geom_defaults("richtext",
-                     list(family = my_font, 
-                          fill = "white",
-                          size = 0.8 * 16 / ggplot2::.pt))
-
-update_geom_defaults("arrow_segment", list(length_head = 5))
-
-theme_set(
-  theme_minimal(
-    base_size = 16,
-    base_family = my_font) +
-    theme(axis.title.y = element_text(angle = 0, vjust = 0.5)))
+theme_set(theme_minimal(base_size = 16, base_family = my_font))
 ```
 
-# Setup
+Diagrams repeat themselves: a row of boxes, a ring of nodes, an arrow from every item on the left to every item on the right. Drawing each piece by hand is slow, and the code breaks when the number of pieces changes. ggdiagram avoids this in three ways: one object can hold many shapes, objects can be looped over, and shapes can be made from a data frame.
 
 ```{r}
 #| label: setup
 library(ggdiagram)
 library(ggplot2)
 library(dplyr)
-library(ggtext)
-library(ggarrow)
-library(purrr)
 ```
 
+# One object, many shapes
 
-
-# Object Lists
-
-
-Any ggdiagram object made with `ob_*` functions can be made into a list, either with the `list` function or the `c` function.
+Every `ob_*` function is vectorized. Give it vectors, and it makes one object that holds many shapes, drawn as a single ggplot2 layer. Arguments of length 1 are recycled.
 
 ```{r}
-#| label: p
-p1 <- ob_point(1, 2)
-p2 <- ob_point(3, 4)
-c(p1,p2)
-```
-# Binding lists of objects into a single object
+#| label: fig-vector
+#| fig-cap: Five circles made with one call
+#| fig-alt: Five circles in a row, growing from left to right and shading from teal to cherry red.
+#| fig-height: 3
+clr <- c("#2B748E", "#7C878E", "#AD7422", "#C0504D", "#A41E35")
+circles <- ob_circle(
+  center = ob_point(x = c(0, 2, 4.5, 7.5, 11), y = 0),
+  radius = c(0.5, 0.75, 1, 1.25, 1.5),
+  fill = clr,
+  color = NA
+)
+circles
 
-The `bind` function will take a list of the ggdiagram objects and a create single object. If all objects in the list are of a single type (e.g., `ob_point`), `bind` will return an object of that type. If the objects are of multiple types, `bind` will bind each type of object separately and return an `ob_shape_list`.
+ggdiagram(font_family = my_font) +
+  circles
+```
+
+Anything computed from the object is vectorized too. `circles@north` holds the top of every circle, and `connect()` makes one connector for each pair of shapes:
 
 ```{r}
-#| label: bindp
-p <- bind(c(p1,p2))
-p
+#| label: fig-vector-connect
+#| fig-cap: Each circle connected to the next, with one call
+#| fig-alt: The same five circles, with arrows from each circle to the next.
+#| fig-height: 3
+ggdiagram(font_family = my_font) +
+  circles +
+  connect(circles[1:4], circles[2:5], resect = 1)
 ```
 
-Binding objects can make subsequent tasks easier and less repetitive. For example, from the new object `p`, we can create two circles with one line of code rather than the two lines that would otherwise be needed to create separate circles from `p1` and `p2`.
+# Subsetting
 
-```{r}
-#| label: circle
-ggdiagram() +
-  ob_circle(center = p)
-```
-
-With only two points, the time savings is small. When many objects are bound, the time savings can be substantial.
-
-If the list of objects are of different types, the `bind` function will bind all objects of the same type and the resulting list will be an `ob_shape_list`. In @fig-osl we bind 2 points and 2 circles into a `ob_shape_list` that has 1 `ob_point` and 1 `ob_circle`.
-
-```{r}
-#| label: fig-osl
-#| fig-cap: An ob_shape_list
-#| fig-height: 6
-p1 <- ob_point(0,0)
-p2 <- ob_point(2,0)
-c1 <- ob_circle(p1, radius = 2)
-c2 <- ob_circle(p2, radius = 1.5)
-
-# bind objectins into an ob_shape_list
-osl <- bind(c(p1, p2, c1, c2))
-osl
-
-ggdiagram() +
-  osl
-```
-
-There is not much benefit to making an `ob_shape_list` as shown here. It would simpler to just include the objects one at a time. However, it can be useful in the context of a large diagram with many elements, each of which would require a separate layer in ggplot2. Binding all the elements first can reduce the number of ggplot layers to the number of object types in the `ob_shape_list`.
-
-An `ob_shape_list`'s underlying data is a named list. The names are the functions that were used to create the objects. For example,
-
-```{r}
-#| label: oslsubset
-osl[["ob_point"]]
-osl[["ob_circle"]]
-```
-
-
-
-# Use `unbind` to make an object into a list of objects
-
-The `unbind` function will perform the opposite operation as `bind`. It converts the elements of an object into a list of singleton objects. For example, object `p` has two points. Unbinding it will create a list of 2 `ob_point` objects.
-
-```{r}
-#| label: aslistp
-unbind(p)
-```
-
-The `unbind` function is needed when we want to loop through each element using `lapply` or `purrr::map`. In @fig-unbind, we have three points arranged in an equilateral triangle. We `unbind` the points so that we can use `map` to place three points around each point. Each point is then plotted as triangles. To make the list something that ggplot2 can plot, we can `bind` the list into a single object.
-
-```{r}
-#| label: fig-unbind
-#| fig-cap: Using `unbind`, `map`, and `bind` to loop through elements.
-#| fig-width: 5
-#| fig-height: 5
-theta <- degree(seq(90, 360, 120))
-ggdiagram() + 
-  {p_3 <- ob_polar(
-        theta = theta,
-        r = 0.5,
-        fill = "black",
-        shape = "triangle down filled",
-        size = 15)} +
-  unbind(p_3) %>%
-    purrr::map(
-      \(p_i) {
-        p_i + ob_polar(
-          theta = theta, 
-          r = 0.15, 
-          color = "orchid", 
-          fill = "orchid", 
-          size = 15, 
-          shape = "triangle filled")}) %>% 
-  bind() +
-  scale_x_continuous(NULL, expand = expansion(0.15))
-```
-
-Alternatively, we can convert each list item into a geom with `as.geom` as in @fig-unbindgeom.
-
-```{r}
-#| label: fig-unbindgeom
-#| fig-cap: Using `unbind`, `lapply`, and `as.geom` to loop through elements.
-
-ggdiagram() + 
-  {p <- ob_polar(degree(seq(30,330,60)), 
-                 r = 2, 
-                 size = 10, 
-                 color = "orchid")} +
-  unbind(p) %>% 
-    lapply(\(pp) {
-      p2 <- pp + ob_polar(
-        theta = degree(seq(0, 330, 30)),
-        r = 0.5)
-      
-      s <- connect(pp, p2)
-        
-      as.geom(s)
-      }) 
-```
-
-# Use `map_ob` to loop through object elements
-
-To `unbind`, `map`, and then `bind` can be tedious every time a loop is needed. The `map_ob` function is a wrapper for `map` that unbinds the input and binds the output automatically.
-
-```{r}
-#| label: fig-obmap
-ggdiagram() +
-  {o <- ob_point()} +
-  {p <- ob_polar(degree(c(0, 90, 180, 270)))} +
-  connect(o, p, resect = 2) +
-  p %>%
-    map_ob(\(pp) {
-      p2 <- pp + ob_polar(theta = degree(seq(45, 315, 90)),
-                          r = sqrt(2) / 3,
-                          color = "orchid")
-      list(p2,
-           connect(pp, p2, resect = 2))
-    }) 
-```
-
-The `ob_map` function can output a list of different object types simultaneously.
-
-```{r}
-#| label: fig-map
-#| fig-cap: Outputting a list of different object types in `map_ob`.
-theta <- degree(seq(0,300, 60))
-
-ggdiagram() +
-  {e6 <- ob_ellipse(
-    center = ob_polar(
-      theta = theta, 
-      r = 60),
-    m1 = 0.5,
-    a = 8,
-    b = 4,
-    angle = theta + degree(90),
-    color = NA,
-    fill = "orchid4", 
-    size = 4)} +
-  map_ob(e6, \(e_i) {
-    p_i <- e_i@center
-    p_ij <- p_i + ob_polar(theta, 15)
-    c_ij <- ob_circle(
-      center = p_ij, 
-      radius = 2,
-      fill = "green4",
-      color = NA)
-    p_ijk <- map_ob(p_ij, \(pt_ij) {
-      ob_segment(pt_ij, pt_ij + ob_polar(theta, 4) )
-      })
-    list(p_ijk, c_ij)
-  })
-
-
-
-```
-
-In a more practical example, every variable in the left column of @fig-bindt1t2 is connected to every variable on the right.
-
-```{r}
-#| label: fig-bindt1t2
-#| fig-cap: Using `map_ob` to the connect variables
-k <- 5
-clr <- viridis::viridis(k, begin = 0.3, end = 0.7)
-ggdiagram() +
-  {t1 <- ob_array(ob_circle(), k = k, where = "north", 
-                  fill = clr,
-                  color = clr)} +
-  {t2 <- ob_circle(fill = clr, color = clr)@place(
-    from = t1, 
-    where = "right", 
-    sep = 10)} +
-  map_ob(t1, \(tt) {
-    connect(tt, t2, resect = 2, color = tt@color)
-  })
-```
-
-
-# Subsetting objects
-
-The `[` operator can subset ggdiagram objects created with `ob_*` functions. Object `p` has 2 points in  it. To select the first point only:
-
-
-```{r}
-#| label: p1
-p[1]
-```
-
-
-The strategic use of subsetting can make otherwise repetitive tasks much less tedious. In @fig-c12, we connect a ring of 12 circles with one command rather than 12.
+The `[` operator picks out shapes by position, as in `circles[1:4]` above. Subsetting with shifted positions is a compact way to connect shapes in sequence. In @fig-c12, one `connect()` joins each of 12 circles to the next, and `c(2:12, 1)` takes the last back to the first.
 
 ```{r}
 #| label: fig-c12
-#| fig-cap: A ring of connected circles.
-theta <- degree(seq(0,330,30))
-clr <- hsv(theta@degree / 360, s = 0.4, v = 0.6)
-ggdiagram() +
-  {c12 <- ob_circle(
-    center = ob_polar(theta, r = 6),
-    fill = clr,
-    color = NA)} +
-  connect(c12, c12[c(2:12, 1)], 
-          resect = 2, 
-          color = clr) 
+#| fig-cap: A ring of 12 circles, connected with one call
+#| fig-alt: Twelve circles in a ring, shading around the ring from teal through gold to cherry red and back, each with an arrow to the next one counterclockwise.
+theta <- degree(seq(0, 330, 30))
+clr <- colorRampPalette(c("#2B748E", "#AD7422", "#A41E35", "#2B748E"))(13)[1:12]
+c12 <- ob_circle(
+  center = ob_polar(theta, r = 6),
+  fill = clr,
+  color = NA
+)
+ggdiagram(font_family = my_font) +
+  c12 +
+  connect(c12, c12[c(2:12, 1)], resect = 2, color = clr)
 ```
 
-Subsetting can be used for assignment in ggdiagram objects. For example, in @fig-subsetting, the first of four points is changed from (1,5) to (0,0)
-
-```{r}
-#| label: fig-subsetting
-#| fig-cap: Subsetting objects
-#| fig-height: 5
-#| fig-width: 4
-
-p <- ob_point(x = 1:4, 
-              y = 2:5)
-p[1] <- ob_point(0,0, color = "firebrick", size = 5)
-
-ggplot() + 
-  coord_equal() +
-  p 
-```
-
-In @fig-path, there are  8 variables with 13 arrows connecting them. Rather than making a separate connection for each arrow, subsetting allows us to make all 13 connections with a single `connect` command. Using subsetting to assign variables within a `for` loop allows for placing the variables programmatically. If more or fewer variables are desired, setting `k` to another value, will create *k* variables and 2*k*&nbsp;&minus;&nbsp;3 connections.
+Subsetting also works for assignment. In @fig-path, a `for` loop places each variable to the right of or below the one before it, and a single `connect()` draws all of the paths, from each variable to the next one and to the one after that. Change `k`, and the diagram has *k* variables and 2*k*&nbsp;&minus;&nbsp;3 paths.
 
 ```{r}
 #| label: fig-path
-#| fig-cap: A model with 8 variables and 13 causal paths
-#| fig-height: 5.6
-
-# Number of variables
+#| fig-cap: A model with 8 variables and 13 paths
+#| fig-alt: Eight boxes labeled X1 to X8 in a staircase going down and to the right, with arrows from each box to the next two.
+#| fig-height: 5
 k <- 8L
 
-# Make k variables
-x <- ob_rectangle(ob_point(rep(0, k), rep(0, k)),
-                  label = ob_label(
-                    label = paste0("*X*~", 1:k, "~"),
-                    vjust = 0.6,
-                    size = 20,
-                    family = "Roboto Condensed"
-                  ))
+x <- ob_rectangle(
+  ob_point(rep(0, k), 0),
+  label = paste0("*X*~", 1:k, "~")
+)
 
-
-
-# Place even variables to the right and 
-# odd variables below the previous variables
+# even variables go to the right, odd variables below
 for (i in 2:k) {
-  x[i] <- place(x[i], x[i - 1], ifelse((i %% 2) == 0, "right", "below"))
+  x[i] <- place(x[i], x[i - 1], if (i %% 2 == 0) "right" else "below")
 }
 
-# Plot
-ggdiagram() + 
+ggdiagram(font_family = my_font) +
   x +
-  # paths between variables ahead by 1 and by 2
-  connect(x[c(seq(1,k - 1), seq(1, k - 2))], 
-          x[c(seq(2,k),     seq(3, k))],
-          resect = 2)
+  connect(
+    x[c(1:(k - 1), 1:(k - 2))],
+    x[c(2:k, 3:k)],
+    resect = 2
+  )
 ```
 
+## Subsetting by id
 
-## Subset by id
+Shapes have an `id` property, and a character subset picks shapes by `id`. Ids need not be unique, so one id can pick out a group.
 
-Functions with an `ob_*` prefix have an `id` property that can be used to subset objects. The `id` property does not have to  be unique.
-
-```{r subsetid}
+```{r}
+#| label: subsetid
 p <- ob_point(1:3, 4:6, id = c("A", "B", "C"))
 p[c("B", "A")]
 ```
 
-## Creating objects from data frames
+# Combining and splitting objects
+
+`c()` puts objects into a list, and `bind()` turns a list of objects of one type into one object. Points made separately can then be used together:
+
+```{r}
+#| label: bind
+p1 <- ob_point(1, 2)
+p2 <- ob_point(3, 4)
+p <- bind(c(p1, p2))
+p
+```
+
+If the list holds more than one type, `bind()` binds each type separately and returns an `ob_shape_list`, with one element per type. A big diagram bound this way needs one ggplot2 layer per type rather than one per shape.
+
+```{r}
+#| label: fig-osl
+#| fig-cap: Two points and two circles bound into an ob_shape_list
+#| fig-alt: Two overlapping circles, a larger one on the left and a smaller one on the right, with a point at the center of each.
+#| fig-height: 4
+p1 <- ob_point(0, 0)
+p2 <- ob_point(2, 0)
+c1 <- ob_circle(p1, radius = 2)
+c2 <- ob_circle(p2, radius = 1.5)
+
+osl <- bind(c(p1, p2, c1, c2))
+osl[["ob_circle"]]
+
+ggdiagram(font_family = my_font) +
+  osl
+```
+
+`unbind()` does the opposite: it turns an object with many shapes into a list of objects with one shape each.
+
+```{r}
+#| label: unbind
+unbind(p)
+```
+
+# Looping over shapes
+
+Most repetition needs nothing more than vectors and subsetting. A loop is needed when each shape gets something built from it: a cluster of points around each point, or connectors from each shape to every other. `map_ob()` does this: it unbinds an object, runs a function on each shape, and binds the results.
+
+In @fig-obmap, each of four points gets four points of its own, connected to it.
+
+```{r}
+#| label: fig-obmap
+#| fig-cap: Each of four points gets four points of its own with map_ob()
+#| fig-alt: A point at the center connected to four points around it; each of those is connected to four cherry-red points arranged diagonally around it.
+o <- ob_point()
+p <- ob_polar(degree(c(0, 90, 180, 270)))
+
+ggdiagram(font_family = my_font) +
+  o +
+  p +
+  connect(o, p, resect = 2) +
+  map_ob(p, \(p_i) {
+    p_ij <- p_i + ob_polar(
+      degree(seq(45, 315, 90)),
+      r = sqrt(2) / 3,
+      color = "#A41E35"
+    )
+    list(p_ij, connect(p_i, p_ij, resect = 2))
+  })
+```
+
+The function may return a list of objects of different types, as above, and `map_ob()` binds each type separately.
+
+In @fig-bindt1t2, every circle on the left is connected to every circle on the right, each set of connectors in the color of the circle it starts from.
+
+```{r}
+#| label: fig-bindt1t2
+#| fig-cap: Each circle on the left connected to every circle on the right
+#| fig-alt: Two columns of five circles, shading from cherry red at the top to teal at the bottom; arrows run from each circle on the left to all five on the right, in the color of their starting circle.
+k <- 5
+clr <- colorRampPalette(c("#2B748E", "#AD7422", "#A41E35"))(k)
+
+t1 <- ob_array(ob_circle(), k = k, where = "north", fill = clr, color = clr)
+t2 <- ob_circle(fill = clr, color = clr)@place(from = t1, where = "right", sep = 10)
+
+ggdiagram(font_family = my_font) +
+  t1 +
+  t2 +
+  map_ob(t1, \(t1_i) connect(t1_i, t2, resect = 2, color = t1_i@color))
+```
+
+If you would rather use `lapply()` or `purrr::map()`, `unbind()` the object first, and `bind()` the result before adding it to the plot.
+
+# Creating shapes from data frames
 
 The `data2shape()` function makes shapes from a data frame (or tibble): each row becomes one shape, and each column whose name is an argument of the shape function (e.g., `x`, `y`, `width`, `label`, `fill`, `id`) sets that argument. It is most useful when what the diagram shows has to be computed, and the computing is easiest in a data frame: counts from raw data, positions from dates, or shapes from a matrix of statistics. The shapes that result are ordinary ggdiagram objects, so they can be connected, subset by `id`, and placed beside other objects.
 
 If all you need is to display data, the standard ggplot2 functions are a better choice. They are optimized for that purpose, particularly when the data set is large, and they render more quickly than their ggdiagram counterparts. Convert data to shapes when you need something that would otherwise be difficult with ggplot2 alone, such as connectors between shapes, anchors, or labels placed relative to shapes.
 
-### A participant flow diagram computed from the data
+## A participant flow diagram computed from the data
 
 Studies often report how many participants were enrolled, excluded, assigned, and retained, in a flow diagram like those that the CONSORT guidelines recommend. The counts in each box should come from the data, so that they add up and change when the data do. Here the data are simulated: one row per participant, with their eligibility, their group, and whether they completed the study. Each box is one row of `boxes`, computed with dplyr, and the connections are a second table of `id`s.
 
@@ -449,7 +315,7 @@ ggdiagram(font_family = my_font, font_size = 14) +
 
 Because `boxes` has an `id` for each box, `boxes[edges$from]` and `boxes[edges$to]` pick out the ends of every connection at once, and `route = "vhv"` makes the elbows where the groups split.
 
-### A correlation matrix drawn as ellipses
+## A correlation matrix drawn as ellipses
 
 A correlation can be drawn as an ellipse that narrows as the correlation grows, tilted up for positive correlations and down for negative ones. Every property of the ellipses (position, width, tilt, and color) is computed from the correlation matrix, after it is reshaped into one row per pair of variables.
 
@@ -507,7 +373,7 @@ ggdiagram(font_family = my_font, font_size = 12) +
 
 The labels are placed at `ellipses@center` rather than made with the ellipses, so that they stay level instead of tilting with them.
 
-### A project timeline
+## A project timeline
 
 In a timeline, each phase's bar starts at its start date and is as long as the phase lasts, so the positions and widths are date arithmetic, which is easy in a data frame. Which phase must wait for which is a second table, and its rows become elbow connectors from the end of one bar to the start of the next.
 
@@ -576,68 +442,3 @@ ggdiagram(font_family = my_font, font_size = 12) +
 Points on a shape, such as `bars@east`, carry the shape's style, so the connectors are given a `color` of their own here; otherwise they would take the bars' `color = NA` and not be drawn.
 
 For path diagrams of structural equation models, which ggdiagram was first made for, `ob_path_diagram()` now lays out a fitted lavaan model and returns ordinary ggdiagram objects; see the [Path Diagrams from lavaan Models](lavaan-diagrams.html) article.
-
-```{r}
-#| label: fig-efa
-#| eval: false
-#| echo: false
-my_efa <- efa(HolzingerSwineford1939 %>% select(starts_with("x")), 3, rotation = "promax")
-
-l2o <- my_efa$loadings %>% 
-  as_tibble(rownames = "observed") %>% 
-  pivot_longer(-observed, 
-               names_to = "latent", 
-               values_to = "loading") %>% 
-  mutate(latent = factor(latent, 
-                         levels = c("f1", "f3", "f2"),
-                         labels = c("Gv", "Gs", "Gc")),
-         observed = factor(observed, 
-                           levels = paste0("x", c(1:3,9, 7, 8, 4:6)),
-                           labels = c("Visual<br>Perception", "Cubes", "Lozenges", "Capitals<br>Speed", "Addition<br>Speed", "Counting<br>Speed", "Paragraph<br>Comp.", "Sentence<br>Comp.", "Word<br>Meaning"))) %>% 
-  arrange(latent, observed)
-
-l_names <- unique(l2o$latent)
-o_names <- unique(l2o$observed)
-
-
-
-
-
-
-ggdiagram(font_family = "Roboto Condensed") +
-  {o <- ob_observed(a = 1.5) %>%
-      ob_array(
-        k = length(o_names),
-        label = ob_label(o_names, size = 10),
-        id = o_names,
-        sep = 0.3
-      )
-  } +
-  {l <- ob_latent(
-      label = ob_label(l_names, size = 20),
-      radius = 2,
-      id = l_names) %>%
-      place(o[c("Cubes", "Addition<br>Speed", "Sentence<br>Comp.")],
-            where = "above",
-            sep = 5)} +
-  {
-    e <- pmap(l2o, \(observed, latent, loading) {
-      if (abs(loading) < 0.2) return(NULL)
-  connect(from = l[latent],
-                  to = o[observed]@north,
-                  alpha = abs(loading),
-                  resect = 2,
-                  label = ob_label(
-    label = round_probability(loading),
-    fill = "white",
-    alpha = 1,
-    angle = 0,
-    position = abs(loading),
-    color = paste0("gray", round(100 - abs(loading) * 100)))
-                  )
-}) %>%
-  bind() %>%
-      {.@set_label_y()}
-  }
-
-```
