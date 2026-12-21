@@ -176,6 +176,11 @@ on the node whenever the part is rebuilt, so they follow the node when
 it is moved with <code><a href="place.html">place()</a></code>. (A point, such as <code>dg@observed["x1"]@north</code>,
 can be given too, but stays where it is.) For a covariance, <code>from</code> is
 the first variable of its <code>id</code> and <code>to</code> the second.</p>
+<p>Error nodes take <code>where</code>, the side of their variable they are on (a
+number of degrees, an angle, or a name such as <code>"left"</code>; <code>NA</code> returns
+them to the outer side), and <code>sep</code> (between edges) or <code>spacing</code> (between
+centers), their distance from it (e.g., <code>restyle(dg, "e_x1", where = "left", sep = 1)</code>). The residual variance beside each one moves with it,
+and both are kept when the diagram is redrawn (e.g., by <code><a href="place.html">place()</a></code>).</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

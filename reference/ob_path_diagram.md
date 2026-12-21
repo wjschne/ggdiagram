@@ -36,10 +36,12 @@ ob_path_diagram(
   path = redefault(connect, resect = 2),
   variance = ob_variance,
   covariance = redefault(ob_covariance, looseness = 0.8),
-  sep = 0.4,
+  node_sep = 0.4,
   layer_sep = 2.55,
-  spacing = NULL,
-  layer_spacing = NULL
+  node_spacing = NULL,
+  layer_spacing = NULL,
+  error_sep = 0.75,
+  error_spacing = NULL
 )
 ```
 
@@ -179,28 +181,38 @@ ob_path_diagram(
   tighter in proportion. To set one covariance exactly, use
   [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md).
 
-- sep, layer_sep:
+- node_sep, layer_sep:
 
-  the distance between the edges of neighboring nodes in a layer (`sep`,
-  0.4), and between neighboring layers at their tallest nodes
-  (`layer_sep`, 2.55), as in
+  the distance between the edges of neighboring nodes in a layer
+  (`node_sep`, 0.4), and between neighboring layers at their tallest
+  nodes (`layer_sep`, 2.55), as in
   [`ob_array()`](https://wjschne.github.io/ggdiagram/reference/ob_array.md).
-  Each layer is spaced by its widest node plus `sep`, so larger shapes
-  from `observed` or `latent` keep the same gaps. A middle layer with
-  three or more variables gets more room (1.75 with variances, 2.25 with
-  error nodes), so that the variances of those between its ends fit
+  Each layer is spaced by its widest node plus `node_sep`, so larger
+  shapes from `observed` or `latent` keep the same gaps. A middle layer
+  with three or more variables gets more room (1.75 with variances, 2.25
+  with error nodes), so that the variances of those between its ends fit
   between them, and a layer whose path labels would crowd (e.g.,
   estimates with stars) gets up to half again as much; see
   `align_loadings`.
 
-- spacing, layer_spacing:
+- node_spacing, layer_spacing:
 
   `NULL`, or distances between centers instead: of neighboring variables
-  in a layer (`spacing`), and of neighboring layers (`layer_spacing`).
-  Given, they replace `sep` (or `layer_sep`), which cannot be given with
-  them; nodes too large for them are spread so that they are at least
-  0.2 apart. With the default nodes, `spacing = 2.4` and
-  `layer_spacing = 5` give the default layout of a factor model.
+  in a layer (`node_spacing`), and of neighboring layers
+  (`layer_spacing`). Given, they replace `node_sep` (or `layer_sep`),
+  which cannot be given with them; nodes too large for them are spread
+  so that they are at least 0.2 apart. With the default nodes,
+  `node_spacing = 2.4` and `layer_spacing = 5` give the default layout
+  of a factor model.
+
+- error_sep, error_spacing:
+
+  with `residuals = "error"`, the distance between the edges of each
+  error node and its variable (`error_sep`, 0.75), or, given instead,
+  between their centers (`error_spacing`). One error node's side and
+  distance are set with
+  [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
+  (e.g., `restyle(dg, "e_x1", where = "left", sep = 1)`).
 
 ## Value
 
@@ -308,9 +320,10 @@ for the nodes; and
   `"latent"`), and `role` (`"indicator"`, `"factor"`, `"outcome"`,
   `"predictor"`, or `"other"`)
 
-- `@recipes,makers,outward,direction,error_text,alignments`:
+- `@recipes,makers,outward,direction,error_text,error_sep,error_spacing,error_where,alignments`:
 
-  Internal: how each connector is made, and settings from
+  Internal: how each connector is made, where each error node goes, and
+  settings from
   [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
   and
   [`align_labels()`](https://wjschne.github.io/ggdiagram/reference/align_labels.md)

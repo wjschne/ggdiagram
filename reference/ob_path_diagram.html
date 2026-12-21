@@ -108,10 +108,12 @@ use <code><a href="restyle.html">restyle()</a></code>, <code><a href="omit.html"
 <span>  path <span class="op">=</span> <span class="fu"><a href="redefault.html">redefault</a></span><span class="op">(</span><span class="va">connect</span>, resect <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>,</span>
 <span>  variance <span class="op">=</span> <span class="va">ob_variance</span>,</span>
 <span>  covariance <span class="op">=</span> <span class="fu"><a href="redefault.html">redefault</a></span><span class="op">(</span><span class="va">ob_covariance</span>, looseness <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span>,</span>
-<span>  sep <span class="op">=</span> <span class="fl">0.4</span>,</span>
+<span>  node_sep <span class="op">=</span> <span class="fl">0.4</span>,</span>
 <span>  layer_sep <span class="op">=</span> <span class="fl">2.55</span>,</span>
-<span>  spacing <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  layer_spacing <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  node_spacing <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  layer_spacing <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  error_sep <span class="op">=</span> <span class="fl">0.75</span>,</span>
+<span>  error_spacing <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -233,11 +235,11 @@ it looser or tighter in proportion. To set one covariance exactly, use
 <code><a href="restyle.html">restyle()</a></code>.</p></dd>
 
 
-<dt id="arg-sep-layer-sep">sep, layer_sep<a class="anchor" aria-label="anchor" href="#arg-sep-layer-sep"></a></dt>
+<dt id="arg-node-sep-layer-sep">node_sep, layer_sep<a class="anchor" aria-label="anchor" href="#arg-node-sep-layer-sep"></a></dt>
 <dd><p>the distance between the edges of neighboring nodes
-in a layer (<code>sep</code>, 0.4), and between neighboring layers at their
+in a layer (<code>node_sep</code>, 0.4), and between neighboring layers at their
 tallest nodes (<code>layer_sep</code>, 2.55), as in <code><a href="ob_array.html">ob_array()</a></code>. Each layer is
-spaced by its widest node plus <code>sep</code>, so larger shapes from <code>observed</code>
+spaced by its widest node plus <code>node_sep</code>, so larger shapes from <code>observed</code>
 or <code>latent</code> keep the same gaps. A middle layer with three or more
 variables gets more room (1.75 with variances, 2.25 with error nodes),
 so that the variances of those between its ends fit between them, and
@@ -245,13 +247,21 @@ a layer whose path labels would crowd (e.g., estimates with stars) gets
 up to half again as much; see <code>align_loadings</code>.</p></dd>
 
 
-<dt id="arg-spacing-layer-spacing">spacing, layer_spacing<a class="anchor" aria-label="anchor" href="#arg-spacing-layer-spacing"></a></dt>
+<dt id="arg-node-spacing-layer-spacing">node_spacing, layer_spacing<a class="anchor" aria-label="anchor" href="#arg-node-spacing-layer-spacing"></a></dt>
 <dd><p><code>NULL</code>, or distances between centers instead:
-of neighboring variables in a layer (<code>spacing</code>), and of neighboring
-layers (<code>layer_spacing</code>). Given, they replace <code>sep</code> (or <code>layer_sep</code>),
+of neighboring variables in a layer (<code>node_spacing</code>), and of neighboring
+layers (<code>layer_spacing</code>). Given, they replace <code>node_sep</code> (or <code>layer_sep</code>),
 which cannot be given with them; nodes too large for them are spread
-so that they are at least 0.2 apart. With the default nodes, <code>spacing = 2.4</code> and <code>layer_spacing = 5</code> give the default layout of a factor
+so that they are at least 0.2 apart. With the default nodes, <code>node_spacing = 2.4</code> and <code>layer_spacing = 5</code> give the default layout of a factor
 model.</p></dd>
+
+
+<dt id="arg-error-sep-error-spacing">error_sep, error_spacing<a class="anchor" aria-label="anchor" href="#arg-error-sep-error-spacing"></a></dt>
+<dd><p>with <code>residuals = "error"</code>, the distance
+between the edges of each error node and its variable (<code>error_sep</code>,
+0.75), or, given instead, between their centers (<code>error_spacing</code>). One
+error node's side and distance are set with <code><a href="restyle.html">restyle()</a></code> (e.g.,
+<code>restyle(dg, "e_x1", where = "left", sep = 1)</code>).</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -342,10 +352,9 @@ intercepts, with <code>id</code>s in lavaan syntax (e.g., <code>"visual =~ x1"</
 <code>"factor"</code>, <code>"outcome"</code>, <code>"predictor"</code>, or <code>"other"</code>)</p></dd>
 
 
-<dt><code>@recipes,makers,outward,direction,error_text,alignments</code></dt>
-<dd><p>Internal:
-how each connector is made, and settings from <code><a href="restyle.html">restyle()</a></code> and
-<code><a href="align_labels.html">align_labels()</a></code></p></dd>
+<dt><code>@recipes,makers,outward,direction,error_text,error_sep,error_spacing,error_where,alignments</code></dt>
+<dd><p>Internal: how each connector is made, where each error node goes, and
+settings from <code><a href="restyle.html">restyle()</a></code> and <code><a href="align_labels.html">align_labels()</a></code></p></dd>
 
 
 </dl></div>

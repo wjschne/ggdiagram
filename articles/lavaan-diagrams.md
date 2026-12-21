@@ -228,7 +228,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
   ob_path_diagram(
     fit_growth,
     estimates = "est",
-    sep = 0.2,
+    node_sep = 0.2,
     layer_sep = 3.2,
     labels = c(
       i = "Intercept",
@@ -324,7 +324,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
     estimates = "est",
     signif = TRUE,
     residuals = "error",
-    sep = 1.5,
+    node_sep = 1.5,
     labels = replace_subscript_text
   )
 ```
@@ -337,7 +337,7 @@ Figure 7: Unstandardized estimates with stars, and error nodes
 
 ### Spacing
 
-Neighboring nodes in a layer are `sep` apart at their edges (0.4 by
+Neighboring nodes in a layer are `node_sep` apart at their edges (0.4 by
 default), and neighboring layers are `layer_sep` apart (2.55), as in
 [`ob_array()`](https://wjschne.github.io/ggdiagram/reference/ob_array.md)
 and [`place()`](https://wjschne.github.io/ggdiagram/reference/place.md).
@@ -345,11 +345,11 @@ Because these are distances between edges, larger shapes keep the same
 gaps. A layer gets more room where it needs it: where the variances of
 its middle variables go between them, and where the labels of paths
 would crowd. To set the distances between centers instead, give
-`spacing` and `layer_spacing`. That is:
+`node_spacing` and `layer_spacing`. That is:
 
-- `sep` = distance separating indicators
+- `node_sep` = distance separating indicators
 - `layer_sep` = distance separating layer
-- `spacing` = distance between indicator centers
+- `node_spacing` = distance between indicator centers
 - `layer_spacing` = distance between layer centers”
 
 Code
@@ -364,13 +364,13 @@ s_distance <- redefault(ob_segment,
 ggdiagram() +
   {dg <- ob_path_diagram(
     model,
-    sep = 2,
+    node_sep = 2,
     layer_sep = 4,
     residuals = "none")} +
   s_distance(
     dg@observed["x1"]@east,
     dg@observed["x2"]@west,
-    label = "sep = 2")  +
+    label = "node_sep = 2")  +
   s_distance(
     dg@latent["X"]@south,
     dg@observed@bounding_box@north,
@@ -388,7 +388,7 @@ ggdiagram() +
     dg@observed["x1"]@center,
     dg@observed["x2"]@center,
     label = paste0(
-      "spacing = ", 
+      "node_spacing = ", 
       round(distance(dg@observed["x1"]@center, 
                      dg@observed["x2"]@center), 2))
   ) |> nudge(y = -1.5)
@@ -484,7 +484,7 @@ ggdiagram(font_family = my_font, font_size = 11) +
       b = .3
     ),
     layer_sep = 2,
-    sep = .2
+    node_sep = .2
   )} |>
   restyle("latent labels", color = "white", size = 18) |> 
   restyle("error labels", color = "transparent") 
@@ -906,7 +906,7 @@ ggdiagram(font_family = my_font, font_size = 11.5) +
       height = 2,
       vertex_radius = 0.2
     ),
-    sep = 0.3,
+    node_sep = 0.3,
     layer_sep = 4
   ) |>
   restyle_each(
@@ -1013,7 +1013,8 @@ are drawn when they are written in the model syntax (or with
 `intercepts = TRUE`).
 
 In large models, labels of neighboring paths can crowd each other. More
-room (`sep` and `layer_sep`), labels lined up farther along their paths
+room (`node_sep` and `layer_sep`), labels lined up farther along their
+paths
 ([`align_labels()`](https://wjschne.github.io/ggdiagram/reference/align_labels.md)),
 a larger figure, or smaller text can help. Very short paths get smaller
 arrowheads so that they are still drawn; to change the size of all

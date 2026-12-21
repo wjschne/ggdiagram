@@ -269,7 +269,7 @@ Figure 4: A path model
 <span>  <span class="fu"><a href="../reference/ob_path_diagram.html">ob_path_diagram</a></span><span class="op">(</span></span>
 <span>    <span class="va">fit_growth</span>,</span>
 <span>    estimates <span class="op">=</span> <span class="st">"est"</span>,</span>
-<span>    sep <span class="op">=</span> <span class="fl">0.2</span>,</span>
+<span>    node_sep <span class="op">=</span> <span class="fl">0.2</span>,</span>
 <span>    layer_sep <span class="op">=</span> <span class="fl">3.2</span>,</span>
 <span>    labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>      i <span class="op">=</span> <span class="st">"Intercept"</span>,</span>
@@ -344,7 +344,7 @@ Figure 6: A model drawn from its syntax, with its parameters named
 <span>    estimates <span class="op">=</span> <span class="st">"est"</span>,</span>
 <span>    signif <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>    residuals <span class="op">=</span> <span class="st">"error"</span>,</span>
-<span>    sep <span class="op">=</span> <span class="fl">1.5</span>,</span>
+<span>    node_sep <span class="op">=</span> <span class="fl">1.5</span>,</span>
 <span>    labels <span class="op">=</span> <span class="va">replace_subscript_text</span></span>
 <span>  <span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
@@ -360,14 +360,14 @@ Figure 7: Unstandardized estimates with stars, and error nodes
 </div>
 </section><section class="level2"><h3 id="spacing">Spacing<a class="anchor" aria-label="anchor" href="#spacing"></a>
 </h3>
-<p>Neighboring nodes in a layer are <code>sep</code> apart at their edges (0.4 by default), and neighboring layers are <code>layer_sep</code> apart (2.55), as in <code><a href="../reference/ob_array.html">ob_array()</a></code> and <code><a href="../reference/place.html">place()</a></code>. Because these are distances between edges, larger shapes keep the same gaps. A layer gets more room where it needs it: where the variances of its middle variables go between them, and where the labels of paths would crowd. To set the distances between centers instead, give <code>spacing</code> and <code>layer_spacing</code>. That is:</p>
+<p>Neighboring nodes in a layer are <code>node_sep</code> apart at their edges (0.4 by default), and neighboring layers are <code>layer_sep</code> apart (2.55), as in <code><a href="../reference/ob_array.html">ob_array()</a></code> and <code><a href="../reference/place.html">place()</a></code>. Because these are distances between edges, larger shapes keep the same gaps. A layer gets more room where it needs it: where the variances of its middle variables go between them, and where the labels of paths would crowd. To set the distances between centers instead, give <code>node_spacing</code> and <code>layer_spacing</code>. That is:</p>
 <ul>
 <li>
-<code>sep</code> = distance separating indicators</li>
+<code>node_sep</code> = distance separating indicators</li>
 <li>
 <code>layer_sep</code> = distance separating layer</li>
 <li>
-<code>spacing</code> = distance between indicator centers</li>
+<code>node_spacing</code> = distance between indicator centers</li>
 <li>
 <code>layer_spacing</code> = distance between layer centers”</li>
 </ul>
@@ -381,13 +381,13 @@ Figure 7: Unstandardized estimates with stars, and error nodes
 <span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="op">{</span><span class="va">dg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_path_diagram.html">ob_path_diagram</a></span><span class="op">(</span></span>
 <span>    <span class="va">model</span>,</span>
-<span>    sep <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>    node_sep <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>    layer_sep <span class="op">=</span> <span class="fl">4</span>,</span>
 <span>    residuals <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span><span class="op">}</span> <span class="op">+</span></span>
 <span>  <span class="fu">s_distance</span><span class="op">(</span></span>
 <span>    <span class="va">dg</span><span class="op">@</span><span class="va">observed</span><span class="op">[</span><span class="st">"x1"</span><span class="op">]</span><span class="op">@</span><span class="va">east</span>,</span>
 <span>    <span class="va">dg</span><span class="op">@</span><span class="va">observed</span><span class="op">[</span><span class="st">"x2"</span><span class="op">]</span><span class="op">@</span><span class="va">west</span>,</span>
-<span>    label <span class="op">=</span> <span class="st">"sep = 2"</span><span class="op">)</span>  <span class="op">+</span></span>
+<span>    label <span class="op">=</span> <span class="st">"node_sep = 2"</span><span class="op">)</span>  <span class="op">+</span></span>
 <span>  <span class="fu">s_distance</span><span class="op">(</span></span>
 <span>    <span class="va">dg</span><span class="op">@</span><span class="va">latent</span><span class="op">[</span><span class="st">"X"</span><span class="op">]</span><span class="op">@</span><span class="va">south</span>,</span>
 <span>    <span class="va">dg</span><span class="op">@</span><span class="va">observed</span><span class="op">@</span><span class="va">bounding_box</span><span class="op">@</span><span class="va">north</span>,</span>
@@ -405,7 +405,7 @@ Figure 7: Unstandardized estimates with stars, and error nodes
 <span>    <span class="va">dg</span><span class="op">@</span><span class="va">observed</span><span class="op">[</span><span class="st">"x1"</span><span class="op">]</span><span class="op">@</span><span class="va">center</span>,</span>
 <span>    <span class="va">dg</span><span class="op">@</span><span class="va">observed</span><span class="op">[</span><span class="st">"x2"</span><span class="op">]</span><span class="op">@</span><span class="va">center</span>,</span>
 <span>    label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span></span>
-<span>      <span class="st">"spacing = "</span>, </span>
+<span>      <span class="st">"node_spacing = "</span>, </span>
 <span>      <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="../reference/distance.html">distance</a></span><span class="op">(</span><span class="va">dg</span><span class="op">@</span><span class="va">observed</span><span class="op">[</span><span class="st">"x1"</span><span class="op">]</span><span class="op">@</span><span class="va">center</span>, </span>
 <span>                     <span class="va">dg</span><span class="op">@</span><span class="va">observed</span><span class="op">[</span><span class="st">"x2"</span><span class="op">]</span><span class="op">@</span><span class="va">center</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/nudge.html">nudge</a></span><span class="op">(</span>y <span class="op">=</span> <span class="op">-</span><span class="fl">1.5</span><span class="op">)</span></span></code></pre></div>
@@ -495,7 +495,7 @@ Figure 9: Greek letters and subscripts from the names of variables
 <span>      b <span class="op">=</span> <span class="fl">.3</span></span>
 <span>    <span class="op">)</span>,</span>
 <span>    layer_sep <span class="op">=</span> <span class="fl">2</span>,</span>
-<span>    sep <span class="op">=</span> <span class="fl">.2</span></span>
+<span>    node_sep <span class="op">=</span> <span class="fl">.2</span></span>
 <span>  <span class="op">)</span><span class="op">}</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/restyle.html">restyle</a></span><span class="op">(</span><span class="st">"latent labels"</span>, color <span class="op">=</span> <span class="st">"white"</span>, size <span class="op">=</span> <span class="fl">18</span><span class="op">)</span> <span class="op">|&gt;</span> </span>
 <span>  <span class="fu"><a href="../reference/restyle.html">restyle</a></span><span class="op">(</span><span class="st">"error labels"</span>, color <span class="op">=</span> <span class="st">"transparent"</span><span class="op">)</span> </span></code></pre></div>
@@ -893,7 +893,7 @@ Figure 20: A path diagram with the indicators of one factor framed
 <span>      height <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>      vertex_radius <span class="op">=</span> <span class="fl">0.2</span></span>
 <span>    <span class="op">)</span>,</span>
-<span>    sep <span class="op">=</span> <span class="fl">0.3</span>,</span>
+<span>    node_sep <span class="op">=</span> <span class="fl">0.3</span>,</span>
 <span>    layer_sep <span class="op">=</span> <span class="fl">4</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/restyle_each.html">restyle_each</a></span><span class="op">(</span></span>
@@ -1023,7 +1023,7 @@ Figure 22: One factor highlighted by changing the diagram’s properties
 </section><section class="section level2"><h2 id="current-limits">Current limits<a class="anchor" aria-label="anchor" href="#current-limits"></a>
 </h2>
 <p><code><a href="../reference/ob_path_diagram.html">ob_path_diagram()</a></code> draws models with one group and one level. It stops with a clear message for models with several groups or levels, composites (<code>&lt;~</code>), or feedback loops, and it does not draw thresholds or defined parameters. Intercepts are drawn when they are written in the model syntax (or with <code>intercepts = TRUE</code>).</p>
-<p>In large models, labels of neighboring paths can crowd each other. More room (<code>sep</code> and <code>layer_sep</code>), labels lined up farther along their paths (<code><a href="../reference/align_labels.html">align_labels()</a></code>), a larger figure, or smaller text can help. Very short paths get smaller arrowheads so that they are still drawn; to change the size of all arrowheads, use <code><a href="../reference/arrowhead_length.html">set_default_arrowhead_length()</a></code>.</p>
+<p>In large models, labels of neighboring paths can crowd each other. More room (<code>node_sep</code> and <code>layer_sep</code>), labels lined up farther along their paths (<code><a href="../reference/align_labels.html">align_labels()</a></code>), a larger figure, or smaller text can help. Very short paths get smaller arrowheads so that they are still drawn; to change the size of all arrowheads, use <code><a href="../reference/arrowhead_length.html">set_default_arrowhead_length()</a></code>.</p>
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);

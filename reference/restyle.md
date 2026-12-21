@@ -146,6 +146,15 @@ point, such as `dg@observed["x1"]@north`, can be given too, but stays
 where it is.) For a covariance, `from` is the first variable of its `id`
 and `to` the second.
 
+Error nodes take `where`, the side of their variable they are on (a
+number of degrees, an angle, or a name such as `"left"`; `NA` returns
+them to the outer side), and `sep` (between edges) or `spacing` (between
+centers), their distance from it (e.g.,
+`restyle(dg, "e_x1", where = "left", sep = 1)`). The residual variance
+beside each one moves with it, and both are kept when the diagram is
+redrawn (e.g., by
+[`place()`](https://wjschne.github.io/ggdiagram/reference/place.md)).
+
 ## See also
 
 [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)

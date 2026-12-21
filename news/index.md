@@ -23,8 +23,8 @@
 
 - [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
   spaces variables by the distance between the edges of their nodes by
-  default (`sep = 0.4` in a layer, `layer_sep = 2.55` between layers),
-  as
+  default (`node_sep = 0.4` in a layer, `layer_sep = 2.55` between
+  layers), as
   [`ob_array()`](https://wjschne.github.io/ggdiagram/reference/ob_array.md),
   [`place()`](https://wjschne.github.io/ggdiagram/reference/place.md),
   and
@@ -259,6 +259,15 @@
 
 ### New features
 
+- [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
+  sets how far error nodes are from their variables with `error_sep`
+  (between edges, 0.75 as before) or `error_spacing` (between centers).
+  [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
+  sets one error node’s side and distance (e.g.,
+  `restyle(dg, "e_x1", where = "left", sep = 1)`; `where = NA` returns
+  it to the outer side), and the residual variance beside it moves with
+  it. Both are kept when variables are moved.
+
 - [`ob_latex()`](https://wjschne.github.io/ggdiagram/reference/ob_latex.md)
   can annotate the terms of an equation, as the LaTeX package
   annotate-equations does. A term written as
@@ -481,12 +490,12 @@
   `labels = \(x) gsub("([a-z])([A-Z])", "\\1<br>\\2", x)`).
 
 - [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
-  has `sep` and `layer_sep`, the distances between the edges of
+  has `node_sep` and `layer_sep`, the distances between the edges of
   neighboring nodes in a layer and between layers, as in
   [`ob_array()`](https://wjschne.github.io/ggdiagram/reference/ob_array.md).
-  Given, they replace `spacing` and `layer_spacing` (distances between
-  centers), so that larger shapes from `observed` or `latent` never
-  overlap (e.g.,
+  Given, they replace `node_spacing` and `layer_spacing` (distances
+  between centers), so that larger shapes from `observed` or `latent`
+  never overlap (e.g.,
   `ob_path_diagram(fit, observed = redefault(ob_rectangle, width = 2.5), sep = 0.5)`).
 
 - [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
@@ -1156,12 +1165,12 @@
   slice gave the transparent colors back as `NA`.
 
 - [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
-  no longer lets nodes overlap when they are too large for `spacing` or
-  `layer_spacing`: such layers are spread so that their nodes are at
-  least 0.2 apart. This happened with larger shapes from `observed` or
-  `latent`, and with latent variables that share indicators, which the
-  default circles (2.87 wide) are too large for at the default `spacing`
-  (2.4).
+  no longer lets nodes overlap when they are too large for
+  `node_spacing` or `layer_spacing`: such layers are spread so that
+  their nodes are at least 0.2 apart. This happened with larger shapes
+  from `observed` or `latent`, and with latent variables that share
+  indicators, which the default circles (2.87 wide) are too large for at
+  the default `spacing` (2.4).
 
 - [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
   gives each chosen path, variance, or covariance its own value when a
@@ -1578,6 +1587,12 @@
   [`str()`](https://rdrr.io/r/utils/str.html) methods did not take the
   extra arguments [`str()`](https://rdrr.io/r/utils/str.html) passes on.
   They now do.
+
+- [`str()`](https://rdrr.io/r/utils/str.html) of a ggdiagram object puts
+  one space after each property’s colon on every R version (e.g.,
+  `@ x: num 1`). R-devel’s [`str()`](https://rdrr.io/r/utils/str.html)
+  no longer starts its output with a space, so properties showed as
+  `@ x:num 1`; angles inside shapes always did (`@ end :[1] "90°"`).
 
 - [`equation()`](https://wjschne.github.io/ggdiagram/reference/equation.md)
   of lines and segments wrote coefficients of 1 and terms of 0, and
