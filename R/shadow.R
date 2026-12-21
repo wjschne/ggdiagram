@@ -13,7 +13,7 @@ class_shadow <- S7::new_class(
   properties = list(
     x_offset = S7::class_numeric,
     y_offset = S7::class_numeric,
-    color = S7::class_character,
+    color = prop_color("color"),
     alpha = S7::class_numeric,
     blur = S7::class_numeric
   ),

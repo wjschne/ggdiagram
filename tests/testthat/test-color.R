@@ -239,3 +239,43 @@ test_that("class_color: names become ids, kept by colors made from them", {
   expect_equal(class_color(c(a = "red", "blue"))@id, c("a", ""))
   expect_equal(class_color("red")@id, character(0))
 })
+
+test_that("a class_color set with @ is stored as text, as the constructors store it", {
+  two <- class_color(c("red", "blue"))
+  circles <- ob_circle(ob_point(c(0, 3), 0))
+  circles@fill <- two
+  circles@color <- two
+  expect_identical(circles@fill, c(two))
+  expect_identical(circles@color, c(two))
+  expect_identical(circles@fill, ob_circle(ob_point(c(0, 3), 0), fill = two)@fill)
+  # several colors set this way draw (before, binding them with text failed)
+  expect_no_warning(ggplot2::ggplot_build(ggdiagram() + circles))
+
+  lb <- ob_label("a")
+  lb@color <- class_color("red")
+  lb@fill <- class_color("blue")
+  expect_type(lb@color, "character")
+  expect_false(S7::S7_inherits(lb@fill, class_color))
+
+  st <- ob_style()
+  st@fill <- two
+  st@stroke_color <- two
+  st@text.color <- two
+  st@label.color <- two
+  expect_false(any(purrr::map_lgl(
+    list(st@fill, st@stroke_color, st@text.color, st@label.color),
+    \(v) S7::S7_inherits(v, class_color)
+  )))
+
+  pat <- pattern_lines()
+  pat@color <- class_color("red")
+  expect_identical(pat@color, c(class_color("red")))
+  sh <- shadow_drop()
+  sh@color <- class_color("red")
+  expect_identical(sh@color, c(class_color("red")))
+
+  # text is kept as given, and other types are still refused
+  circles@fill <- "orange"
+  expect_identical(circles@fill, "orange")
+  expect_error(circles@fill <- 3, "must be <character>")
+})

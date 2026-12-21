@@ -350,6 +350,24 @@ mean_color <- function(x) {
   grDevices::colorRampPalette(x, space = "Lab")(3)[2]
 }
 
+# prop_color ----
+# A character property for colors that stores a class_color as plain text,
+# so that setting a color with @ gives what the constructors give. Without
+# it, a class_color passes as character and a vector of them cannot be
+# bound with text when the shapes are drawn.
+prop_color <- function(name) {
+  S7::new_property(
+    S7::class_character,
+    setter = function(self, value) {
+      if (S7::S7_inherits(value, class_color)) {
+        value <- c(value)
+      }
+      S7::prop(self, name) <- value
+      self
+    }
+  )
+}
+
 # latex_color ----
 #' Surround TeX expression with a color command
 #'

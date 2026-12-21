@@ -15,7 +15,7 @@ class_pattern <- S7::new_class(
     type = S7::class_character,
     angle = S7::class_numeric,
     spacing = S7::class_numeric,
-    color = S7::class_character,
+    color = prop_color("color"),
     linewidth = S7::class_numeric,
     size = S7::class_numeric
   ),

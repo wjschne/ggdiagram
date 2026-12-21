@@ -98,6 +98,7 @@
 
 ## Bug fixes
 
+* A `class_color` set with `@` as a shape's `color` or `fill` (e.g., `x@fill <- class_color(c("red", "blue"))`) is now stored as text, as the constructors store it. Before, it stayed a `class_color`, and shapes with several colors set this way failed to draw. The same holds for the other colors of a style and for the colors of patterns and shadows.
 * `ob_latex()` images now count toward a plot's limits. They were drawn with `ggplot2::annotation_raster()`, which leaves the scales alone, so a plot whose other objects were narrower than an equation cut off the equation's ends (e.g., an equation with short annotation arrows in a wide figure). Each equation now also adds an invisible `geom_blank()` layer at its corners, so it adds two layers to a plot instead of one.
 * `ob_path()` ignored `label_sloped = FALSE`: its labels were always set along the path, bending at its corners. They are now drawn level, at their `position` along the path (or at their `center`, if given), as on Bézier curves and arcs. This also makes labels on elbow connectors (`connect(route = )`) upright, as documented.
 * `ob_latex()` without a `family` works where Arial is not installed (e.g., on Linux): it uses Arial where it is installed and LaTeX's default font elsewhere. Before, LaTeX stopped on the missing font. And when LaTeX makes no PDF (e.g., for a `family` that is not installed), `ob_latex()` stops with LaTeX's own reason (such as `The font "X" cannot be found`) and points to the log, instead of a missing-file error from `pdftools`.

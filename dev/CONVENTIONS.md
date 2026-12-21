@@ -592,7 +592,11 @@ Found and resolved on 2026-12-21, while revising the Paths article: 25 (`ob_path
 
 Found and resolved on 2026-12-21, while revising the Angles article: 26 (arithmetic between two angles returned the class of the second, while `c()` returned the class of the first, and `*`, `/`, and `^` between two angles returned an angle in turns, so `degree(30) / degree(10)` printed `0°`). Recorded as ARG-4a: sums and differences keep the first angle's unit, a quotient is a plain ratio, and products and powers of two angles are errors.
 
-No inconsistencies are open. Add new ones to this table.
+Found and resolved on 2026-12-21, while revising the Colors article: 29 (a `class_color` set with `@` as a shape's `color` or `fill` stayed a `class_color`, while the constructors stored text, so several colors set this way could not be drawn). The color properties of `ob_style` (which the shapes share), `class_pattern`, and `class_shadow` now use `prop_color()`, whose setter stores text.
+
+Add new ones to this table.
 
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
+| 27 | ARG-3 | Found 2026-12-21, while revising the Colors article: `amount` runs in opposite directions in `class_color`'s `@lighten()` and `@darken()`. In `@lighten()` it is the share of the color kept (0 is white, 1 the color itself, default 0.2, nearly white), and in `@darken()` it is the share of black (0 is the color itself, 1 black). So a larger `amount` makes both darker. | Make `amount` the share of white in `@lighten()`, as it is the share of black in `@darken()` (a breaking change; NEWS), or give the two different argument names. |
+| 28 | — | Found 2026-12-21, while revising the Colors article: `class_color` has three averages that disagree. `@mean` averages red, green, and blue (`#7F007F` for red and blue); `mean_color()` mixes in Lab (`#C90088`); and `mean()` sets hue, saturation, brightness, and alpha one at a time on white, where setting the hue of a gray does nothing, so `mean(class_color(c("red", "blue")))` is red. Averaging hues as numbers is also wrong across 0 (red at 0 and 350 average to 175, cyan). | Choose one average (Lab, as `mean_color()` and gradients use a perceptual space), use it for `mean()` and `@mean`, and test it. |
