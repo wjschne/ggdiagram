@@ -35,6 +35,16 @@ without `id`, it moves them all. To put a latent variable's indicators
 in a row on one side of it, use
 [`arrange_indicators()`](https://wjschne.github.io/ggdiagram/reference/arrange_indicators.md).
 
+## Usage
+
+``` r
+## S7 method for class <ob_path_diagram>
+place(x, from, where = "right", sep = 1, ..., with = NULL)
+
+## S7 method for class <ob_path_diagram>
+nudge(object, x, y, ..., id = NULL, with = NULL)
+```
+
 ## Arguments
 
 - x:

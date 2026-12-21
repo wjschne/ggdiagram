@@ -130,7 +130,8 @@ Functions for drawing and changing path diagrams of lavaan models
 
 - [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
   : Path diagrams from lavaan models
-- [`place_path_diagram`](https://wjschne.github.io/ggdiagram/reference/place_path_diagram.md)
+- [`place()`](https://wjschne.github.io/ggdiagram/reference/place_path_diagram.md)
+  [`nudge()`](https://wjschne.github.io/ggdiagram/reference/place_path_diagram.md)
   : Move variables in a path diagram
 - [`arrange_indicators()`](https://wjschne.github.io/ggdiagram/reference/arrange_indicators.md)
   : Arrange the indicators of latent variables beside them
