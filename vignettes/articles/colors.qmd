@@ -1,13 +1,15 @@
 ---
-title: "Colors, Shadings, and Patterns"
+title: "Colors, Shades, Patterns, and Shadows"
 knitr:
-  opts_chunk: 
+  opts_chunk:
     collapse: true
     comment: '#>'
     dev: ragg_png
-format: 
+format:
   html:
     toc: true
+    fig-width: 7
+    fig-height: 2.5
 vignette: >
   %\VignetteIndexEntry{colors}
   %\VignetteEngine{quarto::html}
@@ -15,20 +17,34 @@ vignette: >
 ---
 
 ```{r}
-#| label: setup
+#| label: presetup
+#| include: false
 library(ggdiagram)
+library(ggplot2)
+
+my_font <- "Roboto Condensed"
 ```
 
-The `class_color` object has some useful utilities for working with colors. It mostly makes use of functions from the [tinter](https://github.com/sebdalgarno/tinter) and [farver](https://github.com/thomasp85/farver) packages.
+Color carries meaning in a diagram: it groups related parts, marks what matters, and ties a label to the thing it names. ggdiagram's `class_color` makes colors that can be lightened, darkened, made transparent, and changed by hue, saturation, or brightness, so a whole set of related colors can come from one. Shapes can also be filled with gradients (shades), covered with lines or dots (patterns), and given drop shadows. This article shows each in turn.
 
-The `class_color` object takes R color names or hex strings as input.
+# Setup
 
 ```{r}
-#| label: orchid
-my_color <- class_color("orchid")
+#| label: setup
+library(ggdiagram)
+library(ggplot2)
 ```
 
-The underlying data of `class_color` can be retrieved with the `c` function or via the `@color` property:
+# Making colors
+
+`class_color()` takes R color names or hex codes:
+
+```{r}
+#| label: makecolor
+my_color <- class_color("#A41E35")
+```
+
+`c()` or `@color` gives the hex codes as plain text:
 
 ```{r}
 #| label: getdata
@@ -36,63 +52,77 @@ c(my_color)
 my_color@color
 ```
 
-The `ob_*` classes have fill and color properties that can take direct character strings or `class_color` objects as input.
+The `color` and `fill` of every shape take a `class_color` as well as text:
 
 ```{r}
-#| label: ob_circle
+#| label: fig-fill
+#| fig-cap: A circle filled with a `class_color`
+#| fig-alt: A dark red circle.
+#| fig-width: 2
+#| fig-height: 2
 ggdiagram() +
-  ob_circle(fill = my_color)
+  ob_circle(fill = my_color, color = NA)
 ```
 
-A variety of color manipulation functions are available. Colors can be darkened:
+Colors with names are named sets: the names become the colors' `id`s, and `[` picks colors by them. A set like this keeps a diagram's colors in one place:
 
 ```{r}
-#| label: darken
+#| label: ids
+roles <- class_color(c(
+  input = "#2B748E",
+  output = "#A41E35",
+  note = "#AD7422"
+))
+roles["output"]@color
+```
+
+# Lighter, darker, and transparent
+
+`@lighten()`, `@darken()`, and `@transparentize()` make new colors from old ones, one for each value given:
+
+- `@transparentize(alpha)` sets the opacity, from 0 (invisible) to 1 (solid).
+- `@lighten(amount)` mixes the color with white. `amount` is the share of the color that is kept: 0 is white, and 1 is the color itself. On a white background, `@lighten(a)` looks the same as `@transparentize(a)`, but it is solid, so lines and text behind it do not show through.
+- `@darken(amount)` mixes the color with black. Here `amount` is the share of black: 0 is the color itself, and 1 is black. On a black background, `@darken(a)` looks the same as `@transparentize(1 - a)`.
+
+```{r}
+#| label: fig-lightdark
+#| fig-cap: Colors made with `@lighten()` (top) and `@darken()` (bottom), with the amounts between them
+#| fig-alt: Two rows of five circles. The top row goes from nearly white to dark red; the bottom row goes from dark red to nearly black. Between the rows are the amounts 0.1, 0.3, 0.5, 0.7, and 0.9.
+#| fig-height: 3.2
+amounts <- c(0.1, 0.3, 0.5, 0.7, 0.9)
+lighter <- ob_circle(radius = 0.45, color = NA) |>
+  ob_array(k = 5, sep = 0.25, fill = my_color@lighten(amounts))
+darker <- ob_circle(radius = 0.45, color = NA) |>
+  ob_array(k = 5, sep = 0.25, fill = my_color@darken(amounts)) |>
+  nudge(y = -1.6)
+
+# the amounts go halfway between the rows, at plain points: a circle's
+# own points carry its style (here, no border color), which a label
+# would take on
+between <- ob_point(lighter@center@x, -0.8)
+
+ggdiagram(font_family = my_font, font_size = 14) +
+  lighter +
+  darker +
+  ob_label(amounts, between)
+```
+
+Transparent shapes show what is under them:
+
+```{r}
+#| label: fig-transparent
+#| fig-cap: Overlapping circles with `@transparentize(0.5)`
+#| fig-alt: Two half-transparent dark red circles that overlap; where they overlap, the color is darker.
+#| fig-width: 3
+#| fig-height: 2
 ggdiagram() +
-  ob_circle(fill = my_color@darken(0.5))
+  ob_circle(fill = my_color@transparentize(0.5), color = NA) +
+  ob_circle(ob_point(1, 0), fill = my_color@transparentize(0.5), color = NA)
 ```
 
-Colors can be lightened:
+# Hue, saturation, and brightness
 
-```{r}
-#| label: lighten
-ggdiagram() +
-  ob_circle(fill = my_color@lighten(0.5))
-```
-
-Colors can be made transparent:
-
-```{r}
-#| label: transparent
-ggdiagram() +
-  ob_circle(fill = my_color@transparentize(0.5)) +
-  ob_circle(fill = my_color@transparentize(0.5), 
-            center = ob_point(1, 0))
-```
-
-Here we create sequences of shades with the `@lighten` and `@darken` properties:
-
-```{r}
-#| label: makesequence
-#| fig-height: 2.5
-ggdiagram() + 
-  {my_array <- ob_circle(color = NA) %>% 
-    ob_array(fill = my_color@lighten(seq(0.1,1,length.out = 5)), 
-             k = 5, 
-             sep = 0.2)} + 
-  ob_circle(color = NA) %>% 
-    ob_array(fill = my_color@darken(seq(0,0.9,length.out = 5)), 
-             k = 5, 
-             sep = 0.2) %>% 
-    place(my_array, "below", sep = 0.2) 
-```
-
-The `@lighten` function makes colors appear the same as `@transparentize` with a white background. This feature can make be useful when text labels need to be placed over transparent shapes. The `@darken` function makes colors appear the same as `@transparentize` with a black background (with `@darken`'s `amount` values subtracted from 1).
-
-
-# Color Properties
-
-Different properties of colors and be retrieved and set. Using the HSV color model for Hue (0--360), Saturation (0--1), and Value/Brightness (0--1)
+In the HSV color model, a color has a hue (its place on the color wheel, from 0 to 360), a saturation (from 0, gray, to 1, vivid), and a brightness, or value (from 0, black, to 1, full). `@hue`, `@saturation`, and `@brightness` get them:
 
 ```{r}
 #| label: hsv
@@ -101,50 +131,86 @@ my_color@saturation
 my_color@brightness
 ```
 
-We can set a sequence of colors with the same brightness and saturation as the original color but with different hues:
+They can be set with `@`, which changes the color:
 
 ```{r}
-#| label: hsvsequence
-#| fig-height: 1.5
-my_color_array <- class_color(
-  my_color, 
-  hue = my_color@hue + seq(0,720, length.out = 12))
-
-ggdiagram() +
-  ob_circle(color = NA) %>%
-  ob_array(fill = my_color_array,
-           k = 12,
-           sep = 0.2)
+#| label: sethue
+blue_version <- my_color
+blue_version@hue <- 210
+blue_version@color
 ```
 
-
-We can set an array of colors with the same hue as the original color but with different saturation and/or brightness:
+`class_color()` also takes `hue`, `saturation`, `brightness`, and `alpha`, which replace those of the colors given. With several values, it makes several colors, so one color can give a whole family:
 
 ```{r}
-#| label: samehue
-#| fig-height: 1.5
-my_color_array <- class_color(my_color, 
-                              saturation = seq(0.1, 0.6, 0.1))
+#| label: fig-hsv
+#| fig-cap: Colors made from one color by changing its hue (top), saturation (middle), and brightness (bottom)
+#| fig-alt: "Three rows of circles. The top row has twelve colors around the color wheel, from red through yellow, green, blue, and purple, all equally vivid and bright. The middle row goes from grayish to vivid red. The bottom row goes from nearly black to bright red."
+#| fig-height: 2.5
+hues <- class_color(my_color, hue = my_color@hue + seq(0, 330, 30))
+saturations <- class_color(my_color, saturation = seq(0.1, 1, length.out = 12))
+brightnesses <- class_color(my_color, brightness = seq(0.1, 1, length.out = 12))
+
+make_row <- function(colors, y) {
+  ob_circle(radius = 0.4, color = NA) |>
+    ob_array(k = 12, sep = 0.15, fill = colors) |>
+    nudge(y = y)
+}
 
 ggdiagram() +
-  ob_circle(color = NA) %>%
-  ob_array(fill = my_color_array, 
-           k = 6, 
-           sep = 0.2)
+  make_row(hues, 0) +
+  make_row(saturations, -1) +
+  make_row(brightnesses, -2)
 ```
 
-Alternately, the RGB (Red/Green/Blue) color properties can also be retrieved or set. Values are integers ranging from 0 to 255.
+The red, green, and blue parts of a color (from 0 to 255) and its opacity (`@alpha`, from 0 to 1) can be read and set the same way:
 
 ```{r}
 #| label: rgb
 my_color@red
 my_color@green
 my_color@blue
+my_color@alpha
 ```
 
+# Mixing colors
 
+`mean_color()` gives the color halfway between two colors, mixed in the Lab color space, which looks more even than mixing red, green, and blue. It suits a connector between two shapes of different colors:
 
+```{r}
+#| label: fig-mean
+#| fig-cap: An arrow in the color halfway between two circles' colors
+#| fig-alt: A blue circle on the left and a red circle on the right, joined by an arrow in a purple between the two.
+#| fig-width: 4
+#| fig-height: 1.5
+a <- ob_circle(fill = roles["input"], color = NA)
+b <- ob_circle(ob_point(4, 0), fill = roles["output"], color = NA)
 
+ggdiagram() +
+  a +
+  b +
+  connect(
+    a,
+    b,
+    color = mean_color(c(roles["input"], roles["output"])),
+    linewidth = 1.5,
+    resect = 2
+  )
+```
+
+To fade from one color to the other along the arrow instead, see `gradient` in the [segments](segments.html#color-gradients) article.
+
+# Colors in LaTeX
+
+`@tex` gives the LaTeX command for a color, and `latex_color()` wraps an expression in it, so that an equation made with `ob_latex()` can match the diagram's colors:
+
+```{r}
+#| label: tex
+my_color@tex
+latex_color("X^2", my_color)
+```
+
+See the [equations](equations.html) article.
 
 # Shading
 
@@ -155,7 +221,7 @@ A linear shade runs across the shape from one edge to the other. `shade_linear()
 ```{r}
 #| label: fig-shade-linear
 #| fig-cap: Linear shades
-#| fig-height: 2.5
+#| fig-alt: A rectangle that fades from white on the left to dark red on the right, a rounded rectangle that fades from white at the bottom to dark red at the top, and an ellipse that is navy at both sides and white in the middle.
 ggdiagram() +
   ob_rectangle(
     width = 3,
@@ -182,7 +248,7 @@ A radial shade runs out from a `center`, given as proportions of the width and h
 ```{r}
 #| label: fig-shade-radial
 #| fig-cap: Radial shades
-#| fig-height: 2.5
+#| fig-alt: A circle that is white in the middle and dark red at its edge, a star that is yellow in the middle, orange, then red at its tips, and two circles shaded like lit balls, one dark red and one steel blue, each with a highlight at its upper left.
 ggdiagram() +
   ob_circle(shade = shade_radial(c("white", my_color@color))) +
   ob_star(
@@ -200,6 +266,7 @@ Each shape gets a shade of its own, as the list of two balls above shows. When a
 ```{r}
 #| label: fig-shade-rotate
 #| fig-cap: A triangle, turned 180 degrees, and mirrored left to right
+#| fig-alt: Three right triangles shaded from gold to dark red. The second is the first turned upside down, and the third is the first mirrored; in each, the shade turns with the triangle.
 #| fig-height: 2
 tri <- ob_polygon(
   ob_point(c(0, 2, 2), c(0, 0, 1.5)),
@@ -220,7 +287,7 @@ The `pattern` property draws lines or dots over a shape's fill, which keeps shap
 ```{r}
 #| label: fig-patterns
 #| fig-cap: Patterns
-#| fig-height: 2.5
+#| fig-alt: A square filled with diagonal lines, a light yellow circle with a gray crosshatch, an ellipse covered with dark red dots, and a sky blue ball with white horizontal lines across it.
 ggdiagram() +
   ob_rectangle(width = 2, height = 2, pattern = "lines") +
   ob_circle(
@@ -250,7 +317,7 @@ The `shadow` property draws a drop shadow under a shape. `shadow = TRUE` makes o
 ```{r}
 #| label: fig-shadows
 #| fig-cap: Shadows
-#| fig-height: 2.5
+#| fig-alt: A white rounded rectangle with a small shadow at its lower right, a light yellow circle with a larger, blurred shadow farther down and to the right, a sky blue hexagon with a soft shadow, and a dark red star with a gray shadow.
 ggdiagram() +
   ob_rectangle(
     width = 2,
