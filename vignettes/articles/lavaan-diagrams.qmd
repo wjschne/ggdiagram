@@ -449,7 +449,7 @@ To move a variable, use `place()` with its name, `from` (another variable, or an
 ggdiagram(font_family = my_font, font_size = 16) +
   ob_path_diagram(fit_sem, labels = replace_subscript_text, layer_sep = 3) |>
   place("X", from = "Y", where = "above", sep = 4) |>
-  arrange_indicators("X", where = "left", sep = 3) |>
+  arrange_indicators("X", where = "left", layer_sep = 3) |>
   restyle("Y ~~ Y", where = "west")
 ```
 
@@ -477,8 +477,8 @@ ggdiagram(font_family = my_font, font_size = 16) +
   arrange_indicators(
     "latent",
     where = c(90, 210, 330),
-    sep = 3.5,
-    between = .25
+    layer_sep = 3.5,
+    node_sep = .25
   ) |>
   align_labels(position = .45)
 

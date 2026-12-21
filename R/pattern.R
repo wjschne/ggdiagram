@@ -147,14 +147,16 @@ pattern_crosshatch <- function(
   color = "black",
   linewidth = 0.25
 ) {
-  p <- pattern_lines(
-    angle = angle,
-    spacing = spacing,
-    color = color,
-    linewidth = linewidth
+  # checked here, so that an error names pattern_crosshatch() (CODE-2)
+  ac <- pattern_check(angle, color)
+  class_pattern(
+    type = "crosshatch",
+    angle = ac$angle,
+    spacing = pattern_check_number(spacing, "spacing"),
+    color = ac$color,
+    linewidth = pattern_check_number(linewidth, "linewidth"),
+    size = 0.6
   )
-  p@type <- "crosshatch"
-  p
 }
 
 #' @rdname pattern_lines

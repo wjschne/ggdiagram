@@ -30,3 +30,4 @@ logo.png
 ^\.panache\.toml
 ^CLAUDE\.md$
 ^man-roxygen$
+^Rplots\.pdf$

@@ -214,3 +214,12 @@ test_that("reflect() stops for bad mirrors", {
     "nonzero length"
   )
 })
+
+test_that("a bad mirror's error names reflect(), for shapes and shape lists", {
+  flat <- ob_segment(ob_point(0, 0), ob_point(0, 0))
+  e <- tryCatch(reflect(ob_circle(), flat), error = function(e) e)
+  expect_identical(as.character(conditionCall(e)[[1]]), "reflect")
+  e <- tryCatch(reflect(ob_shape_list(list(ob_circle())), flat), error = function(e) e)
+  expect_identical(as.character(conditionCall(e)[[1]]), "reflect")
+  expect_match(conditionMessage(e), "nonzero length")
+})

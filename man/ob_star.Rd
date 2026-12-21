@@ -130,6 +130,8 @@ properties}
 
 \item{\code{@angle_at}}{A function that finds the angle from the center to a point}
 
+\item{\code{@geom}}{A function that converts the object to a geom. Any additional parameters are passed to \code{ggforce::geom_shape}.}
+
 \item{\code{@normal_at}}{A function that finds a point at a distance from the edge,
 straight out from it, at an angle (or in the direction of a point) from
 the center}

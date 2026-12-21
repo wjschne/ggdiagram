@@ -4,7 +4,13 @@
 \alias{arrange_indicators}
 \title{Arrange the indicators of latent variables beside them}
 \usage{
-arrange_indicators(x, id = "latent", where = "below", sep = 2, between = 0.25)
+arrange_indicators(
+  x,
+  id = "latent",
+  where = "below",
+  layer_sep = 2,
+  node_sep = 0.25
+)
 }
 \arguments{
 \item{x}{a diagram made by \code{\link[=ob_path_diagram]{ob_path_diagram()}}}
@@ -12,7 +18,7 @@ arrange_indicators(x, id = "latent", where = "below", sep = 2, between = 0.25)
 \item{id}{which latent variables: their names, the keyword \code{"latent"}
 (the default) for all of them, or a
 <\code{\link[dplyr:dplyr_tidy_select]{tidy-select}}> selection of their names
-(e.g., \code{starts_with("eta")}). Names given in order (e.g., \code{c(eta, xi)}) keep it, which matters when \code{where} or \code{sep} has one value for
+(e.g., \code{starts_with("eta")}). Names given in order (e.g., \code{c(eta, xi)}) keep it, which matters when \code{where} or \code{layer_sep} has one value for
 each; helpers such as \code{starts_with()} and the keyword follow the order
 of the diagram.}
 
@@ -20,10 +26,10 @@ of the diagram.}
 or a named direction (e.g., \code{"below"}, \code{"right"}); one for all, or one
 for each latent variable}
 
-\item{sep}{distance between the edge of the latent variable and the
+\item{layer_sep}{distance between the edge of the latent variable and the
 nearest edges of its indicators; one for all, or one for each}
 
-\item{between}{distance between the edges of neighboring indicators}
+\item{node_sep}{distance between the edges of neighboring indicators}
 }
 \value{
 the diagram, with the indicators moved
@@ -33,8 +39,8 @@ Puts the indicators of each latent variable chosen in \code{id} in a row (or
 column) on one side of it, centered on it, in the order of the model,
 and redraws what is attached to them once. A row above or below reads
 left to right, and a column to the left or right reads top to bottom.
-The indicators keep their sizes and angles: neighbors are \code{between}
-apart at their edges, and the row is \code{sep} from the edge of the latent
+The indicators keep their sizes and angles: neighbors are \code{node_sep}
+apart at their edges, and the row is \code{layer_sep} from the edge of the latent
 variable, measured on the outlines of the nodes, so rotated nodes and
 rows at any angle keep the same gaps. Rotate indicators (e.g., with
 \code{restyle(dg, "observed", angle = 45)}) before arranging them.
@@ -46,13 +52,15 @@ xi =~ x1 + x2 + x3
 eta =~ y1 + y2 + y3
 eta ~ xi
 "
-ob_path_diagram(m, direction = "right") |>
-  arrange_indicators(c("xi", "eta"), where = c("left", "right"))
+dg <- ob_path_diagram(m, direction = "right")
+arrange_indicators(dg, c("xi", "eta"), where = c("left", "right"))
 
+\donttest{
 # move eta to the right of xi, then put the indicators below and above
-ob_path_diagram(m, direction = "right") |>
+dg |>
   place("eta", from = "xi", where = "right", sep = 4) |>
   arrange_indicators(c("xi", "eta"), where = c("below", "above"))
+}
 }
 \seealso{
 \link{place_path_diagram} to move variables, and to carry their

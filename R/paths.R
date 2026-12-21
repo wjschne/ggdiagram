@@ -517,7 +517,7 @@ path_label_level <- function(x) {
     return(NULL)
   }
   if ("size" %in% colnames(d_label)) {
-    d_label <- dplyr::mutate(d_label, size = size / ggplot2::.pt)
+    d_label <- dplyr::mutate(d_label, size = .data$size / ggplot2::.pt)
   }
   make_geom_helper(
     d = d_label,

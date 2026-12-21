@@ -333,3 +333,15 @@ test_that("arcs drawn as lines keep a shade but do not draw it", {
   }
   expect_false(has_shade(panel))
 })
+
+test_that("shade_ball() checks its own arguments, so errors name it", {
+  errors <- list(
+    radius = tryCatch(shade_ball("red", radius = -1), error = function(e) e),
+    highlight = tryCatch(shade_ball("red", highlight = "notacolor"), error = function(e) e),
+    center = tryCatch(shade_ball("red", center = 1), error = function(e) e)
+  )
+  for (arg in names(errors)) {
+    expect_identical(as.character(conditionCall(errors[[arg]])[[1]]), "shade_ball")
+    expect_match(conditionMessage(errors[[arg]]), arg)
+  }
+})

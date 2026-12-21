@@ -37,6 +37,8 @@ reflect <- S7::new_generic(
   name = "reflect",
   dispatch_args = "x",
   fun = function(x, mirror = ob_line(xintercept = 0), ...) {
+    # checked before dispatch, so that an error names reflect() (CODE-2)
+    reflect_mirror(mirror, call = rlang::current_env())
     S7::S7_dispatch()
   }
 )

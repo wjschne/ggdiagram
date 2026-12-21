@@ -268,6 +268,7 @@ ob_star_props <- list(
 #' @prop inscribed The largest circle inside the star, touching its edges
 #' @prop length The number of stars in the [`ob_star`] object
 #' @prop angle_at A function that finds the angle from the center to a point
+#' @prop geom A function that converts the object to a geom. Any additional parameters are passed to `ggforce::geom_shape`.
 #' @prop normal_at A function that finds a point at a distance from the edge,
 #'   straight out from it, at an angle (or in the direction of a point) from
 #'   the center

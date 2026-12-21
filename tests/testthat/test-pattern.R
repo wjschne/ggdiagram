@@ -182,3 +182,11 @@ test_that("pattern_device_ok() reads the device's capabilities", {
   on.exit(grDevices::dev.off())
   expect_true(pattern_device_ok())
 })
+
+test_that("pattern_crosshatch() is pattern_lines() crossed, and its errors name it", {
+  p <- pattern_lines(30, 3, "red", 0.5)
+  p@type <- "crosshatch"
+  expect_identical(pattern_crosshatch(30, 3, "red", 0.5), p)
+  e <- tryCatch(pattern_crosshatch(spacing = -1), error = function(e) e)
+  expect_identical(as.character(conditionCall(e)[[1]]), "pattern_crosshatch")
+})

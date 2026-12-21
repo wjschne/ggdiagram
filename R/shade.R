@@ -205,6 +205,21 @@ shade_ball <- function(
     darken < 0 || darken > 1) {
     cli::cli_abort("{.arg darken} must be one number between 0 and 1.")
   }
+  # checked here too, so that an error names shade_ball() (CODE-2)
+  if (S7::S7_inherits(highlight, class_color)) {
+    highlight <- c(highlight)
+  }
+  if (!is.character(highlight) || length(highlight) != 1 || !is_valid_color(highlight)) {
+    cli::cli_abort("{.arg highlight} must be one color, not {.obj_type_friendly {highlight}}.")
+  }
+  if (!is.numeric(center) || length(center) != 2 || anyNA(center)) {
+    cli::cli_abort(
+      "{.arg center} must be 2 numbers, {.code c(x, y)}, not {.obj_type_friendly {center}}."
+    )
+  }
+  if (!is.numeric(radius) || length(radius) != 1 || is.na(radius) || radius <= 0) {
+    cli::cli_abort("{.arg radius} must be one positive number.")
+  }
   edge <- gradient_colours_at(c(color, "black"), c(0, 1), darken, "oklab")
   shade_radial(
     c(highlight, color, edge),
