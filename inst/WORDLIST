@@ -83,6 +83,7 @@ ggforce
 ggplot
 ggproto
 ggtext
+gridtext
 hjust
 hsv
 ij
@@ -128,6 +129,7 @@ uneditable
 unmapped
 unrotated
 unsloped
+vdiffr
 vjust
 xcolor
 xdvir
