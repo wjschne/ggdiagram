@@ -3917,6 +3917,12 @@ path_restyle_ids <- function(
 #' @param id (in `nudge()`) the variables to move, chosen as in `...` for
 #'   `place()`; all of them if `NULL`
 #' @returns the diagram, with the variables moved
+#' @usage
+#' ## S7 method for class <ob_path_diagram>
+#' \special{place(x, from, where = "right", sep = 1, ..., with = NULL)}
+#'
+#' ## S7 method for class <ob_path_diagram>
+#' \special{nudge(object, x, y, ..., id = NULL, with = NULL)}
 #' @name place_path_diagram
 #' @seealso [ob_path_diagram()], [restyle()]
 #' @examples

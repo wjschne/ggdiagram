@@ -3,6 +3,13 @@
 \name{place_path_diagram}
 \alias{place_path_diagram}
 \title{Move variables in a path diagram}
+\usage{
+## S7 method for class <ob_path_diagram>
+\special{place(x, from, where = "right", sep = 1, ..., with = NULL)}
+
+## S7 method for class <ob_path_diagram>
+\special{nudge(object, x, y, ..., id = NULL, with = NULL)}
+}
 \arguments{
 \item{x}{a diagram made by \code{\link[=ob_path_diagram]{ob_path_diagram()}}}
 
