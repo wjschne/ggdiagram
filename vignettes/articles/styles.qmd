@@ -77,6 +77,7 @@ bp +
   ob_squircle(x = 3, fill = "#2B748E")
 ```
 
+
 # Saving a style with `ob_style()`
 
 `ob_style()` holds a set of styles that any shape can take through its `style` argument, so shapes of different kinds can share a look. Arguments given directly to a shape take precedence over its `style`. Styles combine with `+`, the one on the right winning where both set a value, so a variant can be built from a base.
@@ -112,9 +113,10 @@ bp +
   )
 ```
 
+
 # Changing the default arrowhead
 
-Shapes that can have arrows (e.g., `connect()`, `ob_segment()`, `ob_arc()`, `ob_path()`, `ob_bezier()`) draw them with the [ggarrow](https://teunbrand.github.io/ggarrow/) package, whose arrowheads are [fully customizable](https://teunbrand.github.io/ggarrow/articles/customisation.html). The [arrowheadr](https://wjschne.github.io/arrowheadr/) package makes many more. One arrowhead can be given with the `arrow_head` argument; to change it everywhere, use `set_default_arrowhead()`. It lasts for the R session, and calling it with no argument restores the original.
+To change the arrowhead of every arrow, use `set_default_arrowhead()`. It lasts for the R session, and calling it with no argument restores the original. To set the arrowhead of one arrow, and for other arrowheads to choose from, see the [segments](segments.html#arrows) article.
 
 ```{r}
 #| label: fig-arrowhead
@@ -135,5 +137,3 @@ set_default_arrowhead()
 
 bp + before + after
 ```
-
-`arrowhead()` returns the current default as a matrix of points.
