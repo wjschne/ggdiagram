@@ -218,6 +218,27 @@ test_that("mean_color: midpoint of identical colors is the same color", {
   expect_equal(cc_mid@hue, cc_target@hue, tolerance = 1)
 })
 
+test_that("mean(), @mean, and mean_color() give the same average, in OKLab", {
+  cc <- class_color(c("red", "blue"))
+  expect_identical(c(mean(cc)), c(cc@mean))
+  expect_identical(c(mean(cc)), mean_color(c("red", "blue")))
+  expect_identical(mean_color(cc), mean_color(c("red", "blue")))
+  # red and blue average to a purple (before, mean() gave red)
+  expect_identical(substr(mean_color(cc), 1, 7), "#8C53A2")
+  # the mean of two colors is the middle of a gradient between them
+  expect_identical(
+    substr(mean_color(c("red", "blue")), 1, 7),
+    substr(gradient_colours_at(c("red", "blue"), c(0, 1), 0.5), 1, 7)
+  )
+  # every color counts (before, 3 colors gave the middle one)
+  expect_false(substr(mean_color(c("red", "green", "blue")), 1, 7) == "#00FF00")
+  # the order does not matter, and opacity is averaged
+  expect_identical(mean_color(c("blue", "red")), mean_color(c("red", "blue")))
+  half <- class_color(c("red", "red"), alpha = c(1, 0))
+  expect_equal(mean(half)@alpha, 0.5, tolerance = 0.01)
+  expect_error(mean_color(c("red", NA)), "must not be missing")
+})
+
 # ── latex_color ───────────────────────────────────────────────────────────────
 test_that("latex_color: wraps expression in TeX color command", {
   result <- latex_color("X^2", "red")

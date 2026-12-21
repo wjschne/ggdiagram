@@ -14,7 +14,7 @@
 #' @prop red Gets or sets red component of rgb color
 #' @prop green Gets or sets green component of rgb color
 #' @prop blue Gets or sets blue component of rgb color
-#' @prop mean Averages the rbga components of the colors
+#' @prop mean the average of the colors, in the OKLab color space (see [mean_color()]); `mean()` gives the same color
 #' @prop tex Gets the TeX code for the color
 #' @export
 #' @returns class_color object
@@ -195,16 +195,7 @@ class_color <- S7::new_class(
       }
     ),
     mean = S7::new_property(getter = \(self) {
-      r <- mean(self@red)
-      g <- mean(self@green)
-      b <- mean(self@blue)
-      a <- mean(self@alpha)
-      x <- class_color("white")
-      x@red <- r
-      x@green <- g
-      x@blue <- b
-      x@alpha <- a
-      x
+      class_color(average_color(c(self)))
     }),
     tex = S7::new_property(getter = function(self) {
       paste0("\\color[HTML]{", substring(self@color, 2, 7), "}")
@@ -331,19 +322,19 @@ S7::method(`[`, class_color) <- function(x, i) {
 }
 
 S7::method(mean, class_color) <- function(x, ...) {
-  y <- class_color("white")
-  y@hue <- mean(x@hue)
-  y@saturation <- mean(x@saturation)
-  y@brightness <- mean(x@brightness)
-  y@alpha <- mean(x@alpha)
-  y
+  class_color(average_color(c(x)))
 }
 
 #' Average across colors
 #'
-#' @param x color
+#' Averages colors in the OKLab color space, in which arrow gradients and
+#' shades are blended, so the mean of two colors is the color halfway along
+#' a gradient between them. Opacities are averaged as well. `mean()` and the
+#' `@mean` property of a [class_color] give the same color.
 #'
-#' @returns string
+#' @param x colors (R color names, hex codes, or a [class_color])
+#'
+#' @returns a hex code
 #' @export
 #'
 #' @examples
@@ -351,7 +342,27 @@ S7::method(mean, class_color) <- function(x, ...) {
 #' color_B <- "violet"
 #' mean_color(c(color_A, color_B))
 mean_color <- function(x) {
-  grDevices::colorRampPalette(x, space = "Lab")(3)[2]
+  if (S7::S7_inherits(x, class_color)) {
+    x <- c(x)
+  }
+  average_color(x)
+}
+
+# The mean of colors in OKLab (see mean_color())
+average_color <- function(x) {
+  m <- farver::decode_colour(x, alpha = TRUE, to = "oklab")
+  if (anyNA(m)) {
+    cli::cli_abort(
+      "Colors to average must not be missing.",
+      call = rlang::caller_env(2)
+    )
+  }
+  m <- colMeans(m)
+  unname(farver::encode_colour(
+    t(m[c("l", "a", "b")]),
+    alpha = m[["alpha"]],
+    from = "oklab"
+  ))
 }
 
 # prop_color ----

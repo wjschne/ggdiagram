@@ -175,7 +175,7 @@ my_color@alpha
 
 # Mixing colors
 
-`mean_color()` gives the color halfway between two colors, mixed in the Lab color space, which looks more even than mixing red, green, and blue. It suits a connector between two shapes of different colors:
+`mean_color()` gives the average of colors, mixed in the OKLab color space, which looks more even than mixing red, green, and blue. OKLab is the space in which gradients and shades are blended, so the mean of two colors is the color halfway along a gradient between them. `mean()` on a `class_color` gives the same color. The mean suits a connector between two shapes of different colors:
 
 ```{r}
 #| label: fig-mean

@@ -59,7 +59,7 @@ mycolor@darken(0.5)
 
 \item{\code{@blue}}{Gets or sets blue component of rgb color}
 
-\item{\code{@mean}}{Averages the rbga components of the colors}
+\item{\code{@mean}}{the average of the colors, in the OKLab color space (see \code{\link[=mean_color]{mean_color()}}); \code{mean()} gives the same color}
 
 \item{\code{@tex}}{Gets the TeX code for the color}
 }}

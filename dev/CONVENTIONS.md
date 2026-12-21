@@ -594,10 +594,11 @@ Found and resolved on 2026-12-21, while revising the Angles article: 26 (arithme
 
 Found and resolved on 2026-12-21, while revising the Colors article: 27 (ARG-3: `amount` ran in opposite directions in `class_color`'s `@lighten()` and `@darken()`). `@lighten()`'s `amount` is now the share of white, as `@darken()`'s is the share of black (a breaking change; NEWS).
 
+Found and resolved on 2026-12-21, while revising the Colors article: 28 (`class_color`'s three averages disagreed). `mean_color()`, `mean()`, and `@mean` now share one average, in OKLab, the space gradients and shades blend in (a breaking change; NEWS).
+
 Found and resolved on 2026-12-21, while revising the Colors article: 29 (a `class_color` set with `@` as a shape's `color` or `fill` stayed a `class_color`, while the constructors stored text, so several colors set this way could not be drawn). The color properties of `ob_style` (which the shapes share), `class_pattern`, and `class_shadow` now use `prop_color()`, whose setter stores text.
 
-Add new ones to this table.
+No inconsistencies are open. Add new ones to this table.
 
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
-| 28 | — | Found 2026-12-21, while revising the Colors article: `class_color` has three averages that disagree. `@mean` averages red, green, and blue (`#7F007F` for red and blue); `mean_color()` mixes in Lab (`#C90088`); and `mean()` sets hue, saturation, brightness, and alpha one at a time on white, where setting the hue of a gray does nothing, so `mean(class_color(c("red", "blue")))` is red. Averaging hues as numbers is also wrong across 0 (red at 0 and 350 average to 175, cyan). | Choose one average (Lab, as `mean_color()` and gradients use a perceptual space), use it for `mean()` and `@mean`, and test it. |

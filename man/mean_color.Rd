@@ -7,13 +7,16 @@
 mean_color(x)
 }
 \arguments{
-\item{x}{color}
+\item{x}{colors (R color names, hex codes, or a \link{class_color})}
 }
 \value{
-string
+a hex code
 }
 \description{
-Average across colors
+Averages colors in the OKLab color space, in which arrow gradients and
+shades are blended, so the mean of two colors is the color halfway along
+a gradient between them. Opacities are averaged as well. \code{mean()} and the
+\verb{@mean} property of a \link{class_color} give the same color.
 }
 \examples{
 color_A <- "dodgerblue"
