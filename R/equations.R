@@ -403,13 +403,25 @@ S7::method(as.geom, ob_latex) <- function(x, ...) {
           magick::image_raster(tidy = FALSE)
       }
 
-      ggplot2::annotation_raster(
-        i,
-        interpolate = TRUE,
-        xmin = bb@west@x,
-        xmax = bb@east@x,
-        ymin = bb@south@y,
-        ymax = bb@north@y
+      # annotation_raster() does not train the scales, so a blank layer at
+      # the image's corners keeps the whole image inside the plot's limits
+      list(
+        ggplot2::annotation_raster(
+          i,
+          interpolate = TRUE,
+          xmin = bb@west@x,
+          xmax = bb@east@x,
+          ymin = bb@south@y,
+          ymax = bb@north@y
+        ),
+        ggplot2::geom_blank(
+          data = data.frame(
+            x = c(bb@west@x, bb@east@x),
+            y = c(bb@south@y, bb@north@y)
+          ),
+          mapping = ggplot2::aes(x = .data$x, y = .data$y),
+          inherit.aes = FALSE
+        )
       )
     }
   )

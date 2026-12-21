@@ -62,14 +62,15 @@ test_that("ob_latex: basic construction produces correct S7 class", {
   expect_equal(lx2@height / lx_base@height, 2, tolerance = 0.01)
   # as.geom draws the image over the object's extent
   raster_extent <- function(x) {
-    gp <- as.geom(x)[[1]]$geom_params
+    gp <- as.geom(x)[[1]][[1]]$geom_params
     c(gp$xmin, gp$xmax, gp$ymin, gp$ymax)
   }
   expect_equal(raster_extent(lx2), c(-1, 1, -lx2@height / 2, lx2@height / 2))
-  # update adds one image layer
+  # update adds the image and a blank layer that sets the limits
   u <- ggplot2::update_ggplot(lx2, ggdiagram())
-  expect_length(u$layers, 1)
+  expect_length(u$layers, 2)
   expect_s3_class(u$layers[[1]]$geom, "GeomRasterAnn")
+  expect_s3_class(u$layers[[2]]$geom, "GeomBlank")
   lx3 <- ob_latex(
     "x",
     height = 2,
@@ -121,8 +122,9 @@ test_that("ob_latex: basic construction produces correct S7 class", {
   expect_length(g, 1)
   p_lx <- ggdiagram() + lx_base # ob_latex: + adds image layer to a ggplot
   expect_s3_class(p_lx, "ggplot")
-  expect_length(p_lx$layers, 1)
+  expect_length(p_lx$layers, 2)
   expect_s3_class(p_lx$layers[[1]]$geom, "GeomRasterAnn")
+  expect_s3_class(p_lx$layers[[2]]$geom, "GeomBlank")
   placed <- place(lx_base, ob_point(0, 0), where = "right", sep = 0.5) # place(ob_latex, ob_point) returns ob_latex
   expect_s3_class(placed, "ggdiagram::ob_latex")
 
@@ -173,6 +175,27 @@ test_that("ob_latex: R colors in \\eqmark are defined for LaTeX", {
     ggdiagram:::latex_mark_colors("x^2"),
     list(tex = "x^2", colors = "")
   )
+})
+
+test_that("ob_latex: the plot's limits include the whole image", {
+  skip_on_cran()
+  skip_if_not(latex_available, "xelatex not available")
+  withr::local_dir(withr::local_tempdir())
+  eq <- ob_latex("x + y", width = 4, center = ob_point(1, 2), filename = "limits")
+  # nothing else in the plot, so only the image sets the limits
+  b <- ggplot2::ggplot_build(ggplot2::ggplot() + eq)
+  pp <- b$layout$panel_params[[1]]
+  expect_lte(pp$x.range[1], 1 - 2)
+  expect_gte(pp$x.range[2], 1 + 2)
+  expect_lte(pp$y.range[1], 2 - eq@height / 2)
+  expect_gte(pp$y.range[2], 2 + eq@height / 2)
+  # turned, the bounding box of the turned image is inside
+  tilted <- ob_latex("x + y", width = 4, angle = 30, filename = "tilted")
+  bt <- ggplot2::ggplot_build(ggplot2::ggplot() + tilted)
+  box <- tilted@rectangle@bounding_box
+  ppt <- bt$layout$panel_params[[1]]
+  expect_lte(ppt$x.range[1], box@west@x)
+  expect_gte(ppt$x.range[2], box@east@x)
 })
 
 test_that("ob_latex: an equation without marks has none", {
