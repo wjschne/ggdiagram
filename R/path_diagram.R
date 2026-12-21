@@ -29,7 +29,7 @@
 #'   latent variables and `"right"` for models without them.
 #' @param spacing distance between the centers of neighboring variables in a
 #'   layer
-#' @param rank_spacing distance between layers
+#' @param layer_spacing distance between layers
 #' @param side_room extra distance between the centers of neighboring
 #'   variables in a middle layer with three or more, so that the variances
 #'   (or error nodes) of those between its ends, drawn to the side, fit
@@ -48,9 +48,9 @@
 #' @param sizes `NULL`, or a data frame of the sizes of the nodes: `id`,
 #'   `width`, and `height`. With sizes, neighbors in a layer, and
 #'   neighboring layers, are spread so that their nodes do not overlap.
-#' @param sep,rank_sep `NULL`, or the distance between the edges of
+#' @param sep,layer_sep `NULL`, or the distance between the edges of
 #'   neighbors in a layer, and between neighboring layers (with `sizes`).
-#'   Given, it replaces `spacing` (or `rank_spacing`): a layer is spaced by
+#'   Given, it replaces `spacing` (or `layer_spacing`): a layer is spaced by
 #'   its widest node plus `sep`. Not given, `spacing` is the least distance
 #'   between centers, widened where nodes would come closer than
 #'   `path_min_sep`.
@@ -63,7 +63,7 @@ path_layout <- function(
   model,
   direction = NULL,
   spacing = 2.75,
-  rank_spacing = 3.5,
+  layer_spacing = 3.5,
   side_room = 0,
   path_labels = NULL,
   max_spacing = Inf,
@@ -71,7 +71,7 @@ path_layout <- function(
   roomy_spacing = 0,
   sizes = NULL,
   sep = NULL,
-  rank_sep = NULL
+  layer_sep = NULL
 ) {
   call <- rlang::current_env()
   pt <- path_partable(model, call = call)
@@ -132,19 +132,19 @@ path_layout <- function(
     }
     if (is.null(sep)) max(s, widest + path_min_sep) else widest + sep
   }
-  # where each layer is, from the first: `rank_spacing` apart, or farther
+  # where each layer is, from the first: `layer_spacing` apart, or farther
   # if the nodes of neighboring layers would come closer than the least
-  # gap; with `rank_sep`, the tallest nodes of neighboring layers are that
+  # gap; with `layer_sep`, the tallest nodes of neighboring layers are that
   # far apart
   ranks <- sort(unique(rnk))
   rank_gap <- vapply(seq_along(ranks)[-1], \(i) {
     reach <- max(across[rnk == ranks[i - 1]]) / 2 + max(across[rnk == ranks[i]]) / 2
-    if (!is.null(rank_sep)) {
-      reach + rank_sep
+    if (!is.null(layer_sep)) {
+      reach + layer_sep
     } else if (!is.null(sizes)) {
-      max(rank_spacing, reach + path_min_sep)
+      max(layer_spacing, reach + path_min_sep)
     } else {
-      rank_spacing
+      layer_spacing
     }
   }, numeric(1))
   rank_pos <- stats::setNames(cumsum(c(0, rank_gap)), ranks)
@@ -545,11 +545,11 @@ path_label_share <- 1 / 45
 path_label_margin <- 0.1
 path_observed_half <- 1
 # the least gap between the nodes of neighboring variables, when `sep` (or
-# `rank_sep`) is not given
+# `layer_sep`) is not given
 path_min_sep <- 0.2
-# the defaults of `sep` and `rank_sep` in ob_path_diagram(), for `NULL`
+# the defaults of `sep` and `layer_sep` in ob_path_diagram(), for `NULL`
 path_default_sep <- 0.4
-path_default_rank_sep <- 2.55
+path_default_layer_sep <- 2.55
 path_latent_half <- sqrt(.5 + sqrt(5) / 2) * sqrt(4 / pi)
 
 #' Estimated width and height of label text, in diagram units, for text
@@ -767,21 +767,21 @@ path_variable_roles <- function(x) {
 #'   `covariance` (e.g., `redefault(ob_covariance, looseness = 0.4)`) makes
 #'   it looser or tighter in proportion. To set one covariance exactly, use
 #'   [restyle()].
-#' @param sep,rank_sep the distance between the edges of neighboring nodes
+#' @param sep,layer_sep the distance between the edges of neighboring nodes
 #'   in a layer (`sep`, 0.4), and between neighboring layers at their
-#'   tallest nodes (`rank_sep`, 2.55), as in [ob_array()]. Each layer is
+#'   tallest nodes (`layer_sep`, 2.55), as in [ob_array()]. Each layer is
 #'   spaced by its widest node plus `sep`, so larger shapes from `observed`
 #'   or `latent` keep the same gaps. A middle layer with three or more
 #'   variables gets more room (1.75 with variances, 2.25 with error nodes),
 #'   so that the variances of those between its ends fit between them, and
 #'   a layer whose path labels would crowd (e.g., estimates with stars) gets
 #'   up to half again as much; see `align_loadings`.
-#' @param spacing,rank_spacing `NULL`, or distances between centers instead:
+#' @param spacing,layer_spacing `NULL`, or distances between centers instead:
 #'   of neighboring variables in a layer (`spacing`), and of neighboring
-#'   layers (`rank_spacing`). Given, they replace `sep` (or `rank_sep`),
+#'   layers (`layer_spacing`). Given, they replace `sep` (or `layer_sep`),
 #'   which cannot be given with them; nodes too large for them are spread
 #'   so that they are at least 0.2 apart. With the default nodes, `spacing
-#'   = 2.4` and `rank_spacing = 5` give the default layout of a factor
+#'   = 2.4` and `layer_spacing = 5` give the default layout of a factor
 #'   model.
 #' @returns An `ob_path_diagram` object, whose parts are the properties
 #'   below, each `NULL` if the model has none.
@@ -888,12 +888,12 @@ ob_path_diagram <- S7::new_class(
     variance = ob_variance,
     covariance = redefault(ob_covariance, looseness = 0.8),
     sep = 0.4,
-    rank_sep = 2.55,
+    layer_sep = 2.55,
     spacing = NULL,
-    rank_spacing = NULL
+    layer_spacing = NULL
   ) {
     call <- rlang::current_env()
-    for (arg in c("sep", "rank_sep", "spacing", "rank_spacing")) {
+    for (arg in c("sep", "layer_sep", "spacing", "layer_spacing")) {
       v <- get(arg)
       if (!is.null(v) && !(is.numeric(v) && length(v) == 1 && is.finite(v) && v >= 0)) {
         cli::cli_abort(
@@ -917,17 +917,17 @@ ob_path_diagram <- S7::new_class(
       sep <- sep %||% path_default_sep
       spacing <- sep + 2 * path_observed_half
     }
-    if (!is.null(rank_spacing)) {
-      if (!missing(rank_sep)) {
+    if (!is.null(layer_spacing)) {
+      if (!missing(layer_sep)) {
         cli::cli_abort(
-          "Give {.arg rank_sep} (between edges) or {.arg rank_spacing} (between centers), not both.",
+          "Give {.arg layer_sep} (between edges) or {.arg layer_spacing} (between centers), not both.",
           call = call
         )
       }
-      rank_sep <- NULL
+      layer_sep <- NULL
     } else {
-      rank_sep <- rank_sep %||% path_default_rank_sep
-      rank_spacing <- rank_sep + path_observed_half + path_latent_half
+      layer_sep <- layer_sep %||% path_default_layer_sep
+      layer_spacing <- layer_sep + path_observed_half + path_latent_half
     }
     residuals <- false_to_none(
       residuals,
@@ -964,13 +964,13 @@ ob_path_diagram <- S7::new_class(
       pt,
       direction = direction,
       spacing = spacing,
-      rank_spacing = rank_spacing,
+      layer_spacing = layer_spacing,
       side_room = side_room,
       roomy = roomy,
       roomy_spacing = roomy_spacing,
       sizes = node_sizes,
       sep = sep,
-      rank_sep = rank_sep
+      layer_sep = layer_sep
     )
     # aligned labels of loadings that would crowd move toward the indicators
     # (up to 70% of the way, short of the arrowheads), where their paths are
@@ -990,7 +990,7 @@ ob_path_diagram <- S7::new_class(
         pt,
         direction = direction,
         spacing = spacing,
-        rank_spacing = rank_spacing,
+        layer_spacing = layer_spacing,
         side_room = side_room,
         path_labels = sizes,
         max_spacing = 1.5 * max(spacing, if (length(roomy) > 0) roomy_spacing),
@@ -998,7 +998,7 @@ ob_path_diagram <- S7::new_class(
         roomy_spacing = roomy_spacing,
         sizes = node_sizes,
         sep = sep,
-        rank_sep = rank_sep
+        layer_sep = layer_sep
       )
       if (!movable || !isTRUE(attr(lay, "widened")) || loading_position >= 0.7) {
         break

@@ -182,7 +182,7 @@ The `direction` argument (`"up"`, `"right"`, `"down"`, or `"left"`) sets the dir
 
 A latent growth model describes how scores change over time. Each person's scores are fitted with a line, whose intercept (the level at the first occasion) and slope (the change from one occasion to the next) are latent variables. The loadings are fixed: 1 on every occasion for the intercept, and the time since the first occasion for the slope. The means of the intercept and slope, the average starting level and the average change, are often what the model is for, so they are written in the syntax (`i ~ 1` and `s ~ 1`), and `ob_path_diagram()` draws each as a triangle labeled `1` with a path to its variable, labeled with the mean.
 
-Because the loadings are fixed, the unstandardized estimates (`estimates = "est"`) are the ones to show: the loadings read as the model defines them, and the means and variances are in the units of the scores. Fixed values are shown as they are written in the syntax (`1`, `0`, `2`), and estimates with two decimals, so the two can be told apart. Every occasion loads on both the intercept and the slope, so the loadings cross; more room between the layers (`rank_sep`) gives their labels room.
+Because the loadings are fixed, the unstandardized estimates (`estimates = "est"`) are the ones to show: the loadings read as the model defines them, and the means and variances are in the units of the scores. Fixed values are shown as they are written in the syntax (`1`, `0`, `2`), and estimates with two decimals, so the two can be told apart. Every occasion loads on both the intercept and the slope, so the loadings cross; more room between the layers (`layer_sep`) gives their labels room.
 
 ```{r}
 #| label: fig-growth
@@ -203,7 +203,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
     fit_growth,
     estimates = "est",
     sep = 0.2,
-    rank_sep = 3.2,
+    layer_sep = 3.2,
     labels = c(
       i = "Intercept",
       s = "Slope",
@@ -278,12 +278,12 @@ ggdiagram(font_family = my_font, font_size = 16) +
 
 ## Spacing
 
-Neighboring nodes in a layer are `sep` apart at their edges (0.4 by default), and neighboring layers are `rank_sep` apart (2.55), as in `ob_array()` and `place()`. Because these are distances between edges, larger shapes keep the same gaps. A layer gets more room where it needs it: where the variances of its middle variables go between them, and where the labels of paths would crowd. To set the distances between centers instead, give `spacing` and `rank_spacing`. That is:
+Neighboring nodes in a layer are `sep` apart at their edges (0.4 by default), and neighboring layers are `layer_sep` apart (2.55), as in `ob_array()` and `place()`. Because these are distances between edges, larger shapes keep the same gaps. A layer gets more room where it needs it: where the variances of its middle variables go between them, and where the labels of paths would crowd. To set the distances between centers instead, give `spacing` and `layer_spacing`. That is:
 
 - `sep` = distance separating indicators
-- `rank_sep` = distance separating layer
+- `layer_sep` = distance separating layer
 - `spacing` = distance between indicator centers
-- `rank_spacing` = distance between layer centers"
+- `layer_spacing` = distance between layer centers"
 
 ```{r}
 #| label: fig-spacing
@@ -301,7 +301,7 @@ ggdiagram() +
   {dg <- ob_path_diagram(
     model,
     sep = 2,
-    rank_sep = 4,
+    layer_sep = 4,
     residuals = "none")} +
   s_distance(
     dg@observed["x1"]@east,
@@ -310,13 +310,13 @@ ggdiagram() +
   s_distance(
     dg@latent["X"]@south,
     dg@observed@bounding_box@north,
-    label = "rank_sep = 4"
+    label = "layer_sep = 4"
   ) +
   s_distance(
     dg@latent["X"]@center,
     dg@observed@bounding_box@center,
     label = paste0(
-      "rank_spacing = ", 
+      "layer_spacing = ", 
       round(distance(dg@latent["X"]@center,
                      dg@observed@bounding_box@center), 2))
   ) |> nudge(3.5) +
@@ -407,7 +407,7 @@ ggdiagram(font_family = my_font, font_size = 11) +
       a = .6,
       b = .3
     ),
-    rank_sep = 2,
+    layer_sep = 2,
     sep = .2
   )} |>
   restyle("latent labels", color = "white", size = 18) |> 
@@ -447,7 +447,7 @@ To move a variable, use `place()` with its name, `from` (another variable, or an
 #| fig-width: 9
 #| fig-height: 7
 ggdiagram(font_family = my_font, font_size = 16) +
-  ob_path_diagram(fit_sem, labels = replace_subscript_text, rank_sep = 3) |>
+  ob_path_diagram(fit_sem, labels = replace_subscript_text, layer_sep = 3) |>
   place("X", from = "Y", where = "above", sep = 4) |>
   arrange_indicators("X", where = "left", sep = 3) |>
   restyle("Y ~~ Y", where = "west")
@@ -703,7 +703,7 @@ ggdiagram(font_family = my_font, font_size = 11.5) +
       vertex_radius = 0.2
     ),
     sep = 0.3,
-    rank_sep = 4
+    layer_sep = 4
   ) |>
   restyle_each(
     factor_colors,
@@ -774,4 +774,4 @@ Changes made with `@` are not kept when parts are redrawn (e.g., by `place()`), 
 
 `ob_path_diagram()` draws models with one group and one level. It stops with a clear message for models with several groups or levels, composites (`<~`), or feedback loops, and it does not draw thresholds or defined parameters. Intercepts are drawn when they are written in the model syntax (or with `intercepts = TRUE`).
 
-In large models, labels of neighboring paths can crowd each other. More room (`sep` and `rank_sep`), labels lined up farther along their paths (`align_labels()`), a larger figure, or smaller text can help. Very short paths get smaller arrowheads so that they are still drawn; to change the size of all arrowheads, use `set_default_arrowhead_length()`.
+In large models, labels of neighboring paths can crowd each other. More room (`sep` and `layer_sep`), labels lined up farther along their paths (`align_labels()`), a larger figure, or smaller text can help. Very short paths get smaller arrowheads so that they are still drawn; to change the size of all arrowheads, use `set_default_arrowhead_length()`.
