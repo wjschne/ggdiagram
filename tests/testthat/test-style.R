@@ -534,3 +534,33 @@ test_that("[ and unbind() choose and split the named styles of a style", {
   expect_error(unbind(ob_style(fill = "red")), "must have an")
 })
 
+
+test_that("styles and points made from the template match those S7 makes", {
+  # colors (prop_color()) are stored straight from plain text in the copied
+  # template (fast_new()); point arithmetic merges styles directly
+  # (point_style_under()). Each must give what S7's setters give.
+  clear <- function() {
+    for (k in grep("^template_", ls(.ggd_cache), value = TRUE)) {
+      rm(list = k, envir = .ggd_cache)
+    }
+  }
+  cc <- class_color(c("red", "blue"))
+  makers <- list(
+    \() ob_style(color = "red", fill = NA, label.color = NA, text.color = "gray20"),
+    \() ob_style(color = c(a = "red"), stroke_color = "black"),
+    \() ob_style(color = cc),
+    \() ob_style(colour = "green"),
+    \() ob_point(1:2, 0, color = cc, fill = "gold"),
+    \() ob_point(1, 0, color = NA) - ob_point(2:3, 1, fill = c(a = "blue", b = "gold"), size = 3),
+    \() midpoint(ob_point(0, 0, color = "red", alpha = 0.5), ob_point(2, 2, shape = 21), position = 0.3),
+    \() ob_label("a", color = "red", fill = NA, label.color = "black"),
+    \() ob_segment(ob_point(0, 0), ob_point(1, 1), color = "red", label = "s")
+  )
+  for (m in makers) {
+    clear()
+    by_s7 <- m()
+    expect_identical(m(), by_s7)
+  }
+  # a class_color is not plain text, so it goes through the setter
+  expect_identical(ob_style(color = cc)@color, c(cc@color))
+})

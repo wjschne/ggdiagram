@@ -70,7 +70,8 @@ cardinalpoint <- function(x, call = rlang::caller_env()) {
 #' @param props the style properties of the caller's class (e.g.,
 #'   `arc_styles`), so that geometry arguments that share a name with a style
 #'   property (e.g., `angle` and `n` in `ob_ngon`) are left alone
-#' @param env,fn the caller's frame and function
+#' @param env,fn the caller's frame and function (`fn` found from the
+#'   frame stack, which is much faster than `rlang::caller_fn()`)
 #' @returns an `ob_style`
 #' @keywords internal
 #' @noRd
@@ -78,8 +79,11 @@ style_with_defaults <- function(
   style,
   props = style_prop_names,
   env = rlang::caller_env(),
-  fn = rlang::caller_fn()
+  fn = NULL
 ) {
+  if (is.null(fn)) {
+    fn <- sys.function(sys.parent())
+  }
   arg_names <- intersect(
     names(formals(fn)),
     intersect(props, style_prop_names)

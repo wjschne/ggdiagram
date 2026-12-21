@@ -504,6 +504,35 @@ point_ids <- function(e1, e2, n) {
     character(0)
   }
 }
+#' Point `p` with `e1`'s style beneath its own: what `p@style <- e1@style +
+#' p@style` gives, without making styles. Point styles have no getters or
+#' validators, and ob_point() no validator, so each style property empty in
+#' `p` takes `e1`'s value; colors become plain text, as in ob_style().
+#' @keywords internal
+#' @noRd
+point_style_under <- function(p, e1) {
+  if (!identical(class(p), point_class_attr) || !identical(class(e1), point_class_attr)) {
+    p@style <- e1@style + p@style
+    return(p)
+  }
+  for (nm in pt_styles) {
+    v <- attr(p, nm, exact = TRUE)
+    if (length(v) == 0) {
+      v <- attr(e1, nm, exact = TRUE)
+      if (length(v) == 0) {
+        next
+      }
+    }
+    if (nm %in% c("color", "fill")) {
+      v <- as.character(v)
+    }
+    attr(p, nm) <- v
+  }
+  p
+}
+
+point_class_attr <- c("ggdiagram::ob_point", "ggdiagram::xy", "ggdiagram::shape", "ggdiagram::has_style", "S7_object")
+
 purrr::walk(list(base::`+`, `-`, `*`, `/`, `^`), \(operator) {
   # method<- replaces this binding; keep operator callable in the methods.
   generic <- operator
@@ -513,8 +542,7 @@ purrr::walk(list(base::`+`, `-`, `*`, `/`, `^`), \(operator) {
     x <- operator(e1@x, e2@x)
     y <- operator(e1@y, e2@y)
     e2 <- S7::set_props(e2, x = x, y = y, id = point_ids(e1, e2, length(x)))
-    e2@style <- e1@style + e2@style
-    e2
+    point_style_under(e2, e1)
   } # nocov end
 
   S7::method(generic, list(ob_point, S7::class_numeric)) <- function(e1, e2) {

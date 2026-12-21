@@ -55,6 +55,10 @@ fast_prop_types <- function(cls) {
     types <- lapply(cls@properties, \(p) {
       if (is.null(p$getter) && is.null(p$setter) && is.null(p$validator)) {
         s7_base_types(p$class)
+      } else if (is_prop_color(p)) {
+        # its setter only turns a class_color into text, so plain text is
+        # stored as the setter would store it
+        fast_color_type
       }
     })
     .ggd_cache[[key]] <- types
@@ -117,14 +121,35 @@ fast_new <- function(cls, values) {
     if (identical(v, attr(template, nm, exact = TRUE))) {
       next
     }
-    # Same check S7 makes for base-type classes (and base-type members of
-    # unions), which ignores attributes
-    if (is.null(v) || !(value_base_type(v) %in% types[[nm]])) {
+    if (identical(types[[nm]], fast_color_type)) {
+      # a color property (prop_color()) takes plain text as it is; anything
+      # else (e.g., a class_color) goes through its setter
+      if (!is.character(v) || is.object(v)) {
+        return(NULL)
+      }
+    } else if (is.null(v) || !(value_base_type(v) %in% types[[nm]])) {
+      # Same check S7 makes for base-type classes (and base-type members of
+      # unions), which ignores attributes
       return(NULL)
     }
     attr(template, nm) <- v
   }
   template
+}
+
+# fast_prop_types() marks color properties (prop_color()) with this
+fast_color_type <- "<plain color text>"
+
+#' Is the property one made by prop_color(): text, with a setter that only
+#' turns a class_color into text?
+#' @keywords internal
+#' @noRd
+is_prop_color <- function(p) {
+  is.null(p$getter) &&
+    is.null(p$validator) &&
+    is.function(p$setter) &&
+    identical(s7_base_types(p$class), "character") &&
+    identical(deparse(body(p$setter)), deparse(body(prop_color("color")$setter)))
 }
 
 # TRUE if vectors of these sizes can be combined in a tibble
