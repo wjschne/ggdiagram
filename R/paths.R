@@ -119,7 +119,9 @@ path_props <- list(
         resect_head = self@resect_head,
         stroke_color = self@stroke_color,
         stroke_width = self@stroke_width,
-        id = self@id
+        id = self@id,
+        from_label = self@from_label,
+        to_label = self@to_label
       )
       get_non_empty_tibble(d) |>
         dplyr::mutate(group = dplyr::row_number())
@@ -246,6 +248,7 @@ ob_path <- S7::new_class(
   properties = rlang::list2(
     !!!path_props$primary,
     !!!path_props$extra,
+    !!!label_end_props,
     !!!path_props$styles,
     !!!path_props$derived,
     !!!path_props$funs,
@@ -255,6 +258,8 @@ ob_path <- S7::new_class(
     p = S7::class_missing,
     label = character(0),
     label_sloped = TRUE,
+    from_label = list(),
+    to_label = list(),
     alpha = numeric(0),
     arrow_head = S7::class_missing,
     arrow_fins = S7::class_missing,
@@ -373,6 +378,8 @@ ob_path <- S7::new_class(
       p = d$p,
       label = label,
       label_sloped = label_sloped,
+      from_label = label_end_list(from_label, nrow(d), "from_label"),
+      to_label = label_end_list(to_label, nrow(d), "to_label"),
       alpha = d[["alpha"]] %||% alpha,
       arrow_head = d[["arrow_head"]] %||% arrow_head,
       arrow_fins = d[["arrow_fins"]] %||% arrow_fins,
@@ -419,7 +426,7 @@ S7::method(get_tibble_defaults, ob_path) <- function(x) {
 }
 
 S7::method(as.geom, ob_path) <- function(x, ...) {
-  d <- get_tibble_defaults(x)
+  d <- label_end_data(get_tibble_defaults(x))
   if ("arrowhead_length" %in% colnames(d)) {
     d <- dplyr::rename(d, length = arrowhead_length)
   }
@@ -432,8 +439,9 @@ S7::method(as.geom, ob_path) <- function(x, ...) {
   gc <- make_geom_helper(
     d = d,
     user_overrides = overrides,
-    aesthetics = x@aesthetics
+    aesthetics = label_end_aesthetics(x@aesthetics)
   )
+  gc <- label_end_layers(gc, x)
 
   if (S7::S7_inherits(x@label, ob_label) && !all(x@label_sloped)) {
     return(list(gc, path_label_level(x)))

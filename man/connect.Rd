@@ -157,7 +157,9 @@ By default, will create an \code{\link{ob_segment}} with an arrowhead on the end
 \details{
 \code{connect_elbow()} is \code{connect()} with \code{route = "hv"}.
 
-If \code{color} and \code{gradient} are not specified, the connector is drawn with a color gradient from the color of the \code{from} object to the color of the \code{to} object. The color of an object is its \code{color}, or its \code{fill} if \code{color} is \code{NA}, or black if both are \code{NA}. If the two colors are identical, no gradient is used and the connector has that color.
+If \code{color} and \code{gradient} are not specified, the connector is drawn with a color gradient from the color of the \code{from} object to the color of the \code{to} object. The color of an object is its \code{color}, or its \code{fill} if \code{color} is \code{NA}, or black if both are \code{NA}. The color of a label is the line around its box (\code{label.color}), or black: its \code{color} is its text, and its \code{fill} a background. If the two colors are identical, no gradient is used and the connector has that color.
+
+A connector from or to an \code{\link{ob_label}} runs to the label's point (its \code{center}, moved by \code{nudge_x} and \code{nudge_y}), and is cut back to the edge of the label's box when the plot is drawn, because the box has no size until then: its text, font, padding, and the size of the figure decide it. The labels are kept in the connector's \code{from_label} and \code{to_label}, so its \verb{@p1} and \verb{@p2}, and a label on it, are at the labels' points, and \code{resect} is measured from the box's edge. The cut follows the direction in which the connector leaves the label, as \code{ggdiagram()} draws it (with equal scales on both axes, as \code{\link[ggplot2:coord_equal]{ggplot2::coord_equal()}}).
 }
 \examples{
 c1 <- ob_circle(x = 0, label = "A")
@@ -185,4 +187,16 @@ ggdiagram() +
   b +
   connect_elbow(a, b[1], vertex_radius = 0.3) +
   connect(a, b[2], route = "vhv", vertex_radius = 0.3)
+# Labels, joined at the edges of their boxes
+start <- ob_label("Start", fill = "lightblue", label.padding = ggplot2::margin(5, 5, 5, 5))
+step <- ob_label("A much longer step", center = ob_point(0, -1.5), fill = "lightblue",
+                label.padding = ggplot2::margin(5, 5, 5, 5))
+done <- ob_label("Done", center = ob_point(3, 0), fill = "lightblue",
+                label.padding = ggplot2::margin(5, 5, 5, 5))
+ggdiagram() +
+  start + step + done +
+  connect(start, step) +
+  connect_elbow(step, done) +
+  # room for the labels' text, which the plot's limits do not include
+  ggplot2::expand_limits(x = c(-1.2, 3.5))
 }

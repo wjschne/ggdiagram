@@ -144,7 +144,9 @@ bz_props <- list(
         resect_head = self@resect_head,
         stroke_color = self@stroke_color,
         stroke_width = self@stroke_width,
-        id = self@id
+        id = self@id,
+        from_label = self@from_label,
+        to_label = self@to_label
       )
       get_non_empty_tibble(d)
     })
@@ -301,6 +303,7 @@ bz_props <- list(
 #' @param p [`ob_point`] or list of [`ob_point`] objects
 #' @param label A character, angle, or label object
 #' @param label_sloped A logical value indicating whether the label should be sloped with the curve
+#' @param from_label,to_label the [`ob_label`] objects the connectors start and end at, if any (one for all, one for each, or a list with `NULL` for those whose end is not at a label). When the plot is drawn, those ends are cut back to the edge of the label's box, which has no size until then. [connect()] sets them for connectors between labels.
 #' @param fill Stored with the curve but not drawn: ggarrow arrows have no fill. (In [ob_arc], `fill` colors wedges and circular segments.)
 #' @inherit ob_style params
 #' @param style Gets and sets the styles associated with ob_beziers
@@ -327,6 +330,7 @@ ob_bezier <- S7::new_class(
   properties = rlang::list2(
     !!!bz_props$primary,
     !!!bz_props$extra,
+    !!!label_end_props,
     !!!bz_props$styles,
     !!!bz_props$derived,
     !!!bz_props$funs,
@@ -337,6 +341,8 @@ ob_bezier <- S7::new_class(
     label = character(0),
     label_sloped = TRUE,
     n = 101,
+    from_label = list(),
+    to_label = list(),
     alpha = numeric(0),
     arrow_head = S7::class_missing,
     arrow_fins = S7::class_missing,
@@ -452,6 +458,8 @@ ob_bezier <- S7::new_class(
       p = d$p,
       label = label,
       label_sloped = label_sloped,
+      from_label = label_end_list(from_label, nrow(d), "from_label"),
+      to_label = label_end_list(to_label, nrow(d), "to_label"),
       alpha = d[["alpha"]] %||% alpha,
       arrow_head = d[["arrow_head"]] %||% arrow_head,
       arrow_fins = d[["arrow_fins"]] %||% arrow_fins,
@@ -544,7 +552,7 @@ S7::method(get_tibble_defaults, ob_bezier) <- function(x) {
 
 
 S7::method(as.geom, ob_bezier) <- function(x, ...) {
-  d <- get_tibble_defaults(x)
+  d <- label_end_data(get_tibble_defaults(x))
   if ("arrowhead_length" %in% colnames(d)) {
     d <- dplyr::rename(d, length = arrowhead_length)
   }
@@ -557,8 +565,9 @@ S7::method(as.geom, ob_bezier) <- function(x, ...) {
   gc <- make_geom_helper(
     d = d,
     user_overrides = overrides,
-    aesthetics = x@aesthetics
+    aesthetics = label_end_aesthetics(x@aesthetics)
   )
+  gc <- label_end_layers(gc, x)
 
   # a label with no text (e.g., ob_label(character(0))) is not drawn
   if (

@@ -136,6 +136,28 @@ test_that("connectors are drawn straight, as arcs, and as elbows", {
   )
 })
 
+test_that("connectors are cut back to the boxes of labels", {
+  pad <- ggplot2::margin(4, 4, 4, 4)
+  a <- ob_label("Start", fill = "lightblue", label.padding = pad)
+  b <- ob_label("A longer step", center = ob_point(0, -2), fill = "lightblue",
+                label.padding = pad)
+  c <- ob_label("Turned", center = ob_point(3, -2), angle = 30, fill = "gold",
+                label.padding = pad)
+  d <- ob_label("End", center = ob_point(3, 0.5), fill = "lightblue",
+                label.padding = pad)
+  vis(
+    text_sized = TRUE,
+    "connectors to labels",
+    ggdiagram() +
+      a + b + c + d +
+      connect(a, b) +
+      connect(b, c) +
+      connect(a, d, arc_bend = 0.4) +
+      connect_elbow(c, d, route = "vh") +
+      ggplot2::expand_limits(x = c(-1.5, 4))
+  )
+})
+
 test_that("variances and covariances are drawn as Beziers and arcs", {
   x <- ob_rectangle(ob_point(c(0, 0, 0), c(3, 0, -3)), width = 1.2, height = 1.2, label = c("x1", "x2", "x3"))
   vis(

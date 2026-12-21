@@ -316,7 +316,9 @@ arc_props <- list(
           stroke_color = self@stroke_color,
           stroke_width = self@stroke_width,
           type = self@type,
-          id = self@id
+          id = self@id,
+          from_label = self@from_label,
+          to_label = self@to_label
         )
       }
       if (length(self@center@x) == 0) {
@@ -498,6 +500,7 @@ arc_props <- list(
 #' @param end end angle Can be numeric (degrees), [degree], [radian], [turn], or named direction (e.g., "northwest", "east", "below", "left"). Defaults to 0.
 #' @param label A character, angle, or label object
 #' @param label_sloped If TRUE, label runs along arc.
+#' @param from_label,to_label the [`ob_label`] objects the connectors start and end at, if any (one for all, one for each, or a list with `NULL` for those whose end is not at a label). When the plot is drawn, those ends are cut back to the edge of the label's box, which has no size until then. [connect()] sets them for connectors between labels.
 #' @param start_point Specify where arc starts. Overrides `@center`
 #' @param end_point Specify where arc ends Overrides `@center`
 #' @param n number of points in arc (default = 360)
@@ -541,6 +544,7 @@ ob_arc <- S7::new_class(
   properties = rlang::list2(
     !!!arc_props$primary,
     !!!arc_props$extra,
+    !!!label_end_props,
     !!!arc_props$styles,
     !!!arc_props$derived,
     !!!arc_props$funs,
@@ -557,6 +561,8 @@ ob_arc <- S7::new_class(
     end_point = S7::class_missing,
     n = 360L,
     type = "arc",
+    from_label = list(),
+    to_label = list(),
     alpha = numeric(0),
     arrow_head = list(),
     arrow_fins = list(),
@@ -740,6 +746,8 @@ ob_arc <- S7::new_class(
     S7::new_object(
       centerpoint(center = center, label = label),
       label_sloped = label_sloped,
+      from_label = label_end_list(from_label, length(d$radius), "from_label"),
+      to_label = label_end_list(to_label, length(d$radius), "to_label"),
       radius = d$radius,
       start = start,
       end = end,
@@ -819,6 +827,7 @@ S7::method(as.geom, ob_arc) <- function(x, ...) {
     ) |>
     tidyr::unnest(xy) |>
     dplyr::select(-c(x0, y0, r, start, end, n))
+  d <- label_end_data(d)
 
   overrides <- get_non_empty_props(quiet_style(...))
 
@@ -828,7 +837,7 @@ S7::method(as.geom, ob_arc) <- function(x, ...) {
     if (!("arrow_head" %in% c(colnames(d), names(overrides)))) {
       overrides$arrow_head <- ggarrow::arrow_head_minimal(90)
     }
-    arc_aesthetics <- x@aesthetics
+    arc_aesthetics <- label_end_aesthetics(x@aesthetics)
   }
 
   gc <- make_geom_helper(
@@ -836,6 +845,7 @@ S7::method(as.geom, ob_arc) <- function(x, ...) {
     user_overrides = overrides,
     aesthetics = arc_aesthetics
   )
+  gc <- label_end_layers(gc, x)
 
   if (S7::S7_inherits(x@label, ob_label)) {
     if (all(x@label_sloped)) {

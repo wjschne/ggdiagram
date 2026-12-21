@@ -8,6 +8,8 @@ ob_path(
   p = S7::class_missing,
   label = character(0),
   label_sloped = TRUE,
+  from_label = list(),
+  to_label = list(),
   alpha = numeric(0),
   arrow_head = S7::class_missing,
   arrow_fins = S7::class_missing,
@@ -41,6 +43,8 @@ ob_path(
 \item{label}{A character, angle, or \code{\link{ob_label}} object}
 
 \item{label_sloped}{A logical value indicating whether the label should be sloped with the curve}
+
+\item{from_label, to_label}{the \code{\link{ob_label}} objects the connectors start and end at, if any (one for all, one for each, or a list with \code{NULL} for those whose end is not at a label). When the plot is drawn, those ends are cut back to the edge of the label's box, which has no size until then. \code{\link[=connect]{connect()}} sets them for connectors between labels.}
 
 \item{alpha}{numeric value for alpha transparency}
 

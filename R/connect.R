@@ -805,6 +805,276 @@ assign_connectors <- function(x, i, value) {
   assign_connectors(x, i, value)
 }
 
+# Connectors that end at labels ----
+
+# A label's box has no size in data units until the plot is drawn (its text,
+# font, padding, and the size of the figure decide it), so a connector from or
+# to a label runs to the label's point, and records the label in its
+# `from_label` or `to_label`. When the plot is drawn, the geom adds to that
+# end's `resect` the distance from the label's point to the edge of its box,
+# measured on the grob ggtext draws for the label (grid's `grobwidth` and
+# `grobheight` units, which are resolved only then). The distance is taken
+# along the direction in which the connector leaves the label, which is the
+# same on screen as in data units because ggdiagram() draws with
+# coord_equal().
+
+#' The point a connector to a label runs to: its center, nudged
+#' @keywords internal
+#' @noRd
+label_end_point <- function(x) {
+  nx <- if (length(x@nudge_x) > 0) x@nudge_x else 0
+  ny <- if (length(x@nudge_y) > 0) x@nudge_y else 0
+  # a plain point, so that the connector takes no style from the label
+  ob_point(x@center@x + nx, x@center@y + ny)
+}
+
+#' Record the labels a connector starts and ends at
+#' @keywords internal
+#' @noRd
+set_label_ends <- function(s, from = NULL, to = NULL) {
+  if (S7::S7_inherits(from, ob_label)) {
+    s@from_label <- label_end_list(from, s@length, "from")
+  }
+  if (S7::S7_inherits(to, ob_label)) {
+    s@to_label <- label_end_list(to, s@length, "to")
+  }
+  s
+}
+
+S7::method(connect, list(ob_label, S7::class_any)) <- connect_method(
+  \(from, to, args, call) {
+    s <- connect_points(label_end_point(from), to, args)
+    set_label_ends(s, from = from)
+  }
+)
+
+S7::method(connect, list(S7::class_any, ob_label)) <- connect_method(
+  \(from, to, args, call) {
+    s <- connect_points(from, label_end_point(to), args)
+    set_label_ends(s, to = to)
+  }
+)
+
+#' The directions (radians) in which connectors leave their first and last
+#' points, pointing away from the object at that end
+#' @returns a list with `fins` and `head`, one angle for each connector
+#' @keywords internal
+#' @noRd
+connector_end_angles <- function(x) {
+  away <- function(p, q) atan2(q@y - p@y, q@x - p@x)
+  # the first point of `p` that is not `p[1]`, or the last that is not p[n]
+  ends_of <- function(p) {
+    xy <- cbind(p@x, p@y)
+    n <- nrow(xy)
+    moved <- rowSums(abs(sweep(xy, 2, xy[1, ]))) > 1e-9
+    i2 <- if (any(moved)) which(moved)[1] else n
+    moved_end <- rowSums(abs(sweep(xy, 2, xy[n, ]))) > 1e-9
+    j2 <- if (any(moved_end)) max(which(moved_end)) else 1
+    c(
+      fins = atan2(xy[i2, 2] - xy[1, 2], xy[i2, 1] - xy[1, 1]),
+      head = atan2(xy[j2, 2] - xy[n, 2], xy[j2, 1] - xy[n, 1])
+    )
+  }
+  if (S7::S7_inherits(x, ob_segment)) {
+    return(list(fins = away(x@p1, x@p2), head = away(x@p2, x@p1)))
+  }
+  if (S7::S7_inherits(x, ob_arc)) {
+    s <- c(x@start@radian)
+    e <- c(x@end@radian)
+    turning <- ifelse(e >= s, 1, -1)
+    return(list(fins = s + turning * pi / 2, head = e - turning * pi / 2))
+  }
+  # paths and Bezier curves: their points (control points for a curve, whose
+  # ends leave along the line to the next control point)
+  a <- purrr::map(x@p, ends_of)
+  list(
+    fins = purrr::map_dbl(a, "fins"),
+    head = purrr::map_dbl(a, "head")
+  )
+}
+
+#' Read a justification as a number between 0 and 1
+#' @keywords internal
+#' @noRd
+just_number <- function(j) {
+  if (is.null(j) || length(j) == 0) {
+    return(0.5)
+  }
+  j <- j[1]
+  if (is.character(j)) {
+    j <- unname(c(left = 0, bottom = 0, center = 0.5, centre = 0.5,
+      middle = 0.5, right = 1, top = 1)[j])
+    if (is.na(j)) {
+      j <- 0.5
+    }
+  }
+  min(max(as.numeric(j), 0), 1)
+}
+
+#' What a connector's geom needs to cut its ends back to its labels' boxes
+#'
+#' For each end at a label: the label's drawing data (as ggtext gets it, but
+#' unrotated, to measure the box's own width and height) and parameters, and
+#' the distance from the label's point to the edge of its box along the
+#' connector, as multiples of the box's width (`cw`) and height (`ch`), the
+#' smaller of which reaches the edge (`Inf` for a side the connector runs
+#' along).
+#' @returns `NULL` when no end is at a label, else a list with one element
+#'   for each connector, each a list with `fins` and `head` (`NULL` for an end
+#'   not at a label)
+#' @keywords internal
+#' @noRd
+label_end_info <- function(x) {
+  fl <- x@from_label
+  tl <- x@to_label
+  if (length(fl) == 0 && length(tl) == 0) {
+    return(NULL)
+  }
+  n <- x@length
+  angles <- connector_end_angles(x)
+  boxes <- new.env(parent = emptyenv())
+  box_of <- function(lab) {
+    key <- rlang::hash(lab)
+    boxes[[key]] <- boxes[[key]] %||% label_end_box(lab)
+  }
+  end_info <- function(lab, theta) {
+    if (is.null(lab)) {
+      return(NULL)
+    }
+    b <- box_of(lab)
+    phi <- theta - b$angle * pi / 180
+    ux <- cos(phi)
+    uy <- sin(phi)
+    reach <- function(u, j) {
+      if (abs(u) < 1e-9) Inf else (if (u > 0) 1 - j else j) / abs(u)
+    }
+    c(b[c("data", "params")], list(cw = reach(ux, b$hjust), ch = reach(uy, b$vjust)))
+  }
+  purrr::map(seq_len(n), \(i) {
+    list(
+      fins = if (length(fl) > 0) end_info(fl[[i]], angles$fins[i]),
+      head = if (length(tl) > 0) end_info(tl[[i]], angles$head[i])
+    )
+  })
+}
+
+#' A label's drawing data and parameters, as its own layer gives them to
+#' ggtext, with its justification and angle
+#' @keywords internal
+#' @noRd
+label_end_box <- function(lab) {
+  first_layer <- function(l) {
+    if (inherits(l, "Layer")) l else if (is.list(l) && length(l) > 0) first_layer(l[[1]])
+  }
+  lyr <- first_layer(as.geom(lab))
+  if (is.null(lyr)) {
+    # a label with no text: the connector runs to its point
+    return(list(data = NULL, params = list(), hjust = 0.5, vjust = 0.5, angle = 0))
+  }
+  ld <- ggplot2::layer_data(ggplot2::ggplot() + lyr)[1, , drop = FALSE]
+  angle <- if (is.null(ld$angle) || is.na(ld$angle)) 0 else ld$angle
+  ld$angle <- 0
+  list(
+    data = ld,
+    params = lyr$geom_params[setdiff(names(lyr$geom_params), "na.rm")],
+    hjust = just_number(ld$hjust),
+    vjust = just_number(ld$vjust),
+    angle = angle
+  )
+}
+
+#' Columns of a connector's data for its geom: without the labels, and with
+#' the connector each row belongs to (`label_end_row`) when an end is at a
+#' label
+#' @keywords internal
+#' @noRd
+label_end_data <- function(d) {
+  ends <- intersect(c("from_label", "to_label"), colnames(d))
+  if (length(ends) == 0) {
+    return(d)
+  }
+  d[ends] <- NULL
+  d$label_end_row <- if ("group" %in% colnames(d)) {
+    match(d$group, unique(d$group))
+  } else {
+    seq_len(nrow(d))
+  }
+  d
+}
+
+#' A connector's aesthetics, leaving `label_end_row` unmapped
+#' @keywords internal
+#' @noRd
+label_end_aesthetics <- function(aesthetics) {
+  aesthetics@omit_names <- unique(c(aesthetics@omit_names, "label_end_row"))
+  aesthetics
+}
+
+#' Give each layer of a connector what it needs to cut its ends back to the
+#' labels they are at (label_end_info()), in the order it draws its arrows
+#' @keywords internal
+#' @noRd
+label_end_layers <- function(layers, x) {
+  info <- label_end_info(x)
+  if (is.null(info)) {
+    return(layers)
+  }
+  give <- function(l) {
+    if (inherits(l, "Layer")) {
+      rows <- unique(l$data$label_end_row)
+      if (!is.null(rows)) {
+        l$geom_params$label_ends <- info[rows]
+      }
+      l
+    } else if (is.list(l)) {
+      lapply(l, give)
+    } else {
+      l
+    }
+  }
+  give(layers)
+}
+
+#' Cut the ends of drawn arrows back to the edges of their labels' boxes
+#'
+#' Called by the geoms ggdiagram draws arrows with, on the arrow grob
+#' ggarrow makes, before a gradient is placed. `label_ends` has one element
+#' for each arrow, in the order the grob draws them.
+#' @keywords internal
+#' @noRd
+label_end_resect <- function(grob, label_ends, panel_params, coord) {
+  if (length(label_ends) == 0 || !inherits(grob, "arrow_path")) {
+    return(grob)
+  }
+  n <- length(label_ends)
+  if (length(grob$id_rle) != n) {
+    # (e.g., an arrow left out for a missing value): leave the ends as they are
+    return(grob)
+  }
+  trim <- function(e) {
+    if (is.null(e) || is.null(e$data)) {
+      return(grid::unit(0, "mm"))
+    }
+    g <- do.call(
+      ggtext::GeomRichText$draw_panel,
+      c(list(data = e$data, panel_params = panel_params, coord = coord), e$params)
+    )
+    parts <- list()
+    if (is.finite(e$cw)) {
+      parts <- c(parts, list(e$cw * grid::unit(1, "grobwidth", g)))
+    }
+    if (is.finite(e$ch)) {
+      parts <- c(parts, list(e$ch * grid::unit(1, "grobheight", g)))
+    }
+    if (length(parts) == 1) parts[[1]] else min(parts[[1]], parts[[2]])
+  }
+  fins <- do.call(grid::unit.c, purrr::map(label_ends, \(e) trim(e$fins)))
+  head <- do.call(grid::unit.c, purrr::map(label_ends, \(e) trim(e$head)))
+  grob$resect$fins <- rep(grob$resect$fins, length.out = n) + fins
+  grob$resect$head <- rep(grob$resect$head, length.out = n) + head
+  grob
+}
+
 # Presets ----
 
 #' @rdname connect

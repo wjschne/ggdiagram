@@ -791,3 +791,73 @@ S7::method(place, list(ob_label, ob_label)) <- function(
   where <- degree(where)
   place_label_at(x, from@center + ob_polar(where, sep), where)
 }
+
+# Connectors that end at labels ----
+
+# A label's box has no size in data units until the plot is drawn, so a
+# connector from or to a label (its `from_label` and `to_label`) runs to the
+# label's point, and its geom cuts that end back to the edge of the label's
+# box when the plot is drawn (label_end_layers(), in R/connect.R). These
+# properties are shared by every connector class, so they are defined here,
+# before the classes (CODE-4).
+
+#' The labels a connector starts or ends at, one (or NULL) for each connector
+#'
+#' @param value an `ob_label` (one label for every connector, or one for
+#'   each), or a list of one-row `ob_label` objects and `NULL`s (`NULL` for a
+#'   connector whose end is not at a label), as `@tibble` holds them
+#' @param n the number of connectors, or `NULL` to leave the length as given
+#' @param arg the argument's name, for errors
+#' @returns a list with one element for each connector, or `list()` when no
+#'   connector ends at a label
+#' @keywords internal
+#' @noRd
+label_end_list <- function(value, n = NULL, arg = "from_label",
+                           call = rlang::caller_env()) {
+  if (is.null(value) || (!S7::S7_inherits(value) && length(value) == 0)) {
+    return(list())
+  }
+  if (S7::S7_inherits(value, ob_label)) {
+    value <- purrr::map(seq_len(value@length), \(i) value[i])
+  }
+  ok <- is.list(value) && !S7::S7_inherits(value) &&
+    all(purrr::map_lgl(value, \(v) is.null(v) || S7::S7_inherits(v, ob_label)))
+  if (!ok) {
+    cli::cli_abort(
+      "{.arg {arg}} must be an {.cls ob_label} object or a list of them (and {.code NULL}s), not {.obj_type_friendly {value}}.",
+      call = call
+    )
+  }
+  if (!is.null(n)) {
+    if (length(value) == 1) {
+      value <- rep(value, n)
+    }
+    if (length(value) != n) {
+      cli::cli_abort(
+        "{.arg {arg}} must have 1 label or one for each of the {n} connectors, not {length(value)}.",
+        call = call
+      )
+    }
+  }
+  if (all(purrr::map_lgl(value, is.null))) {
+    return(list())
+  }
+  value
+}
+
+label_end_props <- list(
+  from_label = S7::new_property(
+    S7::class_list,
+    setter = function(self, value) {
+      self@from_label <- label_end_list(value, arg = "from_label", call = NULL)
+      self
+    }
+  ),
+  to_label = S7::new_property(
+    S7::class_list,
+    setter = function(self, value) {
+      self@to_label <- label_end_list(value, arg = "to_label", call = NULL)
+      self
+    }
+  )
+)

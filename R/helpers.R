@@ -1608,7 +1608,8 @@ GeomArrowSegmentGradient <- ggplot2::ggproto(
     distort = NULL,
     gradient = NULL,
     stops = NULL,
-    space = NULL
+    space = NULL,
+    label_ends = NULL
   ) {
     grob <- ggplot2::ggproto_parent(ggarrow::GeomArrowSegment, self)$draw_panel(
       data,
@@ -1627,6 +1628,7 @@ GeomArrowSegmentGradient <- ggplot2::ggproto(
       sep = sep,
       distort = distort
     )
+    grob <- label_end_resect(grob, label_ends, panel_params, coord)
     if (length(gradient) > 1L) {
       grob <- gradient_arrows(
         grob,
@@ -2281,7 +2283,8 @@ GeomArrowGradient <- ggplot2::ggproto(
     distort = NULL,
     gradient = NULL,
     stops = NULL,
-    space = NULL
+    space = NULL,
+    label_ends = NULL
   ) {
     grob <- ggplot2::ggproto_parent(ggarrow::GeomArrow, self)$draw_panel(
       data,
@@ -2300,6 +2303,7 @@ GeomArrowGradient <- ggplot2::ggproto(
       resect = resect,
       distort = distort
     )
+    grob <- label_end_resect(grob, label_ends, panel_params, coord)
     if (length(gradient) > 1L) {
       grob <- gradient_arrows(
         grob,
@@ -2338,6 +2342,13 @@ connect_end_color <- function(x, n) {
       character(0)
     }
     if (length(v) == 0L) NA_character_ else v
+  }
+  # a label's `color` is its text and its `fill` a background (white by
+  # default), so a label gives the line around its box (`label.color`), or
+  # black
+  if (S7::S7_inherits(x, ob_label)) {
+    col <- rep_len(get_chr("label.color"), n)
+    return(dplyr::if_else(!is.na(col), col, "black"))
   }
   col <- rep_len(get_chr("color"), n)
   fill <- rep_len(get_chr("fill"), n)

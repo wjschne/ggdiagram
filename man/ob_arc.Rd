@@ -17,6 +17,8 @@ ob_arc(
   end_point = S7::class_missing,
   n = 360L,
   type = "arc",
+  from_label = list(),
+  to_label = list(),
   alpha = numeric(0),
   arrow_head = list(),
   arrow_fins = list(),
@@ -60,6 +62,8 @@ ob_wedge(
   end_point = S7::class_missing,
   n = 360L,
   type = "wedge",
+  from_label = list(),
+  to_label = list(),
   alpha = numeric(0),
   arrow_head = list(),
   arrow_fins = list(),
@@ -103,6 +107,8 @@ ob_circular_segment(
   end_point = S7::class_missing,
   n = 360L,
   type = "segment",
+  from_label = list(),
+  to_label = list(),
   alpha = numeric(0),
   arrow_head = list(),
   arrow_fins = list(),
@@ -155,6 +161,8 @@ ob_circular_segment(
 \item{n}{number of points in arc (default = 360)}
 
 \item{type}{Type of object to drawn. Can be "arc", "wedge", or "segment"}
+
+\item{from_label, to_label}{the \code{\link{ob_label}} objects the connectors start and end at, if any (one for all, one for each, or a list with \code{NULL} for those whose end is not at a label). When the plot is drawn, those ends are cut back to the edge of the label's box, which has no size until then. \code{\link[=connect]{connect()}} sets them for connectors between labels.}
 
 \item{alpha}{numeric value for alpha transparency}
 

@@ -135,7 +135,9 @@ sg_props <- list(
           resect_head = self@resect_head,
           stroke_color = self@stroke_color,
           stroke_width = self@stroke_width,
-          id = self@id
+          id = self@id,
+          from_label = self@from_label,
+          to_label = self@to_label
         )
         get_non_empty_tibble(d)
       }
@@ -270,6 +272,7 @@ sg_props <- list(
 #' @param p2 end point ([`ob_point`])
 #' @param label A character, angle, or [`ob_label`] object
 #' @param label_sloped A logical value indicating whether the label should be sloped with the segment
+#' @param from_label,to_label the [`ob_label`] objects the segments start and end at, if any (one for all segments, one for each, or a list with `NULL` for segments whose end is not at a label). When the plot is drawn, those ends are cut back to the edge of the label's box, which has no size until then. [connect()] sets them for connectors between labels.
 #' @param x overrides the x-coordinate of p1
 #' @param xend overrides the x-coordinate of p2
 #' @param y overrides the y-coordinate of p1
@@ -311,6 +314,7 @@ ob_segment <- S7::new_class(
     list(
       !!!sg_props$primary,
       !!!sg_props$extra,
+      !!!label_end_props,
       !!!sg_props$styles,
       !!!sg_props$derived,
       !!!sg_props$funs,
@@ -322,6 +326,8 @@ ob_segment <- S7::new_class(
     p2 = S7::class_missing,
     label = character(0),
     label_sloped = TRUE,
+    from_label = list(),
+    to_label = list(),
     alpha = numeric(0),
     arrow_head = class_arrowhead(ggarrow::arrow_head_minimal(90)),
     arrow_fins = list(),
@@ -536,6 +542,8 @@ ob_segment <- S7::new_class(
       p2 = p2,
       label = label,
       label_sloped = label_sloped,
+      from_label = label_end_list(from_label, nrow(d), "from_label"),
+      to_label = label_end_list(to_label, nrow(d), "to_label"),
       alpha = d[["alpha"]] %||% alpha,
       arrow_head = d[["arrow_head"]] %||% arrow_head,
       arrow_fins = d[["arrow_fins"]] %||% arrow_fins,
@@ -663,7 +671,7 @@ S7::method(get_tibble_defaults, ob_segment) <- function(x) {
 
 
 S7::method(as.geom, ob_segment) <- function(x, ...) {
-  d <- get_tibble_defaults(x)
+  d <- label_end_data(get_tibble_defaults(x))
   if ("arrowhead_length" %in% colnames(d)) {
     d <- dplyr::rename(d, length = arrowhead_length)
   }
@@ -671,8 +679,9 @@ S7::method(as.geom, ob_segment) <- function(x, ...) {
   gs <- make_geom_helper(
     d = d,
     user_overrides = get_non_empty_props(quiet_style(...)),
-    aesthetics = x@aesthetics
+    aesthetics = label_end_aesthetics(x@aesthetics)
   )
+  gs <- label_end_layers(gs, x)
 
   if (S7::S7_inherits(x@label, ob_label)) {
     gl <- as.geom(x@label)
