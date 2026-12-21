@@ -27,7 +27,7 @@
 #' @param direction direction from the first layer to the last: `"up"`,
 #'   `"right"`, `"down"`, or `"left"`. The default is `"up"` for models with
 #'   latent variables and `"right"` for models without them.
-#' @param spacing distance between the centers of neighboring variables in a
+#' @param node_spacing distance between the centers of neighboring variables in a
 #'   layer
 #' @param layer_spacing distance between layers
 #' @param side_room extra distance between the centers of neighboring
@@ -48,10 +48,10 @@
 #' @param sizes `NULL`, or a data frame of the sizes of the nodes: `id`,
 #'   `width`, and `height`. With sizes, neighbors in a layer, and
 #'   neighboring layers, are spread so that their nodes do not overlap.
-#' @param sep,layer_sep `NULL`, or the distance between the edges of
+#' @param node_sep,layer_sep `NULL`, or the distance between the edges of
 #'   neighbors in a layer, and between neighboring layers (with `sizes`).
-#'   Given, it replaces `spacing` (or `layer_spacing`): a layer is spaced by
-#'   its widest node plus `sep`. Not given, `spacing` is the least distance
+#'   Given, it replaces `node_spacing` (or `layer_spacing`): a layer is spaced by
+#'   its widest node plus `node_sep`. Not given, `node_spacing` is the least distance
 #'   between centers, widened where nodes would come closer than
 #'   `path_min_sep`.
 #' @returns a tibble with one row per variable: `id` (name), `type`
@@ -62,7 +62,7 @@
 path_layout <- function(
   model,
   direction = NULL,
-  spacing = 2.75,
+  node_spacing = 2.75,
   layer_spacing = 3.5,
   side_room = 0,
   path_labels = NULL,
@@ -70,7 +70,7 @@ path_layout <- function(
   roomy = character(0),
   roomy_spacing = 0,
   sizes = NULL,
-  sep = NULL,
+  node_sep = NULL,
   layer_sep = NULL
 ) {
   call <- rlang::current_env()
@@ -130,7 +130,7 @@ path_layout <- function(
     if (!is.finite(widest)) {
       return(s)
     }
-    if (is.null(sep)) max(s, widest + path_min_sep) else widest + sep
+    if (is.null(node_sep)) max(s, widest + path_min_sep) else widest + node_sep
   }
   # where each layer is, from the first: `layer_spacing` apart, or farther
   # if the nodes of neighboring layers would come closer than the least
@@ -231,9 +231,9 @@ path_layout <- function(
     if (!any(layer %in% roomy)) {
       return(fitted)
     }
-    if (is.null(sep)) max(fitted, roomy_spacing) else fitted + (roomy_spacing - spacing)
+    if (is.null(node_sep)) max(fitted, roomy_spacing) else fitted + (roomy_spacing - node_spacing)
   }
-  u[first] <- cumsum(c(0, label_gap(first, base_spacing(first, spacing))))
+  u[first] <- cumsum(c(0, label_gap(first, base_spacing(first, node_spacing))))
   last_rank <- max(rnk)
   for (r in sort(unique(rnk[rnk > 1]))) {
     layer <- vars[rnk == r]
@@ -245,7 +245,7 @@ path_layout <- function(
     }, numeric(1))
     # variables with no placed anchors go beside their neighbors in reading
     # order
-    step <- fit_layer(layer, spacing)
+    step <- fit_layer(layer, node_spacing)
     if (all(is.na(wanted))) {
       wanted <- (seq_along(wanted) - 1) * step
     }
@@ -264,12 +264,12 @@ path_layout <- function(
     extra <- 0
     if (r < last_rank && length(layer) >= 3) {
       # latent variables (circles) are wider than observed ones; measured
-      # nodes (with `sep`) need no allowance for that
+      # nodes (with `node_sep`) need no allowance for that
       extra <- side_room +
-        if (any(layer %in% latents) && is.null(sep)) 0.5 else 0
+        if (any(layer %in% latents) && is.null(node_sep)) 0.5 else 0
     }
     o <- order(wanted)
-    gaps <- label_gap(layer[o], base_spacing(layer, spacing, extra))
+    gaps <- label_gap(layer[o], base_spacing(layer, node_spacing, extra))
     u[layer] <- path_spread(wanted, gaps)
   }
 
@@ -544,11 +544,11 @@ path_label_em <- 0.45
 path_label_share <- 1 / 45
 path_label_margin <- 0.1
 path_observed_half <- 1
-# the least gap between the nodes of neighboring variables, when `sep` (or
+# the least gap between the nodes of neighboring variables, when `node_sep` (or
 # `layer_sep`) is not given
 path_min_sep <- 0.2
-# the defaults of `sep` and `layer_sep` in ob_path_diagram(), for `NULL`
-path_default_sep <- 0.4
+# the defaults of `node_sep` and `layer_sep` in ob_path_diagram(), for `NULL`
+path_default_node_sep <- 0.4
 path_default_layer_sep <- 2.55
 # the default of `error_sep` in ob_path_diagram()
 path_default_error_sep <- 0.75
@@ -771,20 +771,20 @@ path_variable_roles <- function(x) {
 #'   `covariance` (e.g., `redefault(ob_covariance, looseness = 0.4)`) makes
 #'   it looser or tighter in proportion. To set one covariance exactly, use
 #'   [restyle()].
-#' @param sep,layer_sep the distance between the edges of neighboring nodes
-#'   in a layer (`sep`, 0.4), and between neighboring layers at their
+#' @param node_sep,layer_sep the distance between the edges of neighboring nodes
+#'   in a layer (`node_sep`, 0.4), and between neighboring layers at their
 #'   tallest nodes (`layer_sep`, 2.55), as in [ob_array()]. Each layer is
-#'   spaced by its widest node plus `sep`, so larger shapes from `observed`
+#'   spaced by its widest node plus `node_sep`, so larger shapes from `observed`
 #'   or `latent` keep the same gaps. A middle layer with three or more
 #'   variables gets more room (1.75 with variances, 2.25 with error nodes),
 #'   so that the variances of those between its ends fit between them, and
 #'   a layer whose path labels would crowd (e.g., estimates with stars) gets
 #'   up to half again as much; see `align_loadings`.
-#' @param spacing,layer_spacing `NULL`, or distances between centers instead:
-#'   of neighboring variables in a layer (`spacing`), and of neighboring
-#'   layers (`layer_spacing`). Given, they replace `sep` (or `layer_sep`),
+#' @param node_spacing,layer_spacing `NULL`, or distances between centers instead:
+#'   of neighboring variables in a layer (`node_spacing`), and of neighboring
+#'   layers (`layer_spacing`). Given, they replace `node_sep` (or `layer_sep`),
 #'   which cannot be given with them; nodes too large for them are spread
-#'   so that they are at least 0.2 apart. With the default nodes, `spacing
+#'   so that they are at least 0.2 apart. With the default nodes, `node_spacing
 #'   = 2.4` and `layer_spacing = 5` give the default layout of a factor
 #'   model.
 #' @param error_sep,error_spacing with `residuals = "error"`, the distance
@@ -899,15 +899,15 @@ ob_path_diagram <- S7::new_class(
     path = redefault(connect, resect = 2),
     variance = ob_variance,
     covariance = redefault(ob_covariance, looseness = 0.8),
-    sep = 0.4,
+    node_sep = 0.4,
     layer_sep = 2.55,
-    spacing = NULL,
+    node_spacing = NULL,
     layer_spacing = NULL,
     error_sep = 0.75,
     error_spacing = NULL
   ) {
     call <- rlang::current_env()
-    for (arg in c("sep", "layer_sep", "spacing", "layer_spacing", "error_sep", "error_spacing")) {
+    for (arg in c("node_sep", "layer_sep", "node_spacing", "layer_spacing", "error_sep", "error_spacing")) {
       v <- get(arg)
       if (!is.null(v) && !(is.numeric(v) && length(v) == 1 && is.finite(v) && v >= 0)) {
         cli::cli_abort(
@@ -918,18 +918,18 @@ ob_path_diagram <- S7::new_class(
     }
     # distances between centers, given, replace those between edges; the
     # layout still takes a distance between centers for the room it adds
-    # (e.g., for intercepts), here the one that `sep` gives default nodes
-    if (!is.null(spacing)) {
-      if (!missing(sep)) {
+    # (e.g., for intercepts), here the one that `node_sep` gives default nodes
+    if (!is.null(node_spacing)) {
+      if (!missing(node_sep)) {
         cli::cli_abort(
-          "Give {.arg sep} (between edges) or {.arg spacing} (between centers), not both.",
+          "Give {.arg node_sep} (between edges) or {.arg node_spacing} (between centers), not both.",
           call = call
         )
       }
-      sep <- NULL
+      node_sep <- NULL
     } else {
-      sep <- sep %||% path_default_sep
-      spacing <- sep + 2 * path_observed_half
+      node_sep <- node_sep %||% path_default_node_sep
+      node_spacing <- node_sep + 2 * path_observed_half
     }
     if (!is.null(layer_spacing)) {
       if (!missing(layer_sep)) {
@@ -976,7 +976,7 @@ ob_path_diagram <- S7::new_class(
     # diagonally, need room for them between their neighbors
     ints <- path_chosen_intercepts(pt, path_variables(pt), intercepts, call = call)
     roomy <- if (residuals == "none") character(0) else ints$lhs
-    roomy_spacing <- spacing + 1
+    roomy_spacing <- node_spacing + 1
     labels <- path_node_labels(labels, path_variables(pt), call = call)
     node_label <- function(ids) {
       out <- ids
@@ -991,19 +991,19 @@ ob_path_diagram <- S7::new_class(
     plain <- path_layout(
       pt,
       direction = direction,
-      spacing = spacing,
+      node_spacing = node_spacing,
       layer_spacing = layer_spacing,
       side_room = side_room,
       roomy = roomy,
       roomy_spacing = roomy_spacing,
       sizes = node_sizes,
-      sep = sep,
+      node_sep = node_sep,
       layer_sep = layer_sep
     )
     # aligned labels of loadings that would crowd move toward the indicators
     # (up to 70% of the way, short of the arrowheads), where their paths are
     # further apart; the layout is widened only for what is left, to at most
-    # half again `spacing`. Widening helps less than it seems: a wider
+    # half again `node_spacing`. Widening helps less than it seems: a wider
     # diagram is drawn smaller to fit its figure, so its text is larger
     # relative to it. Where a layer's variables fill the figure's width, the
     # room between their labels depends on the figure, not the spacing, and
@@ -1017,15 +1017,15 @@ ob_path_diagram <- S7::new_class(
       lay <- path_layout(
         pt,
         direction = direction,
-        spacing = spacing,
+        node_spacing = node_spacing,
         layer_spacing = layer_spacing,
         side_room = side_room,
         path_labels = sizes,
-        max_spacing = 1.5 * max(spacing, if (length(roomy) > 0) roomy_spacing),
+        max_spacing = 1.5 * max(node_spacing, if (length(roomy) > 0) roomy_spacing),
         roomy = roomy,
         roomy_spacing = roomy_spacing,
         sizes = node_sizes,
-        sep = sep,
+        node_sep = node_sep,
         layer_sep = layer_sep
       )
       if (!movable || !isTRUE(attr(lay, "widened")) || loading_position >= 0.7) {

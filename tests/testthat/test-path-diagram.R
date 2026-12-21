@@ -78,8 +78,8 @@ test_that("variables that would overlap are spread apart around their anchors", 
   expect_equal(abs(diff(l$y[l$rank == 2])), 2.75)
   expect_equal(mean(l$y[l$rank == 2]), at(l, "x")[["y"]])
   expect_equal(l$order[l$rank == 2], c(1L, 2L))
-  # spacing and layer_spacing change the distances
-  w <- lay("F =~ a + b", spacing = 3, layer_spacing = 5)
+  # node_spacing and layer_spacing change the distances
+  w <- lay("F =~ a + b", node_spacing = 3, layer_spacing = 5)
   expect_equal(w$x, c(-1.5, 1.5, 0))
   expect_equal(w$y, c(0, 0, 5))
 })
@@ -1579,7 +1579,7 @@ test_that("covariances of latent variables leave as beside variances without res
   expect_true(path_cov_ends(obs, r)$free)
 })
 
-test_that("ob_path_diagram() keeps large nodes apart, and sep and layer_sep set the gaps", {
+test_that("ob_path_diagram() keeps large nodes apart, and node_sep and layer_sep set the gaps", {
   m <- "F =~ a + b + c\nG =~ d + e"
   wide <- redefault(ob_rectangle, width = 2.5, height = 1.5)
   tall <- redefault(ob_ellipse, a = 1.5, b = 1)
@@ -1595,29 +1595,29 @@ test_that("ob_path_diagram() keeps large nodes apart, and sep and layer_sep set 
   expect_equal(gaps(dg, c("a", "b", "c")), c(2.9, 2.9))
 
   # distances between centers instead, as before; nodes too wide for
-  # spacing are spread to the least gap
-  dg <- ob_path_diagram(m, residuals = "none", spacing = 2.4, layer_spacing = 5)
+  # node_spacing are spread to the least gap
+  dg <- ob_path_diagram(m, residuals = "none", node_spacing = 2.4, layer_spacing = 5)
   expect_equal(gaps(dg, c("a", "b", "c")), c(2.4, 2.4))
   expect_equal(rank_gap(dg), 5)
-  dg <- ob_path_diagram(m, residuals = "none", observed = wide, spacing = 2.4)
+  dg <- ob_path_diagram(m, residuals = "none", observed = wide, node_spacing = 2.4)
   expect_equal(gaps(dg, c("a", "b", "c")), c(2.7, 2.7))
-  expect_error(ob_path_diagram(m, sep = 1, spacing = 3), "not both")
+  expect_error(ob_path_diagram(m, node_sep = 1, node_spacing = 3), "not both")
   expect_error(ob_path_diagram(m, layer_sep = 1, layer_spacing = 3), "not both")
-  expect_error(ob_path_diagram(m, spacing = "a"), "spacing")
+  expect_error(ob_path_diagram(m, node_spacing = "a"), "node_spacing")
 
-  # sep is the distance between edges; layer_sep between layers
-  dg <- ob_path_diagram(m, residuals = "none", observed = wide, latent = tall, sep = 0.5, layer_sep = 2)
+  # node_sep is the distance between edges; layer_sep between layers
+  dg <- ob_path_diagram(m, residuals = "none", observed = wide, latent = tall, node_sep = 0.5, layer_sep = 2)
   expect_equal(gaps(dg, c("a", "b", "c")), c(3, 3))
   expect_equal(rank_gap(dg), 0.75 + 2 + 1)
   expect_true(all(gaps(dg, c("F", "G")) >= 3 + 0.5))
 
   # with layers as columns, heights are along the layer
-  dg <- ob_path_diagram(m, residuals = "none", direction = "right", observed = wide, sep = 0.5, layer_sep = 2)
+  dg <- ob_path_diagram(m, residuals = "none", direction = "right", observed = wide, node_sep = 0.5, layer_sep = 2)
   y <- sort(dg@layout$y[dg@layout$id %in% c("a", "b", "c")])
   expect_equal(diff(y), c(2, 2))
   expect_equal(diff(sort(unique(dg@layout$x))), 1.25 + 2 + path_latent_half)
 
-  expect_error(ob_path_diagram(m, sep = -1), "sep")
+  expect_error(ob_path_diagram(m, node_sep = -1), "node_sep")
   expect_error(ob_path_diagram(m, layer_sep = "a"), "layer_sep")
 })
 

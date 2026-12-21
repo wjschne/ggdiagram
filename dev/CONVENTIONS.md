@@ -271,7 +271,7 @@ so "the names" would be ambiguous.
 | Idea | Name | Default |
 |---|---|---|
 | Direction from an object | `where` | depends on the function (`"right"` in `place()`, `"east"` in `ob_array()`, `"north"` in `ob_variance()`) |
-| Distance between objects | `sep` | `1` (`0.4` in `ob_path_diagram()`, with `layer_sep = 2.55` for the distance between layers; there `spacing` and `layer_spacing`, distances between centers, replace them when given; `error_sep = 0.75` and `error_spacing` for error nodes) |
+| Distance between objects | `sep` | `1` (`node_sep = 0.4` in `ob_path_diagram()`, with `layer_sep = 2.55` for the distance between layers; there `node_spacing` and `layer_spacing`, distances between centers, replace them when given; `error_sep = 0.75` and `error_spacing` for error nodes) |
 | Objects a shape is drawn around, and the padding | `fit`, `fit_sep` | `NULL`, `0.25` (in `ob_rectangle()`, `ob_ellipse()`, and `ob_circle()`) |
 | Number of copies | `k` | `2` |
 | Anchor point of a bounding box | `anchor` | `"center"` |
@@ -292,6 +292,12 @@ so "the names" would be ambiguous.
 | Identifier of each shape | `id` | `character(0)` |
 | Length of each hatch mark, centered on the line | `height` in `@hatch()` | `0.1` |
 | How widely the ends of a variance or covariance leave an object | `theta` | `50` in `ob_variance()` (the angle between its two ends); `45` in `ob_covariance()` (each end's angle from the line between the objects) |
+
+A function that sets several kinds of distance names each for what it
+separates, with `_sep` between edges and `_spacing` between centers (e.g.,
+`node_sep`, `layer_sep`, and `error_sep` in `ob_path_diagram()`); plain
+`sep` is for a function with one distance (e.g., `place()`), and for one
+part chosen in `restyle()` (e.g., an error node's `sep`).
 
 **ARG-3a: Arrows take the same arrow properties.** `ob_segment`, `ob_path`,
 `ob_bezier`, and `ob_arc` take every arrow property ggarrow draws
