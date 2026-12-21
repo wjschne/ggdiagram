@@ -441,14 +441,22 @@ next. A changed snapshot is accepted only after the change is seen to
 be the one intended (TEST-5). The full local `R CMD check --as-cran`,
 win-builder, and R-hub (`rhub.yaml`) run before a CRAN submission.
 
+CRAN allows 10 minutes for the whole check, so its tests and examples are
+kept short (0.4.0 was rejected at 17 minutes, 10 of them tests). A test that
+takes more than 0.5 s (timed with `NOT_CRAN` unset) starts with
+`skip_on_cran()`, and `test-visual.R` skips on CRAN as a whole; they still
+run locally and on GitHub, where `NOT_CRAN` is true. Each example takes
+under 5 s with its `\donttest{}` part, which `--as-cran` also runs; longer
+demonstrations go in the articles, linked from `@seealso`.
+
 **TEST-5: Drawing is checked by snapshot.** `tests/testthat/test-visual.R`
 draws one plot of each kind of shape and connector, and the main kinds of
 path diagram, with `vdiffr::expect_doppelganger()`. It is the one test file
 not tied to a shape (TEST-3). A new shape or a new way of drawing adds a
 plot there. When a change to drawing is intended, the changed snapshots are
 looked at (`testthat::snapshot_review()`) before they are accepted; a
-snapshot that changes without such a change is a bug. vdiffr skips these
-tests on CRAN, and its SVG engine does not draw gradients, so gradients
+snapshot that changes without such a change is a bug. The file skips on
+CRAN (TEST-4), where vdiffr would compare nothing, and its SVG engine does not draw gradients, so gradients
 are checked by value (TEST-1). Snapshots are made on Windows. A plot with
 label boxes sized to their text depends on the system's fonts, so it is
 drawn with `vis(..., text_sized = TRUE)` and compared only on Windows; the

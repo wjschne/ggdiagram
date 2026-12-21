@@ -217,6 +217,7 @@ test_that("intersection: line × line — crossing lines", {
 # point-segmented ----
 
 test_that("intersection: point × segmented", {
+  skip_on_cran()
   p <- ob_point(0,0)
   pp <- ob_path(p = ob_point(c(0,0,1,1), c(0,1,1,0)))
   ppb <- intersection(p, pp)
@@ -488,6 +489,7 @@ test_that("intersection: segment × segment — T-intersection at midpoint", {
 })
 
 test_that("intersection: segment × segment — endpoint on segment", {
+  skip_on_cran()
   s1 <- ob_segment(ob_point(0, 0), ob_point(2, 0))
   s2 <- ob_segment(ob_point(2, 0), ob_point(2, 2))  # shares endpoint (2, 0)
   p <- intersection(s1, s2)
@@ -727,6 +729,7 @@ test_that("intersection: circle × arc — same center, same radius", {
 
 
 test_that("intersection: circle × ellipse", {
+  skip_on_cran()
   c1 <- ob_circle()
   e1 <- ob_ellipse(a = 0.5, b = 2)
   i <- intersection(c1, e1)

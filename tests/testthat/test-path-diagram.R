@@ -141,6 +141,7 @@ two_factor <- lavaan::cfa(
 )
 
 test_that("ob_path_diagram() makes the parts of a CFA diagram", {
+  skip_on_cran()
   dg <- ob_path_diagram(two_factor)
   expect_true(S7::S7_inherits(dg, ob_path_diagram))
   expect_equal(
@@ -173,6 +174,7 @@ test_that("ob_path_diagram() makes the parts of a CFA diagram", {
 })
 
 test_that("paths, variances, and covariances are named in lavaan syntax", {
+  skip_on_cran()
   dg <- ob_path_diagram(two_factor, residuals = "error")
   expect_equal(dg@paths@id[1:2], c("visual =~ x1", "visual =~ x2"))
   expect_equal(dg@paths@id[7], "e_x1 -> x1")
@@ -184,6 +186,7 @@ test_that("paths, variances, and covariances are named in lavaan syntax", {
 })
 
 test_that("paths run from edge to edge, latent to indicator", {
+  skip_on_cran()
   dg <- ob_path_diagram(two_factor)
   p1 <- dg@paths[1]
   v <- dg@latent["visual"]
@@ -195,6 +198,7 @@ test_that("paths run from edge to edge, latent to indicator", {
 })
 
 test_that("estimates label the paths, variances, and covariances", {
+  skip_on_cran()
   dg <- ob_path_diagram(two_factor)
   std <- lavaan::standardizedSolution(two_factor)
   x1 <- std$est.std[std$op == "=~" & std$rhs == "x1"]
@@ -227,6 +231,7 @@ test_that("estimates label the paths, variances, and covariances", {
 })
 
 test_that("residuals can be error nodes or left out", {
+  skip_on_cran()
   dg <- ob_path_diagram(two_factor, residuals = "error")
   # an error node for each indicator, below it, with a path to it
   expect_equal(dg@errors@id, paste0("e_x", 1:6))
@@ -243,6 +248,7 @@ test_that("residuals can be error nodes or left out", {
 })
 
 test_that("covariances bend away from the middle of the diagram", {
+  skip_on_cran()
   dg <- ob_path_diagram(two_factor)
   # the factors are at the top, so their covariance bows upward
   top <- max(dg@latent@center@y)
@@ -253,6 +259,7 @@ test_that("covariances bend away from the middle of the diagram", {
 })
 
 test_that("labels, node makers, and path makers can be changed", {
+  skip_on_cran()
   dg <- ob_path_diagram(
     two_factor,
     labels = c(x1 = "Visual Perception", visual = "*Gv*"),
@@ -268,6 +275,7 @@ test_that("labels, node makers, and path makers can be changed", {
 })
 
 test_that("ob_path_diagram() plots without warnings, and parts can be edited", {
+  skip_on_cran()
   dg <- ob_path_diagram(two_factor, residuals = "error", signif = TRUE)
   expect_no_warning(b <- ggplot2::ggplot_build(ggdiagram() + dg))
   expect_gt(length(b$data), 5)
@@ -284,6 +292,7 @@ test_that("ob_path_diagram() plots without warnings, and parts can be edited", {
 })
 
 test_that("paths and covariances that pass over nodes curve around them", {
+  skip_on_cran()
   m <- "ind60 =~ x1 + x2\ndem60 =~ y1 + y2\ndem65 =~ y3 + y4\ndem60 ~ ind60\ndem65 ~ ind60 + dem60"
   dg <- ob_path_diagram(m)
   # neighbors are joined by straight segments; ind60 -> dem65 arcs over dem60
@@ -304,6 +313,7 @@ test_that("paths and covariances that pass over nodes curve around them", {
 })
 
 test_that("the covariance maker's looseness scales covariances over other variables", {
+  skip_on_cran()
   m <- "F1 =~ a + b\nF2 =~ c + d\nF3 =~ e + f\nF1 ~~ F3\nF1 ~~ F2"
   dg <- ob_path_diagram(m)
   tight <- ob_path_diagram(m, covariance = redefault(ob_covariance, looseness = 0.4))
@@ -333,6 +343,7 @@ test_that("ob_covariance() theta sets how far from the line the curve leaves", {
 })
 
 test_that("node styles do not pass to the connectors", {
+  skip_on_cran()
   dg <- ob_path_diagram(
     two_factor,
     latent = redefault(ob_latent, color = NA, fill = "navy"),
@@ -352,6 +363,7 @@ test_that("node styles do not pass to the connectors", {
 # restyle ----
 
 test_that("restyle() rebuilds chosen parts with new settings", {
+  skip_on_cran()
   dg <- ob_path_diagram(two_factor)
   # keywords choose kinds of parts; looser loops reach higher
   lv <- dg@variances@id %in% c("visual ~~ visual", "textual ~~ textual")
@@ -375,6 +387,7 @@ test_that("restyle() rebuilds chosen parts with new settings", {
 })
 
 test_that("restyle() keywords cover each kind of part", {
+  skip_on_cran()
   dg <- ob_path_diagram(two_factor, residuals = "error")
   ids <- function(kw) ggdiagram:::path_restyle_ids(dg, kw)
   expect_equal(ids("loadings"), dg@paths@id[1:6])
@@ -393,6 +406,7 @@ test_that("restyle() keywords cover each kind of part", {
 })
 
 test_that("restyle() stops for unknown ids and bad input", {
+  skip_on_cran()
   dg <- ob_path_diagram(two_factor)
   expect_error(restyle(dg, "visual =~ x99", color = "red"), "does not have")
   expect_error(restyle(dg, "visual =~ x99", color = "red"), "latent variances")
@@ -407,6 +421,7 @@ test_that("restyle() stops for unknown ids and bad input", {
 # place ----
 
 test_that("place() moves a variable and redraws what is attached to it", {
+  skip_on_cran()
   dg <- ob_path_diagram(two_factor) |>
     place("x2", from = "visual", where = "left", sep = 2)
   v <- dg@latent["visual"]
@@ -430,6 +445,7 @@ test_that("place() moves a variable and redraws what is attached to it", {
 })
 
 test_that("place() keeps restyle() settings, node styles, and moves error nodes", {
+  skip_on_cran()
   dg <- ob_path_diagram(two_factor, residuals = "error") |>
     restyle("visual =~ x2", color = "firebrick")
   dg@observed@fill <- "gray90"
@@ -447,6 +463,7 @@ test_that("place() keeps restyle() settings, node styles, and moves error nodes"
 })
 
 test_that("place() moves a variable with a covariance out of its layer", {
+  skip_on_cran()
   # a moved variable is in no layer, so its covariance cannot bulge out of
   # the side of a shared layer (before, this stopped with "missing value
   # where TRUE/FALSE needed")
@@ -478,6 +495,7 @@ test_that("place() moves a variable with a covariance out of its layer", {
 })
 
 test_that("a covariance between neighbors with residuals on its side clears them", {
+  skip_on_cran()
   # before, it joined the facing bottom corners of x1 and x2 (0.5 apart), so
   # its arrows were too short to draw and its label sat on a corner
   m <- suppressWarnings(lavaan::sem(
@@ -506,6 +524,7 @@ test_that("a covariance between neighbors with residuals on its side clears them
 })
 
 test_that("place() takes a shape as from, and stops for bad input", {
+  skip_on_cran()
   dg <- ob_path_diagram(two_factor)
   moved <- place(dg, "x1", from = ob_point(-10, 0), where = "left", sep = 1)
   expect_equal(moved@observed["x1"]@center@x, -12)
@@ -536,6 +555,7 @@ on_segment <- function(o) {
 }
 
 test_that("align_labels() lines up loading labels on their paths", {
+  skip_on_cran()
   dg <- ob_path_diagram(two_factor, align_loadings = FALSE)
   # labels at the middle of each path start at different heights
   expect_gt(length(unique(round(dg@paths@label@center@y, 6))), 1)
@@ -564,6 +584,7 @@ test_that("align_labels() lines up loading labels on their paths", {
 })
 
 test_that("align_labels() chooses paths by id and works sideways", {
+  skip_on_cran()
   dg <- ob_path_diagram(two_factor, align_loadings = FALSE)
   one <- align_labels(dg, c("visual =~ x1", "visual =~ x2"), value = 2)
   expect_equal(one@paths@label@center@y[1:2], c(2, 2))
@@ -575,6 +596,7 @@ test_that("align_labels() chooses paths by id and works sideways", {
 })
 
 test_that("align_labels() stacks crossing labels of different factors", {
+  skip_on_cran()
   m <- "i =~ 1*t1 + 1*t2 + 1*t3 + 1*t4\ns =~ 0*t1 + 1*t2 + 2*t3 + 3*t4"
   dg <- ob_path_diagram(m)
   ids <- dg@paths@id
@@ -605,6 +627,7 @@ test_that("align_labels() stacks crossing labels of different factors", {
 })
 
 test_that("align_labels() groups paths by the layers they join", {
+  skip_on_cran()
   m <- "ind60 =~ x1 + x2 + x3\ndem60 =~ y1 + y2 + y3 + y4\ndem65 =~ y5 + y6 + y7 + y8\ndem60 ~ ind60\ndem65 ~ ind60 + dem60"
   fit <- lavaan::sem(m, data = lavaan::PoliticalDemocracy)
   before <- ob_path_diagram(fit, align_loadings = FALSE)
@@ -642,6 +665,7 @@ test_that("align_labels() groups paths by the layers they join", {
 })
 
 test_that("align_labels() keeps labels on curved paths", {
+  skip_on_cran()
   dg <- ob_path_diagram(two_factor, align_loadings = FALSE) |>
     restyle("visual =~ x1", arc_bend = 0.3)
   al <- align_labels(dg, "loadings")
@@ -659,6 +683,7 @@ test_that("align_labels() keeps labels on curved paths", {
 })
 
 test_that("align_labels() lasts through restyle() and place()", {
+  skip_on_cran()
   dg <- align_labels(ob_path_diagram(two_factor, align_loadings = FALSE), "loadings")
   y0 <- dg@paths@label@center@y[1]
   rs <- restyle(dg, "visual =~ x2", color = "firebrick", label = "new")
@@ -677,6 +702,7 @@ test_that("align_labels() lasts through restyle() and place()", {
 })
 
 test_that("align_labels() warns for paths that miss, and stops for bad input", {
+  skip_on_cran()
   dg <- ob_path_diagram(two_factor, align_loadings = FALSE)
   expect_warning(
     out <- align_labels(dg, "visual =~ x1", value = 100),
@@ -697,6 +723,7 @@ test_that("align_labels() warns for paths that miss, and stops for bad input", {
 })
 
 test_that("moving factors does not warn about aligned loadings", {
+  skip_on_cran()
   skip_if_not_installed("lavaan")
   fit <- lavaan::cfa(
     "visual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6\nspeed =~ x7 + x8 + x9",
@@ -715,6 +742,7 @@ test_that("moving factors does not warn about aligned loadings", {
 })
 
 test_that("restyle() takes tidyselect selections of the ids", {
+  skip_on_cran()
   dg <- ob_path_diagram(two_factor)
   sel <- function(...) ggdiagram:::path_select(dg, rlang::quo(...))
   expect_equal(sel(starts_with("textual =~")), paste0("textual =~ x", 4:6))
@@ -740,6 +768,7 @@ test_that("restyle() takes tidyselect selections of the ids", {
 })
 
 test_that("align_labels() takes tidyselect selections, as restyle() does", {
+  skip_on_cran()
   dg <- ob_path_diagram(two_factor, align_loadings = FALSE)
   # the same paths, chosen three ways
   by_id <- align_labels(dg, c("visual =~ x1", "visual =~ x2", "visual =~ x3"), value = 2)
@@ -759,6 +788,7 @@ test_that("align_labels() takes tidyselect selections, as restyle() does", {
 # ob_path_diagram ----
 
 test_that("parts of a diagram can be read and changed with @", {
+  skip_on_cran()
   dg <- ob_path_diagram(two_factor)
   dg@paths@color <- "gray40"
   expect_equal(unique(dg@paths@color), "gray40")
@@ -774,6 +804,7 @@ test_that("parts of a diagram can be read and changed with @", {
 })
 
 test_that("moving a node with @ redraws what is attached to it", {
+  skip_on_cran()
   dg <- ob_path_diagram(two_factor)
   dg@observed["x1"]@center <- ob_point(-8, 3)
   expect_equal(unlist(dg@layout[dg@layout$id == "x1", c("x", "y")]), c(x = -8, y = 3))
@@ -788,6 +819,7 @@ test_that("moving a node with @ redraws what is attached to it", {
 })
 
 test_that("a diagram describes its variables and prints briefly", {
+  skip_on_cran()
   dg <- ob_path_diagram("F =~ a + b\ny ~ F\nz ~ y")
   expect_equal(dg@variables$id, dg@layout$id)
   expect_equal(
@@ -824,6 +856,7 @@ test_that("objects where only some have a named linetype draw the rest solid", {
 # model syntax ----
 
 test_that("syntax without coefficients draws paths without labels", {
+  skip_on_cran()
   dg <- ob_path_diagram("F =~ a + b + c")
   expect_equal(dg@paths@length, 3L)
   expect_length(dg@paths@label, 0)
@@ -831,6 +864,7 @@ test_that("syntax without coefficients draws paths without labels", {
 })
 
 test_that("syntax with standardized coefficients is completed with simstandard", {
+  skip_on_cran()
   skip_if_not_installed("simstandard")
   m <- "
   visual  =~ .7*x1 + .8*x2 + .6*x3
@@ -857,6 +891,7 @@ test_that("syntax with standardized coefficients is completed with simstandard",
 })
 
 test_that("other coefficients in syntax are shown as given", {
+  skip_on_cran()
   # values beyond 1 are not standardized, so the model is not completed
   dg <- ob_path_diagram("F =~ 1*a + 2*b + 1.5*c")
   # fixed coefficients show as written
@@ -880,6 +915,7 @@ test_that("invalid syntax and impossible standardized models stop clearly", {
 })
 
 test_that("loading labels are aligned by default, and the alignment can be removed", {
+  skip_on_cran()
   dg <- ob_path_diagram(two_factor)
   # all loading labels at one height (the loadings join the same two layers)
   expect_length(unique(round(dg@paths@label@center@y, 6)), 1)
@@ -903,6 +939,7 @@ test_that("loading labels are aligned by default, and the alignment can be remov
 })
 
 test_that("paths of a diagram with arcs can be chosen by id", {
+  skip_on_cran()
   m <- "ind60 =~ x1 + x2 + x3\ndem60 =~ y1 + y2 + y3 + y4\ndem65 =~ y5 + y6 + y7 + y8\ndem60 ~ ind60\ndem65 ~ ind60 + dem60"
   dg <- ob_path_diagram(lavaan::sem(m, data = lavaan::PoliticalDemocracy))
   expect_true(S7::S7_inherits(dg@paths, ob_shape_list))
@@ -915,6 +952,7 @@ test_that("paths of a diagram with arcs can be chosen by id", {
 })
 
 test_that("arc covariances over skipped nodes do not warn about theta", {
+  skip_on_cran()
   skip_if_not_installed("lavaan")
   fit <- lavaan::cfa(
     "visual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6\nspeed =~ x7 + x8 + x9",
@@ -935,6 +973,7 @@ test_that("arc covariances over skipped nodes do not warn about theta", {
 
 
 test_that("without variances, covariances leave from free sides, spread apart", {
+  skip_on_cran()
   model <- "
   x4 ~ .3*x1 + .2*x2 + .1*x3
   x1 ~~ .4*x2 + .3*x3
@@ -978,6 +1017,7 @@ test_that("without variances, covariances leave from free sides, spread apart", 
 })
 
 test_that("arc covariances on free sides end where Bezier covariances would", {
+  skip_on_cran()
   model <- "
   x4 ~ .3*x1 + .2*x2 + .1*x3
   x1 ~~ .4*x2 + .3*x3
@@ -1004,6 +1044,7 @@ test_that("arc covariances on free sides end where Bezier covariances would", {
 })
 
 test_that("arc covariances lie on the circle through the nodes' centers", {
+  skip_on_cran()
   skip_if_not_installed("lavaan")
   fit <- lavaan::cfa(
     "visual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6\nspeed =~ x7 + x8 + x9",
@@ -1032,6 +1073,7 @@ test_that("arc covariances lie on the circle through the nodes' centers", {
 })
 
 test_that("a variance moved with restyle() has its label beside the loop", {
+  skip_on_cran()
   dg <- ob_path_diagram("x2 ~ .5*x1")
   just <- function(d, id) {
     lb <- d@variances[id]@label
@@ -1051,6 +1093,7 @@ test_that("a variance moved with restyle() has its label beside the loop", {
 })
 
 test_that("covariances without coefficients are drawn without labels", {
+  skip_on_cran()
   dg <- ob_path_diagram("
    V3 ~ V1
    V2 ~ V1
@@ -1063,6 +1106,7 @@ test_that("covariances without coefficients are drawn without labels", {
 })
 
 test_that("named parameters are labeled with their names when there is no number", {
+  skip_on_cran()
   label_of <- function(dg, part, id) {
     lb <- S7::prop(dg, part)[id]@label
     if (S7::S7_inherits(lb, ob_label)) lb@label else ""
@@ -1087,6 +1131,7 @@ test_that("named parameters are labeled with their names when there is no number
 })
 
 test_that("restyle() with color = NA hides only the chosen parts", {
+  skip_on_cran()
   dg <- ob_path_diagram("y ~ .5*x1 + .3*x2\nx1 ~~ .2*x2")
   hidden <- restyle(dg, "x1 ~~ x1", color = NA)
   colors <- get_tibble_defaults(hidden@variances)$color
@@ -1097,6 +1142,7 @@ test_that("restyle() with color = NA hides only the chosen parts", {
 })
 
 test_that("omit() removes parts and keeps them removed", {
+  skip_on_cran()
   skip_if_not_installed("lavaan")
   fit <- lavaan::cfa(
     "visual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6",
@@ -1128,6 +1174,7 @@ test_that("omit() removes parts and keeps them removed", {
 })
 
 test_that("omit() frees a side for covariances", {
+  skip_on_cran()
   dg <- ob_path_diagram("y ~ .5*x1 + .3*x2\nx1 ~~ .2*x2")
   r <- dg@recipes[["x1 ~~ x2"]]
   expect_equal(path_geometry(dg, r)$theta, 55)
@@ -1136,6 +1183,7 @@ test_that("omit() frees a side for covariances", {
 })
 
 test_that("restyle() sets path and covariance ends at anchors that follow nodes", {
+  skip_on_cran()
   skip_if_not_installed("lavaan")
   fit <- lavaan::cfa(
     "visual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6",
@@ -1176,6 +1224,7 @@ test_that("restyle() sets path and covariance ends at anchors that follow nodes"
 })
 
 test_that("residuals and estimates take FALSE for \"none\", and refuse TRUE", {
+  skip_on_cran()
   model <- "y ~ .5*x1 + .3*x2\nx1 ~~ .2*x2"
   expect_identical(
     names(ob_path_diagram(model, residuals = FALSE)@recipes),
@@ -1189,6 +1238,7 @@ test_that("residuals and estimates take FALSE for \"none\", and refuse TRUE", {
 })
 
 test_that("variables at the ends of a middle layer point their variances outward", {
+  skip_on_cran()
   # left to right: the top of a middle layer points north, the bottom south,
   # and those between them south (to the side)
   dg <- ob_path_diagram("y1 ~ .3*x\ny2 ~ .3*x\ny3 ~ .3*x\nz ~ .2*y1 + .2*y2 + .2*y3")
@@ -1210,6 +1260,7 @@ test_that("variables at the ends of a middle layer point their variances outward
 })
 
 test_that("middle layers with three or more variables leave room for side variances", {
+  skip_on_cran()
   model <- "y1 ~ .3*x\ny2 ~ .3*x\ny3 ~ .3*x\nz ~ .2*y1 + .2*y2 + .2*y3"
   gap <- function(dg) {
     y <- dg@layout$y[match(c("y1", "y2"), dg@layout$id)]
@@ -1224,6 +1275,7 @@ test_that("middle layers with three or more variables leave room for side varian
 })
 
 test_that("a path that would cross a variable bends around it", {
+  skip_on_cran()
   dg <- ob_path_diagram("x4 ~ .4*x1\nx7 ~ .2*x1 + .2*x4")
   r <- dg@recipes[["x7 ~ x1"]]
   bend <- path_geometry(dg, r)$arc_bend
@@ -1243,6 +1295,7 @@ test_that("a path that would cross a variable bends around it", {
 })
 
 test_that("covariances use sides without variances", {
+  skip_on_cran()
   # V3 (top) and V2 (bottom) of a middle layer have their variances north
   # and south, so the side between them toward V4 is free
   dg <- ob_path_diagram("V3 ~ V1\nV2 ~ V1\nV4 ~ V1 + V2 + V3\nV2 ~~ V3")
@@ -1262,6 +1315,7 @@ test_that("label sizes are estimated from their characters", {
 })
 
 test_that("wide loading labels move toward the indicators and widen the layer", {
+  skip_on_cran()
   skip_if_not_installed("lavaan")
   fit <- lavaan::cfa(
     "visual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6\nspeed =~ x7 + x8 + x9",
@@ -1291,6 +1345,7 @@ test_that("wide loading labels move toward the indicators and widen the layer", 
 })
 
 test_that("intercepts written in the syntax are drawn as triangles", {
+  skip_on_cran()
   dg <- ob_path_diagram("y ~ .4*x\ny ~ 2*1", residuals = "none")
   expect_s7_class(dg@intercepts, ob_intercept)
   expect_equal(dg@intercepts@id, "1_y")
@@ -1327,6 +1382,7 @@ test_that("intercepts written in the syntax are drawn as triangles", {
 })
 
 test_that("intercepts of growth models are drawn from a fit", {
+  skip_on_cran()
   skip_if_not_installed("lavaan")
   m <- "i =~ 1*t1 + 1*t2 + 1*t3\ns =~ 0*t1 + 1*t2 + 2*t3\ni ~ 1\ns ~ 1"
   d <- lavaan::simulateData(
@@ -1352,6 +1408,7 @@ test_that("intercepts of growth models are drawn from a fit", {
 })
 
 test_that("layers with intercepts beside variances are spaced for them", {
+  skip_on_cran()
   skip_if_not_installed("lavaan")
   fit <- lavaan::cfa(
     "visual =~ x1 + x2 + x3",
@@ -1366,6 +1423,7 @@ test_that("layers with intercepts beside variances are spaced for them", {
 })
 
 test_that("intercepts are restyled, omitted, and moved with their variables", {
+  skip_on_cran()
   dg <- ob_path_diagram("y ~ .4*x\ny ~ 2*1\nx ~ 1")
   ids <- \(o) vapply(path_objects(o@paths), \(p) p@id, character(1))
   colors <- \(o) stats::setNames(
@@ -1403,6 +1461,7 @@ test_that("intercepts in standardized syntax are kept apart from completion", {
 })
 
 test_that("unstandardized labels show fixed values as written and estimates with two decimals", {
+  skip_on_cran()
   skip_if_not_installed("lavaan")
   model <- "
   i =~ 1*t1 + 1*t2 + 1*t3 + 1*t4
@@ -1439,6 +1498,7 @@ test_that("unstandardized labels show fixed values as written and estimates with
 })
 
 test_that("moving a node rechecks the bends of paths that are not attached to it", {
+  skip_on_cran()
   m <- "
   i =~ r_0 + r_1 + r_2 + r_3 + r_4 + r_5
   g =~ r_0 + r_1 + r_2 + r_3 + r_4 + r_5
@@ -1469,6 +1529,7 @@ test_that("moving a node rechecks the bends of paths that are not attached to it
 })
 
 test_that("restyle() sets properties of variables", {
+  skip_on_cran()
   skip_if_not_installed("lavaan")
   fit <- lavaan::cfa(
     "visual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6\nspeed =~ x7 + x8 + x9",
@@ -1515,6 +1576,7 @@ test_that("restyle() sets properties of variables", {
 })
 
 test_that("place() moves several variables at once", {
+  skip_on_cran()
   m <- "
   i =~ r_0 + r_1 + r_2 + r_3 + r_4 + r_5
   s =~ r_0 + r_1 + r_2 + r_3 + r_4 + r_5
@@ -1552,6 +1614,7 @@ test_that("place() moves several variables at once", {
 })
 
 test_that("restyle() gives each chosen connector its own value of a vector", {
+  skip_on_cran()
   dg <- ob_path_diagram("i =~ r_0 + r_1\ns =~ r_0 + r_1\na =~ r_0 + r_1")
   ids <- paste(c("i", "s", "a"), "~~", c("i", "s", "a"))
   d <- restyle(dg, "latent variances", color = c("red", "gold", "blue"))
@@ -1565,6 +1628,7 @@ test_that("restyle() gives each chosen connector its own value of a vector", {
 })
 
 test_that("restyle() styles labels with label keywords", {
+  skip_on_cran()
   skip_if_not_installed("lavaan")
   fit <- lavaan::cfa(
     "visual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6",
@@ -1597,6 +1661,7 @@ test_that("restyle() styles labels with label keywords", {
 })
 
 test_that("restyle() gives each chosen part its own gradient from a list", {
+  skip_on_cran()
   dg <- ob_path_diagram("i =~ r_0 + r_1\ns =~ r_0 + r_1\na =~ r_0 + r_1\ni ~~ s + a\ns ~~ a")
   grad_of <- \(d) lapply(path_objects(d@covariances), \(o) unlist(o@gradient))
   d <- restyle(dg, "covariances", gradient = list(c("red", "gold"), c("red", "blue"), c("gold", "blue")))
@@ -1610,6 +1675,7 @@ test_that("restyle() gives each chosen part its own gradient from a list", {
 })
 
 test_that("covariances of latent variables leave as beside variances without residuals", {
+  skip_on_cran()
   m <- "F1 =~ a + b\nF2 =~ c + d\nF3 =~ e + f\nF1 ~~ F2 + F3\nF2 ~~ F3"
   leaves_at <- function(dg, id) {
     cv <- dg@covariances[id]
@@ -1641,6 +1707,7 @@ test_that("covariances of latent variables leave as beside variances without res
 })
 
 test_that("ob_path_diagram() keeps large nodes apart, and node_sep and layer_sep set the gaps", {
+  skip_on_cran()
   m <- "F =~ a + b + c\nG =~ d + e"
   wide <- redefault(ob_rectangle, width = 2.5, height = 1.5)
   tall <- redefault(ob_ellipse, a = 1.5, b = 1)
@@ -1683,6 +1750,7 @@ test_that("ob_path_diagram() keeps large nodes apart, and node_sep and layer_sep
 })
 
 test_that("ob_path_diagram() takes a function or formula in labels", {
+  skip_on_cran()
   m <- "Visual =~ x_1 + x_2\nSpeed =~ x_3 + x_4"
   node_labels <- function(dg) {
     c(
@@ -1708,6 +1776,7 @@ test_that("ob_path_diagram() takes a function or formula in labels", {
 })
 
 test_that("ob_path_diagram() applies path_labels to the text of connector labels", {
+  skip_on_cran()
   m <- "xi_1 =~ x_1 + x_2\neta_1 =~ y_1 + y_2\neta_1 ~ gamma_1 * xi_1\nxi_1 ~~ phi_1 * xi_1"
   label_text <- function(dg, part) {
     obs <- unbind(S7::prop(dg, part))
@@ -1731,6 +1800,7 @@ test_that("ob_path_diagram() applies path_labels to the text of connector labels
 })
 
 test_that("restyle() sets the text of labels chosen with label keywords", {
+  skip_on_cran()
   skip_if_not_installed("lavaan")
   m <- "xi_1 =~ x_1 + x_2\neta_1 =~ y_1 + y_2\neta_1 ~ gamma_1 * xi_1\nxi_1 ~~ phi_1 * xi_1"
   label_text <- function(dg, part) {
@@ -1769,6 +1839,7 @@ test_that("restyle() sets the text of labels chosen with label keywords", {
 })
 
 test_that("restyle() moves labels along paths with position", {
+  skip_on_cran()
   m <- "F =~ l_1 * a + l_2 * b\nG =~ c + d\nG ~ g_1 * F"
   dg <- ob_path_diagram(m)
   share <- function(d, id) {
@@ -1789,6 +1860,7 @@ test_that("restyle() moves labels along paths with position", {
 })
 
 test_that("restyle() chooses the label of one part with its id and \" label\"", {
+  skip_on_cran()
   skip_if_not_installed("lavaan")
   m <- "F =~ l_1 * a + l_2 * b\nG =~ c + d\nG ~ g_1 * F\nF ~~ p_1 * F"
   dg <- ob_path_diagram(m)
@@ -1814,6 +1886,7 @@ test_that("restyle() chooses the label of one part with its id and \" label\"", 
 })
 
 test_that("place() carries variables along with `with`, and nudge() moves them", {
+  skip_on_cran()
   m <- "F =~ a + b + c\nG =~ d + e\nG ~ F"
   dg <- ob_path_diagram(m)
   dg@observed@fill <- "gold"
@@ -1850,6 +1923,7 @@ test_that("place() carries variables along with `with`, and nudge() moves them",
 })
 
 test_that("arrange_indicators() puts indicators in a row on one side", {
+  skip_on_cran()
   m <- "xi =~ x1 + x2 + x3\neta =~ y1 + y2 + y3 + x3\neta ~ xi"
   dg <- ob_path_diagram(m, direction = "right") |>
     place("eta", from = "xi", where = "right", sep = 4)
@@ -1877,6 +1951,7 @@ test_that("arrange_indicators() puts indicators in a row on one side", {
 })
 
 test_that("place() takes a function or formula of the diagram as from", {
+  skip_on_cran()
   m <- "F =~ a + b\nG =~ c + d\nH =~ e + f"
   dg <- ob_path_diagram(m)
   xy <- \(d, v) unlist(d@layout[match(v, d@layout$id), c("x", "y")])
@@ -1896,6 +1971,7 @@ test_that("place() takes a function or formula of the diagram as from", {
 })
 
 test_that("place(), nudge(), and arrange_indicators() choose variables with keywords and selections", {
+  skip_on_cran()
   m <- "F =~ a1 + a2\nG =~ b1 + b2"
   dg <- ob_path_diagram(m)
   xy <- \(d, v) unlist(d@layout[match(v, d@layout$id), c("x", "y")])
@@ -1944,6 +2020,7 @@ test_that("place(), nudge(), and arrange_indicators() choose variables with keyw
 })
 
 test_that("id can be a call that gives names, such as names(cols)", {
+  skip_on_cran()
   m <- "Gv =~ x1 + x2 + x3\nGs =~ x7 + x8 + x9\ng =~ Gv + Gs"
   fit <- suppressWarnings(lavaan::sem(m, data = lavaan::HolzingerSwineford1939))
   dg <- ob_path_diagram(fit)
@@ -1962,6 +2039,7 @@ test_that("id can be a call that gives names, such as names(cols)", {
 })
 
 test_that("restyle() gives each chosen part one color of a class_color", {
+  skip_on_cran()
   m <- "Gv =~ x1 + x2 + x3\nGs =~ x7 + x8 + x9"
   fit <- suppressWarnings(lavaan::sem(m, data = lavaan::HolzingerSwineford1939))
   dg <- ob_path_diagram(fit)
@@ -1974,6 +2052,7 @@ test_that("restyle() gives each chosen part one color of a class_color", {
 })
 
 test_that("relationship selectors choose parts by their place in the model", {
+  skip_on_cran()
   m <- "Gv =~ x1 + x2 + x3 + x9\nGs =~ x9 + x8 + x7\ng =~ Gv + Gs\nx1 ~~ x2"
   fit <- suppressWarnings(lavaan::sem(m, data = lavaan::HolzingerSwineford1939))
   dg <- ob_path_diagram(fit, residuals = "error")
@@ -2018,6 +2097,7 @@ test_that("relationship selectors choose parts by their place in the model", {
 })
 
 test_that("variances_of(), errors_of(), and labels_of() choose variances, error nodes, and labels", {
+  skip_on_cran()
   set.seed(1)
   d <- data.frame(x1 = rnorm(60), x2 = rnorm(60), x3 = rnorm(60), y = rnorm(60))
   d$y <- d$y + d$x1
@@ -2053,6 +2133,7 @@ test_that("variances_of(), errors_of(), and labels_of() choose variances, error 
 })
 
 test_that("selectors take the node keywords in place of names", {
+  skip_on_cran()
   set.seed(1)
   d <- data.frame(x1 = rnorm(60), x2 = rnorm(60), x3 = rnorm(60), y = rnorm(60))
   d$y <- d$y + d$x1
@@ -2079,6 +2160,7 @@ test_that("selectors take the node keywords in place of names", {
 })
 
 test_that("selectors take error nodes, which stand for their variables' residuals", {
+  skip_on_cran()
   m <- "F =~ x1 + x2 + x3\nG =~ x4 + x5\nx1 ~~ x2\nG ~ F"
   fit <- suppressWarnings(lavaan::sem(m, data = lavaan::HolzingerSwineford1939))
   de <- ob_path_diagram(fit, residuals = "error")
@@ -2128,6 +2210,7 @@ test_that("selectors take error nodes, which stand for their variables' residual
 })
 
 test_that("arrange_indicators() spaces rotated nodes and slanted rows by their outlines", {
+  skip_on_cran()
   fit <- lavaan::cfa("F =~ x1 + x2 + x3", data = lavaan::HolzingerSwineford1939)
   gap <- function(dg, a, b) {
     pa <- dg@observed[a]@polygon
@@ -2144,6 +2227,7 @@ test_that("arrange_indicators() spaces rotated nodes and slanted rows by their o
 })
 
 test_that("restyle_each() and restyle() rebuild connectors once, as step by step", {
+  skip_on_cran()
   # within one call, rebuilds are noted and made once at the end
   # (path_deferred()); the diagram is the one restyling item by item gives
   dg <- ob_path_diagram(two_factor, residuals = "error")
@@ -2179,6 +2263,7 @@ test_that("restyle_each() and restyle() rebuild connectors once, as step by step
 })
 
 test_that("restyle_each() restyles once for each item, with .x and .y", {
+  skip_on_cran()
   fit <- lavaan::cfa(
     "visual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6",
     data = lavaan::HolzingerSwineford1939
@@ -2237,6 +2322,7 @@ test_that("restyle_each() restyles once for each item, with .x and .y", {
 
 
 test_that("error nodes are error_sep (or error_spacing) from their variables, and restyle() sets each one's side and distance", {
+  skip_on_cran()
   m <- "F =~ x1 + x2 + x3\nG =~ x4 + x5\nG ~ F"
   fit <- suppressWarnings(lavaan::sem(m, data = lavaan::HolzingerSwineford1939))
   node <- function(d, v) if (v %in% d@observed@id) d@observed[v] else d@latent[v]

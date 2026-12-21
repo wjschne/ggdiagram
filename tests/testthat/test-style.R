@@ -351,6 +351,7 @@ test_that("redefault() takes margins and other list styles as defaults", {
 })
 
 test_that("connect, ob_variance, and ob_covariance let style beat their defaults", {
+  skip_on_cran()
   s <- ob_style(arrowhead_length = 12, resect = 1)
   p0 <- ob_point(0, 0)
   p1 <- ob_point(2, 1)
@@ -443,6 +444,7 @@ test_that("known arguments, other spellings, data columns, and geom parameters d
 })
 
 test_that("a number set as @angle is degrees and survives [<- (ARG-4)", {
+  skip_on_cran()
   for (make in list(ob_ellipse, ob_rectangle, ob_circle)) {
     x <- make(x = 1:3, id = c("a", "b", "c"))
     if (!S7::prop_exists(x, "angle")) next

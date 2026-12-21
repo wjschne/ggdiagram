@@ -3,6 +3,7 @@ library(ggdiagram)
 
 # construction ----
 test_that("ob_rectangle construction", {
+  skip_on_cran()
   a <- ob_point(1, 2)
 
   # x, y, width, height of a rectangle

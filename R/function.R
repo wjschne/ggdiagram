@@ -736,7 +736,8 @@ fn_props <- list(
 #'   ob_segment(ob_point(top@x, 0), top, linetype = "dashed") +
 #'   ob_label(c("Mean", "Mean + 1 SD"), ob_point(top@x, 0), vjust = 1)
 #'
-#' # The same function, turned and moved, and a sine curve with a label
+#' # The same function, turned and moved, and a sine curve. (`label` writes
+#' # text along each curve.)
 #' ggdiagram(font_size = 14) +
 #'   ob_function(
 #'     list(dnorm, sin),
@@ -744,7 +745,6 @@ fn_props <- list(
 #'     origin = ob_point(c(0, 4), c(0, 0)),
 #'     y_scale = c(3, 1),
 #'     angle = c(90, 0),
-#'     label = c("Normal", "Sine"),
 #'     color = c("dodgerblue", "firebrick")
 #'   )
 #' @export

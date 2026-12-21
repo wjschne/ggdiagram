@@ -5,6 +5,7 @@ library(ggdiagram)
 
 # construction ----
 test_that("ob_path construction", {
+  skip_on_cran()
   pts <- ob_point(c(0, 1, 2), c(0, 1, 0))
   expect_equal(ob_path(pts)@p[[1]]@xy, pts@xy)
   expect_equal(ob_path(pts)@length, 1L)
@@ -187,6 +188,7 @@ test_that("ob_path label_sloped", {
 })
 
 test_that("ob_path draws level labels when label_sloped is FALSE", {
+  skip_on_cran()
   layer_geoms <- \(g) unname(vapply(g$layers, \(l) class(l$geom)[1], character(1)))
   pts <- ob_point(c(-3, -1, 1, 3), c(-2, 2, -2, 2))
 
@@ -368,6 +370,7 @@ test_that("ob_path geom", {
 })
 
 test_that("labels along a curve keep their box and text styles", {
+  skip_on_cran()
   # label.color, text.color, and label.size were dropped for labels drawn
   # along paths, sloped Bezier curves, and sloped arcs
   pts <- ob_point(c(0, 1, 2), c(0, 1, 0))

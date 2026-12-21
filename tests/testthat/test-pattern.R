@@ -136,6 +136,7 @@ test_that("lines and dots cover each shape, spacing apart", {
 })
 
 test_that("a patterned shape is drawn as its fill, its pattern, and its border", {
+  skip_on_cran()
   ch <- forced_children(
     ob_rectangle(ob_point(c(0, 3), 0), fill = "gold", pattern = pattern_lines())
   )[[1]]

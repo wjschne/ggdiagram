@@ -5,6 +5,9 @@
 # (e.g., the dark default fill of regular polygons).
 
 skip_if_not_installed("vdiffr")
+# vdiffr compares nothing on CRAN, so the plots are not built there either
+# (they took 50 s of CRAN's 10-minute check)
+skip_on_cran()
 
 # Plots with label boxes that are sized to their text depend on the system's
 # fonts, so they are compared only on Windows, where the snapshots are made

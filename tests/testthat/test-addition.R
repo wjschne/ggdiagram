@@ -4,6 +4,7 @@ library(ggdiagram)
 
 
 test_that("constructor", {
+  skip_on_cran()
   # Angle
   t <- degree(1)
   expect_equal(turn(turn = 1)@degree, 0)
@@ -98,6 +99,7 @@ test_that("constructor", {
 
 
 test_that("adding", {
+  skip_on_cran()
   p1 <- ob_point(1, 1)
   p2 <- ob_point(3, 4)
   p3 <- ob_point(4, 5)
@@ -170,6 +172,7 @@ test_that("inside", {
 # labels ----
 
 test_that("labels move with nudged shapes", {
+  skip_on_cran()
   shapes <- labeled_shapes()
   for (nm in names(shapes)) {
     s <- shapes[[nm]]

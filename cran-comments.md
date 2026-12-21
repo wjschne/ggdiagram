@@ -1,3 +1,21 @@
+## Resubmission
+
+This is a resubmission. The automatic incoming checks noted:
+
+* Overall check time on r-devel-windows-x86_64: 17 min > 10 min. Most of it
+  was the tests (580 s). Tests that take more than 0.5 s, and the visual
+  regression tests (which vdiffr skips on CRAN anyway), now skip on CRAN.
+  With `NOT_CRAN` unset, the tests take 98 s locally instead of about
+  9 minutes; they all still run on GitHub Actions.
+* Examples with elapsed time > 5 s on r-devel-linux-x86_64-debian-gcc
+  (`restyle_each`, `ob_function`, `place_path_diagram`). Each is now one
+  shorter example, with the longer demonstrations left to the package's
+  articles; `R CMD check --as-cran` (which runs `\donttest{}`) reports no
+  example over 5 s.
+
+Also in this version: plots no longer serialize to hundreds of MB when the
+package is installed with source kept (a bug fix, in NEWS.md).
+
 ## Submission summary
 
 This is a minor release (0.3.0 -> 0.4.0). It
@@ -13,23 +31,15 @@ This is a minor release (0.3.0 -> 0.4.0). It
 
 ## Test environments
 
-* Local: Windows 11 x64, R 4.6.2
-* win-builder: R-devel (2026-12-18 r91115 ucrt): OK
+* Local: Windows 11 x64, R 4.6.2 (this resubmission)
+* win-builder: R-devel (2026-12-18 r91115 ucrt): OK (first submission)
 * R-hub (GitHub Actions, R-devel): Linux, Windows, and macOS arm64: OK
+  (first submission)
 
 ## R CMD check results
 
-0 errors | 0 warnings | 1 note
+0 errors | 0 warnings | 0 notes
 
-* Examples with elapsed time > 5 s (with `--as-cran`, which also runs the
-  `\donttest{}` sections): `restyle_each` (7.3 s), `place_path_diagram`
-  (6.9 s), `ob_function` (6.8 s), and `path_selectors` (5.1 s). The path
-  diagram examples build a model from lavaan and draw it; their longer
-  variants are in `\donttest{}`.
-
-* The `ob_function` example can take more than 5 s on its first run in a
-  session: the first label drawn along a curve makes geomtextpath set up its
-  fonts (about 6 s here). Drawn again, the same plot takes under 1 s.
 * On some platforms, the installed package size may be reported as about 10 Mb
   (the R directory is about 9 Mb). This comes from the number of S7 classes and
   methods the package defines. It contains no data or compiled code.

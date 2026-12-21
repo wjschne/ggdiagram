@@ -1,5 +1,6 @@
 
 test_that("@point_at() takes styles for every shape", {
+  skip_on_cran()
   shapes <- list(
     ob_circle(), ob_ellipse(), ob_rectangle(),
     ob_polygon(ob_point(c(0, 2, 1), c(0, 0, 2))),

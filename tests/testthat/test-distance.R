@@ -2,6 +2,7 @@ library(testthat)
 library(ggdiagram)
 
 test_that("distances", {
+  skip_on_cran()
   p0 <- ob_point(0, 3)
   p1 <- ob_point(1, 1)
   p2 <- ob_point(1, 5)

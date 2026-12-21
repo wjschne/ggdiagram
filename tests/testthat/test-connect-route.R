@@ -57,6 +57,7 @@ test_that("elbow connectors meet the edges of other shapes", {
 })
 
 test_that("elbow connectors are vectorized and styled like other connectors", {
+  skip_on_cran()
   a <- ob_rectangle(ob_point(0, 2), width = 2, height = 1)
   b <- ob_rectangle(ob_point(c(3, 3), c(0, 4)), width = 1.5, height = 1)
   v <- connect(a, b, route = "hv", label = c("x", "y"), linewidth = 2)

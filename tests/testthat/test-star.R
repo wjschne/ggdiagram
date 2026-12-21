@@ -145,6 +145,7 @@ test_that("inside tells points inside, on, and outside a star", {
 })
 
 test_that("intersection with lines, segments, circles, and arcs", {
+  skip_on_cran()
   s <- ob_star(n = 5, radius = 1, inner_radius = 0.5)
   i <- intersection(ob_line(slope = 0, intercept = 0.2), s)
   expect_equal(i@length, 2)
@@ -178,6 +179,7 @@ test_that("connect() meets stars at their edges", {
 })
 
 test_that("place() and ob_array() work with stars", {
+  skip_on_cran()
   p <- place(ob_star(), ob_circle(), "right", sep = 1)
   expect_equal(p@center@y, 0)
   expect_equal(inside(ob_point(2, 0), p), 0)
@@ -257,6 +259,7 @@ test_that("stars draw with labels, and print with their geometry", {
 })
 
 test_that("ob_array() takes the star's own arguments in ...", {
+  skip_on_cran()
   a <- ob_star() |>
     ob_array(k = c(2, 4), sep = 0.7, inner_radius = rep(c(0.5, 0.25), each = 4))
   expect_equal(a@length, 8)

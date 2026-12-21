@@ -282,6 +282,7 @@ test_that("ob_array makes arrays of labels", {
 })
 
 test_that("place() puts labels beside points, labels, and shapes, justified away", {
+  skip_on_cran()
   # beside a point: sep from it, with the text on the far side
   l <- place(ob_label("A"), ob_point(1, 1), where = "north", sep = 0.5)
   expect_equal(l@center@xy, ob_point(1, 1.5)@xy, ignore_attr = TRUE)

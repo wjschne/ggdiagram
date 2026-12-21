@@ -99,6 +99,7 @@ test_that("elbows, arcs, and curves between labels record their labels", {
 })
 
 test_that("drawn connectors end at the edges of their labels' boxes", {
+  skip_on_cran()
   open_device()
   a <- ob_label("A label", center = ob_point(0, 0), fill = "gray90")
   b <- ob_label("Below", center = ob_point(0, -3), fill = "gray90")
@@ -145,6 +146,7 @@ test_that("drawn connectors end at the edges of their labels' boxes", {
 })
 
 test_that("elbows, arcs, and curves are cut back at their labels too", {
+  skip_on_cran()
   open_device()
   a <- ob_label("A label", center = ob_point(0, 0), fill = "gray90")
   b <- ob_label("Below", center = ob_point(3, -3), fill = "gray90")

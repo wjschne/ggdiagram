@@ -216,6 +216,7 @@ test_that("rescale ob_shape_list with custom origin", {
 # labels ----
 
 test_that("labels move with their shapes", {
+  skip_on_cran()
   o <- ob_point(1, 2)
   expect_labels_follow(
     \(s) rescale(s, 2, origin = o),

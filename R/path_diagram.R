@@ -2528,40 +2528,25 @@ path_restyle_chosen <- function(x, chosen, settings, style = list(), call = rlan
 #'   [restyle()], using `.x`, `.y`, `.from`, and `.to` (e.g., `color =
 #'   .x@fill`)
 #' @returns the diagram, with the chosen parts rebuilt
-#' @seealso [restyle()], [path_selectors]
+#' @seealso [restyle()], [path_selectors], and the
+#'   [Path Diagrams from lavaan Models](https://wjschne.github.io/ggdiagram/articles/lavaan-diagrams.html)
+#'   article, which restyles with styles that have ids and with the labels of
+#'   each factor's loadings
 #' @export
 #' @examples
 #' model <- "
 #' visual  =~ x1 + x2 + x3
 #' textual =~ x4 + x5 + x6
-#' speed   =~ x7 + x8 + x9
 #' "
 #' fit <- lavaan::cfa(model, data = lavaan::HolzingerSwineford1939)
 #'
-#' # each factor's loadings and their labels in the factor's color
-#' factor_colors <- c(visual = "#A41E35", textual = "#AD7422", speed = "#2B748E")
-#' ob_path_diagram(fit) |>
-#'   restyle_each(factor_colors, c(.y, loadings_of(.y)), color = .x) |>
-#'   (\(dg) ggdiagram(font_size = 14) + dg)()
-#'
-#' # styles with ids: each property goes to the parts that take it
-#' factor_styles <- ob_style(
-#'   id = c("visual", "textual", "speed"),
-#'   color = c("#A41E35", "#AD7422", "#2B748E"),
-#'   fill = c("#F6E3E6", "#F7EEE4", "#E3F0F3")
-#' )
+#' # each factor and its loadings in the factor's color, and each covariance
+#' # fading from one factor's color to the other's
+#' factor_colors <- c(visual = "#A41E35", textual = "#AD7422")
 #' dg <- ob_path_diagram(fit) |>
-#'   restyle_each(factor_styles, c(.y, indicators_of(.y), loadings_of(.y)))
+#'   restyle_each(factor_colors, c(.y, loadings_of(.y)), color = .x) |>
+#'   restyle_each("covariances", gradient = c(.from@color, .to@color))
 #' ggdiagram(font_size = 14) + dg
-#'
-#' \donttest{
-#' # iterate over the latent variables, using the fill each already has
-#' dg |>
-#'   restyle_each("latent", labels_of(loadings_of(.x)), color = .x@color) |>
-#'   # each covariance fades from one factor's color to the other's
-#'   restyle_each("covariances", gradient = c(.from@color, .to@color)) |>
-#'   (\(dg) ggdiagram(font_size = 14) + dg)()
-#' }
 restyle_each <- function(x, .over, id, ...) {
   call <- rlang::current_env()
   if (!S7::S7_inherits(x, ob_path_diagram)) {
@@ -3924,7 +3909,10 @@ path_restyle_ids <- function(
 #' ## S7 method for class <ob_path_diagram>
 #' \special{nudge(object, x, y, ..., id = NULL, with = NULL)}
 #' @name place_path_diagram
-#' @seealso [ob_path_diagram()], [restyle()]
+#' @seealso [ob_path_diagram()], [restyle()], and the
+#'   [Path Diagrams from lavaan Models](https://wjschne.github.io/ggdiagram/articles/lavaan-diagrams.html)
+#'   article, which moves several variables at once and chooses them with a
+#'   selection
 #' @examples
 #' model <- "
 #' visual  =~ x1 + x2 + x3
@@ -3932,42 +3920,18 @@ path_restyle_ids <- function(
 #' "
 #' fit <- lavaan::cfa(model, data = lavaan::HolzingerSwineford1939)
 #'
-#' dg <- ob_path_diagram(fit)
-#'
-#' # put the indicators of visual in a column to its left
-#' dg_column <- dg |>
+#' # put the indicators of visual in a column to its left: x2 first, then x1
+#' # and x3 above and below it (`from` as a formula of the diagram, `.x`,
+#' # refers to where the earlier step put x2)
+#' dg <- ob_path_diagram(fit) |>
 #'   place("x2", from = "visual", where = "left", sep = 2) |>
-#'   place("x1", from = "x2", where = "above", sep = 0.1) |>
-#'   place("x3", from = "x2", where = "below", sep = 0.1)
-#' ggdiagram(font_size = 14) + dg_column
+#'   place(c("x1", "x3"), from = ~ .x@observed["x2"],
+#'         where = c("above", "below"), sep = 0.1)
+#' ggdiagram(font_size = 14) + dg
 #'
-#' # move a factor with its indicators
-#' ggdiagram(font_size = 14) +
-#'   nudge(dg, y = -2, id = "textual", with = "indicators")
-#'
-#' \donttest{
-#' # several at once: each factor above its own pair of indicators
-#' growth <- "
-#' i =~ 1*t1 + 1*t2 + 1*t3 + 1*t4
-#' s =~ 0*t1 + 1*t2 + 2*t3 + 3*t4
-#' "
-#' # `from` as a formula of the diagram (`.x`), so that one chain can refer
-#' # to where things are at each step
-#' dg_growth <- ob_path_diagram(growth) |>
-#'   place(
-#'     c("i", "s"),
-#'     from = ~ bind(c(
-#'       .x@observed[c("t1", "t2")]@bounding_box,
-#'       .x@observed[c("t3", "t4")]@bounding_box
-#'     )),
-#'     where = "above",
-#'     sep = 3
-#'   )
-#' ggdiagram(font_size = 14) + dg_growth
-#'
-#' # variables chosen with a selection
-#' ggdiagram(font_size = 14) + nudge(dg, y = -0.5, id = c(x4:x6))
-#' }
+#' # nudge() moves variables by a distance; `with = "indicators"` carries
+#' # each latent variable's indicators along, e.g.,
+#' # nudge(dg, y = -2, id = "textual", with = "indicators")
 NULL
 
 S7::method(

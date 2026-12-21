@@ -224,6 +224,7 @@ test_that("str() shows the domain, origin, scales, and angle", {
 })
 
 test_that("ob_function draws its curves and labels", {
+  skip_on_cran()
   o <- ob_function(
     list(sin, cos),
     xlim = c(0, pi),

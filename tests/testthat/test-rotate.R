@@ -48,6 +48,7 @@ test_that("rotate", {
 # labels ----
 
 test_that("labels turn with their shapes", {
+  skip_on_cran()
   o <- ob_point(1, 2)
   expect_labels_follow(
     \(s) rotate(s, 90, origin = o),

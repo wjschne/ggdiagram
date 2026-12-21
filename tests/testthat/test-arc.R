@@ -428,6 +428,7 @@ test_that("ob_arc auto_label", {
 
 # set_label_x and set_label_y ----
 test_that("ob_arc set_label_x and set_label_y", {
+  skip_on_cran()
   a_lbl <- ob_arc(start = 0, end = 90, radius = 1, label = "A")
   a_no  <- ob_arc(start = 0, end = 90, radius = 1)
 
@@ -543,6 +544,7 @@ test_that("connect passes distort and force_arrow to arcs and Bezier curves", {
 })
 
 test_that("labels set along arcs, Béziers, and paths draw no second line", {
+  skip_on_cran()
   # geomtextpath 0.2.1 draws the path under a label even with
   # text_only = TRUE, which put an unresected copy of the curve under it
   a <- connect(

@@ -83,6 +83,7 @@ test_that(desc = "class_arrowhead", {
 })
 
 test_that("set_default_arrowhead_length() sets the default size of arrowheads", {
+  skip_on_cran()
   expect_equal(arrowhead_length(), 7)
   old <- set_default_arrowhead_length(5)
   on.exit(set_default_arrowhead_length(old))
@@ -508,6 +509,7 @@ test_that("[<- keeps colors set to none apart from unset ones", {
 })
 
 test_that("replace_greek_text() replaces whole names of Greek letters", {
+  skip_on_cran()
   expect_equal(
     replace_greek_text(c("eta1", "eta_1", "etaX", "theta", "Beta", "epsilon", "Epsilon", "upsilon")),
     c("η1", "η_1", "ηX", "θ", "Β", "ε", "Ε", "υ")
@@ -530,6 +532,7 @@ test_that("replace_greek_text() replaces whole names of Greek letters", {
 })
 
 test_that("replace_subscript_text() makes subscripts of digits and short letters", {
+  skip_on_cran()
   expect_equal(
     replace_subscript_text(c("x_1", "x_12", "y_ij", "y_t", "X1_2")),
     c("x<sub>1</sub>", "x<sub>12</sub>", "y<sub>ij</sub>", "y<sub>t</sub>", "X1<sub>2</sub>")
@@ -562,6 +565,7 @@ test_that("replace_subscript_text() makes subscripts of digits and short letters
 })
 
 test_that("arrows too short for their arrowheads get smaller heads, or a warning", {
+  skip_on_cran()
   skip_if_not_installed("svglite")
   withr::local_options(rlib_warning_verbosity = "verbose")
   # draws `obj` on a 4 x 4 in device where 1 unit is 1 in; returns whether

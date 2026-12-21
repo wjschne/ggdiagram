@@ -104,6 +104,7 @@ test_that("presets do not take over their parent's class", {
 })
 
 test_that("Bezier covariances take color from x and y, as arc covariances do", {
+  skip_on_cran()
   x <- ob_circle(ob_point(c(-2, 2), 0), color = c("red", "blue"))
   for (ab in list(NULL, 0.4)) {
     k <- ob_covariance(x[1], x[2], arc_bend = ab)

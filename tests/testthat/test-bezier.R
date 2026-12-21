@@ -275,6 +275,7 @@ test_that("geom with a non-sloped label puts it at the middle of the curve", {
 })
 
 test_that("from and to offset with direction words", {
+  skip_on_cran()
   bz <- connect(ob_point(), ob_point(1,0), from_offset = "south", to_offset = "south")
   expect_equal(bz@p[[1]]@y, c(0,-1, -1, 0))
   # p setter
@@ -385,6 +386,7 @@ test_that("ob_covariance uses arrowhead_length", {
 })
 
 test_that("ob_covariance(arc_bend = ) draws the arc connect() draws", {
+  skip_on_cran()
   x <- ob_circle(ob_point(c(-2, 2), 0))
   a <- ob_covariance(x[1], x[2], arc_bend = 0.4)
   expect_true(S7::S7_inherits(a, ob_arc))
@@ -427,6 +429,7 @@ test_that("ob_covariance(arc_bend = ) draws the arc connect() draws", {
 })
 
 test_that("ob_covariance(arc_bend = ) warns about Bezier settings", {
+  skip_on_cran()
   x <- ob_circle(ob_point(c(-2, 2), 0))
   expect_warning(
     ob_covariance(x[1], x[2], arc_bend = 0.4, looseness = 2, bend = 10),
@@ -445,6 +448,7 @@ test_that("ob_covariance(arc_bend = ) warns about Bezier settings", {
 })
 
 test_that("path diagrams can draw covariances as arcs", {
+  skip_on_cran()
   dg <- ob_path_diagram(
     "visual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6\nvisual ~~ .3*textual",
     covariance = redefault(ob_covariance, arc_bend = 0.4)
@@ -458,6 +462,7 @@ test_that("path diagrams can draw covariances as arcs", {
 })
 
 test_that("labels of arc covariances are centered on the arc, as on Beziers", {
+  skip_on_cran()
   c1 <- ob_circle(ob_point(-2, 0), 0.5)
   c2 <- ob_circle(ob_point(2, 0), 0.5)
   a <- ob_covariance(c1, c2, arc_bend = 0.4, label = "A")
@@ -484,6 +489,7 @@ test_that("an empty label is no label", {
 })
 
 test_that("ob_covariance() gives each pair its own theta, where, and looseness", {
+  skip_on_cran()
   x <- ob_circle(ob_point(c(0, 0, 4), 0))
   y <- ob_circle(ob_point(c(4, 8, 8), 0))
   one_by_one <- function(...) {

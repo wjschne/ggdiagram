@@ -317,6 +317,7 @@ test_that("ob_ellipse place", {
 
 # connect ----
 test_that("ob_ellipse connect", {
+  skip_on_cran()
   e1 <- ob_ellipse(x = -2, y = 0, a = 1, b = 0.5)
   e2 <- ob_ellipse(x = 2, y = 0, a = 1, b = 0.5)
   # centerpoint to centerpoint: segments from edge to edge
@@ -530,6 +531,7 @@ test_that("ob_array() passes `a` to the ellipse, not to `anchor`", {
 })
 
 test_that("normal_at() points outward from rotated ellipses and superellipses", {
+  skip_on_cran()
   for (ang in c(0, 30, 90, 270)) {
     e <- ob_ellipse(a = 2, b = 1, m1 = 4, angle = ang)
     for (t in c(0, 45, 100, 200, 300)) {

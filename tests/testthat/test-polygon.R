@@ -206,6 +206,7 @@ test_that("ob_polygon geom", {
 # polygon connect ----
 
 test_that("ob_polygon connect", {
+  skip_on_cran()
   pts <- ob_point(c(0, 1, 0.5), c(0, 0, 1))
   pg1 <- ob_polygon(pts)
   pg2 <- ob_polygon(pts + ob_point(3, 0))
@@ -428,6 +429,7 @@ test_that("ob_ngon angle_at", {
 
 # normal_at ----
 test_that("ob_ngon normal_at", {
+  skip_on_cran()
   sq <- ob_ngon(n = 4, radius = 1, angle = 0, color = "black", fill = NA)
   # the square has vertices at 0, 90, 180, and 270 degrees, so the point
   # at 45 degrees is the middle of an edge, and its normal is 1 unit out,
@@ -586,6 +588,7 @@ test_that("ob_ngon vectorised construction", {
 # connect ngons
 
 test_that("ob_ngon connection", {
+  skip_on_cran()
   ng1 <- ob_ngon(n = 4)
   ng2 <- ob_ngon(x = 5, n = 6)
   expect_identical(connect(ng1, ng2)@p2@x, 4)
@@ -726,6 +729,7 @@ test_that("ob_reuleaux construction", {
 
 # angles ----
 test_that("ob_reuleaux central and inscribed angles", {
+  skip_on_cran()
   rel5 <- ob_reuleaux(n = 5)
   expect_equal(rel5@central_angle@degree, 360 / 5, tolerance = 1e-10)
   expect_equal(rel5@inscribed_angle@degree, 180 / 5, tolerance = 1e-10)
@@ -845,6 +849,7 @@ test_that("ob_reuleaux geom via as.geom", {
 })
 
 test_that("bound shapes without a style get the geom's defaults", {
+  skip_on_cran()
   pts1 <- ob_point(c(0, 1, 1), c(0, 0, 1))
   pts2 <- ob_point(c(2, 3, 3), c(0, 0, 1))
   check_defaults <- function(x) {
@@ -927,6 +932,7 @@ test_that("bind() and [ keep one vertex_radius shared by every shape", {
 })
 
 test_that("ob_array makes arrays of regular polygons", {
+  skip_on_cran()
   a <- ob_array(ob_ngon(n = 5, color = "red", label = "N"), k = 3, sep = 0.5)
   expect_true(S7::S7_inherits(a, ob_ngon))
   expect_equal(a@length, 3)
@@ -948,6 +954,7 @@ test_that("ob_array makes arrays of regular polygons", {
 })
 
 test_that("ob_array makes arrays of intercepts", {
+  skip_on_cran()
   a <- ob_array(ob_intercept(width = 2, fill = "blue", label = "1"), k = 3)
   expect_true(S7::S7_inherits(a, ob_intercept))
   expect_equal(a@length, 3)
@@ -964,6 +971,7 @@ test_that("ob_array makes arrays of intercepts", {
 })
 
 test_that("ob_array makes arrays of Reuleaux polygons", {
+  skip_on_cran()
   a <- ob_array(ob_reuleaux(n = 3, fill = "gold"), k = 3, sep = 0.5, where = "north")
   expect_true(S7::S7_inherits(a, ob_reuleaux))
   expect_equal(a@length, 3)
@@ -1080,6 +1088,7 @@ test_that("a polygon with a numeric vertex_radius is still drawn", {
 })
 
 test_that("ob_array() takes the shape's own arguments in ...", {
+  skip_on_cran()
   ng <- ob_array(ob_ngon(), k = 3, n = 3:5, radius = c(1, 2, 3), angle = 30)
   expect_equal(ng@n, 3:5)
   expect_equal(ng@radius, c(1, 2, 3))
@@ -1092,6 +1101,7 @@ test_that("ob_array() takes the shape's own arguments in ...", {
 })
 
 test_that("bind() and ob_array() keep a vertex_radius given as a unit", {
+  skip_on_cran()
   u <- grid::unit(2, "mm")
   pts <- ob_point(c(0, 1, 0), c(0, 0, 1))
   b <- bind(c(ob_polygon(pts, vertex_radius = u), ob_polygon(pts + ob_point(2, 0), vertex_radius = u)))

@@ -1,4 +1,5 @@
 test_that("ob_array(k = c(rows, columns)) lays shapes out in a grid", {
+  skip_on_cran()
   g <- ob_array(ob_circle(radius = 0.5, label = "X"), k = c(2, 3), sep = 0.5)
   expect_equal(g@length, 6)
   expect_equal(g@id, c("r1c1", "r1c2", "r1c3", "r2c1", "r2c2", "r2c3"))
@@ -29,6 +30,7 @@ test_that("ob_array(k = c(rows, columns)) lays shapes out in a grid", {
 })
 
 test_that("grids work with every class ob_array() takes", {
+  skip_on_cran()
   shapes <- list(
     ob_ellipse(a = 2, b = 1, label = "A"),
     ob_polygon(ob_point(c(0, 1, 0), c(0, 0, 1)), label = "B"),

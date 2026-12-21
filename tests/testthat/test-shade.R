@@ -179,6 +179,7 @@ test_that("shades run across each shape", {
 })
 
 test_that("each shaded shape is filled with its own gradient", {
+  skip_on_cran()
   s <- shade_linear(c("white", "steelblue"))
 
   f <- forced_fill(ob_rectangle(ob_point(c(0, 3), 0), shade = s))
@@ -292,6 +293,7 @@ test_that("shade_device_ok() reads the device's capabilities", {
 # Wedges and circular segments ----
 
 test_that("wedges and circular segments take shades", {
+  skip_on_cran()
   s <- shade_linear(c("white", "steelblue"))
   w <- ob_wedge(
     ob_point(c(0, 3), 0),

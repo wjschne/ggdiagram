@@ -95,6 +95,7 @@ test_that("reflect() mirrors segments, keeping their arrows and labels", {
 # Shapes with centers ----
 
 test_that("reflect() mirrors shapes with centers, keeping their class", {
+  skip_on_cran()
   shapes <- list(
     ob_circle(ob_point(2, 1), radius = 1, n = 360),
     ob_ellipse(ob_point(2, 1), a = 2, b = 1, angle = 20),
@@ -181,6 +182,7 @@ test_that("reflect() mirrors polygons, paths, and Bezier curves", {
 })
 
 test_that("reflect() mirrors braces and functions", {
+  skip_on_cran()
   m <- slanted
   b <- ob_brace(ob_point(0, 0), ob_point(3, 1))
   r <- reflect(b, m)

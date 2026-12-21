@@ -133,6 +133,7 @@ test_that("shapes of one object change class together", {
 # Regular polygons, stars, Reuleaux polygons, intercepts ----
 
 test_that("regular polygons and stars stay so when stretched evenly", {
+  skip_on_cran()
   g <- ob_ngon(ob_point(1, 0), n = 5, radius = 1, angle = 10)
   g2 <- stretch(g, -2, 2)
   expect_true(S7::S7_inherits(g2, ob_ngon))
@@ -166,6 +167,7 @@ test_that("intercepts stay upright", {
 # Arcs ----
 
 test_that("arcs stay arcs when stretched evenly, running the other way when mirrored", {
+  skip_on_cran()
   a <- ob_arc(ob_point(1, 0), radius = 1, start = 0, end = 120)
   a2 <- stretch(a, 2, 2)
   expect_equal(c(a2@radius, a2@start@degree, a2@end@degree), c(2, 0, 120))
