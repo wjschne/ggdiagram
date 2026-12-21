@@ -20,7 +20,14 @@ test_that("plot layers do not capture calling frames", {
       expect_identical(rlang::quo_get_env(q), baseenv())
     }
   }
-  # a labeled shape plot should serialize to a few MB at most
+  # a labeled shape plot should serialize to a few MB at most. Installed
+  # with source kept (e.g., R_KEEP_PKG_SOURCE=yes, as in the GitHub check),
+  # source references of S7 methods make it hundreds of MB, which would hide
+  # captured frames, so the size is checked only without them.
+  skip_if(
+    !is.null(attr(ggdiagram:::path_layout, "srcref")),
+    "ggdiagram is installed with source references"
+  )
   size <- length(serialize(g, NULL))
   # on failure, name the parts of the plot that are large
   parts <- vapply(
