@@ -1561,12 +1561,45 @@ path_draws_arc <- function(x, r) {
   !is.null(ab)
 }
 
+#' Run `f(x)`, rebuilding connectors once at the end
+#'
+#' Restyling sets recipes and nodes step by step, and each step would
+#' rebuild the connectors it touches (and line up the labels again). A
+#' connector is made from its recipe and the nodes alone, so within `f` the
+#' rebuilds are only noted (path_rebuild()), and the connectors noted are
+#' rebuilt once, from the final recipes and nodes. `f` must not read the
+#' connectors it has restyled. Nested calls rebuild at the outermost end.
+#' @keywords internal
+#' @noRd
+path_deferred <- function(x, f, call = rlang::caller_env()) {
+  if (!is.null(path_defer$ids)) {
+    return(f(x))
+  }
+  path_defer$ids <- character(0)
+  on.exit(path_defer$ids <- NULL, add = TRUE)
+  x <- f(x)
+  ids <- path_defer$ids
+  path_defer$ids <- NULL
+  if (length(ids) > 0) {
+    x <- path_rebuild(x, ids, call = call)
+  }
+  x
+}
+
+# the connectors noted for path_deferred() to rebuild (NULL outside it)
+path_defer <- new.env(parent = emptyenv())
+
 #' Rebuild the connectors with the given ids from their recipes, and put
 #' them where the old ones were, so that the other connectors keep any
 #' changes made to them
 #' @keywords internal
 #' @noRd
 path_rebuild <- function(x, ids, call = rlang::caller_env()) {
+  # within path_deferred(), the ids are noted and rebuilt once at its end
+  if (!is.null(path_defer$ids)) {
+    path_defer$ids <- union(path_defer$ids, ids)
+    return(x)
+  }
   # the intercepts of the variables touched go beside them again, as their
   # variances may have moved, and so are redrawn
   touched <- unique(unlist(lapply(x@recipes[ids], \(r) r$vars)))
@@ -2386,7 +2419,7 @@ restyle <- function(x, id, ...) {
     if (S7::S7_inherits(v, class_color)) c(v@color) else v
   })
   chosen <- path_select(x, rlang::enquo(id), nodes = TRUE)
-  path_restyle_chosen(x, chosen, settings)
+  path_deferred(x, \(x) path_restyle_chosen(x, chosen, settings))
 }
 
 #' Restyle parts already chosen (ids as path_select() gives them).
@@ -2542,49 +2575,52 @@ restyle_each <- function(x, .over, id, ...) {
     cli::cli_abort("Every setting in {.arg ...} must be named (e.g., {.code color = .x}).", call = call)
   }
   items <- path_each_items(x, over_quo, call = call)
-  for (i in seq_along(items$x)) {
-    item <- items$x[[i]]
-    y <- items$y[[i]]
-    # the nodes a connector joins, as the diagram has them now
-    ends <- if (is.character(y) && y %in% names(x@recipes)) path_connector_ends(x, y) else list(NULL, NULL)
-    pronouns <- list(.x = item, .y = y, .from = ends[[1]], .to = ends[[2]])
-    ids <- if (rlang::quo_is_missing(id_quo)) {
-      if (is.null(y) || !is.character(y)) {
-        cli::cli_abort(
-          c(
-            "{.arg id} must be given when the items of {.arg .over} have no ids or names.",
-            i = "Name the items (e.g., {.code c(visual = \"red\")}), or give {.arg id} (e.g., {.code loadings_of(.x)})."
-          ),
-          call = call
-        )
+  # connectors are rebuilt once, after every item (path_deferred())
+  path_deferred(x, \(x) {
+    for (i in seq_along(items$x)) {
+      item <- items$x[[i]]
+      y <- items$y[[i]]
+      # the nodes a connector joins, as the diagram has them now
+      ends <- if (is.character(y) && y %in% names(x@recipes)) path_connector_ends(x, y) else list(NULL, NULL)
+      pronouns <- list(.x = item, .y = y, .from = ends[[1]], .to = ends[[2]])
+      ids <- if (rlang::quo_is_missing(id_quo)) {
+        if (is.null(y) || !is.character(y)) {
+          cli::cli_abort(
+            c(
+              "{.arg id} must be given when the items of {.arg .over} have no ids or names.",
+              i = "Name the items (e.g., {.code c(visual = \"red\")}), or give {.arg id} (e.g., {.code loadings_of(.x)})."
+            ),
+            call = call
+          )
+        }
+        y
+      } else {
+        mask <- c(pronouns, list(all_of = function(x) x), path_selector_mask(x))
+        v <- tryCatch(rlang::eval_tidy(id_quo, data = mask), error = function(e) e)
+        if (inherits(v, "error")) {
+          cli::cli_abort(
+            "{.arg id} could not be evaluated for item {i} of {.arg .over}.",
+            parent = v,
+            call = call
+          )
+        }
+        v
       }
-      y
-    } else {
-      mask <- c(pronouns, list(all_of = function(x) x), path_selector_mask(x))
-      v <- tryCatch(rlang::eval_tidy(id_quo, data = mask), error = function(e) e)
-      if (inherits(v, "error")) {
-        cli::cli_abort(
-          "{.arg id} could not be evaluated for item {i} of {.arg .over}.",
-          parent = v,
-          call = call
-        )
+      chosen <- path_select(x, rlang::quo(!!ids), nodes = TRUE, call = call)
+      settings <- lapply(dots, \(q) rlang::eval_tidy(q, data = pronouns))
+      settings <- lapply(settings, \(v) {
+        if (S7::S7_inherits(v, class_color)) c(v@color) else v
+      })
+      style <- if (S7::S7_inherits(item, ob_style)) {
+        st <- get_non_empty_props(item)
+        st[setdiff(names(st), "id")]
+      } else {
+        list()
       }
-      v
+      x <- path_restyle_chosen(x, chosen, settings, style = style, call = call)
     }
-    chosen <- path_select(x, rlang::quo(!!ids), nodes = TRUE, call = call)
-    settings <- lapply(dots, \(q) rlang::eval_tidy(q, data = pronouns))
-    settings <- lapply(settings, \(v) {
-      if (S7::S7_inherits(v, class_color)) c(v@color) else v
-    })
-    style <- if (S7::S7_inherits(item, ob_style)) {
-      st <- get_non_empty_props(item)
-      st[setdiff(names(st), "id")]
-    } else {
-      list()
-    }
-    x <- path_restyle_chosen(x, chosen, settings, style = style, call = call)
-  }
-  x
+    x
+  }, call = call)
 }
 
 #' The items of restyle_each()'s `.over`, as a list of `x` (the items) and

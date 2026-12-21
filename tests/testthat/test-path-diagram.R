@@ -2117,6 +2117,41 @@ test_that("arrange_indicators() spaces rotated nodes and slanted rows by their o
   }
 })
 
+test_that("restyle_each() and restyle() rebuild connectors once, as step by step", {
+  # within one call, rebuilds are noted and made once at the end
+  # (path_deferred()); the diagram is the one restyling item by item gives
+  dg <- ob_path_diagram(two_factor, residuals = "error")
+  colors <- c(visual = "#A41E35", textual = "#2B748E")
+  parts <- function(d) {
+    lapply(c("paths", "variances", "covariances", "observed", "latent", "errors"), \(p) {
+      o <- S7::prop(d, p)
+      if (is.null(o)) NULL else o@tibble[, setdiff(names(o@tibble), c("from_label", "to_label"))]
+    })
+  }
+  once <- restyle_each(
+    dg, colors,
+    c(.y, labels_of(.y), loadings_of(.y), labels_of(loadings_of(.y)), indicators_of(.y), variances_of(.y)),
+    color = .x
+  )
+  stepwise <- dg
+  for (v in names(colors)) {
+    cl <- colors[[v]]
+    stepwise <- stepwise |>
+      restyle(v, color = cl) |>
+      restyle(labels_of(v), color = cl) |>
+      restyle(loadings_of(v), color = cl) |>
+      restyle(labels_of(loadings_of(v)), color = cl) |>
+      restyle(indicators_of(v), color = cl) |>
+      restyle(variances_of(v), color = cl)
+  }
+  expect_equal(parts(once), parts(stepwise), tolerance = 0)
+  expect_equal(once@recipes, stepwise@recipes)
+  # nothing is left noted after a call, or after one that fails
+  expect_null(path_defer$ids)
+  expect_error(restyle_each(dg, colors, loadings_of(.y), color = .z))
+  expect_null(path_defer$ids)
+})
+
 test_that("restyle_each() restyles once for each item, with .x and .y", {
   fit <- lavaan::cfa(
     "visual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6",
