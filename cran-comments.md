@@ -14,7 +14,7 @@ This is a minor release (0.3.0 -> 0.4.0). It
 ## Test environments
 
 * Local: Windows 11 x64, R 4.6.2
-* win-builder: R-devel: TO DO
+* win-builder: R-devel (2026-12-18 r91115 ucrt): OK
 * R-hub: TO DO
 
 ## R CMD check results
