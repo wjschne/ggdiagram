@@ -5,8 +5,9 @@ This is a resubmission. The automatic incoming checks noted:
 * Overall check time on r-devel-windows-x86_64: 17 min > 10 min. Most of it
   was the tests (580 s). Tests that take more than 0.5 s, and the visual
   regression tests (which vdiffr skips on CRAN anyway), now skip on CRAN.
-  With `NOT_CRAN` unset, the tests take 98 s locally instead of about
-  9 minutes; they all still run on GitHub Actions.
+  On win-builder (R-devel), the tests now take 89 s instead of 596 s, and
+  the whole check 470 s instead of 979 s. They all still run on GitHub
+  Actions.
 * Examples with elapsed time > 5 s on r-devel-linux-x86_64-debian-gcc
   (`restyle_each`, `ob_function`, `place_path_diagram`). Each is now one
   shorter example, with the longer demonstrations left to the package's
@@ -32,7 +33,8 @@ This is a minor release (0.3.0 -> 0.4.0). It
 ## Test environments
 
 * Local: Windows 11 x64, R 4.6.2 (this resubmission)
-* win-builder: R-devel (2026-12-18 r91115 ucrt): OK (first submission)
+* win-builder: R-devel (2026-12-18 r91115 ucrt): OK, check time 470 s
+  (this resubmission)
 * R-hub (GitHub Actions, R-devel): Linux, Windows, and macOS arm64: OK
   (first submission)
 
