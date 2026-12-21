@@ -1260,8 +1260,11 @@ path_geometry <- function(x, r, reach = NULL, call = rlang::caller_env()) {
     # wider over skipped nodes, so the arrowheads do not land where those of
     # neighboring covariances do, and the curve rises above the variances of
     # the nodes in between; 90 degrees (the outer sides) when the sides are
-    # free
-    widened <- !e$free && e$skipped > 0
+    # free. Neighboring observed variables with residuals on that side are too
+    # close for a curve at 45 degrees (it would join their facing corners), so
+    # the curve leaves at 55 degrees, deep enough to clear the residuals, and
+    # nested inside curves from the same node over skipped nodes (60 and up)
+    widened <- !e$free && (e$skipped > 0 || e$crowded)
     theta <- if (e$free) {
       90
     } else if (widened) {
@@ -1282,6 +1285,8 @@ path_geometry <- function(x, r, reach = NULL, call = rlang::caller_env()) {
       # An arc ignores theta and looseness (and warns). It is drawn between
       # the nodes themselves, as ob_covariance() draws it: on the circle
       # through their centers, cut at their edges. The order of the nodes
+    } else if (e$crowded) {
+      55
       # (from path_cov_ends()) makes it bulge away from the diagram's center.
       NULL
     } else if (widened) {
@@ -1425,8 +1430,11 @@ path_cov_ends <- function(x, r) {
     a = a,
     b = b,
     v = v,
-    skipped = path_skipped(lay, a, b),
-    free = same_rank && !any(occupied) && !any(latent)
+    skipped = skipped,
+    free = same_rank && !any(occupied) && !any(latent),
+    # observed neighbors with a residual on the side the curve bulges to:
+    # their facing corners are too close for a curve at 45 degrees
+    crowded = same_rank && skipped == 0 && any(occupied) && !any(latent)
   )
 }
 
@@ -1439,6 +1447,7 @@ path_residual_side <- function(x, v) {
   if (!is.null(variance)) {
     where <- variance$settings$where %||% x@outward[[v]]
     if (!S7::S7_inherits(where, ob_angle)) {
+  skipped <- path_skipped(lay, a, b)
       where <- degree(where)
     }
     return(where@degree)

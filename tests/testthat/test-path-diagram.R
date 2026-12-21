@@ -477,6 +477,34 @@ test_that("place() moves a variable with a covariance out of its layer", {
   )
 })
 
+test_that("a covariance between neighbors with residuals on its side clears them", {
+  # before, it joined the facing bottom corners of x1 and x2 (0.5 apart), so
+  # its arrows were too short to draw and its label sat on a corner
+  m <- suppressWarnings(lavaan::sem(
+    "F =~ x1 + x2 + x3\nG =~ x4 + x5\nG ~ F\nx1 ~~ x2",
+    data = hs
+  ))
+  for (res in c("error", "variance")) {
+    dg <- ob_path_diagram(m, residuals = res)
+    x1 <- dg@observed["x1"]
+    x2 <- dg@observed["x2"]
+    p <- dg@covariances["x1 ~~ x2"]@p[[1]]
+    ends <- list(p[1], p[p@length])
+    # both ends on the bottom sides, away from the corners
+    for (e in ends) {
+      expect_lt(abs(e@y - x1@south@y), 0.01)
+    }
+    xs <- sort(purrr::map_dbl(ends, \(e) e@x))
+    expect_true(xs[1] > x1@west@x + 0.1 && xs[1] < x1@east@x - 0.1)
+    expect_true(xs[2] > x2@west@x + 0.1 && xs[2] < x2@east@x - 0.1)
+    # and it dips below them
+    expect_lt(min(p@y), x1@south@y - 0.3)
+    expect_no_warning(
+      ggplot2::ggplotGrob(ggdiagram() + dg@covariances["x1 ~~ x2"])
+    )
+  }
+})
+
 test_that("place() takes a shape as from, and stops for bad input", {
   dg <- ob_path_diagram(two_factor)
   moved <- place(dg, "x1", from = ob_point(-10, 0), where = "left", sep = 1)
@@ -941,10 +969,12 @@ test_that("without variances, covariances leave from free sides, spread apart", 
     end_on(one, "x1 ~~ x2", "x1")@y,
     one@observed["x1"]@center@y
   )
-  # with variances on those sides, covariances keep to the corners
+  # with variances on those sides, a covariance between neighbors leaves at
+  # 55 degrees (at 45, it would join their facing corners), nested inside one
+  # over a skipped node
   with_var <- ob_path_diagram(model)
-  expect_null(path_geometry(with_var, with_var@recipes[["x1 ~~ x2"]])$theta)
-  expect_gt(path_geometry(with_var, with_var@recipes[["x1 ~~ x3"]])$theta, 45)
+  expect_equal(path_geometry(with_var, with_var@recipes[["x1 ~~ x2"]])$theta, 55)
+  expect_gt(path_geometry(with_var, with_var@recipes[["x1 ~~ x3"]])$theta, 55)
 })
 
 test_that("arc covariances on free sides end where Bezier covariances would", {
@@ -1100,7 +1130,7 @@ test_that("omit() removes parts and keeps them removed", {
 test_that("omit() frees a side for covariances", {
   dg <- ob_path_diagram("y ~ .5*x1 + .3*x2\nx1 ~~ .2*x2")
   r <- dg@recipes[["x1 ~~ x2"]]
-  expect_null(path_geometry(dg, r)$theta)
+  expect_equal(path_geometry(dg, r)$theta, 55)
   free <- omit(dg, c("x1 ~~ x1", "x2 ~~ x2"))
   expect_equal(path_geometry(free, free@recipes[["x1 ~~ x2"]])$theta, 90)
 })
