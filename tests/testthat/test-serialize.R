@@ -21,5 +21,21 @@ test_that("plot layers do not capture calling frames", {
     }
   }
   # a labeled shape plot should serialize to a few MB at most
-  expect_lt(length(serialize(g, NULL)), 2e7)
+  size <- length(serialize(g, NULL))
+  # on failure, name the parts of the plot that are large
+  parts <- vapply(
+    S7::prop_names(g),
+    \(nm) as.double(length(serialize(S7::prop(g, nm), NULL))),
+    numeric(1)
+  )
+  big <- sort(parts[parts > 1e6], decreasing = TRUE)
+  expect_lt(
+    size,
+    2e7,
+    label = paste0(
+      "plot size (large parts: ",
+      paste0(names(big), " ", round(big / 1e6), " MB", collapse = ", "),
+      ")"
+    )
+  )
 })

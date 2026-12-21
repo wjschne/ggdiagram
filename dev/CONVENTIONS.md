@@ -427,7 +427,10 @@ plot there. When a change to drawing is intended, the changed snapshots are
 looked at (`testthat::snapshot_review()`) before they are accepted; a
 snapshot that changes without such a change is a bug. vdiffr skips these
 tests on CRAN, and its SVG engine does not draw gradients, so gradients
-are checked by value (TEST-1).
+are checked by value (TEST-1). Snapshots are made on Windows. A plot with
+label boxes sized to their text depends on the system's fonts, so it is
+drawn with `vis(..., text_sized = TRUE)` and compared only on Windows; the
+other plots are compared on every platform of the GitHub check.
 
 ## Code
 

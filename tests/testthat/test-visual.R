@@ -6,7 +6,13 @@
 
 skip_if_not_installed("vdiffr")
 
-vis <- function(title, p) {
+# Plots with label boxes that are sized to their text depend on the system's
+# fonts, so they are compared only on Windows, where the snapshots are made
+# (TEST-5).
+vis <- function(title, p, text_sized = FALSE) {
+  if (text_sized) {
+    skip_on_os(c("mac", "linux", "solaris"))
+  }
   vdiffr::expect_doppelganger(title, p)
 }
 
@@ -57,6 +63,7 @@ test_that("arcs, wedges, and circular segments are drawn", {
 
 test_that("paths, Bezier curves, braces, and functions are drawn", {
   vis(
+    text_sized = TRUE,
     "paths curves braces functions",
     ggdiagram() +
       ob_path(ob_point(c(0, 1, 2, 3), c(0, 1, 0, 1)), label = "path") +
@@ -119,6 +126,7 @@ test_that("connectors are drawn straight, as arcs, and as elbows", {
   b <- ob_rectangle(ob_point(4, 2), width = 1.2, height = 0.8, label = "B")
   c <- ob_circle(ob_point(4, -2), radius = 0.5, label = "C")
   vis(
+    text_sized = TRUE,
     "connectors",
     ggdiagram() +
       a + b + c +
@@ -178,7 +186,7 @@ test_that("a structural model is drawn, moved, and restyled", {
     data = lavaan::PoliticalDemocracy
   )
   dg <- ob_path_diagram(fit)
-  vis("path sem", ggdiagram(font_size = 14) + dg)
+  vis("path sem", ggdiagram(font_size = 14) + dg, text_sized = TRUE)
   moved <- dg |>
     place("ind60", from = "dem60", where = "above", sep = 4) |>
     place("x2", from = "ind60", where = "left", sep = 4) |>
@@ -205,6 +213,7 @@ test_that("path models are drawn with covariances, crossings, and middle layers"
       )
   )
   vis(
+    text_sized = TRUE,
     "path model crossing",
     ggdiagram(font_size = 14) +
       ob_path_diagram(lavaan::sem("x4 ~ x1\nx7 ~ x1 + x4", data = hs))

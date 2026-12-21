@@ -55,6 +55,7 @@ Suggests:
     simstandard,
     snakecase,
     spelling,
+    svglite,
     testthat (>= 3.0.0),
     tidyverse,
     vdiffr,

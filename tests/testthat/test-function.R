@@ -475,10 +475,14 @@ test_that("midpoint is a fraction of the curve's length", {
   line <- ob_function(\(x) x, xlim = c(0, 3))
   expect_equal(line@midpoint()@xy, ob_point(1.5, 1.5)@xy)
   expect_equal(midpoint(line, position = c(0, 1 / 3, 1))@x, c(0, 1, 3))
-  # the gap in 1 / x has no length: halfway is the end of the first piece
+  # the gap in 1 / x has no length: halfway is an end of the gap. The two
+  # pieces are equally long, so rounding decides which end (it differs on
+  # macOS).
   inv <- ob_function(\(x) 1 / x, xlim = c(-2, 2), n = 101)
   pts <- inv@polygon
-  expect_equal(inv@midpoint(0.5)@x, pts$x[50], tolerance = 1e-12)
+  expect_true(
+    any(abs(inv@midpoint(0.5)@x - pts$x[c(50, 51)]) < 1e-12)
+  )
   # outside 0 to 1 gives NA
   expect_equal(line@midpoint(1.5)@x, NA_real_)
   # one position for each curve
