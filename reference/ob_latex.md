@@ -33,7 +33,8 @@ ob_latex(
 
 - tex:
 
-  LaTeX equation
+  LaTeX equation. Terms may be marked with `\eqmark[color]{name}{term}`
+  (see Marked terms).
 
 - center:
 
@@ -121,6 +122,21 @@ ob_latex(
 
 ob_latex object
 
+## Marked terms
+
+Terms written as `\eqmark[color]{name}{term}` in `tex` can be labeled or
+pointed to, as the LaTeX package annotate-equations does. `color` is
+optional: an R color (e.g., `red` or `#A41E35`) or an xcolor name. The
+term keeps the math style where it stands (e.g., in the numerator of a
+displayed fraction), and `\eqmark` also works outside math (with
+`math_mode = FALSE`). Each `name` should be unique among the equations
+of one `ob_latex`. After the equation is made, `@marks` gives a
+rectangle around each marked term (with `name` as its `id`), so that
+labels can be placed beside it and connected to it, e.g., with
+`connect(p, eq@marks["err"]@north)` from a point `p` beside a label. The
+rectangles follow the equation when it is moved, resized, or turned.
+Marks need the LaTeX package zref (included in TinyTeX).
+
 ## Getting and setting properties
 
 The arguments are also properties of the object: get them with `@`
@@ -140,6 +156,22 @@ from the others and can only be read, except those marked *Settable.*
 
   raster bitmap. *Settable.*
 
+- `@marks`:
+
+  an
+  [ob_rectangle](https://wjschne.github.io/ggdiagram/reference/ob_rectangle.md)
+  around each term marked with `\eqmark` (with its name as `id`), in
+  diagram coordinates, turned with the equation; `NULL` when no term is
+  marked
+
+- `@mark_boxes`:
+
+  a data frame of the marked terms, as LaTeX placed them: `equation`
+  (which equation of the object), `id` (the name), and `x`, `y`,
+  `width`, and `height` of each term's box, as fractions of its
+  equation's image from the lower-left corner. `@marks` is computed from
+  it.
+
 ## Examples
 
 ``` r
@@ -149,9 +181,23 @@ from the others and can only be read, except those marked *Settable.*
 if (tinytex::is_tinytex() || nzchar(Sys.which("xelatex"))) {
   old <- setwd(tempdir())
   eq <- ob_latex("x^2 + y^2 = r^2", width = 2)
+  # a marked term, labeled below and connected to its box
+  eq2 <- ob_latex(
+    "X = T + \\eqmark[red]{err}{E}",
+    center = ob_point(0, -3),
+    width = 2
+  )
   setwd(old)
-  ggdiagram() + ob_circle(radius = 2) + eq
+  err <- eq2@marks["err"]
+  lb <- ob_label("Error", center = err@south + ob_point(0, -1.2), color = "red")
+  ggdiagram() +
+    ob_circle(radius = 2) +
+    eq +
+    eq2 +
+    lb +
+    connect(err@south + ob_point(0, -0.9), err@south, color = "red", resect = 1)
 }
+#> tlmgr update --all --self
 
 # }
 ```

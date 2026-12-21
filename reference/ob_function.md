@@ -405,7 +405,7 @@ ggdiagram(font_size = 14) +
   nd@area(from = mu + sigma, fill = "dodgerblue", alpha = 0.3) +
   nd +
   ob_segment(ob_point(top@x, 0), top, linetype = "dashed") +
-  ob_label(c("*&mu;*", "*&mu;* + *&sigma;*"), ob_point(top@x, 0), vjust = 1)
+  ob_label(c("Mean", "Mean + 1 SD"), ob_point(top@x, 0), vjust = 1)
 
 
 # The same function, turned and moved, and a sine curve with a label

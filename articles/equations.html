@@ -365,8 +365,7 @@ Figure 7: Using <code>latex_color</code> to alter text color in LaTeX expressio
 <span>    center <span class="op">=</span> <span class="va">s</span><span class="op">@</span><span class="va">p2</span>,</span>
 <span>    height <span class="op">=</span> <span class="fl">0.3</span>,</span>
 <span>    density <span class="op">=</span> <span class="fl">600</span></span>
-<span>  <span class="op">)</span> </span>
-<span> </span></code></pre></div>
+<span>  <span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div id="fig-rotated" class="quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-rotated-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -378,11 +377,51 @@ Figure 8: Rotated equation
 </div>
 </div>
 </div>
+</section><section class="section level2"><h2 id="annotating-terms">Annotating terms<a class="anchor" aria-label="anchor" href="#annotating-terms"></a>
+</h2>
+<p>Terms of an equation can be pointed to and labeled, as the LaTeX package annotate-equations does. Write each term as <code>\eqmark[color]{name}{term}</code>: the color (an R color such as <code>"#A41E35"</code>, or an xcolor name) is optional, and the name is how the term is found afterward. The equation’s <code>@marks</code> property is a rectangle around each marked term, with the name as its <code>id</code>, so a label can be placed beside it and connected to it like any other shape.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">eq</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_latex.html">ob_latex</a></span><span class="op">(</span></span>
+<span>  <span class="st">r"(\eqmark[#A41E35]{obs}{X_i} = \eqmark[#2B748E]{true}{T_i} + \eqmark[#AD7422]{err}{E_i})"</span>,</span>
+<span>  width <span class="op">=</span> <span class="fl">5</span>,</span>
+<span>  filename <span class="op">=</span> <span class="st">"annotated"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">mk</span> <span class="op">&lt;-</span> <span class="va">eq</span><span class="op">@</span><span class="va">marks</span></span>
+<span><span class="co"># above the first and last terms, below the middle one</span></span>
+<span><span class="va">side</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="op">-</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">tips</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bind.html">bind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">mk</span><span class="op">[</span><span class="st">"obs"</span><span class="op">]</span><span class="op">@</span><span class="va">north</span>, <span class="va">mk</span><span class="op">[</span><span class="st">"true"</span><span class="op">]</span><span class="op">@</span><span class="va">south</span>, <span class="va">mk</span><span class="op">[</span><span class="st">"err"</span><span class="op">]</span><span class="op">@</span><span class="va">north</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">starts</span> <span class="op">&lt;-</span> <span class="va">tips</span> <span class="op">+</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">side</span> <span class="op">*</span> <span class="fl">1.2</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">16</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="va">eq</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/ob_label.html">ob_label</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Observed score"</span>, <span class="st">"True score"</span>, <span class="st">"Error"</span><span class="op">)</span>,</span>
+<span>    center <span class="op">=</span> <span class="va">starts</span> <span class="op">+</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">side</span> <span class="op">*</span> <span class="fl">0.3</span><span class="op">)</span>,</span>
+<span>    color <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#A41E35"</span>, <span class="st">"#2B748E"</span>, <span class="st">"#AD7422"</span><span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/connect.html">connect</a></span><span class="op">(</span></span>
+<span>    <span class="va">starts</span>,</span>
+<span>    <span class="va">tips</span>,</span>
+<span>    color <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#A41E35"</span>, <span class="st">"#2B748E"</span>, <span class="st">"#AD7422"</span><span class="op">)</span>,</span>
+<span>    resect <span class="op">=</span> <span class="fl">2</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div id="fig-annotated" class="quarto-float quarto-figure quarto-figure-center" alt="The equation X sub i equals T sub i plus E sub i, with X in red, T in blue, and E in gold. Arrows point to X and E from labels above (Observed score, Error) and to T from a label below (True score).">
+<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-annotated-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="equations_files/figure-html/fig-annotated-1.svg" alt="The equation X sub i equals T sub i plus E sub i, with X in red, T in blue, and E in gold. Arrows point to X and E from labels above (Observed score, Error) and to T from a label below (True score)." width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-annotated-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 9: An equation with its terms labeled
+</figcaption></figure>
+</div>
+</div>
+</div>
+<p>A marked term keeps the math style where it stands, so a term in the numerator of a displayed fraction stays full size, and <code>\eqmark</code> also works in text (with <code>math_mode = FALSE</code>). The rectangles follow the equation when it is moved with <code><a href="../reference/place.html">place()</a></code>, resized, or turned with <code>angle</code>. Marks are read from the files LaTeX writes, with the LaTeX package zref, which TinyTeX installs when it is first needed.</p>
 </section><section class="section level2"><h2 id="image-quality">Image quality<a class="anchor" aria-label="anchor" href="#image-quality"></a>
 </h2>
 <p>The default density for <code>ob_latex</code> images is 300 dots per inch. If a small expression is displayed as a large image, it will appear pixelated.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span>radius <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/ob_latex.html">ob_latex</a></span><span class="op">(</span><span class="st">"X_i^2"</span>, </span>
@@ -393,14 +432,14 @@ Figure 8: Rotated equation
 <img src="equations_files/figure-html/fig-pixelated300-1.svg" width="384">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pixelated300-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 9: A latex expression with poor image quality
+Figure 10: A latex expression with poor image quality
 </figcaption></figure>
 </div>
 </div>
 </div>
 <p>Setting the density to a higher value will usually create a better image.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span>radius <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/ob_latex.html">ob_latex</a></span><span class="op">(</span><span class="st">"X_i^2"</span>, </span>
@@ -412,7 +451,7 @@ Figure 9: A latex expression with poor image quality
 <img src="equations_files/figure-html/fig-pixelated900-1.svg" width="384">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pixelated900-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 10: A latex expression with better image quality
+Figure 11: A latex expression with better image quality
 </figcaption></figure>
 </div>
 </div>
@@ -431,7 +470,7 @@ Figure 10: A latex expression with better image quality
 </section><section class="section level2"><h2 id="the-xdvir-package-a-cool-alternative-to-ob_latex">The xdvir Package: A Cool Alternative to <code>ob_latex</code>
 <a class="anchor" aria-label="anchor" href="#the-xdvir-package-a-cool-alternative-to-ob_latex"></a>
 </h2>
-<p>If you want the best image quality possible for a LaTeX snippet in a ggplot2 plot, then give the <a href="https://cran.r-project.org/package=xdvir" class="external-link">xdvir</a> package a try. It can put LaTeX in plot titles, subtitles, and captions, as well as anywhere on the plot. It gets the typography right as well. Be warned! At least for now, xdvir renders S L O W L Y.</p>
+<p>If you want the best image quality possible for a LaTeX snippet in a ggplot2 plot, then give the <a href="https://cran.r-project.org/package=xdvir" class="external-link">xdvir</a> package a try. It can put LaTeX in plot titles, subtitles, and captions, as well as anywhere on the plot. It gets the typography right as well.</p>
 <p>Of course, you can use ggdiagram functions to place LaTeX snippets but use xdvir functions to render them.</p>
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {

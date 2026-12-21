@@ -95,7 +95,8 @@
 
 
 <dl><dt id="arg-tex">tex<a class="anchor" aria-label="anchor" href="#arg-tex"></a></dt>
-<dd><p>LaTeX equation</p></dd>
+<dd><p>LaTeX equation. Terms may be marked with
+<code>\eqmark[color]{name}{term}</code> (see Marked terms).</p></dd>
 
 
 <dt id="arg-center">center<a class="anchor" aria-label="anchor" href="#arg-center"></a></dt>
@@ -181,6 +182,23 @@ given, Arial where it is installed, and LaTeX's default font elsewhere
     <p>ob_latex object</p>
     </div>
     <div class="section level2">
+    <h2 id="marked-terms">Marked terms<a class="anchor" aria-label="anchor" href="#marked-terms"></a></h2>
+
+
+<p>Terms written as <code>\eqmark[color]{name}{term}</code> in <code>tex</code> can be labeled or
+pointed to, as the LaTeX package annotate-equations does. <code>color</code> is
+optional: an R color (e.g., <code>red</code> or <code>#A41E35</code>) or an xcolor name. The
+term keeps the math style where it stands (e.g., in the numerator of a
+displayed fraction), and <code>\eqmark</code> also works outside math (with
+<code>math_mode = FALSE</code>). Each <code>name</code> should be unique among the equations of
+one <code>ob_latex</code>. After the equation is made, <code>@marks</code> gives a rectangle
+around each marked term (with <code>name</code> as its <code>id</code>), so that labels can be
+placed beside it and connected to it, e.g., with
+<code>connect(p, eq@marks["err"]@north)</code> from a point <code>p</code> beside a label. The rectangles follow the
+equation when it is moved, resized, or turned. Marks need the LaTeX
+package zref (included in TinyTeX).</p>
+    </div>
+    <div class="section level2">
     <h2 id="getting-and-setting-properties">Getting and setting properties<a class="anchor" aria-label="anchor" href="#getting-and-setting-properties"></a></h2>
 
 
@@ -203,6 +221,20 @@ read, except those marked <em>Settable.</em></p>
 <dd><p>raster bitmap. <em>Settable.</em></p></dd>
 
 
+<dt><code>@marks</code></dt>
+<dd><p>an <a href="ob_rectangle.html">ob_rectangle</a> around each term marked with <code>\eqmark</code>
+(with its name as <code>id</code>), in diagram coordinates, turned with the
+equation; <code>NULL</code> when no term is marked</p></dd>
+
+
+<dt><code>@mark_boxes</code></dt>
+<dd><p>a data frame of the marked terms, as LaTeX placed them:
+<code>equation</code> (which equation of the object), <code>id</code> (the name), and <code>x</code>,
+<code>y</code>, <code>width</code>, and <code>height</code> of each term's box, as fractions of its
+equation's image from the lower-left corner. <code>@marks</code> is computed from
+it.</p></dd>
+
+
 </dl></div>
 
     <div class="section level2">
@@ -213,9 +245,23 @@ read, except those marked <em>Settable.</em></p>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu">tinytex</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/tinytex/man/is_tinytex.html" class="external-link">is_tinytex</a></span><span class="op">(</span><span class="op">)</span> <span class="op">||</span> <span class="fu"><a href="https://rdrr.io/r/base/nchar.html" class="external-link">nzchar</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Sys.which.html" class="external-link">Sys.which</a></span><span class="op">(</span><span class="st">"xelatex"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span>  <span class="va">old</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/getwd.html" class="external-link">setwd</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="va">eq</span> <span class="op">&lt;-</span> <span class="fu">ob_latex</span><span class="op">(</span><span class="st">"x^2 + y^2 = r^2"</span>, width <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="co"># a marked term, labeled below and connected to its box</span></span></span>
+<span class="r-in"><span>  <span class="va">eq2</span> <span class="op">&lt;-</span> <span class="fu">ob_latex</span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="st">"X = T + \\eqmark[red]{err}{E}"</span>,</span></span>
+<span class="r-in"><span>    center <span class="op">=</span> <span class="fu"><a href="ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">0</span>, <span class="op">-</span><span class="fl">3</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    width <span class="op">=</span> <span class="fl">2</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/getwd.html" class="external-link">setwd</a></span><span class="op">(</span><span class="va">old</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="ggdiagram.html">ggdiagram</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="ob_circle.html">ob_circle</a></span><span class="op">(</span>radius <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">+</span> <span class="va">eq</span></span></span>
+<span class="r-in"><span>  <span class="va">err</span> <span class="op">&lt;-</span> <span class="va">eq2</span><span class="op">@</span><span class="va">marks</span><span class="op">[</span><span class="st">"err"</span><span class="op">]</span></span></span>
+<span class="r-in"><span>  <span class="va">lb</span> <span class="op">&lt;-</span> <span class="fu"><a href="ob_label.html">ob_label</a></span><span class="op">(</span><span class="st">"Error"</span>, center <span class="op">=</span> <span class="va">err</span><span class="op">@</span><span class="va">south</span> <span class="op">+</span> <span class="fu"><a href="ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">0</span>, <span class="op">-</span><span class="fl">1.2</span><span class="op">)</span>, color <span class="op">=</span> <span class="st">"red"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="ggdiagram.html">ggdiagram</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>    <span class="fu"><a href="ob_circle.html">ob_circle</a></span><span class="op">(</span>radius <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>    <span class="va">eq</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>    <span class="va">eq2</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>    <span class="va">lb</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>    <span class="fu"><a href="connect.html">connect</a></span><span class="op">(</span><span class="va">err</span><span class="op">@</span><span class="va">south</span> <span class="op">+</span> <span class="fu"><a href="ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">0</span>, <span class="op">-</span><span class="fl">0.9</span><span class="op">)</span>, <span class="va">err</span><span class="op">@</span><span class="va">south</span>, color <span class="op">=</span> <span class="st">"red"</span>, resect <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> tlmgr update --all --self</span>
 <span class="r-plt img"><img src="ob_latex-1.svg" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>

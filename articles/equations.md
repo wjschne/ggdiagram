@@ -269,13 +269,65 @@ ggdiagram(theme_function = ggplot2::theme_minimal, font_size = 20) +
     center = s@p2,
     height = 0.3,
     density = 600
-  ) 
- 
+  )
 ```
 
 ![](equations_files/figure-html/fig-rotated-1.svg)
 
 Figure 8: Rotated equation
+
+## Annotating terms
+
+Terms of an equation can be pointed to and labeled, as the LaTeX package
+annotate-equations does. Write each term as
+`\eqmark[color]{name}{term}`: the color (an R color such as `"#A41E35"`,
+or an xcolor name) is optional, and the name is how the term is found
+afterward. The equation’s `@marks` property is a rectangle around each
+marked term, with the name as its `id`, so a label can be placed beside
+it and connected to it like any other shape.
+
+``` r
+
+eq <- ob_latex(
+  r"(\eqmark[#A41E35]{obs}{X_i} = \eqmark[#2B748E]{true}{T_i} + \eqmark[#AD7422]{err}{E_i})",
+  width = 5,
+  filename = "annotated"
+)
+mk <- eq@marks
+# above the first and last terms, below the middle one
+side <- c(1, -1, 1)
+tips <- bind(c(mk["obs"]@north, mk["true"]@south, mk["err"]@north))
+starts <- tips + ob_point(0, side * 1.2)
+ggdiagram(font_family = my_font, font_size = 16) +
+  eq +
+  ob_label(
+    c("Observed score", "True score", "Error"),
+    center = starts + ob_point(0, side * 0.3),
+    color = c("#A41E35", "#2B748E", "#AD7422")
+  ) +
+  connect(
+    starts,
+    tips,
+    color = c("#A41E35", "#2B748E", "#AD7422"),
+    resect = 2
+  )
+```
+
+![The equation X sub i equals T sub i plus E sub i, with X in red, T in
+blue, and E in gold. Arrows point to X and E from labels above (Observed
+score, Error) and to T from a label below (True
+score).](equations_files/figure-html/fig-annotated-1.svg)
+
+Figure 9: An equation with its terms labeled
+
+A marked term keeps the math style where it stands, so a term in the
+numerator of a displayed fraction stays full size, and `\eqmark` also
+works in text (with `math_mode = FALSE`). The rectangles follow the
+equation when it is moved with
+[`place()`](https://wjschne.github.io/ggdiagram/reference/place.md),
+resized, or turned with `angle`. Marks are read from the files LaTeX
+writes, with the LaTeX package zref, which TinyTeX installs when it is
+first needed.
 
 ## Image quality
 
@@ -293,7 +345,7 @@ ggdiagram() +
 
 ![](equations_files/figure-html/fig-pixelated300-1.svg)
 
-Figure 9: A latex expression with poor image quality
+Figure 10: A latex expression with poor image quality
 
 Setting the density to a higher value will usually create a better
 image.
@@ -309,7 +361,7 @@ ggdiagram() +
 
 ![](equations_files/figure-html/fig-pixelated900-1.svg)
 
-Figure 10: A latex expression with better image quality
+Figure 11: A latex expression with better image quality
 
 Higher densities are not always better, however. In addition to using
 more memory and rendering more slowly, images with very high densities
@@ -339,8 +391,7 @@ If you want the best image quality possible for a LaTeX snippet in a
 ggplot2 plot, then give the
 [xdvir](https://cran.r-project.org/package=xdvir) package a try. It can
 put LaTeX in plot titles, subtitles, and captions, as well as anywhere
-on the plot. It gets the typography right as well. Be warned! At least
-for now, xdvir renders S L O W L Y.
+on the plot. It gets the typography right as well.
 
 Of course, you can use ggdiagram functions to place LaTeX snippets but
 use xdvir functions to render them.

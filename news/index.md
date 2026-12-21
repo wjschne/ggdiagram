@@ -258,6 +258,21 @@
 
 ### New features
 
+- [`ob_latex()`](https://wjschne.github.io/ggdiagram/reference/ob_latex.md)
+  can annotate the terms of an equation, as the LaTeX package
+  annotate-equations does. A term written as
+  `\eqmark[color]{name}{term}` is colored (with an optional R color or
+  xcolor name), and `@marks` gives a rectangle around each marked term,
+  named by its `id`, in diagram coordinates, so labels can be placed
+  beside it and connected to it (e.g.,
+  `connect(p, eq@marks["err"]@north)`). The rectangles follow the
+  equation when it is moved, resized, or turned. Marked terms keep their
+  math style (e.g., in a displayed fraction), and marks also work in
+  text (`math_mode = FALSE`). `@mark_boxes` holds the terms’ boxes as
+  LaTeX placed them. Marks use the LaTeX package zref, added only to
+  equations that use `\eqmark`. See “Annotating terms” in the equations
+  article.
+
 - [`c()`](https://rdrr.io/r/base/c.html) combines two or more angles
   into one angle of the class of the first (e.g.,
   `c(degree(25), degree(120))`), converting other units and taking
