@@ -275,8 +275,7 @@ ggdiagram() +
 
 Figure 6: The finished diagram, with one style for the steps
 
-The
-[Styles](https://wjschne.github.io/ggdiagram/articles/articles/styles.md)
+The [Styles](https://wjschne.github.io/ggdiagram/articles/styles.html)
 article shows more: which styles each shape takes,
 [`redefault()`](https://wjschne.github.io/ggdiagram/reference/redefault.md)
 for making your own shape functions with your own defaults, and changing
@@ -285,12 +284,12 @@ the default arrowhead.
 ## Where to go next
 
 - **Shapes**: each kind of shape has its own article, starting with
-  [points](https://wjschne.github.io/ggdiagram/articles/articles/points.md),
-  [circles](https://wjschne.github.io/ggdiagram/articles/articles/circles.md),
+  [points](https://wjschne.github.io/ggdiagram/articles/points.html),
+  [circles](https://wjschne.github.io/ggdiagram/articles/circles.html),
   and
-  [rectangles](https://wjschne.github.io/ggdiagram/articles/articles/rectangles.md).
+  [rectangles](https://wjschne.github.io/ggdiagram/articles/rectangles.html).
 - **Many shapes at once**: [Repetition and
-  Automation](https://wjschne.github.io/ggdiagram/articles/articles/automation.md)
+  Automation](https://wjschne.github.io/ggdiagram/articles/automation.html)
   shows
   [`ob_array()`](https://wjschne.github.io/ggdiagram/reference/ob_array.md),
   [`map_ob()`](https://wjschne.github.io/ggdiagram/reference/map_ob.md),
@@ -301,9 +300,9 @@ the default arrowhead.
   [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
   draws a fitted lavaan model and returns shapes you can change; see
   [Path Diagrams from lavaan
-  Models](https://wjschne.github.io/ggdiagram/articles/articles/lavaan-diagrams.md).
+  Models](https://wjschne.github.io/ggdiagram/articles/lavaan-diagrams.html).
 - **Color**:
-  [Colors](https://wjschne.github.io/ggdiagram/articles/articles/colors.md)
+  [Colors](https://wjschne.github.io/ggdiagram/articles/colors.html)
   covers color objects, gradients, and shading.
 
 ## Why ggdiagram?
