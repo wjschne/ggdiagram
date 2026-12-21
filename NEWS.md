@@ -1,9 +1,3 @@
-# ggdiagram (development version)
-
-## Bug fixes
-
-* Plots and shapes are no longer hundreds of MB when serialized (e.g., in a knitr or Quarto cache, or with `saveRDS()`) if ggdiagram is installed with source kept (`R_KEEP_PKG_SOURCE=yes` or `R CMD INSTALL --with-keep.source`). A plot of one labeled rectangle was 388 MB; it is now about 2.5 MB, 1 MB more than without source kept. CRAN and r-universe binaries were not affected.
-
 # ggdiagram 0.4.0 _2026-12-21_
 
 ## Breaking changes
@@ -98,6 +92,7 @@
 
 ## Bug fixes
 
+* Plots and shapes are no longer hundreds of MB when serialized (e.g., in a knitr or Quarto cache, or with `saveRDS()`) if ggdiagram is installed with source kept (`R_KEEP_PKG_SOURCE=yes` or `R CMD INSTALL --with-keep.source`). A plot of one labeled rectangle was 388 MB; it is now about 2.5 MB, 1 MB more than without source kept. CRAN and r-universe binaries were not affected.
 * Subsetting a rectangle with `[` (and so `unbind()`) no longer drops its `vertex_radius`.
 * A `class_color` set with `@` as a shape's `color` or `fill` (e.g., `x@fill <- class_color(c("red", "blue"))`) is now stored as text, as the constructors store it. Before, it stayed a `class_color`, and shapes with several colors set this way failed to draw. The same holds for the other colors of a style and for the colors of patterns and shadows.
 * `ob_latex()` images now count toward a plot's limits. They were drawn with `ggplot2::annotation_raster()`, which leaves the scales alone, so a plot whose other objects were narrower than an equation cut off the equation's ends (e.g., an equation with short annotation arrows in a wide figure). Each equation now also adds an invisible `geom_blank()` layer at its corners, so it adds two layers to a plot instead of one.
