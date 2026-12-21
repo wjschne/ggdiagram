@@ -38,9 +38,9 @@ errors_of(x = NULL)
 labels_of(x)
 }
 \arguments{
-\item{x}{names of variables in the diagram, or \code{NULL} (the default) for
-all of them. For \code{labels_of()}, names of variables or ids of parts,
-which it needs.}
+\item{x}{names of variables or error nodes in the diagram, or \code{NULL} (the
+default) for all variables. For \code{labels_of()}, names of variables or
+ids of parts, which it needs.}
 
 \item{primary}{\code{NULL} (the default) for all loadings, \code{TRUE} for primary
 loadings only, or \code{FALSE} for cross-loadings only}
@@ -86,9 +86,24 @@ outcomes), and \code{residual = FALSE} the variances of the others.
 
 Error nodes (with \code{residuals = "error"} in \code{\link[=ob_path_diagram]{ob_path_diagram()}}):
 \itemize{
-\item \code{errors_of(x)}: the error nodes of \code{x} (e.g., \code{"e_x1"}). Their paths
-are chosen with \code{paths_to(x)}, and the residual variances beside them
-with \code{labels_of(errors_of(x))}.
+\item \code{errors_of(x)}: the error nodes of \code{x} (e.g., \code{"e_x1"}).
+}
+
+An error node stands for its variable's residual, and every selector
+takes error nodes as well as variables:
+\itemize{
+\item \code{paths_from(errors_of(x))}: the paths from the error nodes to \code{x}
+(\code{paths_to(x)} chooses them too, with the other paths to \code{x}).
+\item \code{variances_of(errors_of(x))}: the residual variances of \code{x}, which are
+drawn as labels beside the error nodes. \code{labels_of()} of these, and
+\code{labels_of(errors_of(x))}, choose the same labels. In \code{\link[=omit]{omit()}}, they
+are removed and the error nodes kept.
+\item \code{covariances_of(errors_of(x))}: the covariances of \code{x} (residual
+covariances, when \code{x} has predictors).
+\item \code{errors_of(errors_of(x))}: the error nodes themselves. In \code{\link[=omit]{omit()}}, an
+error node is removed with its path.
+\item \code{indicators_of()}, \code{factors_of()}, \code{predictors_of()}, \code{outcomes_of()},
+\code{loadings_of()}, and \code{paths_to()} choose nothing for an error node.
 }
 
 Labels (in \code{\link[=restyle]{restyle()}} only):
@@ -99,9 +114,9 @@ nodes \code{x}, as other selectors give them (e.g.,
 \code{" label"} to each.
 }
 
-Selectors that give variables can be given to any selector (e.g.,
-\code{indicators_of("visual") |> paths_to()}), and any selector can be given
-to \code{labels_of()}.
+Selectors that give variables or error nodes can be given to any
+selector (e.g., \code{indicators_of("visual") |> paths_to()}), and any
+selector can be given to \code{labels_of()}.
 
 An indicator's primary loading is its largest standardized loading
 (\code{std.all}, or \code{est} without standardized estimates; without estimates,

@@ -1990,6 +1990,55 @@ test_that("variances_of(), errors_of(), and labels_of() choose variances, error 
   expect_equal(r@error_labels["e_y"]@color, "red")
 })
 
+test_that("selectors take error nodes, which stand for their variables' residuals", {
+  m <- "F =~ x1 + x2 + x3\nG =~ x4 + x5\nx1 ~~ x2\nG ~ F"
+  fit <- suppressWarnings(lavaan::sem(m, data = lavaan::HolzingerSwineford1939))
+  de <- ob_path_diagram(fit, residuals = "error")
+  pick <- function(id) path_select(de, rlang::enquo(id), nodes = TRUE)
+  pick_omit <- function(id) path_select(de, rlang::enquo(id), omitting = TRUE)
+  e1 <- "<error label>e_x1"
+  # what each selector chooses for an error node, in restyle() and omit()
+  for (p in list(pick, pick_omit)) {
+    expect_equal(p(variances_of(errors_of("x1"))), e1)
+    expect_equal(p(labels_of(variances_of(errors_of("x1")))), e1)
+    expect_equal(p(labels_of(errors_of("x1"))), e1)
+    expect_length(p(variances_of(errors_of("x1"), residual = FALSE)), 0)
+    expect_equal(p(variances_of(errors_of(), residual = TRUE)), paste0("<error label>", de@errors@id))
+    expect_equal(p(paths_from(errors_of("x1"))), "e_x1 -> x1")
+    expect_equal(p(covariances_of(errors_of("x1"))), "x1 ~~ x2")
+    expect_length(p(paths_to(errors_of("x1"))), 0)
+    expect_length(p(indicators_of(errors_of("x1"))), 0)
+    expect_length(p(loadings_of(errors_of("x1"))), 0)
+    expect_length(p(predictors_of(errors_of("G"))), 0)
+  }
+  expect_equal(pick(errors_of(errors_of("x1"))), "e_x1")
+  # in omit(), an error node stands for its path
+  expect_equal(pick_omit(errors_of("x1")), "e_x1 -> x1")
+  # selectors given no variances give none (not a bare " label")
+  expect_equal(pick(variances_of("F")), "F ~~ F")
+  # names that are neither variables nor error nodes
+  expect_error(pick(errors_of("e_x9")), "error nodes are")
+  # restyle() and omit() of residual variances
+  r <- restyle(de, variances_of(errors_of("x1")), color = "red")
+  expect_equal(r@error_labels["e_x1"]@color, "red")
+  o <- omit(de, variances_of(errors_of(c("x1", "x2"))))
+  expect_equal(o@errors@id, de@errors@id)
+  expect_equal(o@error_labels@id, setdiff(de@error_labels@id, c("e_x1", "e_x2")))
+  expect_true(all(c("e_x1 -> x1", "e_x2 -> x2") %in% names(o@recipes)))
+  # they stay removed when the diagram is redrawn
+  expect_equal(nudge(o, 1, 0, id = "x1")@error_labels@id, o@error_labels@id)
+  expect_null(omit(de, "error labels")@error_labels)
+  expect_equal(omit(de, "e_x1 label")@error_labels@id, setdiff(de@error_labels@id, "e_x1"))
+  # removing an error node removes its path and label
+  o <- omit(de, errors_of("x2"))
+  expect_false("e_x2" %in% o@errors@id)
+  expect_false("e_x2 -> x2" %in% names(o@recipes))
+  expect_false("e_x2" %in% o@error_labels@id)
+  expect_equal(omit(de, paths_from(errors_of("x2")))@errors@id, o@errors@id)
+  # covariances of an error node's variable
+  expect_length(omit(de, covariances_of(errors_of("x1")))@covariances, 0)
+})
+
 test_that("arrange_indicators() spaces rotated nodes and slanted rows by their outlines", {
   fit <- lavaan::cfa("F =~ x1 + x2 + x3", data = lavaan::HolzingerSwineford1939)
   gap <- function(dg, a, b) {

@@ -11,7 +11,8 @@ omit(x, id)
 
 \item{id}{which parts to remove, chosen as in \code{\link[=restyle]{restyle()}}: their \code{id}s
 (e.g., \code{"x1 ~~ x1"} or \code{"visual ~~ textual"}), keywords such as
-\code{"observed variances"} or \code{"covariances"}, or a
+\code{"observed variances"}, \code{"covariances"}, or \code{"error labels"},
+\link{path_selectors} (e.g., \code{covariances_of("visual")}), or a
 <\code{\link[dplyr:dplyr_tidy_select]{tidy-select}}> selection of the \code{id}s}
 }
 \value{
@@ -22,7 +23,10 @@ Removes chosen paths, variances, or covariances from a diagram made by
 \code{\link[=ob_path_diagram]{ob_path_diagram()}}, keeping everything else, including changes made with
 \code{\link[=restyle]{restyle()}}, \code{\link[=place]{place()}}, and \code{\link[=align_labels]{align_labels()}}. Removed parts stay removed
 when nodes are moved later. Removing a path from an error node also
-removes the error node and its label. Covariances are redrawn, so that
+removes the error node and its label, and so does choosing the error
+node (e.g., \code{errors_of("x1")}). Removing the residual variance
+beside an error node (e.g., \code{"e_x1 label"}, \code{"error labels"}, or
+\code{variances_of(errors_of("x1"))}) keeps the error node and its path. Covariances are redrawn, so that
 they can use a side freed by a removed variance.
 }
 \details{

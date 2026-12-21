@@ -2908,7 +2908,10 @@ path_restyle_nodes <- function(x, ids, settings, call = rlang::caller_env()) {
 #' [ob_path_diagram()], keeping everything else, including changes made with
 #' [restyle()], [place()], and [align_labels()]. Removed parts stay removed
 #' when nodes are moved later. Removing a path from an error node also
-#' removes the error node and its label. Covariances are redrawn, so that
+#' removes the error node and its label, and so does choosing the error
+#' node (e.g., `errors_of("x1")`). Removing the residual variance
+#' beside an error node (e.g., `"e_x1 label"`, `"error labels"`, or
+#' `variances_of(errors_of("x1"))`) keeps the error node and its path. Covariances are redrawn, so that
 #' they can use a side freed by a removed variance.
 #'
 #' To leave parts out from the start, leave them out of the model syntax
@@ -2917,7 +2920,8 @@ path_restyle_nodes <- function(x, ids, settings, call = rlang::caller_env()) {
 #' @param x a diagram made by [ob_path_diagram()]
 #' @param id which parts to remove, chosen as in [restyle()]: their `id`s
 #'   (e.g., `"x1 ~~ x1"` or `"visual ~~ textual"`), keywords such as
-#'   `"observed variances"` or `"covariances"`, or a
+#'   `"observed variances"`, `"covariances"`, or `"error labels"`,
+#'   [path_selectors] (e.g., `covariances_of("visual")`), or a
 #'   <[`tidy-select`][dplyr::dplyr_tidy_select]> selection of the `id`s
 #' @returns the diagram, without the chosen parts
 #' @seealso [restyle()] to change parts instead
@@ -2943,7 +2947,15 @@ omit <- function(x, id) {
       "{.arg x} must be a diagram made by {.fn ob_path_diagram}, not {.obj_type_friendly {x}}."
     )
   }
-  chosen <- path_select(x, rlang::enquo(id))
+  chosen <- path_select(x, rlang::enquo(id), omitting = TRUE)
+  # residual variances beside error nodes: the labels go, the nodes stay
+  is_error_label <- startsWith(chosen, path_error_label_mark)
+  if (any(is_error_label)) {
+    gone <- substring(chosen[is_error_label], nchar(path_error_label_mark) + 3)
+    x@error_text <- x@error_text[setdiff(names(x@error_text), gone)]
+    x@error_labels <- path_error_labels(x)
+    chosen <- chosen[!is_error_label]
+  }
   removed <- x@recipes[chosen]
   x@recipes <- x@recipes[setdiff(names(x@recipes), chosen)]
   for (part in c("paths", "variances", "covariances")) {
@@ -3039,9 +3051,23 @@ path_eval_names <- function(quo, x = NULL) {
 #'
 #' Error nodes (with `residuals = "error"` in [ob_path_diagram()]):
 #'
-#' * `errors_of(x)`: the error nodes of `x` (e.g., `"e_x1"`). Their paths
-#'   are chosen with `paths_to(x)`, and the residual variances beside them
-#'   with `labels_of(errors_of(x))`.
+#' * `errors_of(x)`: the error nodes of `x` (e.g., `"e_x1"`).
+#'
+#' An error node stands for its variable's residual, and every selector
+#' takes error nodes as well as variables:
+#'
+#' * `paths_from(errors_of(x))`: the paths from the error nodes to `x`
+#'   (`paths_to(x)` chooses them too, with the other paths to `x`).
+#' * `variances_of(errors_of(x))`: the residual variances of `x`, which are
+#'   drawn as labels beside the error nodes. `labels_of()` of these, and
+#'   `labels_of(errors_of(x))`, choose the same labels. In [omit()], they
+#'   are removed and the error nodes kept.
+#' * `covariances_of(errors_of(x))`: the covariances of `x` (residual
+#'   covariances, when `x` has predictors).
+#' * `errors_of(errors_of(x))`: the error nodes themselves. In [omit()], an
+#'   error node is removed with its path.
+#' * `indicators_of()`, `factors_of()`, `predictors_of()`, `outcomes_of()`,
+#'   `loadings_of()`, and `paths_to()` choose nothing for an error node.
 #'
 #' Labels (in [restyle()] only):
 #'
@@ -3050,18 +3076,18 @@ path_eval_names <- function(quo, x = NULL) {
 #'   `labels_of(loadings_of("visual"))`). It is the same as adding
 #'   `" label"` to each.
 #'
-#' Selectors that give variables can be given to any selector (e.g.,
-#' `indicators_of("visual") |> paths_to()`), and any selector can be given
-#' to `labels_of()`.
+#' Selectors that give variables or error nodes can be given to any
+#' selector (e.g., `indicators_of("visual") |> paths_to()`), and any
+#' selector can be given to `labels_of()`.
 #'
 #' An indicator's primary loading is its largest standardized loading
 #' (`std.all`, or `est` without standardized estimates; without estimates,
 #' its first latent variable in the syntax), the same one that places it in
 #' the layout. Its other loadings are cross-loadings. `primary = TRUE`
 #' chooses primary loadings only, and `primary = FALSE` cross-loadings only.
-#' @param x names of variables in the diagram, or `NULL` (the default) for
-#'   all of them. For `labels_of()`, names of variables or ids of parts,
-#'   which it needs.
+#' @param x names of variables or error nodes in the diagram, or `NULL` (the
+#'   default) for all variables. For `labels_of()`, names of variables or
+#'   ids of parts, which it needs.
 #' @param primary `NULL` (the default) for all loadings, `TRUE` for primary
 #'   loadings only, or `FALSE` for cross-loadings only
 #' @param residual `NULL` (the default) for all variances, `TRUE` for
@@ -3178,6 +3204,8 @@ labels_of <- function(x) {
 #' @noRd
 path_selector_mask <- function(x) {
   error_nodes <- x@errors
+  errors <- if (is.null(error_nodes)) character(0) else error_nodes@id
+  error_lab <- if (is.null(x@error_labels)) character(0) else x@error_labels@id
   pt <- x@data
   vars <- x@layout$id
   recipes <- x@recipes
@@ -3209,18 +3237,24 @@ path_selector_mask <- function(x) {
     if (!is.character(v) || anyNA(v)) {
       fail("{.arg x} must be names of variables, not {.obj_type_friendly {v}}.", fn)
     }
-    bad <- setdiff(v, vars)
+    # an error node (e.g., "e_x1") stands for its variable's residual
+    bad <- setdiff(v, c(vars, errors))
     if (length(bad) > 0) {
       fail(
         c(
           "{.arg x} has {cli::qty(length(bad))} {?a name/names} the diagram does not have: {.val {bad}}.",
-          i = "Its variables are {.val {vars}}."
+          i = "Its variables are {.val {vars}}.",
+          i = if (length(errors) > 0) "Its error nodes are {.val {errors}}."
         ),
         fn
       )
     }
     v
   }
+  # the variables among `v` (error nodes have no loadings or regressions)
+  only_vars <- \(v) v[v %in% vars]
+  # the variables whose error nodes are among `v`
+  of_errors <- \(v) substring(v[v %in% errors], 3)
   check_primary <- function(primary, fn) {
     if (!is.null(primary) && !rlang::is_bool(primary)) {
       fail("{.arg primary} must be {.code NULL}, {.code TRUE}, or {.code FALSE}.", fn)
@@ -3230,25 +3264,25 @@ path_selector_mask <- function(x) {
   in_diagram <- \(v) vars[vars %in% v]
   list(
     indicators_of = function(x = NULL, primary = NULL) {
-      x <- check(x, "indicators_of")
+      x <- only_vars(check(x, "indicators_of"))
       keep <- check_primary(primary, "indicators_of")
       in_diagram(ld$rhs[keep & ld$lhs %in% x])
     },
     factors_of = function(x = NULL, primary = NULL) {
-      x <- check(x, "factors_of")
+      x <- only_vars(check(x, "factors_of"))
       keep <- check_primary(primary, "factors_of")
       in_diagram(ld$lhs[keep & ld$rhs %in% x])
     },
     predictors_of = function(x = NULL) {
-      x <- check(x, "predictors_of")
+      x <- only_vars(check(x, "predictors_of"))
       in_diagram(pt$rhs[pt$op == "~" & pt$lhs %in% x])
     },
     outcomes_of = function(x = NULL) {
-      x <- check(x, "outcomes_of")
+      x <- only_vars(check(x, "outcomes_of"))
       in_diagram(pt$lhs[pt$op == "~" & pt$rhs %in% x])
     },
     loadings_of = function(x = NULL, primary = NULL) {
-      x <- check(x, "loadings_of")
+      x <- only_vars(check(x, "loadings_of"))
       keep <- check_primary(primary, "loadings_of")
       # a latent variable's own loadings; for others, the loadings onto them
       own <- x[x %in% ld$lhs]
@@ -3257,17 +3291,22 @@ path_selector_mask <- function(x) {
       names(recipes)[names(recipes) %in% ids & role == "loading"]
     },
     paths_to = function(x = NULL) {
-      x <- check(x, "paths_to")
+      x <- only_vars(check(x, "paths_to"))
       directed <- role %in% c("loading", "regression", "error")
       names(recipes)[directed & to %in% x]
     },
     paths_from = function(x = NULL) {
       x <- check(x, "paths_from")
       directed <- role %in% c("loading", "regression")
-      names(recipes)[directed & from %in% x]
+      # the path from an error node goes to its variable
+      names(recipes)[
+        (directed & from %in% x) | (role == "error" & to %in% of_errors(x))
+      ]
     },
     covariances_of = function(x = NULL) {
       x <- check(x, "covariances_of")
+      # residual covariances, for error nodes
+      x <- c(only_vars(x), of_errors(x))
       names(recipes)[role == "covariance" & (first %in% x | to %in% x)]
     },
     variances_of = function(x = NULL, residual = NULL) {
@@ -3279,12 +3318,16 @@ path_selector_mask <- function(x) {
       # residual variance
       has_residual <- to %in% c(ld$rhs, pt$lhs[pt$op == "~"])
       keep <- if (is.null(residual)) TRUE else has_residual == residual
-      names(recipes)[role == "variance" & to %in% x & keep]
+      # the residual variance of an error node is the label beside it
+      beside <- if (isFALSE(residual)) character(0) else x[x %in% error_lab]
+      c(
+        names(recipes)[role == "variance" & to %in% x & keep],
+        if (length(beside) > 0) paste0(beside, path_one_label)
+      )
     },
     errors_of = function(x = NULL) {
       x <- check(x, "errors_of")
-      errors <- if (is.null(error_nodes)) character(0) else error_nodes@id
-      errors[errors %in% paste0("e_", x)]
+      errors[errors %in% c(paste0("e_", x), x)]
     },
     labels_of = function(x) {
       # a node (e.g., `.x` in restyle_each()) stands for its variable
@@ -3300,7 +3343,10 @@ path_selector_mask <- function(x) {
           "labels_of"
         )
       }
-      paste0(x, path_one_label)
+      # ids that are labels already (e.g., from variances_of(errors_of()))
+      is_label <- endsWith(x, path_one_label)
+      x[!is_label] <- paste0(x[!is_label], path_one_label)
+      x
     }
   )
 }
@@ -3310,7 +3356,13 @@ path_selector_mask <- function(x) {
 #' the ids
 #' @keywords internal
 #' @noRd
-path_select <- function(x, quo, nodes = FALSE, call = rlang::caller_env()) {
+path_select <- function(
+  x,
+  quo,
+  nodes = FALSE,
+  omitting = FALSE,
+  call = rlang::caller_env()
+) {
   ids <- names(x@recipes)
   expr <- rlang::quo_get_expr(quo)
   if (rlang::quo_is_missing(quo)) {
@@ -3321,7 +3373,13 @@ path_select <- function(x, quo, nodes = FALSE, call = rlang::caller_env()) {
     (rlang::is_call(expr, "c") &&
       all(vapply(as.list(expr)[-1], is.character, logical(1))))
   if (is_strings) {
-    return(path_restyle_ids(x, rlang::eval_tidy(quo), nodes = nodes, call = call))
+    return(path_restyle_ids(
+      x,
+      rlang::eval_tidy(quo),
+      nodes = nodes,
+      omitting = omitting,
+      call = call
+    ))
   }
   if (
     (rlang::is_symbol(expr) && !(rlang::as_string(expr) %in% ids)) ||
@@ -3329,7 +3387,13 @@ path_select <- function(x, quo, nodes = FALSE, call = rlang::caller_env()) {
   ) {
     value <- path_eval_names(quo, x)
     if (is.character(value)) {
-      return(path_restyle_ids(x, value, nodes = nodes, call = call))
+      return(path_restyle_ids(
+        x,
+        value,
+        nodes = nodes,
+        omitting = omitting,
+        call = call
+      ))
     }
   }
   data <- rlang::set_names(as.list(ids), ids)
@@ -3359,10 +3423,18 @@ path_select <- function(x, quo, nodes = FALSE, call = rlang::caller_env()) {
 }
 
 #' The ids that restyle() changes: ids as given, or the ids that keywords
-#' stand for
+#' stand for. With `nodes` (in restyle()), variables and labels can be
+#' chosen too. With `omitting` (in omit()), the residual variances beside
+#' error nodes can be chosen, and an error node stands for its path.
 #' @keywords internal
 #' @noRd
-path_restyle_ids <- function(x, id, nodes = FALSE, call = rlang::caller_env()) {
+path_restyle_ids <- function(
+  x,
+  id,
+  nodes = FALSE,
+  omitting = FALSE,
+  call = rlang::caller_env()
+) {
   recipes <- x@recipes
   roles <- vapply(recipes, \(r) r$role, character(1))
   first_var <- vapply(recipes, \(r) r$vars[1], character(1))
@@ -3380,10 +3452,14 @@ path_restyle_ids <- function(x, id, nodes = FALSE, call = rlang::caller_env()) {
   )
   node_ids <- path_node_ids(x)
   label_ids <- character(0)
+  all_nodes <- unlist(node_ids, use.names = FALSE)
+  error_lab <- if (is.null(x@error_labels)) character(0) else x@error_labels@id
+  if (omitting) {
+    label_ids <- paste0(path_error_label_mark, error_lab)
+    keywords <- c(keywords, list("error labels" = label_ids))
+  }
   if (nodes) {
-    all_nodes <- unlist(node_ids, use.names = FALSE)
     lab <- \(ids) paste0(path_label_mark, ids)
-    error_lab <- if (is.null(x@error_labels)) character(0) else x@error_labels@id
     label_keywords <- list(
       "latent labels" = lab(node_ids$latent),
       "observed labels" = lab(node_ids$observed),
@@ -3407,13 +3483,13 @@ path_restyle_ids <- function(x, id, nodes = FALSE, call = rlang::caller_env()) {
   }
   # the label of one part: its id, then " label" (e.g., "F =~ a label")
   one_label <- function(i) {
-    if (!nodes || !endsWith(i, path_one_label)) {
+    if (!(nodes || omitting) || !endsWith(i, path_one_label)) {
       return(i)
     }
     part <- substr(i, 1, nchar(i) - nchar(path_one_label))
     if (part %in% error_lab) {
       paste0(path_error_label_mark, part)
-    } else if (part %in% c(names(recipes), all_nodes)) {
+    } else if (nodes && part %in% c(names(recipes), all_nodes)) {
       paste0(path_label_mark, part)
     } else {
       i
@@ -3422,10 +3498,16 @@ path_restyle_ids <- function(x, id, nodes = FALSE, call = rlang::caller_env()) {
   out <- unlist(lapply(id, \(i) {
     if (i %in% names(keywords)) keywords[[i]] else one_label(i)
   }), use.names = FALSE)
+  # removing an error node removes its path (and so the node)
+  if (omitting) {
+    is_error <- out %in% node_ids$errors
+    out[is_error] <- paste0(out[is_error], " -> ", substring(out[is_error], 3))
+  }
   known <- names(recipes)
   if (nodes) {
-    known <- c(known, unlist(node_ids, use.names = FALSE), label_ids)
+    known <- c(known, all_nodes)
   }
+  known <- c(known, label_ids)
   unknown <- setdiff(out, known)
   is_variable <- unknown %in% unlist(node_ids, use.names = FALSE)
   if (any(is_variable)) {
