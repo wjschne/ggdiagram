@@ -87,7 +87,9 @@ alone, where that clash cannot happen (`path_select_vars()`). Names given
 in order keep it, for arguments with one value for each. All of them also
 take a call that gives names or ids (`names(cols)`), including the
 relationship selectors (`indicators_of()`, `loadings_of()`, `paths_to()`,
-...), which choose by place in the model. These are evaluated with the
+...), which choose by place in the model and take the node keywords
+`"latent"`, `"observed"`, `"error nodes"`, and `"nodes"` in place of
+names (keywords win here too). These are evaluated with the
 diagram in a data mask (`path_selector_mask()`), so they read relations
 from `@data` and choose only parts the diagram has; the exported functions
 of the same names only explain, with an error, that they work in `id`. A
@@ -271,7 +273,7 @@ so "the names" would be ambiguous.
 | Idea | Name | Default |
 |---|---|---|
 | Direction from an object | `where` | depends on the function (`"right"` in `place()`, `"east"` in `ob_array()`, `"north"` in `ob_variance()`) |
-| Distance between objects | `sep` | `1` (`node_sep = 0.4` in `ob_path_diagram()`, with `layer_sep = 2.55` for the distance between layers; there `node_spacing` and `layer_spacing`, distances between centers, replace them when given; `error_sep = 0.75` and `error_spacing` for error nodes) |
+| Distance between objects | `sep` | `1` (`node_sep = 0.4` in `ob_path_diagram()`, with `layer_sep = 2.55` for the distance between layers; there `node_spacing` and `layer_spacing`, distances between centers, replace them when given; `error_sep = 0.75` and `error_spacing` for error nodes; in `arrange_indicators()`, `layer_sep = 2` from the latent variable to the row of its indicators and `node_sep = 0.25` between them) |
 | Objects a shape is drawn around, and the padding | `fit`, `fit_sep` | `NULL`, `0.25` (in `ob_rectangle()`, `ob_ellipse()`, and `ob_circle()`) |
 | Number of copies | `k` | `2` |
 | Anchor point of a bounding box | `anchor` | `"center"` |
@@ -280,7 +282,7 @@ so "the names" would be ambiguous.
 | Arrowheads | `arrow_head`, `arrow_fins`, `arrow_mid` | per shape |
 | Size of the arrowheads | `arrowhead_length` (`length_head` and `length_fins` for one end) | `the$arrowhead_length`: 7 unless changed with `set_default_arrowhead_length()` |
 | Distortion of an arrow (ggarrow) | `distort` | empty |
-| Color gradient that fills a shape | `shade` (made with `shade_linear()` or `shade_radial()`) | empty (filled with `fill`) |
+| Color gradient that fills a shape | `shade` (made with `shade_linear()`, `shade_radial()`, or `shade_ball()`) | empty (filled with `fill`) |
 | Lines or dots drawn over a shape's fill | `pattern` (made with `pattern_lines()`, `pattern_crosshatch()`, or `pattern_dots()`) | empty (no pattern) |
 | Shadow drawn under a shape | `shadow` (made with `shadow_drop()`; `TRUE` for the defaults) | empty (no shadow) |
 | Draw the arrowhead on an arrow that is too short | `force_arrow` | empty (`FALSE`) |
@@ -510,11 +512,13 @@ segment, arc, or Bezier curve, lists the arguments itself. A new argument of
 
 **NEWS-1:** Entries go under these headings, in this order: "Breaking
 changes", "New features", "Bug fixes", "Documentation and internal
-changes", "Dependency changes".
+changes", "Dependency changes". Speed-ups that leave the results the same go under "Documentation and internal changes".
 
 **NEWS-2:** An entry says what changed, what happened before, and how to
 get the old behavior if it changed. Each breaking change is listed under
-"Breaking changes".
+"Breaking changes". Entries compare with the last release: a function,
+class, or argument new in this release has its "New features" entry and
+no other, since its earlier states were never released.
 
 **NEWS-3: The version lives in `DESCRIPTION`, and NEWS.md follows it.**
 Between releases the version ends in `.9000` (e.g., 0.3.0.9000), set with
@@ -598,7 +602,11 @@ Found and resolved on 2026-12-21, while revising the Colors article: 28 (`class_
 
 Found and resolved on 2026-12-21, while revising the Colors article: 29 (a `class_color` set with `@` as a shape's `color` or `fill` stayed a `class_color`, while the constructors stored text, so several colors set this way could not be drawn). The color properties of `ob_style` (which the shapes share), `class_pattern`, and `class_shadow` now use `prop_color()`, whose setter stores text.
 
-No inconsistencies are open. Add new ones to this table.
+Found and resolved on 2026-12-21, in the release review of the functions exported since 2026-12-08: 29 (CODE-2: errors from a bad `mirror` in `reflect()`, and from `shade_ball()` and `pattern_crosshatch()`, named a method or an inner function; the mirror is now checked before dispatch, and the other two check their own arguments), 30 (DOC-1: `ob_star` did not document `@geom`), 31 (ARG-3: `arrange_indicators()` had two distances, `sep` and `between`; renamed `layer_sep` and `node_sep`, the names `ob_path_diagram()` uses for the same distances, before release), and 32 (NEWS-1 and NEWS-2: NEWS had entries for changes to functions new in this release, speed-ups under "Bug fixes", a changed default of `ob_covariance()` under "Bug fixes", and no entry for new dependencies; recorded in NEWS-1 and NEWS-2).
+
+Open:
 
 | # | Rule | Departure | Suggested resolution |
 |---|---|---|---|
+| 33 | DOC-6 | The help pages of the generics `reflect()`, `rotate()`, `rescale()`, `nudge()`, `place()`, and `connect()` do not list their methods, and `reflect()`'s `x` is described only as "object". | Add a "Methods" section (`methods_list()`) to each, and describe `x` by the classes it takes. |
+| 34 | TEST-5 | `tests/testthat/test-visual.R` has no snapshot for `pattern` or `shadow`, which are new kinds of drawing. | Add a shadow snapshot. Patterns are drawn with clipping paths, which vdiffr's SVG engine may not draw; if so, record an exception and keep the value checks. |

@@ -2554,12 +2554,14 @@ path_restyle_chosen <- function(x, chosen, settings, style = list(), call = rlan
 #'   restyle_each(factor_styles, c(.y, indicators_of(.y), loadings_of(.y)))
 #' ggdiagram(font_size = 14) + dg
 #'
+#' \donttest{
 #' # iterate over the latent variables, using the fill each already has
 #' dg |>
 #'   restyle_each("latent", labels_of(loadings_of(.x)), color = .x@color) |>
 #'   # each covariance fades from one factor's color to the other's
 #'   restyle_each("covariances", gradient = c(.from@color, .to@color)) |>
 #'   (\(dg) ggdiagram(font_size = 14) + dg)()
+#' }
 restyle_each <- function(x, .over, id, ...) {
   call <- rlang::current_env()
   if (!S7::S7_inherits(x, ob_path_diagram)) {
@@ -3366,6 +3368,11 @@ path_eval_names <- function(quo, x = NULL) {
 #'   `labels_of(loadings_of("visual"))`). It is the same as adding
 #'   `" label"` to each.
 #'
+#' Instead of names, any selector takes the keywords `"latent"`,
+#' `"observed"`, `"error nodes"`, and `"nodes"` (e.g.,
+#' `errors_of("observed")`, or `labels_of("latent")`). As in [restyle()],
+#' a keyword wins over a variable with the same name.
+#'
 #' Selectors that give variables or error nodes can be given to any
 #' selector (e.g., `indicators_of("visual") |> paths_to()`), and any
 #' selector can be given to `labels_of()`.
@@ -3375,9 +3382,11 @@ path_eval_names <- function(quo, x = NULL) {
 #' its first latent variable in the syntax), the same one that places it in
 #' the layout. Its other loadings are cross-loadings. `primary = TRUE`
 #' chooses primary loadings only, and `primary = FALSE` cross-loadings only.
-#' @param x names of variables or error nodes in the diagram, or `NULL` (the
-#'   default) for all variables. For `labels_of()`, names of variables or
-#'   ids of parts, which it needs.
+#' @param x names of variables or error nodes in the diagram, the keywords
+#'   `"latent"`, `"observed"`, `"error nodes"`, and `"nodes"` (variables and
+#'   error nodes), or `NULL` (the default) for all variables. For
+#'   `labels_of()`, names of variables, keywords, or ids of parts, which it
+#'   needs.
 #' @param primary `NULL` (the default) for all loadings, `TRUE` for primary
 #'   loadings only, or `FALSE` for cross-loadings only
 #' @param residual `NULL` (the default) for all variances, `TRUE` for
@@ -3400,10 +3409,14 @@ path_eval_names <- function(quo, x = NULL) {
 #' dg <- restyle(dg, loadings_of("speed"), color = "firebrick")
 #' # the cross-loading of x9 on whichever factor it loads on less
 #' dg <- restyle(dg, loadings_of(primary = FALSE), linetype = "dashed")
+#' ggdiagram(font_size = 14) + dg
+#'
+#' \donttest{
 #' # selectors chain: the labels of the loadings of speed
 #' dg <- restyle(dg, loadings_of("speed") |> labels_of(), fontface = "bold")
 #' dg <- restyle(dg, variances_of(residual = FALSE), color = "gray50")
 #' ggdiagram(font_size = 14) + dg
+#' }
 NULL
 
 #' Abort when a relationship selector is used outside a diagram's `id`
@@ -3498,6 +3511,18 @@ path_selector_mask <- function(x) {
   error_lab <- if (is.null(x@error_labels)) character(0) else x@error_labels@id
   pt <- x@data
   vars <- x@layout$id
+  # node keywords, as restyle() takes them (keywords win over names)
+  node_keywords <- list(
+    latent = vars[x@layout$type == "latent"],
+    observed = vars[x@layout$type != "latent"],
+    "error nodes" = errors,
+    nodes = c(vars, errors)
+  )
+  expand_keywords <- function(v) {
+    unique(unlist(lapply(v, \(i) {
+      if (i %in% names(node_keywords)) node_keywords[[i]] else i
+    }), use.names = FALSE))
+  }
   recipes <- x@recipes
   role <- vapply(recipes, \(r) r$role, character(1))
   from <- vapply(recipes, \(r) {
@@ -3527,6 +3552,7 @@ path_selector_mask <- function(x) {
     if (!is.character(v) || anyNA(v)) {
       fail("{.arg x} must be names of variables, not {.obj_type_friendly {v}}.", fn)
     }
+    v <- expand_keywords(v)
     # an error node (e.g., "e_x1") stands for its variable's residual
     bad <- setdiff(v, c(vars, errors))
     if (length(bad) > 0) {
@@ -3534,7 +3560,8 @@ path_selector_mask <- function(x) {
         c(
           "{.arg x} has {cli::qty(length(bad))} {?a name/names} the diagram does not have: {.val {bad}}.",
           i = "Its variables are {.val {vars}}.",
-          i = if (length(errors) > 0) "Its error nodes are {.val {errors}}."
+          i = if (length(errors) > 0) "Its error nodes are {.val {errors}}.",
+          i = "Or use the keywords {.val {names(node_keywords)}}."
         ),
         fn
       )
@@ -3633,6 +3660,7 @@ path_selector_mask <- function(x) {
           "labels_of"
         )
       }
+      x <- expand_keywords(x)
       # ids that are labels already (e.g., from variances_of(errors_of()))
       is_label <- endsWith(x, path_one_label)
       x[!is_label] <- paste0(x[!is_label], path_one_label)
@@ -3898,13 +3926,20 @@ path_restyle_ids <- function(
 #' "
 #' fit <- lavaan::cfa(model, data = lavaan::HolzingerSwineford1939)
 #'
+#' dg <- ob_path_diagram(fit)
+#'
 #' # put the indicators of visual in a column to its left
-#' dg <- ob_path_diagram(fit) |>
+#' dg_column <- dg |>
 #'   place("x2", from = "visual", where = "left", sep = 2) |>
 #'   place("x1", from = "x2", where = "above", sep = 0.1) |>
 #'   place("x3", from = "x2", where = "below", sep = 0.1)
-#' ggdiagram(font_size = 14) + dg
+#' ggdiagram(font_size = 14) + dg_column
 #'
+#' # move a factor with its indicators
+#' ggdiagram(font_size = 14) +
+#'   nudge(dg, y = -2, id = "textual", with = "indicators")
+#'
+#' \donttest{
 #' # several at once: each factor above its own pair of indicators
 #' growth <- "
 #' i =~ 1*t1 + 1*t2 + 1*t3 + 1*t4
@@ -3912,7 +3947,7 @@ path_restyle_ids <- function(
 #' "
 #' # `from` as a formula of the diagram (`.x`), so that one chain can refer
 #' # to where things are at each step
-#' dg <- ob_path_diagram(growth) |>
+#' dg_growth <- ob_path_diagram(growth) |>
 #'   place(
 #'     c("i", "s"),
 #'     from = ~ bind(c(
@@ -3922,17 +3957,11 @@ path_restyle_ids <- function(
 #'     where = "above",
 #'     sep = 3
 #'   )
-#' ggdiagram(font_size = 14) + dg
-#'
-#' # move a factor with its indicators
-#' dg <- ob_path_diagram(fit) |>
-#'   nudge(y = -2, id = "textual", with = "indicators")
-#' ggdiagram(font_size = 14) + dg
+#' ggdiagram(font_size = 14) + dg_growth
 #'
 #' # variables chosen with a selection
-#' dg <- ob_path_diagram(fit) |>
-#'   nudge(y = -0.5, id = c(x4:x6))
-#' ggdiagram(font_size = 14) + dg
+#' ggdiagram(font_size = 14) + nudge(dg, y = -0.5, id = c(x4:x6))
+#' }
 NULL
 
 S7::method(
@@ -4273,8 +4302,8 @@ S7::method(nudge, list(ob_path_diagram, ob_point, S7::class_missing)) <- functio
 #' column) on one side of it, centered on it, in the order of the model,
 #' and redraws what is attached to them once. A row above or below reads
 #' left to right, and a column to the left or right reads top to bottom.
-#' The indicators keep their sizes and angles: neighbors are `between`
-#' apart at their edges, and the row is `sep` from the edge of the latent
+#' The indicators keep their sizes and angles: neighbors are `node_sep`
+#' apart at their edges, and the row is `layer_sep` from the edge of the latent
 #' variable, measured on the outlines of the nodes, so rotated nodes and
 #' rows at any angle keep the same gaps. Rotate indicators (e.g., with
 #' `restyle(dg, "observed", angle = 45)`) before arranging them.
@@ -4284,15 +4313,15 @@ S7::method(nudge, list(ob_path_diagram, ob_point, S7::class_missing)) <- functio
 #'   (the default) for all of them, or a
 #'   <[`tidy-select`][dplyr::dplyr_tidy_select]> selection of their names
 #'   (e.g., `starts_with("eta")`). Names given in order (e.g., `c(eta,
-#'   xi)`) keep it, which matters when `where` or `sep` has one value for
+#'   xi)`) keep it, which matters when `where` or `layer_sep` has one value for
 #'   each; helpers such as `starts_with()` and the keyword follow the order
 #'   of the diagram.
 #' @param where the side the indicators go on: numeric (degrees), an angle,
 #'   or a named direction (e.g., `"below"`, `"right"`); one for all, or one
 #'   for each latent variable
-#' @param sep distance between the edge of the latent variable and the
+#' @param layer_sep distance between the edge of the latent variable and the
 #'   nearest edges of its indicators; one for all, or one for each
-#' @param between distance between the edges of neighboring indicators
+#' @param node_sep distance between the edges of neighboring indicators
 #' @returns the diagram, with the indicators moved
 #' @seealso [place_path_diagram] to move variables, and to carry their
 #'   indicators along (`with = "indicators"`)
@@ -4303,14 +4332,16 @@ S7::method(nudge, list(ob_path_diagram, ob_point, S7::class_missing)) <- functio
 #' eta =~ y1 + y2 + y3
 #' eta ~ xi
 #' "
-#' ob_path_diagram(m, direction = "right") |>
-#'   arrange_indicators(c("xi", "eta"), where = c("left", "right"))
+#' dg <- ob_path_diagram(m, direction = "right")
+#' arrange_indicators(dg, c("xi", "eta"), where = c("left", "right"))
 #'
+#' \donttest{
 #' # move eta to the right of xi, then put the indicators below and above
-#' ob_path_diagram(m, direction = "right") |>
+#' dg |>
 #'   place("eta", from = "xi", where = "right", sep = 4) |>
 #'   arrange_indicators(c("xi", "eta"), where = c("below", "above"))
-arrange_indicators <- function(x, id = "latent", where = "below", sep = 2, between = 0.25) {
+#' }
+arrange_indicators <- function(x, id = "latent", where = "below", layer_sep = 2, node_sep = 0.25) {
   call <- rlang::current_env()
   if (!S7::S7_inherits(x, ob_path_diagram)) {
     cli::cli_abort(
@@ -4321,7 +4352,7 @@ arrange_indicators <- function(x, id = "latent", where = "below", sep = 2, betwe
   lay <- x@layout
   id <- path_select_vars(x, rlang::enquo(id), latent_only = TRUE, call = call)
   n <- length(id)
-  for (arg in c("where", "sep")) {
+  for (arg in c("where", "layer_sep")) {
     v <- get(arg)
     if (!(length(v) %in% c(1, n))) {
       cli::cli_abort(
@@ -4333,9 +4364,9 @@ arrange_indicators <- function(x, id = "latent", where = "below", sep = 2, betwe
       )
     }
   }
-  if (!is.numeric(sep) || anyNA(sep) || !is.numeric(between) || length(between) != 1 || is.na(between)) {
+  if (!is.numeric(layer_sep) || anyNA(layer_sep) || !is.numeric(node_sep) || length(node_sep) != 1 || is.na(node_sep)) {
     cli::cli_abort(
-      "{.arg sep} and {.arg between} must be numbers.",
+      "{.arg layer_sep} and {.arg node_sep} must be numbers.",
       call = call
     )
   }
@@ -4344,7 +4375,7 @@ arrange_indicators <- function(x, id = "latent", where = "below", sep = 2, betwe
   } else {
     rep_len(vapply(as.list(where), \(w) degree(w)@degree, numeric(1)), n)
   }
-  sep <- rep_len(sep, n)
+  layer_sep <- rep_len(layer_sep, n)
   node_of <- \(v) {
     S7::prop(x, if (lay$type[lay$id == v] == "latent") "latent" else "observed")[v]
   }
@@ -4384,10 +4415,10 @@ arrange_indicators <- function(x, id = "latent", where = "below", sep = 2, betwe
     center <- c(lv@center@x, lv@center@y)
     edge <- lv@point_at(degree(where[i]))
     reach <- sqrt(sum((c(edge@x, edge@y) - center)^2))
-    offsets <- cumsum(c(0, (wide[-1] + wide[-length(wide)]) / 2 + between))
+    offsets <- cumsum(c(0, (wide[-1] + wide[-length(wide)]) / 2 + node_sep))
     offsets <- offsets - mean(range(offsets))
     for (j in seq_along(ind)) {
-      p <- center + out * (reach + sep[i] + deep[j] / 2) + along * offsets[j]
+      p <- center + out * (reach + layer_sep[i] + deep[j] / 2) + along * offsets[j]
       moved[[ind[j]]] <- nudge(nodes[[j]], p[1] - nodes[[j]]@center@x, p[2] - nodes[[j]]@center@y)
     }
   }

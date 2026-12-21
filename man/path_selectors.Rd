@@ -38,9 +38,11 @@ errors_of(x = NULL)
 labels_of(x)
 }
 \arguments{
-\item{x}{names of variables or error nodes in the diagram, or \code{NULL} (the
-default) for all variables. For \code{labels_of()}, names of variables or
-ids of parts, which it needs.}
+\item{x}{names of variables or error nodes in the diagram, the keywords
+\code{"latent"}, \code{"observed"}, \code{"error nodes"}, and \code{"nodes"} (variables and
+error nodes), or \code{NULL} (the default) for all variables. For
+\code{labels_of()}, names of variables, keywords, or ids of parts, which it
+needs.}
 
 \item{primary}{\code{NULL} (the default) for all loadings, \code{TRUE} for primary
 loadings only, or \code{FALSE} for cross-loadings only}
@@ -114,6 +116,11 @@ nodes \code{x}, as other selectors give them (e.g.,
 \code{" label"} to each.
 }
 
+Instead of names, any selector takes the keywords \code{"latent"},
+\code{"observed"}, \code{"error nodes"}, and \code{"nodes"} (e.g.,
+\code{errors_of("observed")}, or \code{labels_of("latent")}). As in \code{\link[=restyle]{restyle()}},
+a keyword wins over a variable with the same name.
+
 Selectors that give variables or error nodes can be given to any
 selector (e.g., \code{indicators_of("visual") |> paths_to()}), and any
 selector can be given to \code{labels_of()}.
@@ -136,10 +143,14 @@ dg <- restyle(dg, indicators_of("visual"), fill = "#DEEFEC")
 dg <- restyle(dg, loadings_of("speed"), color = "firebrick")
 # the cross-loading of x9 on whichever factor it loads on less
 dg <- restyle(dg, loadings_of(primary = FALSE), linetype = "dashed")
+ggdiagram(font_size = 14) + dg
+
+\donttest{
 # selectors chain: the labels of the loadings of speed
 dg <- restyle(dg, loadings_of("speed") |> labels_of(), fontface = "bold")
 dg <- restyle(dg, variances_of(residual = FALSE), color = "gray50")
 ggdiagram(font_size = 14) + dg
+}
 }
 \seealso{
 \code{\link[=restyle]{restyle()}} for the other ways to choose parts

@@ -710,7 +710,7 @@ test_that("moving factors does not warn about aligned loadings", {
       place("latent", from = ob_point(), where = c(90, 210, 330), sep = 3)
   )
   expect_no_warning(
-    arrange_indicators(dg, "latent", where = c(90, 210, 330), sep = 3.5)
+    arrange_indicators(dg, "latent", where = c(90, 210, 330), layer_sep = 3.5)
   )
 })
 
@@ -1854,7 +1854,7 @@ test_that("arrange_indicators() puts indicators in a row on one side", {
   dg <- ob_path_diagram(m, direction = "right") |>
     place("eta", from = "xi", where = "right", sep = 4)
   xy <- \(d, v) unlist(d@layout[match(v, d@layout$id), c("x", "y")])
-  d <- arrange_indicators(dg, c("xi", "eta"), where = c("below", "above"), sep = 2, between = 0.5)
+  d <- arrange_indicators(dg, c("xi", "eta"), where = c("below", "above"), layer_sep = 2, node_sep = 0.5)
   lat <- d@latent["xi"]
   # below: a row, left to right in model order, centered, `sep` from the edge
   x <- vapply(c("x1", "x2", "x3"), \(v) xy(d, v)[["x"]], 1)
@@ -2052,6 +2052,32 @@ test_that("variances_of(), errors_of(), and labels_of() choose variances, error 
   expect_equal(r@error_labels["e_y"]@color, "red")
 })
 
+test_that("selectors take the node keywords in place of names", {
+  set.seed(1)
+  d <- data.frame(x1 = rnorm(60), x2 = rnorm(60), x3 = rnorm(60), y = rnorm(60))
+  d$y <- d$y + d$x1
+  m <- "F =~ x1 + x2 + x3\ny ~ F"
+  de <- ob_path_diagram(suppressWarnings(lavaan::sem(m, data = d)), residuals = "error")
+  pick <- function(id, x = de) path_select(x, rlang::enquo(id), nodes = TRUE)
+  expect_equal(pick(errors_of("observed")), c("e_x1", "e_x2", "e_x3", "e_y"))
+  expect_length(pick(errors_of("latent")), 0)
+  expect_equal(pick(indicators_of("latent")), c("x1", "x2", "x3"))
+  expect_equal(pick(errors_of("error nodes")), pick(errors_of()))
+  expect_setequal(pick(paths_from("nodes")), c(pick("paths"), paste0(pick(errors_of()), " -> ", c("x1", "x2", "x3", "y"))))
+  # mixed with names
+  expect_equal(pick(variances_of(c("latent", "e_x1"))), c("F ~~ F", "<error label>e_x1"))
+  # labels_of() takes them too: the labels of the latent variables
+  r <- restyle(de, labels_of("latent"), color = "red")
+  expect_equal(r@latent@label@color, "red")
+  expect_equal(pick(labels_of("error nodes")), pick("error labels"))
+  # keywords win over a variable with the same name
+  d$observed <- d$x1
+  m2 <- "F =~ observed + x2 + x3"
+  d2 <- ob_path_diagram(suppressWarnings(lavaan::cfa(m2, data = d)))
+  expect_equal(pick(variances_of("observed"), d2), c("observed ~~ observed", "x2 ~~ x2", "x3 ~~ x3"))
+  expect_error(restyle(de, errors_of("Q"), fill = "red"), "keywords")
+})
+
 test_that("selectors take error nodes, which stand for their variables' residuals", {
   m <- "F =~ x1 + x2 + x3\nG =~ x4 + x5\nx1 ~~ x2\nG ~ F"
   fit <- suppressWarnings(lavaan::sem(m, data = lavaan::HolzingerSwineford1939))
@@ -2111,7 +2137,7 @@ test_that("arrange_indicators() spaces rotated nodes and slanted rows by their o
   for (w in c(270, 210, 330)) {
     dg <- ob_path_diagram(fit) |>
       restyle("observed", angle = w) |>
-      arrange_indicators("F", where = w, sep = 1, between = 0.5)
+      arrange_indicators("F", where = w, layer_sep = 1, node_sep = 0.5)
     expect_equal(gap(dg, "x1", "x2"), 0.5, tolerance = 0.01)
     expect_equal(gap(dg, "x2", "x3"), 0.5, tolerance = 0.01)
   }
