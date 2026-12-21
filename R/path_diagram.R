@@ -1411,7 +1411,8 @@ path_cov_ends <- function(x, r) {
     b <- tmp
     v <- -v
   }
-  same_rank <- lay$rank[lay$id == a] == lay$rank[lay$id == b]
+  # a variable moved with place() or nudge() is in no layer (`NA`)
+  same_rank <- isTRUE(lay$rank[lay$id == a] == lay$rank[lay$id == b])
   # the side the curve bulges toward, and whether a variance or error node
   # of either variable is there
   side <- atan2(v[[2]], v[[1]]) * 180 / pi + 90

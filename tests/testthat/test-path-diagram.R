@@ -446,6 +446,37 @@ test_that("place() keeps restyle() settings, node styles, and moves error nodes"
   expect_equal(ep@p2@x, dg@observed["x2"]@center@x - 1, tolerance = 1e-6)
 })
 
+test_that("place() moves a variable with a covariance out of its layer", {
+  # a moved variable is in no layer, so its covariance cannot bulge out of
+  # the side of a shared layer (before, this stopped with "missing value
+  # where TRUE/FALSE needed")
+  m <- suppressWarnings(lavaan::sem(
+    "F =~ x1 + x2 + x3\nG =~ x4 + x5\nx1 ~~ x2\nG ~ F",
+    data = hs
+  ))
+  dg <- ob_path_diagram(m, residuals = "error")
+  moved <- place(dg, "x1", from = "x2", where = "below", sep = 3)
+  x1 <- moved@observed["x1"]
+  x2 <- moved@observed["x2"]
+  expect_equal(x1@center@x, x2@center@x)
+  expect_equal(x2@south@y - x1@north@y, 3)
+  expect_true(is.na(moved@layout$rank[moved@layout$id == "x1"]))
+  # the covariance joins the two at their new places, on their left sides
+  # (away from x2's error node, below it)
+  p <- moved@covariances["x1 ~~ x2"]@p[[1]]
+  start <- p[1]
+  end <- p[p@length]
+  expect_true(start@y >= x1@south@y && start@y <= x1@north@y)
+  expect_true(end@y >= x2@south@y && end@y <= x2@north@y)
+  expect_lt(start@x, x1@center@x)
+  expect_lt(end@x, x2@center@x)
+  # also beside another variable in no layer
+  expect_s3_class(
+    ggplot2::ggplotGrob(ggdiagram() + place(dg, "x1", from = "x3", where = "below", sep = 1)),
+    "gtable"
+  )
+})
+
 test_that("place() takes a shape as from, and stops for bad input", {
   dg <- ob_path_diagram(two_factor)
   moved <- place(dg, "x1", from = ob_point(-10, 0), where = "left", sep = 1)
