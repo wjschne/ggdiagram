@@ -91,6 +91,13 @@ jobs:
         with:
           job-config: ${{ matrix.config.job-config }}
           token: ${{ secrets.RHUB_TOKEN }}
+      # On Windows, the R session Quarto starts can't see the temporary
+      # library R CMD build installs ggdiagram into, so install it first
+      # (as in R-CMD-check.yaml)
+      - name: Install ggdiagram for the Quarto vignette (Windows)
+        if: runner.os == 'Windows'
+        run: R CMD INSTALL .
+        shell: bash
       - uses: r-hub/actions/run-check@v1
         with:
           job-config: ${{ matrix.config.job-config }}
