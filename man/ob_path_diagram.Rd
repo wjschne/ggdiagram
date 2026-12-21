@@ -25,7 +25,9 @@ ob_path_diagram(
   sep = 0.4,
   layer_sep = 2.55,
   spacing = NULL,
-  layer_spacing = NULL
+  layer_spacing = NULL,
+  error_sep = 0.75,
+  error_spacing = NULL
 )
 }
 \arguments{
@@ -133,6 +135,12 @@ layers (\code{layer_spacing}). Given, they replace \code{sep} (or \code{layer_se
 which cannot be given with them; nodes too large for them are spread
 so that they are at least 0.2 apart. With the default nodes, \code{spacing = 2.4} and \code{layer_spacing = 5} give the default layout of a factor
 model.}
+
+\item{error_sep, error_spacing}{with \code{residuals = "error"}, the distance
+between the edges of each error node and its variable (\code{error_sep},
+0.75), or, given instead, between their centers (\code{error_spacing}). One
+error node's side and distance are set with \code{\link[=restyle]{restyle()}} (e.g.,
+\code{restyle(dg, "e_x1", where = "left", sep = 1)}).}
 }
 \value{
 An \code{ob_path_diagram} object, whose parts are the properties
@@ -230,8 +238,7 @@ intercepts, with \code{id}s in lavaan syntax (e.g., \code{"visual =~ x1"} or
 (\code{"observed"} or \code{"latent"}), and \code{role} (\code{"indicator"},
 \code{"factor"}, \code{"outcome"}, \code{"predictor"}, or \code{"other"})}
 
-\item{\code{@recipes,makers,outward,direction,error_text,alignments}}{Internal:
-how each connector is made, and settings from \code{\link[=restyle]{restyle()}} and
-\code{\link[=align_labels]{align_labels()}}}
+\item{\code{@recipes,makers,outward,direction,error_text,error_sep,error_spacing,error_where,alignments}}{Internal: how each connector is made, where each error node goes, and
+settings from \code{\link[=restyle]{restyle()}} and \code{\link[=align_labels]{align_labels()}}}
 }}
 

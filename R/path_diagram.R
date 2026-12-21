@@ -550,6 +550,10 @@ path_min_sep <- 0.2
 # the defaults of `sep` and `layer_sep` in ob_path_diagram(), for `NULL`
 path_default_sep <- 0.4
 path_default_layer_sep <- 2.55
+# the default of `error_sep` in ob_path_diagram()
+path_default_error_sep <- 0.75
+# the radius of the default error node, ob_error()
+path_error_radius <- 0.5
 path_latent_half <- sqrt(.5 + sqrt(5) / 2) * sqrt(4 / pi)
 
 #' Estimated width and height of label text, in diagram units, for text
@@ -783,6 +787,11 @@ path_variable_roles <- function(x) {
 #'   so that they are at least 0.2 apart. With the default nodes, `spacing
 #'   = 2.4` and `layer_spacing = 5` give the default layout of a factor
 #'   model.
+#' @param error_sep,error_spacing with `residuals = "error"`, the distance
+#'   between the edges of each error node and its variable (`error_sep`,
+#'   0.75), or, given instead, between their centers (`error_spacing`). One
+#'   error node's side and distance are set with [restyle()] (e.g.,
+#'   `restyle(dg, "e_x1", where = "left", sep = 1)`).
 #' @returns An `ob_path_diagram` object, whose parts are the properties
 #'   below, each `NULL` if the model has none.
 #' @prop observed An [`ob_ellipse`] of the observed variables, with their
@@ -808,9 +817,9 @@ path_variable_roles <- function(x) {
 #' @prop variables A tibble with each variable's name (`id`), `type`
 #'   (`"observed"` or `"latent"`), and `role` (`"indicator"`,
 #'   `"factor"`, `"outcome"`, `"predictor"`, or `"other"`)
-#' @prop recipes,makers,outward,direction,error_text,alignments Internal:
-#'   how each connector is made, and settings from [restyle()] and
-#'   [align_labels()]
+#' @prop recipes,makers,outward,direction,error_text,error_sep,error_spacing,error_where,alignments
+#'   Internal: how each connector is made, where each error node goes, and
+#'   settings from [restyle()] and [align_labels()]
 #' @seealso [restyle()], [omit()], [align_labels()], [place_path_diagram],
 #'   [arrange_indicators()], and [path_selectors] to change a diagram;
 #'   [ob_observed()], [ob_latent()], [ob_error()], and [ob_intercept()] for
@@ -864,6 +873,9 @@ ob_path_diagram <- S7::new_class(
     outward = S7::class_list,
     direction = S7::class_character,
     error_text = S7::class_character,
+    error_sep = S7::class_numeric,
+    error_spacing = S7::class_numeric,
+    error_where = S7::class_list,
     alignments = S7::class_list
   ),
   constructor = function(
@@ -890,10 +902,12 @@ ob_path_diagram <- S7::new_class(
     sep = 0.4,
     layer_sep = 2.55,
     spacing = NULL,
-    layer_spacing = NULL
+    layer_spacing = NULL,
+    error_sep = 0.75,
+    error_spacing = NULL
   ) {
     call <- rlang::current_env()
-    for (arg in c("sep", "layer_sep", "spacing", "layer_spacing")) {
+    for (arg in c("sep", "layer_sep", "spacing", "layer_spacing", "error_sep", "error_spacing")) {
       v <- get(arg)
       if (!is.null(v) && !(is.numeric(v) && length(v) == 1 && is.finite(v) && v >= 0)) {
         cli::cli_abort(
@@ -943,7 +957,21 @@ ob_path_diagram <- S7::new_class(
     pt <- path_partable(model, call = call)
     path_text <- path_label_function(path_labels, call = call)
     est <- path_text(path_estimate_labels(pt, estimates, signif, call = call))
-    side_room <- switch(residuals, variance = 1.75, error = 2.25, none = 0)
+    if (!is.null(error_spacing) && !missing(error_sep)) {
+      cli::cli_abort(
+        "Give {.arg error_sep} (between edges) or {.arg error_spacing} (between centers), not both.",
+        call = call
+      )
+    }
+    error_sep <- error_sep %||% path_default_error_sep
+    # room beside a variable for its variance, or its error node and label
+    # (with error_spacing, as far as it puts error nodes from default nodes)
+    error_room <- if (is.null(error_spacing)) {
+      error_sep
+    } else {
+      error_spacing - path_error_radius - path_observed_half
+    }
+    side_room <- switch(residuals, variance = 1.75, error = error_room + 1.5, none = 0)
     # variables whose intercepts go beside their variances (or error nodes),
     # diagonally, need room for them between their neighbors
     ints <- path_chosen_intercepts(pt, path_variables(pt), intercepts, call = call)
@@ -1045,11 +1073,12 @@ ob_path_diagram <- S7::new_class(
     }
     if (any(has_error)) {
       err_nodes <- path_bind(purrr::map(self$lhs[has_error], \(v) {
-        place(
+        path_put_error(
           error(id = paste0("e_", v)),
           from = node(v),
           where = outward[[v]],
-          sep = 0.75
+          sep = error_sep,
+          spacing = error_spacing
         )
       }))
     }
@@ -1070,7 +1099,13 @@ ob_path_diagram <- S7::new_class(
       makers = list(path = path, variance = variance, covariance = covariance),
       outward = outward,
       direction = direction,
-      error_text = stats::setNames(self_est[has_error], self$lhs[has_error])
+      error_text = stats::setNames(self_est[has_error], self$lhs[has_error]),
+      error_sep = stats::setNames(rep(error_sep, sum(has_error)), self$lhs[has_error]),
+      error_spacing = stats::setNames(
+        rep(error_spacing %||% NA_real_, sum(has_error)),
+        self$lhs[has_error]
+      ),
+      error_where = list()
     )
     x@error_labels <- path_error_labels(x)
 
@@ -1408,7 +1443,7 @@ path_residual_side <- function(x, v) {
     return(where@degree)
   }
   if (!is.null(x@recipes[[paste0("e_", v, " -> ", v)]])) {
-    return(x@outward[[v]])
+    return(path_error_where(x, v))
   }
   NULL
 }
@@ -1549,8 +1584,9 @@ path_error_labels <- function(x) {
   old <- x@error_labels
   path_bind(purrr::map2(names(txt), unname(txt), \(v, lb) {
     id <- paste0("e_", v)
-    center <- x@errors[id]@point_at(degree(x@outward[[v]]))
-    polar_just <- ob_polar(degree(x@outward[[v]]), r = 1.2)
+    side <- degree(path_error_where(x, v))
+    center <- x@errors[id]@point_at(side)
+    polar_just <- ob_polar(side, r = 1.2)
     if (!is.null(old) && id %in% old@id) {
       kept <- old[id]
       kept@label <- lb
@@ -1560,6 +1596,42 @@ path_error_labels <- function(x) {
     }
     ob_label(lb, center = center, polar_just = polar_just, id = id)
   }))
+}
+
+#' The side (degrees) of variable `v` on which its error node goes: the side
+#' given with restyle(), or its outer side
+#' @keywords internal
+#' @noRd
+path_error_where <- function(x, v) {
+  x@error_where[[v]] %||% x@outward[[v]]
+}
+
+#' Place the error node of variable `v` beside node `from` (the variable),
+#' on its side and at its distance
+#' @keywords internal
+#' @noRd
+path_place_error <- function(x, v, from = path_node(x, v)) {
+  sep <- unname(x@error_sep[v])
+  spacing <- unname(x@error_spacing[v])
+  path_put_error(
+    x@errors[paste0("e_", v)],
+    from = from,
+    where = path_error_where(x, v),
+    sep = if (is.na(sep)) path_default_error_sep else sep,
+    spacing = if (is.na(spacing)) NULL else spacing
+  )
+}
+
+#' Put error node `e` beside node `from` toward `where` (degrees): `sep`
+#' from its edge, or, with `spacing`, that far from its center
+#' @keywords internal
+#' @noRd
+path_put_error <- function(e, from, where, sep, spacing = NULL) {
+  if (is.null(spacing)) {
+    return(place(e, from = from, where = where, sep = sep))
+  }
+  e@center <- from@center + ob_polar(degree(where), r = spacing)
+  e
 }
 
 #' The intercepts to draw: those of variables in the diagram, chosen by
@@ -2157,6 +2229,13 @@ S7::method(print, ob_path_diagram) <- function(x, ...) {
 #' it is moved with [place()]. (A point, such as `dg@observed["x1"]@north`,
 #' can be given too, but stays where it is.) For a covariance, `from` is
 #' the first variable of its `id` and `to` the second.
+#'
+#' Error nodes take `where`, the side of their variable they are on (a
+#' number of degrees, an angle, or a name such as `"left"`; `NA` returns
+#' them to the outer side), and `sep` (between edges) or `spacing` (between
+#' centers), their distance from it (e.g., `restyle(dg, "e_x1", where =
+#' "left", sep = 1)`). The residual variance beside each one moves with it,
+#' and both are kept when the diagram is redrawn (e.g., by [place()]).
 #' @param x a diagram made by [ob_path_diagram()]
 #' @param id which parts to change, as one of:
 #'
@@ -2794,6 +2873,107 @@ path_node_ids <- function(x) {
   stats::setNames(ids, parts)
 }
 
+#' Set the side (`where`) and distance (`sep` between edges, or `spacing`
+#' between centers) of error nodes chosen with restyle(), and draw them and
+#' what is attached to their variables again.
+#' `where = NA` returns a node to its variable's outer side.
+#' @keywords internal
+#' @noRd
+path_restyle_error_place <- function(x, ids, settings, call = rlang::caller_env()) {
+  errors <- path_node_ids(x)$errors
+  others <- setdiff(ids, errors)
+  if (length(others) > 0) {
+    cli::cli_abort(
+      c(
+        "{.arg {names(settings)}} can be set only on error nodes, not on {.val {others}}.",
+        i = "Variables are moved with {.fn place} or {.fn nudge}; the side of a variance is set by choosing the variance (e.g., {.val {paste(others[1], \"~~\", others[1])}})."
+      ),
+      call = call
+    )
+  }
+  n <- length(ids)
+  vars <- substring(ids, 3)
+  for (nm in names(settings)) {
+    v <- settings[[nm]]
+    if (!(length(v) %in% c(1, n))) {
+      cli::cli_abort(
+        c(
+          "{.arg {nm}} must have length 1 or one value for each of the {n} error nodes chosen.",
+          i = "It has length {length(v)}."
+        ),
+        call = call
+      )
+    }
+  }
+  if (!is.null(settings$sep)) {
+    sep <- settings$sep
+    if (!is.numeric(sep) || anyNA(sep) || any(!is.finite(sep)) || any(sep < 0)) {
+      cli::cli_abort(
+        "{.arg sep} must be numbers of at least 0, not {.obj_type_friendly {sep}}.",
+        call = call
+      )
+    }
+    x@error_sep[vars] <- rep_len(sep, n)
+    x@error_spacing[vars] <- NA_real_
+  }
+  if (!is.null(settings$spacing)) {
+    if (!is.null(settings$sep)) {
+      cli::cli_abort(
+        "Give {.arg sep} (between edges) or {.arg spacing} (between centers), not both.",
+        call = call
+      )
+    }
+    spacing <- settings$spacing
+    if (!is.numeric(spacing) || anyNA(spacing) || any(!is.finite(spacing)) || any(spacing < 0)) {
+      cli::cli_abort(
+        "{.arg spacing} must be numbers of at least 0, not {.obj_type_friendly {spacing}}.",
+        call = call
+      )
+    }
+    x@error_spacing[vars] <- rep_len(spacing, n)
+  }
+  if ("where" %in% names(settings)) {
+    where <- settings$where
+    # NA returns a node to the outer side
+    reset <- if (S7::S7_inherits(where, ob_angle)) {
+      rep(FALSE, n)
+    } else {
+      rep_len(is.na(where), n)
+    }
+    deg <- rep(NA_real_, n)
+    if (any(!reset)) {
+      given <- if (S7::S7_inherits(where, ob_angle)) where else where[!is.na(where)]
+      deg_given <- tryCatch(
+        degree(given)@degree,
+        error = function(e) {
+          cli::cli_abort(
+            "{.arg where} must be angles, numbers (degrees), or named directions (e.g., {.val below}).",
+            parent = e,
+            call = call
+          )
+        }
+      )
+      deg[!reset] <- rep_len(deg_given, sum(!reset))
+    }
+    for (i in seq_len(n)) {
+      x@error_where[[vars[i]]] <- if (reset[i]) NULL else deg[i]
+    }
+  }
+  for (v in vars) {
+    x@errors[paste0("e_", v)] <- path_place_error(x, v)
+  }
+  x@error_labels <- path_error_labels(x)
+  attached <- names(x@recipes)[vapply(
+    x@recipes,
+    \(r) any(r$vars %in% vars),
+    logical(1)
+  )]
+  if (length(attached) > 0) {
+    x <- path_rebuild(x, attached)
+  }
+  x
+}
+
 #' Set properties of nodes chosen with restyle()
 #'
 #' Settings are set on the nodes as `@` would set them, so they must be
@@ -2816,6 +2996,14 @@ path_restyle_nodes <- function(x, ids, settings, call = rlang::caller_env()) {
       ),
       call = call
     )
+  }
+  placing <- intersect(names(settings), c("where", "sep", "spacing"))
+  if (length(placing) > 0) {
+    x <- path_restyle_error_place(x, ids, settings[placing], call = call)
+    settings <- settings[setdiff(names(settings), placing)]
+    if (length(settings) == 0) {
+      return(x)
+    }
   }
   n <- length(ids)
   for (nm in names(settings)) {
@@ -4183,12 +4371,7 @@ path_after_move <- function(x, ids) {
     # move its error node, if it has one
     eid <- paste0("e_", id)
     if (!is.null(x@errors) && eid %in% x@errors@id) {
-      x@errors[eid] <- place(
-        x@errors[eid],
-        from = moved[[id]],
-        where = x@outward[[id]],
-        sep = 0.75
-      )
+      x@errors[eid] <- path_place_error(x, id, from = moved[[id]])
       errors_moved <- TRUE
     }
   }

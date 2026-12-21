@@ -183,6 +183,8 @@ Ordered by value for the diagrams ggdiagram is used for (path diagrams, flowchar
 
 - [ ] Plots are hundreds of MB when serialized (e.g., in a knitr cache or `saveRDS()`) if ggdiagram is installed with source kept (`R_KEEP_PKG_SOURCE=yes`, as in the GitHub check, or `--with-keep.source`) (added 2026-12-20). A labeled rectangle is 378 MB, against 1.3 MB without; CRAN and r-universe binaries are not affected. `strip_class_srcrefs()` (`R/zzz.R`) strips only the S7 classes. Tried: stripping the geoms' ggproto methods (including the `members` copy that `ggproto()` keeps in the environment of `super`) changed nothing; stripping every S7 method in the package's generics and every plain function brought it to 203 MB. The rest is reached through S7's method tables for external generics (e.g., `[`, `+`); serializing passes through about 1.3 million `srcfilealias` environments. The size check in `test-serialize.R` skips when source is kept.
 
+- [ ] A covariance between neighboring indicators whose error nodes (or variances) are both on the side it would use collapses: its arrow is too short to draw ("1 arrow is too short for its arrowheads"), and its label lands on a node's corner (added 2026-12-20). Reprex: `ob_path_diagram(lavaan::sem("F =~ x1 + x2 + x3\nG =~ x4 + x5\nG ~ F\nx1 ~~ x2", data = lavaan::HolzingerSwineford1939), residuals = "error")`; the `x1 ~~ x2` covariance. Not caused by `error_sep`; it happens at the defaults.
+
 
 ## Done
 

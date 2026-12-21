@@ -271,7 +271,7 @@ so "the names" would be ambiguous.
 | Idea | Name | Default |
 |---|---|---|
 | Direction from an object | `where` | depends on the function (`"right"` in `place()`, `"east"` in `ob_array()`, `"north"` in `ob_variance()`) |
-| Distance between objects | `sep` | `1` (`0.4` in `ob_path_diagram()`, with `layer_sep = 2.55` for the distance between layers; there `spacing` and `layer_spacing`, distances between centers, replace them when given) |
+| Distance between objects | `sep` | `1` (`0.4` in `ob_path_diagram()`, with `layer_sep = 2.55` for the distance between layers; there `spacing` and `layer_spacing`, distances between centers, replace them when given; `error_sep = 0.75` and `error_spacing` for error nodes) |
 | Objects a shape is drawn around, and the padding | `fit`, `fit_sep` | `NULL`, `0.25` (in `ob_rectangle()`, `ob_ellipse()`, and `ob_circle()`) |
 | Number of copies | `k` | `2` |
 | Anchor point of a bounding box | `anchor` | `"center"` |

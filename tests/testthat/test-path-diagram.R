@@ -149,7 +149,8 @@ test_that("ob_path_diagram() makes the parts of a CFA diagram", {
       "observed", "latent", "errors", "error_labels", "intercepts", "paths",
       "variances",
       "covariances", "layout", "data", "variables", "recipes", "makers",
-      "outward", "direction", "error_text", "alignments"
+      "outward", "direction", "error_text", "error_sep", "error_spacing",
+      "error_where", "alignments"
     )
   )
   expect_true(S7::S7_inherits(dg@observed, ob_ellipse))
@@ -2112,3 +2113,60 @@ test_that("restyle_each() restyles once for each item, with .x and .y", {
   expect_error(restyle_each("a", fc, color = .x), "must be a diagram")
 })
 
+
+test_that("error nodes are error_sep (or error_spacing) from their variables, and restyle() sets each one's side and distance", {
+  m <- "F =~ x1 + x2 + x3\nG =~ x4 + x5\nG ~ F"
+  fit <- suppressWarnings(lavaan::sem(m, data = lavaan::HolzingerSwineford1939))
+  node <- function(d, v) if (v %in% d@observed@id) d@observed[v] else d@latent[v]
+  dist <- function(d, v) distance(d@errors[paste0("e_", v)]@center, node(d, v)@center)
+  side <- function(d, v) {
+    e <- d@errors[paste0("e_", v)]@center
+    n <- node(d, v)@center
+    round((atan2(e@y - n@y, e@x - n@x) * 180 / pi) %% 360)
+  }
+  de <- ob_path_diagram(fit, residuals = "error")
+  # edge to edge: 0.75, with an error radius of 0.5 and a square of half
+  # height 1
+  expect_equal(dist(de, "x1"), 2.25)
+  d2 <- ob_path_diagram(fit, residuals = "error", error_sep = 1.5)
+  expect_equal(dist(d2, "x1"), 3)
+  expect_equal(dist(d2, "G") - dist(de, "G"), 0.75)
+  d3 <- ob_path_diagram(fit, residuals = "error", error_spacing = 3)
+  expect_equal(c(dist(d3, "x1"), dist(d3, "G")), c(3, 3))
+  expect_error(ob_path_diagram(fit, residuals = "error", error_sep = 1, error_spacing = 3), "not both")
+  expect_error(ob_path_diagram(fit, residuals = "error", error_sep = -1), "error_sep")
+  # one error node's distance, between edges or centers
+  r <- restyle(de, "e_x1", sep = 2)
+  expect_equal(dist(r, "x1"), 3.5)
+  expect_equal(dist(r, "x2"), 2.25)
+  r <- restyle(de, "e_x1", spacing = 4)
+  expect_equal(dist(r, "x1"), 4)
+  expect_equal(dist(restyle(r, "e_x1", sep = 1), "x1"), 2.5)
+  expect_error(restyle(de, "e_x1", sep = 1, spacing = 3), "not both")
+  # and its side, kept when variables move
+  r <- restyle(de, "e_x1", where = "left", spacing = 3)
+  expect_equal(side(r, "x1"), 180)
+  m1 <- nudge(r, 0.5, 0.2, id = "x1")
+  expect_equal(c(side(m1, "x1"), dist(m1, "x1")), c(180, 3))
+  m2 <- place(r, "G", from = "F", where = "right", sep = 4)
+  expect_equal(c(side(m2, "x1"), dist(m2, "x1")), c(180, 3))
+  # the residual variance moves with it
+  lab <- r@error_labels["e_x1"]@center
+  expect_lt(lab@x, r@errors["e_x1"]@center@x)
+  # one value for each, or one for all, with other settings
+  r <- restyle(de, c("e_x1", "e_x3"), where = c("left", "right"), sep = c(0.5, 1))
+  expect_equal(c(side(r, "x1"), side(r, "x3")), c(180, 0))
+  expect_equal(c(dist(r, "x1"), dist(r, "x3")), c(2, 2.5))
+  r <- restyle(de, "error nodes", where = degree(225), fill = "gray90")
+  expect_equal(vapply(c("x1", "x4", "G"), \(v) side(r, v), numeric(1), USE.NAMES = FALSE), rep(225, 3))
+  expect_equal(unique(r@errors@fill), "gray90")
+  r <- restyle_each(de, c(e_x1 = "left", e_x3 = "right"), where = .x)
+  expect_equal(c(side(r, "x1"), side(r, "x3")), c(180, 0))
+  # NA returns it to the outer side
+  r <- restyle(restyle(de, "e_x1", where = "left"), "e_x1", where = NA)
+  expect_equal(side(r, "x1"), side(de, "x1"))
+  # only error nodes take them
+  expect_error(restyle(de, "x1", sep = 2), "only on error nodes")
+  expect_error(restyle(de, "e_x1", where = "nowhere"), "named directions")
+  expect_error(restyle(de, c("e_x1", "e_x2", "e_x3"), sep = c(1, 2)), "length 1")
+})

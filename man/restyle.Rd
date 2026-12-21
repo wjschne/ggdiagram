@@ -99,6 +99,12 @@ on the node whenever the part is rebuilt, so they follow the node when
 it is moved with \code{\link[=place]{place()}}. (A point, such as \code{dg@observed["x1"]@north},
 can be given too, but stays where it is.) For a covariance, \code{from} is
 the first variable of its \code{id} and \code{to} the second.
+
+Error nodes take \code{where}, the side of their variable they are on (a
+number of degrees, an angle, or a name such as \code{"left"}; \code{NA} returns
+them to the outer side), and \code{sep} (between edges) or \code{spacing} (between
+centers), their distance from it (e.g., \code{restyle(dg, "e_x1", where = "left", sep = 1)}). The residual variance beside each one moves with it,
+and both are kept when the diagram is redrawn (e.g., by \code{\link[=place]{place()}}).
 }
 \examples{
 model <- "
