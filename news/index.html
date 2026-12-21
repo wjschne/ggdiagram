@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggdiagram</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -59,6 +59,9 @@
       <small>Source: <a href="https://github.com/wjschne/ggdiagram/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="ggdiagram-development-version">ggdiagram (development version)<a class="anchor" aria-label="anchor" href="#ggdiagram-development-version"></a></h2>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.4.0" id="ggdiagram-040-2026-12-21">ggdiagram 0.4.0 <em>2026-12-21</em>
 <a class="anchor" aria-label="anchor" href="#ggdiagram-040-2026-12-21"></a></h2>
@@ -162,7 +165,8 @@
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-0-4-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-4-0"></a></h3>
-<ul><li><p>Subsetting a rectangle with <code>[</code> (and so <code><a href="../reference/unbind.html">unbind()</a></code>) no longer drops its <code>vertex_radius</code>.</p></li>
+<ul><li><p>Plots and shapes are no longer hundreds of MB when serialized (e.g., in a knitr or Quarto cache, or with <code><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS()</a></code>) if ggdiagram is installed with source kept (<code>R_KEEP_PKG_SOURCE=yes</code> or <code>R CMD INSTALL --with-keep.source</code>). A plot of one labeled rectangle was 388 MB; it is now about 2.5 MB, 1 MB more than without source kept. CRAN and r-universe binaries were not affected.</p></li>
+<li><p>Subsetting a rectangle with <code>[</code> (and so <code><a href="../reference/unbind.html">unbind()</a></code>) no longer drops its <code>vertex_radius</code>.</p></li>
 <li><p>A <code>class_color</code> set with <code>@</code> as a shape’s <code>color</code> or <code>fill</code> (e.g., <code>x@fill &lt;- class_color(c("red", "blue"))</code>) is now stored as text, as the constructors store it. Before, it stayed a <code>class_color</code>, and shapes with several colors set this way failed to draw. The same holds for the other colors of a style and for the colors of patterns and shadows.</p></li>
 <li><p><code><a href="../reference/ob_latex.html">ob_latex()</a></code> images now count toward a plot’s limits. They were drawn with <code><a href="https://ggplot2.tidyverse.org/reference/annotation_raster.html" class="external-link">ggplot2::annotation_raster()</a></code>, which leaves the scales alone, so a plot whose other objects were narrower than an equation cut off the equation’s ends (e.g., an equation with short annotation arrows in a wide figure). Each equation now also adds an invisible <code><a href="https://ggplot2.tidyverse.org/reference/geom_blank.html" class="external-link">geom_blank()</a></code> layer at its corners, so it adds two layers to a plot instead of one.</p></li>
 <li><p><code><a href="../reference/ob_path.html">ob_path()</a></code> ignored <code>label_sloped = FALSE</code>: its labels were always set along the path, bending at its corners. They are now drawn level, at their <code>position</code> along the path (or at their <code>center</code>, if given), as on Bézier curves and arcs. This also makes labels on elbow connectors (<code>connect(route = )</code>) upright, as documented.</p></li>

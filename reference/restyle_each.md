@@ -83,7 +83,11 @@ Relationship selectors take a node as well as a name, so
 ## See also
 
 [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md),
-[path_selectors](https://wjschne.github.io/ggdiagram/reference/path_selectors.md)
+[path_selectors](https://wjschne.github.io/ggdiagram/reference/path_selectors.md),
+and the [Path Diagrams from lavaan
+Models](https://wjschne.github.io/ggdiagram/articles/lavaan-diagrams.html)
+article, which restyles with styles that have ids and with the labels of
+each factor's loadings
 
 ## Examples
 
@@ -91,35 +95,14 @@ Relationship selectors take a node as well as a name, so
 model <- "
 visual  =~ x1 + x2 + x3
 textual =~ x4 + x5 + x6
-speed   =~ x7 + x8 + x9
 "
 fit <- lavaan::cfa(model, data = lavaan::HolzingerSwineford1939)
 
-# each factor's loadings and their labels in the factor's color
-factor_colors <- c(visual = "#A41E35", textual = "#AD7422", speed = "#2B748E")
-ob_path_diagram(fit) |>
-  restyle_each(factor_colors, c(.y, loadings_of(.y)), color = .x) |>
-  (\(dg) ggdiagram(font_size = 14) + dg)()
-
-
-# styles with ids: each property goes to the parts that take it
-factor_styles <- ob_style(
-  id = c("visual", "textual", "speed"),
-  color = c("#A41E35", "#AD7422", "#2B748E"),
-  fill = c("#F6E3E6", "#F7EEE4", "#E3F0F3")
-)
+# each factor and its loadings in the factor's color, and each covariance
+# fading from one factor's color to the other's
+factor_colors <- c(visual = "#A41E35", textual = "#AD7422")
 dg <- ob_path_diagram(fit) |>
-  restyle_each(factor_styles, c(.y, indicators_of(.y), loadings_of(.y)))
+  restyle_each(factor_colors, c(.y, loadings_of(.y)), color = .x) |>
+  restyle_each("covariances", gradient = c(.from@color, .to@color))
 ggdiagram(font_size = 14) + dg
-
-
-# \donttest{
-# iterate over the latent variables, using the fill each already has
-dg |>
-  restyle_each("latent", labels_of(loadings_of(.x)), color = .x@color) |>
-  # each covariance fades from one factor's color to the other's
-  restyle_each("covariances", gradient = c(.from@color, .to@color)) |>
-  (\(dg) ggdiagram(font_size = 14) + dg)()
-
-# }
 ```

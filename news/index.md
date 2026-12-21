@@ -1,5 +1,7 @@
 # Changelog
 
+## ggdiagram (development version)
+
 ## ggdiagram 0.4.0 *2026-12-21*
 
 ### Breaking changes
@@ -1048,6 +1050,14 @@
   distortion too.
 
 ### Bug fixes
+
+- Plots and shapes are no longer hundreds of MB when serialized (e.g.,
+  in a knitr or Quarto cache, or with
+  [`saveRDS()`](https://rdrr.io/r/base/readRDS.html)) if ggdiagram is
+  installed with source kept (`R_KEEP_PKG_SOURCE=yes` or
+  `R CMD INSTALL --with-keep.source`). A plot of one labeled rectangle
+  was 388 MB; it is now about 2.5 MB, 1 MB more than without source
+  kept. CRAN and r-universe binaries were not affected.
 
 - Subsetting a rectangle with `[` (and so
   [`unbind()`](https://wjschne.github.io/ggdiagram/reference/unbind.md))
