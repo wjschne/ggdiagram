@@ -1,5 +1,9 @@
 # ggdiagram (development version)
 
+## Bug fixes
+
+* Plots and shapes are no longer hundreds of MB when serialized (e.g., in a knitr or Quarto cache, or with `saveRDS()`) if ggdiagram is installed with source kept (`R_KEEP_PKG_SOURCE=yes` or `R CMD INSTALL --with-keep.source`). A plot of one labeled rectangle was 388 MB; it is now about 2.5 MB, 1 MB more than without source kept. CRAN and r-universe binaries were not affected.
+
 # ggdiagram 0.4.0 _2026-12-21_
 
 ## Breaking changes

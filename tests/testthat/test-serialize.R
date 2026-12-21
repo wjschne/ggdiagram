@@ -20,14 +20,10 @@ test_that("plot layers do not capture calling frames", {
       expect_identical(rlang::quo_get_env(q), baseenv())
     }
   }
-  # a labeled shape plot should serialize to a few MB at most. Installed
-  # with source kept (e.g., R_KEEP_PKG_SOURCE=yes, as in the GitHub check),
-  # source references of S7 methods make it hundreds of MB, which would hide
-  # captured frames, so the size is checked only without them.
-  skip_if(
-    !is.null(attr(ggdiagram:::path_layout, "srcref")),
-    "ggdiagram is installed with source references"
-  )
+  # a labeled shape plot should serialize to a few MB at most, also when
+  # ggdiagram is installed with source kept (e.g., R_KEEP_PKG_SOURCE=yes, as
+  # in the GitHub check), where it was hundreds of MB before
+  # force_srcfile_bindings()
   size <- length(serialize(g, NULL))
   # on failure, name the parts of the plot that are large
   parts <- vapply(
@@ -45,4 +41,34 @@ test_that("plot layers do not capture calling frames", {
       ")"
     )
   )
+})
+
+test_that("force_srcfile_bindings() forces the promises of source files", {
+  # A source file environment whose binding is an unforced promise, as in a
+  # lazy-loaded install with source kept: serializing it writes the
+  # promise's environment too.
+  big <- new.env()
+  assign("payload", stats::runif(2e5), envir = big)
+  original <- structure(new.env(parent = emptyenv()),
+                        class = c("srcfilecopy", "srcfile"))
+  delayedAssign("lines", "f <- function() 1", eval.env = big,
+                assign.env = original)
+  alias <- structure(new.env(parent = emptyenv()),
+                     class = c("srcfilealias", "srcfile"))
+  assign("original", original, envir = alias)
+  f <- function() 1
+  environment(f) <- baseenv()
+  attr(f, "srcref") <- structure(c(1L, 1L, 1L, 18L, 1L, 18L, 1L, 1L),
+                                 srcfile = alias, class = "srcref")
+  ns <- new.env()
+  assign("path_layout", f, envir = ns)
+  expect_gt(length(serialize(f, NULL)), 1e6)
+  expect_true(force_srcfile_bindings(ns))
+  expect_lt(length(serialize(f, NULL)), 1e5)
+  expect_identical(get("lines", envir = original), "f <- function() 1")
+  # without source references, nothing is done
+  ns2 <- new.env()
+  assign("path_layout", function() 1, envir = ns2)
+  attr(ns2$path_layout, "srcref") <- NULL
+  expect_false(force_srcfile_bindings(ns2))
 })

@@ -5,6 +5,57 @@
     suppressMessages(S7::methods_register()) # nocov
   }
   strip_class_srcrefs(topenv(environment()))
+  force_srcfile_bindings(topenv(environment()))
+}
+
+# Force the lazy-loaded bindings of the source files that srcrefs point to.
+#
+# With source kept, every function's srcref points to a `srcfilealias`
+# environment (one for each R file), and each of those to one
+# `srcfilecopy` holding the package's source lines. These environments are
+# lazy-loaded, so their bindings start as promises. Serializing an
+# unforced promise writes its environment too, which reaches the rest of
+# the lazy-load database: a plot of one labeled rectangle was 388 MB.
+# Forced, the source lines (about 1 MB) are all that is written. Installs
+# without source references are left alone.
+force_srcfile_bindings <- function(ns) {
+  probe <- get0("path_layout", envir = ns, inherits = FALSE)
+  if (is.null(attr(probe, "srcref"))) return(invisible(FALSE))
+  seen <- list()
+  force_srcfile <- function(sf) {
+    if (!is.environment(sf)) return()
+    for (e in seen) if (identical(e, sf)) return()
+    seen[[length(seen) + 1L]] <<- sf
+    for (b in ls(sf, all.names = TRUE)) {
+      v <- get(b, envir = sf, inherits = FALSE)
+      if (inherits(v, "srcfile")) force_srcfile(v)
+    }
+  }
+  visit <- function(f) {
+    if (inherits(f, "ggproto_method")) f <- environment(f)$f
+    if (!is.function(f) || is.primitive(f)) return()
+    force_srcfile(attr(attr(f, "srcref", exact = TRUE), "srcfile",
+                       exact = TRUE))
+  }
+  visit_methods <- function(env) {
+    for (nm in ls(env, all.names = TRUE)) {
+      obj <- get(nm, envir = env, inherits = FALSE)
+      if (is.environment(obj)) visit_methods(obj) else visit(obj)
+    }
+  }
+  for (nm in ls(ns, all.names = TRUE)) {
+    obj <- get0(nm, envir = ns, inherits = FALSE)
+    if (inherits(obj, "ggproto")) {
+      for (m in ls(obj, all.names = TRUE)) visit(get(m, envir = obj))
+    } else if (is.function(obj)) {
+      visit(obj)
+      methods <- attr(obj, "methods", exact = TRUE)
+      if (inherits(obj, "S7_generic") && is.environment(methods)) {
+        visit_methods(methods)
+      }
+    }
+  }
+  invisible(TRUE)
 }
 
 # Remove source references from the S7 classes in the namespace.
