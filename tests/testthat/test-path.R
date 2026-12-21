@@ -186,6 +186,50 @@ test_that("ob_path label_sloped", {
   expect_false(ob_path(pts, label_sloped = FALSE)@label_sloped)
 })
 
+test_that("ob_path draws level labels when label_sloped is FALSE", {
+  layer_geoms <- \(g) unname(vapply(g$layers, \(l) class(l$geom)[1], character(1)))
+  pts <- ob_point(c(-3, -1, 1, 3), c(-2, 2, -2, 2))
+
+  # sloped labels are set along the path
+  expect_equal(
+    layer_geoms(ggdiagram() + ob_path(pts, label = "A"))[2],
+    "GeomLabelpath"
+  )
+
+  # level labels are rich text at their position along the path
+  g <- ggdiagram() + ob_path(pts, label = "A", label_sloped = FALSE)
+  expect_equal(layer_geoms(g)[2], "GeomRichText")
+  d <- ggplot2::ggplot_build(g)$data[[2]]
+  expect_equal(c(d$x, d$y), c(0, 0))
+  expect_equal(d$label, "A")
+
+  p2 <- ob_path(
+    list(pts, pts + ob_point(0, 1)),
+    label = ob_label(c("a", "b"), position = c(0.25, 1)),
+    label_sloped = FALSE
+  )
+  d2 <- ggplot2::ggplot_build(ggdiagram() + p2)$data[[2]]
+  expect_equal(d2$x, c(-1.5, 3))
+  expect_equal(d2$y, c(1, 3))
+
+  # a label given a center keeps it
+  p3 <- ob_path(
+    pts,
+    label = ob_label("A", center = ob_point(2, 3)),
+    label_sloped = FALSE
+  )
+  d3 <- ggplot2::ggplot_build(ggdiagram() + p3)$data[[2]]
+  expect_equal(c(d3$x, d3$y), c(2, 3))
+
+  # paths without text get no label
+  bp <- bind(c(
+    ob_path(pts, label = "A", label_sloped = FALSE),
+    ob_path(pts + ob_point(0, 1))
+  ))
+  d4 <- ggplot2::ggplot_build(ggdiagram() + bp)$data[[2]]
+  expect_equal(d4$label, "A")
+})
+
 # label ----
 test_that("ob_path label", {
   pts <- ob_point(c(0, 1, 2), c(0, 1, 0))

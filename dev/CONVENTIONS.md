@@ -578,6 +578,8 @@ Found and resolved on 2026-12-10 by the first run of `tests/testthat/test-conven
 
 Found and resolved on 2026-12-14, while writing the Transformations article: 23 (`nudge()` documented `...` for style properties, but its methods had none, so `nudge(r, x = 1, fill = "red")` failed) and 24 (`rescale()` took no `...`). Both generics now set the properties given in `...` after dispatch, as `rotate()`, `reflect()`, `stretch()`, and `slant()` do, so every transformation takes the style properties of its result (ARG-3).
 
+Found and resolved on 2026-12-21, while revising the Paths article: 25 (`ob_path`'s `as.geom()` method ignored `label_sloped`, so path labels, including those on elbow connectors, always bent along the path, though ARG-1 says elbow connectors' labels are upright). Paths now draw level labels when `label_sloped` is `FALSE`, at their `position` along the path, as Bézier curves and arcs do (ARG-1).
+
 No inconsistencies are open. Add new ones to this table.
 
 | # | Rule | Departure | Suggested resolution |

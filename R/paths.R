@@ -435,6 +435,10 @@ S7::method(as.geom, ob_path) <- function(x, ...) {
     aesthetics = x@aesthetics
   )
 
+  if (S7::S7_inherits(x@label, ob_label) && !all(x@label_sloped)) {
+    return(list(gc, path_label_level(x)))
+  }
+
   if (S7::S7_inherits(x@label, ob_label)) {
     d <- tidyr::nest(d |> dplyr::select(x, y, group), .by = group) |>
       dplyr::bind_cols(label_tibble_on_curve(x@label) |> dplyr::select(-c(x, y)))
@@ -475,6 +479,43 @@ S7::method(as.geom, ob_path) <- function(x, ...) {
     gc <- list(gc, gl)
   }
   gc
+}
+
+#' Level labels on paths
+#'
+#' With `label_sloped = FALSE`, a path's label is drawn level, as an
+#' [`ob_label`], at its `position` along the path (the middle if `NA`). A
+#' label given a center keeps it. The center is found when the path is drawn
+#' rather than when it is made, because connectors (e.g., elbow connectors
+#' from `connect(route = )`) are trimmed after their paths are made.
+#' @param x an [`ob_path`] with an [`ob_label`]
+#' @returns a geom for the labels, or `NULL` if none has text
+#' @keywords internal
+#' @noRd
+path_label_level <- function(x) {
+  lab <- x@label
+  if (all(lab@center == ob_point(0, 0))) {
+    pos <- lab@position
+    pos[is.na(pos)] <- 0.5
+    lab@center <- midpoint(x, position = rep_len(pos, x@length))
+  }
+  d_label <- label_tibble_on_curve(lab)
+  if (!("label" %in% colnames(d_label))) {
+    return(NULL)
+  }
+  # paths without text (NA placeholders from bind(), or "") get no label
+  d_label <- d_label[!is.na(d_label$label) & d_label$label != "", , drop = FALSE]
+  if (nrow(d_label) == 0) {
+    return(NULL)
+  }
+  if ("size" %in% colnames(d_label)) {
+    d_label <- dplyr::mutate(d_label, size = size / ggplot2::.pt)
+  }
+  make_geom_helper(
+    d = d_label,
+    aesthetics = lab@aesthetics,
+    user_overrides = NULL
+  )
 }
 
 
