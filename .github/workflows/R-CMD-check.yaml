@@ -1,11 +1,54 @@
-# R CMD check on every push to main and every pull request, with the CRAN
-# versions of the dependencies, on Linux, Windows, and macOS (TEST-4).
+# R CMD check with the CRAN versions of the dependencies (TEST-4).
 # Built on the R-CMD-check example of https://github.com/r-lib/actions.
+#
+# - A push to main checks on Ubuntu with R release only, for quick feedback
+#   that never waits for a macOS runner.
+# - Pull requests, the weekly scheduled run, and "Run workflow" (do this
+#   before a CRAN submission) check on Linux (R devel, release, oldrel-1),
+#   Windows, and macOS.
+# - Pushes and pull requests that change only files outside the built
+#   package, or text no check reads, are skipped (paths-ignore).
+#
 # For checks before a CRAN submission on more platforms, see rhub.yaml.
 on:
   push:
     branches: [main, master]
+    paths-ignore:
+      - "dev/**"
+      - "revdep/**"
+      - "vignettes/articles/**"
+      - "pkgdown/**"
+      - "_pkgdown.yml"
+      - ".github/workflows/pkgdown.yaml"
+      - ".github/workflows/rhub.yaml"
+      - "NEWS.md"
+      - "README.md"
+      - "README.qmd"
+      - "cran-comments.md"
+      - "inst/WORDLIST"
+      - "AGENTS.md"
+      - "CLAUDE.md"
+      - "CODE_OF_CONDUCT.md"
   pull_request:
+    paths-ignore:
+      - "dev/**"
+      - "revdep/**"
+      - "vignettes/articles/**"
+      - "pkgdown/**"
+      - "_pkgdown.yml"
+      - ".github/workflows/pkgdown.yaml"
+      - ".github/workflows/rhub.yaml"
+      - "NEWS.md"
+      - "README.md"
+      - "README.qmd"
+      - "cran-comments.md"
+      - "inst/WORDLIST"
+      - "AGENTS.md"
+      - "CLAUDE.md"
+      - "CODE_OF_CONDUCT.md"
+  schedule:
+    # Mondays at 07:00 UTC
+    - cron: "0 7 * * 1"
   workflow_dispatch:
 
 name: R-CMD-check.yaml
@@ -13,7 +56,24 @@ name: R-CMD-check.yaml
 permissions: read-all
 
 jobs:
+  # Chooses the platforms: one on a push, all of them otherwise
+  platforms:
+    runs-on: ubuntu-latest
+    outputs:
+      config: ${{ steps.choose.outputs.config }}
+    steps:
+      - id: choose
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            config='[{"os":"ubuntu-latest","r":"release"}]'
+          else
+            config='[{"os":"macos-latest","r":"release"},{"os":"windows-latest","r":"release"},{"os":"ubuntu-latest","r":"devel","http-user-agent":"release"},{"os":"ubuntu-latest","r":"release"},{"os":"ubuntu-latest","r":"oldrel-1"}]'
+          fi
+          echo "config=$config" >> "$GITHUB_OUTPUT"
+
   R-CMD-check:
+    needs: platforms
     runs-on: ${{ matrix.config.os }}
 
     name: ${{ matrix.config.os }} (${{ matrix.config.r }})
@@ -26,12 +86,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        config:
-          - {os: macos-latest, r: 'release'}
-          - {os: windows-latest, r: 'release'}
-          - {os: ubuntu-latest, r: 'devel', http-user-agent: 'release'}
-          - {os: ubuntu-latest, r: 'release'}
-          - {os: ubuntu-latest, r: 'oldrel-1'}
+        config: ${{ fromJSON(needs.platforms.outputs.config) }}
 
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}

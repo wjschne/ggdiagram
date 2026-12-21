@@ -430,10 +430,14 @@ for each part of the shape.
 **TEST-4: Check cadence.** Targeted tests after each change (the test files
 it affects, `devtools::document()` and `run_examples()` for help pages,
 `quarto render` for articles), then the full `devtools::test()` before a
-commit that finishes a feature. After a push, GitHub Actions runs
-`R CMD check` with the CRAN versions of the dependencies on Linux, Windows,
-and macOS, with the snapshot tests (`R-CMD-check.yaml`); a failure there is
-fixed next. A changed snapshot is accepted only after the change is seen to
+commit that finishes a feature. GitHub Actions runs `R CMD check` with the
+CRAN versions of the dependencies and the snapshot tests
+(`R-CMD-check.yaml`): on Ubuntu with R release after a push to main, and on
+Linux (R devel, release, oldrel-1), Windows, and macOS for a pull request,
+every Monday, and on demand ("Run workflow", before a CRAN submission). A
+push that changes only text no check reads (`dev/`, NEWS, the README,
+`inst/WORDLIST`, the articles, ...) runs no check. A failure there is fixed
+next. A changed snapshot is accepted only after the change is seen to
 be the one intended (TEST-5). The full local `R CMD check --as-cran`,
 win-builder, and R-hub (`rhub.yaml`) run before a CRAN submission.
 
