@@ -610,7 +610,7 @@ round_route_corners <- function(v, r, n = 16) {
 #' @param shape a shape, or a point or brace (which are not cut)
 #' @param v the route's vertices (an `ob_point`), starting inside `shape`
 #' @returns an `ob_point`: where the route crosses the shape's edge, found
-#'   with `inside()` (by bisection along the leg that leaves it), or along
+#'   with `inside()` (by search along the leg that leaves it), or along
 #'   the first leg with `@point_at()` for shapes without an `inside()`
 #'   method. A route that never leaves the shape keeps its last vertex.
 #' @keywords internal
@@ -631,9 +631,22 @@ route_exit <- function(shape, v) {
   }
   lo <- c(v@x[k - 1], v@y[k - 1])
   hi <- c(v@x[k], v@y[k])
-  for (j in seq_len(60)) {
-    mid <- (lo + hi) / 2
-    if (inside(ob_point(mid[1], mid[2]), shape) >= 0) lo <- mid else hi <- mid
+  # Each round tests 31 points along the interval in one call to inside()
+  # and keeps the 32nd part where the edge is crossed: 12 rounds narrow it as
+  # far as 60 halvings would, with a fifth of the calls
+  t <- (1:31) / 32
+  for (j in seq_len(12)) {
+    px <- lo[1] + (hi[1] - lo[1]) * t
+    py <- lo[2] + (hi[2] - lo[2]) * t
+    out <- which(inside(ob_point(px, py), shape) < 0)[1]
+    if (is.na(out)) {
+      lo <- c(px[31], py[31])
+    } else {
+      if (out > 1) {
+        lo <- c(px[out - 1], py[out - 1])
+      }
+      hi <- c(px[out], py[out])
+    }
   }
   ob_point(lo[1], lo[2])
 }

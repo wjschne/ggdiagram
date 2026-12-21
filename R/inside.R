@@ -16,22 +16,25 @@ inside <- S7::new_generic("inside", c("x", "y"), fun = function(x, y) {
 })
 
 S7::method(inside, list(ob_point, ob_rectangle)) <- function(x, y) {
-  rx <- rotate(x, theta = -1 * y@angle, origin = y@center)
-  ry <- y
-  ry@angle <- degree(0)
-  insideTF <- (rx@x <= ry@northeast@x &
-    rx@x >= ry@northwest@x &
-    rx@y <= ry@northeast@y &
-    rx@y >= ry@southeast@y) *
-    2 -
-    1
+  # In plain numbers (it is called many times, e.g., by elbow connectors):
+  # the point turned back about the center as rotate() turns it, and the
+  # sides of the unturned rectangle, as its corners give them
+  cx <- y@center@x
+  cy <- y@center@y
+  th <- (-1 * y@angle)@turn
+  x0 <- x@x - cx
+  y0 <- x@y - cy
+  rx <- x0 * cospi(th * 2) - y0 * sinpi(th * 2) + cx
+  ry <- x0 * sinpi(th * 2) + y0 * cospi(th * 2) + cy
+  east <- y@width / 2 + cx
+  west <- y@width / -2 + cx
+  north <- y@height / 2 + cy
+  south <- y@height / -2 + cy
+  insideTF <- (rx <= east & rx >= west & ry <= north & ry >= south) * 2 - 1
 
   insideTF[
     insideTF == 1 &
-      (rx@x == ry@east@x |
-        rx@x == ry@west@x |
-        rx@y == ry@north@y |
-        rx@y == ry@south@y)
+      (rx == east | rx == west | ry == north | ry == south)
   ] <- 0
 
   insideTF
@@ -105,14 +108,8 @@ S7::method(inside, list(ob_point, ob_polygon)) <- function(x, y) {
       call = rlang::caller_env()
     )
   }
-  tibble::tibble(
-    xx = x@x,
-    xy = x@y,
-    pg = y@p
-  ) |>
-    dplyr::mutate(vertices = purrr::map(pg, \(x) x@tibble)) |>
-    dplyr::select(x = xx, y = xy, vertices) |>
-    purrr::pmap_dbl(point_in_polygon)
+  vertices <- lapply(y@p, \(p) p@tibble)
+  points_in_polygons(x@x, x@y, vertices)
 }
 
 
@@ -124,17 +121,27 @@ S7::method(inside, list(ob_point, ob_ngon)) <- function(x, y) {
     )
   }
 
-  tibble::tibble(
-    p = unbind(x),
-    pg = unbind(y)
-  ) |>
-    dplyr::mutate(
-      x = purrr::map_dbl(p, \(x) x@x),
-      y = purrr::map_dbl(p, \(x) x@y),
-      vertices = purrr::map(pg, \(x) x@vertices@tibble)
-    ) |>
-    dplyr::select(x, y, vertices) |>
-    purrr::pmap_dbl(point_in_polygon)
+  # each shape's vertices once, then plain numbers for the points (it is
+  # called many times, e.g., by elbow connectors)
+  shapes <- if (y@length == 1) list(y) else unbind(y)
+  vertices <- lapply(shapes, \(s) s@vertices@tibble)
+  points_in_polygons(x@x, x@y, vertices)
+}
+
+#' point_in_polygon() for each point, paired with its polygon's vertices
+#' (recycled when there is 1 point or 1 polygon)
+#' @keywords internal
+#' @noRd
+points_in_polygons <- function(px, py, vertices) {
+  n <- max(length(px), length(vertices))
+  px <- rep_len(px, n)
+  py <- rep_len(py, n)
+  vertices <- rep_len(vertices, n)
+  vapply(
+    seq_len(n),
+    \(i) point_in_polygon(px[i], py[i], vertices[[i]]),
+    numeric(1)
+  )
 }
 
 
@@ -145,9 +152,9 @@ S7::method(inside, list(ob_point, ob_star)) <- function(x, y) {
       call = rlang::caller_env()
     )
   }
-  purrr::map2_dbl(unbind(x), unbind(y), \(p, s) {
-    point_in_polygon(p@x, p@y, s@vertices@tibble)
-  })
+  shapes <- if (y@length == 1) list(y) else unbind(y)
+  vertices <- lapply(shapes, \(s) s@vertices@tibble)
+  points_in_polygons(x@x, x@y, vertices)
 }
 
 

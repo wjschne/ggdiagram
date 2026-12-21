@@ -1,6 +1,7 @@
 # ggdiagram (development version)
 
 * ggdiagram objects and plots serialize much faster and smaller (e.g., in knitr/Quarto chunks with `cache: true`). When the package is installed with source references kept, S7 classes no longer embed the whole package source, and plot layers no longer capture the internal calling frames. A labeled shape plot dropped from about 250 MB to about 2 MB.
+* Elbow connectors between shapes (`connect()` with `route`, and `connect_elbow()`) are much faster: between rectangles, from about 17 seconds to 0.06 seconds, and between polygons (`ob_ngon()`), circles, and ellipses 4 to 7 times faster. `inside()` is faster for rectangles, polygons, and stars. The results are the same.
 * Error messages now use cli. They name the function you called (e.g., `inside()` or `ob_array()`) rather than an internal helper or method, and they show the values that were wrong (e.g., the unknown position name, the `id` that matched no object, or the lengths that differ). Code that matches error text with `expect_error()` or `grepl()` may need updating, because the wording changed.
 
 ## Breaking changes
