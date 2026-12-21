@@ -37,9 +37,9 @@ ob_path_diagram(
   variance = ob_variance,
   covariance = redefault(ob_covariance, looseness = 0.8),
   sep = 0.4,
-  rank_sep = 2.55,
+  layer_sep = 2.55,
   spacing = NULL,
-  rank_spacing = NULL
+  layer_spacing = NULL
 )
 ```
 
@@ -179,11 +179,11 @@ ob_path_diagram(
   tighter in proportion. To set one covariance exactly, use
   [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md).
 
-- sep, rank_sep:
+- sep, layer_sep:
 
   the distance between the edges of neighboring nodes in a layer (`sep`,
   0.4), and between neighboring layers at their tallest nodes
-  (`rank_sep`, 2.55), as in
+  (`layer_sep`, 2.55), as in
   [`ob_array()`](https://wjschne.github.io/ggdiagram/reference/ob_array.md).
   Each layer is spaced by its widest node plus `sep`, so larger shapes
   from `observed` or `latent` keep the same gaps. A middle layer with
@@ -193,14 +193,14 @@ ob_path_diagram(
   estimates with stars) gets up to half again as much; see
   `align_loadings`.
 
-- spacing, rank_spacing:
+- spacing, layer_spacing:
 
   `NULL`, or distances between centers instead: of neighboring variables
-  in a layer (`spacing`), and of neighboring layers (`rank_spacing`).
-  Given, they replace `sep` (or `rank_sep`), which cannot be given with
+  in a layer (`spacing`), and of neighboring layers (`layer_spacing`).
+  Given, they replace `sep` (or `layer_sep`), which cannot be given with
   them; nodes too large for them are spread so that they are at least
   0.2 apart. With the default nodes, `spacing = 2.4` and
-  `rank_spacing = 5` give the default layout of a factor model.
+  `layer_spacing = 5` give the default layout of a factor model.
 
 ## Value
 

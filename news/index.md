@@ -23,22 +23,23 @@
 
 - [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
   spaces variables by the distance between the edges of their nodes by
-  default (`sep = 0.4` in a layer, `rank_sep = 2.55` between layers), as
+  default (`sep = 0.4` in a layer, `layer_sep = 2.55` between layers),
+  as
   [`ob_array()`](https://wjschne.github.io/ggdiagram/reference/ob_array.md),
   [`place()`](https://wjschne.github.io/ggdiagram/reference/place.md),
   and
   [`arrange_indicators()`](https://wjschne.github.io/ggdiagram/reference/arrange_indicators.md)
   do, so that larger shapes from `observed` or `latent` keep the same
   gaps. Before, the defaults were distances between centers
-  (`spacing = 2.4`, `rank_spacing = 5`). Factor models, structural
+  (`spacing = 2.4`, `layer_spacing = 5`). Factor models, structural
   models, and growth models look the same (layers are 0.015 closer); a
   higher-order factor is 0.4 farther from its factors, layers of latent
   variables drawn as wide ellipses are closer, and path models without
   latent variables are narrower (layers 4.55 apart instead of 5).
-  `spacing` and `rank_spacing` now default to `NULL`; given, they space
+  `spacing` and `layer_spacing` now default to `NULL`; given, they space
   by centers as before (e.g.,
-  `ob_path_diagram(fit, spacing = 2.4, rank_spacing = 5)` for the old
-  layout), and cannot be given with `sep` or `rank_sep`.
+  `ob_path_diagram(fit, spacing = 2.4, layer_spacing = 5)` for the old
+  layout), and cannot be given with `sep` or `layer_sep`.
 - The default arrowhead meets curved lines without a bend. It is the
   same deltoid at the same size, but its notch, where the line enters
   it, is now where ggarrow cuts the line and points the head along it;
@@ -341,8 +342,22 @@
   `residual = TRUE` or `FALSE` residual variances from the variances of
   variables without predictors. They can be combined with names, ids,
   and keywords in [`c()`](https://rdrr.io/r/base/c.html), and they
-  chain: a selector that gives variables can be given to another (e.g.,
+  chain: a selector that gives variables or error nodes can be given to
+  another (e.g.,
   `restyle(dg, indicators_of("Gc") |> labels_of(), fontface = "italic")`).
+  An error node stands for its variable’s residual:
+  `variances_of(errors_of("x1"))` chooses the residual variance drawn
+  beside it,
+  [`paths_from()`](https://wjschne.github.io/ggdiagram/reference/path_selectors.md)
+  its path, and
+  [`covariances_of()`](https://wjschne.github.io/ggdiagram/reference/path_selectors.md)
+  the covariances of `x1`.
+  [`omit()`](https://wjschne.github.io/ggdiagram/reference/omit.md)
+  removes such residual variances (also chosen with `"e_x1 label"` or
+  `"error labels"`) and keeps the error nodes, and removes an error node
+  chosen with
+  [`errors_of()`](https://wjschne.github.io/ggdiagram/reference/path_selectors.md)
+  together with its path.
 
 - [`class_color()`](https://wjschne.github.io/ggdiagram/reference/class_color.md)
   takes its `id` from the names of `color` when `id` is not given, so
@@ -466,10 +481,10 @@
   `labels = \(x) gsub("([a-z])([A-Z])", "\\1<br>\\2", x)`).
 
 - [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
-  has `sep` and `rank_sep`, the distances between the edges of
+  has `sep` and `layer_sep`, the distances between the edges of
   neighboring nodes in a layer and between layers, as in
   [`ob_array()`](https://wjschne.github.io/ggdiagram/reference/ob_array.md).
-  Given, they replace `spacing` and `rank_spacing` (distances between
+  Given, they replace `spacing` and `layer_spacing` (distances between
   centers), so that larger shapes from `observed` or `latent` never
   overlap (e.g.,
   `ob_path_diagram(fit, observed = redefault(ob_rectangle, width = 2.5), sep = 0.5)`).
@@ -1142,7 +1157,7 @@
 
 - [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
   no longer lets nodes overlap when they are too large for `spacing` or
-  `rank_spacing`: such layers are spread so that their nodes are at
+  `layer_spacing`: such layers are spread so that their nodes are at
   least 0.2 apart. This happened with larger shapes from `observed` or
   `latent`, and with latent variables that share indicators, which the
   default circles (2.87 wide) are too large for at the default `spacing`

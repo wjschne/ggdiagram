@@ -7,9 +7,12 @@ keeping everything else, including changes made with
 [`place()`](https://wjschne.github.io/ggdiagram/reference/place.md), and
 [`align_labels()`](https://wjschne.github.io/ggdiagram/reference/align_labels.md).
 Removed parts stay removed when nodes are moved later. Removing a path
-from an error node also removes the error node and its label.
-Covariances are redrawn, so that they can use a side freed by a removed
-variance.
+from an error node also removes the error node and its label, and so
+does choosing the error node (e.g., `errors_of("x1")`). Removing the
+residual variance beside an error node (e.g., `"e_x1 label"`,
+`"error labels"`, or `variances_of(errors_of("x1"))`) keeps the error
+node and its path. Covariances are redrawn, so that they can use a side
+freed by a removed variance.
 
 ## Usage
 
@@ -29,7 +32,9 @@ omit(x, id)
   which parts to remove, chosen as in
   [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md):
   their `id`s (e.g., `"x1 ~~ x1"` or `"visual ~~ textual"`), keywords
-  such as `"observed variances"` or `"covariances"`, or a
+  such as `"observed variances"`, `"covariances"`, or `"error labels"`,
+  [path_selectors](https://wjschne.github.io/ggdiagram/reference/path_selectors.md)
+  (e.g., `covariances_of("visual")`), or a
   \<[`tidy-select`](https://dplyr.tidyverse.org/reference/dplyr_tidy_select.html)\>
   selection of the `id`s
 

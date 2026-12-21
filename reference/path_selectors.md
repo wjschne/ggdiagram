@@ -43,9 +43,29 @@ Connectors:
 Error nodes (with `residuals = "error"` in
 [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)):
 
-- `errors_of(x)`: the error nodes of `x` (e.g., `"e_x1"`). Their paths
-  are chosen with `paths_to(x)`, and the residual variances beside them
-  with `labels_of(errors_of(x))`.
+- `errors_of(x)`: the error nodes of `x` (e.g., `"e_x1"`).
+
+An error node stands for its variable's residual, and every selector
+takes error nodes as well as variables:
+
+- `paths_from(errors_of(x))`: the paths from the error nodes to `x`
+  (`paths_to(x)` chooses them too, with the other paths to `x`).
+
+- `variances_of(errors_of(x))`: the residual variances of `x`, which are
+  drawn as labels beside the error nodes. `labels_of()` of these, and
+  `labels_of(errors_of(x))`, choose the same labels. In
+  [`omit()`](https://wjschne.github.io/ggdiagram/reference/omit.md),
+  they are removed and the error nodes kept.
+
+- `covariances_of(errors_of(x))`: the covariances of `x` (residual
+  covariances, when `x` has predictors).
+
+- `errors_of(errors_of(x))`: the error nodes themselves. In
+  [`omit()`](https://wjschne.github.io/ggdiagram/reference/omit.md), an
+  error node is removed with its path.
+
+- `indicators_of()`, `factors_of()`, `predictors_of()`, `outcomes_of()`,
+  `loadings_of()`, and `paths_to()` choose nothing for an error node.
 
 Labels (in
 [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
@@ -56,9 +76,9 @@ only):
   `labels_of(loadings_of("visual"))`). It is the same as adding
   `" label"` to each.
 
-Selectors that give variables can be given to any selector (e.g.,
-`indicators_of("visual") |> paths_to()`), and any selector can be given
-to `labels_of()`.
+Selectors that give variables or error nodes can be given to any
+selector (e.g., `indicators_of("visual") |> paths_to()`), and any
+selector can be given to `labels_of()`.
 
 An indicator's primary loading is its largest standardized loading
 (`std.all`, or `est` without standardized estimates; without estimates,
@@ -97,9 +117,9 @@ labels_of(x)
 
 - x:
 
-  names of variables in the diagram, or `NULL` (the default) for all of
-  them. For `labels_of()`, names of variables or ids of parts, which it
-  needs.
+  names of variables or error nodes in the diagram, or `NULL` (the
+  default) for all variables. For `labels_of()`, names of variables or
+  ids of parts, which it needs.
 
 - primary:
 

@@ -26,9 +26,23 @@ outcomes), and residual = FALSE the variances of the others.
 
 
 Error nodes (with residuals = &quot;error&quot; in ob_path_diagram()):
-errors_of(x): the error nodes of x (e.g., &quot;e_x1&quot;). Their paths
-are chosen with paths_to(x), and the residual variances beside them
-with labels_of(errors_of(x)).
+errors_of(x): the error nodes of x (e.g., &quot;e_x1&quot;).
+
+
+An error node stands for its variable's residual, and every selector
+takes error nodes as well as variables:
+paths_from(errors_of(x)): the paths from the error nodes to x
+(paths_to(x) chooses them too, with the other paths to x).
+variances_of(errors_of(x)): the residual variances of x, which are
+drawn as labels beside the error nodes. labels_of() of these, and
+labels_of(errors_of(x)), choose the same labels. In omit(), they
+are removed and the error nodes kept.
+covariances_of(errors_of(x)): the covariances of x (residual
+covariances, when x has predictors).
+errors_of(errors_of(x)): the error nodes themselves. In omit(), an
+error node is removed with its path.
+indicators_of(), factors_of(), predictors_of(), outcomes_of(),
+loadings_of(), and paths_to() choose nothing for an error node.
 
 
 Labels (in restyle() only):
@@ -38,9 +52,9 @@ labels_of(loadings_of(&quot;visual&quot;))). It is the same as adding
 &quot; label&quot; to each.
 
 
-Selectors that give variables can be given to any selector (e.g.,
-indicators_of(&quot;visual&quot;) |&amp;gt; paths_to()), and any selector can be given
-to labels_of().
+Selectors that give variables or error nodes can be given to any
+selector (e.g., indicators_of(&quot;visual&quot;) |&amp;gt; paths_to()), and any
+selector can be given to labels_of().
 An indicator's primary loading is its largest standardized loading
 (std.all, or est without standardized estimates; without estimates,
 its first latent variable in the syntax), the same one that places it in
@@ -72,9 +86,23 @@ outcomes), and residual = FALSE the variances of the others.
 
 
 Error nodes (with residuals = &quot;error&quot; in ob_path_diagram()):
-errors_of(x): the error nodes of x (e.g., &quot;e_x1&quot;). Their paths
-are chosen with paths_to(x), and the residual variances beside them
-with labels_of(errors_of(x)).
+errors_of(x): the error nodes of x (e.g., &quot;e_x1&quot;).
+
+
+An error node stands for its variable's residual, and every selector
+takes error nodes as well as variables:
+paths_from(errors_of(x)): the paths from the error nodes to x
+(paths_to(x) chooses them too, with the other paths to x).
+variances_of(errors_of(x)): the residual variances of x, which are
+drawn as labels beside the error nodes. labels_of() of these, and
+labels_of(errors_of(x)), choose the same labels. In omit(), they
+are removed and the error nodes kept.
+covariances_of(errors_of(x)): the covariances of x (residual
+covariances, when x has predictors).
+errors_of(errors_of(x)): the error nodes themselves. In omit(), an
+error node is removed with its path.
+indicators_of(), factors_of(), predictors_of(), outcomes_of(),
+loadings_of(), and paths_to() choose nothing for an error node.
 
 
 Labels (in restyle() only):
@@ -84,9 +112,9 @@ labels_of(loadings_of(&quot;visual&quot;))). It is the same as adding
 &quot; label&quot; to each.
 
 
-Selectors that give variables can be given to any selector (e.g.,
-indicators_of(&quot;visual&quot;) |&amp;gt; paths_to()), and any selector can be given
-to labels_of().
+Selectors that give variables or error nodes can be given to any
+selector (e.g., indicators_of(&quot;visual&quot;) |&amp;gt; paths_to()), and any
+selector can be given to labels_of().
 An indicator's primary loading is its largest standardized loading
 (std.all, or est without standardized estimates; without estimates,
 its first latent variable in the syntax), the same one that places it in
@@ -173,16 +201,27 @@ from error nodes that point to or start at <code>x</code>.</p></li>
 <li><p><code>variances_of(x)</code>: the variances of <code>x</code>. <code>residual = TRUE</code> chooses
 residual variances only (of variables with predictors: indicators and
 outcomes), and <code>residual = FALSE</code> the variances of the others.</p></li>
-</ul><p>Error nodes (with <code>residuals = "error"</code> in <code><a href="ob_path_diagram.html">ob_path_diagram()</a></code>):</p><ul><li><p><code>errors_of(x)</code>: the error nodes of <code>x</code> (e.g., <code>"e_x1"</code>). Their paths
-are chosen with <code>paths_to(x)</code>, and the residual variances beside them
-with <code>labels_of(errors_of(x))</code>.</p></li>
+</ul><p>Error nodes (with <code>residuals = "error"</code> in <code><a href="ob_path_diagram.html">ob_path_diagram()</a></code>):</p><ul><li><p><code>errors_of(x)</code>: the error nodes of <code>x</code> (e.g., <code>"e_x1"</code>).</p></li>
+</ul><p>An error node stands for its variable's residual, and every selector
+takes error nodes as well as variables:</p><ul><li><p><code>paths_from(errors_of(x))</code>: the paths from the error nodes to <code>x</code>
+(<code>paths_to(x)</code> chooses them too, with the other paths to <code>x</code>).</p></li>
+<li><p><code>variances_of(errors_of(x))</code>: the residual variances of <code>x</code>, which are
+drawn as labels beside the error nodes. <code>labels_of()</code> of these, and
+<code>labels_of(errors_of(x))</code>, choose the same labels. In <code><a href="omit.html">omit()</a></code>, they
+are removed and the error nodes kept.</p></li>
+<li><p><code>covariances_of(errors_of(x))</code>: the covariances of <code>x</code> (residual
+covariances, when <code>x</code> has predictors).</p></li>
+<li><p><code>errors_of(errors_of(x))</code>: the error nodes themselves. In <code><a href="omit.html">omit()</a></code>, an
+error node is removed with its path.</p></li>
+<li><p><code>indicators_of()</code>, <code>factors_of()</code>, <code>predictors_of()</code>, <code>outcomes_of()</code>,
+<code>loadings_of()</code>, and <code>paths_to()</code> choose nothing for an error node.</p></li>
 </ul><p>Labels (in <code><a href="restyle.html">restyle()</a></code> only):</p><ul><li><p><code>labels_of(x)</code>: the labels of the variables, connectors, or error
 nodes <code>x</code>, as other selectors give them (e.g.,
 <code>labels_of(loadings_of("visual"))</code>). It is the same as adding
 <code>" label"</code> to each.</p></li>
-</ul><p>Selectors that give variables can be given to any selector (e.g.,
-<code>indicators_of("visual") |&gt; paths_to()</code>), and any selector can be given
-to <code>labels_of()</code>.</p>
+</ul><p>Selectors that give variables or error nodes can be given to any
+selector (e.g., <code>indicators_of("visual") |&gt; paths_to()</code>), and any
+selector can be given to <code>labels_of()</code>.</p>
 <p>An indicator's primary loading is its largest standardized loading
 (<code>std.all</code>, or <code>est</code> without standardized estimates; without estimates,
 its first latent variable in the syntax), the same one that places it in
@@ -220,9 +259,9 @@ chooses primary loadings only, and <code>primary = FALSE</code> cross-loadings o
 
 
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p>names of variables in the diagram, or <code>NULL</code> (the default) for
-all of them. For <code>labels_of()</code>, names of variables or ids of parts,
-which it needs.</p></dd>
+<dd><p>names of variables or error nodes in the diagram, or <code>NULL</code> (the
+default) for all variables. For <code>labels_of()</code>, names of variables or
+ids of parts, which it needs.</p></dd>
 
 
 <dt id="arg-primary">primary<a class="anchor" aria-label="anchor" href="#arg-primary"></a></dt>

@@ -3,12 +3,18 @@
 ob_path_diagram(), keeping everything else, including changes made with
 restyle(), place(), and align_labels(). Removed parts stay removed
 when nodes are moved later. Removing a path from an error node also
-removes the error node and its label. Covariances are redrawn, so that
+removes the error node and its label, and so does choosing the error
+node (e.g., errors_of(&quot;x1&quot;)). Removing the residual variance
+beside an error node (e.g., &quot;e_x1 label&quot;, &quot;error labels&quot;, or
+variances_of(errors_of(&quot;x1&quot;))) keeps the error node and its path. Covariances are redrawn, so that
 they can use a side freed by a removed variance."><meta property="og:description" content="Removes chosen paths, variances, or covariances from a diagram made by
 ob_path_diagram(), keeping everything else, including changes made with
 restyle(), place(), and align_labels(). Removed parts stay removed
 when nodes are moved later. Removing a path from an error node also
-removes the error node and its label. Covariances are redrawn, so that
+removes the error node and its label, and so does choosing the error
+node (e.g., errors_of(&quot;x1&quot;)). Removing the residual variance
+beside an error node (e.g., &quot;e_x1 label&quot;, &quot;error labels&quot;, or
+variances_of(errors_of(&quot;x1&quot;))) keeps the error node and its path. Covariances are redrawn, so that
 they can use a side freed by a removed variance."><meta property="og:image" content="https://wjschne.github.io/ggdiagram/logo.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
@@ -75,7 +81,10 @@ they can use a side freed by a removed variance."><meta property="og:image" cont
 <code><a href="ob_path_diagram.html">ob_path_diagram()</a></code>, keeping everything else, including changes made with
 <code><a href="restyle.html">restyle()</a></code>, <code><a href="place.html">place()</a></code>, and <code><a href="align_labels.html">align_labels()</a></code>. Removed parts stay removed
 when nodes are moved later. Removing a path from an error node also
-removes the error node and its label. Covariances are redrawn, so that
+removes the error node and its label, and so does choosing the error
+node (e.g., <code>errors_of("x1")</code>). Removing the residual variance
+beside an error node (e.g., <code>"e_x1 label"</code>, <code>"error labels"</code>, or
+<code>variances_of(errors_of("x1"))</code>) keeps the error node and its path. Covariances are redrawn, so that
 they can use a side freed by a removed variance.</p>
     </div>
 
@@ -95,7 +104,8 @@ they can use a side freed by a removed variance.</p>
 <dt id="arg-id">id<a class="anchor" aria-label="anchor" href="#arg-id"></a></dt>
 <dd><p>which parts to remove, chosen as in <code><a href="restyle.html">restyle()</a></code>: their <code>id</code>s
 (e.g., <code>"x1 ~~ x1"</code> or <code>"visual ~~ textual"</code>), keywords such as
-<code>"observed variances"</code> or <code>"covariances"</code>, or a
+<code>"observed variances"</code>, <code>"covariances"</code>, or <code>"error labels"</code>,
+<a href="path_selectors.html">path_selectors</a> (e.g., <code>covariances_of("visual")</code>), or a
 &lt;<code><a href="https://dplyr.tidyverse.org/reference/dplyr_tidy_select.html" class="external-link">tidy-select</a></code>&gt; selection of the <code>id</code>s</p></dd>
 
 </dl></div>

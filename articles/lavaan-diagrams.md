@@ -211,7 +211,7 @@ model defines them, and the means and variances are in the units of the
 scores. Fixed values are shown as they are written in the syntax (`1`,
 `0`, `2`), and estimates with two decimals, so the two can be told
 apart. Every occasion loads on both the intercept and the slope, so the
-loadings cross; more room between the layers (`rank_sep`) gives their
+loadings cross; more room between the layers (`layer_sep`) gives their
 labels room.
 
 ``` r
@@ -229,7 +229,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
     fit_growth,
     estimates = "est",
     sep = 0.2,
-    rank_sep = 3.2,
+    layer_sep = 3.2,
     labels = c(
       i = "Intercept",
       s = "Slope",
@@ -338,19 +338,19 @@ Figure 7: Unstandardized estimates with stars, and error nodes
 ### Spacing
 
 Neighboring nodes in a layer are `sep` apart at their edges (0.4 by
-default), and neighboring layers are `rank_sep` apart (2.55), as in
+default), and neighboring layers are `layer_sep` apart (2.55), as in
 [`ob_array()`](https://wjschne.github.io/ggdiagram/reference/ob_array.md)
 and [`place()`](https://wjschne.github.io/ggdiagram/reference/place.md).
 Because these are distances between edges, larger shapes keep the same
 gaps. A layer gets more room where it needs it: where the variances of
 its middle variables go between them, and where the labels of paths
 would crowd. To set the distances between centers instead, give
-`spacing` and `rank_spacing`. That is:
+`spacing` and `layer_spacing`. That is:
 
 - `sep` = distance separating indicators
-- `rank_sep` = distance separating layer
+- `layer_sep` = distance separating layer
 - `spacing` = distance between indicator centers
-- `rank_spacing` = distance between layer centers”
+- `layer_spacing` = distance between layer centers”
 
 Code
 
@@ -365,7 +365,7 @@ ggdiagram() +
   {dg <- ob_path_diagram(
     model,
     sep = 2,
-    rank_sep = 4,
+    layer_sep = 4,
     residuals = "none")} +
   s_distance(
     dg@observed["x1"]@east,
@@ -374,13 +374,13 @@ ggdiagram() +
   s_distance(
     dg@latent["X"]@south,
     dg@observed@bounding_box@north,
-    label = "rank_sep = 4"
+    label = "layer_sep = 4"
   ) +
   s_distance(
     dg@latent["X"]@center,
     dg@observed@bounding_box@center,
     label = paste0(
-      "rank_spacing = ", 
+      "layer_spacing = ", 
       round(distance(dg@latent["X"]@center,
                      dg@observed@bounding_box@center), 2))
   ) |> nudge(3.5) +
@@ -483,7 +483,7 @@ ggdiagram(font_family = my_font, font_size = 11) +
       a = .6,
       b = .3
     ),
-    rank_sep = 2,
+    layer_sep = 2,
     sep = .2
   )} |>
   restyle("latent labels", color = "white", size = 18) |> 
@@ -552,7 +552,7 @@ variance of `Y` turns to the west, so that every path is straight.
 ``` r
 
 ggdiagram(font_family = my_font, font_size = 16) +
-  ob_path_diagram(fit_sem, labels = replace_subscript_text, rank_sep = 3) |>
+  ob_path_diagram(fit_sem, labels = replace_subscript_text, layer_sep = 3) |>
   place("X", from = "Y", where = "above", sep = 4) |>
   arrange_indicators("X", where = "left", sep = 3) |>
   restyle("Y ~~ Y", where = "west")
@@ -907,7 +907,7 @@ ggdiagram(font_family = my_font, font_size = 11.5) +
       vertex_radius = 0.2
     ),
     sep = 0.3,
-    rank_sep = 4
+    layer_sep = 4
   ) |>
   restyle_each(
     factor_colors,
@@ -1013,7 +1013,7 @@ are drawn when they are written in the model syntax (or with
 `intercepts = TRUE`).
 
 In large models, labels of neighboring paths can crowd each other. More
-room (`sep` and `rank_sep`), labels lined up farther along their paths
+room (`sep` and `layer_sep`), labels lined up farther along their paths
 ([`align_labels()`](https://wjschne.github.io/ggdiagram/reference/align_labels.md)),
 a larger figure, or smaller text can help. Very short paths get smaller
 arrowheads so that they are still drawn; to change the size of all
