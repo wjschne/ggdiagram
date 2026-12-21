@@ -1212,14 +1212,64 @@ path_part <- function(maker) {
 #' @keywords internal
 #' @noRd
 path_node <- function(x, v) {
+  # while path_rebuild() makes connectors, the nodes do not change, so each
+  # is made bare once (a connector asks for its nodes several times)
+  cache <- path_node_cache$nodes
+  if (!is.null(cache)) {
+    node <- cache[[v]]
+    if (is.null(node)) {
+      node <- path_node_uncached(x, v)
+      path_node_cache$nodes[[v]] <- node
+    }
+    return(node)
+  }
+  path_node_uncached(x, v)
+}
+
+# the bare nodes of the diagram path_rebuild() is making connectors for
+path_node_cache <- new.env(parent = emptyenv())
+
+path_node_uncached <- function(x, v) {
   if (startsWith(v, "e_") && !(v %in% x@layout$id)) {
-    return(path_bare(x@errors[v]))
+    return(path_bare_of(x@errors, v))
   }
   if (startsWith(v, "1_") && !(v %in% x@layout$id)) {
     return(path_bare(x@intercepts[v]))
   }
   type <- x@layout$type[match(v, x@layout$id)]
-  path_bare(if (type == "latent") x@latent[v] else x@observed[v])
+  path_bare_of(if (type == "latent") x@latent else x@observed, v)
+}
+
+#' path_bare() of the shape with id `v`, made from the shapes' properties
+#' for circles and ellipses rather than from `o[v]`, which makes the whole
+#' styled shape first
+#' @keywords internal
+#' @noRd
+path_bare_of <- function(o, v) {
+  is_ellipse <- S7::S7_inherits(o, ob_ellipse)
+  if (!is_ellipse && !S7::S7_inherits(o, ob_circle)) {
+    return(path_bare(o[v]))
+  }
+  k <- match(v, o@id)
+  if (length(k) != 1 || is.na(k)) {
+    return(path_bare(o[v]))
+  }
+  pick <- \(p) if (length(p) == 1) p else p[k]
+  center <- o@center
+  center <- ob_point(center@x[k], center@y[k])
+  if (is_ellipse) {
+    ob_ellipse(
+      center = center,
+      a = pick(o@a),
+      b = pick(o@b),
+      angle = pick(o@angle),
+      m1 = pick(o@m1),
+      m2 = pick(o@m2),
+      id = o@id[k]
+    )
+  } else {
+    ob_circle(center = center, radius = pick(o@radius), id = o@id[k])
+  }
 }
 
 #' The arguments of a connector that depend on the layout: its nodes, and
@@ -1267,6 +1317,8 @@ path_geometry <- function(x, r, reach = NULL, call = rlang::caller_env()) {
     widened <- !e$free && (e$skipped > 0 || e$crowded)
     theta <- if (e$free) {
       90
+    } else if (e$crowded) {
+      55
     } else if (widened) {
       min(45 + 15 * e$skipped, 75)
     } else {
@@ -1285,8 +1337,6 @@ path_geometry <- function(x, r, reach = NULL, call = rlang::caller_env()) {
       # An arc ignores theta and looseness (and warns). It is drawn between
       # the nodes themselves, as ob_covariance() draws it: on the circle
       # through their centers, cut at their edges. The order of the nodes
-    } else if (e$crowded) {
-      55
       # (from path_cov_ends()) makes it bulge away from the diagram's center.
       NULL
     } else if (widened) {
@@ -1426,6 +1476,7 @@ path_cov_ends <- function(x, r) {
     !is.null(at) && abs(((at - side + 180) %% 360) - 180) < 45
   }, logical(1))
   latent <- lay$type[match(c(a, b), lay$id)] == "latent"
+  skipped <- path_skipped(lay, a, b)
   list(
     a = a,
     b = b,
@@ -1447,7 +1498,6 @@ path_residual_side <- function(x, v) {
   if (!is.null(variance)) {
     where <- variance$settings$where %||% x@outward[[v]]
     if (!S7::S7_inherits(where, ob_angle)) {
-  skipped <- path_skipped(lay, a, b)
       where <- degree(where)
     }
     return(where@degree)
@@ -1527,6 +1577,11 @@ path_rebuild <- function(x, ids, call = rlang::caller_env()) {
   )]
   x <- path_place_intercepts(x, vapply(x@recipes[int_ids], \(r) r$vars, character(1)))
   ids <- union(ids, int_ids)
+  # the nodes stay put while the connectors are made (path_node()); the
+  # cache is dropped when they are done, and restored for an outer rebuild
+  outer_cache <- path_node_cache$nodes
+  path_node_cache$nodes <- list()
+  on.exit(path_node_cache$nodes <- outer_cache, add = TRUE)
   for (part in c("paths", "variances", "covariances")) {
     in_part <- ids[vapply(
       ids,
@@ -1563,6 +1618,7 @@ path_rebuild <- function(x, ids, call = rlang::caller_env()) {
     }
     S7::prop(x, part) <- path_bind(objects)
   }
+  path_node_cache$nodes <- outer_cache
   # rebuilt paths get their labels from their recipes, so line them up again
   path_realign(x, call = call)
 }

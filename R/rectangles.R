@@ -17,6 +17,95 @@ find_side <- function(theta, width = 1, height = 1) {
   side
 }
 
+#' Points on (or beyond) the edges of rectangles at angles, as the columns
+#' for ob_point()
+#'
+#' The arithmetic of `@point_at()` and `@normal_at()`, in plain vectors (they
+#' are called many times, e.g., by `ob_variance()` and `ob_path_diagram()`):
+#' each rectangle's point at `theta` from its center, `distance` beyond its
+#' edge for `@normal_at()`, turned with the rectangle by
+#' `rotate2columnmatrix()` (row by row, so that the rounding is the same),
+#' with the rectangle's styles repeated for its points.
+#' @param self an ob_rectangle
+#' @param theta an ob_angle
+#' @param distance `NULL` for points on the edges, or the distance beyond
+#' @returns a list of columns
+#' @keywords internal
+#' @noRd
+rectangle_edge_columns <- function(self, theta, distance = NULL) {
+  cols <- list(
+    x0 = self@center@x,
+    y0 = self@center@y,
+    width = self@width,
+    height = self@height,
+    angle = self@angle@radian,
+    group = seq(self@length),
+    theta = theta@radian
+  )
+  # recycled as tibble() recycles: length 1 to the others' length
+  n <- max(lengths(cols))
+  bad <- !(lengths(cols) %in% c(1L, n))
+  if (any(bad)) {
+    # let tibble() give its usual error
+    tibble::tibble(!!!cols) # nocov
+  }
+  cols <- lapply(cols, rep_len, length.out = n)
+  rtheta <- cols$theta - cols$angle
+  width <- cols$width
+  height <- cols$height
+  side <- find_side(rtheta, width, height)
+  if (is.null(distance)) {
+    x <- ifelse(
+      side %in% c(1L, 3L),
+      sign(cos(rtheta)) * width / 2,
+      sign(cos(rtheta)) * (height / 2) * abs(cos(rtheta) / sin(rtheta))
+    )
+    y <- ifelse(
+      side %in% c(2L, 4L),
+      sign(sin(rtheta)) * height / 2,
+      sign(sin(rtheta)) * (width / 2) * abs(sin(rtheta) / cos(rtheta))
+    )
+  } else {
+    x <- ifelse(
+      side %in% c(1L, 3L),
+      sign(cos(rtheta)) * (width / 2 + distance),
+      sign(cos(rtheta)) * (height / 2) * abs(cos(rtheta) / sin(rtheta))
+    )
+    y <- ifelse(
+      side %in% c(2L, 4L),
+      sign(sin(rtheta)) * (height / 2 + distance),
+      sign(sin(rtheta)) * (width / 2) * abs(tan(rtheta))
+    )
+  }
+  xy <- vapply(
+    seq_len(n),
+    \(i) {
+      rotate2columnmatrix(matrix(c(x[i], y[i]), nrow = 1), cols$angle[i])[1, ]
+    },
+    numeric(2)
+  )
+  out <- list(
+    group = cols$group,
+    x = unname(xy[1, ] + cols$x0),
+    y = unname(xy[2, ] + cols$y0)
+  )
+  dl <- list(
+    alpha = self@alpha,
+    color = self@color,
+    fill = self@fill,
+    linewidth = self@linewidth,
+    linetype = self@linetype,
+    vertex_radius = self@vertex_radius
+  ) |>
+    get_non_empty_tibble()
+  if (ncol(dl) > 0) {
+    # each rectangle's styles, for each of its points
+    rows <- if (nrow(dl) == 1) rep(1L, n) else cols$group
+    out <- c(out, as.list(dl[rows, , drop = FALSE]))
+  }
+  out
+}
+
 #' @keywords internal
 #' @noRd
 rectangle_side <- S7::new_class(
@@ -272,57 +361,7 @@ rc_props <- list(
         if (!S7::S7_inherits(theta, ob_angle)) {
           theta <- degree(theta)
         }
-        dl <- list(
-          alpha = self@alpha,
-          color = self@color,
-          fill = self@fill,
-          linewidth = self@linewidth,
-          linetype = self@linetype,
-          vertex_radius = self@vertex_radius
-        ) |>
-          get_non_empty_tibble()
-
-        d <- tibble::tibble(
-          x0 = self@center@x,
-          y0 = self@center@y,
-          width = self@width,
-          height = self@height,
-          angle = self@angle@radian,
-          group = seq(self@length),
-          theta = theta@radian
-        ) |>
-          dplyr::mutate(
-            rtheta = theta - angle,
-            side = find_side(rtheta, width, height),
-            x = ifelse(
-              side %in% c(1L, 3L),
-              sign(cos(rtheta)) * (width / 2 + distance),
-              sign(cos(rtheta)) * (height / 2) * abs(cos(rtheta) / sin(rtheta))
-            ),
-            y = ifelse(
-              side %in% c(2L, 4L),
-              sign(sin(rtheta)) * (height / 2 + distance),
-              sign(sin(rtheta)) * (width / 2) * abs(tan(rtheta))
-            )
-          ) |>
-          dplyr::select(group, x, y, angle, x0, y0) |>
-          tidyr::nest(.by = c(group, angle, x0, y0)) |>
-          dplyr::mutate(
-            data = purrr::map2(data, angle, \(dd, aa) {
-              as.matrix(dd) |>
-                rotate2columnmatrix(aa) |>
-                `colnames<-`(c("x", "y")) |>
-                tibble::as_tibble()
-            })
-          ) |>
-          tidyr::unnest(data) |>
-          dplyr::mutate(x = x + x0, y = y + y0) |>
-          dplyr::select(group, x, y) |>
-          tidyr::nest(.by = group) |>
-          dplyr::bind_cols(dl) |>
-          tidyr::unnest(data)
-
-        data2shape(d, ob_point)
+        data2shape(rectangle_edge_columns(self, theta, distance), ob_point)
       }
     }),
     place = pr_place,
@@ -334,57 +373,7 @@ rc_props <- list(
             theta <- degree(theta)
           }
 
-          dl <- list(
-            alpha = self@alpha,
-            color = self@color,
-            fill = self@fill,
-            linewidth = self@linewidth,
-            linetype = self@linetype,
-            vertex_radius = self@vertex_radius
-          ) |>
-            get_non_empty_tibble()
-
-          tibble::tibble(
-            x0 = self@center@x,
-            y0 = self@center@y,
-            width = self@width,
-            height = self@height,
-            angle = self@angle@radian,
-            group = seq(self@length),
-            theta = theta@radian
-          ) |>
-            dplyr::mutate(
-              rtheta = theta - angle,
-              side = find_side(rtheta, width, height),
-              x = ifelse(
-                side %in% c(1L, 3L),
-                sign(cos(rtheta)) * width / 2,
-                sign(cos(rtheta)) *
-                  (height / 2) *
-                  abs(cos(rtheta) / sin(rtheta))
-              ),
-              y = ifelse(
-                side %in% c(2L, 4L),
-                sign(sin(rtheta)) * height / 2,
-                sign(sin(rtheta)) * (width / 2) * abs(sin(rtheta) / cos(rtheta))
-              )
-            ) |>
-            dplyr::select(group, x, y, angle, x0, y0) |>
-            tidyr::nest(.by = c(group, angle, x0, y0)) |>
-            dplyr::mutate(
-              data = purrr::map2(data, angle, \(dd, aa) {
-                as.matrix(dd) |>
-                  rotate2columnmatrix(aa) |>
-                  `colnames<-`(c("x", "y")) |>
-                  tibble::as_tibble()
-              })
-            ) |>
-            tidyr::unnest(data) |>
-            dplyr::mutate(x = x + x0, y = y + y0) |>
-            dplyr::select(group, x, y) |>
-            tidyr::nest(.by = group) |>
-            dplyr::bind_cols(dl) |>
-            tidyr::unnest(data) |>
+          rectangle_edge_columns(self, theta) |>
             data2shape(ob_point) |>
             # styles given here (e.g., color = "red") win
             (\(p) rlang::inject(set_props(p, !!!rlang::list2(...))))()
