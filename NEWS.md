@@ -180,7 +180,7 @@
 
 ## Dependency changes
 
-* Now requires cli >= 3.6.0.
+* Now requires cli >= 3.6.0 and S7 >= 1.0.1. With older versions of S7, some styles and shapes fail to build.
 * Now imports compiler, gridtext, and tidyselect. gridtext and tidyselect were already installed with ggtext and dplyr, and compiler comes with R.
 * Now suggests svglite and vdiffr, for the visual tests.
 
