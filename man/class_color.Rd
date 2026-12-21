@@ -49,9 +49,9 @@ mycolor@darken(0.5)
 \describe{
 \item{\code{@transparentize}}{function to return the color with a new transparency (i.e., alpha)}
 
-\item{\code{@lighten}}{function to return a lighter color}
+\item{\code{@lighten}}{function to return a lighter color by mixing it with white. Its \code{amount} (default 0.2) is the share of white, from 0 (the color itself) to 1 (white). On a white background, \verb{@lighten(a)} looks like \verb{@transparentize(1 - a)} but is solid.}
 
-\item{\code{@darken}}{function to return a darker color}
+\item{\code{@darken}}{function to return a darker color by mixing it with black. Its \code{amount} (default 0.2) is the share of black, from 0 (the color itself) to 1 (black).}
 
 \item{\code{@red}}{Gets or sets red component of rgb color}
 

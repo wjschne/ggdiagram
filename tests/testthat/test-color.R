@@ -139,9 +139,21 @@ test_that("class_color: lighten returns class_color", {
   expect_s3_class(cc@lighten(0.2), "ggdiagram::class_color")
 })
 
-test_that("class_color: lighten(0) returns white", {
+test_that("class_color: lighten's amount is the share of white", {
   cc <- class_color("blue")
-  expect_identical(cc@lighten(0)@color, "#FFFFFFFF")
+  expect_identical(cc@lighten(0)@color, cc@color)
+  expect_identical(cc@lighten(1)@color, "#FFFFFFFF")
+  # a larger amount is lighter, as a larger amount in darken is darker
+  s <- cc@lighten(c(0.2, 0.5, 0.8))@saturation
+  expect_true(all(diff(s) < 0))
+  expect_true(all(diff(cc@darken(c(0.2, 0.5, 0.8))@brightness) < 0))
+  # on white, lighten(a) matches transparentize(1 - a)
+  over_white <- 0.3 * grDevices::col2rgb("blue")[, 1] + 0.7 * 255
+  expect_equal(
+    unname(grDevices::col2rgb(cc@lighten(0.7)@color)[, 1]),
+    unname(over_white),
+    tolerance = 0.02
+  )
 })
 
 test_that("class_color: darken returns class_color with lower brightness", {

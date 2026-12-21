@@ -4,8 +4,8 @@
 #' Useful for manipulating colors in R.
 #' @param color character (R color or hex code)
 #' @prop transparentize function to return the color with a new transparency (i.e., alpha)
-#' @prop lighten function to return a lighter color
-#' @prop darken function to return a darker color
+#' @prop lighten function to return a lighter color by mixing it with white. Its `amount` (default 0.2) is the share of white, from 0 (the color itself) to 1 (white). On a white background, `@lighten(a)` looks like `@transparentize(1 - a)` but is solid.
+#' @prop darken function to return a darker color by mixing it with black. Its `amount` (default 0.2) is the share of black, from 0 (the color itself) to 1 (black).
 #' @param hue get or set the hue of a color (i.e., the h in the hsv model)
 #' @param saturation get or set the saturation of a color (i.e., the s in the hsv model)
 #' @param brightness get or set the brightness of a color (i.e., the v in the hsv model)
@@ -55,12 +55,16 @@ class_color <- S7::new_class(
       class = S7::class_function,
       getter = function(self) {
         \(amount = 0.2) {
+          # amount is the share of white, as it is the share of black in
+          # @darken(); tinter::lighten() takes the share of the color kept
           tibble::tibble(amount = amount, x = c(self)) |>
             purrr::pmap(\(amount, x) {
               if (amount == 0) {
-                return("#FFFFFF")
+                x
+              } else if (amount == 1) {
+                "#FFFFFF"
               } else {
-                tinter::lighten(x = x, amount = amount)
+                tinter::lighten(x = x, amount = 1 - amount)
               }
             }) |>
             unlist() |>

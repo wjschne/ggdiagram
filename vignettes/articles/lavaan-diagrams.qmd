@@ -722,7 +722,7 @@ ggdiagram(font_family = my_font, font_size = 11.5) +
   ) |>
   restyle_each(factor_colors, 
                c(.y, indicators_of(.y)), 
-               fill = .x@lighten(0.2)) |>
+               fill = .x@lighten(0.8)) |>
   restyle("observed variances", theta = 75, looseness = 1.4) |>
   restyle("latent labels", fontface = "bold", size = 18) |>
   restyle("observed labels", lineheight = 0.95) |> 
