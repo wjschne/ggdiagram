@@ -1,16 +1,16 @@
 ---
 title: "Paths"
 knitr:
-  opts_chunk: 
+  opts_chunk:
     collapse: true
     comment: '#>'
     dev: ragg_png
-format: 
+format:
   html:
     toc: true
     html-math-method: katex
-    fig-width:  7
-    fig-height: 7
+    fig-width: 6
+    fig-height: 6
 vignette: >
   %\VignetteIndexEntry{paths}
   %\VignetteEngine{quarto::html}
@@ -33,161 +33,302 @@ theme_set(
 )
 ```
 
-## Base Plot
+A path is a line through a series of points, turning at each one. Where a [segment](segments.html) joins two points, a path can join any number, so it draws zigzags, routes around other shapes, and, with points close enough together, smooth curves. Paths carry the same arrowheads, labels, and color gradients as segments, and `connect()` makes them for arrows with right-angle bends. Braces and the curves of functions are drawn as paths too, and they have sections of their own at the end of this article.
 
-As in the [points](points.html) article, the plots keep a grid:
+# Setup
+
+As in the [points](points.html) and [segments](segments.html) articles, the plots keep a grid:
 
 ```{r}
 #| label: setup
 library(ggdiagram)
 library(ggplot2)
-# my_colors <- viridis::viridis(2, begin = .25, end = .5)
-my_colors <- c("#3B528B", "#21908C")
+
+my_colors <- c("#2B748E", "#A41E35", "#AD7422")
 
 bp <- ggdiagram(font_family = my_font, font_size = 16, theme_function = theme_minimal) +
   scale_x_continuous(limits = c(-4, 4)) +
   scale_y_continuous(limits = c(-4, 4))
 ```
 
-# Paths
+# Making paths
 
-The `path` function creates an object that connects points along a path.
+`ob_path()` makes a path from an `ob_point` object with two or more points. The path runs through them in order:
 
 ```{r}
 #| label: fig-path
-#| fig-cap: Plotting a path.
-p <- ob_point(c(-4,-3,4), c(0,-2, 0), color = "dodgerblue")
-bp + 
-  ob_path(p) +
-  p
+#| fig-cap: A path through four points
+#| fig-alt: A zigzag line from (-3, -2) up to (-1, 2), down to (1, -2), and up to (3, 2), with a point at each corner.
+zigzag <- ob_point(c(-3, -1, 1, 3), c(-2, 2, -2, 2))
+
+bp +
+  ob_path(zigzag) +
+  zigzag
 ```
 
+To end a path where it started, repeat the first point at the end:
 
-# Path Labels
+```{r}
+#| label: fig-closed
+#| fig-cap: A closed path
+#| fig-alt: A triangle outline with corners at (-3, -2), (0, 3), and (3, -2).
+triangle <- ob_point(c(-3, 0, 3), c(-2, 3, -2))
 
-The label of a path is created with `geomtextpath::geom_labelpath`, and thus will curve if the path is curved.
+bp +
+  ob_path(triangle[c(1, 2, 3, 1)], color = my_colors[1], linewidth = 1)
+```
 
+A closed path is only an outline. For a shape with a fill, use `ob_polygon()` (see the [polygons](polygons.html) article).
+
+# Many paths at once
+
+One `ob_path` can hold many paths. Give `ob_path()` a list of `ob_point` objects, one per path. Styles and labels with one value per path are matched to the paths in order:
+
+```{r}
+#| label: fig-many
+#| fig-cap: Three paths made with one call
+#| fig-alt: Three zigzag lines stacked one above the other, in blue, red, and gold.
+zigzags <- list(
+  zigzag * 0.5 + ob_point(0, 2.5),
+  zigzag * 0.5,
+  zigzag * 0.5 + ob_point(0, -2.5)
+)
+
+bp +
+  ob_path(zigzags, color = my_colors, linewidth = 1)
+```
+
+# Smooth curves
+
+A path through points close together looks smooth. Here a path runs through 81 points of an S-shaped curve:
+
+```{r}
+#| label: fig-curve
+#| fig-cap: A path through 81 points of an S-shaped curve
+#| fig-alt: An S-shaped curve rising from the lower left corner of the plot to the upper right corner, steepest in the middle.
+x <- seq(-4, 4, 0.1)
+s_curve <- ob_point(x, pnorm(x) * 8 - 4)
+
+bp +
+  ob_path(s_curve, color = my_colors[1], linewidth = 1)
+```
+
+When the curve comes from a function, `ob_function()` finds the points itself (see [Functions](#functions) below).
+
+# Points along a path
+
+`@midpoint()` finds a point along a path. As with segments, `position` runs from 0 at the start to 1 at the end, and it is a share of the path's whole length, not of its number of points:
+
+```{r}
+#| label: fig-midpoint
+#| fig-cap: Points at positions 0, 0.25, 0.5, 0.75, and 1 along a path
+#| fig-alt: The zigzag path, with labeled points at its start, its end, and a quarter, half, and three quarters of the way along it; the halfway point is at the middle of the second leg.
+positions <- c(0, 0.25, 0.5, 0.75, 1)
+zigzag_path <- ob_path(zigzag)
+
+bp +
+  zigzag_path +
+  zigzag_path@midpoint(positions)@label(
+    label = as.character(positions),
+    plot_point = TRUE,
+    color = my_colors[2],
+    fill = NA,
+    polar_just = ob_polar(degree(0), 1.5)
+  )
+```
+
+# Arrows
+
+`arrow_head` and `arrow_fins` put an arrowhead at the end of a path and fins at its start, and `resect` shortens the path at both ends, in millimeters. These work as they do on [segments](segments.html#arrows). A path makes an arrow that goes around something in its way:
+
+```{r}
+#| label: fig-arrow
+#| fig-cap: An arrow that goes around a circle
+#| fig-alt: Two small squares, A at the left and B at the right, with a circle between them; an arrow leaves the top of A, runs up, across above the circle, and down into the top of B.
+#| fig-height: 4
+a <- ob_rectangle(ob_point(-3, -1), width = 1, height = 1, label = "A")
+b <- ob_rectangle(ob_point(3, -1), width = 1, height = 1, label = "B")
+obstacle <- ob_circle(ob_point(0, -1), radius = 1, fill = "gray90", color = NA)
+
+route <- bind(c(
+  a@north,
+  a@north + ob_point(0, 2),
+  b@north + ob_point(0, 2),
+  b@north
+))
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  obstacle +
+  a +
+  b +
+  ob_path(
+    route,
+    arrow_head = arrowhead(),
+    resect = 1,
+    color = my_colors[1],
+    linewidth = 1
+  )
+```
+
+# Elbow connectors
+
+`connect()` draws an arrow from the edge of one shape to the edge of another. With `route`, the arrow runs in horizontal (h) and vertical (v) legs, as in flowcharts, and the result is a path. `"hv"` runs across and then up or down, with one corner, and `"vh"` runs up or down and then across. `"hvh"` turns twice, with its vertical leg halfway between the shapes, and `"vhv"` turns twice, with its horizontal leg halfway between them:
+
+```{r}
+#| label: fig-routes
+#| fig-cap: The four elbow routes of `connect()`
+#| fig-alt: Four pairs of boxes, A at the upper left and B at the lower right of each quarter of the plot, joined by arrows with right-angle bends; each pair is labeled above A with its route, hv, vh, hvh, or vhv.
+box <- redefault(ob_rectangle, width = 1, height = 0.7, color = my_colors[1])
+centers <- ob_point(c(-2, 2, -2, 2), c(2, 2, -2, -2))
+from <- box(centers + ob_point(-1.1, 0.9), label = "A")
+to <- box(centers + ob_point(1.1, -0.9), label = "B")
+routes <- c("hv", "vh", "hvh", "vhv")
+
+bp +
+  from +
+  to +
+  connect(from[1], to[1], route = routes[1], resect = 1) +
+  connect(from[2], to[2], route = routes[2], resect = 1) +
+  connect(from[3], to[3], route = routes[3], resect = 1) +
+  connect(from[4], to[4], route = routes[4], resect = 1) +
+  ob_label(routes, centers + ob_point(-1.1, 1.6), color = my_colors[2])
+```
+
+Labels on elbow connectors are level unless `label_sloped = TRUE`. `vertex_radius` rounds the corners into quarter circles of that radius, in plot units:
+
+```{r}
+#| label: fig-vertexradius
+#| fig-cap: An elbow connector with rounded corners
+#| fig-alt: Box A at the upper left and box B at the lower right, joined by an arrow that runs down from A, turns right along a rounded corner, runs across, and turns down along another rounded corner into the top of B.
+#| fig-height: 4
+a2 <- box(ob_point(-2.5, 1), label = "A")
+b2 <- box(ob_point(2.5, -1), label = "B")
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  a2 +
+  b2 +
+  connect(a2, b2, route = "vhv", vertex_radius = 0.4, resect = 1)
+```
+
+# Labels
+
+A path's label is set along the path, so it bends where the path bends:
 
 ```{r}
 #| label: fig-pathlabel
-#| fig-cap: A path with a curved label
-p_curve <- tibble::tibble(x = seq(-4, 4, 0.1), 
-                  y = (pnorm(x) * 8 - 4)) |>
-  ob_point()
-
-
-
+#| fig-cap: A label that curves along a path
+#| fig-alt: The S-shaped curve, with the sentence "A path label will curve along the path." written just above it, following its bends.
 bp +
   ob_path(
-    p = p_curve,
+    s_curve,
     label = ob_label(
       "A path label will curve along the path.",
       vjust = -0.1,
       size = 20,
-      color = "dodgerblue4"
+      color = my_colors[1]
     ),
-    arrowhead_length = 8,
     arrow_head = arrowhead()
   )
-
-
 ```
 
-You can control the position of the path label with either the label's `position` or `hjust` properties. 
+The label is halfway along the path by default. The label's `position` moves it, from 0 at the start to 1 at the end:
 
 ```{r}
 #| label: fig-labelposition
-#| fig-cap: A path with a curved label at position .1
+#| fig-cap: A label at position 0.1
+#| fig-alt: The S-shaped curve, with a short label near its lower left end, curving with it.
 bp +
   ob_path(
-    p = p_curve,
+    s_curve,
     label = ob_label(
-      "A path label will curve along the path.",
+      "Near the start",
       vjust = -0.1,
       size = 20,
-      color = "dodgerblue4",
+      color = my_colors[1],
       position = 0.1
     ),
-    arrowhead_length = 8,
     arrow_head = arrowhead()
   )
 ```
 
-
-# Multiple paths
-
-To create multiple paths at once, specify a list or vector of point objects.
+A label set along a path bends at every corner, which is hard to read on a zigzag. With `label_sloped = FALSE`, the label is level, at the same place along the path:
 
 ```{r}
-#| label: fig-multiplepath
-#| fig-cap: Multiple paths
+#| label: fig-labellevel
+#| fig-cap: A level label on a zigzag path
+#| fig-alt: The zigzag path with a level label reading "halfway" at its middle, where the second leg crosses the center of the plot.
 bp +
-  ob_path(c(p_curve, 
-         p_curve * 0.5 + ob_point(2,-2),
-         p_curve * 0.5 + ob_point(-2,2)), 
-       color = c("orchid4",
-                 "dodgerblue3",
-                 "firebrick4"),
-       label = c(".52", ".42", ".61"))
+  ob_path(zigzag, label = "halfway", label_sloped = FALSE)
 ```
 
-# Color Gradients
-
-It is possible to create color gradients along a path with the `gradient` parameter. The gradient runs in a straight line from the first point to the last point of the path, so it follows the path closely only when the path does not double back on itself.
-
-You can use a vector of two or more colors.
+When one `ob_path` holds several paths, give one label per path. Here each path's middle leg is level, so the labels at the default position are level too:
 
 ```{r}
-#| label: fig-pathgradient
-#| fig-cap: Color Gradients
-ggdiagram() +
-  ob_path(
-    p_curve, 
-    gradient = c("red", "yellow", "blue"),
-    linewidth = 3)
+#| label: fig-labels
+#| fig-cap: Labels on three paths
+#| fig-alt: Three nested arches, in blue, red, and gold, each rising from the bottom of the plot to a flat top; the flat tops are labeled .52, .42, and .61.
+arch <- ob_point(c(-1, -0.5, 0.5, 1), c(0, 1, 1, 0))
+arches <- list(
+  arch * 3 + ob_point(0, -3),
+  arch * 2 + ob_point(0, -3),
+  arch * 1 + ob_point(0, -3)
+)
+
+bp +
+  ob_path(arches, color = my_colors, label = c(".52", ".42", ".61"))
 ```
 
-The colors can come from any palette function (here, with some transparency).
+# Color gradients
+
+`gradient` changes the color of a path from its start to its end. It takes 2 or more colors. The gradient runs in a straight line from the first point of the path to the last, so it follows the path closely only when the path does not double back on itself.
 
 ```{r}
-#| label: fig-pathgradient2
-#| fig-cap: Color Gradients with a function
-ggdiagram() +
+#| label: fig-gradient
+#| fig-cap: A path that changes color from start to end
+#| fig-alt: The S-shaped curve drawn thick, changing from blue at the lower left through gold to red at the upper right.
+bp +
   ob_path(
-    p_curve, 
-    gradient = viridis::viridis(10, alpha = .5),
-    linewidth = 3)
+    s_curve,
+    gradient = my_colors[c(1, 3, 2)],
+    linewidth = 3
+  )
+```
+
+The colors can come from any palette function, here with some transparency:
+
+```{r}
+#| label: fig-gradient2
+#| fig-cap: A gradient from a palette function
+#| fig-alt: The S-shaped curve drawn thick and partly transparent, changing from dark purple at the lower left through green to yellow at the upper right.
+bp +
+  ob_path(
+    s_curve,
+    gradient = viridis::viridis(10, alpha = 0.5),
+    linewidth = 3
+  )
 ```
 
 # Braces
 
-A brace (`ob_brace`) is a curly bracket between two points. It is drawn as a path, so it takes the same line styles (e.g., `color`, `linewidth`, and `linetype`).
+A brace (`ob_brace()`) is a curly bracket between two points. It is drawn as a path, so it takes the same line styles (e.g., `color`, `linewidth`, and `linetype`).
 
 The tip of the brace points to the left of the direction from the first point to the second. A brace from left to right points up, and a brace from right to left points down. The `depth` argument sets how far the tip sticks out from the line between the points (0.25 by default). A negative depth points the brace the other way.
 
 ```{r}
 #| label: fig-brace
 #| fig-cap: Braces point to the left of the direction from the first point to the second.
+#| fig-alt: Four points, two on a horizontal line and two on a vertical line. Between each pair are two braces, a shallow blue one from the first point to the second and a deeper red one back again, pointing opposite ways.
 p1 <- ob_point(-2, -2)
 p2 <- ob_point(2, -2)
 p3 <- ob_point(0, 3)
 p4 <- ob_point(0, -1)
 
 bp +
-  ob_brace(p1, p2, color = my_colors[1], offset = .2) +
-  ob_brace(p2,
-           p1,
-           depth = .75,
-           color = my_colors[2],
-           offset = .2) +
-  ob_brace(p3, p4, color = my_colors[1], offset = .2) +
-  ob_brace(p4,
-           p3,
-           depth = .75,
-           color = my_colors[2],
-           offset = .2) +
+  ob_brace(p1, p2, color = my_colors[1], offset = 0.2) +
+  ob_brace(p2, p1, depth = 0.75, color = my_colors[2], offset = 0.2) +
+  ob_brace(p3, p4, color = my_colors[1], offset = 0.2) +
+  ob_brace(p4, p3, depth = 0.75, color = my_colors[2], offset = 0.2) +
   bind(c(p1, p2, p3, p4))
-
 ```
 
 The tip is in the middle of the brace unless `position` moves it, from 0 (at the first point) to 1 (at the second).
@@ -195,6 +336,7 @@ The tip is in the middle of the brace unless `position` moves it, from 0 (at the
 ```{r}
 #| label: fig-braceposition
 #| fig-cap: The position of the tip along the brace
+#| fig-alt: Three horizontal braces, one above the next, with tips a tenth, half, and four fifths of the way from left to right, each labeled with its position.
 #| fig-height: 5
 tip_position <- c(0.1, 0.5, 0.8)
 
@@ -212,6 +354,7 @@ The tip splits a brace into two sections, each made of two quarter ellipses with
 ```{r}
 #| label: fig-bracecurvature
 #| fig-cap: Lower curvature leaves more of the brace straight, and 0 makes a square brace.
+#| fig-alt: Four horizontal braces, one above the next, labeled curvature = 0, 0.25, 0.5, and 1; the lowest has square corners, and each one above has rounder, wider curls.
 #| fig-height: 5
 brace_curvature <- c(0, 0.25, 0.5, 1)
 
@@ -231,6 +374,7 @@ Because `curvature` is a proportion, longer braces have wider curls. To keep the
 ```{r}
 #| label: fig-braceradius
 #| fig-cap: With a fixed radius, braces of any length have the same curls.
+#| fig-alt: Three horizontal braces of different lengths, the longest at the bottom and the shortest at the top, all with curls of the same size.
 #| fig-height: 5
 bp +
   ob_brace(
@@ -247,6 +391,7 @@ With `pointed = FALSE`, the brace has no tip: it is a bracket with one quarter e
 ```{r}
 #| label: fig-bracepointed
 #| fig-cap: Braces without a tip are brackets.
+#| fig-alt: Three horizontal braces, labeled pointed at the bottom, then not pointed with curvature 0.5, a bracket with rounded ends, and not pointed with curvature 0, a bracket with square ends.
 #| fig-height: 5
 bp +
   ob_brace(
@@ -269,36 +414,37 @@ The braces start and end at the corners of the indicators, and `offset` moves ea
 ```{r}
 #| label: fig-bracegroup
 #| fig-cap: A brace grouping the indicators of a latent variable
+#| fig-alt: Three squares in a row labeled X1, X2, and X3, with a blue brace above them pointing up and a red brace below them labeled Indicators; a circle labeled X above the squares has an arrow to the tip of the upper brace.
 #| fig-height: 6
+indicators <- ob_rectangle() |>
+  ob_array(3, label = paste0("*X*~", 1:3, "~"), color = my_colors[1])
 
-ggdiagram(my_font, font_size = 16) +
-  {indicators <- ob_rectangle() |> 
-  ob_array(3,
-  label = paste0("*X*~", 1:3, "~"),
-  color = my_colors[1]
-)} +
-  {indicator_brace <- ob_brace(
+indicator_brace <- ob_brace(
   indicators[1]@northwest,
   indicators[3]@northeast,
   depth = 0.4,
   offset = 0.2,
-  curvature = .25,
+  curvature = 0.25,
   color = my_colors[1]
-)} +
-  {span_brace <- ob_brace(
+)
+
+span_brace <- ob_brace(
   indicators[3]@southeast,
   indicators[1]@southwest,
   offset = 0.2,
-  curvature = .25,
+  curvature = 0.25,
   label = "Indicators",
   color = my_colors[2]
-)} +
-  {latent <- ob_circle(
-  radius = 1,
-  label = "*X*",
-  color = my_colors[1]
-) |> 
-  place(indicators[2], "above", 1.5)} +
+)
+
+latent <- ob_circle(radius = 1, label = "*X*", color = my_colors[1]) |>
+  place(indicators[2], "above", 1.5)
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  indicators +
+  indicator_brace +
+  span_brace +
+  latent +
   connect(latent, indicator_brace, resect = 2, color = my_colors[1])
 ```
 
@@ -309,10 +455,11 @@ ggdiagram(my_font, font_size = 16) +
 ```{r}
 #| label: fig-function
 #| fig-cap: The curve of a function
+#| fig-alt: A cubic curve that rises from the lower left, peaks, dips, and rises again to the upper right, labeled y = x cubed over 4 minus x.
 bp +
   ob_function(
     \(x) x ^ 3 / 4 - x,
-    xlim = c(-3.5, 3.5),
+    xlim = c(-3, 3),
     label = "*y* = *x*^3^/4 &minus; *x*",
     color = my_colors[1]
   )
@@ -325,6 +472,7 @@ The `@point_at()` function gives the point of the curve at the function's own *x
 ```{r}
 #| label: fig-functiondensity
 #| fig-cap: A normal density with a shaded tail
+#| fig-alt: A bell curve centered at the bottom middle of the plot, with the region under its right tail shaded red, a vertical line at the start of the shaded region labeled z = 1.645, and the label 5% beside the tail.
 nd <- ob_function(
   dnorm,
   xlim = c(-4, 4),
@@ -349,6 +497,7 @@ Because a curve can be placed and turned, it can be part of a larger diagram. He
 ```{r}
 #| label: fig-functionregression
 #| fig-cap: Normal distributions of *Y* around a regression line
+#| fig-alt: A rising red regression line with three blue bell curves standing sideways on it, at the left, middle, and right, each centered on the line and bulging to the right, with a dotted vertical axis through each.
 x0 <- c(-2.5, 0, 2.5)
 y0 <- 0.6 * x0
 
