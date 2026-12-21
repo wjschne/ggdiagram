@@ -196,7 +196,5 @@ done <- ob_label("Done", center = ob_point(3, 0), fill = "lightblue",
 ggdiagram() +
   start + step + done +
   connect(start, step) +
-  connect_elbow(step, done) +
-  # room for the labels' text, which the plot's limits do not include
-  ggplot2::expand_limits(x = c(-1.2, 3.5))
+  connect_elbow(step, done)
 }

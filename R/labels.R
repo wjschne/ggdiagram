@@ -861,3 +861,199 @@ label_end_props <- list(
     }
   )
 )
+
+# Room for labels in the plot ----
+
+# A plot's limits come from the points of its layers, so a label's text,
+# which has no size in data units, could run off the figure. ggdiagram()
+# draws with CoordDiagram, a coord_equal() that measures the boxes of its
+# labels (in mm, on the device the plot is being drawn on) when the plot is
+# built, and widens the limits until each box fits.
+
+# columns of a label layer's data that carry what its box is measured with
+label_box_columns <- c("label_box_padding", "label_box_margin")
+
+#' The boxes (mm) of the labels in a plot's layers, measured on the current
+#' device, beside their points
+#'
+#' @param data the layers' data, as a coord's `setup_params()` gets it
+#' @returns `NULL`, or a data frame with each label's point (`x`, `y`) and
+#'   how far its box reaches from it (mm) to the `left`, `right`, `down`,
+#'   and `up`
+#' @keywords internal
+#' @noRd
+label_boxes_mm <- function(data) {
+  labeled <- Filter(\(d) is.data.frame(d) && "label_box_padding" %in% names(d), data)
+  if (length(labeled) == 0 || grDevices::dev.cur() == 1) {
+    return(NULL)
+  }
+  defaults <- ggtext::GeomRichText$default_aes
+  default_of <- function(name) {
+    v <- defaults[[name]]
+    # ggplot2 4.0 defaults can refer to the theme (from_theme()); ggdiagram()
+    # sets the font size and family itself
+    if (is.numeric(v) || is.character(v)) v else NULL
+  }
+  boxes <- purrr::map(labeled, \(d) {
+    n <- nrow(d)
+    col <- function(name, default) {
+      v <- d[[name]] %||% default_of(name) %||% default
+      rep_len(v, n)
+    }
+    label <- as.character(col("label", ""))
+    size <- as.numeric(col("size", 11 / ggplot2::.pt))
+    family <- as.character(col("family", ""))
+    fontface <- col("fontface", 1)
+    lineheight <- as.numeric(col("lineheight", 1.2))
+    hjust <- purrr::map_dbl(col("hjust", 0.5), just_number)
+    vjust <- purrr::map_dbl(col("vjust", 0.5), just_number)
+    angle <- as.numeric(col("angle", 0))
+    angle[is.na(angle)] <- 0
+    pad <- d$label_box_padding
+    mar <- d$label_box_margin
+    wh <- purrr::map(seq_len(n), \(i) {
+      if (is.na(label[i]) || !nzchar(label[i])) {
+        return(c(0, 0))
+      }
+      g <- gridtext::richtext_grob(
+        label[i],
+        padding = pad[[i]] %||% grid::unit(c(0.25, 0.25, 0.25, 0.25), "lines"),
+        margin = mar[[i]] %||% grid::unit(c(0, 0, 0, 0), "lines"),
+        gp = grid::gpar(
+          fontsize = size[i] * ggplot2::.pt,
+          fontfamily = family[i],
+          fontface = fontface[i],
+          lineheight = lineheight[i]
+        )
+      )
+      c(
+        grid::convertWidth(grid::grobWidth(g), "mm", valueOnly = TRUE),
+        grid::convertHeight(grid::grobHeight(g), "mm", valueOnly = TRUE)
+      )
+    })
+    w <- purrr::map_dbl(wh, 1)
+    h <- purrr::map_dbl(wh, 2)
+    # the corners of each box around its point, turned with the label
+    a <- angle * pi / 180
+    corner <- function(cx, cy) {
+      list(x = cx * cos(a) - cy * sin(a), y = cx * sin(a) + cy * cos(a))
+    }
+    cs <- list(
+      corner(-hjust * w, -vjust * h),
+      corner((1 - hjust) * w, -vjust * h),
+      corner(-hjust * w, (1 - vjust) * h),
+      corner((1 - hjust) * w, (1 - vjust) * h)
+    )
+    xs <- do.call(cbind, purrr::map(cs, "x"))
+    ys <- do.call(cbind, purrr::map(cs, "y"))
+    data.frame(
+      x = d$x,
+      y = d$y,
+      left = pmax(0, -apply(xs, 1, min)),
+      right = pmax(0, apply(xs, 1, max)),
+      down = pmax(0, -apply(ys, 1, min)),
+      up = pmax(0, apply(ys, 1, max))
+    )
+  })
+  boxes <- do.call(rbind, boxes)
+  boxes <- boxes[is.finite(boxes$x) & is.finite(boxes$y), , drop = FALSE]
+  if (nrow(boxes) == 0) NULL else boxes
+}
+
+#' Limits that leave room for labels' boxes
+#'
+#' The panel's size is taken as the device's, less ggdiagram's margins. With
+#' equal scales, a data unit is as many mm as the panel's width (or height)
+#' over the expanded range that fills it; widening the limits shrinks the
+#' unit, so they are widened again until every box fits.
+#' @param x,y the ranges of the data (without expansion)
+#' @param boxes from label_boxes_mm()
+#' @param ratio the coord's aspect ratio (y units per x unit)
+#' @param expand the share of the range added on each side (ggplot2's 5%)
+#' @returns `NULL` if the boxes fit, else a list of `x` and `y` limits
+#' @keywords internal
+#' @noRd
+label_room_limits <- function(x, y, boxes, ratio = 1, expand = 0.05,
+                              panel = grDevices::dev.size("in") * 25.4 - 2 * 5.5 / ggplot2::.pt) {
+  if (is.null(boxes) || any(!is.finite(c(x, y))) || any(panel <= 0)) {
+    return(NULL)
+  }
+  lim_x <- x
+  lim_y <- y
+  for (k in 1:20) {
+    span_x <- max(diff(lim_x), 1e-9) * (1 + 2 * expand)
+    span_y <- max(diff(lim_y), 1e-9) * (1 + 2 * expand)
+    # mm per x unit; a y unit is `ratio` x units on screen
+    s <- min(panel[1] / span_x, panel[2] / (span_y * ratio))
+    new_x <- c(
+      min(x[1], boxes$x - boxes$left / s),
+      max(x[2], boxes$x + boxes$right / s)
+    )
+    new_y <- c(
+      min(y[1], boxes$y - boxes$down / (s * ratio)),
+      max(y[2], boxes$y + boxes$up / (s * ratio))
+    )
+    done <- max(abs(c(new_x - lim_x, new_y - lim_y))) < 1e-6 * max(span_x, span_y)
+    lim_x <- new_x
+    lim_y <- new_y
+    if (done) {
+      break
+    }
+  }
+  if (isTRUE(all.equal(c(lim_x, lim_y), c(x, y)))) {
+    return(NULL)
+  }
+  list(x = lim_x, y = lim_y)
+}
+
+#' The coord ggdiagram() draws with: coord_equal(), with room for labels
+#' @keywords internal
+#' @noRd
+CoordDiagram <- ggplot2::ggproto(
+  "CoordDiagram",
+  ggplot2::CoordCartesian,
+  setup_params = function(self, data) {
+    params <- ggplot2::ggproto_parent(ggplot2::CoordCartesian, self)$setup_params(data)
+    params$label_boxes <- label_boxes_mm(data)
+    params
+  },
+  setup_panel_params = function(self, scale_x, scale_y, params = list()) {
+    parent <- ggplot2::ggproto_parent(ggplot2::CoordCartesian, self)
+    room <- NULL
+    if (
+      !is.null(params$label_boxes) &&
+        is.null(self$limits$x) && is.null(self$limits$y) &&
+        scale_x$is_discrete() == FALSE && scale_y$is_discrete() == FALSE
+    ) {
+      room <- label_room_limits(
+        scale_x$dimension(),
+        scale_y$dimension(),
+        params$label_boxes,
+        ratio = self$ratio
+      )
+    }
+    if (is.null(room)) {
+      return(parent$setup_panel_params(scale_x, scale_y, params))
+    }
+    widened <- ggplot2::ggproto(NULL, self, limits = room)
+    ggplot2::ggproto_parent(ggplot2::CoordCartesian, widened)$setup_panel_params(
+      scale_x, scale_y, params
+    )
+  }
+)
+
+#' A coord_equal() that leaves room for labels
+#' @keywords internal
+#' @noRd
+coord_diagram <- function(clip = "off") {
+  ggplot2::ggproto(
+    NULL,
+    CoordDiagram,
+    limits = list(x = NULL, y = NULL),
+    reverse = "none",
+    expand = TRUE,
+    default = FALSE,
+    clip = clip,
+    ratio = 1
+  )
+}

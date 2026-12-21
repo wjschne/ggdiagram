@@ -628,6 +628,14 @@ S7::method(update_ggplot, list(has_style, class_ggplot)) <-
 #' @keywords internal
 make_geom_helper <- function(d = NULL, aesthetics, user_overrides, ...) {
   dots <- list(...)
+  # labels' padding and margins reach ggtext as parameters, which the plot's
+  # coordinate system cannot see; copies in the data let it measure the
+  # labels' boxes and make room for them (CoordDiagram)
+  if (identical(aesthetics@geom, ggtext::geom_richtext) && !is.null(d)) {
+    d$label_box_padding <- d[["label.padding"]] %||% list(NULL)
+    d$label_box_margin <- d[["label.margin"]] %||% list(NULL)
+    aesthetics@omit_names <- unique(c(aesthetics@omit_names, label_box_columns))
+  }
   omit_names <- unique(
     c(
       aesthetics@omit_names,
@@ -1011,9 +1019,7 @@ label_object <- S7::new_generic("label_object", "object")
 #' ggdiagram() +
 #'   start + step + done +
 #'   connect(start, step) +
-#'   connect_elbow(step, done) +
-#'   # room for the labels' text, which the plot's limits do not include
-#'   ggplot2::expand_limits(x = c(-1.2, 3.5))
+#'   connect_elbow(step, done)
 connect <- S7::new_generic(
   "connect",
   c("from", "to"),

@@ -350,3 +350,62 @@ test_that("a label without a size takes the font size when drawn", {
   expect_equal(ob_label("A", size = 20)@size, 20)
   ggdiagram()
 })
+
+test_that("label_room_limits() widens limits until labels' boxes fit", {
+  boxes <- data.frame(x = 0, y = 0, left = 20, right = 20, down = 2, up = 2)
+  # nothing to fit, or no room to measure
+  expect_null(label_room_limits(c(0, 1), c(0, 1), NULL, panel = c(100, 100)))
+  expect_null(label_room_limits(c(0, 1), c(0, 1), boxes, panel = c(0, 100)))
+  # boxes that fit already
+  small <- data.frame(x = 0.5, y = 0.5, left = 1, right = 1, down = 1, up = 1)
+  expect_null(label_room_limits(c(0, 1), c(0, 1), small, panel = c(100, 100)))
+  # a wide box at the left edge: after widening, its box (at the final
+  # mm per unit) just fits
+  lim <- label_room_limits(c(0, 1), c(0, 1), boxes, panel = c(100, 100))
+  span <- max(diff(lim$x), diff(lim$y)) * 1.1
+  s <- 100 / span
+  expect_equal(lim$x[1], -20 / s, tolerance = 1e-4)
+  expect_equal(lim$x[2], 1)
+  expect_equal(lim$y, c(-2 / s, 1), tolerance = 1e-4)
+  # a y unit drawn twice as tall leaves the same room in mm
+  tall <- data.frame(x = 0, y = 1, left = 0, right = 0, down = 0, up = 10)
+  lim2 <- label_room_limits(c(0, 1), c(0, 1), tall, ratio = 2, panel = c(100, 100))
+  s2 <- min(100 / (diff(lim2$x) * 1.1), 100 / (diff(lim2$y) * 1.1 * 2))
+  expect_equal(lim2$y[2] - 1, 10 / (s2 * 2), tolerance = 1e-4)
+})
+
+test_that("ggdiagram() makes room for labels' text", {
+  ranges <- function(p, w = 4, h = 3) {
+    grDevices::pdf(NULL, width = w, height = h)
+    on.exit(grDevices::dev.off())
+    pp <- ggplot2::ggplot_build(p)$layout$panel_params[[1]]
+    list(x = pp$x.range, y = pp$y.range)
+  }
+  lab <- ob_label("A long label at the edge", center = ob_point(0, 0))
+  pts <- ob_point(c(0, 2), c(0, 1))
+  r <- ranges(ggdiagram() + pts + lab)
+  # without room, the x range would be 2.2 wide, half of it right of x = 1
+  # and half the label (over 1 inch) would hang off the left edge
+  w <- grid::convertWidth(
+    grid::grobWidth(gridtext::richtext_grob(
+      "A long label at the edge",
+      padding = grid::unit(rep(2, 4), "pt"),
+      gp = grid::gpar(fontsize = 11)
+    )),
+    "in",
+    valueOnly = TRUE
+  )
+  expect_lt(r$x[1], 0)
+  inches_per_unit <- min((4 - 2 * 5.5 / 72) / diff(r$x), (3 - 2 * 5.5 / 72) / diff(r$y))
+  expect_gte(-r$x[1] * inches_per_unit, w / 2 * 0.95)
+  # a turned label reaches up and down instead
+  turned <- ob_label("A long label at the edge", center = ob_point(0, 0), angle = 90)
+  rt <- ranges(ggdiagram() + ob_point(c(-2, 2), c(0, 0.2)) + turned)
+  expect_lt(rt$y[1], -0.5)
+  expect_gt(rt$y[2], 0.5)
+  # limits the user sets are kept
+  rl <- ranges(suppressMessages(
+    ggdiagram() + pts + lab + ggplot2::coord_equal(xlim = c(0, 2), expand = FALSE))
+  )
+  expect_equal(rl$x, c(0, 2))
+})

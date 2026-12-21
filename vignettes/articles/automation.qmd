@@ -434,9 +434,7 @@ ggdiagram(font_family = my_font, font_size = 12) +
     center = ob_point(-0.5, phases$y),
     hjust = 1,
     fill = NA
-  ) +
-  # room on the left for the labels, whose widths ggplot2 does not know
-  expand_limits(x = -9)
+  )
 ```
 
 Points on a shape, such as `bars@east`, carry the shape's style, so the connectors are given a `color` of their own here; otherwise they would take the bars' `color = NA` and not be drawn.

@@ -620,6 +620,16 @@ xy <- S7::new_class(
 #'
 #' This is a convenient way to specify geom defaults
 #'
+#' @details
+#' The plot has equal scales (as with [ggplot2::coord_equal()]), and its
+#' limits leave room for the text of labels ([ob_label()], and the labels of
+#' shapes and connectors), whose size in data units is known only when the
+#' plot is drawn. The labels' boxes are measured on the device the plot is
+#' drawn on, so text near an edge fits the figure at its size. The room is
+#' figured for a panel that fills the figure, so a title or legend can still
+#' crowd it. Limits set with `coord_equal(xlim = , ylim = )` are kept, and
+#' another coordinate system added to the plot replaces this one.
+#'
 #' @param font_family font family
 #' @param font_size font size in points
 #' @param point_size point size
@@ -698,7 +708,7 @@ ggdiagram <- function(
       base_line_size = linewidth,
       base_rect_size = rect_linewidth
     ) +
-    ggplot2::coord_equal(clip = "off") +
+    coord_diagram(clip = "off") +
     ggplot2::theme(...)
 }
 
