@@ -103,7 +103,7 @@ test_that("str method shows the coordinates", {
   expect_match(out, "@ y: num 2", fixed = TRUE)
   out <- paste(capture.output(str(ob_polar(degree(45)))), collapse = "\n")
   expect_match(out, "@ r    : num 1", fixed = TRUE)
-  expect_match(out, '@ theta:[1] "0.25\u03c0"', fixed = TRUE)
+  expect_match(out, '@ theta: [1] "0.25\u03c0"', fixed = TRUE)
 })
 
 test_that("multiplication", {

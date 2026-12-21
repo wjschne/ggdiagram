@@ -166,6 +166,7 @@
 
 * `circle_from_3_points()` made three identical circles, instead of one, when the three points were given as one `ob_point` (e.g., `circle_from_3_points(ob_point(c(0, 1, 1), c(3, 1, 7)))`).
 * `str()` failed on any list that held a ggdiagram object (e.g., `str(list(ob_circle()))`, or the arrowheads of a connector), because the `str()` methods did not take the extra arguments `str()` passes on. They now do.
+* `str()` of a ggdiagram object puts one space after each property's colon on every R version (e.g., `@ x: num 1`). R-devel's `str()` no longer starts its output with a space, so properties showed as `@ x:num 1`; angles inside shapes always did (`@ end   :[1] "90°"`).
 * `equation()` of lines and segments wrote coefficients of 1 and terms of 0, and could write zero as "-0": the line y = x was "y = 1x - 0" (general form "-1x + 1y - 0 = 0"), and y = 4 in general form was "-0x + 1y - 4 = 0". They are now "y = x", "-x + y = 0", and "y - 4 = 0", in all three forms and in both markdown and LaTeX. Code that compares equation text may need updating.
 * `inside()` could call a point on a polygon's edge "inside" (1) instead of "on the edge" (0), because its edge test needed two products of floating-point numbers to be exactly equal. It now allows for rounding.
 * The `point_at()` of a regular polygon (`ob_ngon()`) returned the center for an `NA` angle. It now returns an `NA` point, as circles, ellipses, and rectangles do.

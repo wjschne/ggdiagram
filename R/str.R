@@ -67,7 +67,13 @@ str_nest <- function(
       str_function(xi, nest.lev = nest.lev + 1)
       utils::str(xi, ..., nest.lev = nest.lev + 1)
     } else {
-      utils::str(xi, ...)
+      # one space after the colon on every R version: R 4.6 and earlier
+      # start str() output with a space, R-devel does not
+      out <- utils::capture.output(utils::str(xi, ...))
+      first <- sub("^ +", "", out[1])
+      # a nested object starts on the next line
+      out[1] <- if (nzchar(first)) paste0(" ", first) else first
+      cat(out, sep = "\n")
     }
   }
 }

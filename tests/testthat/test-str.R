@@ -48,7 +48,7 @@ test_that("str degree: shows degrees", {
   expect_identical(str_out(degree(c(0, 90))), '[1] "0\u00b0"  "90\u00b0"')
   # also inside shapes
   out <- str_out(ob_arc(start = 0, end = 90, radius = 1))
-  expect_match(out, '@ end   :[1] "90\u00b0"', fixed = TRUE)
+  expect_match(out, '@ end   : [1] "90\u00b0"', fixed = TRUE)
 })
 
 test_that("str radian: shows multiples of pi", {
