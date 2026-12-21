@@ -41,7 +41,7 @@ is.
 The function can be the \code{labels} of \code{\link[=ob_path_diagram]{ob_path_diagram()}}, alone or after
 \code{\link[=replace_greek_text]{replace_greek_text()}} (e.g.,
 \verb{labels = \\(x) replace_subscript_text(replace_greek_text(x))}, which turns
-\code{"eta_1"} into \code{"η<sub>1</sub>"}).
+\code{"eta_1"} into \ifelse{latex}{\out{$\eta_1$}}{\code{"η<sub>1</sub>"}}).
 }
 \examples{
 replace_subscript_text(c("x_1", "x_12", "y_ij", "reading_speed"))

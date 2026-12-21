@@ -205,14 +205,14 @@ ggdiagram() +
 
 
 
-The [Styles](articles/styles.html) article shows more: which styles each shape takes, `redefault()` for making your own shape functions with your own defaults, and changing the default arrowhead.
+The [Styles](https://wjschne.github.io/ggdiagram/articles/styles.html) article shows more: which styles each shape takes, `redefault()` for making your own shape functions with your own defaults, and changing the default arrowhead.
 
 # Where to go next
 
-- **Shapes**: each kind of shape has its own article, starting with [points](articles/points.html), [circles](articles/circles.html), and [rectangles](articles/rectangles.html).
-- **Many shapes at once**: [Repetition and Automation](articles/automation.html) shows `ob_array()`, `map_ob()`, and `data2shape()`, which makes shapes from the rows of a data frame.
-- **Path diagrams**: `ob_path_diagram()` draws a fitted lavaan model and returns shapes you can change; see [Path Diagrams from lavaan Models](articles/lavaan-diagrams.html).
-- **Color**: [Colors](articles/colors.html) covers color objects, gradients, and shading.
+- **Shapes**: each kind of shape has its own article, starting with [points](https://wjschne.github.io/ggdiagram/articles/points.html), [circles](https://wjschne.github.io/ggdiagram/articles/circles.html), and [rectangles](https://wjschne.github.io/ggdiagram/articles/rectangles.html).
+- **Many shapes at once**: [Repetition and Automation](https://wjschne.github.io/ggdiagram/articles/automation.html) shows `ob_array()`, `map_ob()`, and `data2shape()`, which makes shapes from the rows of a data frame.
+- **Path diagrams**: `ob_path_diagram()` draws a fitted lavaan model and returns shapes you can change; see [Path Diagrams from lavaan Models](https://wjschne.github.io/ggdiagram/articles/lavaan-diagrams.html).
+- **Color**: [Colors](https://wjschne.github.io/ggdiagram/articles/colors.html) covers color objects, gradients, and shading.
 
 # Why ggdiagram?
 

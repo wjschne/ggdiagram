@@ -853,7 +853,7 @@ superscript <- function(
 #' Replace names of Greek letters with Greek letters
 #'
 #' Names of Greek letters in text (e.g., `"eta_1"` or `"Sigma"`) become the
-#' letters (`"η_1"`, `"Σ"`). Lowercase names give lowercase
+#' letters (\ifelse{latex}{\out{$\eta$\_1, $\Sigma$}}{\code{"η_1"}, \code{"Σ"}}). Lowercase names give lowercase
 #' letters, and capitalized names capital letters. `varepsilon`,
 #' `vartheta`, `varphi`, and `varsigma` give the variant forms, as in
 #' LaTeX.
@@ -872,7 +872,8 @@ superscript <- function(
 #'   (`*...*`), as [ob_label()] draws it. Most style guides (e.g., APA) set
 #'   Greek letters upright, the default.
 #' @returns a character vector the length of `text`
-#' @seealso [subscript()] for subscripts, as in `"η<sub>1</sub>"`
+#' @seealso [subscript()] for subscripts, as in
+#'   \ifelse{latex}{\out{$\eta_1$}}{\code{"η<sub>1</sub>"}}
 #' @export
 #' @examples
 #' replace_greek_text(c("eta_1", "theta", "Sigma", "Capitals", "Stimulus"))
@@ -918,7 +919,7 @@ replace_greek_text <- function(text, italic = FALSE) {
 #' The function can be the `labels` of [ob_path_diagram()], alone or after
 #' [replace_greek_text()] (e.g.,
 #' `labels = \(x) replace_subscript_text(replace_greek_text(x))`, which turns
-#' `"eta_1"` into `"η<sub>1</sub>"`).
+#' `"eta_1"` into \ifelse{latex}{\out{$\eta_1$}}{\code{"η<sub>1</sub>"}}).
 #' @param text character vector
 #' @param sep the separator before a subscript
 #' @param output Can be `markdown` (default) or `latex`, as in [subscript()]

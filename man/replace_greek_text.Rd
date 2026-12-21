@@ -18,7 +18,7 @@ a character vector the length of \code{text}
 }
 \description{
 Names of Greek letters in text (e.g., \code{"eta_1"} or \code{"Sigma"}) become the
-letters (\code{"η_1"}, \code{"Σ"}). Lowercase names give lowercase
+letters (\ifelse{latex}{\out{$\eta$\_1, $\Sigma$}}{\code{"η_1"}, \code{"Σ"}}). Lowercase names give lowercase
 letters, and capitalized names capital letters. \code{varepsilon},
 \code{vartheta}, \code{varphi}, and \code{varsigma} give the variant forms, as in
 LaTeX.
@@ -39,5 +39,6 @@ replace_greek_text(c("eta_1", "theta", "Sigma", "Capitals", "Stimulus"))
 replace_greek_text("alpha + beta", italic = TRUE)
 }
 \seealso{
-\code{\link[=subscript]{subscript()}} for subscripts, as in \code{"η<sub>1</sub>"}
+\code{\link[=subscript]{subscript()}} for subscripts, as in
+\ifelse{latex}{\out{$\eta_1$}}{\code{"η<sub>1</sub>"}}
 }
