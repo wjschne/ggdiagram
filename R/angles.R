@@ -19,6 +19,8 @@ num2turn <- function(x, object_name) {
 #' Creates an angle in the metric of radians, degrees, and turns.
 #'
 #' Angles turns can be any real number, but degrees are displayed as values between -360 and +360, and radians are between -2pi and +2pi.
+#'
+#' A number added to, subtracted from, or multiplying an angle is read in the angle's unit. The sum or difference of two angles has the unit of the first, as with [c()]. The quotient of two angles is the ratio of their sizes, a number. Two angles cannot be multiplied or raised to a power.
 #' @param .data a real number indicating the number of turns.
 #' @param radian radians
 #' @param degree degrees
@@ -51,6 +53,9 @@ num2turn <- function(x, object_name) {
 #' radian(1) + 1 # added or subtracted numbers are radians
 #' degree(10) + 10 # added or subtracted numbers are degrees
 #' turn(0.25) + 0.25 # added or subtracted numbers are turns
+#'
+#' degree(30) + radian(pi) # the unit of the first angle
+#' degree(90) / degree(30) # a ratio: 3
 #'
 #' # Trigonometric functions work as normal
 #' sin(degree(30))
@@ -94,12 +99,12 @@ ob_angle <- new_class(
     positive = new_property(getter = \(self) {
       trn <- rep(0, length(c(self)))
       trn[self@turn < 0] <- floor(c(self))[self@turn < 0]
-      turn(abs(trn)) + self
+      self + turn(abs(trn))
     }),
     negative = new_property(getter = \(self) {
       trn <- rep(0, length(c(self)))
       trn[self@turn > 0] <- floor(c(self))[self@turn > 0] + 1
-      turn(-abs(trn)) + self
+      self + turn(-abs(trn))
     }),
     upright = new_property(getter = \(self) {
       p <- c(self@positive)
@@ -220,14 +225,6 @@ purrr::walk(list(base::`+`, `-`, `*`, `/`, `^`), \(operator) {
   # method<- replaces this binding; keep operator callable in the methods.
   generic <- operator
 
-  S7::method(generic, list(ob_angle, ob_angle)) <- function(e1, e2) {
-    # nocov start
-    d <- operator(c(e1), c(e2))
-    S7::S7_data(e2) <- d
-    e2
-    # nocov end
-  }
-
   S7::method(generic, list(ob_angle, S7::class_numeric)) <- function(e1, e2) {
     # nocov start
     d <- num2turn(
@@ -261,6 +258,43 @@ purrr::walk(list(base::`+`, `-`, `*`, `/`, `^`), \(operator) {
 
     S7::S7_data(e2) <- d
     e2
+    # nocov end
+  }
+})
+
+# Arithmetic between two angles: a sum or difference keeps the unit of the
+# first angle, as `c()` does; a quotient is the ratio of their sizes, a plain
+# number; a product or power of two angles is not an angle, so it is an error.
+purrr::walk(list(base::`+`, `-`), \(operator) {
+  generic <- operator
+  S7::method(generic, list(ob_angle, ob_angle)) <- function(e1, e2) {
+    # nocov start
+    S7::S7_data(e1) <- operator(c(e1), c(e2))
+    e1
+    # nocov end
+  }
+})
+
+# Assigned through a local `generic`, so that `method<-` does not bind `/` in
+# the package namespace and mask base `/` for the files collated after this.
+local({
+  generic <- base::`/`
+  S7::method(generic, list(ob_angle, ob_angle)) <- function(e1, e2) {
+    c(e1) / c(e2) # nocov
+  }
+})
+
+purrr::walk(list(base::`*`, base::`^`), \(operator) {
+  generic <- operator
+  S7::method(generic, list(ob_angle, ob_angle)) <- function(e1, e2) {
+    # nocov start
+    cli::cli_abort(
+      c(
+        "Two angles cannot be multiplied or raised to a power.",
+        i = "Multiply an angle by a number (e.g., {.code degree(30) * 2}), or use {.code c(x)} for its size in turns."
+      ),
+      call = rlang::caller_env()
+    )
     # nocov end
   }
 })

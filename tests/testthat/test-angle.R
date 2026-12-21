@@ -160,10 +160,45 @@ test_that("ob_angle subclasses accept each other as input", {
   expect_equal(turn(degree(180))@turn, 0.5)
 })
 
+test_that("arithmetic between two angles keeps the unit of the first", {
+  # sums and differences: the size is in turns, the unit is the first angle's
+  s <- degree(30) + radian(pi)
+  expect_true(S7::S7_inherits(s, degree))
+  expect_equal(s@degree, 210)
+  d <- radian(pi) - degree(90)
+  expect_true(S7::S7_inherits(d, radian))
+  expect_equal(d@radian, pi / 2)
+  t <- turn(0.5) + degree(90)
+  expect_true(S7::S7_inherits(t, turn))
+  expect_equal(t@turn, 0.75)
+  # as c() does
+  expect_identical(class(s), class(c(degree(30), radian(pi))))
+
+  # a quotient of two angles is the ratio of their sizes
+  expect_identical(degree(30) / degree(10), 3)
+  expect_equal(radian(pi) / turn(0.25), 2)
+  expect_equal(degree(c(90, 180)) / degree(45), c(2, 4))
+
+  # products and powers of two angles are errors
+  expect_error(degree(30) * degree(2), "cannot be multiplied")
+  expect_error(degree(30)^turn(1), "cannot be multiplied")
+})
+
 test_that("numeric arithmetic respects the unit of the angle class", {
   expect_equal((degree(10) + 10)@degree, 20)
   expect_equal((radian(1) + 1)@radian, 2)
   expect_equal((turn(0.25) + 0.25)@turn, 0.5)
+})
+
+test_that("positive, negative, and upright keep the angle's unit", {
+  for (f in list(degree, radian, turn)) {
+    a <- f(c(-0.1, 0.1, 0.3))
+    expect_identical(class(a@positive), class(a))
+    expect_identical(class(a@negative), class(a))
+    expect_identical(class(a@upright), class(a))
+  }
+  expect_identical(degree(-30)@positive, degree(330))
+  expect_identical(as.character(degree(seq(0, 330, 30))@upright)[5], "300\u00B0")
 })
 
 test_that("upright flips angles in the 91-270 range", {

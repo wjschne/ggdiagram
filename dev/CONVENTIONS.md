@@ -324,6 +324,15 @@ A `where` or angle argument accepts a number (degrees), an `ob_angle`
 `"northwest"`), or a relative name (`"right"`, `"above"`, `"below"`,
 `"left"`).
 
+**ARG-4a: Angles combined with angles keep the unit of the first.**
+`c()`, `+`, and `-` of two angles return the class of the first
+(`degree(30) + radian(pi)` is `210°`). A number combined with an angle is
+read in the angle's unit (`degree(30) + 10` is `40°`). The quotient of two
+angles is the ratio of their sizes, a plain number (`degree(30) /
+degree(10)` is `3`), and a product or power of two angles is an error,
+since neither is an angle. *Why:* an expression reads left to right, so its
+first angle sets the unit, and `c()` already worked this way.
+
 **ARG-5: Choices are character vectors resolved with `rlang::arg_match()`.**
 *Checked:* no `match.arg()` calls in `R/`.
 The first element is the default (e.g., `output = c("markdown", "latex")`).
@@ -579,6 +588,8 @@ Found and resolved on 2026-12-10 by the first run of `tests/testthat/test-conven
 Found and resolved on 2026-12-14, while writing the Transformations article: 23 (`nudge()` documented `...` for style properties, but its methods had none, so `nudge(r, x = 1, fill = "red")` failed) and 24 (`rescale()` took no `...`). Both generics now set the properties given in `...` after dispatch, as `rotate()`, `reflect()`, `stretch()`, and `slant()` do, so every transformation takes the style properties of its result (ARG-3).
 
 Found and resolved on 2026-12-21, while revising the Paths article: 25 (`ob_path`'s `as.geom()` method ignored `label_sloped`, so path labels, including those on elbow connectors, always bent along the path, though ARG-1 says elbow connectors' labels are upright). Paths now draw level labels when `label_sloped` is `FALSE`, at their `position` along the path, as Bézier curves and arcs do (ARG-1).
+
+Found and resolved on 2026-12-21, while revising the Angles article: 26 (arithmetic between two angles returned the class of the second, while `c()` returned the class of the first, and `*`, `/`, and `^` between two angles returned an angle in turns, so `degree(30) / degree(10)` printed `0°`). Recorded as ARG-4a: sums and differences keep the first angle's unit, a quotient is a plain ratio, and products and powers of two angles are errors.
 
 No inconsistencies are open. Add new ones to this table.
 

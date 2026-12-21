@@ -37,6 +37,8 @@ Creates an angle in the metric of radians, degrees, and turns.
 }
 \details{
 Angles turns can be any real number, but degrees are displayed as values between -360 and +360, and radians are between -2pi and +2pi.
+
+A number added to, subtracted from, or multiplying an angle is read in the angle's unit. The sum or difference of two angles has the unit of the first, as with \code{\link[=c]{c()}}. The quotient of two angles is the ratio of their sizes, a number. Two angles cannot be multiplied or raised to a power.
 }
 \examples{
 # Three Different ways to make a right angle
@@ -61,6 +63,9 @@ degree(30) / 3
 radian(1) + 1 # added or subtracted numbers are radians
 degree(10) + 10 # added or subtracted numbers are degrees
 turn(0.25) + 0.25 # added or subtracted numbers are turns
+
+degree(30) + radian(pi) # the unit of the first angle
+degree(90) / degree(30) # a ratio: 3
 
 # Trigonometric functions work as normal
 sin(degree(30))
