@@ -6,14 +6,14 @@ Last reviewed: 2026-12-03
 
 ## Before the next CRAN release
 
-- [ ] Set the version by NEWS-4 in `dev/CONVENTIONS.md`. As of 2026-12-14 it is 0.4.0: the development NEWS has breaking changes, which raise the minor version while ggdiagram is below 1.0.0.
-- [ ] Review `dev/CONVENTIONS.md` against the code, and decide or fix its open inconsistencies (every release). Reviewed 2026-12-08 for the functions added since 0.3.0: inconsistencies 15 to 17 found and resolved. Review again if more functions are added before the release.
+- [x] Set the version by NEWS-4 in `dev/CONVENTIONS.md`. As of 2026-12-14 it is 0.4.0: the development NEWS has breaking changes, which raise the minor version while ggdiagram is below 1.0.0. Done 2026-12-21: 0.4.0, with NEWS headed `# ggdiagram 0.4.0 _2026-12-21_` (change the date to the submission date).
+- [x] Review `dev/CONVENTIONS.md` against the code, and decide or fix its open inconsistencies (every release). Reviewed 2026-12-08 for the functions added since 0.3.0: inconsistencies 15 to 17 found and resolved. Review again if more functions are added before the release. Reviewed again 2026-12-21 for the 31 functions exported since: inconsistencies 29 to 32 resolved; 33 (DOC-6, generics without a Methods section) and 34 (TEST-5, no pattern or shadow snapshot) left open.
 - [x] (Done 2026-12-03, with tests.) Fix `==` for `ob_circle`, which compares `e1@radius` with itself (`R/circles.R`), so circles with the same center and different radii are reported as equal. Add a test.
 - [x] (Done 2026-12-03, with tests.) Fix the consistency checks in `ob_line()` (`R/lines.R`): they compare `slope` with `-b / a` and `intercept` with `-c / a`, but `@slope` is `-a / b` and `@intercept` is `-c / b`, so consistent values are rejected (e.g., `ob_line(a = 1, b = 2, c = 0, slope = -0.5)`) and inconsistent ones can pass. They also use `all()`, so they flag only when every value is inconsistent. Add tests.
 - [x] (Done 2026-12-03, with clearer arguments and an example.) Fix the `@returns` of `circle_from_3_points()`, which says "ob_point object" but returns an `ob_circle`.
 - [x] Add examples to the exported help pages that have none (DOC-3). Done 2026-12-03: 25 pages; `R CMD check --as-cran` runs all examples, including the `\donttest{}` LaTeX one, in about 15 s, none over 3 s.
 - [x] (Done 2026-12-05, with tests.) `vertex_radius` given as a plain number makes polygons and rectangles disappear, because ggforce reads a number as a fraction of the panel. A number is now in plot units (scaled to the panel's x range by `GeomShapeDiagram` in `R/helpers.R`, so exact with equal axes); units work as before. Documented in the `vertex_radius` help text.
-- [ ] Run `R CMD check --as-cran` and the reverse-dependency checks in `revdep/`. `R CMD check --as-cran` passed with 0 errors, warnings, and notes on 2026-12-08 (without the online CRAN-incoming checks); the reverse-dependency checks are not yet run.
+- [x] Run `R CMD check --as-cran` and the reverse-dependency checks in `revdep/`. `R CMD check --as-cran` passed with 0 errors, warnings, and notes on 2026-12-08 (without the online CRAN-incoming checks); the reverse-dependency checks are not yet run. Done 2026-12-21: 0 errors, 0 warnings, 1 note (four examples take 5 to 7 s with `\donttest{}` run); arrowheadr: no new problems. Still to do before submitting: win-builder and R-hub.
 
 ## 1. SEM node presets
 
