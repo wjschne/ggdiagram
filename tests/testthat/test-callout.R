@@ -73,11 +73,11 @@ test_that("a rectangle callout has its pointer on the side it leaves from", {
 test_that("rounded corners are drawn in the outline, keeping the pointer", {
   co <- ob_callout(vertex_radius = 0.2, pointer = ob_point(0.9, -2))
   v <- co@vertices
-  # four quarter circles of 9 points, and the pointer
-  expect_equal(v@length, 4 * 9 + 3)
+  # four quarter circles of 16 points, and the pointer
+  expect_equal(v@length, 4 * 16 + 3)
   expect_true(any(v@x == 0.9 & v@y == -2))
-  corner <- v[1:9]
-  expect_equal(distance(corner, ob_point(-0.8, -0.3)), rep(0.2, 9))
+  corner <- v[1:16]
+  expect_equal(distance(corner, ob_point(-0.8, -0.3)), rep(0.2, 16))
   # the base stays on the straight part of the side
   v <- ob_callout(vertex_radius = 0.2, pointer = ob_point(2.1, -1.1))@vertices
   expect_equal(max(v@x[v@y == -0.5]), 0.8)

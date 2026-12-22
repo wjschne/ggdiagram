@@ -12,6 +12,11 @@
 
 * `intersection()` of a segment with a circle, an ellipse, or an arc failed ("argument is of length zero") when the segment's line missed the shape. It now returns no points.
 * A rectangle whose `vertex_radius` is half its shorter side or more is now drawn with round ends (a stadium, the flowchart shape for a start or an end), as in `ob_rectangle(width = 2, height = 0.8, vertex_radius = 0.4)`. Before, it was not drawn at all. In every shape that takes a `vertex_radius`, a number or a `grid::unit()` too large for the shape is now reduced to the largest that fits.
+* Rounded corners (`vertex_radius`) are now smooth at any size. Before, their arcs were drawn with an error of up to 1/100 of the radius, so large corners looked like a few straight pieces.
+
+## Dependency changes
+
+* ggdiagram now imports polyclip, which draws the rounded corners. ggforce already required it, so nothing new is installed.
 
 # ggdiagram 0.4.0 _2026-12-21_
 

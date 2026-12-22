@@ -35,6 +35,7 @@ Imports:
     magick,
     magrittr,
     pdftools,
+    polyclip,
     purrr,
     rlang,
     S7 (>= 1.0.1),

@@ -2457,63 +2457,82 @@ GeomShapeDiagram <- ggplot2::ggproto(
   }
 )
 
-#' Round the corners of shapes, reducing a radius that is too large
+#' Round the corners of shapes as they are drawn
 #'
-#' ggforce rounds corners by shrinking a shape by the radius and growing it
-#' back, so a shape no wider than twice the radius (e.g., a stadium, whose
-#' radius is half its height) shrinks to nothing and is not drawn. Each such
-#' shape is drawn here with the largest radius that leaves something to
-#' grow back, found by halving. Sizes in mm are known only when the shape is
-#' drawn, so this works for a radius in plot units or a `grid::unit()`.
+#' Corners are rounded as ggforce rounds them, by shrinking a shape by the
+#' radius and growing it back with round joins, but with two differences.
+#' The arcs are drawn within 0.01 mm of true circles, so they look smooth at
+#' any size; ggforce allows an error of 1/100 of the radius, which shows as
+#' straight pieces on large corners. And a radius too large for a shape,
+#' which would shrink it to nothing (e.g., a stadium, whose radius is half
+#' its height), is reduced to the largest that fits. Sizes in mm are known
+#' only when the shape is drawn, so this works for a radius in plot units or
+#' a `grid::unit()`.
 #' @param x a grob made by `ggforce::shapeGrob()`
 #' @keywords internal
 #' @noRd
 #' @exportS3Method grid::makeContent
 makeContent.ggdiagram_shape <- function(x) {
   class(x) <- setdiff(class(x), "ggdiagram_shape")
-  out <- grid::makeContent(x)
-  ids <- sort(unique(x$id))
-  if (inherits(out, "polygon") && all(seq_along(ids) %in% out$id)) {
-    return(out)
+  if (grid::convertWidth(x$expand, "mm", valueOnly = TRUE) != 0) {
+    # ggforce also expands shapes
+    return(grid::makeContent(x))
   }
   radius <- grid::convertWidth(x$radius, "mm", valueOnly = TRUE)
-  pieces <- lapply(ids, \(i) {
-    one <- x
-    one$x <- x$x[x$id == i]
-    one$y <- x$y[x$id == i]
-    one$id <- rep(1L, sum(x$id == i))
-    rounded <- \(r) {
-      one$radius <- grid::unit(r, "mm")
-      g <- grid::makeContent(one)
-      if (inherits(g, "polygon")) g
-    }
-    best <- rounded(radius)
-    if (is.null(best)) {
-      low <- 0
-      high <- radius
-      for (k in seq_len(25)) {
-        mid <- (low + high) / 2
-        g <- rounded(mid)
-        if (is.null(g)) {
-          high <- mid
-        } else {
-          low <- mid
-          best <- g
-        }
-      }
-    }
-    # a shape with no area cannot be rounded
-    g <- best %||% one
-    list(
-      x = grid::convertX(g$x, "mm", valueOnly = TRUE),
-      y = grid::convertY(g$y, "mm", valueOnly = TRUE)
-    )
-  })
-  x$x <- grid::unit(unlist(lapply(pieces, `[[`, "x")), "mm")
-  x$y <- grid::unit(unlist(lapply(pieces, `[[`, "y")), "mm")
+  pieces <- Map(
+    \(px, py) round_corners(px, py, radius),
+    split(grid::convertX(x$x, "mm", valueOnly = TRUE), x$id),
+    split(grid::convertY(x$y, "mm", valueOnly = TRUE), x$id)
+  )
+  x$x <- grid::unit(unlist(lapply(pieces, `[[`, "x"), use.names = FALSE), "mm")
+  x$y <- grid::unit(unlist(lapply(pieces, `[[`, "y"), use.names = FALSE), "mm")
   x$id <- rep(seq_along(pieces), lengths(lapply(pieces, `[[`, "x")))
   class(x)[1] <- "polygon"
   x
+}
+
+#' Round the corners of one polygon
+#' @param x,y the polygon's points, in mm
+#' @param radius the corner radius, in mm. If it is too large for the
+#'   polygon, the largest that fits is found by halving.
+#' @param tolerance how far the arcs may be from true circles, in mm
+#' @returns a list with `x` and `y`
+#' @keywords internal
+#' @noRd
+round_corners <- function(x, y, radius, tolerance = 0.01) {
+  p <- list(x = x, y = y)
+  if (length(x) < 3 || radius <= 0) {
+    return(p)
+  }
+  shrink <- \(r) {
+    polyclip::polyoffset(p, -r, jointype = "miter", miterlim = 10)
+  }
+  inner <- shrink(radius)
+  if (length(inner) == 0) {
+    low <- 0
+    high <- radius
+    for (k in seq_len(25)) {
+      mid <- (low + high) / 2
+      smaller <- shrink(mid)
+      if (length(smaller) == 0) {
+        high <- mid
+      } else {
+        low <- mid
+        inner <- smaller
+      }
+    }
+    radius <- low
+  }
+  if (length(inner) == 0) {
+    # a shape with no area cannot be rounded
+    return(p)
+  }
+  polyclip::polyoffset(
+    inner,
+    radius,
+    jointype = "round",
+    arctol = min(tolerance, radius / 100)
+  )[[1]]
 }
 
 #' `ggforce::geom_shape()` with `GeomShapeDiagram` as its geom

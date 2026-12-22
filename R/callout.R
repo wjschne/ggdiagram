@@ -65,7 +65,7 @@ callout_offsets <- function(width, height, px, py, pointer_width, type, n,
     if (r == 0) {
       return(list(x = x0, y = y0))
     }
-    th <- seq(from, from + 90, length.out = 9) * pi / 180
+    th <- seq(from, from + 90, length.out = 16) * pi / 180
     list(x = x0 + r * cos(th), y = y0 + r * sin(th))
   }
   pieces <- list(

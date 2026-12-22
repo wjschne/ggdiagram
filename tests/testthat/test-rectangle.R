@@ -535,7 +535,7 @@ test_that("a radius is reduced only for the rectangles too small for it", {
   expect_length(d, 2)
   expect_equal(stadium_distance(d[[1]], 0.7), rep(0.3, nrow(d[[1]])), tolerance = 0.01)
   # the larger one keeps 0.4: its top side is straight for 2 - 2 * 0.4
-  top <- d[[2]]$x[abs(d[[2]]$y - 2.8) < 1e-3]
+  top <- d[[2]]$x[abs(d[[2]]$y - 2.8) < 1e-6]
   expect_equal(range(top), c(-0.6, 0.6), tolerance = 0.01)
 })
 
@@ -555,4 +555,20 @@ test_that("a rectangle with no height and a radius is drawn as it is", {
   d <- drawn_shapes(ob_rectangle(width = 2, height = 0, vertex_radius = 0.4))
   expect_length(d, 1)
   expect_equal(range(d[[1]]$x), c(-1, 1))
+})
+
+test_that("rounded corners are smooth at any size", {
+  # sagitta: how far the middle of each side of the outline is inside the arc
+  gap <- function(size) {
+    d <- round_corners(c(0, 2, 2, 0) * size, c(0, 0, 1, 1) * size, 0.5 * size)
+    x <- c(d$x, d$x[1])
+    y <- c(d$y, d$y[1])
+    n <- length(x)
+    mx <- (x[-1] + x[-n]) / 2 / size
+    my <- (y[-1] + y[-n]) / 2 / size
+    max(0.5 - sqrt(pmax(abs(mx - 1) - 0.5, 0)^2 + (my - 0.5)^2)) * size
+  }
+  expect_lt(gap(1), 0.011)
+  expect_lt(gap(20), 0.011)
+  expect_lt(gap(200), 0.011)
 })
