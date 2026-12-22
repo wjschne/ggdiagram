@@ -33,6 +33,8 @@
 * `replace_greek_text()` leaves names of Greek letters inside words with accented letters alone (e.g., `"piña"`).
 * `subscript()`, `superscript()`, and number labels write out large numbers (`100000`, not `1e+05`). `subscript()`, `superscript()`, `latex_color()`, and `label_object()` return `character(0)` for empty input. Before, they returned one piece of empty markup, or `"(,)"`.
 * Angles in radians that round to half a turn print as `π`, not `1π`, and infinite angles as `NA`, not `NA°`.
+* Labels on curved connectors (`connect()` with `arc_bend`, `from_offset`, or `to_offset`) are at their `position` between the edges of the shapes, as on straight ones. Before, it was measured between the centers, so labels were off by up to the size of the shapes, mostly near the ends, and slightly in the middle for shapes of different sizes. For the old place, set the label's `center` or change its `position`.
+* `connect()` with `from_offset` or `to_offset` between shapes now uses `label_sloped = FALSE`. Before, the label was always sloped.
 
 ## Documentation and internal changes
 

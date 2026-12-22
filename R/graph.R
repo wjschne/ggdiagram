@@ -2054,13 +2054,6 @@ finish_graph_edge <- function(o, r, call) {
       o@length_fins <- o@length_head
     }
   }
-  # `connect()` measures positions on an arc from center to center
-  if (
-    r$from != r$to && r$position != 0.5 && S7::S7_inherits(o, ob_arc) &&
-      S7::S7_inherits(o@label, ob_label)
-  ) {
-    o@label@center <- midpoint(o, position = r$position)
-  }
   if (length(r$label_settings) > 0 && S7::S7_inherits(o@label, ob_label)) {
     o@label <- path_set_label_props(o@label, r$label_settings, call)
   }

@@ -692,9 +692,10 @@ connects_straight <- function(args) {
 
 #' Cut an arc or Bezier connector where it enters the shapes it connects
 #'
-#' An arc gets new start and end angles where it crosses `from` and `to`; a
+#' An arc gets new start and end angles where it crosses `from` and `to`, and
+#' its label moves to the same `position` between them; a
 #' Bezier curve becomes a path without the points inside them, ending where
-#' it crosses their edges. A point at either end is left as it is. Segments
+#' it crosses their edges, and its label moves in the same way. A point at either end is left as it is. Segments
 #' are returned unchanged.
 #' @param s the connector
 #' @param from,to the objects connected (shapes or points)
@@ -709,15 +710,85 @@ trim_connector <- function(s, from, to, arc_bend) {
     ee <- s@circle@angle_at(i_to)
     ee[ee > ss & arc_bend < 0] <- ee[ee > ss & arc_bend < 0] + turn(-1)
     ee[ee < ss & arc_bend >= 0] <- ee[ee < ss & arc_bend >= 0] + turn(1)
+    old <- s
     s@start <- ss
     s@end <- ee
+    s@label <- move_arc_label(old, s)
   } else if (S7::S7_inherits(s, ob_bezier)) {
     pp <- s@path
     pp@p <- trim_bezier_points(s, from, to)
-    pp@label <- s@label
+    pp@label <- move_curve_label(s, pp)
+    pp@label_sloped <- s@label_sloped
     s <- pp
   }
   s
+}
+
+#' Are two sets of points the same?
+#' @keywords internal
+#' @noRd
+same_points <- function(a, b) {
+  a@length == b@length &&
+    isTRUE(all(abs(a@x - b@x) < 1e-8 & abs(a@y - b@y) < 1e-8))
+}
+
+#' The label of a Bezier curve that was cut
+#'
+#' As `move_arc_label()`, for curves.
+#' @param old the curve
+#' @param new the path it became
+#' @returns the label
+#' @keywords internal
+#' @noRd
+move_curve_label <- function(old, new) {
+  label <- old@label
+  if (!S7::S7_inherits(label, ob_label)) {
+    return(label)
+  }
+  position <- label@position
+  position[is.na(position)] <- 0.5
+  position <- rep_len(position, new@length)
+  at <- \(o) {
+    bind(lapply(seq_len(o@length), \(i) midpoint(o[i], position = position[i])))
+  }
+  if (label@center@length == new@length && same_points(label@center, at(old))) {
+    label@center <- at(new)
+  }
+  label
+}
+
+#' The label of an arc whose ends have moved
+#'
+#' A label the arc put at its `position` goes to the same `position` between
+#' the new ends, with the justification that belongs there. A label with a
+#' `center` of its own stays.
+#' @param old,new the arc before and after its ends moved
+#' @returns the label
+#' @keywords internal
+#' @noRd
+move_arc_label <- function(old, new) {
+  label <- old@label
+  if (!S7::S7_inherits(label, ob_label)) {
+    return(label)
+  }
+  position <- label@position
+  position[is.na(position)] <- 0.5
+  # as in the constructor of `ob_arc`
+  theta <- \(a) a@start + (a@end - a@start) * position
+  at <- \(a) a@center + ob_polar(theta = theta(a), r = a@radius)
+  same <- \(u, v) length(u) == length(v) && isTRUE(all(abs(u - v) < 1e-8))
+  if (!same_points(label@center, at(old))) {
+    return(label)
+  }
+  label@center <- at(new)
+  if (!all(old@label_sloped)) {
+    just <- \(a, axis) polar2just(theta(a), 1.4, axis = axis)
+    if (same(label@hjust, just(old, "h")) && same(label@vjust, just(old, "v"))) {
+      label@hjust <- just(new, "h")
+      label@vjust <- just(new, "v")
+    }
+  }
+  label
 }
 
 #' Where arcs cross a shape (or the point itself, for a point)

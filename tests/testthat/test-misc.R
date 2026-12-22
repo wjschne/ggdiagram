@@ -750,3 +750,43 @@ test_that("replace_greek_text() leaves words with accented letters alone", {
   words <- c("pi\u00f1a", "mu\u00f1eca", "\u00e9pi", "e\u0301pi")
   expect_identical(replace_greek_text(words), words)
 })
+
+test_that("labels on curved connectors are at their position between the edges", {
+  a <- ob_circle(radius = 1)
+  b <- ob_ellipse(center = ob_point(8, 1), a = 2.5, b = 0.6)
+  p <- ob_point(8, 1)
+  for (position in c(0, 0.2, 0.5, 0.8)) {
+    label <- ob_label("x", position = position)
+    level <- redefault(connect, label = label, label_sloped = FALSE)
+    connectors <- list(
+      level(a, b, arc_bend = 0.6),
+      level(a, b, arc_bend = -0.6),
+      level(a, p, arc_bend = 0.6),
+      level(p, a, arc_bend = 0.6),
+      level(a, b, from_offset = "north", to_offset = "north")
+    )
+    for (o in connectors) {
+      expect_equal(o@label@center@xy, midpoint(o, position = position)@xy, tolerance = 1e-6)
+    }
+  }
+  # several at once, each with its own position
+  o <- connect(
+    a,
+    ob_circle(center = ob_point(c(6, 6), c(3, -3)), radius = c(1, 2)),
+    label = ob_label(c("x", "y"), position = c(0.2, 0.7)),
+    label_sloped = FALSE,
+    arc_bend = 0.5
+  )
+  expect_equal(o@label@center[2]@xy, midpoint(o[2], position = 0.7)@xy, tolerance = 1e-6)
+  # a center set by hand stays
+  o <- connect(a, b, arc_bend = 0.6, label = ob_label("x", center = ob_point(3, 3)))
+  expect_equal(o@label@center@xy, cbind(x = 3, y = 3), ignore_attr = TRUE)
+})
+
+test_that("offset connectors between shapes keep label_sloped", {
+  a <- ob_circle()
+  b <- ob_circle(x = 6)
+  off <- redefault(connect, from_offset = "north", to_offset = "north", label = "x")
+  expect_false(off(a, b, label_sloped = FALSE)@label_sloped)
+  expect_true(off(a, b)@label_sloped)
+})
