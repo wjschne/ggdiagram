@@ -134,24 +134,39 @@ graph_order <- function(all, rank, links, sweeps = 12) {
 #'
 #' Two-headed arrows have no direction, so they put no node before another.
 #' A node with no other arrows goes in the layer of a node it is joined to.
+#' Arrows from a node to itself are left out, except that a node between two
+#' others in its layer has room for its loop.
 #' @param edges data frame with `from`, `to`, and `heads`
 #' @param sizes data frame with `id`, `width`, and `height`
+#' @param loop_reach how far loops reach, in units of `graph_loop_depth()`
 #' @returns a data frame with `id`, `rank`, `order`, `x`, and `y`, with the
 #'   attribute `back`: which arrows run backward
 #' @keywords internal
 #' @noRd
-graph_layout <- function(edges, sizes, direction, node_sep, layer_sep) {
+graph_layout <- function(edges, sizes, direction, node_sep, layer_sep, loop_reach = 1.25) {
   ids <- sizes$id
   rows <- direction %in% c("down", "up")
   along <- stats::setNames(if (rows) sizes$width else sizes$height, ids)
   across <- stats::setNames(if (rows) sizes$height else sizes$width, ids)
 
+  # arrows from a node to itself put no node before another, but need room
+  own <- edges$from == edges$to
+  looped <- unique(edges$from[own])
+  loop_room <- stats::setNames(numeric(length(ids)), ids)
+  depth <- graph_loop_depth(sizes$width, sizes$height)
+  text <- graph_label_size(edges$label %||% rep(NA_character_, nrow(edges)))
+  for (v in looped) {
+    loop_room[[v]] <- loop_reach * depth[match(v, ids)] +
+      max(text[own & edges$from == v, if (rows) 1 else 2])
+  }
+  all_back <- rep(FALSE, nrow(edges))
+  edges <- edges[!own, ]
   both <- edges$heads == 2
   joined <- edges[both, ]
   back <- rep(FALSE, nrow(edges))
   edges <- edges[!both, ]
   back[!both] <- graph_loops(ids, edges)
-  all_back <- back
+  all_back[!own] <- back
   back <- back[!both]
   forward <- data.frame(
     from = ifelse(back, edges$to, edges$from),
@@ -184,6 +199,7 @@ graph_layout <- function(edges, sizes, direction, node_sep, layer_sep) {
     links <- rbind(links, data.frame(from = c(a, h), to = c(h, b)))
   }
   along[held] <- 0
+  loop_room[held] <- 0
   all <- c(ids, held)
   layers <- graph_order(all, rank, links)
 
@@ -199,6 +215,9 @@ graph_layout <- function(edges, sizes, direction, node_sep, layer_sep) {
     pair <- paste(l[-1], l[-length(l)], sep = "\r") %in%
       paste(c(joined$from, joined$to), c(joined$to, joined$from), sep = "\r")
     sep[pair] <- max(node_sep, layer_sep)
+    # the loops of the first and last nodes go on the outside
+    inner <- seq_along(sep) > 1
+    sep[inner] <- sep[inner] + loop_room[l[-length(l)]][inner]
     cumsum(c(0, half[-1] + half[-length(l)] + sep))
   })
   u <- stats::setNames(numeric(length(all)), all)
@@ -511,14 +530,20 @@ graph_inside <- function(p, boxes, margin = 0) {
 #' `connect()` that misses the other nodes and does not run along an arrow
 #' already drawn, or else goes around the outside of the diagram.
 #'
-#' Two-headed arrows are always arcs, found last, by `graph_two_headed()`.
+#' Two-headed arrows are always arcs, found after those with one head, by
+#' `graph_two_headed()`. Arrows from a node to itself come last
+#' (`graph_loop_side()`).
 #' @param boxes from `graph_boxes()`
 #' @param from,to names of the nodes joined
 #' @param back which arrows run backward (these find their way last)
 #' @param both which arrows have two heads
+#' @param where a list: the direction (in degrees) chosen for each arrow from
+#'   a node to itself, or `NULL`
+#' @param label the text of each arrow
 #' @returns a list with one route for each arrow: a list with `arc_bend` or
-#'   `route`, arguments of `connect()`; or `corners`, a matrix; or empty, for
-#'   a straight arrow
+#'   `route`, arguments of `connect()`; or `corners`, a matrix; or `loop`,
+#'   the direction and the shift of an arrow from a node to itself; or empty,
+#'   for a straight arrow
 #' @keywords internal
 #' @noRd
 graph_routes <- function(
@@ -529,20 +554,20 @@ graph_routes <- function(
   route,
   direction,
   margin,
-  both = rep(FALSE, length(from))
+  both = rep(FALSE, length(from)),
+  where = vector("list", length(from)),
+  label = rep(NA_character_, length(from))
 ) {
-  one <- which(!both)
+  own <- from == to
+  one <- which(!both & !own)
   found <- graph_one_headed(
     boxes, from[one], to[one], back[one], route, direction, margin
   )
-  if (!any(both)) {
-    return(found$routes)
-  }
   routes <- rep(list(list()), length(from))
   routes[one] <- found$routes
   ways <- vector("list", length(from))
   ways[one] <- found$ways
-  for (e in which(both)) {
+  for (e in which(both & !own)) {
     bend <- graph_two_headed(boxes, from, to, both, e, routes, ways, margin)
     ways[[e]] <- graph_arc(
       graph_center(boxes, from[e]),
@@ -554,7 +579,202 @@ graph_routes <- function(
       routes[[e]] <- list(arc_bend = bend)
     }
   }
+  # loops with a side of their own first, so that the others keep clear
+  loops <- which(own)
+  for (e in loops[order(vapply(where[loops], is.null, logical(1)))]) {
+    loop <- graph_loop_side(boxes, from[e], ways, route, direction, margin, where[[e]], label[e])
+    routes[[e]] <- list(loop = loop)
+    ways[[e]] <- graph_loop_way(boxes[match(from[e], boxes$id), ], loop, route)
+  }
   routes
+}
+
+# Arrows from a node to itself ----
+
+#' How far the loop of an arrow from a node to itself reaches from the node
+#'
+#' Its ends are `graph_loop_depth()` apart, and it reaches `graph_loop_reach()`
+#' times as far. Loops with square corners reach farther, to have legs long
+#' enough for an arrowhead.
+#' @keywords internal
+#' @noRd
+graph_loop_depth <- function(width, height) {
+  pmin(width, height) / 2
+}
+
+#' @rdname graph_loop_depth
+#' @noRd
+graph_loop_reach <- function(route) {
+  if (route == "elbow") 1.5 else 1.25
+}
+
+#' Estimated size of the labels of loops
+#' @returns a two-column matrix, width and height, 0 for no label
+#' @keywords internal
+#' @noRd
+graph_label_size <- function(label) {
+  size <- cbind(rep(0, length(label)), 0)
+  shown <- !is.na(label) & nzchar(label)
+  if (any(shown)) {
+    text <- path_text_size(label[shown])
+    size[shown, ] <- cbind(text$width, text$height)
+  }
+  size
+}
+
+#' The two lines on which a loop leaves and reaches its node
+#'
+#' They run in the direction of the loop, on either side of its middle.
+#' @param center center of the node
+#' @param depth how far the loop reaches
+#' @param loop `c(angle, shift)`: the direction of the loop in degrees, and how
+#'   far its middle is to the right of the node's (seen looking outward)
+#' @returns a list: `out`, the direction; `start` and `end`, points in line
+#'   with the center
+#' @keywords internal
+#' @noRd
+graph_loop_legs <- function(center, depth, loop) {
+  a <- loop[[1]] * pi / 180
+  out <- c(cos(a), sin(a))
+  right <- c(out[2], -out[1])
+  list(
+    out = out,
+    start = center + (loop[[2]] - depth / 2) * right,
+    end = center + (loop[[2]] + depth / 2) * right
+  )
+}
+
+#' The circle through the ends of a loop, most of it beyond the node
+#' @param a,b where the loop starts and ends, clockwise
+#' @param depth how far it reaches beyond the line from `a` to `b`
+#' @returns a list: `center`, `radius`, `start` and `end` (degrees), and
+#'   `top`, the point farthest from the node
+#' @keywords internal
+#' @noRd
+graph_loop_circle <- function(a, b, depth) {
+  chord <- b - a
+  half <- sqrt(sum(chord^2)) / 2
+  out <- c(-chord[2], chord[1]) / (2 * half)
+  radius <- (half^2 + depth^2) / (2 * depth)
+  center <- (a + b) / 2 + (depth - radius) * out
+  angle <- \(p) atan2(p[2] - center[2], p[1] - center[1]) * 180 / pi
+  start <- angle(a)
+  list(
+    center = center,
+    radius = radius,
+    start = start,
+    # clockwise
+    end = start - (start - angle(b)) %% 360,
+    out = out,
+    top = center + radius * out
+  )
+}
+
+#' Points along a loop, for a node taken to be the ellipse in its box
+#' @param box one row of `graph_boxes()`
+#' @keywords internal
+#' @noRd
+graph_loop_way <- function(box, loop, route) {
+  depth <- graph_loop_depth(box$width, box$height)
+  legs <- graph_loop_legs(c(box$box_x, box$box_y), depth, loop)
+  half <- c(box$width, box$height) / 2
+  # from `p`, how far out is the edge of the ellipse?
+  edge_point <- \(p) {
+    u <- (p - c(box$box_x, box$box_y)) / half
+    v <- legs$out / half
+    uv <- sum(u * v)
+    k <- uv^2 - sum(v^2) * (sum(u^2) - 1)
+    p + max(0, (-uv + sqrt(max(k, 0))) / sum(v^2)) * legs$out
+  }
+  a <- edge_point(legs$start)
+  b <- edge_point(legs$end)
+  if (route == "elbow") {
+    return(graph_legs(graph_loop_corners(box, loop, depth, a, b)))
+  }
+  o <- graph_loop_circle(a, b, graph_loop_reach(route) * depth)
+  t <- seq(o$start, o$end, length.out = 60) * pi / 180
+  cbind(o$center[1] + o$radius * cos(t), o$center[2] + o$radius * sin(t))
+}
+
+#' Corners of a loop with square corners
+#' @param start,end where it starts and ends
+#' @returns a matrix with 4 rows
+#' @keywords internal
+#' @noRd
+graph_loop_corners <- function(box, loop, depth, start, end) {
+  out <- graph_loop_legs(c(0, 0), depth, loop)$out
+  half <- sum(abs(out) * c(box$width, box$height)) / 2
+  far <- sum(out * c(box$box_x, box$box_y)) + half + graph_loop_reach("elbow") * depth
+  beyond <- \(p) p + (far - sum(p * out)) * out
+  rbind(start, beyond(start), beyond(end), end, deparse.level = 0)
+}
+
+#' The side of a node on which an arrow to itself goes
+#'
+#' The side with the fewest other arrows, which the loop neither crosses nor
+#' comes near, clear of the other nodes. A loop goes beside the arrows' main
+#' direction and in the middle of a side if it can, and away from the middle
+#' of the diagram. On a side chosen for it, only its place is found.
+#' @param id the node
+#' @param ways points of the arrows found so far
+#' @param where the direction chosen for it, or `NULL`
+#' @param label its text
+#' @returns `c(angle, shift)`, for `graph_loop_legs()`
+#' @keywords internal
+#' @noRd
+graph_loop_side <- function(boxes, id, ways, route, direction, margin, where = NULL, label = NA) {
+  angles <- c(90, 0, 270, 180)
+  if (!is.null(where)) {
+    # square loops lie on a side
+    angles <- if (route == "elbow") (round(where / 90) * 90) %% 360 else where
+  }
+  # the length of the side that faces an angle
+  side <- \(angle) if (abs(cos(angle * pi / 180)) > 0.71) box$height else box$width
+  k <- match(id, boxes$id)
+  box <- boxes[k, ]
+  label_size <- graph_label_size(label)[1, ]
+  ways <- Filter(Negate(is.null), ways)
+  middle <- c(mean(range(boxes$x)), mean(range(boxes$y)))
+  tried <- expand.grid(angle = angles, shift = c(0, 0.25, -0.25))
+  beside <- if (direction %in% c("down", "up")) c(0, 180) else c(90, 270)
+  cost <- vapply(seq_len(nrow(tried)), \(i) {
+    angle <- tried$angle[i]
+    p <- graph_loop_way(box, c(angle, tried$shift[i] * side(angle)), route)
+    top <- p[ceiling(nrow(p) / 2), ]
+    from_middle <- sum((top - middle)^2) > sum((c(box$x, box$y) - middle)^2) + 1e-6
+    # the label lies beyond the loop
+    out <- c(cos(angle * pi / 180), sin(angle * pi / 180))
+    at <- top + out * label_size / 2
+    text_box <- data.frame(
+      box_x = at[1],
+      box_y = at[2],
+      width = label_size[1],
+      height = label_size[2]
+    )
+    text <- cbind(
+      at[1] + rep(-4:4, 5) / 8 * label_size[1],
+      at[2] + rep(-2:2, each = 9) / 4 * label_size[2]
+    )
+    # only the parts of other arrows outside the node count
+    near <- vapply(ways, \(w) {
+      w <- w[!graph_inside(w, box), , drop = FALSE]
+      if (nrow(w) == 0) {
+        return(0)
+      }
+      d <- sqrt(min(outer(p[, 1], w[, 1], `-`)^2 + outer(p[, 2], w[, 2], `-`)^2))
+      if (margin == 0) 0 else max(0, 1 - d / margin)
+    }, numeric(1))
+    100 * mean(graph_inside(p, boxes[-k, ], margin)) +
+      3 * graph_line_crossings(p, ways, box) +
+      2 * sum(near) +
+      1.5 * any(graph_inside(text, boxes[-k, ])) +
+      any(vapply(ways, \(w) any(graph_inside(w, text_box)), logical(1))) +
+      0.5 * (!(angle %in% beside)) +
+      0.3 * (tried$shift[i] != 0) +
+      0.1 * (!from_middle)
+  }, numeric(1))
+  i <- order(round(cost, 6))[1]
+  c(tried$angle[i], tried$shift[i] * side(tried$angle[i]))
 }
 
 #' Center of a node, as a vector
@@ -938,7 +1158,8 @@ graph_node_setter <- function(self, value) {
 #' The nodes are put in layers, so that arrows run in one `direction` as far
 #' as they can: each node is one layer past the last node that points to it.
 #' Each layer is put in an order in which few arrows cross. Diagrams can have
-#' loops; an arrow that closes a loop runs backward.
+#' loops; an arrow that closes a loop runs backward. An arrow from a node to
+#' itself is a small loop on a free side of the node.
 #'
 #' The parts of the diagram, `@nodes` and `@edges`, are ordinary ggdiagram
 #' objects, which can be read and changed with `@` (e.g.,
@@ -967,6 +1188,12 @@ graph_node_setter <- function(self, value) {
 #' is in (except of nodes with no other arrows). They point to both nodes, so
 #' `paths_to()` chooses them, and `paths_from()` does not; `contains("<->")`
 #' chooses all of them.
+#'
+#' An arrow from a node to itself (e.g., a step that is repeated) has the same
+#' name in `from` and `to`, and an `id` such as `"a -> a"`. It goes on the side
+#' of the node with the most room, and its label lies beyond it. To choose the
+#' side, set `where` to a direction, in a column of `edges` or with
+#' `restyle(dg, "a -> a", where = "below")`.
 #'
 #' # Graphs from dagitty and ggdag
 #'
@@ -1030,7 +1257,8 @@ graph_node_setter <- function(self, value) {
 #'   [`ob_shape_list`]. *Settable.*
 #' @prop edges The arrows, with `id`s such as `"a -> b"` or `"a <-> b"`: segments, arcs, or
 #'   paths, as they run, in an [`ob_shape_list`] if there are several kinds;
-#'   `NULL` if there are none. *Settable.*
+#'   `NULL` if there are none. An arrow from a node to itself is an [`ob_arc`],
+#'   or an [`ob_path`] if `route = "elbow"`. *Settable.*
 #' @prop layout A tibble with the position and size of each node (`id`,
 #'   `rank` (its layer), `order` (its place in the layer), `x`, `y`, `width`,
 #'   and `height`). Nodes that were moved have no `rank` or `order`.
@@ -1150,7 +1378,10 @@ ob_graph <- S7::new_class(
     nodes <- tables$nodes
     # made once at the origin, to measure them, and again where they go
     sizes <- graph_boxes(graph_make_nodes(nodes, node, node_label, call = call))
-    lay <- graph_layout(edges, sizes, direction, node_sep, layer_sep)
+    lay <- graph_layout(
+      edges, sizes, direction, node_sep, layer_sep,
+      loop_reach = graph_loop_reach(route)
+    )
     back <- attr(lay, "back")
     attr(lay, "back") <- NULL
     if (positions == "dag") {
@@ -1255,13 +1486,6 @@ graph_tables <- function(edges, nodes, call = rlang::caller_env()) {
     cli::cli_abort("{.arg edges} and {.arg nodes} name no nodes.", call = call)
   }
   edges <- edges[!is.na(edges$to), , drop = FALSE]
-  own <- edges$from == edges$to
-  if (any(own)) {
-    cli::cli_abort(
-      "Arrows from a node to itself cannot be drawn: {.val {unique(edges$from[own])}}.",
-      call = call
-    )
-  }
   # a two-headed arrow is the same whichever node comes first
   turned <- edges$heads == 2 & edges$from > edges$to
   twice <- duplicated(data.frame(
@@ -1414,7 +1638,9 @@ graph_redraw <- function(
     route = s$route,
     direction = s$direction,
     margin = s$margin,
-    both = vapply(x@recipes, \(r) r$heads == 2, logical(1))
+    both = vapply(x@recipes, \(r) r$heads == 2, logical(1)),
+    where = lapply(unname(x@recipes), graph_loop_where, call = call),
+    label = vapply(x@recipes, \(r) as.character(r$label), character(1), USE.NAMES = FALSE)
   )
   rerouted <- !mapply(
     \(r, now) identical(r$route, now),
@@ -1440,7 +1666,7 @@ graph_redraw <- function(
   for (e in redo) {
     x@recipes[[e]]$route <- routes[[match(e, names(x@recipes))]]
     r <- x@recipes[[e]]
-    made <- graph_make_edge(r, e, bare[[r$from]], bare[[r$to]], s$edge, call)
+    made <- graph_make_edge(r, e, bare[[r$from]], bare[[r$to]], s$edge, call, square = s$route == "elbow")
     was <- old[[e]]
     if (!is.null(was) && !("style" %in% new)) {
       kept <- setdiff(style_prop_names, new)
@@ -1456,19 +1682,140 @@ graph_redraw <- function(
   x
 }
 
+#' The direction set for an arrow from a node to itself, in degrees
+#' @returns a number, or `NULL` for none
+#' @keywords internal
+#' @noRd
+graph_loop_where <- function(r, call = rlang::caller_env()) {
+  where <- r$settings$where
+  if (r$from != r$to || is.null(where)) {
+    return(NULL)
+  }
+  a <- tryCatch(degree(where)@degree, error = \(e) NA)
+  if (length(a) != 1 || !is.finite(a)) {
+    cli::cli_abort(
+      "{.arg where} of {.val {r$from}} must be one direction, such as {.val above} or an angle in degrees.",
+      call = call
+    )
+  }
+  a
+}
+
+#' Make an arrow from a node to itself
+#' @param node the node, without style
+#' @param args arguments for `edge`
+#' @param square does it have square corners?
+#' @returns an `ob_arc`, or an `ob_path` if it has square corners
+#' @keywords internal
+#' @noRd
+graph_make_loop <- function(r, id, node, args, edge, square) {
+  # measuring needs the name, which the copy without style lacks
+  node@id <- r$from
+  box <- graph_boxes(node)
+  # an ordinary arrow of the same kind, for its look
+  args <- args[setdiff(
+    names(args),
+    c("where", "from", "to", "arc_bend", "route", "from_offset", "to_offset")
+  )]
+  label <- args$label
+  args$label <- character(0)
+  if (square) {
+    args$route <- "hv"
+  }
+  plain <- rlang::exec(
+    edge,
+    from = node,
+    to = nudge(node, x = 3 * box$width, y = 3 * box$height),
+    !!!args
+  )
+
+  depth <- graph_loop_depth(box$width, box$height)
+  loop <- r$route$loop
+  legs <- graph_loop_legs(c(box$box_x, box$box_y), depth, loop)
+  far <- box$width + box$height
+  edge_point <- \(p) {
+    q <- p + far * legs$out
+    e <- route_exit(node, ob_point(c(p[1], q[1]), c(p[2], q[2])))
+    c(e@x, e@y)
+  }
+  a <- edge_point(legs$start)
+  b <- edge_point(legs$end)
+  if (square) {
+    corners <- graph_loop_corners(box, loop, depth, a, b)
+    out <- legs$out
+    top <- (corners[2, ] + corners[3, ]) / 2
+  } else {
+    o <- graph_loop_circle(a, b, graph_loop_reach("direct") * depth)
+    out <- o$out
+    top <- o$top
+  }
+
+  # beyond the loop, which is too small for a label to sit on
+  if (is.character(label) && length(label) > 0) {
+    label <- path_label(label, outward = atan2(out[2], out[1]) * 180 / pi)
+  }
+  if (S7::S7_inherits(label, ob_label)) {
+    label@center <- ob_point(top[1], top[2])
+  }
+  if (!square) {
+    return(ob_arc(
+      center = ob_point(o$center[1], o$center[2]),
+      radius = o$radius,
+      start = o$start,
+      end = o$end,
+      label = label,
+      style = plain@style,
+      id = id
+    ))
+  }
+  ob_path(
+    graph_round_corners(ob_point(corners[, 1], corners[, 2]), args, edge),
+    label = label,
+    label_sloped = FALSE,
+    style = plain@style,
+    id = id
+  )
+}
+
+#' Round the corners of a path by the `vertex_radius` of an arrow
+#' @keywords internal
+#' @noRd
+graph_round_corners <- function(p, args, edge) {
+  radius <- args$vertex_radius %||% tryCatch(
+    eval(formals(edge)$vertex_radius, envir = environment(edge)),
+    error = \(e) numeric(0)
+  )
+  if (is.numeric(radius) && length(radius) == 1) {
+    p <- round_route_corners(list(p), radius)[[1]]
+  }
+  p
+}
+
 #' Make one arrow of a diagram
 #' @param r its recipe
 #' @param from,to the nodes it joins, without style
 #' @param edge the function that makes arrows
+#' @param square does an arrow from a node to itself have square corners?
 #' @keywords internal
 #' @noRd
-graph_make_edge <- function(r, id, from, to, edge, call = rlang::caller_env()) {
+graph_make_edge <- function(r, id, from, to, edge, call = rlang::caller_env(), square = FALSE) {
   label <- if (is.na(r$label)) character(0) else path_label(r$label)
   if (S7::S7_inherits(label, ob_label)) {
     label <- path_set_label_props(label, r$label_settings, call)
   }
   args <- list(from = from, to = to, label = label, id = id)
   args[names(r$settings)] <- r$settings
+  if (r$from == r$to) {
+    # text is placed with the loop; a label given as an object is kept
+    if (is.null(r$settings$label)) {
+      args$label <- if (is.na(r$label)) character(0) else r$label
+    }
+    return(finish_graph_edge(
+      graph_make_loop(r, id, from, args, edge, square),
+      r,
+      call
+    ))
+  }
   for (end in intersect(c("from", "to"), names(r$settings))) {
     a <- r$settings[[end]]
     if (is.character(a) || is.numeric(a) || S7::S7_inherits(a, ob_angle)) {
@@ -1496,15 +1843,8 @@ graph_make_edge <- function(r, id, from, to, edge, call = rlang::caller_env()) {
     c(ends@x[1], corners[-c(1, n), 1], ends@x[2]),
     c(ends@y[1], corners[-c(1, n), 2], ends@y[2])
   )
-  radius <- args$vertex_radius %||% tryCatch(
-    eval(formals(edge)$vertex_radius, envir = environment(edge)),
-    error = \(e) numeric(0)
-  )
-  if (is.numeric(radius) && length(radius) == 1) {
-    p <- round_route_corners(list(p), radius)[[1]]
-  }
   ob_path(
-    p,
+    graph_round_corners(p, args, edge),
     label = label,
     label_sloped = FALSE,
     style = plain@style,

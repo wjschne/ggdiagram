@@ -431,6 +431,14 @@ test_that("graphs are drawn", {
     }')
     vis("graph from dagitty", ggdiagram() + ob_graph(dag, positions = "dag"))
   }
+  loops <- data.frame(
+    from = c("A", "A", "A", "B", "C"),
+    to = c("B", "C", "A", "B", "C"),
+    heads = c(1, 1, 1, 1, 2),
+    label = c(NA, NA, "again", NA, NA)
+  )
+  vis("graph loops direct", ggdiagram() + ob_graph(loops))
+  vis("graph loops elbow", ggdiagram() + ob_graph(loops, route = "elbow", direction = "down"))
   vis(
     "graph elbow",
     ggdiagram() +

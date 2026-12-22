@@ -84,7 +84,8 @@ diagram to a plot with \code{ggdiagram() + ob_graph(edges)}.
 The nodes are put in layers, so that arrows run in one \code{direction} as far
 as they can: each node is one layer past the last node that points to it.
 Each layer is put in an order in which few arrows cross. Diagrams can have
-loops; an arrow that closes a loop runs backward.
+loops; an arrow that closes a loop runs backward. An arrow from a node to
+itself is a small loop on a free side of the node.
 
 The parts of the diagram, \verb{@nodes} and \verb{@edges}, are ordinary ggdiagram
 objects, which can be read and changed with \code{@} (e.g.,
@@ -111,6 +112,12 @@ of each kind. They are always curved, and do not affect which layer a node
 is in (except of nodes with no other arrows). They point to both nodes, so
 \code{paths_to()} chooses them, and \code{paths_from()} does not; \code{contains("<->")}
 chooses all of them.
+
+An arrow from a node to itself (e.g., a step that is repeated) has the same
+name in \code{from} and \code{to}, and an \code{id} such as \code{"a -> a"}. It goes on the side
+of the node with the most room, and its label lies beyond it. To choose the
+side, set \code{where} to a direction, in a column of \code{edges} or with
+\code{restyle(dg, "a -> a", where = "below")}.
 }
 \section{Graphs from dagitty and ggdag}{
 \code{edges} can also be a graph made with dagitty (\code{dagitty::dagitty()}) or
@@ -189,7 +196,8 @@ article, and \code{\link[=connect]{connect()}} to join shapes one at a time
 
 \item{\code{@edges}}{The arrows, with \code{id}s such as \code{"a -> b"} or \code{"a <-> b"}: segments, arcs, or
 paths, as they run, in an \code{\link{ob_shape_list}} if there are several kinds;
-\code{NULL} if there are none. \emph{Settable.}}
+\code{NULL} if there are none. An arrow from a node to itself is an \code{\link{ob_arc}},
+or an \code{\link{ob_path}} if \code{route = "elbow"}. \emph{Settable.}}
 
 \item{\code{@layout}}{A tibble with the position and size of each node (\code{id},
 \code{rank} (its layer), \code{order} (its place in the layer), \code{x}, \code{y}, \code{width},

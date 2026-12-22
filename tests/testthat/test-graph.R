@@ -523,7 +523,6 @@ test_that("wrong tables and choices give errors that say what is wrong", {
   expect_error(ob_graph(data.frame(a = 1)), "from.*to")
   expect_error(ob_graph(1), "data frame")
   expect_error(ob_graph(med, nodes = data.frame(name = "M")), "id")
-  expect_error(ob_graph(data.frame(from = "a", to = "a")), "to itself")
   expect_error(ob_graph(rbind(med, med)), "more than once")
   expect_error(ob_graph(data.frame(from = NA, to = "a")), "missing")
   expect_error(ob_graph(data.frame(from = "a", to = "b", heads = 3)), "must be 1 or 2")
@@ -672,4 +671,100 @@ test_that("graphs that cannot be drawn give errors that say why", {
   same <- dagitty::dagitty('dag{a [pos="0,0"] b [pos="0,0"] a -> b}')
   expect_error(ob_graph(same, positions = "dag"), "same position")
   expect_error(ob_graph(med, positions = "dag"), "dagitty or ggdag")
+})
+
+# arrows from a node to itself ----
+
+test_that("an arrow from a node to itself is a loop on the node's edge", {
+  dg <- ob_graph(data.frame(from = c("a", "b"), to = c("b", "b")))
+  expect_equal(names(dg@recipes), c("a -> b", "b -> b"))
+  o <- dg@edges["b -> b"]
+  expect_s7_class(o, ob_arc)
+  b <- dg@nodes["b"]
+  ends <- bind(c(o@point_at(o@start), o@point_at(o@end)))
+  # both ends are on the ellipse, and the rest is outside it
+  expect_equal(((ends@x - b@center@x) / 1.4)^2 + (ends@y / 0.6)^2, c(1, 1), tolerance = 1e-5)
+  expect_equal(inside(midpoint(o), b), -1)
+  # above, beside the direction of the arrows
+  expect_gt(midpoint(o)@y, 0.6)
+  # it does not change the layout
+  expect_equal(dg@layout, ob_graph(data.frame(from = "a", to = "b"))@layout)
+  # a node alone
+  expect_s7_class(ob_graph(data.frame(from = "a", to = "a"))@edges, ob_arc)
+})
+
+test_that("loops with elbow arrows have square corners", {
+  skip_on_cran()
+  dg <- ob_graph(
+    data.frame(from = c("a", "b"), to = c("b", "b")),
+    node = redefault(ob_rectangle, width = 3, height = 1),
+    direction = "down",
+    route = "elbow"
+  )
+  p <- dg@edges["b -> b"]@p[[1]]
+  expect_equal(p@length, 4)
+  b <- dg@nodes["b"]
+  # on the right side: out, along, and back
+  expect_equal(p@x - b@center@x, c(1.5, 2.25, 2.25, 1.5), tolerance = 1e-5)
+  expect_equal(abs(p@y - b@center@y), rep(0.25, 4), tolerance = 1e-5)
+  # rounded corners, as for the other arrows
+  round <- ob_graph(
+    data.frame(from = c("a", "b"), to = c("b", "b")),
+    edge = redefault(connect, vertex_radius = 0.1),
+    route = "elbow"
+  )
+  expect_gt(round@edges["b -> b"]@p[[1]]@length, 4)
+})
+
+test_that("loops keep clear of other nodes, arrows, and loops", {
+  skip_on_cran()
+  # b is between a and c, which its loop must miss
+  e <- data.frame(from = c("z", "z", "z", "b"), to = c("a", "b", "c", "b"))
+  for (route in c("direct", "elbow")) {
+    dg <- ob_graph(e, route = route)
+    boxes <- graph_boxes(dg@nodes)
+    way <- graph_loop_way(boxes[boxes$id == "b", ], dg@recipes[["b -> b"]]$route$loop, route)
+    expect_false(any(graph_inside(way, boxes[boxes$id != "b", ])))
+  }
+  # one-headed and two-headed loops take different sides
+  dg <- ob_graph(data.frame(from = "a", to = "a", heads = 1:2))
+  expect_equal(names(dg@recipes), c("a -> a", "a <-> a"))
+  sides <- vapply(dg@recipes, \(r) r$route$loop[1], numeric(1))
+  expect_true(sides[1] != sides[2])
+  expect_gt(length(dg@edges["a <-> a"]@arrow_fins), 0)
+})
+
+test_that("the side, label, and style of a loop can be set", {
+  skip_on_cran()
+  e <- data.frame(from = c("a", "a"), to = c("b", "a"), label = c(NA, "again"))
+  dg <- ob_graph(e)
+  o <- dg@edges["a -> a"]
+  expect_equal(o@label@label, "again")
+  # the label lies above the top of the loop
+  expect_equal(o@label@center@xy, midpoint(o)@xy, tolerance = 1e-5)
+  expect_equal(o@label@vjust, 0, tolerance = 0.2)
+
+  below <- restyle(dg, "a -> a", where = "below", color = "red")
+  o <- below@edges["a -> a"]
+  expect_lt(midpoint(o)@y, -0.6)
+  expect_equal(as.character(o@color), "red")
+  expect_equal(o@label@label, "again")
+  # on a side with an arrow, beside the arrow
+  right <- restyle(dg, "a -> a", where = "right")
+  expect_true(abs(right@edges["a -> a"]@center@y) > 0.2)
+  # as a column, only for the loop
+  e$where <- c(NA, "below")
+  expect_equal(ob_graph(e)@edges["a -> a"]@center@xy, o@center@xy)
+  expect_error(restyle(dg, "a -> a", where = "nowhere"), "one direction")
+
+  # follows its node, and keeps its style
+  moved <- nudge(below, x = 1, y = -3, id = "a")
+  expect_equal(
+    moved@edges["a -> a"]@center@xy - o@center@xy,
+    cbind(x = 1, y = -3),
+    ignore_attr = TRUE
+  )
+  expect_equal(as.character(moved@edges["a -> a"]@color), "red")
+  expect_length(omit(dg, paths_from("a"))@recipes, 0)
+  expect_equal(names(omit(dg, "a -> a")@recipes), "a -> b")
 })
