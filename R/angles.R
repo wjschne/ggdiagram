@@ -8,9 +8,16 @@ num2turn <- function(x, object_name) {
     degree = 360,
     radian = 2 * pi,
     turn = 1,
-    ob_angle = 2 * pi
+    ob_angle = 1
   )
   x / denominator
+}
+
+# The unit in which numbers combined or compared with an angle are read. A
+# plain ob_angle has no unit of its own, and is made from turns.
+angle_unit <- function(x) {
+  unit <- S7::S7_class(x)@name
+  if (unit == "ob_angle") "turn" else unit
 }
 
 # Angle ----
@@ -231,11 +238,11 @@ purrr::walk(list(base::`+`, `-`, `*`, `/`, `^`), \(operator) {
       operator(
         S7::prop(
           e1,
-          S7::S7_class(e1)@name
+          angle_unit(e1)
         ),
         e2
       ),
-      S7::S7_class(e1)@name
+      angle_unit(e1)
     )
 
     S7::S7_data(e1) <- d
@@ -250,10 +257,10 @@ purrr::walk(list(base::`+`, `-`, `*`, `/`, `^`), \(operator) {
         e1,
         S7::prop(
           e2,
-          S7::S7_class(e2)@name
+          angle_unit(e2)
         )
       ),
-      S7::S7_class(e2)@name
+      angle_unit(e2)
     )
 
     S7::S7_data(e2) <- d
@@ -300,21 +307,31 @@ purrr::walk(list(base::`*`, base::`^`), \(operator) {
 })
 
 # equality ----
+# A number compared with an angle is read in the angle's unit, as in arithmetic
+# (ARG-4a).
 S7::method(`==`, list(ob_angle, ob_angle)) <- function(e1, e2) {
   abs(c(e1) - c(e2)) <= .Machine$double.eps # nocov
 }
 
 S7::method(`==`, list(ob_angle, S7::class_numeric)) <- function(e1, e2) {
-  abs(c(e1) - num2turn(e2, e1)) <= .Machine$double.eps # nocov
+  abs(c(e1) - num2turn(e2, angle_unit(e1))) <= .Machine$double.eps # nocov
 }
 
 S7::method(`==`, list(S7::class_numeric, ob_angle)) <- function(e1, e2) {
-  abs(num2turn(e1, e2) - c(e2)) <= .Machine$double.eps # nocov
+  abs(num2turn(e1, angle_unit(e2)) - c(e2)) <= .Machine$double.eps # nocov
 }
 
 
 S7::method(`!=`, list(ob_angle, ob_angle)) <- function(e1, e2) {
   abs(c(e1) - c(e2)) > .Machine$double.eps # nocov
+}
+
+S7::method(`!=`, list(ob_angle, S7::class_numeric)) <- function(e1, e2) {
+  !(e1 == e2) # nocov
+}
+
+S7::method(`!=`, list(S7::class_numeric, ob_angle)) <- function(e1, e2) {
+  !(e1 == e2) # nocov
 }
 
 purrr::walk(
@@ -328,10 +345,10 @@ purrr::walk(
       operator(c(e1), c(e2))
     }
     S7::method(generic, list(ob_angle, S7::class_numeric)) <- function(e1, e2) {
-      operator(c(e1), num2turn(e2, e1))
+      operator(c(e1), num2turn(e2, angle_unit(e1)))
     }
     S7::method(generic, list(S7::class_numeric, ob_angle)) <- function(e1, e2) {
-      operator(num2turn(e1, e2), c(e2))
+      operator(num2turn(e1, angle_unit(e2)), c(e2))
     }
   } # nocov end
 )

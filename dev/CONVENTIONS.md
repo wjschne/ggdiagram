@@ -353,7 +353,8 @@ A `where` or angle argument accepts a number (degrees), an `ob_angle`
 **ARG-4a: Angles combined with angles keep the unit of the first.**
 `c()`, `+`, and `-` of two angles return the class of the first
 (`degree(30) + radian(pi)` is `210°`). A number combined with an angle is
-read in the angle's unit (`degree(30) + 10` is `40°`). The quotient of two
+read in the angle's unit (`degree(30) + 10` is `40°`), also in comparisons
+(`degree(90) == 90`). The quotient of two
 angles is the ratio of their sizes, a plain number (`degree(30) /
 degree(10)` is `3`), and a product or power of two angles is an error,
 since neither is an angle. *Why:* an expression reads left to right, so its

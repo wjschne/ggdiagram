@@ -274,3 +274,32 @@ test_that("c() combines angles into the class of the first", {
   # one angle alone still gives turns
   expect_equal(c(degree(90)), 0.25)
 })
+
+test_that("a number compared with an angle is read in the angle's unit", {
+  # a plain ob_angle is made from turns
+  angles <- list(degree(90), radian(pi / 2), turn(0.25), ob_angle(0.25))
+  same <- c(90, pi / 2, 0.25, 0.25)
+  for (i in seq_along(angles)) {
+    a <- angles[[i]]
+    n <- same[i]
+    expect_true(a == n)
+    expect_true(n == a)
+    expect_false(a != n)
+    expect_false(n != a)
+    expect_true(a != n / 2)
+    expect_true(n / 2 != a)
+    expect_true(a > n / 2)
+    expect_true(n / 2 < a)
+    expect_false(a < n / 2)
+    expect_false(n / 2 > a)
+    expect_true(a <= n)
+    expect_true(n >= a)
+    expect_true(a >= n)
+    expect_true(n <= a)
+    expect_equal(c(a + n), 0.5)
+    expect_equal(c(n - a / 2), 0.125)
+  }
+  expect_equal(degree(c(0, 45, 90)) > 30, c(FALSE, TRUE, TRUE))
+  expect_equal(degree(90) == c(0.25, 90), c(FALSE, TRUE))
+  expect_equal(degree(c(45, NA)) == 45, c(TRUE, NA))
+})
