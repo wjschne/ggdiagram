@@ -137,6 +137,12 @@ From a search on 2026-12-22 of public comments (GitHub issues, Bluesky, blogs) a
 - [x] **A list of the problems in a drawn diagram** (added 2026-12-22): for anyone who writes a diagram without seeing it, an AI above all. Prototype (2026-12-22, `dev/prototype-check-diagram.R`): `check_diagram(plot, width, height)` lays the plot out for a figure of that size and lists, in words and as a tibble, shapes that overlap, text that does not fit its shape or sits partly on another, text on arrows or other text, arrows through shapes, and text past the edge. It found the faults in six diagrams made to be wrong. On 104 plots from the visual tests and five articles it reported one: a thought bubble that overlaps its box on purpose (`fig-cloud`, rectangles). About 0.3 to 1.6 s for each plot.
   - Built 2026-12-22 as `check_diagram()`, which also finds hidden shapes and text, arrows too short to draw, and shapes past the edge, in every panel. `ignore` leaves out checks. Not seen: text whose center is at a shape's edge or on an arrow (it looks the same as a point's or an arrow's own label), `ob_line()`, and braces.
   - Check a plot right after making it. Text without a size or font of its own takes the defaults set by the latest `ggdiagram()`, so a plot checked (or printed) after another `ggdiagram(font_size = )` is measured, and drawn, with the wrong font. A first run made this mistake and reported three sound figures.
+- [x] **A guide for AI assistants** (2026-12-22): `vignettes/articles/ai-guide.qmd`. An assistant given it and some help pages drew four new diagrams without errors.
+- [ ] **Silent traps found while writing the guide** (added 2026-12-22). Each has a row in the guide's table of mistakes, to be removed when fixed.
+  - [ ] `bind(a, b)` keeps only `a`, with no error. It could bind both, or say that a list is needed.
+  - [ ] `connect(arrow_head = list())` leaves out the arrowhead of a curved connector, but a straight one still has a head unless it is bound with others.
+  - [ ] The sloped label of a connector that points left is upside down (`label_sloped = TRUE`).
+  - [ ] Cylinders, clouds, callouts, and trapezoids with only a `fill` have no outline; circles and rectangles have a black one.
 - [ ] **Example of a diagram drawn over a data plot** (added 2026-12-22): a ggplot2 book leaves ggdiagram out as working "outside the ggplot2 paradigm" (<https://github.com/AnttiRask/ggplot2-extended-book>, `geoms.qmd`). Show objects added to an ordinary `ggplot()` with data, if no article does so prominently.
 
 ## Ideas / backlog

@@ -19,7 +19,9 @@
 #'
 #' * `"overlap"`: two shapes overlap in part, or are in the same place. A
 #'   shape inside a larger one is not a problem.
-#' * `"hidden"`: a shape or text is covered by a filled shape drawn after it.
+#' * `"hidden"`: a shape or text is covered by a filled shape drawn after it,
+#'   or text cannot be seen because it has no color (a label takes the `color`
+#'   of its shape, so `color = NA` hides it) or the color of what is behind it.
 #' * `"text_fit"`: text sticks out of the shape it is in.
 #' * `"text_on_shape"`: text is partly on a shape that it is not in.
 #' * `"text_on_text"`: two texts overlap.
@@ -275,6 +277,7 @@ read_panel <- function(built, panel, figure) {
           seen = is_seen(g$fill[1]) || is_seen(g$colour[1]) ||
             any(c("shade", "pattern") %in% names(layer$geom_params)),
           opaque = is_opaque(g$fill[1], g$alpha[1]),
+          fill = g$fill[1],
           order = k
         )
       }
@@ -308,6 +311,15 @@ is_opaque <- function(color, alpha) {
   }
   !is.null(color) && !is.na(color) &&
     grDevices::col2rgb(color, alpha = TRUE)["alpha", 1] == 255
+}
+
+#' @keywords internal
+#' @noRd
+same_color <- function(a, b) {
+  identical(
+    unname(grDevices::col2rgb(a, alpha = TRUE)[, 1]),
+    unname(grDevices::col2rgb(b, alpha = TRUE)[, 1])
+  )
 }
 
 #' A label's text as it is read, without markup
@@ -367,6 +379,8 @@ read_labels <- function(d, layer, draw, layout, panel, to_mm, order) {
         at[2] + x * sin(angle) + y * cos(angle)
       ),
       center = c(r$x, r$y),
+      color = r$colour,
+      fill = r$fill,
       wraps = wraps,
       overflow = overflow,
       order = order
@@ -407,6 +421,8 @@ read_curve_label <- function(g, to_mm, order) {
     at = at,
     xy = sweep(xy, 2, at, "+"),
     center = NULL,
+    color = "black",
+    fill = NA,
     wraps = FALSE,
     overflow = FALSE,
     order = order
@@ -571,6 +587,22 @@ diagram_problems <- function(p) {
     l <- labels[[i]]
     name <- names$labels[i]
     where <- p$to_plot(l$at)
+    behind <- if (is_seen(l$fill)) {
+      l$fill
+    } else if (!is.na(home[i]) && shapes[[home[i]]]$opaque) {
+      shapes[[home[i]]]$fill
+    }
+    if (!is_seen(l$color)) {
+      add(
+        "hidden", name, "", where,
+        paste0(name, " cannot be seen, because it has no color.")
+      )
+    } else if (!is.null(behind) && same_color(l$color, behind)) {
+      add(
+        "hidden", name, "", where,
+        paste0(name, " cannot be seen, because it has the color of what is behind it.")
+      )
+    }
     for (j in seq_along(shapes)) {
       s <- shapes[[j]]
       share <- shared_area(l$xy, s$xy) / max(outline_area(l$xy), 1e-9)

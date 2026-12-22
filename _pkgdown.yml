@@ -175,6 +175,10 @@ articles:
       - articles/colors
       - articles/styles
       - articles/equations
+  - title: "AI assistants"
+    navbar: AI assistants
+    contents:
+      - articles/ai-guide
   - title: "Path diagrams"
     navbar: Path diagrams
     contents:

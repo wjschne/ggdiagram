@@ -38,6 +38,19 @@ test_that("hidden shapes and text are found, by the order they are drawn in", {
   expect_equal(nrow(problems(small, box(), d)), 0)
 })
 
+test_that("text that cannot be seen is found", {
+  skip_on_cran()
+  # a label takes the color of its shape
+  r <- problems(box(label = "none", color = NA, fill = "gray90"), d)
+  expect_equal(r$problem, "hidden")
+  expect_match(r$message, "because it has no color")
+  black <- ob_label("same", color = "black", fill = NA)
+  r <- problems(box(label = black, fill = "#000000"), d)
+  expect_match(r$message, "the color of what is behind it")
+  seen <- ob_label("seen", color = "black", fill = NA)
+  expect_equal(nrow(problems(box(label = seen, color = NA, fill = "gray90"), d)), 0)
+})
+
 test_that("shapes past the edge are found", {
   skip_on_cran()
   p <- suppressMessages(ggdiagram() + a + d + ggplot2::coord_equal(xlim = c(0, 8)))
