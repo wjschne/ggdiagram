@@ -510,68 +510,56 @@ S7::method(equation, ob_circle) <- function(
   myrounder <- redefault(rounder, digits = digits, output = output)
   myemphasis <- redefault(emphasis, output = output)
   mysuperscript <- redefault(superscript, output = output)
-  minus <- ifelse(output == "markdown", "\u2212", "-")
   linebreak <- ifelse(output == "markdown", "<br>", "\\\\ ")
   mysine <- ifelse(output == "markdown", "sin", "\\sin")
   mycosine <- ifelse(output == "markdown", "cos", "\\cos")
+  center_x <- drop_noise(x@center@x)
+  center_y <- drop_noise(x@center@y)
 
   eq <- rep("", x@length)
 
   if (type == "general" || type == "y") {
+    # "x^2", "(x - 2)^2", or, for a negative center, "(x + 2)^2"
+    squared <- function(variable, center) {
+      variable <- myemphasis(variable)
+      mysuperscript(
+        ifelse(
+          !is.na(center) & center == 0,
+          variable,
+          paste0("(", variable, myrounder(-center, add = TRUE), ")")
+        ),
+        "2"
+      )
+    }
     eq <- trimmer(paste0(
-      ifelse(
-        x@center@x == 0,
-        paste0(mysuperscript(myemphasis("x"), "2")),
-        mysuperscript(
-          paste0(
-            "(",
-            myemphasis("x"),
-            " ",
-            minus,
-            " ",
-            myrounder(x@center@x),
-            ")"
-          ),
-          "2"
-        )
-      ),
+      squared("x", center_x),
       " + ",
-      ifelse(
-        x@center@y == 0,
-        paste0(mysuperscript(myemphasis("y"), "2")),
-        mysuperscript(
-          paste0(
-            "(",
-            myemphasis("y"),
-            " ",
-            minus,
-            " ",
-            myrounder(x@center@y),
-            ")"
-          ),
-          "2"
-        )
-      ),
+      squared("y", center_y),
       " = ",
       mysuperscript(myrounder(x@radius), "2")
     ))
   }
 
   if (type == "parametric") {
+    radius <- myrounder(x@radius)
+    radius[radius == "1"] <- ""
+    shift <- function(center) {
+      ifelse(!is.na(center) & center == 0, "", myrounder(center, add = TRUE))
+    }
     eq <- paste0(
-      ifelse(x@radius == 1, "", myrounder(x@radius)),
+      radius,
       mycosine,
       "(",
       myemphasis("t"),
       ")",
-      ifelse(x@center@x == 0, "", myrounder(x@center@x, add = TRUE)),
+      shift(center_x),
       linebreak,
-      ifelse(x@radius == 1, "", myrounder(x@radius)),
+      radius,
       mysine,
       "(",
       myemphasis("t"),
       ")",
-      ifelse(x@center@y == 0, "", myrounder(x@center@y, add = TRUE))
+      shift(center_y)
     )
   }
 

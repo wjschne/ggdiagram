@@ -627,20 +627,34 @@ S7::method(`%-|%`, list(ob_point, ob_point)) <- function(e1, e2) {
   e2
 }
 
+#' Coordinates as text (e.g., "(1,2.5)"): whole numbers if all are whole,
+#' otherwise rounded to `accuracy`
+#' @keywords internal
+#' @noRd
+coordinate_text <- function(x, y, accuracy = 0.1, trim_leading_zeros = FALSE) {
+  number <- function(v) {
+    if (length(v) == 0) {
+      character(0)
+    } else if (rlang::is_integerish(v)) {
+      signs::signs(v)
+    } else {
+      signs::signs(
+        v,
+        accuracy = accuracy,
+        trim_leading_zeros = trim_leading_zeros
+      )
+    }
+  }
+  paste0("(", number(x), ",", number(y), ")", recycle0 = TRUE)
+}
+
 S7::method(label_object, ob_point) <- function(object, accuracy = 0.1) {
-  if (rlang::is_integerish(object@x)) {
-    x <- signs::signs(object@x)
-  } else {
-    x = signs::signs(object@x, accuracy = accuracy, trim_leading_zeros = TRUE)
-  }
-
-  if (rlang::is_integerish(object@y)) {
-    y <- signs::signs(object@y)
-  } else {
-    y = signs::signs(object@y, accuracy = accuracy, trim_leading_zeros = TRUE)
-  }
-
-  paste0("(", x, ",", y, ")")
+  coordinate_text(
+    object@x,
+    object@y,
+    accuracy = accuracy,
+    trim_leading_zeros = TRUE
+  )
 }
 
 

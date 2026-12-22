@@ -16,11 +16,11 @@ round_probability(
 )
 }
 \arguments{
-\item{p}{probability}
+\item{p}{numeric vector (or matrix) of probabilities, or other values that are mostly between \eqn{-1} and 1 (e.g., correlations)}
 
-\item{accuracy}{smallest increment}
+\item{accuracy}{smallest increment, used if \code{digits} is \code{NULL}}
 
-\item{digits}{significant digits}
+\item{digits}{significant digits, a whole number of at least 1}
 
 \item{max_digits}{maximum rounding digits}
 
@@ -33,10 +33,13 @@ round_probability(
 \item{phantom_color}{color of phantom text}
 }
 \value{
-a character vector
+a character vector. Missing values are \code{NA}, or \code{""} if \code{digits} is given.
 }
 \description{
-Rounds to significant digits, removing leading zeros.
+Rounds to an increment (\code{accuracy}) or to significant digits (\code{digits}), removing leading zeros.
+}
+\details{
+With \code{digits}, a probability near 0 shows that many significant digits (\code{.012} and \code{.010} with \code{digits = 2}), and one above .99 shows enough decimals to tell it from 1 (\code{.992} and \code{.9997}). Values beyond 1 or \eqn{-1} (e.g., some standardized loadings) show \code{digits} decimals (\code{1.05}).
 }
 \examples{
 round_probability(c(0, 0.0012, 0.012, 0.12, 0.99, 0.992, 0.9997, 1), digits = 2)

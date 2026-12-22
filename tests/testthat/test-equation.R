@@ -233,3 +233,26 @@ test_that("equation ob_segment: returns a character vector", {
   expect_type(equation(seg), "character")
 })
 
+test_that("circle equations simplify signs, zeros, and ones", {
+  c1 <- ob_circle(center = ob_point(-2, 3), radius = 2)
+  expect_identical(
+    equation(c1),
+    "(*x* + 2)<sup>2</sup> + (*y* \u2212 3)<sup>2</sup> = 2<sup>2</sup>"
+  )
+  expect_identical(equation(c1, output = "latex"), "(x + 2)^{2} + (y - 3)^{2} = 2^{2}")
+  # a radius that rounds to 1
+  expect_identical(
+    equation(ob_circle(radius = 1.004), type = "parametric"),
+    "cos(*t*)<br>sin(*t*)"
+  )
+  # a center off 0 by floating-point noise
+  expect_identical(
+    equation(ob_circle(center = ob_point(cos(pi / 2), 0))),
+    equation(ob_circle())
+  )
+})
+
+test_that("line equations drop floating-point noise and show missing values once", {
+  expect_identical(equation(ob_line(slope = 1, intercept = 0.3 - 0.1 - 0.2)), "*y* = *x*")
+  expect_identical(equation(ob_line(slope = NA_real_, intercept = 1)), "*y* = NA*x* + 1")
+})

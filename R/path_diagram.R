@@ -2035,7 +2035,9 @@ path_estimate_labels <- function(
       fixed,
       scales::number(round(x, 10), accuracy = 0.01, drop0trailing = TRUE),
       scales::number(x, accuracy = 0.01)
-    )
+    ) |>
+      # a true minus sign, as for standardized estimates
+      sub(pattern = "^-", replacement = "\u2212")
   } else {
     # values fixed at 0 or 1 show without decimals (`1`), and estimates
     # that round to them keep them (`1.00`). Floating-point noise is

@@ -2400,3 +2400,14 @@ test_that("error nodes are error_sep (or error_spacing) from their variables, an
   expect_error(restyle(de, "e_x1", where = "nowhere"), "named directions")
   expect_error(restyle(de, c("e_x1", "e_x2", "e_x3"), sep = c(1, 2)), "length 1")
 })
+
+test_that("unstandardized estimates have a true minus sign", {
+  pt <- data.frame(
+    lhs = "y", op = "~", rhs = c("a", "b", "c"),
+    est = c(-1, -0.5, 0.25), free = c(1, 0, 1)
+  )
+  expect_identical(
+    unname(path_estimate_labels(pt, "est", signif = FALSE)),
+    c("\u22121.00", "\u22120.5", "0.25")
+  )
+})

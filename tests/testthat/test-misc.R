@@ -676,3 +676,77 @@ test_that("bind() joins arrows with a head at one end and at both", {
   layers <- ggplot2::ggplot_build(ggdiagram() + o)@data
   expect_equal(sum(vapply(layers, nrow, integer(1))), 2)
 })
+
+test_that("round_probability() handles missing, small, and large values", {
+  expect_identical(
+    round_probability(c(NA, 0.01, 0.2, 0, 1), digits = 2),
+    c("", ".010", ".20", "0", "1")
+  )
+  expect_identical(round_probability(NA), NA_character_)
+  expect_identical(round_probability(numeric(0), digits = 2), character(0))
+  # as many digits as asked for, also for powers of 10 and after rounding up
+  expect_identical(
+    round_probability(c(0.1, 0.01, 0.0996), digits = 2),
+    c(".10", ".010", ".10")
+  )
+  expect_identical(round_probability(c(0.1, 0.01, 0.2), digits = 1), c(".1", ".01", ".2"))
+  expect_identical(
+    round_probability(c(0.992, 0.9997, 0.9998, 0.9999), digits = 2),
+    c(".992", ".9997", ".9998", ".9999")
+  )
+  expect_identical(round_probability(c(0.992, 0.996), digits = 1), c(".99", ".996"))
+  # beyond 1
+  expect_identical(
+    round_probability(c(1.05, -1.05, Inf), digits = 2),
+    c("1.05", "\u22121.05", "Inf")
+  )
+  expect_identical(
+    round_probability(c(0, 1), digits = 2, round_zero_one = FALSE),
+    c(".00", "1.00")
+  )
+  # a 0 with no decimals is kept
+  expect_identical(round_probability(c(0.4, 0.6), accuracy = 1), c("0", "1"))
+  expect_identical(
+    round_probability(0.2, max_digits = 0, round_zero_one = FALSE),
+    "0"
+  )
+  expect_identical(
+    round_probability(c(NA, 0.5), phantom_text = "*"),
+    c(NA, ".50<span style='color: white'>*</span>")
+  )
+  m <- matrix(c(0.1, 0.2, 0.3, 0.4), 2)
+  expect_identical(dim(round_probability(m, digits = 2)), c(2L, 2L))
+  expect_error(round_probability("a"), "numeric")
+  expect_error(round_probability(0.5, digits = 0), "whole number")
+})
+
+test_that("round_probability() shows the digits asked for", {
+  p <- c(seq(0.001, 0.99, 0.001), 10^-(1:8))
+  for (d in 2:4) {
+    out <- round_probability(p, digits = d)
+    expect_true(all(nchar(sub("^\\.0*", "", out)) == d))
+    expect_equal(as.numeric(out), p, tolerance = 0.5 * 10^(1 - d))
+  }
+})
+
+test_that("signs_centered() pads only numbers shown with a minus sign", {
+  expect_identical(signs_centered(c(NA, -1, 1)), c(NA, "\u22121\u2007", "1"))
+  expect_identical(signs_centered(NA), NA_character_)
+  expect_identical(signs_centered(-0.001, accuracy = 0.01), "0.00")
+  expect_identical(signs_centered(numeric(0)), character(0))
+})
+
+test_that("text helpers write out large numbers and keep empty input empty", {
+  expect_identical(subscript("x", 1e5), "x<sub>100000</sub>")
+  expect_identical(superscript("x", 1e6, output = "latex"), "x^{1000000}")
+  expect_identical(subscript("x", c(0.1 + 0.2, NA)), c("x<sub>0.3</sub>", "x<sub>NA</sub>"))
+  expect_identical(subscript(character(0)), character(0))
+  expect_identical(superscript(character(0)), character(0))
+  expect_identical(latex_color(character(0), "red"), character(0))
+  expect_identical(ob_label(1e5, ob_point(0, 0))@label, "100000")
+})
+
+test_that("replace_greek_text() leaves words with accented letters alone", {
+  words <- c("pi\u00f1a", "mu\u00f1eca", "\u00e9pi", "e\u0301pi")
+  expect_identical(replace_greek_text(words), words)
+})

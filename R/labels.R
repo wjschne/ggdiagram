@@ -651,25 +651,15 @@ ob_label <- S7::new_class(
       if (is_center_arc) {
         label = as.character(degree(alt_center@theta@degree))
       } else {
-        label = paste0(
-          "(",
-          ifelse(
-            rlang::is_integerish(center@x),
-            center@x,
-            signs::signs(center@x, accuracy = 0.1)
-          ),
-          ",",
-          ifelse(
-            rlang::is_integerish(center@y),
-            center@y,
-            signs::signs(center@y, accuracy = 0.1)
-          ),
-          ")"
-        )
+        label <- coordinate_text(center@x, center@y)
       }
     }
 
-    d <- fast_tibble(x = center@x, y = center@y, label = as.character(label))
+    d <- fast_tibble(
+      x = center@x,
+      y = center@y,
+      label = as.character(plain_number(label))
+    )
 
     if (length(angle) > 0) {
       if (nrow(d) > 1 && length(angle) == 1) {

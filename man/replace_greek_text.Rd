@@ -25,7 +25,8 @@ LaTeX.
 }
 \details{
 A name is replaced only where it is not part of a longer word: it may
-not follow a letter or be followed by a lowercase letter. So \code{"eta1"},
+not follow a letter or be followed by a lowercase letter, with or without
+an accent. So \code{"eta1"},
 \code{"eta_1"}, and \code{"etaX"} change, but the letters of \code{"Beta"} (other than
 the whole name), \code{"Capitals"} (\code{pi}), and \code{"Stimulus"} (\code{mu}) do not, and
 \code{"theta"} and \code{"epsilon"} are read whole, not as \code{"th"} and \code{"eta"} or

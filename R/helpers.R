@@ -823,6 +823,25 @@ ob_array_grid <- function(
 
 # Formatting text and numbers ----
 
+#' Numbers as text, as `as.character()` gives them but without scientific
+#' notation where the digits can be written out ("100000", not "1e+05").
+#' Anything but plain numbers is returned as it is.
+#' @keywords internal
+#' @noRd
+plain_number <- function(x) {
+  if (!is.numeric(x) || is.object(x)) {
+    return(x)
+  }
+  out <- as.character(x)
+  long <- grepl("e", out, fixed = TRUE) & abs(x) < 1e15 & abs(x) > 1e-10
+  out[long] <- vapply(
+    x[long],
+    \(v) format(v, scientific = FALSE, digits = 15),
+    character(1)
+  )
+  out
+}
+
 #' Create subscripts
 #'
 #' @param x text
@@ -841,10 +860,12 @@ subscript <- function(
   output = c("markdown", "latex")
 ) {
   output <- rlang::arg_match(output)
+  x <- plain_number(x)
+  subscript <- plain_number(subscript)
   if (output == "markdown") {
-    paste0(x, "<sub>", subscript, "</sub>")
+    paste0(x, "<sub>", subscript, "</sub>", recycle0 = TRUE)
   } else {
-    paste0(x, "_{", subscript, "}")
+    paste0(x, "_{", subscript, "}", recycle0 = TRUE)
   }
 }
 
@@ -863,10 +884,12 @@ superscript <- function(
   output = c("markdown", "latex")
 ) {
   output <- rlang::arg_match(output)
+  x <- plain_number(x)
+  superscript <- plain_number(superscript)
   if (output == "markdown") {
-    paste0(x, "<sup>", superscript, "</sup>")
+    paste0(x, "<sup>", superscript, "</sup>", recycle0 = TRUE)
   } else {
-    paste0(x, "^{", superscript, "}")
+    paste0(x, "^{", superscript, "}", recycle0 = TRUE)
   }
 }
 
@@ -880,7 +903,8 @@ superscript <- function(
 #' LaTeX.
 #'
 #' A name is replaced only where it is not part of a longer word: it may
-#' not follow a letter or be followed by a lowercase letter. So `"eta1"`,
+#' not follow a letter or be followed by a lowercase letter, with or without
+#' an accent. So `"eta1"`,
 #' `"eta_1"`, and `"etaX"` change, but the letters of `"Beta"` (other than
 #' the whole name), `"Capitals"` (`pi`), and `"Stimulus"` (`mu`) do not, and
 #' `"theta"` and `"epsilon"` are read whole, not as `"th"` and `"eta"` or
@@ -917,9 +941,9 @@ replace_greek_text <- function(text, italic = FALSE) {
   # longest names first, so that "epsilon" is not read as "e" and "psilon"
   nms <- names(greek)[order(-nchar(names(greek)))]
   pattern <- paste0(
-    "(?<![A-Za-z])(",
+    "(?<![\\p{L}\\p{M}])(",
     paste(nms, collapse = "|"),
-    ")(?![a-z])"
+    ")(?!\\p{Ll})"
   )
   stringr::str_replace_all(text, pattern, \(m) unname(greek[m]))
 }
@@ -1016,13 +1040,13 @@ greek_letters <- c(
 #' Centering signed numbers
 #'
 #'
-#' A wrapper function for the signs::signs function. It adds a space to the right side of negative numbers so that it appear as if the minus sign does not affect the number's centering.
+#' A wrapper function for the signs::signs function. It adds a space to the right side of numbers shown with a minus sign so that it appears as if the minus sign does not affect the number's centering. A negative number that rounds to 0 is shown without a minus sign, so it gets no space.
 #' @param x a numeric vector
 #' @param space a character to be added to negative numbers (defaults to a UTF-8 figure space)
 #' @param encoding type of encoding (defaults to UTF-8)
 #' @param ... parameters passed to signs:signs
 #'
-#' @returns a vector of numbers converted to characters
+#' @returns a vector of numbers converted to characters (`NA` where `x` is missing)
 #' @export
 #' @examples
 #' signs_centered(c(-2, -1, 0, 1, 2))
@@ -1034,24 +1058,32 @@ signs_centered <- function(x, space = NULL, encoding = "UTF-8", ...) {
   if (is.null(space)) {
     space <- "\u2007"
   }
-  x_new <- paste0(signs::signs(x, ...), ifelse(x < 0, space, ""))
+  if (is.logical(x) && all(is.na(x))) {
+    storage.mode(x) <- "double"
+  }
+  x_new <- signs::signs(x, ...)
+  minus <- !is.na(x) & x < 0 & grepl("[-\u2212]", x_new)
+  x_new <- paste0(x_new, ifelse(minus, space, ""), recycle0 = TRUE)
+  x_new[is.na(x)] <- NA_character_
   Encoding(x_new) <- encoding
   x_new
 }
 
 #' Probability rounding
 #'
-#' Rounds to significant digits, removing leading zeros.
+#' Rounds to an increment (`accuracy`) or to significant digits (`digits`), removing leading zeros.
 #'
-#' @param p probability
-#' @param accuracy smallest increment
-#' @param digits significant digits
+#' With `digits`, a probability near 0 shows that many significant digits (`.012` and `.010` with `digits = 2`), and one above .99 shows enough decimals to tell it from 1 (`.992` and `.9997`). Values beyond 1 or \eqn{-1} (e.g., some standardized loadings) show `digits` decimals (`1.05`).
+#'
+#' @param p numeric vector (or matrix) of probabilities, or other values that are mostly between \eqn{-1} and 1 (e.g., correlations)
+#' @param accuracy smallest increment, used if `digits` is `NULL`
+#' @param digits significant digits, a whole number of at least 1
 #' @param max_digits maximum rounding digits
 #' @param remove_leading_zero remove leading zero
 #' @param round_zero_one round 0 and 1
 #' @param phantom_text invisible text inserted on the right
 #' @param phantom_color color of phantom text
-#' @returns a character vector
+#' @returns a character vector. Missing values are `NA`, or `""` if `digits` is given.
 #' @export
 #' @examples
 #' round_probability(c(0, 0.0012, 0.012, 0.12, 0.99, 0.992, 0.9997, 1), digits = 2)
@@ -1065,36 +1097,27 @@ round_probability <- function(
   phantom_text = NULL,
   phantom_color = NULL
 ) {
+  if (is.logical(p) && all(is.na(p))) {
+    storage.mode(p) <- "double"
+  }
+  if (!is.null(p) && !is.numeric(p)) {
+    cli::cli_abort(
+      "{.arg p} must be numeric, not {.obj_type_friendly {p}}."
+    )
+  }
   if (is.null(digits)) {
     l <- scales::number(p, accuracy = accuracy)
   } else {
-    abs_p <- abs(p)
-    sig_digits <- abs(ceiling(log10(abs_p + abs_p / 1e+09)) - digits)
-    pgt99 <- (abs_p > 0.99) & !is.na(p)
-    sig_digits[pgt99] <- abs(ceiling(log10(1 - abs_p[pgt99])) - digits + 1)
-
-    sig_digits[
-      ceiling(log10(abs_p)) == log10(abs_p) &
-        (-log10(abs_p) >= digits)
-    ] <-
-      sig_digits[
-        ceiling(log10(abs_p)) == log10(abs_p) &
-          (-log10(abs_p) >= digits)
-      ] -
-      1
-
-    sig_digits[is.infinite(sig_digits)] <- 0
-
-    l <- purrr::map2_chr(p, sig_digits, \(pp, ss) {
-      if (is.na(pp)) {
-        ""
-      } else {
-        formatC(pp, ss, format = "f", flag = "#")
-      }
-    })
+    if (!rlang::is_integerish(digits, finite = TRUE) || any(digits < 1)) {
+      cli::cli_abort(
+        "{.arg digits} must be a whole number of at least 1."
+      )
+    }
+    l <- purrr::map2_chr(p, digits, format_significant)
   }
   if (remove_leading_zero) {
-    l <- sub("^-0", "-", sub("^0", "", l))
+    # a 0 with nothing after it stays
+    l <- sub("^(-?)0(?=[^0-9])", "\\1", l, perl = TRUE)
   }
   if (round_zero_one) {
     l[p == 0] <- "0"
@@ -1107,24 +1130,17 @@ round_probability <- function(
       l[round(p, digits = max_digits) == 1] <- "1"
       l[round(p, digits = max_digits) == -1] <- "-1"
     } else {
-      l[round(p, digits = max_digits) == 0] <- paste0(
-        ".",
-        paste0(rep("0", max_digits), collapse = "")
-      )
-
-      l[round(p, digits = max_digits) == 1] <- paste0(
-        "1.",
-        paste0(rep("0", max_digits), collapse = "")
-      )
-
-      l[round(p, digits = max_digits) == -1] <- paste0(
-        "-1.",
-        paste0(rep("0", max_digits), collapse = "")
-      )
+      zeros <- strrep("0", max_digits)
+      point <- if (max_digits > 0) "." else ""
+      zero <- paste0(if (max_digits == 0 || !remove_leading_zero) "0", point, zeros)
+      l[round(p, digits = max_digits) == 0] <- zero
+      l[round(p, digits = max_digits) == 1] <- paste0("1", point, zeros)
+      l[round(p, digits = max_digits) == -1] <- paste0("-1", point, zeros)
     }
   }
   l <- sub(pattern = "-", replacement = "\u2212", x = l)
   if (!is.null(phantom_text)) {
+    plain <- l
     phantom_text <- paste0(
       ifelse(p < 0, "\u2212", ""),
       phantom_text
@@ -1140,11 +1156,41 @@ round_probability <- function(
       phantom_text,
       "</span>"
     )
+    # missing values take no phantom text
+    l[is.na(p)] <- plain[is.na(p)]
   }
 
   Encoding(l) <- "UTF-8"
   dim(l) <- dim(p)
   l
+}
+
+
+#' One number with the significant digits of `round_probability()`
+#' @keywords internal
+#' @noRd
+format_significant <- function(p, digits) {
+  if (is.na(p)) {
+    return("")
+  }
+  size <- abs(p)
+  if (is.infinite(p)) {
+    return(if (p > 0) "Inf" else "-Inf")
+  }
+  decimals <- if (size == 0 || size >= 1) {
+    digits
+  } else if (size > 0.99) {
+    # The digits of 1 - p, whose floating-point noise is rounded away so that
+    # .9999 is treated like .9998
+    d <- digits - 2 - floor(log10(signif(1 - size, 8)) + 1e-9)
+    # with one digit, .996 would round to 1.00
+    if (round(size, d) == 1) d + 1 else d
+  } else {
+    # the exponent after rounding, so that .0996 is .10, not .100
+    exponent <- as.numeric(sub(".*e", "", sprintf("%.*e", as.integer(digits) - 1L, size)))
+    if (exponent == 0) digits else digits - 1 - exponent
+  }
+  formatC(if (size == 0) 0 else p, digits = decimals, format = "f")
 }
 
 

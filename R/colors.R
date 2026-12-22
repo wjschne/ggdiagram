@@ -398,5 +398,5 @@ latex_color <- function(x, color) {
   if (!S7::S7_inherits(color, class_color)) {
     color <- class_color(color)
   }
-  paste0("{", color@tex, " ", x, "}")
+  paste0("{", color@tex, " ", x, "}", recycle0 = TRUE)
 }

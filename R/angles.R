@@ -442,22 +442,13 @@ S7::method(as.character, ob_angle) <- function(
     if (is.null(digits)) {
       digits <- 2
     }
-    x <- paste0(
-      ifelse(
-        abs(x@radian - pi) < .Machine$double.eps * 2,
-        "",
-        ifelse(
-          abs(x@radian + pi) < .Machine$double.eps * 2,
-          "\u2212",
-          signs::signs(
-            x@turn * 2,
-            accuracy = 10^(-1 * digits),
-            drop0trailing = TRUE
-          )
-        )
-      ),
-      "\u03C0"
+    n <- signs::signs(
+      x@turn * 2,
+      accuracy = 10^(-1 * digits),
+      drop0trailing = TRUE
     )
+    # a half turn is "\u03C0", not "1\u03C0"
+    x <- paste0(sub("^(\u2212?)1$", "\\1", n), "\u03C0")
   }
 
   if (inherits(x, "ggdiagram::turn")) {
@@ -476,8 +467,8 @@ S7::method(as.character, ob_angle) <- function(
       "\u00B0"
     )
   }
-  # Handle missing data
-  x[is.na(d)] <- NA_character_
+  # Handle missing data (an infinite angle has no direction)
+  x[!is.finite(d)] <- NA_character_
 
   x
 }

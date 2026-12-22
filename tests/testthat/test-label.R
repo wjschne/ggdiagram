@@ -724,3 +724,12 @@ test_that("the box of a label that fills its shape is as wide as the shape", {
   expect_equal(b$w, 3 * b$mm)
   expect_gt(b$h, 0)
 })
+
+test_that("default labels show each point's own coordinates", {
+  expect_identical(ob_label(center = ob_point(1:3, 4:6))@label, c("(1,4)", "(2,5)", "(3,6)"))
+  expect_identical(
+    ob_label(center = ob_point(c(-1, 2), c(0.5, 1.5)))@label,
+    c("(\u22121,0.5)", "(2,1.5)")
+  )
+  expect_identical(label_object(ob_point(numeric(0), numeric(0))), character(0))
+})

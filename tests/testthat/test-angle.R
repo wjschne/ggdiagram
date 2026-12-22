@@ -303,3 +303,9 @@ test_that("a number compared with an angle is read in the angle's unit", {
   expect_equal(degree(90) == c(0.25, 90), c(FALSE, TRUE))
   expect_equal(degree(c(45, NA)) == 45, c(TRUE, NA))
 })
+
+test_that("angles that round to half a turn, 0, or nothing print well", {
+  expect_identical(as.character(radian(c(3.14, -3.14))), c("\u03C0", "\u2212\u03C0"))
+  expect_identical(as.character(turn(0.3), digits = 0), "0")
+  expect_identical(as.character(degree(c(Inf, 30))), c(NA, "30\u00B0"))
+})

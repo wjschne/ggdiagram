@@ -25,6 +25,14 @@
 * `label.padding` and `label.margin` keep their units. Before, they were read as points whatever their units, so `label.padding = ggplot2::margin(5, 5, 5, 5, "mm")` gave 5 points. Labels given these in other units now have the size asked for, which is larger for mm, cm, inches, and lines; for the old look, give the same numbers in points.
 * `ob_label()` now uses its `...`: `colour`, `label.colour`, and `text.colour` work as other spellings, and an unknown name (e.g., a misspelled argument) gives a warning, as in other constructors. Before, they were ignored. A `label` set with `redefault(ob_label, label = )` is now used, too.
 * `@normal_at()` of `ob_reuleaux()` now uses its `distance`. Before, the point was always 1 unit from the edge, so the curves of `ob_covariance()` and `ob_variance()` on these shapes ignored `looseness` and the distance between the shapes. Their heights change.
+* `ob_label()` with several points and no `label` shows each point's own coordinates. Before, every label showed those of the first point. Whole numbers now have a true minus sign, as decimals did, and a space in thousands.
+* `equation()` of a circle writes a negative center as `(x + 2)`, not `(x − −2)`, and the parametric form leaves out a radius that rounds to 1. In all equations, coefficients that are only floating-point noise (below 1e-10) count as 0, and missing values show as `NA`, not `NANA`.
+* `round_probability()` with `digits` works when some values are missing or beyond 1 (e.g., a loading of 1.05); before, it failed. It always shows the significant digits asked for: with `digits = 2`, 0.01 is `.010` (was `.01`), 0.0996 is `.10` (was `.100`), and 0.9999 is `.9999` (was `.99990`), and with `digits = 1`, 0.1 is `.1` (was `.`). Values that round to 0 with no decimals (e.g., `accuracy = 1`) are `0`, not empty text, also for angles in turns. Missing values get no `phantom_text`, and `digits` that are not whole numbers of at least 1 give an error.
+* `signs_centered()` gives `NA` for missing values (was `NANA`) and adds no space to negative numbers that round to 0, which have no minus sign.
+* Unstandardized estimates in `ob_path_diagram()` have a true minus sign (`−0.50`), as standardized ones did. Before, it was a hyphen, so a function in `path_labels` that looks for `"-"` should look for `"\u2212"`.
+* `replace_greek_text()` leaves names of Greek letters inside words with accented letters alone (e.g., `"piña"`).
+* `subscript()`, `superscript()`, and number labels write out large numbers (`100000`, not `1e+05`). `subscript()`, `superscript()`, `latex_color()`, and `label_object()` return `character(0)` for empty input. Before, they returned one piece of empty markup, or `"(,)"`.
+* Angles in radians that round to half a turn print as `π`, not `1π`, and infinite angles as `NA`, not `NA°`.
 
 ## Documentation and internal changes
 

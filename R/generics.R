@@ -776,28 +776,25 @@ rounder <- function(
     output = c("markdown", "latex")
 ) {
   output <- rlang::arg_match(output)
-  minus <- ifelse(output == "markdown", "\u2212", "-")
-  # zero takes no minus sign
+  minus <- if (output == "markdown") "\u2212" else "-"
+  x <- drop_noise(x)
+  size <- trimws(formatC(abs(x), digits = digits, format = "fg"))
+  size[is.na(x)] <- "NA"
+  # zero (and a missing value) takes no minus sign
+  negative <- !is.na(x) & x < 0
   if (add) {
-    r <- paste0(
-      ifelse(x >= 0, " + ", paste0(" ", minus, " ")),
-      trimws(formatC(
-        abs(x),
-        digits = digits,
-        format = "fg"
-      ))
-    )
+    paste0(ifelse(negative, paste0(" ", minus, " "), " + "), size)
   } else {
-    r <- paste0(
-      ifelse(x >= 0, "", minus),
-      trimws(formatC(
-        abs(x),
-        digits = digits,
-        format = "fg"
-      ))
-    )
+    paste0(ifelse(negative, minus, ""), size)
   }
-  r
+}
+
+#' Set to 0 numbers that are only floating-point noise (e.g., 0.3 - 0.1 - 0.2)
+#' @keywords internal
+#' @noRd
+drop_noise <- function(x) {
+  x[!is.na(x) & abs(x) < 1e-10] <- 0
+  x
 }
 
 #' A sum of terms, such as "2x + 3", as an equation shows it
@@ -819,7 +816,7 @@ linear_expression <- function(coefs, vars, digits = 2, output = "markdown") {
     \(i) {
       out <- ""
       for (k in seq_along(coefs)) {
-        cf <- coefs[[k]][i]
+        cf <- drop_noise(coefs[[k]][i])
         size <- trimws(formatC(abs(cf), digits = digits, format = "fg"))
         if (size == "0") {
           next
