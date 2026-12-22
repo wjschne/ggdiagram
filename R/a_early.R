@@ -489,7 +489,8 @@ ob_shape_list <- S7::new_class(
   package = "ggdiagram",
   S7::class_list,
   validator = function(self) {
-    if (!all(purrr::map_lgl(self, S7::S7_inherits, class = has_style))) {
+    ok <- purrr::map_lgl(self, \(o) S7::S7_inherits(o, has_style) || is_group(o))
+    if (!all(ok)) {
       "All objects must be ggdiagram objects that can be converted to geoms."
     }
   }
@@ -612,7 +613,11 @@ S7::method(`[`, ob_shape_list) <- function(x, i) {
       if (length(id) == n[m]) id else rep(NA_character_, n[m])
     }), use.names = FALSE)
     rows <- character_index(i, ids)
-    pieces <- lapply(rows, \(r) objects[[k[r]]][j[r]])
+    pieces <- lapply(rows, \(r) {
+      o <- objects[[k[r]]]
+      # `[` on a group picks out its members
+      if (is_group(o)) o else o[j[r]]
+    })
   } else {
     if (is.numeric(i) && any(abs(i) > length(objects) | is.na(i))) {
       cli::cli_abort(
@@ -631,6 +636,8 @@ S7::method(`[`, ob_shape_list) <- function(x, i) {
   objects <- S7::S7_data(x)
   values <- if (S7::S7_inherits(value, ob_shape_list)) {
     S7::S7_data(value)
+  } else if (is_group(value)) {
+    list(value)
   } else if (is.list(value)) {
     value
   } else {
@@ -647,7 +654,7 @@ S7::method(`[`, ob_shape_list) <- function(x, i) {
     if (is.na(at)) {
       cli::cli_abort("There are no objects with an {.arg id} equal to {.val {i[k]}}.")
     }
-    pieces <- unbind(objects[[at]])
+    pieces <- if (is_group(objects[[at]])) objects[at] else unbind(objects[[at]])
     pieces[[match(i[k], objects[[at]]@id)]] <- values[[k]]
     same <- length(unique(vapply(pieces, \(o) S7::S7_class(o)@name, character(1)))) == 1
     objects <- append(objects[-at], if (same) list(bind(pieces)) else pieces, at - 1)

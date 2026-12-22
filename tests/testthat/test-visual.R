@@ -499,3 +499,20 @@ test_that("graphs are drawn", {
       )
   )
 })
+
+test_that("groups", {
+  skip_on_cran()
+  box <- redefault(ob_rectangle, width = 1.8, height = 0.9)
+  a <- box(label = "A", id = "a")
+  b <- box(y = -1.8, label = "B", id = "b")
+  g <- ob_group(a, b, connect(a, b, resect = 2))
+  card <- ob_rectangle(fit = g, fit_sep = 0.4, fill = "gray90", color = NA)
+  h <- g
+  h@color <- "firebrick"
+  h <- place(rotate(h, 30), g, "right", sep = 2)
+  u <- place(ob_group(card, rescale(g, 0.7, origin = g@center)), h, "right", sep = 2)
+  vis(
+    "groups",
+    ggdiagram() + g + h + u + connect(g, h, resect = 2) + connect(h, u, resect = 2)
+  )
+})

@@ -103,6 +103,17 @@ new selector is added to both, and to the `path_selectors` help page.
 nodes are not rebuilt, so `restyle()` sets their properties as `@` would,
 and a keyword for nodes must not be read as one for connectors.
 
+`ob_group` makes several objects act as one. Like `ob_shape_list` and the
+whole diagrams, it is not a `has_style` class: it has no style of its own,
+and its style properties read and set those of its members. So the rules for
+shape constructors (ARG-1 to ARG-3) do not cover it, and `ob_group(a, b)`
+takes its members in `...`, first, as `bind(a, b)` does. A style given to the
+constructor is a default for its members (one left as its class makes it,
+such as a black line, counts as not set), and a style set with `@` replaces
+theirs. It is placed and connected by its `@frame`. A new transformation
+needs a method for it. Code that takes apart lists of objects (`bind()`, and
+`[` on an `ob_shape_list`) keeps groups whole. Decided 2026-12-22.
+
 **CLASS-2: Properties are assembled from a `<prefix>_props` list.**
 Each shape file defines a list (e.g., `cr_props` for circles) with these
 parts, in this order, spliced into `properties` with `rlang::list2(!!!...)`:

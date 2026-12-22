@@ -36,7 +36,7 @@ is the same as a rotation of 180 degrees about it.
 \section{Methods}{
 \code{reflect()} is an S7 generic with methods available for the following classes:
 
-\code{\link{ob_arc}}, \code{\link{ob_bezier}}, \code{\link{ob_block_arrow}}, \code{\link{ob_brace}}, \code{\link{ob_callout}}, \code{\link{ob_circle}}, \code{\link{ob_cloud}}, \code{\link{ob_cylinder}}, \code{\link{ob_ellipse}}, \code{\link{ob_function}}, \code{\link{ob_intercept}}, \code{\link{ob_label}}, \code{\link{ob_line}}, \code{\link{ob_ngon}}, \code{\link{ob_path}}, \code{\link{ob_point}}, \code{\link{ob_polar}}, \code{\link{ob_polygon}}, \code{\link{ob_rectangle}}, \code{\link{ob_reuleaux}}, \code{\link{ob_segment}}, \code{\link{ob_shape_list}}, \code{\link{ob_star}}, \code{\link{ob_trapezoid}}
+\code{\link{ob_arc}}, \code{\link{ob_bezier}}, \code{\link{ob_block_arrow}}, \code{\link{ob_brace}}, \code{\link{ob_callout}}, \code{\link{ob_circle}}, \code{\link{ob_cloud}}, \code{\link{ob_cylinder}}, \code{\link{ob_ellipse}}, \code{\link{ob_function}}, \code{\link{ob_group}}, \code{\link{ob_intercept}}, \code{\link{ob_label}}, \code{\link{ob_line}}, \code{\link{ob_ngon}}, \code{\link{ob_path}}, \code{\link{ob_point}}, \code{\link{ob_polar}}, \code{\link{ob_polygon}}, \code{\link{ob_rectangle}}, \code{\link{ob_reuleaux}}, \code{\link{ob_segment}}, \code{\link{ob_shape_list}}, \code{\link{ob_star}}, \code{\link{ob_trapezoid}}
 }
 
 \examples{

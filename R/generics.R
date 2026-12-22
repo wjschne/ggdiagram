@@ -208,7 +208,7 @@ bind_more <- function(dots, call = rlang::caller_env()) {
   objects <- dots[!named]
   check <- function(o) {
     known <- purrr::map_lgl(
-      list(has_style, ob_angle, ob_shape_list, ob_style),
+      list(has_style, ob_angle, ob_shape_list, ob_style, ob_group),
       \(k) S7::S7_inherits(o, k)
     )
     if (any(known) || is.null(o)) {
@@ -251,6 +251,11 @@ S7::method(bind, S7::class_list) <- function(x, ...) {
   }
 
   x <- unlist(x)
+  # groups stay whole
+  if (length(x) > 0 && all(purrr::map_lgl(x, is_group))) {
+    x <- purrr::map(x, \(g) rlang::inject(S7::set_props(g, !!!dots)))
+    return(if (length(x) == 1) x[[1]] else ob_shape_list(x))
+  }
   .f <- S7::S7_class(x[[1]])@name
   allsame <- allsameclass(x, .f)
   if (length(allsame) > 0) {
@@ -345,14 +350,16 @@ S7::method(bind, ob_shape_list) <- function(x, ...) {
   .f <- unique(lapply(x, S7::S7_class))
 
   csl <- lapply(.f, \(.ff) {
-    Filter(
+    same <- Filter(
       f = \(xx) {
         S7::S7_inherits(xx, .ff)
       },
       x = S7::S7_data(x)
-    ) |>
-      bind()
-  })
+    )
+    # groups stay whole
+    if (is_group(same[[1]])) same else list(bind(same))
+  }) |>
+    unlist(recursive = FALSE)
 
   # Remove length 0
   csl[names(Filter(function(o) length(o) == 0, csl))] <- NULL

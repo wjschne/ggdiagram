@@ -166,6 +166,62 @@ ggdiagram(font_family = my_font) +
 unbind(p)
 ```
 
+# Grouping shapes that act as one
+
+`ob_group()` holds several shapes, connectors, and labels that belong together. The group is moved, turned, resized, placed, and connected as if it were a single shape. In @fig-group, a team is made once. The second team is a copy placed to the right of the first, and one arrow connects the two.
+
+```{r}
+#| label: fig-group
+#| fig-cap: A group, a changed copy of it, and a connector between the groups
+#| fig-alt: Two teams side by side on pale cards, with an arrow labeled "refers" from the left card to the right card. In the left team, an arrow runs from Nurse down to Doctor. In the right team, an arrow runs from Nurse down to Chemist, in cherry red.
+#| fig-height: 3.5
+box <- redefault(ob_rectangle, width = 2, height = 0.9)
+
+nurse <- box(label = "Nurse", id = "nurse")
+doctor <- box(y = -1.8, label = "Doctor", id = "doctor")
+team <- ob_group(nurse, doctor, connect(nurse, doctor, resect = 2))
+
+# A card behind the team
+card <- ob_rectangle(fit = team, fit_sep = 0.4, fill = "#FFF2E8", color = NA)
+clinic <- ob_group(card, team)
+
+# A copy, with one member's label and the lines' color changed
+team_2 <- team
+team_2["doctor"]@label <- "Chemist"
+team_2@color <- "#A41E35"
+lab <- ob_group(card, team_2) |>
+  place(clinic, "right", sep = 2.5)
+
+ggdiagram(font_family = my_font) +
+  clinic +
+  lab +
+  connect(clinic, lab, label = "refers", resect = 2)
+```
+
+Connectors stop at the box around the group's members, or at a member that fills that box, like the cards here. The size of text is not known until it is drawn, so a label counts as its center.
+
+A member is picked out by its `id`, also when it is in a group in the group: `lab["doctor"]` is the box labeled *Chemist*. It can be connected on its own, as in `connect(clinic["doctor"], lab["doctor"])`. Connectors in a group move with it. A connector drawn to a group from outside does not follow when the group is moved later, so place the groups before connecting them.
+
+There are two ways to style a group. Styles given to `ob_group()` are defaults for the members that do not set their own, so `ob_group(nurse, doctor, fill = "gray90")` leaves a red box red. Styles set later, like the color of `team_2`, replace those of every member.
+
+`rotate()` and `rescale()` treat the group as one, too:
+
+```{r}
+#| label: fig-group-turn
+#| fig-cap: A group, the group turned, and the group at half its size
+#| fig-alt: Three copies of the Nurse and Doctor team. The first is upright, the second is turned 30 degrees, and the third is half as large, with the text at its original size.
+#| fig-height: 3
+turned <- rotate(team, 30, origin = team@center) |>
+  place(team, "right", sep = 1.5)
+small <- rescale(team, 0.5) |>
+  place(turned, "right", sep = 1.5)
+
+ggdiagram(font_family = my_font, font_size = 11) +
+  team +
+  turned +
+  small
+```
+
 # Looping over shapes
 
 Most repetition needs nothing more than vectors and subsetting. A loop is needed when each shape gets something built from it: a cluster of points around each point, or connectors from each shape to every other. `map_ob()` does this: it unbinds an object, runs a function on each shape, and binds the results.

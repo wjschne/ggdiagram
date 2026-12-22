@@ -76,6 +76,7 @@ reference:
       - map_ob
       - map2_ob
       - ob_array
+      - ob_group
       - ob_shape_list
       - ob_style
       - redefault

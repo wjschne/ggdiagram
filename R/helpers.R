@@ -1422,8 +1422,8 @@ fit_extremes <- function(fit, call) {
   }
   xs <- ys <- numeric(0)
   for (o in objs) {
-    if (is.list(o) && !S7::S7_inherits(o)) {
-      xy <- fit_extremes(o, call = call)
+    if (is_group(o) || (is.list(o) && !S7::S7_inherits(o))) {
+      xy <- fit_extremes(if (is_group(o)) o@members else o, call = call)
       xs <- c(xs, xy$x)
       ys <- c(ys, xy$y)
       next
@@ -1441,6 +1441,9 @@ fit_extremes <- function(fit, call) {
     }
     bb <- if (S7::S7_inherits(o, ob_latex)) {
       o@rectangle@bounding_box
+    } else if (S7::S7_inherits(o, ob_rectangle) && all(degree(o@angle)@degree == 0)) {
+      # its own box
+      o
     } else if (S7::S7_inherits(o) && S7::prop_exists(o, "bounding_box")) {
       o@bounding_box
     } else {
@@ -1449,8 +1452,11 @@ fit_extremes <- function(fit, call) {
         call = call
       )
     }
-    xs <- c(xs, bb@southwest@x, bb@northeast@x)
-    ys <- c(ys, bb@southwest@y, bb@northeast@y)
+    # from the center, because each corner of a rectangle is slow to find;
+    # these boxes are not turned
+    center <- bb@center
+    xs <- c(xs, center@x - bb@width / 2, center@x + bb@width / 2)
+    ys <- c(ys, center@y - bb@height / 2, center@y + bb@height / 2)
   }
   if (length(xs) == 0 || !all(is.finite(c(xs, ys)))) {
     cli::cli_abort(
