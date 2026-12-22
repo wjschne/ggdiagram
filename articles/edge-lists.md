@@ -209,11 +209,16 @@ moves nodes by a distance:
 
 ``` r
 
-dg |>
-  place("Motivation", from = "Study time", where = "above", sep = 1) |>
-  restyle(c("Motivation", paths_from("Motivation")), linetype = "dashed") |>
-  restyle("Tutoring -> Achievement", color = "firebrick") |>
-  (\(x) ggdiagram(font_family = my_font, font_size = 13) + x)()
+ggdiagram(font_family = my_font, font_size = 13) +
+  dg |>
+  place("Motivation",
+        from = "Study time",
+        where = "above",
+        sep = 1) |>
+  restyle(c("Motivation", paths_from("Motivation")), 
+          linetype = "dashed") |>
+  restyle("Tutoring -> Achievement", 
+          color = "firebrick")
 ```
 
 ![The first diagram again, with Motivation above Study time. Its border
@@ -297,8 +302,16 @@ ggdiagram(font_family = my_font, font_size = 14) +
         color = NA
       )
     ),
-    edge = redefault(connect, resect = 1, color = "gray30", vertex_radius = 0.15),
-    node_label = redefault(ob_label, text_width = Inf, color = "white", fill = NA),
+    edge = redefault(
+      connect, 
+      resect = 1, 
+      color = "gray30", 
+      vertex_radius = 0.15),
+    node_label = redefault(
+      ob_label, 
+      text_width = Inf, 
+      color = "white", 
+      fill = NA),
     layer_sep = 1
   )
 ```

@@ -371,6 +371,3 @@ article (trapezoids, parallelograms, and block arrows). The
 [automation](https://wjschne.github.io/ggdiagram/articles/automation.md)
 article draws a flowchart of a study’s participants with counts computed
 from data.
-
-*Drafted with AI assistance (Claude Opus 5.6, Anthropic). Reviewed and
-edited by W. Joel Schneider, CEHD, Temple University.*

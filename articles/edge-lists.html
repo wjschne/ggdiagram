@@ -261,11 +261,16 @@ Figure 4: A graph from ggdag, controlling for motivation
 <p>When a node is moved, its arrows follow. <code><a href="../reference/place.html">place()</a></code> puts a node beside another, and <code><a href="../reference/nudge.html">nudge()</a></code> moves nodes by a distance:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">dg</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/place.html">place</a></span><span class="op">(</span><span class="st">"Motivation"</span>, from <span class="op">=</span> <span class="st">"Study time"</span>, where <span class="op">=</span> <span class="st">"above"</span>, sep <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/restyle.html">restyle</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Motivation"</span>, <span class="fu"><a href="../reference/path_selectors.html">paths_from</a></span><span class="op">(</span><span class="st">"Motivation"</span><span class="op">)</span><span class="op">)</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/restyle.html">restyle</a></span><span class="op">(</span><span class="st">"Tutoring -&gt; Achievement"</span>, color <span class="op">=</span> <span class="st">"firebrick"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="op">(</span>\<span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">13</span><span class="op">)</span> <span class="op">+</span> <span class="va">x</span><span class="op">)</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">13</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="va">dg</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/place.html">place</a></span><span class="op">(</span><span class="st">"Motivation"</span>,</span>
+<span>        from <span class="op">=</span> <span class="st">"Study time"</span>,</span>
+<span>        where <span class="op">=</span> <span class="st">"above"</span>,</span>
+<span>        sep <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/restyle.html">restyle</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Motivation"</span>, <span class="fu"><a href="../reference/path_selectors.html">paths_from</a></span><span class="op">(</span><span class="st">"Motivation"</span><span class="op">)</span><span class="op">)</span>, </span>
+<span>          linetype <span class="op">=</span> <span class="st">"dashed"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/restyle.html">restyle</a></span><span class="op">(</span><span class="st">"Tutoring -&gt; Achievement"</span>, </span>
+<span>          color <span class="op">=</span> <span class="st">"firebrick"</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div id="fig-moved" class="quarto-float quarto-figure quarto-figure-center" alt="The first diagram again, with Motivation above Study time. Its border and its two arrows, to Tutoring and Achievement, are dashed.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-moved-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -339,8 +344,16 @@ Figure 5: Motivation, moved and marked as unmeasured
 <span>        color <span class="op">=</span> <span class="cn">NA</span></span>
 <span>      <span class="op">)</span></span>
 <span>    <span class="op">)</span>,</span>
-<span>    edge <span class="op">=</span> <span class="fu"><a href="../reference/redefault.html">redefault</a></span><span class="op">(</span><span class="va">connect</span>, resect <span class="op">=</span> <span class="fl">1</span>, color <span class="op">=</span> <span class="st">"gray30"</span>, vertex_radius <span class="op">=</span> <span class="fl">0.15</span><span class="op">)</span>,</span>
-<span>    node_label <span class="op">=</span> <span class="fu"><a href="../reference/redefault.html">redefault</a></span><span class="op">(</span><span class="va">ob_label</span>, text_width <span class="op">=</span> <span class="cn">Inf</span>, color <span class="op">=</span> <span class="st">"white"</span>, fill <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span>,</span>
+<span>    edge <span class="op">=</span> <span class="fu"><a href="../reference/redefault.html">redefault</a></span><span class="op">(</span></span>
+<span>      <span class="va">connect</span>, </span>
+<span>      resect <span class="op">=</span> <span class="fl">1</span>, </span>
+<span>      color <span class="op">=</span> <span class="st">"gray30"</span>, </span>
+<span>      vertex_radius <span class="op">=</span> <span class="fl">0.15</span><span class="op">)</span>,</span>
+<span>    node_label <span class="op">=</span> <span class="fu"><a href="../reference/redefault.html">redefault</a></span><span class="op">(</span></span>
+<span>      <span class="va">ob_label</span>, </span>
+<span>      text_width <span class="op">=</span> <span class="cn">Inf</span>, </span>
+<span>      color <span class="op">=</span> <span class="st">"white"</span>, </span>
+<span>      fill <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span>,</span>
 <span>    layer_sep <span class="op">=</span> <span class="fl">1</span></span>
 <span>  <span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
