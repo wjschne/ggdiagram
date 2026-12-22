@@ -835,7 +835,7 @@ S7::method(intersection, list(centerpoint, centerpoint)) <- function(
 # parts of its edge and jump between others. It is crossed side by side.
 block_arrow_partner <- S7::new_union(
   ob_circle, ob_ellipse, ob_rectangle, ob_ngon, ob_star, ob_trapezoid,
-  ob_block_arrow
+  ob_cylinder, ob_block_arrow
 )
 
 #' Where the sides of block arrows cross shapes, pair by pair
@@ -867,11 +867,93 @@ S7::method(
   intersection,
   list(
     S7::new_union(
-      ob_circle, ob_ellipse, ob_rectangle, ob_ngon, ob_star, ob_trapezoid
+      ob_circle, ob_ellipse, ob_rectangle, ob_ngon, ob_star, ob_trapezoid,
+      ob_cylinder
     ),
     ob_block_arrow
   )
 ) <- function(x, y, ...) {
+  intersection(y, x, ...)
+}
+
+## cylinder by x ----
+
+# A line or segment crosses a cylinder's sides, or the outer halves of the
+# ellipses at its ends.
+
+#' Where a line or segment crosses each cylinder
+#' @keywords internal
+#' @noRd
+cylinder_intersection <- function(cyl, y) {
+  purrr::map(unbind(cyl), \(s) {
+    a <- s@width / 2
+    ry <- s@cap_height / 2
+    yc <- s@height / 2 - ry
+    up <- ob_polar(s@angle + degree(90), r = 1)
+    right <- ob_polar(s@angle, r = 1)
+    corner <- \(sx, sy) s@center + right * (sx * a) + up * (sy * yc)
+    sides <- ob_segment(
+      bind(list(corner(1, -1), corner(-1, -1))),
+      bind(list(corner(1, 1), corner(-1, 1)))
+    )
+    pts <- list(intersection(y, sides[1]), intersection(y, sides[2]))
+    # the line in the cylinder's own frame: A x + B y + C = 0
+    ln <- if (S7::S7_inherits(y, ob_segment)) y@line else y
+    A <- ln@a * right@x + ln@b * right@y
+    B <- ln@a * up@x + ln@b * up@y
+    C <- ln@a * s@center@x + ln@b * s@center@y + ln@c
+    nn <- A^2 + B^2
+    x0 <- -C * A / nn
+    y0 <- -C * B / nn
+    dx <- -B / sqrt(nn)
+    dy <- A / sqrt(nn)
+    for (sg in c(1, -1)) {
+      # where the line meets the ellipse at (0, sg * yc), exactly
+      qa <- dx^2 / a^2 + dy^2 / ry^2
+      qb <- 2 * (x0 * dx / a^2 + (y0 - sg * yc) * dy / ry^2)
+      qc <- x0^2 / a^2 + (y0 - sg * yc)^2 / ry^2 - 1
+      disc <- qb^2 - 4 * qa * qc
+      if (disc < 0) {
+        next
+      }
+      tt <- unique((-qb + c(-1, 1) * sqrt(disc)) / (2 * qa))
+      lx <- x0 + tt * dx
+      ly <- y0 + tt * dy
+      # keep the outer half of each end
+      keep <- sg * ly >= yc - 1e-9
+      if (!any(keep)) {
+        next
+      }
+      p <- s@center + right * lx[keep] + up * ly[keep]
+      if (S7::S7_inherits(y, ob_segment)) {
+        p <- intersection(p, y)
+      }
+      pts <- c(pts, list(p))
+    }
+    pts <- pts[vapply(pts, \(pp) pp@length > 0, logical(1))]
+    if (length(pts) == 0) {
+      return(ob_point(double(0), double(0)))
+    }
+    unique(bind(pts))
+  }) |>
+    bind()
+}
+
+S7::method(intersection, list(ob_cylinder, ob_line)) <- function(x, y, ...) {
+  p <- cylinder_intersection(x, y)
+  rlang::inject(set_props(p, !!!rlang::list2(...)))
+}
+
+S7::method(intersection, list(ob_cylinder, ob_segment)) <- function(x, y, ...) {
+  p <- cylinder_intersection(x, y)
+  rlang::inject(set_props(p, !!!rlang::list2(...)))
+}
+
+S7::method(intersection, list(ob_line, ob_cylinder)) <- function(x, y, ...) {
+  intersection(y, x, ...)
+}
+
+S7::method(intersection, list(ob_segment, ob_cylinder)) <- function(x, y, ...) {
   intersection(y, x, ...)
 }
 
@@ -1039,7 +1121,7 @@ curve_shape_crossings <- function(x, y, call = rlang::caller_env()) {
 
 has_inside <- S7::new_union(
   ob_circle, ob_ellipse, ob_rectangle, ob_polygon, ob_ngon, ob_reuleaux,
-  ob_star, ob_trapezoid, ob_block_arrow
+  ob_star, ob_trapezoid, ob_block_arrow, ob_cylinder
 )
 
 S7::method(intersection, list(ob_function, ob_line)) <- function(x, y, ...) {

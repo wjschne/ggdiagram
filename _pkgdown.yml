@@ -16,6 +16,7 @@ reference:
       - ob_brace
       - ob_function
       - ob_circle
+      - ob_cylinder
       - ob_covariance
       - ob_ellipse
       - ob_error

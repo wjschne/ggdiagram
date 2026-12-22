@@ -601,6 +601,30 @@ S7::method(affine, ob_block_arrow) <- function(x, A, o, ...) {
   affine_finish(out, A, ...)
 }
 
+## Cylinder ----
+# A rotation, a reflection, and one scale keep a cylinder, pointing up the
+# image of its own up direction. Other maps make a polygon of its outline
+# (without the rim).
+S7::method(affine, ob_cylinder) <- function(x, A, o, ...) {
+  if (affine_similar(A)) {
+    k <- affine_scale(A)
+    x <- move_label(x, \(p) affine_point(p, A, o))
+    x@center <- affine_point(x@center, A, o)
+    x@width <- x@width * k
+    x@height <- x@height * k
+    x@cap_height <- x@cap_height * k
+    x <- cylinder_set_up(x, affine_direction(x@angle + degree(90), A))
+    return(affine_finish(x, A, ...))
+  }
+  out <- affine_each(
+    x,
+    keep = \(xx) FALSE,
+    same = NULL,
+    other = \(xx) affine_polygon(xx, xx@polygon@p[[1]], A, o)
+  )
+  affine_finish(out, A, ...)
+}
+
 ## Arc ----
 S7::method(affine, ob_arc) <- function(x, A, o, ...) {
   if (affine_similar(A)) {

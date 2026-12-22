@@ -96,6 +96,21 @@ S7::method(rescale, ob_block_arrow) <- function(
   x
 }
 
+## Rescale cylinder ----
+S7::method(rescale, ob_cylinder) <- function(
+  x,
+  scale = 1,
+  origin = ob_point(0, 0),
+  ...
+) {
+  x <- move_label(x, \(p) rescale(p, scale = scale, origin = origin))
+  x@center <- (x@center - origin) * scale + origin
+  x@width <- x@width * scale
+  x@height <- x@height * scale
+  x@cap_height <- x@cap_height * scale
+  x
+}
+
 ## Rescale ellipse ----
 S7::method(rescale, ob_ellipse) <- function(
   x,

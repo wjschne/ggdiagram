@@ -102,6 +102,7 @@ Collate:
     'star.R'
     'trapezoid.R'
     'block_arrow.R'
+    'cylinder.R'
     'function.R'
     'connect.R'
     'path_diagram.R'

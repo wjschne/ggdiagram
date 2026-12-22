@@ -184,6 +184,35 @@ S7::method(inside, list(ob_point, ob_block_arrow)) <- function(x, y) {
 }
 
 
+S7::method(inside, list(ob_point, ob_cylinder)) <- function(x, y) {
+  if (!(x@length == 1 || y@length == 1 || x@length == y@length)) {
+    cli::cli_abort(
+      "{.arg x} ({x@length} points) and {.arg y} ({y@length} cylinders) must have the same length, or one of them must have length 1.",
+      call = rlang::caller_env()
+    )
+  }
+  n <- max(x@length, y@length)
+  ang <- rep_len(c(y@angle) * 360, n)
+  dx <- rep_len(x@x, n) - rep_len(y@center@x, n)
+  dy <- rep_len(x@y, n) - rep_len(y@center@y, n)
+  # in the cylinder's own frame, upright
+  ca <- cospi(ang / 180)
+  sa <- sinpi(ang / 180)
+  lx <- abs(dx * ca + dy * sa)
+  ly <- abs(-dx * sa + dy * ca)
+  a <- rep_len(y@width / 2, n)
+  ry <- rep_len(y@cap_height / 2, n)
+  yc <- rep_len(y@height / 2, n) - ry
+  # how far out of the edge, relative to the size of the cylinder
+  f <- ifelse(
+    ly <= yc,
+    (lx - a) / a,
+    sqrt((lx / a)^2 + ((ly - yc) / ry)^2) - 1
+  )
+  -1 * sign(round(f, digits = 9))
+}
+
+
 S7::method(inside, list(ob_point, ob_reuleaux)) <- function(x, y) {
   if (!(x@length == 1 || y@length == 1 || x@length == y@length)) {
     cli::cli_abort(

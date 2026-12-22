@@ -42,6 +42,7 @@ column (e.g., X~1,2~).
 \itemize{
 \item \code{ggdiagram::ob_block_arrow}
 \item \code{ggdiagram::ob_circle}
+\item \code{ggdiagram::ob_cylinder}
 \item \code{ggdiagram::ob_ellipse}
 \item \code{ggdiagram::ob_label}
 \item \code{ggdiagram::ob_ngon}

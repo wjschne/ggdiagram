@@ -33,7 +33,7 @@ theme_set(
 )
 ```
 
-Rectangles are the boxes of most diagrams: steps in a flowchart, observed variables in a path diagram, and frames around groups of shapes. This article shows the ways to make a rectangle, the points and sides it gives, rounded corners and rotation, and how to fit, place, and connect rectangles.
+Rectangles are the boxes of most diagrams: steps in a flowchart, observed variables in a path diagram, and frames around groups of shapes. This article shows the ways to make a rectangle, the points and sides it gives, rounded corners and rotation, and how to fit, place, and connect rectangles. It ends with cylinders, the flowchart shape for stored data, which fit in a box as rectangles do.
 
 # Setup
 
@@ -218,3 +218,32 @@ bp +
 ```
 
 See the [Getting started](../articles/ggdiagram.html) article for a whole diagram built this way.
+
+# Cylinders
+
+In flowcharts, a cylinder stands for a database or stored data. `ob_cylinder()` fits one in a box `width` wide and `height` high, as a rectangle of that size would be, with elliptical ends `cap_height` deep (a quarter of the width unless given). The front rim of the top is drawn in the cylinder's `color`, and `angle` turns the whole shape. `connect()` and `place()` treat cylinders as they treat boxes:
+
+```{r}
+#| label: fig-cylinder
+#| fig-cap: A cylinder for stored data, connected to boxes
+#| fig-alt: A box labeled Collect at the left with an arrow to a blue cylinder labeled Records in the middle, which has an arrow to a box labeled Report at the right.
+#| fig-height: 3
+records <- ob_cylinder(
+  ob_point(0, 0),
+  width = 1.8,
+  height = 2,
+  label = "Records",
+  fill = "#DEEFEC",
+  color = "#2B748E",
+  linewidth = 0.8
+)
+collect <- box(label = "Collect", color = "black") |> place(records, where = "left", sep = 0.8)
+report <- box(label = "Report", color = "black") |> place(records, where = "right", sep = 0.8)
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  collect +
+  records +
+  report +
+  connect(collect, records, resect = 1) +
+  connect(records, report, resect = 1)
+```

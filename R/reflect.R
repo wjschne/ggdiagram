@@ -270,6 +270,24 @@ trapezoid_mirror <- function(x, th) {
   )
 }
 
+## Reflect cylinder ----
+# A cylinder is symmetric about its upright axis but for the rim on its top,
+# so its image points up the image of its own up direction.
+S7::method(reflect, ob_cylinder) <- function(
+  x,
+  mirror = ob_line(xintercept = 0),
+  ...
+) {
+  m <- reflect_mirror(mirror)
+  mo <- m_object(m)
+  x@center <- reflect(x@center, mo)
+  x <- move_label(x, \(p) reflect(p, mo))
+  up <- reflect_angle(x@angle + degree(90), m)
+  x <- cylinder_set_up(x, c(up) * 360)
+  x <- shade_mirror(x, m)
+  reflect_set(x, ...)
+}
+
 ## Reflect label ----
 # A label moves with its center but keeps its angle, as in rotate().
 S7::method(reflect, ob_label) <- function(

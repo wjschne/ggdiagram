@@ -76,6 +76,17 @@ test_that("block arrows with one and two heads are drawn", {
   )
 })
 
+test_that("cylinders are drawn with their rims", {
+  vis(
+    "cylinders",
+    ggdiagram() +
+      ob_cylinder(ob_point(0, 0), width = 1.5, height = 2, label = "data", fill = "lightblue") +
+      ob_cylinder(ob_point(3, 0), width = 1, height = 2.5, angle = 90, color = "firebrick", fill = "wheat") +
+      ob_cylinder(ob_point(6, 0), color = NA, fill = "gray60") +
+      reflect(ob_cylinder(ob_point(8, 1), fill = "gray90", linewidth = 1), ob_line(slope = 0, intercept = 0))
+  )
+})
+
 test_that("arcs, wedges, and circular segments are drawn", {
   vis(
     "arcs",
