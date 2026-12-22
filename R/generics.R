@@ -641,9 +641,10 @@ make_geom_helper <- function(d = NULL, aesthetics, user_overrides, ...) {
   # labels' padding and margins reach ggtext as parameters, which the plot's
   # coordinate system cannot see; copies in the data let it measure the
   # labels' boxes and make room for them (CoordDiagram)
-  if (identical(aesthetics@geom, ggtext::geom_richtext) && !is.null(d)) {
+  if (identical(aesthetics@geom, geom_label_text) && !is.null(d)) {
     d$label_box_padding <- d[["label.padding"]] %||% list(NULL)
     d$label_box_margin <- d[["label.margin"]] %||% list(NULL)
+    d$label_box_text_width <- d[["text_width"]] %||% NA_real_
     aesthetics@omit_names <- unique(c(aesthetics@omit_names, label_box_columns))
   }
   omit_names <- unique(

@@ -22,7 +22,8 @@ shape object
 \description{
 Scales an object's size and its distance from \code{origin}, which stays
 fixed. Its label moves with it. A label rescaled on its own (an
-\code{\link{ob_label}}) moves its center and keeps its font size.
+\code{\link{ob_label}}) moves its center and keeps its font size. The \code{text_width}
+of a label, which is in plot units, is rescaled.
 }
 \examples{
 r <- ob_rectangle(width = 2, height = 1, fill = NA, color = "black")

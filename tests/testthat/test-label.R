@@ -410,3 +410,157 @@ test_that("ggdiagram() makes room for labels' text", {
   )
   expect_equal(rl$x, c(0, 2))
 })
+
+# text_width and halign ----
+long_text <- "Send the *revised* form to the **review** committee"
+
+# The box (mm) drawn for the label of the first layer, how many mm a plot
+# unit is, and the panel's height, on a pdf device
+drawn_label <- function(p, w = 6, h = 4, layer = 1) {
+  grDevices::pdf(NULL, width = w, height = h)
+  withr::defer(grDevices::dev.off())
+  b <- ggplot2::ggplot_build(p)
+  pp <- b$layout$panel_params[[1]]
+  panel <- (c(w, h) * 25.4) - 2 * 5.5 / ggplot2::.pt
+  mm <- min(panel[1] / diff(pp$x.range), panel[2] / diff(pp$y.range))
+  grid::pushViewport(grid::viewport(
+    width = grid::unit(mm * diff(pp$x.range), "mm"),
+    height = grid::unit(mm * diff(pp$y.range), "mm")
+  ))
+  g <- ggplot2::layer_grob(p, layer)[[1]]
+  list(
+    w = grid::convertWidth(grid::grobWidth(g), "mm", valueOnly = TRUE),
+    h = grid::convertHeight(grid::grobHeight(g), "mm", valueOnly = TRUE),
+    mm = mm,
+    x = pp$x.range,
+    y = pp$y.range
+  )
+}
+
+test_that("text_width and halign are label styles", {
+  l <- ob_label(long_text, text_width = 2, halign = 0)
+  expect_equal(l@text_width, 2)
+  expect_equal(l@halign, 0)
+  expect_equal(l@tibble$text_width, 2)
+  expect_equal(l@style@text_width, 2)
+  expect_equal(ob_label("a", halign = "right")@halign, "right")
+  # from a style, a preset, and a shape's label
+  st <- ob_style(text_width = 2, halign = 1)
+  expect_equal(ob_label("a", style = st)@text_width, 2)
+  expect_equal(ob_label("a", style = st, halign = 0)@halign, 0)
+  note <- redefault(ob_label, text_width = 3)
+  expect_equal(note("a")@text_width, 3)
+  r <- ob_rectangle(label = l)
+  expect_equal(r@label@text_width, 2)
+  expect_equal(r[1]@label@text_width, 2)
+  # not set by default, and kept apart when labels are bound
+  expect_length(ob_label("a")@text_width, 0)
+  b <- bind(c(l, ob_label("b")))
+  expect_equal(b@text_width, c(2, NA))
+  expect_equal(b[1]@text_width, 2)
+  expect_length(b[2]@text_width, 0)
+  expect_error(ob_label("a", text_width = 0), "must be positive")
+  expect_error(ob_label("a", halign = 2), "must be numbers from 0 to 1")
+  expect_error(ob_label("a", halign = "top"), "must be numbers from 0 to 1")
+})
+
+test_that("rescale() rescales text_width", {
+  l <- ob_label("a", text_width = 2)
+  expect_equal(rescale(l, 3)@text_width, 6)
+  expect_length(rescale(ob_label("a"), 3)@text_width, 0)
+  expect_equal(rescale(ob_circle(label = l), 3)@label@text_width, 6)
+  expect_equal(rescale(ob_rectangle(label = l), 0.5)@label@text_width, 1)
+})
+
+test_that("text wraps to text_width in plot units, with padding around it", {
+  pt <- 25.4 / 72.27
+  pad <- ggplot2::margin(1, 5, 2, 7)
+  none <- ggplot2::margin(0, 0, 0, 0)
+  size <- ob_point(c(-3, 3), 0)
+  at <- function(width, ...) {
+    drawn_label(ggdiagram() + size + ob_label(
+      long_text,
+      text_width = width,
+      label.padding = pad,
+      label.margin = none,
+      ...
+    ), layer = 2)
+  }
+  a <- at(2)
+  expect_equal(a$w, 2 * a$mm + 12 * pt)
+  # as tall as the same text broken by hand, however it is aligned or turned
+  by_hand <- gridtext::richtext_grob(
+    "Send the *revised*<br>form to the<br>**review**<br>committee",
+    gp = grid::gpar(fontsize = 11, fontfamily = "sans", lineheight = 1.2)
+  )
+  line <- gridtext::richtext_grob(
+    "Send",
+    gp = grid::gpar(fontsize = 11, fontfamily = "sans", lineheight = 1.2)
+  )
+  grDevices::pdf(NULL)
+  withr::defer(grDevices::dev.off())
+  tall <- \(g) grid::convertHeight(grid::grobHeight(g), "mm", valueOnly = TRUE)
+  step <- (tall(by_hand) - tall(line)) / 3
+  lines <- \(b) (b$h - 3 * pt - tall(line)) / step + 1
+  # a whole number of lines, and more of them when narrower
+  expect_equal(lines(a), round(lines(a)), tolerance = 1e-6)
+  expect_gt(lines(a), 1)
+  expect_gt(lines(at(1)), lines(a))
+  expect_equal(lines(at(6)), 1, tolerance = 1e-6)
+  expect_equal(at(2, halign = 0)$h, a$h)
+  expect_equal(at(2, angle = 30)$h, a$h)
+})
+
+test_that("only labels with text_width or halign leave ggtext's geom", {
+  geom_of <- \(l) class(as.geom(l)[[1]]$geom)[1]
+  expect_equal(geom_of(ob_label("a")), "GeomRichText")
+  expect_equal(geom_of(ob_label("a", halign = 0)), "GeomLabelText")
+  expect_equal(geom_of(ob_label("a", text_width = 1)), "GeomLabelText")
+  # the font set by ggdiagram() applies to it
+  p <- ggdiagram(font_size = 16) + ob_label("a", text_width = 1)
+  expect_equal(ggplot2::layer_data(p)$size * ggplot2::.pt, 16)
+  ggdiagram()
+})
+
+test_that("halign aligns lines, and follows hjust when not set", {
+  halign_of <- function(l) {
+    seen <- NULL
+    testthat::local_mocked_bindings(
+      wrapped_label_grob = \(..., halign) {
+        seen <<- halign
+        grid::nullGrob()
+      },
+      .package = "ggdiagram"
+    )
+    grDevices::pdf(NULL)
+    withr::defer(grDevices::dev.off())
+    ggplot2::layer_grob(ggplot2::ggplot() + l)
+    seen
+  }
+  w <- \(...) ob_label(long_text, text_width = 2, ...)
+  expect_equal(halign_of(w()), 0.5)
+  expect_equal(halign_of(w(halign = "left")), 0)
+  expect_equal(halign_of(w(halign = 1)), 1)
+  expect_equal(halign_of(w(hjust = 0)), 0)
+  expect_equal(halign_of(w(hjust = 0, halign = 1)), 1)
+  expect_equal(halign_of(w(polar_just = 0)), 0)
+})
+
+test_that("ggdiagram() makes room for wrapped text", {
+  # alone, a wrapped label fills the panel's width or height, but no more
+  l <- ob_label(paste(long_text, long_text), text_width = 3)
+  b <- drawn_label(ggdiagram() + l)
+  expect_equal(b$w / b$mm, 3, tolerance = 0.05)
+  expect_lt(b$w, diff(b$x) * b$mm)
+  expect_lt(b$h, diff(b$y) * b$mm)
+  # at the top edge of other objects, its real height is kept clear
+  p <- ggdiagram() + ob_rectangle(width = 6, height = 1) +
+    ob_label(paste(long_text, long_text), ob_point(0, 0.5), text_width = 1.5, vjust = 0)
+  b <- drawn_label(p, layer = 2)
+  expect_gte(b$y[2] + 1e-3, 0.5 + b$h / b$mm)
+  # text too long for the figure keeps its width rather than shrinking away
+  many <- ob_label(strrep(paste0(long_text, " "), 20), text_width = 3)
+  b <- drawn_label(ggdiagram() + many, w = 3, h = 2)
+  expect_lt(diff(b$x), 4)
+  expect_gt(b$h, diff(b$y) * b$mm)
+})

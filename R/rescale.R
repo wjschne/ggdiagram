@@ -4,7 +4,8 @@
 #'
 #' Scales an object's size and its distance from `origin`, which stays
 #' fixed. Its label moves with it. A label rescaled on its own (an
-#' [`ob_label`]) moves its center and keeps its font size.
+#' [`ob_label`]) moves its center and keeps its font size. The `text_width`
+#' of a label, which is in plot units, is rescaled.
 #' @param x object
 #' @param scale numeric value by which the object is rescaled
 #' @param origin length 2 vector or point from which scaling occurs
@@ -22,9 +23,23 @@ rescale <- S7::new_generic(
   dispatch_args = "x",
   fun = function(x, scale = 1, origin = ob_point(0, 0), ...) {
     out <- S7::S7_dispatch()
+    if (S7::prop_exists(out, "label") && S7::S7_inherits(out@label, ob_label)) {
+      out@label <- rescale_text_width(out@label, scale)
+    }
     transform_set(out, ...)
   }
 )
+
+#' A label's `text_width` is in plot units, so it is rescaled with the label
+#' or the shape that holds it
+#' @keywords internal
+#' @noRd
+rescale_text_width <- function(x, scale) {
+  if (length(x@text_width) > 0) {
+    x@text_width <- x@text_width * abs(scale)
+  }
+  x
+}
 
 
 ## Rescale point ----
@@ -247,7 +262,7 @@ S7::method(rescale, ob_label) <- function(
   ...
 ) {
   x@center <- rescale(x@center, scale = scale, origin = origin)
-  x
+  rescale_text_width(x, scale)
 }
 
 ## Rescale ob_shape_list ----

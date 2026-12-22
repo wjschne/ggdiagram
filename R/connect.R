@@ -1069,7 +1069,7 @@ label_end_resect <- function(grob, label_ends, panel_params, coord) {
       return(grid::unit(0, "mm"))
     }
     g <- do.call(
-      ggtext::GeomRichText$draw_panel,
+      GeomLabelText$draw_panel,
       c(list(data = e$data, panel_params = panel_params, coord = coord), e$params)
     )
     parts <- list()

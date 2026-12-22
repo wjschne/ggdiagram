@@ -9,7 +9,7 @@ prop_vjust <- S7::new_property(
 # Fast construction ----
 #
 # Building S7 objects validates every property, which makes the constructors
-# of classes with many properties (e.g., ob_style has 47) slow. The helpers
+# of classes with many properties (e.g., ob_style has 49) slow. The helpers
 # below build objects by copying a previously constructed (and therefore
 # valid) template and overwriting its stored property values. They only do
 # so when each new value has a base type that the property's class accepts
@@ -234,6 +234,8 @@ columns_compatible <- function(l) {
 #' @param text.color Color of label text.
 #' @param vjust vertical justification. 0 means bottom aligned, 1 means top aligned, 0.5 means vertically centered
 #' @param linetype type of lines
+#' @param halign Alignment of the lines of a label's text within its box: 0 (or `"left"`), 0.5 (or `"center"`), or 1 (or `"right"`). If not set, it follows `hjust`.
+#' @param text_width Width of a label's text in plot units. Longer text wraps to more lines, at spaces, and the padding is added around it. The font size does not depend on the size of the figure, so the same text takes more lines in a smaller figure. If not set (or `NA`), text is not wrapped. Not used by text set along a curve.
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> `colour`, `label.colour`,
 #'   `text.colour`, and `stroke_colour` as other spellings of the color
 #'   properties. Other names are ignored with a warning, so that a misspelled
@@ -338,7 +340,27 @@ ob_style <- S7::new_class(
     stroke_color = prop_color("stroke_color"),
     stroke_width = class_numeric_or_unit,
     text.color = prop_color("text.color"),
-    vjust = prop_vjust
+    vjust = prop_vjust,
+    halign = S7::new_property(
+      class_numeric_or_character,
+      validator = function(value) {
+        if (is.character(value)) {
+          if (!all(value %in% c("left", "center", "right", NA))) {
+            return('must be numbers from 0 to 1, or "left", "center", or "right".')
+          }
+        } else if (any(value < 0 | value > 1, na.rm = TRUE)) {
+          return('must be numbers from 0 to 1, or "left", "center", or "right".')
+        }
+      }
+    ),
+    text_width = S7::new_property(
+      S7::class_numeric,
+      validator = function(value) {
+        if (any(value <= 0, na.rm = TRUE)) {
+          "must be positive numbers (plot units)."
+        }
+      }
+    )
   ),
   constructor = function(
     id = character(0),
@@ -391,9 +413,14 @@ ob_style <- S7::new_class(
     stroke_width = numeric(0),
     text.color = character(0),
     vjust = numeric(0),
+    halign = numeric(0),
+    text_width = numeric(0),
     ...
   ) {
     id <- as.character(id)
+    if (is.logical(text_width)) {
+      text_width <- as.double(text_width)
+    }
     the_style <- rlang::list2(...)
     warn_unknown_style_args(names(the_style), rlang::caller_call())
     color <- as.character(the_style$colour %||% color)
@@ -502,11 +529,13 @@ ob_style <- S7::new_class(
       stroke_color = as.character(stroke_color),
       stroke_width = stroke_width,
       text.color = as.character(text.color),
-      vjust = vjust
+      vjust = vjust,
+      halign = halign,
+      text_width = text_width
     )
     non_empty_list <- get_non_empty_list(initial_list)
 
-    # Fast path: copy a template instead of validating all 47 properties
+    # Fast path: copy a template instead of validating all 49 properties
     if (columns_compatible(non_empty_list)) {
       fast <- fast_new(ob_style, initial_list[names(initial_list) != "polar_just"])
       if (!is.null(fast)) {
@@ -569,7 +598,9 @@ ob_style <- S7::new_class(
       stroke_color = as.character(stroke_color),
       stroke_width = stroke_width,
       text.color = as.character(text.color),
-      vjust = vjust
+      vjust = vjust,
+      halign = halign,
+      text_width = text_width
     )
     fast_set_template(ob_style, o)
   }

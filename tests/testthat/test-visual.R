@@ -202,6 +202,26 @@ test_that("connectors are drawn straight, as arcs, and as elbows", {
   )
 })
 
+test_that("labels wrap to a width and align", {
+  text <- "Send the *revised* form to the **review** committee"
+  box <- redefault(ob_rectangle, width = 3, height = 2.2, fill = "gray90")
+  note <- ob_label(
+    text, ob_point(4, -3), text_width = 3, label.color = "firebrick",
+    label.padding = ggplot2::margin(4, 4, 4, 4)
+  )
+  last <- box(ob_point(8, 0), angle = 30, label = ob_label(text, text_width = 2.6, angle = 30, fill = NA))
+  vis(
+    text_sized = TRUE,
+    "wrapped labels",
+    ggdiagram() +
+      box(label = ob_label(text, text_width = 2.6, halign = 0, fill = NA)) +
+      box(ob_point(4, 0), label = ob_label(text, text_width = 2.6, halign = 1, fill = NA)) +
+      last +
+      note +
+      connect(last, note)
+  )
+})
+
 test_that("connectors are cut back to the boxes of labels", {
   pad <- ggplot2::margin(4, 4, 4, 4)
   a <- ob_label("Start", fill = "lightblue", label.padding = pad)

@@ -19,6 +19,8 @@ lb_styles <- c(
   "straight",
   "text.color",
   "vjust",
+  "halign",
+  "text_width",
   "id"
 )
 
@@ -82,7 +84,142 @@ textpath_label_names <- function(d) {
     d <- dplyr::rename(d, boxlinewidth = "label.size")
     d$boxlinewidth[is.na(d$boxlinewidth)] <- 0.25
   }
+  if ("halign" %in% nms) {
+    # geomtextpath takes the alignment as a word
+    h <- purrr::map_dbl(d$halign, just_number)
+    d$halign <- c("left", "center", "right")[round(2 * h) + 1]
+  }
   d
+}
+
+# Wrapped and aligned labels ----
+
+# Labels are drawn by ggtext, which neither wraps text nor aligns its lines
+# apart from `hjust`. Labels with a `text_width` or `halign` are drawn by the
+# same engine, gridtext, called directly: gridtext::textbox_grob() wraps
+# text to a width. It turns text only in steps of 90 degrees, so it is drawn
+# in a viewport turned to the label's angle. The viewport is as wide as the
+# text, as a share of the panel, so the width is in plot units.
+
+#' The part of `text_width` or `halign` a layer draws with: its one value, or
+#' `NULL` if it is not set
+#' @keywords internal
+#' @noRd
+set_or_null <- function(x) {
+  if (length(x) == 0 || is.na(x[[1]])) NULL else x[[1]]
+}
+
+#' One label's grob, wrapped to a width
+#' @param text the label
+#' @param width the width of the text (without padding), a grid unit
+#' @param padding,margin grid units: top, right, bottom, left
+#' @param ... passed to `gridtext::textbox_grob()`
+#' @keywords internal
+#' @noRd
+wrapped_label_grob <- function(text, width, padding, margin, ...) {
+  gridtext::textbox_grob(
+    text,
+    # textbox_grob()'s width includes the padding and margin
+    width = width + padding[2] + padding[4] + margin[2] + margin[4],
+    padding = padding,
+    margin = margin,
+    ...
+  )
+}
+
+# The default aesthetics are ggtext::GeomRichText's, looked up when a plot is
+# built, so those set by ggdiagram() (font size and family) apply here too.
+GeomLabelText <- ggplot2::ggproto(
+  "GeomLabelText",
+  ggtext::GeomRichText,
+  extra_params = c("na.rm", "text_width", "halign"),
+  draw_panel = function(
+    data,
+    panel_params,
+    coord,
+    label.padding = grid::unit(c(0.25, 0.25, 0.25, 0.25), "lines"),
+    label.margin = grid::unit(c(0, 0, 0, 0), "lines"),
+    label.r = grid::unit(0.15, "lines"),
+    text_width = NULL,
+    halign = NULL,
+    na.rm = FALSE
+  ) {
+    data <- coord$transform(data, panel_params)
+    text_width <- set_or_null(text_width)
+    halign <- set_or_null(halign)
+    x_range <- panel_params$x.range
+    if (!is.null(text_width) && !is.null(x_range)) {
+      text_width <- text_width / abs(diff(x_range))
+    }
+    grobs <- lapply(seq_len(nrow(data)), \(i) {
+      d <- data[i, , drop = FALSE]
+      hjust <- if (is.character(d$hjust)) just_number(d$hjust) else d$hjust
+      vjust <- if (is.character(d$vjust)) just_number(d$vjust) else d$vjust
+      args <- list(
+        hjust = hjust,
+        vjust = vjust,
+        halign = just_number(halign %||% hjust),
+        padding = label.padding,
+        margin = label.margin,
+        r = label.r,
+        gp = grid::gpar(
+          col = scales::alpha(d$text.colour %||% d$colour, d$alpha),
+          fontsize = d$size * ggplot2::.pt,
+          fontfamily = d$family,
+          fontface = d$fontface,
+          lineheight = d$lineheight
+        ),
+        box_gp = grid::gpar(
+          col = scales::alpha(d$label.colour %||% d$colour, d$alpha),
+          fill = scales::alpha(d$fill, d$alpha),
+          lwd = d$label.size * ggplot2::.pt
+        )
+      )
+      if (is.null(text_width)) {
+        return(rlang::inject(gridtext::richtext_grob(
+          d$label,
+          x = grid::unit(d$x, "native"),
+          y = grid::unit(d$y, "native"),
+          rot = d$angle,
+          !!!args
+        )))
+      }
+      rlang::inject(wrapped_label_grob(
+        d$label,
+        width = grid::unit(1, "npc"),
+        x = grid::unit(0.5, "npc"),
+        y = grid::unit(0.5, "npc"),
+        vp = grid::viewport(
+          x = grid::unit(d$x, "native"),
+          y = grid::unit(d$y, "native"),
+          width = grid::unit(text_width, "npc"),
+          height = grid::unit(1, "mm"),
+          angle = d$angle
+        ),
+        !!!args
+      ))
+    })
+    if (length(grobs) == 1) {
+      # as it is, so that connectors can measure it
+      grobs[[1]]
+    } else {
+      do.call(grid::grobTree, grobs)
+    }
+  }
+)
+
+#' `ggtext::geom_richtext()`, with `text_width` and `halign`
+#' @keywords internal
+#' @noRd
+geom_label_text <- function(..., text_width = NULL, halign = NULL) {
+  layer <- ggtext::geom_richtext(...)
+  if (is.null(set_or_null(text_width)) && is.null(set_or_null(halign))) {
+    return(layer)
+  }
+  layer$geom <- GeomLabelText
+  layer$geom_params$text_width <- text_width
+  layer$geom_params$halign <- halign
+  layer
 }
 
 lb_props <- list(
@@ -143,6 +280,8 @@ lb_props <- list(
         size = self@size,
         text.color = self@text.color,
         vjust = self@vjust,
+        halign = self@halign,
+        text_width = self@text_width,
         id = self@id
       )
       d <- get_non_empty_tibble(d)
@@ -190,7 +329,7 @@ lb_props <- list(
     aesthetics = S7::new_property(
       getter = function(self) {
         class_aesthetics_list(
-          geom = ggtext::geom_richtext,
+          geom = geom_label_text,
           mappable_bare = c(
             "angle",
             "family",
@@ -213,7 +352,9 @@ lb_props <- list(
             "label.padding",
             "label.r",
             "nudge_x",
-            "nudge_y"
+            "nudge_y",
+            "halign",
+            "text_width"
           ),
           required_aes = c("x", "y", "label"),
           omit_names = c("group", "position", "straight", "id"),
@@ -255,6 +396,17 @@ lb_props <- list(
 #'     c("*x*<sub>1</sub>", "*x*<sub>2</sub>", "**bold**"),
 #'     center = ob_point(0:2, 0)
 #'   )
+#' # Text wrapped to a width in plot units
+#' ggdiagram() +
+#'   ob_rectangle(
+#'     width = 3,
+#'     height = 2,
+#'     label = ob_label(
+#'       "Send the *revised* form to the **review** committee",
+#'       text_width = 2.6,
+#'       halign = 0
+#'     )
+#'   )
 #' @template properties
 ob_label <- S7::new_class(
   name = "ob_label",
@@ -294,6 +446,8 @@ ob_label <- S7::new_class(
     straight = logical(0),
     text.color = character(0),
     vjust = numeric(0),
+    halign = numeric(0),
+    text_width = numeric(0),
     style = S7::class_missing,
     x = numeric(0),
     y = numeric(0),
@@ -421,6 +575,8 @@ ob_label <- S7::new_class(
         straight = straight,
         text.color = as.character(text.color),
         vjust = vjust,
+        halign = halign,
+        text_width = text_width,
         id = id
       )
 
@@ -491,6 +647,8 @@ ob_label <- S7::new_class(
       straight = d[["straight"]] %||% straight,
       text.color = d[["text.color"]] %||% text.color,
       vjust = d[["vjust"]] %||% vjust,
+      halign = d[["halign"]] %||% halign,
+      text_width = d[["text_width"]] %||% text_width,
       plot_point = plot_point,
       position = position,
       spacing = spacing,
@@ -885,7 +1043,7 @@ label_end_props <- list(
 # built, and widens the limits until each box fits.
 
 # columns of a label layer's data that carry what its box is measured with
-label_box_columns <- c("label_box_padding", "label_box_margin")
+label_box_columns <- c("label_box_padding", "label_box_margin", "label_box_text_width")
 
 #' The boxes (mm) of the labels in a plot's layers, measured on the current
 #' device, beside their points
@@ -893,7 +1051,10 @@ label_box_columns <- c("label_box_padding", "label_box_margin")
 #' @param data the layers' data, as a coord's `setup_params()` gets it
 #' @returns `NULL`, or a data frame with each label's point (`x`, `y`) and
 #'   how far its box reaches from it (mm) to the `left`, `right`, `down`,
-#'   and `up`
+#'   and `up`. When a label has a `text_width`, its box depends on how many
+#'   mm a plot unit is, so a list of two functions of that number is returned
+#'   instead: `measure()` wraps the text and keeps its height (`NULL` for no
+#'   height), and `at()` gives the data frame, with the heights last measured.
 #' @keywords internal
 #' @noRd
 label_boxes_mm <- function(data) {
@@ -908,7 +1069,7 @@ label_boxes_mm <- function(data) {
     # sets the font size and family itself
     if (is.numeric(v) || is.character(v)) v else NULL
   }
-  boxes <- purrr::map(labeled, \(d) {
+  parts <- purrr::map(labeled, \(d) {
     n <- nrow(d)
     col <- function(name, default) {
       v <- d[[name]] %||% default_of(name) %||% default
@@ -919,17 +1080,17 @@ label_boxes_mm <- function(data) {
     family <- as.character(col("family", ""))
     fontface <- col("fontface", 1)
     lineheight <- as.numeric(col("lineheight", 1.2))
-    hjust <- purrr::map_dbl(col("hjust", 0.5), just_number)
-    vjust <- purrr::map_dbl(col("vjust", 0.5), just_number)
     angle <- as.numeric(col("angle", 0))
     angle[is.na(angle)] <- 0
+    text_width <- as.numeric(col("label_box_text_width", NA_real_))
     pad <- d$label_box_padding
     mar <- d$label_box_margin
-    wh <- purrr::map(seq_len(n), \(i) {
+    # width and height (mm) of a label's box, its text wrapped to `width` mm
+    size_of <- function(i, width = NA) {
       if (is.na(label[i]) || !nzchar(label[i])) {
         return(c(0, 0))
       }
-      g <- gridtext::richtext_grob(
+      args <- list(
         label[i],
         padding = pad[[i]] %||% grid::unit(c(0.25, 0.25, 0.25, 0.25), "lines"),
         margin = mar[[i]] %||% grid::unit(c(0, 0, 0, 0), "lines"),
@@ -940,38 +1101,91 @@ label_boxes_mm <- function(data) {
           lineheight = lineheight[i]
         )
       )
+      g <- if (is.na(width)) {
+        do.call(gridtext::richtext_grob, args)
+      } else {
+        do.call(wrapped_label_grob, c(args, list(width = grid::unit(width, "mm"))))
+      }
       c(
         grid::convertWidth(grid::grobWidth(g), "mm", valueOnly = TRUE),
         grid::convertHeight(grid::grobHeight(g), "mm", valueOnly = TRUE)
       )
-    })
-    w <- purrr::map_dbl(wh, 1)
-    h <- purrr::map_dbl(wh, 2)
-    # the corners of each box around its point, turned with the label
-    a <- angle * pi / 180
-    corner <- function(cx, cy) {
-      list(x = cx * cos(a) - cy * sin(a), y = cx * sin(a) + cy * cos(a))
     }
-    cs <- list(
-      corner(-hjust * w, -vjust * h),
-      corner((1 - hjust) * w, -vjust * h),
-      corner(-hjust * w, (1 - vjust) * h),
-      corner((1 - hjust) * w, (1 - vjust) * h)
-    )
-    xs <- do.call(cbind, purrr::map(cs, "x"))
-    ys <- do.call(cbind, purrr::map(cs, "y"))
-    data.frame(
+    wraps <- !is.na(text_width) & !is.na(label) & nzchar(label)
+    wh <- purrr::map(seq_len(n), \(i) if (wraps[i]) c(0, 0) else size_of(i))
+    list(
       x = d$x,
       y = d$y,
-      left = pmax(0, -apply(xs, 1, min)),
-      right = pmax(0, apply(xs, 1, max)),
-      down = pmax(0, -apply(ys, 1, min)),
-      up = pmax(0, apply(ys, 1, max))
+      hjust = purrr::map_dbl(col("hjust", 0.5), just_number),
+      vjust = purrr::map_dbl(col("vjust", 0.5), just_number),
+      angle = angle * pi / 180,
+      w = purrr::map_dbl(wh, 1),
+      h = purrr::map_dbl(wh, 2),
+      wraps = wraps,
+      text_width = text_width,
+      size_of = size_of
     )
   })
-  boxes <- do.call(rbind, boxes)
-  boxes <- boxes[is.finite(boxes$x) & is.finite(boxes$y), , drop = FALSE]
-  if (nrow(boxes) == 0) NULL else boxes
+
+  at <- function(mm = NULL) {
+    boxes <- do.call(rbind, purrr::map(parts, \(b) {
+      # `w` of a wrapped label is its padding and margin; its text is added
+      w <- b$w
+      w[b$wraps] <- w[b$wraps] + b$text_width[b$wraps] * mm
+      box_reaches(b$x, b$y, w, b$h, b$hjust, b$vjust, b$angle)
+    }))
+    boxes[is.finite(boxes$x) & is.finite(boxes$y), , drop = FALSE]
+  }
+  if (!any(purrr::map_lgl(parts, \(b) any(b$wraps)))) {
+    boxes <- at()
+    return(if (nrow(boxes) == 0) NULL else boxes)
+  }
+  measure <- function(mm = NULL) {
+    parts <<- purrr::map(parts, \(b) {
+      for (i in which(b$wraps)) {
+        if (is.null(mm)) {
+          b$w[i] <- b$h[i] <- 0
+        } else {
+          wh <- b$size_of(i, b$text_width[i] * mm)
+          b$w[i] <- wh[1] - b$text_width[i] * mm
+          b$h[i] <- wh[2]
+        }
+      }
+      b
+    })
+  }
+  if (nrow(at(1)) == 0) NULL else list(measure = measure, at = at)
+}
+
+#' How far boxes reach from their labels' points
+#' @param x,y the labels' points
+#' @param w,h the boxes' widths and heights (mm)
+#' @param hjust,vjust where in its box each label's point is (0 to 1)
+#' @param a the angles the boxes are turned (radians)
+#' @returns a data frame with `x`, `y`, `left`, `right`, `down`, and `up`
+#' @keywords internal
+#' @noRd
+box_reaches <- function(x, y, w, h, hjust, vjust, a) {
+  # the corners of each box around its point, turned with the label
+  corner <- function(cx, cy) {
+    list(x = cx * cos(a) - cy * sin(a), y = cx * sin(a) + cy * cos(a))
+  }
+  cs <- list(
+    corner(-hjust * w, -vjust * h),
+    corner((1 - hjust) * w, -vjust * h),
+    corner(-hjust * w, (1 - vjust) * h),
+    corner((1 - hjust) * w, (1 - vjust) * h)
+  )
+  xs <- do.call(cbind, purrr::map(cs, "x"))
+  ys <- do.call(cbind, purrr::map(cs, "y"))
+  data.frame(
+    x = x,
+    y = y,
+    left = pmax(0, -apply(xs, 1, min)),
+    right = pmax(0, apply(xs, 1, max)),
+    down = pmax(0, -apply(ys, 1, min)),
+    up = pmax(0, apply(ys, 1, max))
+  )
 }
 
 #' Limits that leave room for labels' boxes
@@ -979,7 +1193,13 @@ label_boxes_mm <- function(data) {
 #' The panel's size is taken as the device's, less ggdiagram's margins. With
 #' equal scales, a data unit is as many mm as the panel's width (or height)
 #' over the expanded range that fills it; widening the limits shrinks the
-#' unit, so they are widened again until every box fits.
+#' unit, so they are widened again until every box fits. A wrapped label
+#' (`text_width`) is as wide in data units whatever the limits, but takes
+#' more lines when the unit shrinks, so its height is measured again until
+#' the unit settles. Text too long for the figure would shrink the unit
+#' without end (narrower text, more lines, a smaller unit), so when the unit
+#' falls below a third of what the labels' widths alone allow, or does not
+#' settle, the limits make room for the widths only, and the text runs over.
 #' @param x,y the ranges of the data (without expansion)
 #' @param boxes from label_boxes_mm()
 #' @param ratio the coord's aspect ratio (y units per x unit)
@@ -992,28 +1212,61 @@ label_room_limits <- function(x, y, boxes, ratio = 1, expand = 0.05,
   if (is.null(boxes) || any(!is.finite(c(x, y))) || any(panel <= 0)) {
     return(NULL)
   }
-  lim_x <- x
-  lim_y <- y
-  for (k in 1:20) {
+  # mm per x unit; a y unit is `ratio` x units on screen
+  unit_mm <- function(lim_x, lim_y) {
     span_x <- max(diff(lim_x), 1e-9) * (1 + 2 * expand)
     span_y <- max(diff(lim_y), 1e-9) * (1 + 2 * expand)
-    # mm per x unit; a y unit is `ratio` x units on screen
-    s <- min(panel[1] / span_x, panel[2] / (span_y * ratio))
-    new_x <- c(
-      min(x[1], boxes$x - boxes$left / s),
-      max(x[2], boxes$x + boxes$right / s)
-    )
-    new_y <- c(
-      min(y[1], boxes$y - boxes$down / (s * ratio)),
-      max(y[2], boxes$y + boxes$up / (s * ratio))
-    )
-    done <- max(abs(c(new_x - lim_x, new_y - lim_y))) < 1e-6 * max(span_x, span_y)
-    lim_x <- new_x
-    lim_y <- new_y
-    if (done) {
-      break
+    min(panel[1] / span_x, panel[2] / (span_y * ratio))
+  }
+  widen <- function(boxes_at) {
+    lim_x <- x
+    lim_y <- y
+    for (k in 1:20) {
+      s <- unit_mm(lim_x, lim_y)
+      b <- boxes_at(s)
+      new_x <- c(
+        min(x[1], b$x - b$left / s),
+        max(x[2], b$x + b$right / s)
+      )
+      new_y <- c(
+        min(y[1], b$y - b$down / (s * ratio)),
+        max(y[2], b$y + b$up / (s * ratio))
+      )
+      span <- max(diff(lim_x), diff(lim_y), 1e-9) * (1 + 2 * expand)
+      done <- max(abs(c(new_x - lim_x, new_y - lim_y))) < 1e-6 * span
+      lim_x <- new_x
+      lim_y <- new_y
+      if (done) {
+        break
+      }
+    }
+    list(x = lim_x, y = lim_y)
+  }
+  if (is.data.frame(boxes)) {
+    lims <- widen(\(s) boxes)
+  } else {
+    boxes$measure(NULL)
+    widths_only <- widen(boxes$at)
+    lims <- widths_only
+    s <- unit_mm(lims$x, lims$y)
+    smallest <- s / 3
+    settled <- FALSE
+    for (k in 1:10) {
+      boxes$measure(s)
+      lims <- widen(boxes$at)
+      s_new <- unit_mm(lims$x, lims$y)
+      settled <- abs(s_new - s) < 1e-3 * s
+      s <- s_new
+      if (settled || s < smallest) {
+        break
+      }
+    }
+    if (!settled || s < smallest) {
+      lims <- widths_only
     }
   }
+  lim_x <- lims$x
+  lim_y <- lims$y
   if (isTRUE(all.equal(c(lim_x, lim_y), c(x, y)))) {
     return(NULL)
   }

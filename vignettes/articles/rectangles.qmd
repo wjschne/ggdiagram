@@ -106,6 +106,26 @@ ggdiagram(font_family = my_font, font_size = 16) +
   )
 ```
 
+# Wrapping text
+
+Text longer than its rectangle can be wrapped. Give the label as an `ob_label()` with a `text_width`, in the same units as the rectangle's `width`. `halign` aligns the lines: 0 is left, 0.5 is center (the default), and 1 is right.
+
+```{r}
+#| label: fig-wrap
+#| fig-cap: Text wrapped to a width and aligned left, center, and right
+#| fig-alt: Three boxes in a row, each with the text Send the revised form to the review committee on several lines, aligned to the left in the first box, centered in the second, and to the right in the third.
+#| fig-height: 2.5
+step <- "Send the *revised* form to the **review** committee"
+wrapped <- redefault(ob_label, text_width = 2.6, fill = NA)
+
+ggdiagram(font_family = my_font, font_size = 14) +
+  ob_rectangle(ob_point(0, 0), width = 3, height = 2, label = wrapped(step, halign = 0)) +
+  ob_rectangle(ob_point(3.5, 0), width = 3, height = 2, label = wrapped(step)) +
+  ob_rectangle(ob_point(7, 0), width = 3, height = 2, label = wrapped(step, halign = 1))
+```
+
+The width follows the plot, but the font size does not. If the figure is made smaller, the same text takes more lines, so check that it still fits its box.
+
 # Points and sides
 
 A rectangle has named points at its center, its four corners, and the middles of its four sides. `@point_at()` finds the point on its edge at any angle from the center:

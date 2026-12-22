@@ -212,3 +212,23 @@ test_that("connectors without label ends draw as before", {
   layer <- if (inherits(l, "Layer")) l else l[[1]]
   expect_null(layer$geom_params$label_ends)
 })
+
+test_that("connectors are cut back to the box of a wrapped label", {
+  open_device()
+  a <- ob_label(
+    "Send the revised form to the review committee",
+    text_width = 1.5,
+    label.padding = ggplot2::margin(4, 4, 4, 4)
+  )
+  p <- ggdiagram() + a +
+    connect(ob_point(0, 4), a) + connect(ob_point(5, 0), a) +
+    ggplot2::coord_equal(xlim = c(-1, 5), ylim = c(-1, 5), expand = FALSE)
+  grid::pushViewport(grid::viewport(
+    width = grid::unit(120, "mm"), height = grid::unit(120, "mm")
+  ))
+  box <- drawn_box(p, 1)
+  # 20 mm per unit, 4 pt of padding and 1 pt of margin on each side
+  expect_equal(box[["w"]], 30 + 10 * 25.4 / 72.27, tolerance = 1e-3)
+  expect_equal(drawn_trims(p, 2)$head, box[["h"]] / 2, tolerance = 1e-6)
+  expect_equal(drawn_trims(p, 3)$head, box[["w"]] / 2, tolerance = 1e-6)
+})

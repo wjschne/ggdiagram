@@ -30,6 +30,8 @@ ob_label(
   straight = logical(0),
   text.color = character(0),
   vjust = numeric(0),
+  halign = numeric(0),
+  text_width = numeric(0),
   style = S7::class_missing,
   x = numeric(0),
   y = numeric(0),
@@ -88,6 +90,10 @@ ob_label(
 
 \item{vjust}{vertical justification. 0 means bottom aligned, 1 means top aligned, 0.5 means vertically centered}
 
+\item{halign}{Alignment of the lines of a label's text within its box: 0 (or \code{"left"}), 0.5 (or \code{"center"}), or 1 (or \code{"right"}). If not set, it follows \code{hjust}.}
+
+\item{text_width}{Width of a label's text in plot units. Longer text wraps to more lines, at spaces, and the padding is added around it. The font size does not depend on the size of the figure, so the same text takes more lines in a smaller figure. If not set (or \code{NA}), text is not wrapped. Not used by text set along a curve.}
+
 \item{style}{a style list}
 
 \item{x}{x-coordinate of center point. If specified, overrides x-coordinate of \verb{@center}}
@@ -121,6 +127,17 @@ ggdiagram() +
   ob_label(
     c("*x*<sub>1</sub>", "*x*<sub>2</sub>", "**bold**"),
     center = ob_point(0:2, 0)
+  )
+# Text wrapped to a width in plot units
+ggdiagram() +
+  ob_rectangle(
+    width = 3,
+    height = 2,
+    label = ob_label(
+      "Send the *revised* form to the **review** committee",
+      text_width = 2.6,
+      halign = 0
+    )
   )
 }
 \section{Additional properties}{
