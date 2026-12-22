@@ -295,4 +295,4 @@ ggdiagram(font_family = my_font, font_size = 16) +
 
 Other flowchart shapes are in the [rectangles](rectangles.html) article (cylinders for stored data) and the [polygons](polygons.html) article (trapezoids, parallelograms, and block arrows). The [automation](automation.html) article draws a flowchart of a study's participants with counts computed from data.
 
-*Drafted with AI assistance (Claude Opus 5.6, Anthropic). Reviewed and edited by W. Joel Schneider, CEHD, Temple University.*
+
