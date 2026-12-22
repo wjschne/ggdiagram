@@ -255,7 +255,9 @@ defaults of unsupplied style arguments beneath `style` and empties those
 arguments, and then combines `<inherited styles> + style +
 ob_style(<arguments>) + ob_style(...)`. Pass the class's style list, so that
 geometry arguments named like style properties (`n` and `angle` in
-`ob_ngon`) are left alone. An S7 generic with style arguments (`connect()`,
+`ob_ngon`) are left alone. A new geometry argument takes a name that is not
+a style property: `ob_callout()` chooses its body with `type`, because
+`shape` is the style property for point shapes (decided 2026-12-21). An S7 generic with style arguments (`connect()`,
 `ob_variance()`, `ob_covariance()`) calls it before `S7::S7_dispatch()`,
 because S7 passes every argument to the method as supplied. Exception:
 `ob_segment` falls back to black when no color is set, and only the `color`
