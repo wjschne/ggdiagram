@@ -11,6 +11,9 @@ ob_label(
   plot_point = FALSE,
   position = 0.5,
   spacing = numeric(0),
+  same_width = FALSE,
+  same_height = FALSE,
+  size_group = list(),
   alpha = numeric(0),
   color = character(0),
   family = character(0),
@@ -51,6 +54,10 @@ ob_label(
 \item{position}{position (0 to 1). Used to position a label on an \link{ob_segment}, \link{ob_arc}, \link{ob_path}, or \link{ob_bezier} that is not given a \code{center}. \code{NA} means the middle (0.5).}
 
 \item{spacing}{letter spacing for labels used with ob_path and ob_bezier}
+
+\item{same_width, same_height}{If \code{TRUE}, the boxes of the labels are all as wide (or as tall) as the largest of them, so that a column of boxes lines up. The size is worked out when the plot is drawn, connectors end at the edges of the boxes, and \code{halign} sets where the text goes in the extra width. A label taken from the others (e.g., \code{x[1]}) keeps the size it has among them. To give labels made separately the same size, bind them: \code{bind(list(a, b))}. Labels with a \code{text_width} are left as they are.}
+
+\item{size_group}{The labels that each label shares its size with, set when labels are taken from an \code{ob_label} with \code{[}. It is not meant to be set by hand.}
 
 \item{alpha}{numeric value for alpha transparency}
 
@@ -145,6 +152,14 @@ ggdiagram() +
     radius = 1.5,
     label = ob_label("Send the form to the review committee", text_width = Inf)
   )
+# Boxes with the same width
+steps <- ob_label(
+  c("Start", "A much longer step", "Done"),
+  center = ob_point(0, c(2, 1, 0)),
+  fill = "lightblue",
+  same_width = TRUE
+)
+ggdiagram() + steps + connect(steps[1:2], steps[2:3])
 }
 \section{Additional properties}{
 

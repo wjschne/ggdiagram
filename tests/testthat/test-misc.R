@@ -846,3 +846,101 @@ test_that("words_stick_out() compares words with an outline", {
   notched <- cbind(c(0, 4, 4, 2, 0), c(0, 0, 4, 1.5, 4))
   expect_true(words_stick_out(word(0.5, 3.5, 1, 2), notched))
 })
+
+# Labels whose boxes share a size ----
+
+# the widths and heights (mm) of the labels' boxes in a drawn plot
+drawn_label_boxes <- function(x, ...) {
+  grDevices::pdf(NULL, 5, 4)
+  on.exit(grDevices::dev.off())
+  g <- ggplot2::ggplotGrob(ggdiagram(...) + x)
+  boxes <- list()
+  find <- function(x) {
+    if (inherits(x, c("richtext_grob", "textbox_grob"))) {
+      boxes[[length(boxes) + 1]] <<- c(
+        width = grid::convertWidth(grid::grobWidth(x), "mm", valueOnly = TRUE),
+        height = grid::convertHeight(grid::grobHeight(x), "mm", valueOnly = TRUE)
+      )
+    } else {
+      for (k in x$children) find(k)
+    }
+  }
+  find(g$grobs[[which(g$layout$name == "panel")]])
+  do.call(rbind, boxes)
+}
+
+test_that("labels share the size of the largest of them", {
+  skip_on_cran()
+  text <- c("a", "the longest of them", "two<br>lines")
+  at <- ob_point(0, 1:3)
+  each <- do.call(rbind, lapply(text, \(i) drawn_label_boxes(ob_label(i))))
+  widest <- max(each[, "width"])
+  tallest <- max(each[, "height"])
+  both <- ob_label(text, at, same_width = TRUE, same_height = TRUE)
+  b <- drawn_label_boxes(both)
+  expect_equal(b[, "width"], rep(widest, 3), tolerance = 1e-4)
+  expect_equal(b[, "height"], rep(tallest, 3), tolerance = 1e-4)
+  # one of the two
+  b <- drawn_label_boxes(ob_label(text, at, same_width = TRUE))
+  expect_equal(b[, "width"], rep(widest, 3), tolerance = 1e-4)
+  expect_equal(sort(b[, "height"]), sort(each[, "height"]), tolerance = 1e-4)
+
+  # a label taken from the others keeps its size, however often
+  expect_equal(drawn_label_boxes(both[2:3][2])[1, ], c(width = widest, height = tallest), tolerance = 1e-4)
+  expect_equal(drawn_label_boxes(bind(unbind(both)))[, "width"], rep(widest, 3), tolerance = 1e-4)
+
+  # later changes count
+  same <- \(x, ...) diff(range(drawn_label_boxes(x, ...)[, "width"]))
+  changed <- both
+  changed@label[1] <- "a text that is longer than the longest of them"
+  expect_gt(drawn_label_boxes(changed)[1, "width"], widest + 5)
+  expect_equal(same(changed), 0, tolerance = 1e-4)
+  changed <- both
+  changed[1] <- ob_label("another text that is longer than the longest")
+  expect_equal(same(changed), 0, tolerance = 1e-4)
+  changed@size <- 20
+  expect_equal(same(changed), 0, tolerance = 1e-4)
+  withr::defer(ggdiagram())
+  expect_equal(same(both, font_size = 20), 0, tolerance = 1e-4)
+  ggdiagram()
+
+  # only the labels that share, without those with a set width
+  mixed <- bind(list(both, ob_label("x", ob_point(3, 1))))
+  expect_equal(min(drawn_label_boxes(mixed)[, "width"]), each[1, "width"][[1]], tolerance = 0.3)
+  expect_equal(mixed@same_width, c(TRUE, TRUE, TRUE, FALSE))
+  wrapped <- ob_label(c("a", "bbbbb", "ccc ccc ccc"), at, same_width = TRUE, text_width = c(NA, NA, 1))
+  expect_equal(diff(sort(drawn_label_boxes(wrapped)[, "width"])[1:2]), 0, tolerance = 1e-4)
+})
+
+test_that("connectors meet the box a label has among the others", {
+  skip_on_cran()
+  l <- ob_label(c("a", "the longest of them"), ob_point(c(0, 6), 0), same_width = TRUE)
+  cut <- function(l) {
+    grDevices::pdf(NULL, 5, 4)
+    on.exit(grDevices::dev.off())
+    g <- ggplot2::ggplotGrob(ggdiagram() + connect(l[1], l[2]))
+    found <- NULL
+    find <- function(x) {
+      if (inherits(x, "arrow_path")) found <<- x else for (k in x$children) find(k)
+    }
+    find(g$grobs[[which(g$layout$name == "panel")]])
+    grid::convertWidth(found$resect$fins, "mm", valueOnly = TRUE)
+  }
+  alone <- l
+  alone@same_width <- FALSE
+  expect_equal(
+    cut(l) - cut(alone),
+    (drawn_label_boxes(alone[2])[[1, "width"]] - drawn_label_boxes(alone[1])[[1, "width"]]) / 2,
+    tolerance = 0.01
+  )
+})
+
+test_that("same_width is checked, and text along a curve leaves it out", {
+  expect_error(ob_label("a", same_width = "yes"), "same_width")
+  expect_false(ob_label("a")@same_width)
+  expect_false(ob_label("a", same_height = NA)@same_height)
+  p <- ob_path(ob_point(0:2, c(0, 1, 0)), label = ob_label("a", same_width = TRUE))
+  expect_no_warning(as.geom(p))
+  a <- ob_array(ob_label("a", same_width = TRUE), k = 2, label = c("a", "bbb"))
+  expect_equal(a@same_width, c(TRUE, TRUE))
+})

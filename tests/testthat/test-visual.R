@@ -185,6 +185,24 @@ test_that("arrays and grids of shapes are drawn", {
 
 # Connectors ----
 
+test_that("labels share a size", {
+  steps <- ob_label(
+    c("Start", "A much longer step", "Two<br>lines"),
+    ob_point(0, c(3, 1.5, 0)),
+    fill = "lightblue",
+    same_width = TRUE,
+    same_height = TRUE
+  )
+  vis(
+    "labels of the same size",
+    ggdiagram() +
+      steps +
+      connect(steps[1:2], steps[2:3]) +
+      connect(steps[1], steps[3], arc_bend = -0.6),
+    text_sized = TRUE
+  )
+})
+
 test_that("shadows are drawn under shapes", {
   vis(
     "shadows",

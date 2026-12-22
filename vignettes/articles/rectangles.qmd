@@ -141,6 +141,26 @@ ggdiagram(font_family = my_font, font_size = 14) +
 
 The width follows the plot, but the font size does not. If the figure is made smaller, the same text takes more lines, so check that it still fits its box.
 
+When the box should follow its text instead, use a filled `ob_label()` without a rectangle. With `same_width = TRUE`, the boxes of its labels are all as wide as the widest (`same_height = TRUE` does the same for height):
+
+```{r}
+#| label: fig-samewidth
+#| fig-cap: Labels with boxes of the same width
+#| fig-alt: Three light blue boxes of equal width in a column, labeled Start, Review by the committee, and Done, joined from top to bottom by arrows.
+#| fig-height: 3.5
+steps <- ob_label(
+  c("Start", "Review by the committee", "Done"),
+  center = ob_point(0, c(3, 1.5, 0)),
+  fill = "#DEEFEC",
+  label.padding = 6,
+  same_width = TRUE
+)
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  steps +
+  connect(steps[1:2], steps[2:3], resect = 2)
+```
+
 # Points and sides
 
 A rectangle has named points at its center, its four corners, and the middles of its four sides. `@point_at()` finds the point on its edge at any angle from the center:

@@ -221,7 +221,8 @@ label_tibble_on_curve <- function(label) {
   for (n in intersect(c("text.color", "label.color"), colnames(raw))) {
     d[[n]] <- raw[[n]]
   }
-  d
+  # text along a curve has no box to share a size
+  d[setdiff(colnames(d), c("same_width", "same_height", "size_group"))]
 }
 
 #' Default styles of the geoms that draw shapes
