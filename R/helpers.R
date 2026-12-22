@@ -469,6 +469,27 @@ slice_styles <- function(d, i) {
   out
 }
 
+#' Tibbles of objects to bind, with a head that cannot be seen where other
+#' objects have a head and these do not
+#'
+#' `arrow_head_minimal(90)` is as wide as the line, at either end. (With
+#' `arrow_fins_minimal(90)`, ggarrow does not draw the line at all.)
+#' @keywords internal
+#' @noRd
+bind_no_heads <- function(dl) {
+  none <- class_arrowhead(ggarrow::arrow_head_minimal(90))
+  for (n in c("arrow_head", "arrow_fins")) {
+    unset <- vapply(dl, \(d) is.null(d[[n]]), logical(1))
+    if (any(unset) && !all(unset)) {
+      dl[unset] <- lapply(dl[unset], \(d) {
+        d[[n]] <- rep(list(none), nrow(d))
+        d
+      })
+    }
+  }
+  dl
+}
+
 #' Tibbles of objects to bind, with colors set to none (NA in every row of
 #' an object) given as "transparent" where other objects set or leave
 #' unset the same color, in which NA would be filled with the default

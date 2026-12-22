@@ -386,6 +386,19 @@ test_that("intercepts are drawn in growth and path models", {
   )
 })
 
+# Arrows with one and two heads ----
+
+test_that("bound arrows with one, two, and no heads are all drawn", {
+  p <- ob_point(0, 0:2)
+  q <- ob_point(3, 0:2)
+  arrows <- \(...) bind(c(
+    connect(p[1], q[1], ...),
+    connect(p[2], q[2], arrow_fins = arrowhead(), ...),
+    connect(p[3], q[3], arrow_head = list(), ...)
+  ))
+  vis("bound arrows", ggdiagram() + arrows() + (arrows(arc_bend = 0.3) + ob_point(4, 0)))
+})
+
 # Diagrams from edge lists ----
 
 test_that("graphs are drawn", {
@@ -396,6 +409,17 @@ test_that("graphs are drawn", {
         data.frame(
           from = c("A", "A", "B", "C", "B"),
           to = c("B", "D", "C", "D", "D")
+        )
+      )
+  )
+  vis(
+    "graph two-headed",
+    ggdiagram() +
+      ob_graph(
+        data.frame(
+          from = c("A", "B", "B", "A", "D"),
+          to = c("B", "C", "C", "C", "C"),
+          heads = c(1, 1, 2, 2, 2)
         )
       )
   )

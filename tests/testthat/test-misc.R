@@ -651,3 +651,28 @@ test_that("a linetype set on some circles or ellipses leaves the others solid", 
     expect_equal(unique(d$linetype), c("dashed", "solid"))
   }
 })
+
+test_that("bind() joins arrows with a head at one end and at both", {
+  p <- ob_point(0, 0)
+  q <- ob_point(3, 0)
+  h <- arrowhead()
+  makers <- list(
+    \(...) connect(p, q, ...),
+    \(...) connect(p, q, arc_bend = 0.5, ...),
+    \(...) connect(p, q + ob_point(0, 1), route = "hv", ...)
+  )
+  # the head at the start, as numbers
+  fins <- \(o) as.vector(unlist(o@arrow_fins))
+  none <- as.vector(ggarrow::arrow_head_minimal(90))
+  for (f in makers) {
+    o <- bind(c(f(id = "one"), f(arrow_fins = h, id = "two")))
+    expect_equal(o@length, 2L)
+    # a head that cannot be seen (drawn in test-visual.R)
+    expect_equal(fins(o["one"]), none)
+    expect_equal(fins(o["two"]), as.vector(unlist(h)))
+  }
+  # and together, as two arrows
+  o <- bind(c(connect(p, q), connect(p, q + 1, arrow_fins = h)))
+  layers <- ggplot2::ggplot_build(ggdiagram() + o)@data
+  expect_equal(sum(vapply(layers, nrow, integer(1))), 2)
+})

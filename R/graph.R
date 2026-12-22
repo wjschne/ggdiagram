@@ -131,7 +131,10 @@ graph_order <- function(all, rank, links, sweeps = 12) {
 #' joined to. An arrow that skips layers holds a place in each layer it
 #' passes, so that there is room for it. Arrows that run backward go around
 #' the outside (or bend), so they hold no places.
-#' @param edges data frame with `from` and `to`
+#'
+#' Two-headed arrows have no direction, so they put no node before another.
+#' A node with no other arrows goes in the layer of a node it is joined to.
+#' @param edges data frame with `from`, `to`, and `heads`
 #' @param sizes data frame with `id`, `width`, and `height`
 #' @returns a data frame with `id`, `rank`, `order`, `x`, and `y`, with the
 #'   attribute `back`: which arrows run backward
@@ -143,7 +146,13 @@ graph_layout <- function(edges, sizes, direction, node_sep, layer_sep) {
   along <- stats::setNames(if (rows) sizes$width else sizes$height, ids)
   across <- stats::setNames(if (rows) sizes$height else sizes$width, ids)
 
-  back <- graph_loops(ids, edges)
+  both <- edges$heads == 2
+  joined <- edges[both, ]
+  back <- rep(FALSE, nrow(edges))
+  edges <- edges[!both, ]
+  back[!both] <- graph_loops(ids, edges)
+  all_back <- back
+  back <- back[!both]
   forward <- data.frame(
     from = ifelse(back, edges$to, edges$from),
     to = ifelse(back, edges$from, edges$to)
@@ -152,6 +161,13 @@ graph_layout <- function(edges, sizes, direction, node_sep, layer_sep) {
   # a node nothing points to goes just before the first node it points to
   for (v in intersect(setdiff(ids, forward$to), forward$from)) {
     rank[[v]] <- min(rank[forward$to[forward$from == v]]) - 1L
+  }
+  for (v in setdiff(c(joined$from, joined$to), c(forward$from, forward$to))) {
+    partners <- c(joined$to[joined$from == v], joined$from[joined$to == v])
+    partners <- intersect(partners, c(forward$from, forward$to))
+    if (length(partners) > 0) {
+      rank[[v]] <- min(rank[partners])
+    }
   }
 
   # a chain of links, one layer long each, for each arrow
@@ -178,7 +194,12 @@ graph_layout <- function(edges, sizes, direction, node_sep, layer_sep) {
   gaps <- lapply(layers, \(l) {
     half <- along[l] / 2
     by_held <- l[-1] %in% held | l[-length(l)] %in% held
-    cumsum(c(0, half[-1] + half[-length(l)] + node_sep / (1 + by_held)))
+    sep <- node_sep / (1 + by_held)
+    # an arrow between neighbors needs as much room as one between layers
+    pair <- paste(l[-1], l[-length(l)], sep = "\r") %in%
+      paste(c(joined$from, joined$to), c(joined$to, joined$from), sep = "\r")
+    sep[pair] <- max(node_sep, layer_sep)
+    cumsum(c(0, half[-1] + half[-length(l)] + sep))
   })
   u <- stats::setNames(numeric(length(all)), all)
   for (r in seq_along(layers)) {
@@ -224,7 +245,7 @@ graph_layout <- function(edges, sizes, direction, node_sep, layer_sep) {
     x = unname(xy$x),
     y = unname(xy$y)
   ) |>
-    structure(back = back)
+    structure(back = all_back)
 }
 
 # Routes ----
@@ -328,19 +349,149 @@ graph_inside <- function(p, boxes, margin = 0) {
 #' misses the other nodes. With `"elbow"`, it takes the first elbow route of
 #' `connect()` that misses the other nodes and does not run along an arrow
 #' already drawn, or else goes around the outside of the diagram.
+#'
+#' Two-headed arrows are always arcs, found last, by `graph_two_headed()`.
 #' @param boxes from `graph_boxes()`
 #' @param from,to names of the nodes joined
 #' @param back which arrows run backward (these find their way last)
+#' @param both which arrows have two heads
 #' @returns a list with one route for each arrow: a list with `arc_bend` or
 #'   `route`, arguments of `connect()`; or `corners`, a matrix; or empty, for
 #'   a straight arrow
 #' @keywords internal
 #' @noRd
-graph_routes <- function(boxes, from, to, back, route, direction, margin) {
+graph_routes <- function(
+  boxes,
+  from,
+  to,
+  back,
+  route,
+  direction,
+  margin,
+  both = rep(FALSE, length(from))
+) {
+  one <- which(!both)
+  found <- graph_one_headed(
+    boxes, from[one], to[one], back[one], route, direction, margin
+  )
+  if (!any(both)) {
+    return(found$routes)
+  }
+  routes <- rep(list(list()), length(from))
+  routes[one] <- found$routes
+  ways <- vector("list", length(from))
+  ways[one] <- found$ways
+  for (e in which(both)) {
+    bend <- graph_two_headed(boxes, from, to, e, routes, ways, margin)
+    ways[[e]] <- graph_arc(
+      graph_center(boxes, from[e]),
+      graph_center(boxes, to[e]),
+      bend
+    )
+    # `connect()` cannot make an arc between nodes that overlap
+    if (!all(graph_inside(ways[[e]], boxes[boxes$id %in% c(from[e], to[e]), ]))) {
+      routes[[e]] <- list(arc_bend = bend)
+    }
+  }
+  routes
+}
+
+#' Center of a node, as a vector
+#' @keywords internal
+#' @noRd
+graph_center <- function(boxes, id) {
+  i <- match(id, boxes$id)
+  c(boxes$x[i], boxes$y[i])
+}
+
+#' How many of the lines `ways` does the line `p` cross?
+#'
+#' Parts of `p` within `joined`, the boxes of the nodes it joins, do not
+#' count.
+#' @param p a two-column matrix of points
+#' @param ways a list of such matrices
+#' @keywords internal
+#' @noRd
+graph_line_crossings <- function(p, ways, joined) {
+  n <- nrow(p)
+  a <- p[-n, , drop = FALSE]
+  b <- p[-1, , drop = FALSE]
+  open <- !graph_inside((a + b) / 2, joined)
+  a <- a[open, , drop = FALSE]
+  b <- b[open, , drop = FALSE]
+  if (nrow(a) == 0) {
+    return(0)
+  }
+  # which side of the line from u to v is each point of w?
+  side <- function(u, v, w) {
+    sign(
+      outer(v[, 1] - u[, 1], w[, 2]) - outer(v[, 2] - u[, 2], w[, 1]) -
+        ((v[, 1] - u[, 1]) * u[, 2] - (v[, 2] - u[, 2]) * u[, 1])
+    )
+  }
+  sum(vapply(ways, \(w) {
+    m <- nrow(w)
+    pq <- side(a, b, w)
+    at <- pq[, -m, drop = FALSE] != pq[, -1, drop = FALSE]
+    ab <- t(side(w[-m, , drop = FALSE], w[-1, , drop = FALSE], a)) !=
+      t(side(w[-m, , drop = FALSE], w[-1, , drop = FALSE], b))
+    any(at & ab)
+  }, logical(1)))
+}
+
+#' The bend of a two-headed arrow
+#'
+#' Always curved, so that it is not taken for an arrow with one head. The
+#' curve misses the other nodes if it can, keeps apart from other arrows
+#' between the same two nodes, and crosses few arrows without bending far.
+#' If two sides are as good, it bulges away from the middle of the diagram.
+#' @param e which arrow
+#' @param routes,ways the arguments and the points of the arrows found so far
+#' @returns a number, for `arc_bend`
+#' @keywords internal
+#' @noRd
+graph_two_headed <- function(boxes, from, to, e, routes, ways, margin) {
+  a <- graph_center(boxes, from[e])
+  b <- graph_center(boxes, to[e])
+  joined <- boxes$id %in% c(from[e], to[e])
+  # a curve of less than 0.3 looks almost straight, so it is a last resort
+  size <- seq(0.1, 1, by = 0.1)
+  bends <- c(rbind(size, -size))
+  drawn <- which(!vapply(ways, is.null, logical(1)))
+  # the bends of arrows between the same nodes, as seen from `from`
+  same <- drawn[from[drawn] == from[e] & to[drawn] == to[e]]
+  turned <- drawn[from[drawn] == to[e] & to[drawn] == from[e]]
+  bend_of <- \(i) vapply(routes[i], \(r) r$arc_bend %||% 0, numeric(1))
+  used <- c(bend_of(same), -bend_of(turned))
+  free <- vapply(bends, \(k) all(abs(k - used) > 0.25), logical(1))
+  if (any(free)) {
+    bends <- bends[free]
+  }
+  middle <- c(mean(range(boxes$x)), mean(range(boxes$y)))
+  others <- ways[setdiff(drawn, c(same, turned))]
+  cost <- vapply(bends, \(k) {
+    p <- graph_arc(a, b, k)
+    hit <- mean(graph_inside(p, boxes[!joined, ], margin))
+    crossed <- graph_line_crossings(p, others, boxes[joined, ])
+    100 * hit + crossed + 2 * abs(k) + 5 * (abs(k) < 0.25)
+  }, numeric(1))
+  away <- vapply(bends, \(k) {
+    sqrt(sum((graph_arc(a, b, k, n = 3)[2, ] - middle)^2))
+  }, numeric(1))
+  bends[order(round(cost, 6), -round(away, 6))[1]]
+}
+
+#' How arrows with one head run
+#' @returns a list: `routes`, as in `graph_routes()`, and `ways`, a matrix of
+#'   points along each arrow
+#' @keywords internal
+#' @noRd
+graph_one_headed <- function(boxes, from, to, back, route, direction, margin) {
   i <- match(from, boxes$id)
   j <- match(to, boxes$id)
   two_way <- paste(from, to, sep = "\r") %in% paste(to, from, sep = "\r")
   routes <- rep(list(list()), length(from))
+  ways <- vector("list", length(from))
   xy <- cbind(boxes$x, boxes$y)
   if (route == "direct") {
     size <- seq(0.1, 1, by = 0.1)
@@ -362,8 +513,9 @@ graph_routes <- function(boxes, from, to, back, route, direction, margin) {
       if (bend != 0) {
         routes[[e]] <- list(arc_bend = bend)
       }
+      ways[[e]] <- graph_arc(xy[i[e], ], xy[j[e], ], bend)
     }
-    return(routes)
+    return(list(routes = routes, ways = ways))
   }
 
   rows <- direction %in% c("up", "down")
@@ -446,6 +598,7 @@ graph_routes <- function(boxes, from, to, back, route, direction, margin) {
     }
     v <- all[[open]]
     taken <- c(taken, list(list(i = i[e], j = j[e], p = graph_legs(v))))
+    ways[[e]] <- graph_legs(unname(v[, flip]))
     r <- names(tried)[open]
     routes[[e]] <- if (is.na(r)) {
       list(corners = unname(v[, flip]))
@@ -453,7 +606,7 @@ graph_routes <- function(boxes, from, to, back, route, direction, margin) {
       list(route = if (is.function(name)) r else name[[r]])
     }
   }
-  routes
+  list(routes = routes, ways = ways)
 }
 
 # ob_graph ----
@@ -523,10 +676,19 @@ graph_node_setter <- function(self, value) {
 #' labels"`, and one part's `id` followed by `" label"` (`"a -> b label"`)
 #' choose labels.
 #'
+#' Two-headed arrows (`2` in the column `heads`) join nodes with no direction,
+#' such as the unmeasured confounding of two variables in a causal diagram.
+#' Their `id`s are such as `"a <-> b"`, so two nodes can be joined by an arrow
+#' of each kind. They are always curved, and do not affect which layer a node
+#' is in (except of nodes with no other arrows). They point to both nodes, so
+#' `paths_to()` chooses them, and `paths_from()` does not; `contains("<->")`
+#' chooses all of them.
+#'
 #' For diagrams of lavaan models, use [ob_path_diagram()].
 #' @param edges a data frame with one row for each arrow, and columns `from`
 #'   and `to`, the names of the nodes it joins. A column `label` labels the
-#'   arrows. Other columns are given to `edge` as arguments (e.g., `color` or
+#'   arrows, and a column `heads` sets how many arrowheads each has: `1` (or
+#'   `NA`) or `2`. Other columns are given to `edge` as arguments (e.g., `color` or
 #'   `linetype`), where they are not `NA`. A row with `NA` in `to` adds a
 #'   node with no arrow.
 #' @param nodes `NULL`, or a data frame with a row for each node that needs
@@ -539,7 +701,7 @@ graph_node_setter <- function(self, value) {
 #'   `"left"`, or `"up"`
 #' @param route how arrows run: `"direct"` arrows are straight, and bend
 #'   around nodes in their way; `"elbow"` arrows run in horizontal and
-#'   vertical legs, as in flowcharts. In a diagram with many arrows between
+#'   vertical legs, as in flowcharts. Two-headed arrows curve in both. In a diagram with many arrows between
 #'   the same two layers, elbows can overlap.
 #' @param node a function that makes nodes, called with `center`, `label`, and
 #'   `id`, or a named list of such functions, chosen with the column `type`
@@ -551,13 +713,14 @@ graph_node_setter <- function(self, value) {
 #'   The default wraps text to the room in the node.
 #' @param node_sep,layer_sep the distance between the edges of neighboring
 #'   nodes in a layer (`node_sep`), and between neighboring layers
-#'   (`layer_sep`)
+#'   (`layer_sep`). Neighbors in a layer that are joined by a two-headed
+#'   arrow are at least `layer_sep` apart, too.
 #' @param margin the least distance from an arrow to the nodes it goes around
 #' @returns An `ob_graph` object
 #' @prop nodes The nodes, with their names as `id`: one object (e.g., an
 #'   [`ob_ellipse`]) if they are all of one class, otherwise an
 #'   [`ob_shape_list`]. *Settable.*
-#' @prop edges The arrows, with `id`s such as `"a -> b"`: segments, arcs, or
+#' @prop edges The arrows, with `id`s such as `"a -> b"` or `"a <-> b"`: segments, arcs, or
 #'   paths, as they run, in an [`ob_shape_list`] if there are several kinds;
 #'   `NULL` if there are none. *Settable.*
 #' @prop layout A tibble with the position and size of each node (`id`,
@@ -580,8 +743,7 @@ graph_node_setter <- function(self, value) {
 #' # move and restyle parts; the arrows follow
 #' dg <- dg |>
 #'   place("Motivation", from = "Study time", where = "above", sep = 1) |>
-#'   restyle("Motivation", linetype = "dashed") |>
-#'   restyle(paths_from("Motivation"), linetype = "dashed")
+#'   restyle(c("Motivation", paths_from("Motivation")), linetype = "dashed")
 #' ggdiagram(font_size = 14) + dg
 #'
 #' # a flowchart, with a shape for each type of node (drawn in the article
@@ -658,7 +820,7 @@ ob_graph <- S7::new_class(
     lay$width <- sizes$width
     lay$height <- sizes$height
 
-    settings <- setdiff(names(edges), c("from", "to", "label"))
+    settings <- setdiff(names(edges), c("from", "to", "label", "heads"))
     recipes <- lapply(seq_len(nrow(edges)), \(e) {
       s <- lapply(edges[e, settings, drop = FALSE], \(v) {
         if (is.list(v)) v[[1]] else v
@@ -667,13 +829,14 @@ ob_graph <- S7::new_class(
         from = edges$from[e],
         to = edges$to[e],
         label = edges$label[e],
+        heads = edges$heads[e],
         back = back[e],
         route = NULL,
         settings = Filter(\(v) !(is.atomic(v) && all(is.na(v))), s),
         label_settings = list()
       )
     })
-    names(recipes) <- paste(edges$from, "->", edges$to)
+    names(recipes) <- graph_edge_ids(edges)
     x <- S7::new_object(
       S7::S7_object(),
       nodes = graph_make_nodes(nodes, node, node_label, lay$x, lay$y, call = call),
@@ -691,8 +854,16 @@ ob_graph <- S7::new_class(
   }
 )
 
+#' Names of arrows, such as "a -> b" or "a <-> b"
+#' @keywords internal
+#' @noRd
+graph_edge_ids <- function(edges) {
+  paste(edges$from, ifelse(edges$heads == 2, "<->", "->"), edges$to)
+}
+
 #' Check the tables given to ob_graph()
-#' @returns a list: `edges`, with `from`, `to`, and `label` as text; and
+#' @returns a list: `edges`, with `from`, `to`, and `label` as text, and
+#'   `heads`, 1 or 2; and
 #'   `nodes`, with a row for each node, and `label`, `type`, `x`, and `y`
 #' @keywords internal
 #' @noRd
@@ -720,6 +891,15 @@ graph_tables <- function(edges, nodes, call = rlang::caller_env()) {
   edges$from <- as.character(edges$from)
   edges$to <- as.character(edges$to)
   edges$label <- as.character(edges$label %||% rep(NA_character_, nrow(edges)))
+  heads <- edges$heads %||% rep(1, nrow(edges))
+  heads[is.na(heads)] <- 1
+  if (!all(heads %in% 1:2)) {
+    cli::cli_abort(
+      "Column {.field heads} of {.arg edges} must be 1 or 2, not {.val {unique(heads[!(heads %in% 1:2)])}}.",
+      call = call
+    )
+  }
+  edges$heads <- as.integer(heads)
   if (anyNA(edges$from)) {
     cli::cli_abort("Column {.field from} of {.arg edges} has missing names.", call = call)
   }
@@ -736,10 +916,16 @@ graph_tables <- function(edges, nodes, call = rlang::caller_env()) {
       call = call
     )
   }
-  twice <- duplicated(edges[c("from", "to")])
+  # a two-headed arrow is the same whichever node comes first
+  turned <- edges$heads == 2 & edges$from > edges$to
+  twice <- duplicated(data.frame(
+    from = ifelse(turned, edges$to, edges$from),
+    to = ifelse(turned, edges$from, edges$to),
+    heads = edges$heads
+  ))
   if (any(twice)) {
     cli::cli_abort(
-      "Each arrow can be listed once, but {.val {unique(paste(edges$from, '->', edges$to)[twice])}} {?is/are} in {.arg edges} more than once.",
+      "Each arrow can be listed once, but {.val {unique(graph_edge_ids(edges)[twice])}} {?is/are} in {.arg edges} more than once.",
       call = call
     )
   }
@@ -881,7 +1067,8 @@ graph_redraw <- function(
     vapply(x@recipes, \(r) r$back, logical(1)),
     route = s$route,
     direction = s$direction,
-    margin = s$margin
+    margin = s$margin,
+    both = vapply(x@recipes, \(r) r$heads == 2, logical(1))
   )
   rerouted <- !mapply(
     \(r, now) identical(r$route, now),
@@ -891,6 +1078,13 @@ graph_redraw <- function(
   redo <- names(x@recipes)[
     rerouted | from %in% nodes | to %in% nodes | names(x@recipes) %in% edges
   ]
+  # the second head of an arrow looks like the first
+  if ("arrow_head" %in% new) {
+    new <- c(new, "arrow_fins")
+  }
+  if ("length_head" %in% new) {
+    new <- c(new, "length_fins")
+  }
   old <- path_objects(x@edges)
   names(old) <- vapply(old, \(o) o@id, character(1))
   bare <- lapply(
@@ -973,10 +1167,19 @@ graph_make_edge <- function(r, id, from, to, edge, call = rlang::caller_env()) {
     finish_graph_edge(r, call)
 }
 
-#' Set the label styles of an arrow again, in case its maker changed them
+#' Give an arrow its second head, and set its label styles again, in case its
+#' maker changed them
 #' @keywords internal
 #' @noRd
 finish_graph_edge <- function(o, r, call) {
+  if (r$heads == 2) {
+    if (!("arrow_fins" %in% names(r$settings)) && length(o@arrow_fins) == 0) {
+      o@arrow_fins <- o@arrow_head
+    }
+    if (!("length_fins" %in% names(r$settings)) && length(o@length_head) > 0) {
+      o@length_fins <- o@length_head
+    }
+  }
   if (length(r$label_settings) > 0 && S7::S7_inherits(o@label, ob_label)) {
     o@label <- path_set_label_props(o@label, r$label_settings, call)
   }
@@ -1070,7 +1273,14 @@ graph_select <- function(x, quo, labels = TRUE, call = rlang::caller_env()) {
           call = call
         )
       }
-      edges[vapply(x@recipes, \(r) r[[end]] %in% v, logical(1))]
+      # two-headed arrows point to both nodes, and start at neither
+      edges[vapply(x@recipes, \(r) {
+        if (r$heads == 2) {
+          end == "to" && any(c(r$from, r$to) %in% v)
+        } else {
+          r[[end]] %in% v
+        }
+      }, logical(1))]
     }
   }
   mask <- list(

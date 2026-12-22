@@ -114,6 +114,29 @@ ggdiagram(font_family = my_font, font_size = 12) +
 
 The table of nodes needs rows only for nodes that need more than a name. Its columns can be `label` (text other than the name), `x` and `y` (a position of its own), `type` (see [Flowcharts](#flowcharts)), and any argument of the function in `node`. Columns of the table of arrows, such as `color` or `linetype`, work the same way with `edge`.
 
+# Two-headed arrows
+
+In causal diagrams, a two-headed arrow stands for unmeasured confounding: something not in the diagram that affects both variables. Give the table a column `heads`, with `2` for these arrows:
+
+```{r}
+#| label: fig-confounded
+#| fig-cap: Tutoring and achievement share an unmeasured cause
+#| fig-alt: Lottery has an arrow to Tutoring, and Tutoring has an arrow to Achievement. A dashed curve with an arrowhead at each end joins Tutoring and Achievement.
+#| fig-height: 2
+confounded <- tribble(
+  ~from,      ~to,           ~heads,
+  "Lottery",  "Tutoring",    1,
+  "Tutoring", "Achievement", 1,
+  "Tutoring", "Achievement", 2
+)
+
+ggdiagram(font_family = my_font, font_size = 13) +
+  ob_graph(confounded) |>
+  restyle(contains("<->"), linetype = "dashed")
+```
+
+Two-headed arrows have names such as `"Tutoring <-> Achievement"`, so two nodes can be joined by an arrow of each kind. They are always curved, and they do not affect which layer a node is in.
+
 # Move and restyle parts
 
 When a node is moved, its arrows follow. `place()` puts a node beside another, and `nudge()` moves nodes by a distance:

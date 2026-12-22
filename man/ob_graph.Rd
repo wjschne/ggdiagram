@@ -20,7 +20,8 @@ ob_graph(
 \arguments{
 \item{edges}{a data frame with one row for each arrow, and columns \code{from}
 and \code{to}, the names of the nodes it joins. A column \code{label} labels the
-arrows. Other columns are given to \code{edge} as arguments (e.g., \code{color} or
+arrows, and a column \code{heads} sets how many arrowheads each has: \code{1} (or
+\code{NA}) or \code{2}. Other columns are given to \code{edge} as arguments (e.g., \code{color} or
 \code{linetype}), where they are not \code{NA}. A row with \code{NA} in \code{to} adds a
 node with no arrow.}
 
@@ -36,7 +37,7 @@ and arguments of the functions in \code{node} (e.g., \code{fill}).}
 
 \item{route}{how arrows run: \code{"direct"} arrows are straight, and bend
 around nodes in their way; \code{"elbow"} arrows run in horizontal and
-vertical legs, as in flowcharts. In a diagram with many arrows between
+vertical legs, as in flowcharts. Two-headed arrows curve in both. In a diagram with many arrows between
 the same two layers, elbows can overlap.}
 
 \item{node}{a function that makes nodes, called with \code{center}, \code{label}, and
@@ -52,7 +53,8 @@ The default wraps text to the room in the node.}
 
 \item{node_sep, layer_sep}{the distance between the edges of neighboring
 nodes in a layer (\code{node_sep}), and between neighboring layers
-(\code{layer_sep})}
+(\code{layer_sep}). Neighbors in a layer that are joined by a two-headed
+arrow are at least \code{layer_sep} apart, too.}
 
 \item{margin}{the least distance from an arrow to the nodes it goes around}
 }
@@ -89,6 +91,14 @@ In all of these, nodes are chosen by name, arrows by an \code{id} such as \code{
 choose among the \code{id}s of arrows. In \code{\link[=restyle]{restyle()}}, \code{"node labels"}, \code{"edge labels"}, and one part's \code{id} followed by \code{" label"} (\code{"a -> b label"})
 choose labels.
 
+Two-headed arrows (\code{2} in the column \code{heads}) join nodes with no direction,
+such as the unmeasured confounding of two variables in a causal diagram.
+Their \code{id}s are such as \code{"a <-> b"}, so two nodes can be joined by an arrow
+of each kind. They are always curved, and do not affect which layer a node
+is in (except of nodes with no other arrows). They point to both nodes, so
+\code{paths_to()} chooses them, and \code{paths_from()} does not; \code{contains("<->")}
+chooses all of them.
+
 For diagrams of lavaan models, use \code{\link[=ob_path_diagram]{ob_path_diagram()}}.
 }
 \examples{
@@ -103,8 +113,7 @@ dg
 # move and restyle parts; the arrows follow
 dg <- dg |>
   place("Motivation", from = "Study time", where = "above", sep = 1) |>
-  restyle("Motivation", linetype = "dashed") |>
-  restyle(paths_from("Motivation"), linetype = "dashed")
+  restyle(c("Motivation", paths_from("Motivation")), linetype = "dashed")
 ggdiagram(font_size = 14) + dg
 
 # a flowchart, with a shape for each type of node (drawn in the article
@@ -137,7 +146,7 @@ article, and \code{\link[=connect]{connect()}} to join shapes one at a time
 \code{\link{ob_ellipse}}) if they are all of one class, otherwise an
 \code{\link{ob_shape_list}}. \emph{Settable.}}
 
-\item{\code{@edges}}{The arrows, with \code{id}s such as \code{"a -> b"}: segments, arcs, or
+\item{\code{@edges}}{The arrows, with \code{id}s such as \code{"a -> b"} or \code{"a <-> b"}: segments, arcs, or
 paths, as they run, in an \code{\link{ob_shape_list}} if there are several kinds;
 \code{NULL} if there are none. \emph{Settable.}}
 

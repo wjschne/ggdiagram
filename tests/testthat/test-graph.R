@@ -234,6 +234,99 @@ test_that("vertex_radius rounds every elbow, also around the outside", {
   expect_gt(x@edges["Revise -> Apply"]@p[[1]]@length, 10)
 })
 
+# two-headed arrows ----
+
+# a -> b -> c, with b <-> c beside it and a <-> c around
+both <- ob_graph(data.frame(
+  from = c("a", "b", "b", "a"),
+  to = c("b", "c", "c", "c"),
+  heads = c(1, NA, 2, 2)
+))
+
+test_that("two-headed arrows have a head at each end", {
+  o <- edge_objects(both)
+  expect_equal(names(o), c("a -> b", "b -> c", "b <-> c", "a <-> c"))
+  expect_length(o[["a -> b"]]@arrow_fins, 0)
+  expect_length(o[["b <-> c"]]@arrow_fins, 1)
+  expect_equal(o[["b <-> c"]]@arrow_fins, o[["b <-> c"]]@arrow_head)
+  # they curve, also beside the arrow between the same nodes
+  expect_true(S7::S7_inherits(o[["b <-> c"]], ob_arc))
+  expect_true(S7::S7_inherits(o[["b -> c"]], ob_segment))
+  expect_false(hits(both))
+})
+
+test_that("two-headed arrows curve with elbows, and between opposite arrows", {
+  skip_on_cran()
+  x <- ob_graph(
+    rbind(
+      transform(steps[c("from", "to")], heads = 1),
+      data.frame(from = "Review", to = "Revise", heads = 2)
+    ),
+    direction = "down",
+    route = "elbow"
+  )
+  expect_true(S7::S7_inherits(x@edges["Review <-> Revise"], ob_arc))
+  expect_false(hits(x))
+  # a -> b, b -> a, and a <-> b are three different curves
+  y <- ob_graph(data.frame(from = c("a", "b", "a"), to = c("b", "a", "b"), heads = c(1, 1, 2)))
+  mid <- vapply(edge_objects(y), \(o) o@midpoint()@y, numeric(1))
+  expect_gt(min(diff(sort(mid))), 0.3)
+})
+
+test_that("two-headed arrows do not put nodes in layers", {
+  skip_on_cran()
+  rank_of <- \(x) stats::setNames(x@layout$rank, x@layout$id)
+  expect_equal(rank_of(both)[c("a", "b", "c")], c(a = 1L, b = 2L, c = 3L))
+  # a node with no other arrows goes beside its partner, with room between
+  x <- ob_graph(data.frame(from = c("a", "z"), to = c("b", "b"), heads = c(1, 2)))
+  expect_equal(rank_of(x)[["z"]], rank_of(x)[["b"]])
+  expect_equal(abs(where_is(x, "z")[["y"]] - where_is(x, "b")[["y"]]), 1.2 + 1.5)
+  # two-headed arrows alone
+  y <- ob_graph(data.frame(from = "a", to = "b", heads = 2))
+  expect_equal(y@layout$rank, c(1L, 1L))
+  expect_true(S7::S7_inherits(y@edges, ob_arc))
+})
+
+test_that("graph_line_crossings() counts the lines crossed", {
+  p <- graph_legs(rbind(c(0, 0), c(10, 0)))
+  up <- \(x) graph_legs(rbind(c(x, -1.03), c(x, 1)))
+  none <- data.frame(box_x = numeric(), box_y = numeric(), width = numeric(), height = numeric())
+  ways <- list(up(2.01), up(5.01), up(20), graph_legs(rbind(c(0, 1), c(10, 1))))
+  expect_equal(graph_line_crossings(p, ways, none), 2)
+  # not where it is inside its own nodes
+  box <- data.frame(box_x = 2, box_y = 0, width = 2, height = 2)
+  expect_equal(graph_line_crossings(p, ways, box), 1)
+})
+
+test_that("two-headed arrows are chosen, restyled, and moved like others", {
+  skip_on_cran()
+  color_of <- \(x) vapply(edge_objects(x), \(o) o@color, character(1), USE.NAMES = FALSE)
+  red <- \(x) color_of(x) == "red"
+  expect_equal(red(restyle(both, contains("<->"), color = "red")), c(FALSE, FALSE, TRUE, TRUE))
+  # they point to both nodes, and start at neither
+  expect_equal(red(restyle(both, paths_to("b"), color = "red")), c(TRUE, FALSE, TRUE, FALSE))
+  expect_equal(red(restyle(both, paths_from("b"), color = "red")), c(FALSE, TRUE, FALSE, FALSE))
+  # a new head is used at both ends, and kept when a node moves
+  head <- ggarrow::arrow_head_wings(offset = 30)
+  x <- restyle(both, "b <-> c", arrow_head = head) |>
+    nudge(y = 1, id = "c")
+  o <- x@edges["b <-> c"]
+  expect_equal(o@arrow_fins, o@arrow_head)
+  expect_false(identical(o@arrow_fins, both@edges["b <-> c"]@arrow_fins))
+  expect_length(restyle(both, "b <-> c", length_head = 3)@edges["b <-> c"]@length_fins, 1)
+  expect_equal(names(omit(both, "a <-> c")@recipes), c("a -> b", "b -> c", "b <-> c"))
+})
+
+test_that("a two-headed arrow between nodes that overlap is straight", {
+  for (x in c(0, 0.5)) {
+    y <- ob_graph(
+      data.frame(from = "a", to = "b", heads = 2),
+      nodes = data.frame(id = c("a", "b"), x = c(0, x), y = 0)
+    )
+    expect_true(S7::S7_inherits(y@edges, ob_segment))
+  }
+})
+
 # moving ----
 
 test_that("arrows follow a node that is moved", {
@@ -373,6 +466,12 @@ test_that("wrong tables and choices give errors that say what is wrong", {
   expect_error(ob_graph(data.frame(from = "a", to = "a")), "to itself")
   expect_error(ob_graph(rbind(med, med)), "more than once")
   expect_error(ob_graph(data.frame(from = NA, to = "a")), "missing")
+  expect_error(ob_graph(data.frame(from = "a", to = "b", heads = 3)), "must be 1 or 2")
+  # the same arrow, whichever node comes first
+  expect_error(
+    ob_graph(data.frame(from = c("a", "b"), to = c("b", "a"), heads = 2)),
+    "more than once"
+  )
   expect_error(ob_graph(med, nodes = data.frame(id = c("M", "M"))), "once")
   expect_error(ob_graph(med, nodes = data.frame(id = "M", x = 1)), "both")
   expect_error(ob_graph(med, nodes = data.frame(id = "M", type = "z")), "not \"z\"")

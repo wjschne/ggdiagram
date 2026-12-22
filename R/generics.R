@@ -215,7 +215,8 @@ S7::method(bind, S7::class_list) <- function(x, ...) {
         \(o) {
           if (S7::S7_inherits(o, ob_style)) get_tibble(o) else o@tibble
         }
-      ))
+      ) |>
+        bind_no_heads())
     )
   )
 
