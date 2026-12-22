@@ -53,6 +53,7 @@ classes:
 [`ob_ellipse`](https://wjschne.github.io/ggdiagram/reference/ob_ellipse.md),
 [`ob_function`](https://wjschne.github.io/ggdiagram/reference/ob_function.md),
 [`ob_graph`](https://wjschne.github.io/ggdiagram/reference/ob_graph.md),
+[`ob_group`](https://wjschne.github.io/ggdiagram/reference/ob_group.md),
 [`ob_intercept`](https://wjschne.github.io/ggdiagram/reference/ob_intercept.md),
 [`ob_label`](https://wjschne.github.io/ggdiagram/reference/ob_label.md),
 [`ob_ngon`](https://wjschne.github.io/ggdiagram/reference/ob_ngon.md),

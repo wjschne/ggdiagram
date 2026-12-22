@@ -134,6 +134,25 @@
   is on another shape, text, or arrow, arrows that run through shapes or
   are too short to draw, and anything past the edge of the figure.
   `ignore` leaves out chosen checks.
+- New
+  [`ob_group()`](https://wjschne.github.io/ggdiagram/reference/ob_group.md)
+  makes several shapes, connectors, and labels act as one (TikZ’s
+  `scope` and `pic`).
+  [`place()`](https://wjschne.github.io/ggdiagram/reference/place.md),
+  [`connect()`](https://wjschne.github.io/ggdiagram/reference/connect.md),
+  [`nudge()`](https://wjschne.github.io/ggdiagram/reference/nudge.md),
+  [`rotate()`](https://wjschne.github.io/ggdiagram/reference/rotate.md),
+  [`rescale()`](https://wjschne.github.io/ggdiagram/reference/rescale.md),
+  [`reflect()`](https://wjschne.github.io/ggdiagram/reference/reflect.md),
+  and
+  [`stretch()`](https://wjschne.github.io/ggdiagram/reference/stretch.md)
+  treat a group as a single shape, and connectors stop at the box around
+  its members or at a member that fills that box (e.g., a card or a
+  cloud behind the others). Members are read and replaced by `id` or
+  position (e.g., `g["a"]@fill <- "red"`). Styles given to
+  [`ob_group()`](https://wjschne.github.io/ggdiagram/reference/ob_group.md)
+  are defaults for its members, and styles set later (e.g.,
+  `g@color <- "red"`) replace those of every member.
 - Objects in an `ob_shape_list` can be replaced by `id` or position
   (e.g., `l["b"]@fill <- "red"`).
 

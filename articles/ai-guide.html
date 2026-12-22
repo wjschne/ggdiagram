@@ -464,6 +464,7 @@ Figure 6: A client, a server, and a database
 </div>
 </div>
 <p><code><a href="../reference/connect.html">connect()</a></code> takes points as well as shapes. Two arrows between the same shapes need different points on their edges, or they are drawn on top of each other. A point on a shape carries the shape’s style, so the label at <code>network@north</code> needs a <code>color</code> of its own; otherwise it would take the <code>color = NA</code> of <code>network</code> and vanish.</p>
+<p>To move, connect, or repeat several shapes as one, put them in an <code><a href="../reference/ob_group.html">ob_group()</a></code>: with <code>backend &lt;- ob_group(network, server, database)</code>, <code><a href="../reference/place.html">place()</a></code>, <code><a href="../reference/rotate.html">rotate()</a></code>, and <code><a href="../reference/connect.html">connect()</a></code> treat <code>backend</code> as a single shape. Place a group before drawing connectors to it, because connectors drawn from outside the group do not follow it.</p>
 </section></section><section class="section level2"><h2 id="before-you-finish">Before you finish<a class="anchor" aria-label="anchor" href="#before-you-finish"></a>
 </h2>
 <ul>

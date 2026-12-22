@@ -224,6 +224,91 @@ unbind(p)
 #> 1     3     4
 ```
 
+## Grouping shapes that act as one
+
+[`ob_group()`](https://wjschne.github.io/ggdiagram/reference/ob_group.md)
+holds several shapes, connectors, and labels that belong together. The
+group is moved, turned, resized, placed, and connected as if it were a
+single shape. In [Figure 6](#fig-group), a team is made once. The second
+team is a copy placed to the right of the first, and one arrow connects
+the two.
+
+``` r
+
+box <- redefault(ob_rectangle, width = 2, height = 0.9)
+
+nurse <- box(label = "Nurse", id = "nurse")
+doctor <- box(y = -1.8, label = "Doctor", id = "doctor")
+team <- ob_group(nurse, doctor, connect(nurse, doctor, resect = 2))
+
+# A card behind the team
+card <- ob_rectangle(fit = team, fit_sep = 0.4, fill = "#FFF2E8", color = NA)
+clinic <- ob_group(card, team)
+
+# A copy, with one member's label and the lines' color changed
+team_2 <- team
+team_2["doctor"]@label <- "Chemist"
+team_2@color <- "#A41E35"
+lab <- ob_group(card, team_2) |>
+  place(clinic, "right", sep = 2.5)
+
+ggdiagram(font_family = my_font) +
+  clinic +
+  lab +
+  connect(clinic, lab, label = "refers", resect = 2)
+```
+
+![Two teams side by side on pale cards, with an arrow labeled "refers"
+from the left card to the right card. In the left team, an arrow runs
+from Nurse down to Doctor. In the right team, an arrow runs from Nurse
+down to Chemist, in cherry
+red.](automation_files/figure-html/fig-group-1.png)
+
+Figure 6: A group, a changed copy of it, and a connector between the
+groups
+
+Connectors stop at the box around the group’s members, or at a member
+that fills that box, like the cards here. The size of text is not known
+until it is drawn, so a label counts as its center.
+
+A member is picked out by its `id`, also when it is in a group in the
+group: `lab["doctor"]` is the box labeled *Chemist*. It can be connected
+on its own, as in `connect(clinic["doctor"], lab["doctor"])`. Connectors
+in a group move with it. A connector drawn to a group from outside does
+not follow when the group is moved later, so place the groups before
+connecting them.
+
+There are two ways to style a group. Styles given to
+[`ob_group()`](https://wjschne.github.io/ggdiagram/reference/ob_group.md)
+are defaults for the members that do not set their own, so
+`ob_group(nurse, doctor, fill = "gray90")` leaves a red box red. Styles
+set later, like the color of `team_2`, replace those of every member.
+
+[`rotate()`](https://wjschne.github.io/ggdiagram/reference/rotate.md)
+and
+[`rescale()`](https://wjschne.github.io/ggdiagram/reference/rescale.md)
+treat the group as one, too:
+
+``` r
+
+turned <- rotate(team, 30, origin = team@center) |>
+  place(team, "right", sep = 1.5)
+small <- rescale(team, 0.5) |>
+  place(turned, "right", sep = 1.5)
+
+ggdiagram(font_family = my_font, font_size = 11) +
+  team +
+  turned +
+  small
+```
+
+![Three copies of the Nurse and Doctor team. The first is upright, the
+second is turned 30 degrees, and the third is half as large, with the
+text at its original
+size.](automation_files/figure-html/fig-group-turn-1.png)
+
+Figure 7: A group, the group turned, and the group at half its size
+
 ## Looping over shapes
 
 Most repetition needs nothing more than vectors and subsetting. A loop
@@ -233,7 +318,7 @@ points around each point, or connectors from each shape to every other.
 does this: it unbinds an object, runs a function on each shape, and
 binds the results.
 
-In [Figure 6](#fig-obmap), each of four points gets four points of its
+In [Figure 8](#fig-obmap), each of four points gets four points of its
 own, connected to it.
 
 ``` r
@@ -259,14 +344,14 @@ ggdiagram(font_family = my_font) +
 those is connected to four cherry-red points arranged diagonally around
 it.](automation_files/figure-html/fig-obmap-1.png)
 
-Figure 6: Each of four points gets four points of its own with map_ob()
+Figure 8: Each of four points gets four points of its own with map_ob()
 
 The function may return a list of objects of different types, as above,
 and
 [`map_ob()`](https://wjschne.github.io/ggdiagram/reference/map_ob.md)
 binds each type separately.
 
-In [Figure 7](#fig-bindt1t2), every circle on the left is connected to
+In [Figure 9](#fig-bindt1t2), every circle on the left is connected to
 every circle on the right, each set of connectors in the color of the
 circle it starts from.
 
@@ -289,7 +374,7 @@ teal at the bottom; arrows run from each circle on the left to all five
 on the right, in the color of their starting
 circle.](automation_files/figure-html/fig-bindt1t2-1.png)
 
-Figure 7: Each circle on the left connected to every circle on the right
+Figure 9: Each circle on the left connected to every circle on the right
 
 If you would rather use [`lapply()`](https://rdrr.io/r/base/lapply.html)
 or [`purrr::map()`](https://purrr.tidyverse.org/reference/map.html),
@@ -418,7 +503,7 @@ splits into two groups, Tutoring and Comparison, each leading to a
 Completed box. Each box shows its
 count.](automation_files/figure-html/fig-flow-1.png)
 
-Figure 8: A participant flow diagram whose counts are computed from
+Figure 10: A participant flow diagram whose counts are computed from
 (simulated) data
 
 Because `boxes` has an `id` for each box, `boxes[edges$from]` and
@@ -486,7 +571,7 @@ ellipses for the three verbal tests, which correlate about .7, are
 narrow and dark red, and the others are rounder and
 paler.](automation_files/figure-html/fig-corellipse-1.png)
 
-Figure 9: Correlations among six cognitive tests, as ellipses that
+Figure 11: Correlations among six cognitive tests, as ellipses that
 narrow as the correlations grow
 
 The labels are placed at `ellipses@center` rather than made with the
@@ -562,7 +647,7 @@ its dates and colored by team; arrows run from the end of each phase to
 the start of the phases that wait for
 it.](automation_files/figure-html/fig-timeline-1.png)
 
-Figure 10: A project timeline, with each phase’s bar placed and sized by
+Figure 12: A project timeline, with each phase’s bar placed and sized by
 its dates
 
 Points on a shape, such as `bars@east`, carry the shape’s style, so the
@@ -613,7 +698,7 @@ p
 lines), and Done, with an arrow from each to the
 next.](automation_files/figure-html/fig-checked-1.png)
 
-Figure 11: The same diagram without its problems
+Figure 13: The same diagram without its problems
 
 This is also a way for an AI assistant, which often cannot see the
 figure it writes code for, to find and fix its own mistakes. When an

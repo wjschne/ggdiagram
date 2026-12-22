@@ -278,6 +278,17 @@ A point on a shape carries the shape’s style, so the label at
 `network@north` needs a `color` of its own; otherwise it would take the
 `color = NA` of `network` and vanish.
 
+To move, connect, or repeat several shapes as one, put them in an
+[`ob_group()`](https://wjschne.github.io/ggdiagram/reference/ob_group.md):
+with `backend <- ob_group(network, server, database)`,
+[`place()`](https://wjschne.github.io/ggdiagram/reference/place.md),
+[`rotate()`](https://wjschne.github.io/ggdiagram/reference/rotate.md),
+and
+[`connect()`](https://wjschne.github.io/ggdiagram/reference/connect.md)
+treat `backend` as a single shape. Place a group before drawing
+connectors to it, because connectors drawn from outside the group do not
+follow it.
+
 ## Before you finish
 
 - [`check_diagram()`](https://wjschne.github.io/ggdiagram/reference/check_diagram.md)

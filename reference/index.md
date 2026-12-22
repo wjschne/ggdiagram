@@ -127,6 +127,8 @@ Functions for working with many shapes
   : Map over two ggdiagram objects
 - [`ob_array()`](https://wjschne.github.io/ggdiagram/reference/ob_array.md)
   : Object Arrays
+- [`ob_group()`](https://wjschne.github.io/ggdiagram/reference/ob_group.md)
+  : ob_group class
 - [`ob_shape_list()`](https://wjschne.github.io/ggdiagram/reference/ob_shape_list.md)
   : ob_shape_list
 - [`ob_style()`](https://wjschne.github.io/ggdiagram/reference/ob_style.md)
