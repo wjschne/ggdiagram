@@ -140,6 +140,7 @@ reference:
     desc: "Functions for plotting"
     contents:
       - ggdiagram
+      - check_diagram
       - as.geom
       - geom_arrow_gradient
       - geom_arrow_segment_gradient

@@ -1,0 +1,729 @@
+# check_diagram ----
+
+#' List the problems in a drawn diagram
+#'
+#' Finds mistakes that show only when a diagram is drawn, such as shapes that
+#' overlap or text that is too long for its shape, and describes them in
+#' words. It is for anyone who writes a diagram in code without looking at
+#' each version of it, including AI assistants.
+#'
+#' The plot is laid out for a figure of the given size, but no file is kept.
+#' Text has the same size in a small figure as in a large one, so give the
+#' `width` and `height` the figure will have.
+#'
+#' Check a plot right after making it. [ggdiagram()] sets the default font of
+#' the R session, so text without a `size` or `family` of its own is drawn,
+#' and checked, with the font of the latest [ggdiagram()].
+#'
+#' The checks, by the names used in `problem` and `ignore`:
+#'
+#' * `"overlap"`: two shapes overlap in part, or are in the same place. A
+#'   shape inside a larger one is not a problem.
+#' * `"hidden"`: a shape or text is covered by a filled shape drawn after it.
+#' * `"text_fit"`: text sticks out of the shape it is in.
+#' * `"text_on_shape"`: text is partly on a shape that it is not in.
+#' * `"text_on_text"`: two texts overlap.
+#' * `"text_on_arrow"`: text is on an arrow or a line that it does not label.
+#' * `"arrow_through_shape"`: an arrow or a line crosses a shape that it
+#'   neither starts nor ends at.
+#' * `"short_arrow"`: an arrow is too short to be drawn.
+#' * `"off_figure"`: a shape or text runs past the edge of the figure.
+#'
+#' Shapes have no names in a plot, so a shape is described by the text in it,
+#' and an arrow by what is at its ends.
+#'
+#' No list of problems is complete. Text centered on an arrow or on the edge
+#' of a shape is taken for its label. The lines of [ob_line()] and
+#' [ob_brace()] and layers from other packages are not checked.
+#' @param plot a plot made with [ggdiagram()]. The default is the last plot
+#'   made or shown.
+#' @param width,height the size of the figure in inches
+#' @param ignore the names of checks to leave out (e.g., `"overlap"` for a
+#'   diagram whose shapes are meant to overlap)
+#' @returns a tibble with one row for each problem, which prints as a list of
+#'   sentences. Its columns are `problem` (the name of the check), `what` and
+#'   `with` (what the problem is about), `x` and `y` (where it is, in the
+#'   plot's units), `panel` (the panel of a plot with facets), and `message`.
+#'   It has no rows when no problems are found.
+#' @seealso [ggdiagram()]
+#' @export
+#' @examples
+#' box <- redefault(ob_rectangle, width = 2, height = 1)
+#' a <- box(label = "Start")
+#' b <- box(x = 3, label = "Review by the committee")
+#' d <- box(x = 6, label = "Done")
+#' p <- ggdiagram() + a + b + d + connect(a, d)
+#' check_diagram(p, width = 6, height = 3)
+#'
+#' # Leave out a check
+#' check_diagram(p, width = 6, height = 3, ignore = "arrow_through_shape")
+check_diagram <- function(
+  plot = ggplot2::last_plot(),
+  width = 7,
+  height = 5,
+  ignore = character(0)
+) {
+  if (!ggplot2::is_ggplot(plot)) {
+    cli::cli_abort(c(
+      "{.arg plot} must be a plot made with {.fn ggdiagram}, not {.obj_type_friendly {plot}}.",
+      i = "Add objects to a plot first (e.g., {.code ggdiagram() + ob_circle()})."
+    ))
+  }
+  check_figure_size(width, "width")
+  check_figure_size(height, "height")
+  if (length(ignore) > 0) {
+    ignore <- rlang::arg_match(ignore, diagram_checks, multiple = TRUE)
+  }
+
+  panels <- read_diagram(plot, width, height)
+  found <- purrr::imap(panels, \(p, i) {
+    d <- diagram_problems(p)
+    d$panel <- rep(as.integer(i), nrow(d))
+    if (length(panels) > 1) {
+      d$message <- sub("[.]$", paste0(" in panel ", i, "."), d$message)
+    }
+    d
+  })
+  found <- dplyr::bind_rows(no_diagram_problems(), found)
+  found <- found[!found$problem %in% ignore, ]
+  tibble::new_tibble(
+    found,
+    nrow = nrow(found),
+    class = "ggdiagram_check",
+    figure = c(width, height)
+  )
+}
+
+diagram_checks <- c(
+  "overlap", "hidden", "text_fit", "text_on_shape", "text_on_text",
+  "text_on_arrow", "arrow_through_shape", "short_arrow", "off_figure"
+)
+
+#' @keywords internal
+#' @noRd
+check_figure_size <- function(x, arg, call = rlang::caller_env()) {
+  if (!is.numeric(x) || length(x) != 1 || !is.finite(x) || x <= 0) {
+    cli::cli_abort(
+      "{.arg {arg}} must be a positive number of inches, not {.obj_type_friendly {x}}.",
+      call = call
+    )
+  }
+}
+
+#' @keywords internal
+#' @noRd
+no_diagram_problems <- function() {
+  tibble::tibble(
+    problem = character(0),
+    what = character(0),
+    with = character(0),
+    x = numeric(0),
+    y = numeric(0),
+    panel = integer(0),
+    message = character(0)
+  )
+}
+
+#' @noRd
+#' @export
+print.ggdiagram_check <- function(x, n = 20, ...) {
+  figure <- attr(x, "figure")
+  size <- if (is.null(figure)) {
+    ""
+  } else {
+    paste0(" in a figure of ", figure[1], " x ", figure[2], " inches")
+  }
+  count <- nrow(x)
+  if (is.null(x[["message"]])) {
+    # columns were taken away
+    print(tibble::as_tibble(unclass(x)), ...)
+    return(invisible(x))
+  }
+  found <- if (count == 0) {
+    "No problems found"
+  } else {
+    paste(count, if (count == 1) "problem" else "problems")
+  }
+  cat(found, size, "\n", sep = "")
+  cat(paste0("* ", utils::head(x$message, n), "\n", recycle0 = TRUE), sep = "")
+  if (count > n) {
+    cat("... and ", count - n, " more\n", sep = "")
+  }
+  invisible(x)
+}
+
+# Reading a plot ----
+
+# The problems are found in the plot, not in the objects it was made from, so
+# it does not matter how it was put together. Shapes are the outlines in the
+# built data, arrows their points, and labels the boxes their own geom makes.
+
+#' Read the shapes, arrows, and labels in each panel of a plot
+#' @returns a list with one list for each panel. Coordinates (`xy`, `at`) are
+#'   in mm from the lower left corner of the panel, and `center` is in the
+#'   plot's units.
+#' @keywords internal
+#' @noRd
+read_diagram <- function(plot, width, height) {
+  before <- grDevices::dev.cur()
+  file <- tempfile(fileext = ".png")
+  if (rlang::is_installed("ragg")) {
+    ragg::agg_png(file, width, height, units = "in", res = 72)
+  } else {
+    grDevices::png(file, width, height, units = "in", res = 72)
+  }
+  notes <- label_overflow$text
+  on.exit({
+    grDevices::dev.off()
+    if (before > 1) {
+      grDevices::dev.set(before)
+    }
+    unlink(file)
+    label_overflow$text <- notes
+    the$short_arrows <- NULL
+  })
+
+  built <- ggplot2::ggplot_build(plot)
+  table <- ggplot2::ggplot_gtable(built)
+  # the panels' places are needed, but not what is drawn in them
+  table$grobs[] <- list(grid::nullGrob())
+  grid::grid.draw(table)
+  layout <- built@layout
+  places <- layout$layout
+  drawn <- table$layout
+  panel_rows <- drawn[grepl("^panel", drawn$name), ]
+  # panels are named by their place among the facets
+  panel_rows <- panel_rows[order(panel_rows$t, panel_rows$l), ]
+  places <- places[order(places$ROW, places$COL), ]
+  purrr::map(sort(as.integer(places$PANEL)), \(i) {
+    r <- panel_rows[match(i, as.integer(places$PANEL)), ]
+    grid::seekViewport(
+      paste0(r$name, ".", r$t, "-", r$r, "-", r$b, "-", r$l)
+    )
+    on.exit(grid::upViewport(0))
+    read_panel(built, i, c(width, height) * 25.4)
+  })
+}
+
+#' Read one panel, whose viewport is the current one
+#' @keywords internal
+#' @noRd
+read_panel <- function(built, panel, figure) {
+  layout <- built@layout
+  size <- c(
+    grid::convertWidth(grid::unit(1, "npc"), "mm", valueOnly = TRUE),
+    grid::convertHeight(grid::unit(1, "npc"), "mm", valueOnly = TRUE)
+  )
+  to_mm <- function(x, y) {
+    d <- layout$coord$transform(
+      data.frame(x = x, y = y),
+      layout$panel_params[[panel]]
+    )
+    cbind(d$x * size[1], d$y * size[2])
+  }
+  # the edges past which nothing is seen
+  corner <- grid::deviceLoc(grid::unit(0, "npc"), grid::unit(0, "npc"))
+  corner <- c(
+    grid::convertX(corner$x, "mm", valueOnly = TRUE),
+    grid::convertY(corner$y, "mm", valueOnly = TRUE)
+  )
+  clipped <- !identical(layout$coord$clip, "off")
+  edges <- if (clipped) rbind(c(0, 0), size) else rbind(-corner, figure - corner)
+
+  shapes <- arrows <- labels <- list()
+  short <- list()
+  for (k in seq_along(built@data)) {
+    d <- built@data[[k]]
+    layer <- built@plot@layers[[k]]
+    if (nrow(d) == 0 || !all(c("x", "y") %in% names(d))) {
+      next
+    }
+    d <- d[as.integer(d$PANEL) == panel, , drop = FALSE]
+    d <- d[!is.na(d$x) & !is.na(d$y), , drop = FALSE]
+    if (nrow(d) == 0) {
+      next
+    }
+    kind <- class(layer$geom)
+    draw <- function(d) {
+      grid::grid.draw(layer$draw_geom(d, layout)[[panel]])
+    }
+    if (any(grepl("^GeomArrow", kind))) {
+      parts <- if (all(c("xend", "yend") %in% names(d))) {
+        purrr::map(seq_len(nrow(d)), \(i) {
+          to_mm(c(d$x[i], d$xend[i]), c(d$y[i], d$yend[i]))
+        })
+      } else {
+        purrr::map(unname(split(d, d$group)), \(g) to_mm(g$x, g$y))
+      }
+      arrows <- c(arrows, parts)
+      # drawing notes the arrows that are too short for their arrowheads
+      the$short_arrows <- list()
+      draw(d)
+      short <- c(short, the$short_arrows)
+      the$short_arrows <- NULL
+    } else if (any(grepl("^Geom(Label|Text)path$", kind))) {
+      for (g in split(d, d$group)) {
+        labels <- c(labels, read_curve_label(g, to_mm, order = k))
+      }
+    } else if ("GeomRichText" %in% kind) {
+      labels <- c(labels, read_labels(d, layer, draw, layout, panel, to_mm, order = k))
+    } else if (any(c("GeomCircle", "GeomPolygon", "GeomShape") %in% kind)) {
+      for (g in split(d, d$group)) {
+        shapes[[length(shapes) + 1]] <- list(
+          xy = to_mm(g$x, g$y),
+          center = c(mean(range(g$x)), mean(range(g$y))),
+          seen = is_seen(g$fill[1]) || is_seen(g$colour[1]) ||
+            any(c("shade", "pattern") %in% names(layer$geom_params)),
+          opaque = is_opaque(g$fill[1], g$alpha[1]),
+          order = k
+        )
+      }
+    }
+  }
+  shapes <- purrr::keep(shapes, \(s) s$seen && nrow(s$xy) > 2 && outline_area(s$xy) > 0)
+  # back from mm to the plot's units, by the panel's corners
+  origin <- to_mm(c(0, 1), c(0, 1))
+  list(
+    shapes = shapes,
+    arrows = arrows,
+    labels = labels,
+    short = short,
+    edges = edges,
+    to_plot = \(at) unname((at - origin[1, ]) / (origin[2, ] - origin[1, ]))
+  )
+}
+
+#' @keywords internal
+#' @noRd
+is_seen <- function(color) {
+  !is.null(color) && !is.na(color) &&
+    grDevices::col2rgb(color, alpha = TRUE)["alpha", 1] > 0
+}
+
+#' @keywords internal
+#' @noRd
+is_opaque <- function(color, alpha) {
+  if (!is.null(alpha) && !is.na(alpha) && alpha < 1) {
+    return(FALSE)
+  }
+  !is.null(color) && !is.na(color) &&
+    grDevices::col2rgb(color, alpha = TRUE)["alpha", 1] == 255
+}
+
+#' A label's text as it is read, without markup
+#' @keywords internal
+#' @noRd
+plain_label <- function(x) {
+  x <- gsub("<[^>]+>", "", gsub("<br ?/?>", " ", x))
+  trimws(gsub("\\s+", " ", gsub("[*]+", "", x)))
+}
+
+#' The boxes of labels' text, without padding
+#' @param draw a function that draws rows of the layer's data
+#' @keywords internal
+#' @noRd
+read_labels <- function(d, layer, draw, layout, panel, to_mm, order) {
+  params <- layer$geom_params
+  # the padding and margin on one side (1 is the top, as in ggplot2)
+  around <- function(side, convert) {
+    sum(purrr::map_dbl(params[c("label.padding", "label.margin")], \(u) {
+      if (is.null(u)) 0 else convert(u[side], "mm", valueOnly = TRUE)
+    }))
+  }
+  wraps <- any(purrr::map_lgl(
+    params[c("text_width", "box_width")],
+    \(w) !is.null(w) && any(!is.na(w))
+  ))
+  purrr::map(which(!is.na(d$label) & nzchar(d$label)), \(i) {
+    r <- d[i, , drop = FALSE]
+    angle <- (r$angle %||% 0) * pi / 180
+    r$angle <- 0
+    g <- layer$draw_geom(r, layout)[[panel]]
+    # text that fills its shape is compared with it when it is drawn
+    label_overflow$text <- character(0)
+    if (wraps) {
+      grid::grid.draw(g)
+    }
+    overflow <- length(label_overflow$text) > 0
+    label_overflow$text <- character(0)
+    w <- grid::convertWidth(grid::grobWidth(g), "mm", valueOnly = TRUE)
+    h <- grid::convertHeight(grid::grobHeight(g), "mm", valueOnly = TRUE)
+    hj <- just_number(r$hjust)
+    vj <- just_number(r$vjust)
+    x <- c(
+      -hj * w + around(4, grid::convertWidth),
+      (1 - hj) * w - around(2, grid::convertWidth)
+    )[c(1, 2, 2, 1)]
+    y <- c(
+      -vj * h + around(3, grid::convertHeight),
+      (1 - vj) * h - around(1, grid::convertHeight)
+    )[c(1, 1, 2, 2)]
+    at <- c(to_mm(r$x, r$y))
+    list(
+      text = plain_label(r$label),
+      at = at,
+      xy = cbind(
+        at[1] + x * cos(angle) - y * sin(angle),
+        at[2] + x * sin(angle) + y * cos(angle)
+      ),
+      center = c(r$x, r$y),
+      wraps = wraps,
+      overflow = overflow,
+      order = order
+    )
+  })
+}
+
+#' Text along a curve, as a straight box at its place on the curve
+#' @keywords internal
+#' @noRd
+read_curve_label <- function(g, to_mm, order) {
+  text <- plain_label(g$label[1])
+  if (is.na(text) || !nzchar(text) || nrow(g) < 2) {
+    return(list())
+  }
+  path <- walk_path(to_mm(g$x, g$y))
+  n <- nrow(path)
+  i <- min(n - 1, max(2, round(1 + just_number(g$hjust[1]) * (n - 1))))
+  if (n < 3) {
+    return(list())
+  }
+  along <- path[i + 1, ] - path[i - 1, ]
+  along <- along / sqrt(sum(along^2))
+  grob <- grid::textGrob(
+    text,
+    gp = grid::gpar(
+      fontsize = g$size[1] * ggplot2::.pt,
+      fontfamily = g$family[1] %||% ""
+    )
+  )
+  a <- grid::convertWidth(grid::grobWidth(grob), "mm", valueOnly = TRUE) / 2
+  b <- grid::convertHeight(grid::grobHeight(grob), "mm", valueOnly = TRUE) / 2
+  at <- path[i, ]
+  xy <- outer(c(-a, a, a, -a), along) +
+    outer(c(-b, -b, b, b), c(-along[2], along[1]))
+  list(list(
+    text = text,
+    at = at,
+    xy = sweep(xy, 2, at, "+"),
+    center = NULL,
+    wraps = FALSE,
+    overflow = FALSE,
+    order = order
+  ))
+}
+
+# Geometry of outlines and paths (two-column matrices, in mm) ----
+
+#' @keywords internal
+#' @noRd
+outline_area <- function(xy) {
+  nxt <- xy[c(seq_len(nrow(xy))[-1], 1), , drop = FALSE]
+  abs(sum(xy[, 1] * nxt[, 2] - nxt[, 1] * xy[, 2])) / 2
+}
+
+#' The area two outlines share
+#' @keywords internal
+#' @noRd
+shared_area <- function(a, b) {
+  if (!ranges_meet(a, b)) {
+    return(0)
+  }
+  both <- polyclip::polyclip(
+    list(x = a[, 1], y = a[, 2]),
+    list(x = b[, 1], y = b[, 2]),
+    "intersection",
+    fillA = "nonzero",
+    fillB = "nonzero"
+  )
+  sum(purrr::map_dbl(both, \(p) outline_area(cbind(p$x, p$y))))
+}
+
+#' @keywords internal
+#' @noRd
+ranges_meet <- function(a, b) {
+  # called for every pair, so written out for speed
+  min(a[, 1]) <= max(b[, 1]) && min(b[, 1]) <= max(a[, 1]) &&
+    min(a[, 2]) <= max(b[, 2]) && min(b[, 2]) <= max(a[, 2])
+}
+
+#' Is each point inside an outline?
+#' @keywords internal
+#' @noRd
+within_outline <- function(points, xy) {
+  points <- matrix(points, ncol = 2)
+  polyclip::pointinpolygon(
+    list(x = points[, 1], y = points[, 2]),
+    list(x = xy[, 1], y = xy[, 2])
+  ) == 1
+}
+
+#' Points evenly spaced along a path
+#' @keywords internal
+#' @noRd
+walk_path <- function(xy, step = 0.25) {
+  len <- c(0, cumsum(sqrt(rowSums(diff(xy)^2))))
+  at <- seq(0, max(len), length.out = max(2, ceiling(max(len) / step) + 1))
+  if (max(len) == 0) {
+    return(xy[c(1, 1), ])
+  }
+  keep <- !duplicated(len)
+  cbind(
+    stats::approx(len[keep], xy[keep, 1], at)$y,
+    stats::approx(len[keep], xy[keep, 2], at)$y
+  )
+}
+
+#' The distance from a point to an outline or a path
+#' @keywords internal
+#' @noRd
+gap_to <- function(xy, point, closed = TRUE) {
+  if (closed) {
+    xy <- rbind(xy, xy[1, ])
+  }
+  p <- xy[-nrow(xy), , drop = FALSE]
+  v <- xy[-1, , drop = FALSE] - p
+  t <- ((point[1] - p[, 1]) * v[, 1] + (point[2] - p[, 2]) * v[, 2]) /
+    pmax(rowSums(v^2), 1e-12)
+  t <- pmin(1, pmax(0, t))
+  min(sqrt(
+    (p[, 1] + t * v[, 1] - point[1])^2 + (p[, 2] + t * v[, 2] - point[2])^2
+  ))
+}
+
+#' The length of a path inside an outline
+#' @keywords internal
+#' @noRd
+length_within <- function(path, xy) {
+  if (!ranges_meet(path, xy)) {
+    return(0)
+  }
+  w <- walk_path(path)
+  sum(within_outline(w, xy)) * sqrt(sum((w[2, ] - w[1, ])^2))
+}
+
+# Finding problems ----
+
+#' The problems in one panel
+#' @param p what read_panel() returns
+#' @keywords internal
+#' @noRd
+diagram_problems <- function(p) {
+  shapes <- p$shapes
+  arrows <- p$arrows
+  labels <- p$labels
+  found <- list()
+  add <- function(problem, what, with, at, message) {
+    substr(message, 1, 1) <- toupper(substr(message, 1, 1))
+    found[[length(found) + 1]] <<- tibble::tibble(
+      problem = problem,
+      what = what,
+      with = with,
+      x = signif(at[1], 4),
+      y = signif(at[2], 4),
+      message = message
+    )
+  }
+  pairs <- function(n) {
+    if (n < 2) list() else utils::combn(n, 2, simplify = FALSE)
+  }
+  areas <- purrr::map_dbl(shapes, \(s) outline_area(s$xy))
+  # the smallest shape around each label, which the label names
+  home <- purrr::map_int(labels, \(l) {
+    k <- which(purrr::map_lgl(shapes, \(s) within_outline(l$at, s$xy)))
+    if (length(k) == 0) {
+      return(NA_integer_)
+    }
+    # of shapes in the same place, the one drawn last before the label
+    k <- k[areas[k] < 1.02 * min(areas[k])]
+    under <- k[purrr::map_dbl(shapes[k], "order") < l$order]
+    if (length(under) > 0) max(under) else k[1]
+  })
+  names <- diagram_names(shapes, arrows, labels, home, areas, p$to_plot, p$edges)
+
+  for (ij in pairs(length(shapes))) {
+    i <- ij[1]
+    j <- ij[2]
+    share <- shared_area(shapes[[i]]$xy, shapes[[j]]$xy) / min(areas[ij])
+    if (share <= 0.03) {
+      next
+    }
+    pair <- paste(names$shapes[i], "and", names$shapes[j])
+    if (share < 0.98) {
+      add(
+        "overlap", names$shapes[i], names$shapes[j], shapes[[i]]$center,
+        paste0(pair, " overlap (", round(100 * share), "% of the smaller).")
+      )
+    } else if (min(areas[ij]) / max(areas[ij]) > 0.98 && shapes[[i]]$order != shapes[[j]]$order) {
+      add(
+        "overlap", names$shapes[i], names$shapes[j], shapes[[i]]$center,
+        paste0(pair, " are in the same place.")
+      )
+    } else if (areas[i] < areas[j] && shapes[[j]]$opaque) {
+      add(
+        "hidden", names$shapes[i], names$shapes[j], shapes[[i]]$center,
+        paste0(names$shapes[i], " is hidden by ", names$shapes[j], ", which is drawn after it.")
+      )
+    }
+  }
+
+  for (i in seq_along(labels)) {
+    l <- labels[[i]]
+    name <- names$labels[i]
+    where <- p$to_plot(l$at)
+    for (j in seq_along(shapes)) {
+      s <- shapes[[j]]
+      share <- shared_area(l$xy, s$xy) / max(outline_area(l$xy), 1e-9)
+      if (share > 0.9 && s$opaque && s$order > l$order) {
+        add(
+          "hidden", name, names$shapes[j], where,
+          paste0(name, " is hidden by ", names$shapes[j], ", which is drawn after it.")
+        )
+      } else if (
+        share > 0.1 && !identical(j, home[i]) &&
+          !within_outline(l$at, s$xy) && gap_to(s$xy, l$at) >= 1
+      ) {
+        add(
+          "text_on_shape", name, names$shapes[j], where,
+          paste0(name, " is partly on ", names$shapes[j], ".")
+        )
+      }
+    }
+    # text whose center is on the shape's edge is the label of a point there
+    if (!is.na(home[i]) && gap_to(shapes[[home[i]]]$xy, l$at) > 1) {
+      s <- shapes[[home[i]]]$xy
+      sticks_out <- if (l$wraps) {
+        l$overflow
+      } else {
+        any(!within_outline(l$xy, s) & apply(l$xy, 1, \(q) gap_to(s, q)) > 0.5)
+      }
+      if (sticks_out) {
+        size <- \(xy) paste(round(apply(xy, 2, \(v) diff(range(v)))), collapse = " x ")
+        add(
+          "text_fit", name, names$shapes[home[i]], where,
+          paste0(
+            name, " does not fit in its shape",
+            if (!l$wraps) paste0(" (text ", size(l$xy), " mm, shape ", size(s), " mm)"),
+            "."
+          )
+        )
+      }
+    }
+    # the arrow under the text's center is the one it labels, and an arrow
+    # that ends at the text is connected to it
+    near <- purrr::map_dbl(arrows, \(a) gap_to(a, l$at, closed = FALSE))
+    own <- if (length(near) > 0 && min(near) < 1) which.min(near) else 0L
+    for (k in setdiff(seq_along(arrows), own)) {
+      a <- arrows[[k]]
+      if (
+        !any(within_outline(a[c(1, nrow(a)), ], l$xy)) &&
+          length_within(a, l$xy) > 0.5
+      ) {
+        add(
+          "text_on_arrow", name, names$arrows[k], where,
+          paste0(name, " is on the ", names$arrows[k], ".")
+        )
+      }
+    }
+  }
+  for (ij in pairs(length(labels))) {
+    a <- labels[[ij[1]]]
+    b <- labels[[ij[2]]]
+    smaller <- max(min(outline_area(a$xy), outline_area(b$xy)), 1e-9)
+    if (shared_area(a$xy, b$xy) / smaller > 0.03) {
+      add(
+        "text_on_text", names$labels[ij[1]], names$labels[ij[2]], p$to_plot(a$at),
+        paste0(names$labels[ij[1]], " and ", names$labels[ij[2]], " overlap.")
+      )
+    }
+  }
+
+  for (k in seq_along(arrows)) {
+    a <- arrows[[k]]
+    for (j in seq_along(shapes)) {
+      s <- shapes[[j]]$xy
+      ends_here <- any(apply(a[c(1, nrow(a)), ], 1, \(q) {
+        within_outline(q, s) || gap_to(s, q) < 1
+      }))
+      if (!ends_here && length_within(a, s) > 1) {
+        add(
+          "arrow_through_shape", names$arrows[k], names$shapes[j], shapes[[j]]$center,
+          paste0(names$arrows[k], " runs through ", names$shapes[j], ".")
+        )
+      }
+    }
+  }
+  for (at in p$short) {
+    k <- which.min(purrr::map_dbl(arrows, \(a) gap_to(a, at, closed = FALSE)))
+    add(
+      "short_arrow", names$arrows[k], "", p$to_plot(at),
+      paste0(names$arrows[k], " is too short for its arrowhead and is not drawn.")
+    )
+  }
+
+  things <- c(shapes, labels)
+  for (i in seq_along(things)) {
+    xy <- things[[i]]$xy
+    past <- max(p$edges[1, ] - apply(xy, 2, min), apply(xy, 2, max) - p$edges[2, ])
+    if (past > 1) {
+      name <- c(names$shapes, names$labels)[i]
+      add(
+        "off_figure", name, "", things[[i]]$center %||% p$to_plot(things[[i]]$at),
+        paste0(name, " runs ", round(past), " mm past the edge.")
+      )
+    }
+  }
+  dplyr::bind_rows(no_diagram_problems(), found)
+}
+
+#' Names for the parts of a plot: a shape by its text, and an arrow by what
+#' is at its ends
+#' @keywords internal
+#' @noRd
+diagram_names <- function(shapes, arrows, labels, home, areas, to_plot, edges) {
+  # to about a hundredth of the plot's width
+  span <- max(abs(to_plot(edges[2, ]) - to_plot(edges[1, ])))
+  digits <- max(0, 2 - floor(log10(span)))
+  at <- \(xy) paste0("(", paste(round(xy, digits) + 0, collapse = ", "), ")")
+  quoted <- purrr::map_chr(labels, \(l) {
+    text <- l$text
+    if (nchar(text) > 30) {
+      text <- paste0(substr(text, 1, 27), "...")
+    }
+    paste0("\"", text, "\"")
+  })
+  shape <- purrr::map_chr(seq_along(shapes), \(k) {
+    i <- which(home == k)
+    if (length(i) > 0) quoted[i[1]] else paste("at", at(shapes[[k]]$center))
+  })
+  # arrows stop short of what they connect when they have a `resect`
+  end_name <- function(point) {
+    d <- purrr::map_dbl(shapes, \(s) {
+      if (within_outline(point, s$xy)) 0 else gap_to(s$xy, point)
+    })
+    k <- which(d < 5)
+    k <- k[d[k] == min(c(Inf, d[k]))]
+    if (length(k) > 0) {
+      k <- k[which.min(areas[k])]
+      return(if (startsWith(shape[k], "at")) paste("the shape", shape[k]) else shape[k])
+    }
+    i <- which(purrr::map_lgl(labels, \(l) {
+      within_outline(point, l$xy) || gap_to(l$xy, point) < 3
+    }))
+    if (length(i) > 0) quoted[i[1]] else ""
+  }
+  arrow <- purrr::map_chr(arrows, \(a) {
+    ends <- c(end_name(a[1, ]), end_name(a[nrow(a), ]))
+    if (all(nzchar(ends)) && ends[1] != ends[2]) {
+      paste("arrow from", ends[1], "to", ends[2])
+    } else {
+      w <- walk_path(a)
+      paste("line at", at(to_plot(w[ceiling(nrow(w) / 2), ])))
+    }
+  })
+  list(
+    shapes = paste("shape", shape, recycle0 = TRUE),
+    arrows = arrow,
+    labels = paste("text", quoted, recycle0 = TRUE)
+  )
+}

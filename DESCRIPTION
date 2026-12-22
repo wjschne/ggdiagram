@@ -56,6 +56,7 @@ Suggests:
     knitr,
     methods,
     quarto,
+    ragg,
     simstandard,
     snakecase,
     spelling,
@@ -120,4 +121,5 @@ Collate:
     'rescale.R'
     'reflect.R'
     'stretch.R'
+    'check_diagram.R'
     'zzz.R'

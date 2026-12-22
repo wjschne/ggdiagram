@@ -2107,7 +2107,7 @@ count_short_arrows <- function(x) {
 #' line) are left as they are.
 #' @param x an `arrow_path` grob, drawn in its viewport
 #' @param short the result of find_short_arrows()
-#' @returns a list with the grob `x` and `left`, the number of arrows still
+#' @returns a list with the grob `x` and `left`, which arrows are still
 #'   left out
 #' @keywords internal
 #' @noRd
@@ -2127,9 +2127,9 @@ shrink_short_arrows <- function(x, short) {
   len_head <- per_arrow(x$length_head)
   len_fins <- per_arrow(x$length_fins)
   if (is.null(len_head) && is.null(len_fins)) {
-    return(list(x = x, left = length(short$which)))
+    return(list(x = x, left = short$which))
   }
-  left <- 0L
+  left <- integer(0)
   for (i in short$which) {
     j <- short$first[i]:short$last[i]
     # the cuts with heads and fins scaled by f, doubled apart from resect
@@ -2150,7 +2150,7 @@ shrink_short_arrows <- function(x, short) {
     }
     lo <- 0.02
     if (!fits(lo)) {
-      left <- left + 1L
+      left <- c(left, i)
       next
     }
     hi <- 1
@@ -2177,16 +2177,23 @@ shrink_short_arrows <- function(x, short) {
 #' @exportS3Method grid::makeContent
 makeContent.ggdiagram_arrow_check <- function(x) {
   short <- find_short_arrows(x)
-  n <- length(short$which)
-  if (n > 0 && isTRUE(getOption("ggdiagram.shrink_arrowheads", TRUE))) {
+  left <- short$which
+  if (length(left) > 0 && isTRUE(getOption("ggdiagram.shrink_arrowheads", TRUE))) {
     fitted <- tryCatch(
       shrink_short_arrows(x, short),
-      error = function(e) list(x = x, left = n)
+      error = function(e) list(x = x, left = left)
     )
     x <- fitted$x
-    n <- fitted$left
+    left <- fitted$left
   }
-  if (n > 0) {
+  n <- length(left)
+  if (is.list(the$short_arrows)) {
+    # check_diagram() lists them instead
+    the$short_arrows <- c(the$short_arrows, purrr::map(left, \(i) {
+      j <- short$first[i]:short$last[i]
+      c(mean(short$px[j]), mean(short$py[j]))
+    }))
+  } else if (n > 0) {
     cli::cli_warn(
       c(
         "{n} arrow{?s} {?is/are} too short for {?its/their} arrowheads and {?is/are} not drawn.",

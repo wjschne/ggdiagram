@@ -1,0 +1,149 @@
+box <- redefault(ob_rectangle, width = 2, height = 1)
+problems <- function(...) {
+  check_diagram(Reduce(`+`, list(...), ggdiagram()), width = 6, height = 4)
+}
+a <- box(label = "A")
+b <- box(x = 3, label = "B")
+d <- box(x = 6, label = "C")
+
+# Shapes ----
+
+test_that("a sound diagram has no problems", {
+  skip_on_cran()
+  r <- problems(a, b, d, connect(a, b, label = "to"), connect(a, d, arc_bend = 0.6))
+  expect_equal(nrow(r), 0)
+  expect_named(r, c("problem", "what", "with", "x", "y", "panel", "message"))
+  expect_equal(nrow(problems()), 0)
+  # shapes on a background
+  expect_equal(nrow(problems(ob_rectangle(x = 3, width = 10, height = 3, fill = "gray90"), a, b)), 0)
+})
+
+test_that("shapes that overlap are found", {
+  skip_on_cran()
+  r <- problems(a, box(x = 1, label = "B"))
+  expect_equal(r$problem, "overlap")
+  expect_equal(r$message, "Shape \"A\" and shape \"B\" overlap (50% of the smaller).")
+  expect_equal(c(r$x, r$y), c(0, 0))
+  r <- problems(a, box(label = "B"), d)
+  expect_equal(r$problem, c("overlap", "text_on_text"))
+  expect_match(r$message[1], "\"A\" and shape \"B\" are in the same place")
+})
+
+test_that("hidden shapes and text are found, by the order they are drawn in", {
+  skip_on_cran()
+  small <- ob_circle(radius = 0.3, label = "in")
+  expect_equal(problems(small, box(fill = "gray90"), d)$problem, c("hidden", "hidden"))
+  expect_equal(nrow(problems(box(fill = "gray90"), small, d)), 0)
+  expect_equal(nrow(problems(small, box(fill = "gray90", alpha = 0.3), d)), 0)
+  expect_equal(nrow(problems(small, box(), d)), 0)
+})
+
+test_that("shapes past the edge are found", {
+  skip_on_cran()
+  p <- suppressMessages(ggdiagram() + a + d + ggplot2::coord_equal(xlim = c(0, 8)))
+  r <- check_diagram(p)
+  expect_equal(r$problem, "off_figure")
+  expect_equal(r$what, "shape \"A\"")
+})
+
+# Text ----
+
+test_that("text that does not fit its shape is found, for the figure's size", {
+  skip_on_cran()
+  p <- ggdiagram() + box(label = "Moderately long") + box(x = 8)
+  expect_equal(check_diagram(p, 3, 2)$problem, "text_fit")
+  expect_equal(nrow(check_diagram(p, 9, 4)), 0)
+  # wrapped text, whose own warning is not given
+  long <- ob_label(strrep("many words ", 20), text_width = Inf)
+  expect_no_warning(r <- problems(box(label = long), d))
+  expect_equal(r$problem, "text_fit")
+  # turned text
+  r <- check_diagram(ggdiagram() + box(label = ob_label("a turned label", angle = 90)) + d, 5, 3)
+  expect_equal(r$problem, "text_fit")
+})
+
+test_that("text on shapes, text, and arrows is found", {
+  skip_on_cran()
+  r <- problems(a, d, ob_label("a longer note", ob_point(1.4, 0.2)))
+  expect_equal(r$problem, "text_on_shape")
+  r <- problems(ob_label(c("The first label", "The second label"), ob_point(c(0, 1), 0)), ob_point(c(-3, 4), 0))
+  expect_equal(r$problem, "text_on_text")
+  # an arrow's own label is not a problem, but the label of another is
+  p <- ob_circle(x = c(0, 6), y = 0, radius = 0.6, label = c("s", "t"))
+  for (bend in c(0, 0.3)) {
+    arrow <- connect(p[1], p[2], arc_bend = bend, label = "own")
+    expect_equal(nrow(problems(p, arrow)), 0)
+    r <- problems(p, arrow, ob_segment(ob_point(2.9, -3), ob_point(3.1, 3)))
+    expect_equal(r$problem, "text_on_arrow")
+    expect_match(r$message, "Text \"own\" is on the line at (3, 0)", fixed = TRUE)
+  }
+})
+
+# Arrows ----
+
+test_that("arrows through shapes are found and named by their ends", {
+  skip_on_cran()
+  for (arrow in list(connect(a, d), connect(a, d, resect = 2), connect(a, d, arc_bend = 0.05))) {
+    r <- problems(a, b, d, arrow)
+    expect_equal(r$problem, "arrow_through_shape")
+    expect_equal(r$message, "Arrow from \"A\" to \"C\" runs through shape \"B\".")
+  }
+})
+
+test_that("arrows too short to draw are listed instead of warned about", {
+  skip_on_cran()
+  near <- box(x = 2.1, label = "B")
+  expect_no_warning(r <- problems(a, near, d, connect(a, near, resect = 2)))
+  expect_equal(r$problem, "short_arrow")
+  expect_equal(r$what, "arrow from \"A\" to \"B\"")
+  expect_null(the$short_arrows)
+})
+
+# Arguments and output ----
+
+test_that("checks can be left out, and arguments are checked", {
+  skip_on_cran()
+  over <- ggdiagram() + a + box(x = 1, label = "B")
+  expect_equal(nrow(check_diagram(over, ignore = "overlap")), 0)
+  expect_error(check_diagram(over, ignore = "overlaps"), "Did you mean \"overlap\"")
+  expect_error(check_diagram(a), "made with `ggdiagram\\(\\)`")
+  expect_error(check_diagram(over, width = "6"), "`width` must be")
+  expect_error(check_diagram(over, height = 0), "`height` must be")
+})
+
+test_that("each panel of a plot is checked", {
+  skip_on_cran()
+  boxes <- data.frame(
+    x = rep(c(0, 1, 0, 5), each = 4) + c(0, 2, 2, 0),
+    y = c(0, 0, 1, 1),
+    box = rep(1:4, each = 4),
+    set = rep(c("first", "second"), each = 8)
+  )
+  p <- function(set) {
+    boxes$set <- set
+    ggdiagram() +
+      ggplot2::geom_polygon(
+        ggplot2::aes(x, y, group = box),
+        boxes,
+        fill = NA,
+        color = "black"
+      ) +
+      ggplot2::facet_wrap(~set)
+  }
+  expect_no_warning(r <- check_diagram(p(boxes$set)))
+  expect_equal(r$panel, 1L)
+  expect_match(r$message, "in panel 1.", fixed = TRUE)
+  expect_equal(check_diagram(p(rev(boxes$set)))$panel, 2L)
+})
+
+test_that("problems print as sentences, and no device is left open", {
+  skip_on_cran()
+  devices <- grDevices::dev.list()
+  r <- check_diagram(ggdiagram() + a + box(x = 1, label = "B"))
+  expect_identical(grDevices::dev.list(), devices)
+  expect_output(print(r), "1 problem in a figure of 7 x 5 inches\n\\* Shape \"A\"")
+  expect_output(print(r[0, ]), "No problems found")
+  expect_output(print(r["what"]), "shape")
+  many <- r[rep(1, 25), ]
+  expect_output(print(many), "... and 5 more", fixed = TRUE)
+})

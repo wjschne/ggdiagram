@@ -11,6 +11,7 @@
 * `ob_label()` gains `same_width` and `same_height`: the boxes of its labels are all as wide (or as tall) as the largest, so that a column of boxes lines up (#4). For example, `ob_label(c("Start", "A much longer step"), center = ob_point(0, c(1, 0)), fill = "lightblue", same_width = TRUE)`. The size is worked out when the plot is drawn, connectors end at the edges of the boxes, and a label taken from the others (e.g., `x[1]`) keeps the size it has among them. Labels made separately share a size when they are bound with `bind()`.
 * New `ob_graph()` draws a causal diagram, a flowchart, or a tree from a table of its arrows (`from` and `to`). It places the nodes in layers, in an order in which few arrows cross, and joins them with straight or bent arrows (`route = "direct"`) or with horizontal and vertical legs (`route = "elbow"`) that go around the nodes in their way. Loops are allowed. A column `heads` makes two-headed arrows (e.g., for unmeasured confounding), which are curved and have names such as `"a <-> b"`. An arrow from a node to itself is a small loop on a free side of the node, or the side set with `where`. Labels of arrows slide along them to keep clear of other arrows, labels, and nodes. Text wraps to the room in its node, with a warning if it does not fit. A second table can give nodes labels, positions, types, and styles. As with `ob_path_diagram()`, arrows follow when nodes are moved with `place()` or `nudge()`, and `restyle()` and `omit()` change or remove parts by name (e.g., `restyle(dg, "Tutoring -> Achievement", color = "red")`). See the new article "Diagrams from Edge Lists."
 * `ob_graph()` also draws graphs made with the dagitty and ggdag packages: `ob_graph(dagitty::dagitty("dag{x -> y}"))`. Exposures and outcomes are filled, adjusted variables are rectangles, latent variables have a dashed outline, and labels set with ggdag are used. The nodes are placed automatically, or with `positions = "dag"` where the graph puts them. The default `node` now has these types (`"exposure"`, `"outcome"`, and `"adjusted"`) for tables of arrows, too.
+* New `check_diagram()` lists the problems in a drawn diagram in words, for anyone who writes a diagram without looking at each version of it, including AI assistants. For a figure of a given size, it finds shapes that overlap or hide others, text that does not fit its shape or is on another shape, text, or arrow, arrows that run through shapes or are too short to draw, and anything past the edge of the figure. `ignore` leaves out chosen checks.
 * Objects in an `ob_shape_list` can be replaced by `id` or position (e.g., `l["b"]@fill <- "red"`).
 
 ## Bug fixes
@@ -45,6 +46,7 @@
 ## Dependency changes
 
 * ggdiagram now imports polyclip, which draws the rounded corners. ggforce already required it, so nothing new is installed.
+* ragg is now suggested. `check_diagram()` measures text with it when it is installed.
 
 # ggdiagram 0.4.0 _2026-12-21_
 
