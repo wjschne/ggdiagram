@@ -180,6 +180,49 @@ test_that("graph_arc() is the arc that connect() draws", {
   }
 })
 
+test_that("graph_ends() finds where a line meets its nodes", {
+  boxes <- data.frame(box_x = c(0, 10), box_y = 0, width = c(2, 4), height = 1)
+  p <- graph_legs(rbind(c(0, 0), c(10, 0)), n = 7)
+  expect_equal(graph_ends(p, boxes), rbind(c(1, 0), c(8, 0)))
+  # on the ellipse, between the points of a curve
+  p <- graph_ends(graph_arc(c(0, 0), c(10, 0), 0.6), boxes)
+  r <- ((p[, 1] - boxes$box_x) / (boxes$width / 2))^2 + (p[, 2] / 0.5)^2
+  expect_equal(r, c(1, 1), tolerance = 0.03)
+  # nodes that overlap: the ends of the line
+  p <- graph_legs(rbind(c(0, 0), c(0.2, 0)))
+  boxes$box_x[2] <- 0.2
+  expect_equal(graph_ends(p, boxes), rbind(c(0, 0), c(0.2, 0)))
+})
+
+test_that("the heads of curved arrows at one node are apart", {
+  skip_on_cran()
+  # two curved arrows and a straight one to d
+  x <- ob_graph(data.frame(
+    from = c("a", "b", "b", "c", "a"),
+    to = c("b", "c", "d", "d", "d")
+  ))
+  heads <- do.call(rbind, lapply(
+    edge_objects(x)[c("a -> d", "b -> d", "c -> d")],
+    \(o) utils::tail(edge_points(o), 1)
+  ))
+  expect_gte(min(stats::dist(heads)), 0.3 - 0.01)
+  expect_false(hits(x))
+  # the straight arrow is still straight, and the longer curve bends more
+  expect_true(S7::S7_inherits(x@edges["c -> d"], ob_segment))
+  bend <- \(id) abs(x@recipes[[id]]$route$arc_bend)
+  expect_gt(bend("a -> d"), bend("b -> d"))
+  # a wider margin keeps them farther apart
+  wide <- ob_graph(
+    data.frame(from = c("a", "b", "b", "c", "a"), to = c("b", "c", "d", "d", "d")),
+    margin = 0.3
+  )
+  heads <- do.call(rbind, lapply(
+    edge_objects(wide)[c("a -> d", "b -> d")],
+    \(o) utils::tail(edge_points(o), 1)
+  ))
+  expect_gte(min(stats::dist(heads)), 0.45 - 0.01)
+})
+
 test_that("two arrows between the same nodes bend apart", {
   skip_on_cran()
   x <- ob_graph(data.frame(from = c("a", "b"), to = c("b", "a")))
@@ -315,6 +358,23 @@ test_that("two-headed arrows are chosen, restyled, and moved like others", {
   expect_false(identical(o@arrow_fins, both@edges["b <-> c"]@arrow_fins))
   expect_length(restyle(both, "b <-> c", length_head = 3)@edges["b <-> c"]@length_fins, 1)
   expect_equal(names(omit(both, "a <-> c")@recipes), c("a -> b", "b -> c", "b <-> c"))
+})
+
+test_that("the heads of two-headed arrows are apart from others", {
+  skip_on_cran()
+  x <- ob_graph(data.frame(
+    from = c("n2", "n1", "n2", "n1", "n1", "n4", "n3", "n1", "n2"),
+    to = c("n6", "n5", "n4", "n2", "n3", "n5", "n5", "n4", "n5"),
+    heads = c(1, 1, 1, 1, 1, 1, 2, 2, 2)
+  ))
+  o <- edge_objects(x)
+  # the arrows that reach n5, which are all heads
+  heads <- do.call(rbind, lapply(
+    o[grepl("n5$", names(o))],
+    \(o) utils::tail(edge_points(o), 1)
+  ))
+  expect_equal(nrow(heads), 4)
+  expect_gte(min(stats::dist(heads)), 0.3 - 0.01)
 })
 
 test_that("a two-headed arrow between nodes that overlap is straight", {

@@ -63,7 +63,9 @@ nodes in a layer (\code{node_sep}), and between neighboring layers
 (\code{layer_sep}). Neighbors in a layer that are joined by a two-headed
 arrow are at least \code{layer_sep} apart, too.}
 
-\item{margin}{the least distance from an arrow to the nodes it goes around}
+\item{margin}{the least distance from an arrow to the nodes it goes around.
+The heads of curved arrows are kept \code{1.5 * margin} from others at the same
+node, where there is room.}
 
 \item{positions}{for a graph from dagitty or ggdag: \code{"auto"} places the
 nodes automatically, and \code{"dag"} uses the positions in the graph,

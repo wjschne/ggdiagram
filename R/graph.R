@@ -543,7 +543,7 @@ graph_routes <- function(
   ways <- vector("list", length(from))
   ways[one] <- found$ways
   for (e in which(both)) {
-    bend <- graph_two_headed(boxes, from, to, e, routes, ways, margin)
+    bend <- graph_two_headed(boxes, from, to, both, e, routes, ways, margin)
     ways[[e]] <- graph_arc(
       graph_center(boxes, from[e]),
       graph_center(boxes, to[e]),
@@ -604,14 +604,16 @@ graph_line_crossings <- function(p, ways, joined) {
 #'
 #' Always curved, so that it is not taken for an arrow with one head. The
 #' curve misses the other nodes if it can, keeps apart from other arrows
-#' between the same two nodes, and crosses few arrows without bending far.
+#' between the same two nodes and from the heads of others, and crosses few
+#' arrows without bending far.
 #' If two sides are as good, it bulges away from the middle of the diagram.
+#' @param both which arrows have two heads
 #' @param e which arrow
 #' @param routes,ways the arguments and the points of the arrows found so far
 #' @returns a number, for `arc_bend`
 #' @keywords internal
 #' @noRd
-graph_two_headed <- function(boxes, from, to, e, routes, ways, margin) {
+graph_two_headed <- function(boxes, from, to, both, e, routes, ways, margin) {
   a <- graph_center(boxes, from[e])
   b <- graph_center(boxes, to[e])
   joined <- boxes$id %in% c(from[e], to[e])
@@ -630,16 +632,137 @@ graph_two_headed <- function(boxes, from, to, e, routes, ways, margin) {
   }
   middle <- c(mean(range(boxes$x)), mean(range(boxes$y)))
   others <- ways[setdiff(drawn, c(same, turned))]
+  # the heads already at each of the two nodes
+  ends_of <- \(p, i) graph_ends(p, boxes[match(c(from[i], to[i]), boxes$id), ])
+  heads_at <- \(id) c(
+    lapply(drawn[to[drawn] == id], \(i) ends_of(ways[[i]], i)[2, ]),
+    lapply(drawn[from[drawn] == id & both[drawn]], \(i) ends_of(ways[[i]], i)[1, ])
+  )
+  at_from <- heads_at(from[e])
+  at_to <- heads_at(to[e])
+  gap <- 1.5 * margin
   cost <- vapply(bends, \(k) {
     p <- graph_arc(a, b, k)
     hit <- mean(graph_inside(p, boxes[!joined, ], margin))
     crossed <- graph_line_crossings(p, others, boxes[joined, ])
-    100 * hit + crossed + 2 * abs(k) + 5 * (abs(k) < 0.25)
+    h <- ends_of(p, e)
+    near <- graph_lack(h[1, ], at_from, gap) + graph_lack(h[2, ], at_to, gap)
+    100 * hit + crossed + 2 * abs(k) + 5 * (abs(k) < 0.25) + 2 * near
   }, numeric(1))
   away <- vapply(bends, \(k) {
     sqrt(sum((graph_arc(a, b, k, n = 3)[2, ] - middle)^2))
   }, numeric(1))
   bends[order(round(cost, 6), -round(away, 6))[1]]
+}
+
+#' Where a line leaves the first node it joins, and reaches the second
+#'
+#' Nodes are taken to be ellipses that fill their boxes, which is near enough
+#' to tell whether arrowheads are apart.
+#' @param p a two-column matrix of points
+#' @param boxes the boxes of the two nodes
+#' @returns a matrix with a row for each end
+#' @keywords internal
+#' @noRd
+graph_ends <- function(p, boxes) {
+  # from the box's center, 1 is on the edge
+  edge_point <- \(p, k) {
+    r <- 2 * sqrt(
+      ((p[, 1] - boxes$box_x[k]) / boxes$width[k])^2 +
+        ((p[, 2] - boxes$box_y[k]) / boxes$height[k])^2
+    )
+    i <- which(r > 1)[1]
+    # nodes that overlap: the end of the line
+    if (is.na(i) || i == 1) {
+      return(p[1, ])
+    }
+    # between the last point inside and the first one outside
+    w <- (1 - r[i - 1]) / (r[i] - r[i - 1])
+    p[i - 1, ] + w * (p[i, ] - p[i - 1, ])
+  }
+  rbind(
+    edge_point(p, 1),
+    edge_point(p[rev(seq_len(nrow(p))), , drop = FALSE], 2)
+  )
+}
+
+#' How much nearer than `gap` is the nearest of `others` to the head `h`?
+#' @returns a number from 0 (no nearer) to 1 (at the same place)
+#' @keywords internal
+#' @noRd
+graph_lack <- function(h, others, gap) {
+  if (length(others) == 0 || gap == 0) {
+    return(0)
+  }
+  d <- vapply(others, \(o) sqrt(sum((o - h)^2)), numeric(1))
+  max(0, 1 - min(d) / gap)
+}
+
+#' Keep the heads of curved arrows apart from others at the same node
+#'
+#' Straight arrows stay as they are. Then each curved arrow, from the least
+#' bent and shortest to the most, keeps its bend unless its head would be nearer than
+#' `1.5 * margin` to one at the same node. If so, it takes the bend nearest
+#' to its own that puts the heads farther apart and misses the other nodes. It
+#' crosses more arrows only if the heads would almost coincide.
+#' @param routes,ways the arrows found by `graph_one_headed()`
+#' @param two_way which arrows have another one running the other way
+#' @returns a list: `routes` and `ways`
+#' @keywords internal
+#' @noRd
+graph_part_heads <- function(boxes, from, to, routes, ways, two_way, margin) {
+  bend <- vapply(routes, \(r) r$arc_bend %||% 0, numeric(1))
+  gap <- 1.5 * margin
+  head_of <- \(p, e) graph_ends(p, boxes[match(c(from[e], to[e]), boxes$id), ])[2, ]
+  heads <- lapply(seq_along(ways), \(e) head_of(ways[[e]], e))
+  placed <- which(bend == 0)
+  # of two with the same bend, the longer one moves
+  long <- vapply(ways, \(p) sqrt(sum((p[nrow(p), ] - p[1, ])^2)), numeric(1))
+  curved <- setdiff(order(abs(bend), round(long, 6)), placed)
+  # the second time, each is compared with all the others
+  for (e in rep(curved, 2)) {
+    placed <- setdiff(placed, e)
+    beside <- heads[placed[to[placed] == to[e]]]
+    lack <- \(p) graph_lack(head_of(p, e), beside, gap)
+    now <- lack(ways[[e]])
+    if (now > 0) {
+      a <- graph_center(boxes, from[e])
+      b <- graph_center(boxes, to[e])
+      joined <- boxes$id %in% c(from[e], to[e])
+      size <- seq(0.1, 1, by = 0.05)
+      # two arrows between the same nodes each bulge to their own right
+      bends <- if (two_way[e]) size[size >= 0.3] else c(size, -size)
+      others <- ways[-e]
+      hit <- mean(graph_inside(ways[[e]], boxes[!joined, ], margin))
+      crossed <- graph_line_crossings(ways[[e]], others, boxes[joined, ])
+      lines <- lapply(bends, \(k) graph_arc(a, b, k))
+      far <- vapply(lines, lack, numeric(1))
+      cost <- 2 * far + abs(bends - bend[e])
+      cost[far >= now] <- Inf
+      # what takes longer to find is found only for bends that could be best
+      best <- Inf
+      for (k in order(cost)) {
+        if (cost[k] >= min(best, 2 * now)) {
+          break
+        }
+        if (mean(graph_inside(lines[[k]], boxes[!joined, ], margin)) > hit) {
+          cost[k] <- Inf
+        } else {
+          more <- graph_line_crossings(lines[[k]], others, boxes[joined, ]) - crossed
+          cost[k] <- cost[k] + 0.75 * max(0, more)
+        }
+        best <- min(best, cost[k])
+      }
+      if (min(cost) < 2 * now) {
+        bend[e] <- bends[which.min(cost)]
+        routes[[e]] <- list(arc_bend = bend[e])
+        ways[[e]] <- graph_arc(a, b, bend[e])
+        heads[[e]] <- head_of(ways[[e]], e)
+      }
+    }
+    placed <- c(placed, e)
+  }
+  list(routes = routes, ways = ways)
 }
 
 #' How arrows with one head run
@@ -676,7 +799,7 @@ graph_one_headed <- function(boxes, from, to, back, route, direction, margin) {
       }
       ways[[e]] <- graph_arc(xy[i[e], ], xy[j[e], ], bend)
     }
-    return(list(routes = routes, ways = ways))
+    return(graph_part_heads(boxes, from, to, routes, ways, two_way, margin))
   }
 
   rows <- direction %in% c("up", "down")
@@ -895,7 +1018,9 @@ graph_node_setter <- function(self, value) {
 #'   nodes in a layer (`node_sep`), and between neighboring layers
 #'   (`layer_sep`). Neighbors in a layer that are joined by a two-headed
 #'   arrow are at least `layer_sep` apart, too.
-#' @param margin the least distance from an arrow to the nodes it goes around
+#' @param margin the least distance from an arrow to the nodes it goes around.
+#'   The heads of curved arrows are kept `1.5 * margin` from others at the same
+#'   node, where there is room.
 #' @param positions for a graph from dagitty or ggdag: `"auto"` places the
 #'   nodes automatically, and `"dag"` uses the positions in the graph,
 #'   stretched so that nodes are at least `node_sep` apart

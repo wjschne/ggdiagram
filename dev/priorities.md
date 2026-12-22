@@ -121,6 +121,7 @@ From a search on 2026-12-22 of public comments (GitHub issues, Bluesky, blogs) a
     - An arrow made by `connect()` blends the colors of its nodes unless it is given a color.
   - [x] Build it for export (2026-12-22): one function, `ob_graph()`, whose result is an object like `ob_path_diagram()`, so arrows follow a node that is moved, and `restyle()` and `omit()` work. The name can change until the next release.
   - [x] Two-headed arrows in `ob_graph()` (2026-12-22): a column `heads` of `edges`, 1 or 2. They are arcs with either `route`, hold no places in the layout, and have `id`s such as `"a <-> b"`.
+  - [x] Keep the heads of curved arrows apart at a shared node (2026-12-22): `graph_part_heads()` bends the longer one a little more. Straight arrows stay straight, and in dense diagrams some heads can still be close.
   - [ ] Still to do for `ob_graph()`: arrows from a node to itself (an error now), arrow labels in the way of other arrows, and a warning when wrapped text is taller than its node.
   - [x] Prototype reading dagitty and ggdag objects (2026-12-22): `dev/prototype-dag-objects.R`, which makes the `edges` and `nodes` tables of `ob_graph()` from the object. Tried on DAGs with latent and adjusted variables, names with spaces, single nodes, loops, adjustment sets, and the published DAG of 13 variables. Findings:
     - The two tables hold all that is needed: `<->` is `heads = 2`, ggdag's labels are `label`, the role (exposure, outcome, adjusted) is `type`, and latent variables get a dashed outline, so a latent variable can also be the exposure.
