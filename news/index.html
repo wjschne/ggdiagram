@@ -95,6 +95,20 @@
 <code><a href="../reference/ob_label.html">ob_label()</a></code> now uses its <code>...</code>: <code>colour</code>, <code>label.colour</code>, and <code>text.colour</code> work as other spellings, and an unknown name (e.g., a misspelled argument) gives a warning, as in other constructors. Before, they were ignored. A <code>label</code> set with <code>redefault(ob_label, label = )</code> is now used, too.</li>
 <li>
 <code>@normal_at()</code> of <code><a href="../reference/ob_reuleaux.html">ob_reuleaux()</a></code> now uses its <code>distance</code>. Before, the point was always 1 unit from the edge, so the curves of <code><a href="../reference/ob_covariance.html">ob_covariance()</a></code> and <code><a href="../reference/ob_variance.html">ob_variance()</a></code> on these shapes ignored <code>looseness</code> and the distance between the shapes. Their heights change.</li>
+<li>
+<code><a href="../reference/ob_label.html">ob_label()</a></code> with several points and no <code>label</code> shows each point’s own coordinates. Before, every label showed those of the first point. Whole numbers now have a true minus sign, as decimals did, and a space in thousands.</li>
+<li>
+<code><a href="../reference/equation.html">equation()</a></code> of a circle writes a negative center as <code>(x + 2)</code>, not <code>(x − −2)</code>, and the parametric form leaves out a radius that rounds to 1. In all equations, coefficients that are only floating-point noise (below 1e-10) count as 0, and missing values show as <code>NA</code>, not <code>NANA</code>.</li>
+<li>
+<code><a href="../reference/round_probability.html">round_probability()</a></code> with <code>digits</code> works when some values are missing or beyond 1 (e.g., a loading of 1.05); before, it failed. It always shows the significant digits asked for: with <code>digits = 2</code>, 0.01 is <code>.010</code> (was <code>.01</code>), 0.0996 is <code>.10</code> (was <code>.100</code>), and 0.9999 is <code>.9999</code> (was <code>.99990</code>), and with <code>digits = 1</code>, 0.1 is <code>.1</code> (was <code>.</code>). Values that round to 0 with no decimals (e.g., <code>accuracy = 1</code>) are <code>0</code>, not empty text, also for angles in turns. Missing values get no <code>phantom_text</code>, and <code>digits</code> that are not whole numbers of at least 1 give an error.</li>
+<li>
+<code><a href="../reference/signs_centered.html">signs_centered()</a></code> gives <code>NA</code> for missing values (was <code>NANA</code>) and adds no space to negative numbers that round to 0, which have no minus sign.</li>
+<li>Unstandardized estimates in <code><a href="../reference/ob_path_diagram.html">ob_path_diagram()</a></code> have a true minus sign (<code>−0.50</code>), as standardized ones did. Before, it was a hyphen, so a function in <code>path_labels</code> that looks for <code>"-"</code> should look for <code>"\u2212"</code>.</li>
+<li>
+<code><a href="../reference/replace_greek_text.html">replace_greek_text()</a></code> leaves names of Greek letters inside words with accented letters alone (e.g., <code>"piña"</code>).</li>
+<li>
+<code><a href="../reference/subscript.html">subscript()</a></code>, <code><a href="../reference/subscript.html">superscript()</a></code>, and number labels write out large numbers (<code>100000</code>, not <code>1e+05</code>). <code><a href="../reference/subscript.html">subscript()</a></code>, <code><a href="../reference/subscript.html">superscript()</a></code>, <code><a href="../reference/latex_color.html">latex_color()</a></code>, and <code><a href="../reference/label_object.html">label_object()</a></code> return <code>character(0)</code> for empty input. Before, they returned one piece of empty markup, or <code>"(,)"</code>.</li>
+<li>Angles in radians that round to half a turn print as <code>π</code>, not <code>1π</code>, and infinite angles as <code>NA</code>, not <code>NA°</code>.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="documentation-and-internal-changes-development-version">Documentation and internal changes<a class="anchor" aria-label="anchor" href="#documentation-and-internal-changes-development-version"></a></h3>
@@ -391,11 +405,11 @@
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by W. Joel Schneider.</p>
+  <p>Developed by W. Joel Schneider. Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
+  <p>Code and documentation drafted with AI assistance (Claude, Anthropic). Reviewed and edited by W. Joel Schneider.</p>
 </div>
 
     </footer></div>

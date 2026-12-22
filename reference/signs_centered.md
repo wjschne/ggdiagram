@@ -1,8 +1,9 @@
 # Centering signed numbers
 
 A wrapper function for the signs::signs function. It adds a space to the
-right side of negative numbers so that it appear as if the minus sign
-does not affect the number's centering.
+right side of numbers shown with a minus sign so that it appears as if
+the minus sign does not affect the number's centering. A negative number
+that rounds to 0 is shown without a minus sign, so it gets no space.
 
 ## Usage
 
@@ -31,7 +32,7 @@ signs_centered(x, space = NULL, encoding = "UTF-8", ...)
 
 ## Value
 
-a vector of numbers converted to characters
+a vector of numbers converted to characters (`NA` where `x` is missing)
 
 ## Examples
 

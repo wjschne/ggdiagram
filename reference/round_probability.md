@@ -1,6 +1,7 @@
 # Probability rounding
 
-Rounds to significant digits, removing leading zeros.
+Rounds to an increment (`accuracy`) or to significant digits (`digits`),
+removing leading zeros.
 
 ## Usage
 
@@ -21,15 +22,16 @@ round_probability(
 
 - p:
 
-  probability
+  numeric vector (or matrix) of probabilities, or other values that are
+  mostly between \\-1\\ and 1 (e.g., correlations)
 
 - accuracy:
 
-  smallest increment
+  smallest increment, used if `digits` is `NULL`
 
 - digits:
 
-  significant digits
+  significant digits, a whole number of at least 1
 
 - max_digits:
 
@@ -53,7 +55,16 @@ round_probability(
 
 ## Value
 
-a character vector
+a character vector. Missing values are `NA`, or `""` if `digits` is
+given.
+
+## Details
+
+With `digits`, a probability near 0 shows that many significant digits
+(`.012` and `.010` with `digits = 2`), and one above .99 shows enough
+decimals to tell it from 1 (`.992` and `.9997`). Values beyond 1 or
+\\-1\\ (e.g., some standardized loadings) show `digits` decimals
+(`1.05`).
 
 ## Examples
 

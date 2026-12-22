@@ -176,6 +176,47 @@
   [`ob_variance()`](https://wjschne.github.io/ggdiagram/reference/ob_variance.md)
   on these shapes ignored `looseness` and the distance between the
   shapes. Their heights change.
+- [`ob_label()`](https://wjschne.github.io/ggdiagram/reference/ob_label.md)
+  with several points and no `label` shows each point’s own coordinates.
+  Before, every label showed those of the first point. Whole numbers now
+  have a true minus sign, as decimals did, and a space in thousands.
+- [`equation()`](https://wjschne.github.io/ggdiagram/reference/equation.md)
+  of a circle writes a negative center as `(x + 2)`, not `(x − −2)`, and
+  the parametric form leaves out a radius that rounds to 1. In all
+  equations, coefficients that are only floating-point noise (below
+  1e-10) count as 0, and missing values show as `NA`, not `NANA`.
+- [`round_probability()`](https://wjschne.github.io/ggdiagram/reference/round_probability.md)
+  with `digits` works when some values are missing or beyond 1 (e.g., a
+  loading of 1.05); before, it failed. It always shows the significant
+  digits asked for: with `digits = 2`, 0.01 is `.010` (was `.01`),
+  0.0996 is `.10` (was `.100`), and 0.9999 is `.9999` (was `.99990`),
+  and with `digits = 1`, 0.1 is `.1` (was `.`). Values that round to 0
+  with no decimals (e.g., `accuracy = 1`) are `0`, not empty text, also
+  for angles in turns. Missing values get no `phantom_text`, and
+  `digits` that are not whole numbers of at least 1 give an error.
+- [`signs_centered()`](https://wjschne.github.io/ggdiagram/reference/signs_centered.md)
+  gives `NA` for missing values (was `NANA`) and adds no space to
+  negative numbers that round to 0, which have no minus sign.
+- Unstandardized estimates in
+  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
+  have a true minus sign (`−0.50`), as standardized ones did. Before, it
+  was a hyphen, so a function in `path_labels` that looks for `"-"`
+  should look for `"\u2212"`.
+- [`replace_greek_text()`](https://wjschne.github.io/ggdiagram/reference/replace_greek_text.md)
+  leaves names of Greek letters inside words with accented letters alone
+  (e.g., `"piña"`).
+- [`subscript()`](https://wjschne.github.io/ggdiagram/reference/subscript.md),
+  [`superscript()`](https://wjschne.github.io/ggdiagram/reference/subscript.md),
+  and number labels write out large numbers (`100000`, not `1e+05`).
+  [`subscript()`](https://wjschne.github.io/ggdiagram/reference/subscript.md),
+  [`superscript()`](https://wjschne.github.io/ggdiagram/reference/subscript.md),
+  [`latex_color()`](https://wjschne.github.io/ggdiagram/reference/latex_color.md),
+  and
+  [`label_object()`](https://wjschne.github.io/ggdiagram/reference/label_object.md)
+  return `character(0)` for empty input. Before, they returned one piece
+  of empty markup, or `"(,)"`.
+- Angles in radians that round to half a turn print as `π`, not `1π`,
+  and infinite angles as `NA`, not `NA°`.
 
 ### Documentation and internal changes
 

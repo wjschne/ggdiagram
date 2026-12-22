@@ -31,11 +31,11 @@ a character vector the length of `text`
 ## Details
 
 A name is replaced only where it is not part of a longer word: it may
-not follow a letter or be followed by a lowercase letter. So `"eta1"`,
-`"eta_1"`, and `"etaX"` change, but the letters of `"Beta"` (other than
-the whole name), `"Capitals"` (`pi`), and `"Stimulus"` (`mu`) do not,
-and `"theta"` and `"epsilon"` are read whole, not as `"th"` and `"eta"`
-or `"e"` and `"psilon"`.
+not follow a letter or be followed by a lowercase letter, with or
+without an accent. So `"eta1"`, `"eta_1"`, and `"etaX"` change, but the
+letters of `"Beta"` (other than the whole name), `"Capitals"` (`pi`),
+and `"Stimulus"` (`mu`) do not, and `"theta"` and `"epsilon"` are read
+whole, not as `"th"` and `"eta"` or `"e"` and `"psilon"`.
 
 The function can be the `labels` of
 [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
