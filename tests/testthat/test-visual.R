@@ -87,6 +87,17 @@ test_that("cylinders are drawn with their rims", {
   )
 })
 
+test_that("callouts are drawn with their pointers", {
+  vis(
+    "callouts",
+    ggdiagram() +
+      ob_point(c(0, 4, 8), 0) +
+      ob_callout(ob_point(-1, 2), pointer = ob_point(0, 0), label = "rectangle", fill = "gray90") +
+      ob_callout(ob_point(5.5, 1.5), pointer = ob_point(4, 0), type = "ellipse", fill = "lightblue") +
+      ob_callout(ob_point(8, 2.5), width = 2.5, pointer = ob_point(8, 0), vertex_radius = 0.3, color = "firebrick", fill = "white")
+  )
+})
+
 test_that("arcs, wedges, and circular segments are drawn", {
   vis(
     "arcs",

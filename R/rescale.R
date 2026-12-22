@@ -111,6 +111,22 @@ S7::method(rescale, ob_cylinder) <- function(
   x
 }
 
+## Rescale callout ----
+S7::method(rescale, ob_callout) <- function(
+  x,
+  scale = 1,
+  origin = ob_point(0, 0),
+  ...
+) {
+  # moves the label and the pointer's tip
+  x <- move_label(x, \(p) rescale(p, scale = scale, origin = origin))
+  x@center <- (x@center - origin) * scale + origin
+  x@width <- x@width * scale
+  x@height <- x@height * scale
+  x@pointer_width <- x@pointer_width * scale
+  x
+}
+
 ## Rescale ellipse ----
 S7::method(rescale, ob_ellipse) <- function(
   x,

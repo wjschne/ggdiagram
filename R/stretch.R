@@ -625,6 +625,30 @@ S7::method(affine, ob_cylinder) <- function(x, A, o, ...) {
   affine_finish(out, A, ...)
 }
 
+## Callout ----
+# A rotation, a reflection, and one scale keep a callout (its body is
+# symmetric, and its tip is mapped as a point). Other maps make a polygon.
+S7::method(affine, ob_callout) <- function(x, A, o, ...) {
+  if (affine_similar(A)) {
+    k <- affine_scale(A)
+    # moves the label and the pointer's tip
+    x <- move_label(x, \(p) affine_point(p, A, o))
+    x@center <- affine_point(x@center, A, o)
+    x@width <- x@width * k
+    x@height <- x@height * k
+    x@pointer_width <- x@pointer_width * k
+    x@angle <- degree(affine_direction(x@angle, A))
+    return(affine_finish(x, A, ...))
+  }
+  out <- affine_each(
+    x,
+    keep = \(xx) FALSE,
+    same = NULL,
+    other = \(xx) affine_polygon(xx, xx@vertices, A, o, xx@vertex_radius)
+  )
+  affine_finish(out, A, ...)
+}
+
 ## Arc ----
 S7::method(affine, ob_arc) <- function(x, A, o, ...) {
   if (affine_similar(A)) {

@@ -43,7 +43,8 @@ S7::method(intersection_angle, list(ob_segment, ob_line)) <- function(x, y) {
 
 ob_arc_or_bezier <- S7::new_union(ob_arc, ob_bezier)
 segmented <- S7::new_union(
-  ob_path, ob_ngon, ob_polygon, ob_star, ob_trapezoid, ob_block_arrow
+  ob_path, ob_ngon, ob_polygon, ob_star, ob_trapezoid, ob_block_arrow,
+  ob_callout
 )
 
 #' @keywords internal
@@ -835,7 +836,7 @@ S7::method(intersection, list(centerpoint, centerpoint)) <- function(
 # parts of its edge and jump between others. It is crossed side by side.
 block_arrow_partner <- S7::new_union(
   ob_circle, ob_ellipse, ob_rectangle, ob_ngon, ob_star, ob_trapezoid,
-  ob_cylinder, ob_block_arrow
+  ob_cylinder, ob_block_arrow, ob_callout
 )
 
 #' Where the sides of block arrows cross shapes, pair by pair
@@ -954,6 +955,37 @@ S7::method(intersection, list(ob_line, ob_cylinder)) <- function(x, y, ...) {
 }
 
 S7::method(intersection, list(ob_segment, ob_cylinder)) <- function(x, y, ...) {
+  intersection(y, x, ...)
+}
+
+## callout by x ----
+
+# A callout's pointer can hide part of its edge from its center, so it too
+# is crossed side by side.
+callout_partner <- S7::new_union(
+  ob_circle, ob_ellipse, ob_rectangle, ob_ngon, ob_star, ob_trapezoid,
+  ob_cylinder, ob_block_arrow, ob_callout
+)
+
+S7::method(intersection, list(ob_callout, callout_partner)) <- function(
+  x,
+  y,
+  ...
+) {
+  p <- block_arrow_intersection(x, y)
+  rlang::inject(set_props(p, !!!rlang::list2(...)))
+}
+
+S7::method(
+  intersection,
+  list(
+    S7::new_union(
+      ob_circle, ob_ellipse, ob_rectangle, ob_ngon, ob_star, ob_trapezoid,
+      ob_cylinder
+    ),
+    ob_callout
+  )
+) <- function(x, y, ...) {
   intersection(y, x, ...)
 }
 
@@ -1121,7 +1153,7 @@ curve_shape_crossings <- function(x, y, call = rlang::caller_env()) {
 
 has_inside <- S7::new_union(
   ob_circle, ob_ellipse, ob_rectangle, ob_polygon, ob_ngon, ob_reuleaux,
-  ob_star, ob_trapezoid, ob_block_arrow, ob_cylinder
+  ob_star, ob_trapezoid, ob_block_arrow, ob_cylinder, ob_callout
 )
 
 S7::method(intersection, list(ob_function, ob_line)) <- function(x, y, ...) {

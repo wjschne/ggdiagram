@@ -33,7 +33,7 @@ theme_set(
 )
 ```
 
-Rectangles are the boxes of most diagrams: steps in a flowchart, observed variables in a path diagram, and frames around groups of shapes. This article shows the ways to make a rectangle, the points and sides it gives, rounded corners and rotation, and how to fit, place, and connect rectangles. It ends with cylinders, the flowchart shape for stored data, which fit in a box as rectangles do.
+Rectangles are the boxes of most diagrams: steps in a flowchart, observed variables in a path diagram, and frames around groups of shapes. This article shows the ways to make a rectangle, the points and sides it gives, rounded corners and rotation, and how to fit, place, and connect rectangles. It ends with two shapes built on a box: cylinders, the flowchart shape for stored data, and callouts, boxes with a pointer.
 
 # Setup
 
@@ -247,3 +247,43 @@ ggdiagram(font_family = my_font, font_size = 16) +
   connect(collect, records, resect = 1) +
   connect(records, report, resect = 1)
 ```
+
+# Callouts
+
+A callout is a box with a pointer, for a note about part of a diagram. `ob_callout()` makes the box from its `center`, `width`, and `height`, and the pointer from `pointer`, the point its tip touches. The pointer leaves the box where the line from the center to the tip crosses its edge. `type = "ellipse"` makes a speech-bubble ellipse instead, and `vertex_radius` rounds the box's corners but not the tip:
+
+```{r}
+#| label: fig-callout
+#| fig-cap: Callouts pointing at the edges of two shapes
+#| fig-alt: Two boxes labeled Pretest and Posttest joined by an arrow; a rounded cream note above the first box reads Week 1 and points down to its top edge, and a blue ellipse above the second reads Week 12 and points down to its top edge.
+#| fig-height: 3.5
+pre <- box(center = ob_point(-2, -1), label = "Pretest", color = "black")
+post <- box(center = ob_point(2, -1), label = "Posttest", color = "black")
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  pre +
+  post +
+  connect(pre, post, resect = 1) +
+  ob_callout(
+    ob_point(-2.6, 1.4),
+    width = 2,
+    height = 0.9,
+    pointer = pre@point_at(80),
+    label = "Week 1",
+    vertex_radius = 0.15,
+    fill = "#FFF2E8",
+    color = "black"
+  ) +
+  ob_callout(
+    ob_point(2.6, 1.4),
+    width = 2.2,
+    height = 1,
+    pointer = post@point_at(100),
+    type = "ellipse",
+    label = "Week 12",
+    fill = "#DEEFEC",
+    color = "black"
+  )
+```
+
+Because `pointer` is a point of the diagram, `place()` moves a callout's box and leaves its tip where it is, while `nudge()`, `rotate()`, and the other transformations move the tip with the box.

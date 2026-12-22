@@ -228,6 +228,7 @@ S7::method(bind, S7::class_list) <- function(x, ...) {
     ob_block_arrow = ob_block_arrow,
     ob_bezier = ob_bezier,
     ob_brace = ob_brace,
+    ob_callout = ob_callout,
     ob_circle = ob_circle,
     ob_cylinder = ob_cylinder,
     ob_ellipse = ob_ellipse,
@@ -548,12 +549,17 @@ transform_set <- function(x, ...) {
 #' Shapes such as circles, segments, arcs, and polygons store where their
 #' label goes when they are made. When the shape is moved, turned, or
 #' rescaled, `f` (a function of an `ob_point`) moves the label the same way.
-#' Objects without an `ob_label` are returned unchanged.
+#' The tip of a callout's pointer (`@pointer`) moves with it, so that every
+#' transformation that moves labels carries the pointer along. Objects
+#' without an `ob_label` or a pointer are returned unchanged.
 #' @keywords internal
 #' @noRd
 move_label <- function(x, f) {
   if (S7::prop_exists(x, "label") && S7::S7_inherits(x@label, ob_label)) {
     x@label@center <- f(x@label@center)
+  }
+  if (S7::prop_exists(x, "pointer")) {
+    x@pointer <- f(x@pointer)
   }
   x
 }
