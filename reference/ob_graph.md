@@ -81,7 +81,8 @@ ob_graph(
 - node_label:
 
   a function that makes the label of a node from its text. The default
-  wraps text to the room in the node.
+  wraps text to the room in the node. If the text of a node does not fit
+  inside it, there is a warning when the plot is drawn.
 
 - node_sep, layer_sep:
 

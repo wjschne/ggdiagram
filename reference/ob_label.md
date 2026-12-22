@@ -180,7 +180,10 @@ ob_label(
   the square inside a circle. For a turned shape, give the label the
   same `angle`. A label that is not inside a closed shape (e.g., on a
   segment or an arc, or on its own) is not wrapped by `Inf`. Not used by
-  text set along a curve.
+  text set along a curve. In a plot made with
+  [`ggdiagram()`](https://wjschne.github.io/ggdiagram/reference/ggdiagram.md),
+  there is a warning when the plot is drawn if text with a `text_width`
+  of `Inf` does not fit inside its shape.
 
 - style:
 

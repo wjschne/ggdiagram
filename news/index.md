@@ -78,7 +78,9 @@
   rescales its width. `text_width = Inf` takes the width from the shape
   that holds the label: the whole width of a rectangle, the square
   inside a circle, and the widest box that fits around the label in any
-  other closed shape. Labels that use neither are drawn as before.
+  other closed shape. If such text still does not fit inside its shape,
+  there is a warning when the plot is drawn. Labels that use neither are
+  drawn as before.
 - New
   [`ob_graph()`](https://wjschne.github.io/ggdiagram/reference/ob_graph.md)
   draws a causal diagram, a flowchart, or a tree from a table of its
@@ -90,8 +92,10 @@
   unmeasured confounding), which are curved and have names such as
   `"a <-> b"`. An arrow from a node to itself is a small loop on a free
   side of the node, or the side set with `where`. Labels of arrows slide
-  along them to keep clear of other arrows, labels, and nodes. A second
-  table can give nodes labels, positions, types, and styles. As with
+  along them to keep clear of other arrows, labels, and nodes. Text
+  wraps to the room in its node, with a warning if it does not fit. A
+  second table can give nodes labels, positions, types, and styles. As
+  with
   [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
   arrows follow when nodes are moved with
   [`place()`](https://wjschne.github.io/ggdiagram/reference/place.md) or
