@@ -423,6 +423,14 @@ test_that("graphs are drawn", {
         )
       )
   )
+  if (rlang::is_installed("dagitty")) {
+    dag <- dagitty::dagitty('dag{
+      X [exposure, pos="0,0"] Y [outcome, pos="2,0"] M [pos="1,0"]
+      U [latent, pos="1,-1"] Z [adjusted, pos="0,1"]
+      X -> M -> Y ; X <- U -> Y ; X <- Z -> Y
+    }')
+    vis("graph from dagitty", ggdiagram() + ob_graph(dag, positions = "dag"))
+  }
   vis(
     "graph elbow",
     ggdiagram() +

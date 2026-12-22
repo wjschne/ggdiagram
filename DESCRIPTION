@@ -51,6 +51,8 @@ Imports:
     utils,
     vctrs
 Suggests: 
+    dagitty,
+    ggdag,
     knitr,
     methods,
     quarto,

@@ -9,16 +9,21 @@ ob_graph(
   nodes = NULL,
   direction = c("right", "down", "left", "up"),
   route = c("direct", "elbow"),
-  node = redefault(ob_ellipse, a = 1.4, b = 0.6),
+  node = list(other = redefault(ob_ellipse, a = 1.4, b = 0.6), exposure =
+    redefault(ob_ellipse, a = 1.4, b = 0.6, fill = "#DEEFEC"), outcome =
+    redefault(ob_ellipse, a = 1.4, b = 0.6, fill = "#FFF2E8"), adjusted =
+    redefault(ob_rectangle, width = 2.8, height = 1.2)),
   edge = redefault(connect, resect = 2, color = "black"),
   node_label = redefault(ob_label, text_width = Inf, fill = NA),
   node_sep = 0.75,
   layer_sep = 1.5,
-  margin = 0.2
+  margin = 0.2,
+  positions = c("auto", "dag")
 )
 }
 \arguments{
-\item{edges}{a data frame with one row for each arrow, and columns \code{from}
+\item{edges}{a graph from dagitty or ggdag (see below), or a data frame
+with one row for each arrow, and columns \code{from}
 and \code{to}, the names of the nodes it joins. A column \code{label} labels the
 arrows, and a column \code{heads} sets how many arrowheads each has: \code{1} (or
 \code{NA}) or \code{2}. Other columns are given to \code{edge} as arguments (e.g., \code{color} or
@@ -43,7 +48,9 @@ the same two layers, elbows can overlap.}
 \item{node}{a function that makes nodes, called with \code{center}, \code{label}, and
 \code{id}, or a named list of such functions, chosen with the column \code{type}
 of \code{nodes} (the first is used if there is no \code{type}). Use
-\code{\link[=redefault]{redefault()}} to set sizes and styles.}
+\code{\link[=redefault]{redefault()}} to set sizes and styles. The default makes ellipses, and
+has types for the roles in causal diagrams: \code{"exposure"} and \code{"outcome"}
+are filled, and \code{"adjusted"} is a rectangle.}
 
 \item{edge}{a function that makes arrows, called with \code{from}, \code{to},
 \code{label}, and \code{id}, such as \code{\link[=connect]{connect()}} or a \code{\link[=redefault]{redefault()}} of it}
@@ -57,6 +64,10 @@ nodes in a layer (\code{node_sep}), and between neighboring layers
 arrow are at least \code{layer_sep} apart, too.}
 
 \item{margin}{the least distance from an arrow to the nodes it goes around}
+
+\item{positions}{for a graph from dagitty or ggdag: \code{"auto"} places the
+nodes automatically, and \code{"dag"} uses the positions in the graph,
+stretched so that nodes are at least \code{node_sep} apart}
 }
 \value{
 An \code{ob_graph} object
@@ -98,9 +109,25 @@ of each kind. They are always curved, and do not affect which layer a node
 is in (except of nodes with no other arrows). They point to both nodes, so
 \code{paths_to()} chooses them, and \code{paths_from()} does not; \code{contains("<->")}
 chooses all of them.
+}
+\section{Graphs from dagitty and ggdag}{
+\code{edges} can also be a graph made with dagitty (\code{dagitty::dagitty()}) or
+ggdag (\code{ggdag::dagify()} or \code{ggdag::tidy_dagitty()}). Labels set with
+ggdag are the text of the nodes. A variable's role chooses the function in
+\code{node} that makes it: \code{"exposure"}, \code{"outcome"}, or \code{"adjusted"} (one that
+is controlled for). Latent variables have a dashed outline. Rows and
+columns of \code{nodes} win over what the graph says. If ggdag found several
+adjustment sets, the first is drawn.
+
+The nodes are placed automatically unless \code{positions = "dag"}, because
+ggdag gives every tidied graph positions, whether or not they were set.
+dagitty measures \code{y} downward and ggdag measures it upward. A graph from
+\code{ggdag::dagify()} is a dagitty object until it is tidied, so use
+\code{ggdag::tidy_dagitty()} first, or its positions will be upside down.
 
 For diagrams of lavaan models, use \code{\link[=ob_path_diagram]{ob_path_diagram()}}.
 }
+
 \examples{
 # a causal diagram
 edges <- data.frame(
@@ -133,6 +160,18 @@ chart <- ob_graph(
   route = "elbow"
 )
 chart
+
+# a graph from dagitty, with its own positions
+if (requireNamespace("dagitty", quietly = TRUE)) {
+  dag <- dagitty::dagitty('dag {
+    Tutoring [exposure, pos = "0,1"]
+    Achievement [outcome, pos = "2,1"]
+    Motivation [latent, pos = "1,0"]
+    Tutoring -> Achievement
+    Tutoring <- Motivation -> Achievement
+  }')
+  ggdiagram(font_size = 14) + ob_graph(dag, positions = "dag")
+}
 }
 \seealso{
 The

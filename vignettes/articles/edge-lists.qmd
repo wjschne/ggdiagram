@@ -137,6 +137,41 @@ ggdiagram(font_family = my_font, font_size = 13) +
 
 Two-headed arrows have names such as `"Tutoring <-> Achievement"`, so two nodes can be joined by an arrow of each kind. They are always curved, and they do not affect which layer a node is in.
 
+# Graphs from dagitty and ggdag
+
+`ob_graph()` also takes a graph made with [dagitty](https://cran.r-project.org/package=dagitty) or [ggdag](https://r-causal.github.io/ggdag/) in place of the table of arrows. The exposure and the outcome are filled, variables that are controlled for are rectangles, and latent variables have a dashed outline. Labels set with ggdag are the text of the nodes:
+
+```{r}
+#| label: fig-ggdag
+#| fig-cap: A graph from ggdag, controlling for motivation
+#| fig-alt: Motivation, a rectangle, has arrows to Tutoring, which is light green, and Achievement, which is light orange. Ability, with a dashed outline, has arrows to Motivation and Achievement. Tutoring has an arrow to Achievement.
+#| fig-height: 3
+#| message: false
+causal <- ggdag::dagify(
+  ach ~ tut + mot + abl,
+  tut ~ mot,
+  mot ~ abl,
+  exposure = "tut",
+  outcome = "ach",
+  latent = "abl",
+  labels = c(
+    ach = "Achievement",
+    tut = "Tutoring",
+    mot = "Motivation",
+    abl = "Ability"
+  )
+) |>
+  ggdag::tidy_dagitty() |>
+  ggdag::control_for("mot")
+
+ggdiagram(font_family = my_font, font_size = 13) +
+  ob_graph(causal)
+```
+
+The nodes are placed automatically. To put them where the graph does, use `positions = "dag"`, which stretches the positions until no nodes overlap. dagitty measures `y` downward and ggdag upward. A graph from `ggdag::dagify()` belongs to dagitty until it is tidied, so use `ggdag::tidy_dagitty()` first, or its positions will be upside down.
+
+To change the look of the roles, give `node` a list of functions with the names `exposure`, `outcome`, and `adjusted`. The first function in the list makes the nodes with no function of their own.
+
 # Move and restyle parts
 
 When a node is moved, its arrows follow. `place()` puts a node beside another, and `nudge()` moves nodes by a distance:
@@ -231,5 +266,6 @@ ggdiagram(font_family = my_font, font_size = 14) +
 * The size of a node does not follow its text. Choose sizes in `node` that suit the longest label.
 * Elbow arrows can overlap when many of them run between the same two layers. `route = "direct"` is clearer there.
 * An arrow from a node to itself cannot be drawn.
+* Edges without arrowheads, as in some graphs from dagitty (`a -- b`), cannot be drawn.
 
 *Drafted with AI assistance (Claude Opus 5.6, Anthropic). Reviewed and edited by W. Joel Schneider, CEHD, Temple University.*

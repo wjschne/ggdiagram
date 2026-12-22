@@ -485,3 +485,131 @@ test_that("wrong tables and choices give errors that say what is wrong", {
   expect_error(dg@nodes <- dg@nodes[1:2], "keep their")
   expect_error(restyle(ob_circle(), "a"), "ob_graph")
 })
+
+# graphs from dagitty and ggdag ----
+
+test_that("a dagitty graph gives nodes, arrows, and roles", {
+  skip_if_not_installed("dagitty")
+  dag <- dagitty::dagitty('dag{
+    X [exposure] Y [outcome] U [latent] Z [adjusted]
+    X -> M -> Y ; X <- U -> Y ; Z <-> Y ; "Study time" -> X ; alone
+  }')
+  tab <- graph_from_dag(dag, NULL, c("other", "exposure", "outcome", "adjusted"))
+  expect_setequal(
+    graph_edge_ids(tab$edges),
+    c("X -> M", "M -> Y", "U -> X", "U -> Y", "Y <-> Z", "Study time -> X")
+  )
+  n <- split(tab$nodes, tab$nodes$id)
+  expect_identical(n$X$type, "exposure")
+  expect_identical(n$Y$type, "outcome")
+  expect_identical(n$Z$type, "adjusted")
+  expect_identical(n$M$type, NA_character_)
+  expect_identical(n$U$linetype, "dashed")
+  expect_identical(n$X$linetype, NA_character_)
+  x <- ob_graph(dag)
+  expect_setequal(x@layout$id, names(dag))
+  expect_s3_class(ggplot2::ggplot_build(ggdiagram() + x), "ggplot2::ggplot_built")
+  expect_true(S7::S7_inherits(x@nodes["Z"], ob_rectangle))
+  expect_identical(x@nodes["U"]@linetype, "dashed")
+  expect_identical(x@nodes["X"]@fill, "#DEEFEC")
+  # an ordinary ob_graph
+  moved <- nudge(x, y = 1, id = "X")
+  expect_equal(moved@nodes["X"]@center@y, x@nodes["X"]@center@y + 1)
+})
+
+test_that("graphs with one node, loops, or no nodes are read", {
+  skip_if_not_installed("dagitty")
+  one <- ob_graph(dagitty::dagitty("dag{a}"))
+  expect_identical(one@layout$id, "a")
+  expect_null(one@edges)
+  loop <- ob_graph(dagitty::dagitty("digraph{a -> b -> c -> a}"))
+  expect_length(loop@recipes, 3)
+  expect_error(ob_graph(dagitty::dagitty("dag{}")), "no nodes")
+})
+
+test_that("node functions and tables win over the graph", {
+  skip_if_not_installed("dagitty")
+  dag <- dagitty::dagitty("dag{ X [exposure] U [latent] X -> Y ; U -> Y }")
+  # one function for all: the roles are not shown
+  x <- ob_graph(dag, node = redefault(ob_circle, radius = 0.6))
+  expect_true(S7::S7_inherits(x@nodes, ob_circle))
+  # functions for some roles; the others use the first
+  x <- ob_graph(
+    dag,
+    nodes = data.frame(id = c("U", "Y"), label = c("Cause", NA), linetype = c("dotted", NA)),
+    node = list(plain = ob_circle, exposure = ob_rectangle)
+  )
+  expect_true(S7::S7_inherits(x@nodes["X"], ob_rectangle))
+  expect_true(S7::S7_inherits(x@nodes["Y"], ob_circle))
+  expect_identical(x@nodes["U"]@linetype, "dotted")
+  expect_identical(x@nodes["U"]@label@label, "Cause")
+  expect_identical(x@nodes["Y"]@label@label, "Y")
+})
+
+test_that("positions of a graph are stretched until nodes are apart", {
+  skip_if_not_installed("dagitty")
+  dag <- dagitty::dagitty('dag{
+    X [pos="0,0"] Y [pos="2,0"] M [pos="1,0"] U [pos="1,-1"]
+    X -> M -> Y ; X <- U -> Y
+  }')
+  l <- ob_graph(dag, positions = "dag")@layout
+  l <- split(l, l$id)
+  # neighbors are node_sep apart (each is 2.8 wide)
+  expect_equal(l$M$x - l$X$x, 2.8 + 0.75)
+  expect_equal(l$Y$x - l$M$x, 2.8 + 0.75)
+  # both directions are stretched alike, and y runs down in dagitty
+  expect_equal(l$U$y - l$M$y, 2.8 + 0.75)
+  expect_equal(l$U$x, l$M$x)
+  # a position in the table of nodes wins
+  own <- ob_graph(dag, data.frame(id = "U", x = 9, y = 9), positions = "dag")
+  expect_equal(unlist(own@layout[own@layout$id == "U", c("x", "y")]), c(x = 9, y = 9))
+})
+
+test_that("ggdag graphs give labels, positions, and adjusted variables", {
+  skip_if_not_installed("ggdag")
+  skip_on_cran()
+  g <- ggdag::dagify(
+    y ~ x + z,
+    x ~ z,
+    x ~~ w,
+    exposure = "x",
+    outcome = "y",
+    latent = "z",
+    labels = c(x = "Smoking", y = "Cancer", z = "Genes", w = "Stress"),
+    coords = list(x = c(x = 0, y = 2, z = 1, w = 0), y = c(x = 0, y = 0, z = 1, w = 1))
+  )
+  tidy <- ggdag::tidy_dagitty(g)
+  from_g <- ob_graph(g)
+  from_tidy <- ob_graph(tidy)
+  expect_setequal(names(from_g@recipes), names(from_tidy@recipes))
+  expect_identical(from_g@nodes["x"]@label@label, "Smoking")
+  expect_identical(from_tidy@nodes["x"]@label@label, "Smoking")
+  # y runs up in ggdag
+  l <- ob_graph(tidy, positions = "dag")@layout
+  expect_gt(l$y[l$id == "z"], l$y[l$id == "x"])
+  # a latent variable can be adjusted
+  z <- ob_graph(ggdag::control_for(tidy, "z"))@nodes["z"]
+  expect_true(S7::S7_inherits(z, ob_rectangle))
+  expect_identical(z@linetype, "dashed")
+  # a graph repeated for two adjustment sets, {a} and {b}, is drawn once
+  two <- ggdag::dagify(y ~ x + b, b ~ a, x ~ a, exposure = "x", outcome = "y") |>
+    ggdag::tidy_dagitty() |>
+    ggdag::dag_adjustment_sets() |>
+    ob_graph()
+  expect_length(two@recipes, 4)
+  expect_identical(sum(two@layout$id %in% c("a", "b")), 2L)
+})
+
+test_that("graphs that cannot be drawn give errors that say why", {
+  skip_if_not_installed("dagitty")
+  dag <- dagitty::dagitty("dag{a -> b}")
+  expect_error(ob_graph(dagitty::dagitty("pdag{a -- b}")), "arrowhead.*--")
+  expect_error(ob_graph(dagitty::dagitty("pag{a @-> b}")), "arrowhead")
+  expect_error(ob_graph(dag, positions = "dag"), "no position for")
+  expect_error(ob_graph(dag, nodes = data.frame(id = "z")), "no node named")
+  expect_error(ob_graph(dag, nodes = data.frame(name = "a")), "id")
+  expect_error(ob_graph(dag, nodes = data.frame(id = c("a", "a"))), "once")
+  same <- dagitty::dagitty('dag{a [pos="0,0"] b [pos="0,0"] a -> b}')
+  expect_error(ob_graph(same, positions = "dag"), "same position")
+  expect_error(ob_graph(med, positions = "dag"), "dagitty or ggdag")
+})

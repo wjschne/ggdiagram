@@ -128,7 +128,7 @@ From a search on 2026-12-22 of public comments (GitHub issues, Bluesky, blogs) a
     - dagitty measures `y` downward and ggdag upward, but `dagify()` returns a plain dagitty object, so its positions come out upside down unless it goes through `tidy_dagitty()` first.
     - Of ggdag's several adjustment sets, only the first is drawn.
     - Undirected edges (`--`) and the marks of PAGs (`@->`) are errors; `ob_graph()` has no arrows without heads.
-  - [ ] Read dagitty and ggdag objects: `ob_graph()` takes one in place of `edges`, with dagitty (which needs V8) and ggdag in Suggests. Decide the look of the roles by default.
+  - [x] Read dagitty and ggdag objects (2026-12-22): `ob_graph()` takes one in place of `edges`, with dagitty and ggdag in Suggests. Exposures and outcomes are filled, adjusted variables are rectangles, and latent variables have a dashed outline by default.
 - [ ] **Shapes sized to their labels** (GitHub issue #4; added 2026-12-22): the half of the issue that `connect()` for labels did not solve. A label's box has no size in data units until the plot is drawn, so a filled `ob_label()` is the current answer. Decide whether that is enough (e.g., it cannot give several boxes one shared width), then reply on the issue, which is still open.
 - [ ] **Example of a diagram drawn over a data plot** (added 2026-12-22): a ggplot2 book leaves ggdiagram out as working "outside the ggplot2 paradigm" (<https://github.com/AnttiRask/ggplot2-extended-book>, `geoms.qmd`). Show objects added to an ordinary `ggplot()` with data, if no article does so prominently.
 
