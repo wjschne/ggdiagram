@@ -13,7 +13,13 @@
 #' as it always is; a brace points to the other side; a function's graph is
 #' turned and flipped (`y_scale` changes sign). Reflection through a point
 #' is the same as a rotation of 180 degrees about it.
-#' @param x object
+#'
+#' # Methods
+#' `reflect()` is an S7 generic with methods available for the following classes:
+#'
+#' `r generic_classes("reflect")`
+#'
+#' @param x an object of one of the classes under Methods
 #' @param mirror an [`ob_line`] (or an [`ob_segment`], for the line through
 #'   it) to reflect across, or an [`ob_point`] to reflect through. The
 #'   default is the y-axis (`x = 0`), which mirrors left and right.

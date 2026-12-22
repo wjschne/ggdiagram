@@ -503,7 +503,13 @@ S7::method(get_tibble_defaults, S7::class_any) <- function(x) {
 #' Polygons, paths, and Bézier curves move every point. For an object
 #' holding several shapes, give one distance for all of them or one per
 #' shape (e.g., `nudge(p, x = c(0, 2))`).
-#' @param object object
+#'
+#' # Methods
+#' `nudge()` is an S7 generic with methods available for the following classes:
+#'
+#' `r generic_classes("nudge")`
+#'
+#' @param object an object of one of the classes under Methods
 #' @param x nudge right and left, or an [`ob_point`] giving both
 #'   distances (then omit `y`)
 #' @param y nudge up and down
@@ -963,8 +969,14 @@ label_object <- S7::new_generic("label_object", "object")
 #' By default, will create an [`ob_segment`] with an arrowhead on the end. If `arc_bend` is specified, an [`ob_arc`] with an arrowhead will be created instead. If `from_offset` or `to_offset` are specified, an [`ob_bezier`] with an arrowhead will be created. If `route` is `"hv"`, `"vh"`, `"hvh"`, or `"vhv"`, an [`ob_path`] made of horizontal and vertical legs (an elbow connector) will be created.
 #'
 #' `connect_elbow()` is `connect()` with `route = "hv"`.
-#' @param from first shape object
-#' @param to second shape object
+#'
+#' # Methods
+#' `connect()` is an S7 generic with methods available for the following classes:
+#'
+#' * `from`: `r generic_classes("connect")`
+#' * `to`: `r generic_classes("connect", 2)`
+#'
+#' @param from,to the objects to connect, each of one of the classes under Methods
 #' @param arc_bend If specified, the arrow will be an arc with a sagitta sized in proportion to the distance between points. The sagitta is is the largest distance from the arc's chord to the arc itself. Negative values bend left. Positive values bend right. 1 and -1 create semi-circles. 0 is a straight segment. If specified, will override `from_offset` and `to_offset`.
 #' @param from_offset If specified, arrow will be a bezier curve. The `from_offset` is a point (ob_point or ob_polar) that is added to `from` to act as a control point in the bezier curve.
 #' @param to_offset If specified, arrow will be a bezier curve. The `to_offset` is a point (ob_point or ob_polar) that is added to `to` to act as a control point in the bezier curve.
@@ -1104,8 +1116,17 @@ connect <- S7::new_generic(
 
 #' Place an object a specified distance from another object
 #'
-#' @param x shape object
-#' @param from shape that x is placed in relation to
+#' @description
+#' Moves `x` so that it is `sep` from `from`, in the direction `where`.
+#'
+#' # Methods
+#' `place()` is an S7 generic with methods available for the following classes:
+#'
+#' * `x`: `r generic_classes("place")`
+#' * `from`: `r generic_classes("place", 2)`
+#'
+#' @param x the object to place, of one of the classes under Methods
+#' @param from the object that `x` is placed in relation to, of one of the classes under Methods
 #' @param where named direction, angle, or number (degrees)
 #' @param sep separation distance
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> Arguments passed to [ob_style]
@@ -1116,6 +1137,10 @@ connect <- S7::new_generic(
 #' point or a label, `sep` from its center. Its `hjust` and `vjust` are set so
 #' that the text lies on the far side: centered above or below, beside on the
 #' left or right, and with a corner toward the object on the diagonals.
+#'
+#' Not every pair of classes under Methods has a method: only a label can be
+#' placed beside a label or an [`ob_polygon`], and an [`ob_line`] only beside
+#' an [`ob_circle`] or an [`ob_ellipse`].
 #' @export
 #' @returns object of same class as `x`
 #' @examples

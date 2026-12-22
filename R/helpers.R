@@ -2610,3 +2610,47 @@ geom_shape_diagram <- function(..., shade = NULL, pattern = NULL, shadow = NULL)
   layer$geom <- GeomShapeDiagram
   shade_layer(layer, shade, pattern, shadow)
 }
+
+# Documentation ----
+
+#' The classes a generic has methods for, as links for its help page
+#'
+#' For generics that dispatch on more than one argument, or on a parent
+#' class, where `doclisting::methods_list()` would list every combination of
+#' classes, or a parent that is not exported (DOC-6). Used by roxygen2 when
+#' the help pages are made.
+#' @param generic name of the generic
+#' @param arg which of the arguments it dispatches on
+#' @returns markdown: the exported classes with a method, their own or
+#'   inherited, in alphabetical order
+#' @keywords internal
+#' @noRd
+generic_classes <- function(generic, arg = 1) {
+  ns <- environment(generic_classes)
+  keys <- function(table, depth) {
+    k <- ls(table)
+    if (depth == 1) {
+      return(k)
+    }
+    unlist(lapply(k, \(i) if (is.environment(table[[i]])) keys(table[[i]], depth - 1)))
+  }
+  has_method <- unique(keys(attr(ns[[generic]], "methods"), arg))
+  has_method <- sub("^ggdiagram::", "", has_method)
+  exported <- grep("^ob_", getNamespaceExports(ns), value = TRUE)
+  works <- vapply(exported, \(n) {
+    k <- ns[[n]]
+    # presets (e.g., ob_latent) make objects of another class
+    if (!inherits(k, "S7_class") || k@name != n) {
+      return(FALSE)
+    }
+    while (inherits(k, "S7_class")) {
+      if (k@name %in% has_method) {
+        return(TRUE)
+      }
+      k <- k@parent
+    }
+    # ob_shape_list is built on a base list
+    inherits(k, "S7_base_class") && k$class %in% has_method
+  }, logical(1))
+  paste0("[`", sort(exported[works]), "`]", collapse = ", ")
+}

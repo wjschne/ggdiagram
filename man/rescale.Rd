@@ -7,7 +7,7 @@
 rescale(x, scale = 1, origin = ob_point(0, 0), ...)
 }
 \arguments{
-\item{x}{object}
+\item{x}{an object of one of the classes under Methods}
 
 \item{scale}{numeric value by which the object is rescaled}
 
@@ -25,6 +25,12 @@ fixed. Its label moves with it. A label rescaled on its own (an
 \code{\link{ob_label}}) moves its center and keeps its font size. The \code{text_width}
 of a label, which is in plot units, is rescaled.
 }
+\section{Methods}{
+\code{rescale()} is an S7 generic with methods available for the following classes:
+
+\code{\link{ob_arc}}, \code{\link{ob_bezier}}, \code{\link{ob_block_arrow}}, \code{\link{ob_brace}}, \code{\link{ob_callout}}, \code{\link{ob_circle}}, \code{\link{ob_cloud}}, \code{\link{ob_cylinder}}, \code{\link{ob_ellipse}}, \code{\link{ob_function}}, \code{\link{ob_intercept}}, \code{\link{ob_label}}, \code{\link{ob_ngon}}, \code{\link{ob_path}}, \code{\link{ob_point}}, \code{\link{ob_polar}}, \code{\link{ob_polygon}}, \code{\link{ob_rectangle}}, \code{\link{ob_reuleaux}}, \code{\link{ob_segment}}, \code{\link{ob_shape_list}}, \code{\link{ob_star}}, \code{\link{ob_trapezoid}}
+}
+
 \examples{
 r <- ob_rectangle(width = 2, height = 1, fill = NA, color = "black")
 # Twice as large, scaled from the origin

@@ -7,9 +7,9 @@
 place(x, from, where = "right", sep = 1, ...)
 }
 \arguments{
-\item{x}{shape object}
+\item{x}{the object to place, of one of the classes under Methods}
 
-\item{from}{shape that x is placed in relation to}
+\item{from}{the object that \code{x} is placed in relation to, of one of the classes under Methods}
 
 \item{where}{named direction, angle, or number (degrees)}
 
@@ -21,7 +21,7 @@ place(x, from, where = "right", sep = 1, ...)
 object of same class as \code{x}
 }
 \description{
-Place an object a specified distance from another object
+Moves \code{x} so that it is \code{sep} from \code{from}, in the direction \code{where}.
 }
 \details{
 A label (\code{\link[=ob_label]{ob_label()}}) can be placed beside a point, another label, or a
@@ -30,7 +30,19 @@ beyond the point of the shape's edge in the direction \code{where}; beside a
 point or a label, \code{sep} from its center. Its \code{hjust} and \code{vjust} are set so
 that the text lies on the far side: centered above or below, beside on the
 left or right, and with a corner toward the object on the diagonals.
+
+Not every pair of classes under Methods has a method: only a label can be
+placed beside a label or an \code{\link{ob_polygon}}, and an \code{\link{ob_line}} only beside
+an \code{\link{ob_circle}} or an \code{\link{ob_ellipse}}.
 }
+\section{Methods}{
+\code{place()} is an S7 generic with methods available for the following classes:
+\itemize{
+\item \code{x}: \code{\link{ob_arc}}, \code{\link{ob_block_arrow}}, \code{\link{ob_callout}}, \code{\link{ob_circle}}, \code{\link{ob_cloud}}, \code{\link{ob_cylinder}}, \code{\link{ob_ellipse}}, \code{\link{ob_graph}}, \code{\link{ob_intercept}}, \code{\link{ob_label}}, \code{\link{ob_latex}}, \code{\link{ob_line}}, \code{\link{ob_ngon}}, \code{\link{ob_path_diagram}}, \code{\link{ob_point}}, \code{\link{ob_polar}}, \code{\link{ob_rectangle}}, \code{\link{ob_reuleaux}}, \code{\link{ob_star}}, \code{\link{ob_trapezoid}}
+\item \code{from}: \code{\link{ob_arc}}, \code{\link{ob_block_arrow}}, \code{\link{ob_callout}}, \code{\link{ob_circle}}, \code{\link{ob_cloud}}, \code{\link{ob_cylinder}}, \code{\link{ob_ellipse}}, \code{\link{ob_intercept}}, \code{\link{ob_label}}, \code{\link{ob_ngon}}, \code{\link{ob_point}}, \code{\link{ob_polar}}, \code{\link{ob_polygon}}, \code{\link{ob_rectangle}}, \code{\link{ob_reuleaux}}, \code{\link{ob_star}}, \code{\link{ob_trapezoid}}
+}
+}
+
 \examples{
 a <- ob_circle(radius = 1, label = "A")
 b <- place(ob_circle(radius = 0.5, label = "B"), a, where = "east", sep = 1)

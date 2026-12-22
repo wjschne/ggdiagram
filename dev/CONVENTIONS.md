@@ -431,6 +431,12 @@ shapes, Automation, Angles, Color, Labels).
 
 **DOC-6: Generics list their methods** with `doclisting::methods_list()` in
 a "Methods" section and `doclisting::methods_inline()` in the `x` argument.
+A generic that dispatches on more than one argument, or on a parent class
+such as `centerpoint`, lists its classes with `generic_classes()`
+(`R/helpers.R`) instead, because `methods_list()` would list every
+combination of classes, or a class users cannot make. Its arguments then
+refer to the "Methods" section. When some of the pairs have no method, the
+details say which.
 
 ## Tests
 
@@ -481,8 +487,8 @@ not tied to a shape (TEST-3). A new shape or a new way of drawing adds a
 plot there. When a change to drawing is intended, the changed snapshots are
 looked at (`testthat::snapshot_review()`) before they are accepted; a
 snapshot that changes without such a change is a bug. The file skips on
-CRAN (TEST-4), where vdiffr would compare nothing, and its SVG engine does not draw gradients, so gradients
-are checked by value (TEST-1). Snapshots are made on Windows. A plot with
+CRAN (TEST-4), where vdiffr would compare nothing, and its SVG engine does not draw gradients or patterns (which
+need clipping paths), so they are checked by value (TEST-1). Snapshots are made on Windows. A plot with
 label boxes sized to their text depends on the system's fonts, so it is
 drawn with `vis(..., text_sized = TRUE)` and compared only on Windows; the
 other plots are compared on every platform of the GitHub check.
@@ -641,9 +647,6 @@ Found and resolved on 2026-12-21, while revising the Colors article: 29 (a `clas
 
 Found and resolved on 2026-12-21, in the release review of the functions exported since 2026-12-08: 29 (CODE-2: errors from a bad `mirror` in `reflect()`, and from `shade_ball()` and `pattern_crosshatch()`, named a method or an inner function; the mirror is now checked before dispatch, and the other two check their own arguments), 30 (DOC-1: `ob_star` did not document `@geom`), 31 (ARG-3: `arrange_indicators()` had two distances, `sep` and `between`; renamed `layer_sep` and `node_sep`, the names `ob_path_diagram()` uses for the same distances, before release), and 32 (NEWS-1 and NEWS-2: NEWS had entries for changes to functions new in this release, speed-ups under "Bug fixes", a changed default of `ob_covariance()` under "Bug fixes", and no entry for new dependencies; recorded in NEWS-1 and NEWS-2).
 
-Open:
+Resolved on 2026-12-22: 33 (DOC-6: the help pages of `reflect()`, `rotate()`, `rescale()`, `nudge()`, `place()`, and `connect()` now list their classes, with the new `generic_classes()`, recorded under DOC-6), and 34 (TEST-5: a snapshot of shadows was added; vdiffr's SVG engine does not draw patterns, which is recorded as an exception under TEST-5).
 
-| # | Rule | Departure | Suggested resolution |
-|---|---|---|---|
-| 33 | DOC-6 | The help pages of the generics `reflect()`, `rotate()`, `rescale()`, `nudge()`, `place()`, and `connect()` do not list their methods, and `reflect()`'s `x` is described only as "object". | Add a "Methods" section (`methods_list()`) to each, and describe `x` by the classes it takes. |
-| 34 | TEST-5 | `tests/testthat/test-visual.R` has no snapshot for `pattern` or `shadow`, which are new kinds of drawing. | Add a shadow snapshot. Patterns are drawn with clipping paths, which vdiffr's SVG engine may not draw; if so, record an exception and keep the value checks. |
+Open: none.

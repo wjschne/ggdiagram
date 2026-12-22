@@ -7,7 +7,7 @@
 rotate(x, theta, ..., origin = ob_point(0, 0))
 }
 \arguments{
-\item{x}{object}
+\item{x}{an object of one of the classes under Methods}
 
 \item{theta}{angle}
 
@@ -23,6 +23,12 @@ Turns an object about \code{origin}. Its label moves with it. A label rotated
 on its own (an \code{\link{ob_label}}) moves its center and keeps its angle, so its
 text reads as before.
 }
+\section{Methods}{
+\code{rotate()} is an S7 generic with methods available for the following classes:
+
+\code{\link{ob_arc}}, \code{\link{ob_bezier}}, \code{\link{ob_block_arrow}}, \code{\link{ob_brace}}, \code{\link{ob_callout}}, \code{\link{ob_circle}}, \code{\link{ob_cloud}}, \code{\link{ob_cylinder}}, \code{\link{ob_ellipse}}, \code{\link{ob_function}}, \code{\link{ob_intercept}}, \code{\link{ob_label}}, \code{\link{ob_line}}, \code{\link{ob_ngon}}, \code{\link{ob_path}}, \code{\link{ob_point}}, \code{\link{ob_polar}}, \code{\link{ob_polygon}}, \code{\link{ob_rectangle}}, \code{\link{ob_reuleaux}}, \code{\link{ob_segment}}, \code{\link{ob_star}}, \code{\link{ob_trapezoid}}
+}
+
 \examples{
 r <- ob_rectangle(x = 2, width = 2, height = 1)
 ggdiagram() +

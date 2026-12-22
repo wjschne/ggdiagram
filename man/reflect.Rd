@@ -7,7 +7,7 @@
 reflect(x, mirror = ob_line(xintercept = 0), ...)
 }
 \arguments{
-\item{x}{object}
+\item{x}{an object of one of the classes under Methods}
 
 \item{mirror}{an \code{\link{ob_line}} (or an \code{\link{ob_segment}}, for the line through
 it) to reflect across, or an \code{\link{ob_point}} to reflect through. The
@@ -33,6 +33,12 @@ as it always is; a brace points to the other side; a function's graph is
 turned and flipped (\code{y_scale} changes sign). Reflection through a point
 is the same as a rotation of 180 degrees about it.
 }
+\section{Methods}{
+\code{reflect()} is an S7 generic with methods available for the following classes:
+
+\code{\link{ob_arc}}, \code{\link{ob_bezier}}, \code{\link{ob_block_arrow}}, \code{\link{ob_brace}}, \code{\link{ob_callout}}, \code{\link{ob_circle}}, \code{\link{ob_cloud}}, \code{\link{ob_cylinder}}, \code{\link{ob_ellipse}}, \code{\link{ob_function}}, \code{\link{ob_intercept}}, \code{\link{ob_label}}, \code{\link{ob_line}}, \code{\link{ob_ngon}}, \code{\link{ob_path}}, \code{\link{ob_point}}, \code{\link{ob_polar}}, \code{\link{ob_polygon}}, \code{\link{ob_rectangle}}, \code{\link{ob_reuleaux}}, \code{\link{ob_segment}}, \code{\link{ob_shape_list}}, \code{\link{ob_star}}, \code{\link{ob_trapezoid}}
+}
+
 \examples{
 p <- ob_polygon(ob_point(c(1, 3, 2), c(0, 0, 2)), fill = "steelblue")
 m <- ob_line(slope = 1, intercept = -2)

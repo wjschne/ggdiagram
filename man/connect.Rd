@@ -72,9 +72,7 @@ connect_elbow(
 )
 }
 \arguments{
-\item{from}{first shape object}
-
-\item{to}{second shape object}
+\item{from, to}{the objects to connect, each of one of the classes under Methods}
 
 \item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> Arguments passed to \link{ob_style} (e.g., \code{distort}, \code{force_arrow}, or \code{gradient}), which apply whether the connector is a segment, an arc, or a Bezier curve.}
 
@@ -156,11 +154,19 @@ By default, will create an \code{\link{ob_segment}} with an arrowhead on the end
 }
 \details{
 \code{connect_elbow()} is \code{connect()} with \code{route = "hv"}.
+}
+\section{Methods}{
+\code{connect()} is an S7 generic with methods available for the following classes:
+\itemize{
+\item \code{from}: \code{\link{ob_arc}}, \code{\link{ob_block_arrow}}, \code{\link{ob_brace}}, \code{\link{ob_callout}}, \code{\link{ob_circle}}, \code{\link{ob_cloud}}, \code{\link{ob_cylinder}}, \code{\link{ob_ellipse}}, \code{\link{ob_function}}, \code{\link{ob_intercept}}, \code{\link{ob_label}}, \code{\link{ob_line}}, \code{\link{ob_ngon}}, \code{\link{ob_point}}, \code{\link{ob_polar}}, \code{\link{ob_polygon}}, \code{\link{ob_rectangle}}, \code{\link{ob_reuleaux}}, \code{\link{ob_shape_list}}, \code{\link{ob_star}}, \code{\link{ob_trapezoid}}
+\item \code{to}: \code{\link{ob_arc}}, \code{\link{ob_block_arrow}}, \code{\link{ob_brace}}, \code{\link{ob_callout}}, \code{\link{ob_circle}}, \code{\link{ob_cloud}}, \code{\link{ob_cylinder}}, \code{\link{ob_ellipse}}, \code{\link{ob_function}}, \code{\link{ob_intercept}}, \code{\link{ob_label}}, \code{\link{ob_line}}, \code{\link{ob_ngon}}, \code{\link{ob_point}}, \code{\link{ob_polar}}, \code{\link{ob_polygon}}, \code{\link{ob_rectangle}}, \code{\link{ob_reuleaux}}, \code{\link{ob_star}}, \code{\link{ob_trapezoid}}
+}
 
 If \code{color} and \code{gradient} are not specified, the connector is drawn with a color gradient from the color of the \code{from} object to the color of the \code{to} object. The color of an object is its \code{color}, or its \code{fill} if \code{color} is \code{NA}, or black if both are \code{NA}. The color of a label is the line around its box (\code{label.color}), or black: its \code{color} is its text, and its \code{fill} a background. If the two colors are identical, no gradient is used and the connector has that color.
 
 A connector from or to an \code{\link{ob_label}} runs to the label's point (its \code{center}, moved by \code{nudge_x} and \code{nudge_y}), and is cut back to the edge of the label's box when the plot is drawn, because the box has no size until then: its text, font, padding, and the size of the figure decide it. The labels are kept in the connector's \code{from_label} and \code{to_label}, so its \verb{@p1} and \verb{@p2}, and a label on it, are at the labels' points, and \code{resect} is measured from the box's edge. The cut follows the direction in which the connector leaves the label, as \code{ggdiagram()} draws it (with equal scales on both axes, as \code{\link[ggplot2:coord_equal]{ggplot2::coord_equal()}}).
 }
+
 \examples{
 c1 <- ob_circle(x = 0, label = "A")
 c2 <- ob_circle(x = 4, label = "B")

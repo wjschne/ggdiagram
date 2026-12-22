@@ -264,3 +264,14 @@ test_that("CODE-1: package code uses |>, not %>%", {
   skip_if_not(has_source, "needs the package source")
   expect_equal(calls_in_source("%>%"), character(0))
 })
+
+test_that("DOC-6: generic_classes() lists the classes a generic takes", {
+  classes <- \(...) gsub("[]`[]", "", strsplit(generic_classes(...), ", ")[[1]])
+  # its own methods and inherited ones, without the parent class or presets
+  x <- classes("rotate")
+  expect_true(all(c("ob_line", "ob_circle", "ob_cloud", "ob_star") %in% x))
+  expect_false(any(c("centerpoint", "ob_latent", "ob_graph") %in% x))
+  # the second argument
+  expect_true("ob_polygon" %in% classes("place", 2))
+  expect_false("ob_polygon" %in% classes("place"))
+})

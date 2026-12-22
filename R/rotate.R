@@ -5,7 +5,13 @@
 #' Turns an object about `origin`. Its label moves with it. A label rotated
 #' on its own (an [`ob_label`]) moves its center and keeps its angle, so its
 #' text reads as before.
-#' @param x object
+#'
+#' # Methods
+#' `rotate()` is an S7 generic with methods available for the following classes:
+#'
+#' `r generic_classes("rotate")`
+#'
+#' @param x an object of one of the classes under Methods
 #' @param theta angle
 #' @param origin length 2 vector  or point about which rotation occurs
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> properties passed to style

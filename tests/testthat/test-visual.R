@@ -185,6 +185,26 @@ test_that("arrays and grids of shapes are drawn", {
 
 # Connectors ----
 
+test_that("shadows are drawn under shapes", {
+  vis(
+    "shadows",
+    ggdiagram() +
+      ob_circle(radius = 1, fill = "gray90", shadow = shadow_drop()) +
+      ob_rectangle(
+        ob_point(3, 0),
+        width = 2,
+        height = 1.5,
+        vertex_radius = 0.2,
+        fill = "white",
+        shadow = shadow_drop(x_offset = -2, y_offset = 2, color = "steelblue")
+      ) +
+      ob_star(ob_point(6, 0), fill = "gold", shadow = shadow_drop(blur = 1))
+  )
+})
+
+# vdiffr's SVG engine does not draw patterns, which need clipping paths, so
+# they are checked by value in test-pattern.R
+
 # vdiffr's SVG engine does not draw grid gradients, so gradients are checked
 # by value in test-connect-gradient.R
 test_that("connectors are drawn straight, as arcs, and as elbows", {

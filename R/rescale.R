@@ -6,7 +6,13 @@
 #' fixed. Its label moves with it. A label rescaled on its own (an
 #' [`ob_label`]) moves its center and keeps its font size. The `text_width`
 #' of a label, which is in plot units, is rescaled.
-#' @param x object
+#'
+#' # Methods
+#' `rescale()` is an S7 generic with methods available for the following classes:
+#'
+#' `r generic_classes("rescale")`
+#'
+#' @param x an object of one of the classes under Methods
 #' @param scale numeric value by which the object is rescaled
 #' @param origin length 2 vector or point from which scaling occurs
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> properties of the

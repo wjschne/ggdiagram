@@ -7,7 +7,7 @@
 nudge(object, x, y, ...)
 }
 \arguments{
-\item{object}{object}
+\item{object}{an object of one of the classes under Methods}
 
 \item{x}{nudge right and left, or an \code{\link{ob_point}} giving both
 distances (then omit \code{y})}
@@ -26,6 +26,12 @@ Polygons, paths, and Bézier curves move every point. For an object
 holding several shapes, give one distance for all of them or one per
 shape (e.g., \code{nudge(p, x = c(0, 2))}).
 }
+\section{Methods}{
+\code{nudge()} is an S7 generic with methods available for the following classes:
+
+\code{\link{ob_arc}}, \code{\link{ob_bezier}}, \code{\link{ob_block_arrow}}, \code{\link{ob_brace}}, \code{\link{ob_callout}}, \code{\link{ob_circle}}, \code{\link{ob_cloud}}, \code{\link{ob_cylinder}}, \code{\link{ob_ellipse}}, \code{\link{ob_function}}, \code{\link{ob_graph}}, \code{\link{ob_intercept}}, \code{\link{ob_label}}, \code{\link{ob_ngon}}, \code{\link{ob_path}}, \code{\link{ob_path_diagram}}, \code{\link{ob_point}}, \code{\link{ob_polar}}, \code{\link{ob_polygon}}, \code{\link{ob_rectangle}}, \code{\link{ob_reuleaux}}, \code{\link{ob_segment}}, \code{\link{ob_star}}, \code{\link{ob_trapezoid}}
+}
+
 \examples{
 ob_circle() |> nudge(x = 2)
 ob_circle() |> nudge(ob_point(2, 1), fill = "gold")
