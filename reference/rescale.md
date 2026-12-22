@@ -3,7 +3,8 @@
 Scales an object's size and its distance from `origin`, which stays
 fixed. Its label moves with it. A label rescaled on its own (an
 [`ob_label`](https://wjschne.github.io/ggdiagram/reference/ob_label.md))
-moves its center and keeps its font size.
+moves its center and keeps its font size. The `text_width` of a label,
+which is in plot units, is rescaled.
 
 ## Usage
 

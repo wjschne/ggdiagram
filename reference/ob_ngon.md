@@ -73,8 +73,8 @@ ob_ngon(
   to the panel width, so it is exact when the axes have the same scale,
   as with `coord_equal()`); a
   [`grid::unit()`](https://rdrr.io/r/grid/unit.html) such as
-  `grid::unit(3, "mm")` is used as given. Larger than the shape, it
-  erases the shape.
+  `grid::unit(3, "mm")` is used as given. A radius too large for the
+  shape is reduced to the largest that fits.
 
 - alpha:
 

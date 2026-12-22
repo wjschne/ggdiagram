@@ -60,7 +60,15 @@ An array of shapes of the same class as object passed to x
 `ob_array` is an S7 generic with methods available for the following
 classes:
 
+- [`ggdiagram::ob_block_arrow`](https://wjschne.github.io/ggdiagram/reference/ob_block_arrow.md)
+
+- [`ggdiagram::ob_callout`](https://wjschne.github.io/ggdiagram/reference/ob_callout.md)
+
 - [`ggdiagram::ob_circle`](https://wjschne.github.io/ggdiagram/reference/ob_circle.md)
+
+- [`ggdiagram::ob_cloud`](https://wjschne.github.io/ggdiagram/reference/ob_cloud.md)
+
+- [`ggdiagram::ob_cylinder`](https://wjschne.github.io/ggdiagram/reference/ob_cylinder.md)
 
 - [`ggdiagram::ob_ellipse`](https://wjschne.github.io/ggdiagram/reference/ob_ellipse.md)
 
@@ -77,6 +85,8 @@ classes:
 - [`ggdiagram::ob_reuleaux`](https://wjschne.github.io/ggdiagram/reference/ob_reuleaux.md)
 
 - [`ggdiagram::ob_star`](https://wjschne.github.io/ggdiagram/reference/ob_star.md)
+
+- [`ggdiagram::ob_trapezoid`](https://wjschne.github.io/ggdiagram/reference/ob_trapezoid.md)
 
 ## Examples
 

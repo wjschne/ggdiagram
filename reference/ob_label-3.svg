@@ -1,0 +1,51 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='525.00pt' height='324.47pt' viewBox='0 0 525.00 324.47'>
+<g class='svglite'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite text {
+      white-space: pre;
+    }
+    .svglite g.glyphgroup path {
+      fill: inherit;
+      stroke: none;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: none;'/>
+<defs>
+  <clipPath id='cpMC4wMHw1MjUuMDB8MC4wMHwzMjQuNDc='>
+    <rect x='0.00' y='0.00' width='525.00' height='324.47' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw1MjUuMDB8MC4wMHwzMjQuNDc=)'>
+</g>
+<defs>
+  <clipPath id='cpMTkuMTR8NTA1Ljg2fDAuMDB8MzI0LjQ3'>
+    <rect x='19.14' y='0.00' width='486.71' height='324.47' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMTkuMTR8NTA1Ljg2fDAuMDB8MzI0LjQ3)'>
+<rect x='19.14' y='0.00' width='486.71' height='324.47' style='stroke-width: 0.00; stroke: none;' />
+</g>
+<g clip-path='url(#cpMC4wMHw1MjUuMDB8MC4wMHwzMjQuNDc=)'>
+<polygon points='483.73,14.75 41.27,14.75 41.27,309.73 483.73,309.73 ' style='stroke-width: 1.07;' />
+<polygon points='70.93,169.43 454.07,169.43 453.98,169.43 454.33,169.41 454.67,169.34 454.99,169.22 455.29,169.05 455.56,168.83 455.79,168.57 455.98,168.27 456.12,167.95 456.20,167.61 456.23,167.27 456.23,167.27 456.23,157.21 456.23,157.21 456.20,156.86 456.12,156.52 455.98,156.20 455.79,155.91 455.56,155.65 455.29,155.43 454.99,155.25 454.67,155.13 454.33,155.06 454.07,155.05 70.93,155.05 71.19,155.06 70.85,155.05 70.50,155.09 70.17,155.19 69.85,155.34 69.57,155.53 69.32,155.77 69.11,156.05 68.95,156.36 68.84,156.69 68.78,157.03 68.77,157.21 68.77,167.27 68.78,167.09 68.78,167.44 68.84,167.79 68.95,168.11 69.11,168.42 69.32,168.70 69.57,168.94 69.85,169.14 70.17,169.29 70.50,169.38 70.85,169.43 ' style='stroke-width: 0.53; stroke: none; fill: #FFFFFF;' />
+<text x='70.76' y='165.06' style='font-size: 11.00px; font-family: "DejaVu Sans";' textLength='27.70px' lengthAdjust='spacingAndGlyphs'>Send</text>
+<text x='101.97' y='165.06' style='font-size: 11.00px; font-family: "DejaVu Sans";' textLength='18.05px' lengthAdjust='spacingAndGlyphs'>the</text>
+<text x='123.51' y='165.06' style='font-size: 11.00px; font-style: italic; font-family: "DejaVu Sans";' textLength='40.34px' lengthAdjust='spacingAndGlyphs'>revised</text>
+<text x='167.36' y='165.06' style='font-size: 11.00px; font-family: "DejaVu Sans";' textLength='25.66px' lengthAdjust='spacingAndGlyphs'>form</text>
+<text x='196.51' y='165.06' style='font-size: 11.00px; font-family: "DejaVu Sans";' textLength='11.05px' lengthAdjust='spacingAndGlyphs'>to</text>
+<text x='211.06' y='165.06' style='font-size: 11.00px; font-family: "DejaVu Sans";' textLength='18.05px' lengthAdjust='spacingAndGlyphs'>the</text>
+<text x='232.61' y='165.06' style='font-size: 11.00px; font-weight: bold; font-family: "DejaVu Sans";' textLength='41.42px' lengthAdjust='spacingAndGlyphs'>review</text>
+<text x='277.53' y='165.06' style='font-size: 11.00px; font-family: "DejaVu Sans";' textLength='59.44px' lengthAdjust='spacingAndGlyphs'>committee</text>
+</g>
+</g>
+</svg>

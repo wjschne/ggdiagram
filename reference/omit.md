@@ -26,6 +26,9 @@ omit(x, id)
 
   a diagram made by
   [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
+  or
+  [`ob_graph()`](https://wjschne.github.io/ggdiagram/reference/ob_graph.md)
+  (where removing a node removes its arrows, too)
 
 - id:
 

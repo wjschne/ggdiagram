@@ -4,7 +4,9 @@ Rectangles are the boxes of most diagrams: steps in a flowchart,
 observed variables in a path diagram, and frames around groups of
 shapes. This article shows the ways to make a rectangle, the points and
 sides it gives, rounded corners and rotation, and how to fit, place, and
-connect rectangles.
+connect rectangles. It ends with shapes built on a box: cylinders, the
+flowchart shape for stored data; callouts, boxes with a pointer; and
+clouds.
 
 ## Setup
 
@@ -91,6 +93,56 @@ light red, gold, and blue.](rectangles_files/figure-html/fig-many-1.png)
 
 Figure 2: Three labeled rectangles made with one call
 
+## Wrapping text
+
+Text longer than its rectangle can be wrapped. Give the label as an
+[`ob_label()`](https://wjschne.github.io/ggdiagram/reference/ob_label.md)
+with a `text_width`, in the same units as the rectangle’s `width`.
+`halign` aligns the lines: 0 is left, 0.5 is center (the default), and 1
+is right.
+
+``` r
+
+step <- "Send the *revised* form to the **review** committee"
+wrapped <- redefault(ob_label, text_width = 2.6, fill = NA)
+
+ggdiagram(font_family = my_font, font_size = 14) +
+  ob_rectangle(ob_point(0, 0), width = 3, height = 2, label = wrapped(step, halign = 0)) +
+  ob_rectangle(ob_point(3.5, 0), width = 3, height = 2, label = wrapped(step)) +
+  ob_rectangle(ob_point(7, 0), width = 3, height = 2, label = wrapped(step, halign = 1))
+```
+
+![Three boxes in a row, each with the text Send the revised form to the
+review committee on several lines, aligned to the left in the first box,
+centered in the second, and to the right in the
+third.](rectangles_files/figure-html/fig-wrap-1.png)
+
+Figure 3: Text wrapped to a width and aligned left, center, and right
+
+With `text_width = Inf`, the label takes its width from its shape, so
+one label style serves boxes of any size. It works in circles, ellipses,
+and other closed shapes, too:
+
+``` r
+
+filled <- redefault(ob_label, text_width = Inf, fill = NA)
+
+ggdiagram(font_family = my_font, font_size = 14) +
+  ob_rectangle(ob_point(0, 0), width = 4, height = 2.4, label = filled(step)) +
+  ob_rectangle(ob_point(3.75, 0), width = 2.5, height = 2.4, label = filled(step)) +
+  ob_circle(ob_point(7, 0), radius = 1.5, label = filled(step))
+```
+
+![A wide box, a narrow box, and a circle, each with the text Send the
+revised form to the review committee wrapped to fit inside
+it.](rectangles_files/figure-html/fig-wrapfit-1.png)
+
+Figure 4: Text wrapped to the room in each shape
+
+The width follows the plot, but the font size does not. If the figure is
+made smaller, the same text takes more lines, so check that it still
+fits its box.
+
 ## Points and sides
 
 A rectangle has named points at its center, its four corners, and the
@@ -113,7 +165,7 @@ north, northeast, east, southeast, south, southwest, west, and
 northwest, and a red point on its top edge at 60 degrees from the
 center.](rectangles_files/figure-html/fig-points-1.png)
 
-Figure 3: The named points of a rectangle, and the point at 60°
+Figure 5: The named points of a rectangle, and the point at 60°
 
 `@side` holds the four sides as
 [segments](https://wjschne.github.io/ggdiagram/articles/segments.md):
@@ -135,7 +187,7 @@ bp +
 ![The rectangle with its top side drawn as a thick red
 segment.](rectangles_files/figure-html/fig-side-1.png)
 
-Figure 4: The north side of a rectangle
+Figure 6: The north side of a rectangle
 
 ## Rounded corners and rotation
 
@@ -155,7 +207,7 @@ bp +
 and one tilted up 30 degrees below
 it.](rectangles_files/figure-html/fig-round-1.png)
 
-Figure 5: A rectangle with rounded corners, and the same rectangle
+Figure 7: A rectangle with rounded corners, and the same rectangle
 turned 30°
 
 Angles can differ from one rectangle to the next. Here 72 thin
@@ -182,7 +234,7 @@ ggdiagram() +
 from red through gold to blue around the
 circle.](rectangles_files/figure-html/fig-starburst-1.png)
 
-Figure 6: Many rectangles, each turned to its own angle
+Figure 8: Many rectangles, each turned to its own angle
 
 ## Fitting a rectangle around other shapes
 
@@ -210,7 +262,7 @@ bp +
 rounded corners, with the label Stage 1 just above the
 rectangle.](rectangles_files/figure-html/fig-fit-1.png)
 
-Figure 7: A labeled frame around a circle, a square, and a segment
+Figure 9: A labeled frame around a circle, a square, and a segment
 
 ## Placing and connecting rectangles
 
@@ -247,9 +299,156 @@ to its right; below Check is a box labeled Done with an arrow down to
 it, and an elbow arrow runs from the bottom of Start down and across to
 the left side of Done.](rectangles_files/figure-html/fig-connect-1.png)
 
-Figure 8: Boxes placed beside one another and connected, with an elbow
+Figure 10: Boxes placed beside one another and connected, with an elbow
 connector from the side of one to the top of another
 
 See the [Getting
 started](https://wjschne.github.io/ggdiagram/articles/ggdiagram.md)
 article for a whole diagram built this way.
+
+## Cylinders
+
+In flowcharts, a cylinder stands for a database or stored data.
+[`ob_cylinder()`](https://wjschne.github.io/ggdiagram/reference/ob_cylinder.md)
+fits one in a box `width` wide and `height` high, as a rectangle of that
+size would be, with elliptical ends `cap_height` deep (a quarter of the
+width unless given). The front rim of the top is drawn in the cylinder’s
+`color`, and `angle` turns the whole shape.
+[`connect()`](https://wjschne.github.io/ggdiagram/reference/connect.md)
+and [`place()`](https://wjschne.github.io/ggdiagram/reference/place.md)
+treat cylinders as they treat boxes:
+
+``` r
+
+records <- ob_cylinder(
+  ob_point(0, 0),
+  width = 1.8,
+  height = 2,
+  label = "Records",
+  fill = "#DEEFEC",
+  color = "#2B748E",
+  linewidth = 0.8
+)
+collect <- box(label = "Collect", color = "black") |> place(records, where = "left", sep = 0.8)
+report <- box(label = "Report", color = "black") |> place(records, where = "right", sep = 0.8)
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  collect +
+  records +
+  report +
+  connect(collect, records, resect = 1) +
+  connect(records, report, resect = 1)
+```
+
+![A box labeled Collect at the left with an arrow to a blue cylinder
+labeled Records in the middle, which has an arrow to a box labeled
+Report at the right.](rectangles_files/figure-html/fig-cylinder-1.png)
+
+Figure 11: A cylinder for stored data, connected to boxes
+
+## Callouts
+
+A callout is a box with a pointer, for a note about part of a diagram.
+[`ob_callout()`](https://wjschne.github.io/ggdiagram/reference/ob_callout.md)
+makes the box from its `center`, `width`, and `height`, and the pointer
+from `pointer`, the point its tip touches. The pointer leaves the box
+where the line from the center to the tip crosses its edge.
+`type = "ellipse"` makes a speech-bubble ellipse instead, and
+`vertex_radius` rounds the box’s corners but not the tip:
+
+``` r
+
+pre <- box(center = ob_point(-2, -1), label = "Pretest", color = "black")
+post <- box(center = ob_point(2, -1), label = "Posttest", color = "black")
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  pre +
+  post +
+  connect(pre, post, resect = 1) +
+  ob_callout(
+    ob_point(-2.6, 1.4),
+    width = 2,
+    height = 0.9,
+    pointer = pre@point_at(80),
+    label = "Week 1",
+    vertex_radius = 0.15,
+    fill = "#FFF2E8",
+    color = "black"
+  ) +
+  ob_callout(
+    ob_point(2.6, 1.4),
+    width = 2.2,
+    height = 1,
+    pointer = post@point_at(100),
+    type = "ellipse",
+    label = "Week 12",
+    fill = "#DEEFEC",
+    color = "black"
+  )
+```
+
+![Two boxes labeled Pretest and Posttest joined by an arrow; a rounded
+cream note above the first box reads Week 1 and points down to its top
+edge, and a blue ellipse above the second reads Week 12 and points down
+to its top edge.](rectangles_files/figure-html/fig-callout-1.png)
+
+Figure 12: Callouts pointing at the edges of two shapes
+
+Because `pointer` is a point of the diagram,
+[`place()`](https://wjschne.github.io/ggdiagram/reference/place.md)
+moves a callout’s box and leaves its tip where it is, while
+[`nudge()`](https://wjschne.github.io/ggdiagram/reference/nudge.md),
+[`rotate()`](https://wjschne.github.io/ggdiagram/reference/rotate.md),
+and the other transformations move the tip with the box.
+
+## Clouds
+
+[`ob_cloud()`](https://wjschne.github.io/ggdiagram/reference/ob_cloud.md)
+draws a cloud that fills a `width` by `height` box, for a network, an
+idea, or anything not yet pinned down. Its `puffs` (default 10) are arcs
+of `puff_arc` degrees (default 135); larger arcs make rounder puffs. A
+callout with `type = "cloud"` is a thought bubble, its pointer a trail
+of shrinking `bubbles`:
+
+``` r
+
+client <- box(center = ob_point(-4, -1), label = "Client", color = "black")
+web <- ob_cloud(
+  ob_point(0, -1),
+  width = 3,
+  height = 1.6,
+  label = "Internet",
+  fill = "#DEEFEC",
+  color = "black"
+)
+server <- box(center = ob_point(4, -1), label = "Server", color = "black")
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  client +
+  web +
+  server +
+  connect(client, web, resect = 1) +
+  connect(web, server, resect = 1) +
+  ob_callout(
+    ob_point(-1.6, 1.4),
+    width = 2.4,
+    height = 1.2,
+    pointer = client@point_at(60),
+    type = "cloud",
+    label = "Is it up?",
+    fill = "#FFF2E8",
+    color = "black"
+  )
+```
+
+![A box labeled Client connects by arrows through a blue cloud labeled
+Internet to a box labeled Server. Above the client, a cream cloud
+reading Is it up? trails three small bubbles down to the client
+box.](rectangles_files/figure-html/fig-cloud-1.png)
+
+Figure 13: A cloud between two boxes, and a cloud callout
+
+A cloud’s edge follows its puffs, so connectors and
+[`intersection()`](https://wjschne.github.io/ggdiagram/reference/intersection.md)
+meet it where it is drawn. The bubbles of a cloud callout are drawn, but
+are not part of its edge.

@@ -367,8 +367,6 @@ dg@variables
 #> 6 x6      observed indicator
 #> 7 visual  latent   factor   
 #> 8 textual latent   factor   
-ggdiagram(font_size = 14) + dg
-
 
 # change a part with @
 dg@paths@color <- "gray40"
@@ -377,6 +375,15 @@ ggdiagram(font_size = 14) + dg
 
 
 # a model written as standardized syntax
-ggdiagram(font_size = 14) +
-  ob_path_diagram("visual =~ .7*x1 + .8*x2 + .6*x3")
+ob_path_diagram("visual =~ .7*x1 + .8*x2 + .6*x3")
+#> <ob_path_diagram>
+#> * observed: 3
+#> * latent: 1
+#> * errors: 0
+#> * error labels: 0
+#> * intercepts: 0
+#> * paths: 3
+#> * variances: 4
+#> * covariances: 0
+#> Add it to a plot with `ggdiagram() + x`.
 ```

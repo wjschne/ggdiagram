@@ -1,18 +1,10 @@
 # Change parts of a path diagram
 
-Rebuilds chosen paths, variances, or covariances of a diagram made by
-[`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
-with new settings, keeping everything else (their ends, labels, and
-placement, and all other parts) as it was. Settings are passed to the
-function that made each part
-([`connect()`](https://wjschne.github.io/ggdiagram/reference/connect.md),
-[`ob_variance()`](https://wjschne.github.io/ggdiagram/reference/ob_variance.md),
-or
-[`ob_covariance()`](https://wjschne.github.io/ggdiagram/reference/ob_covariance.md),
-or the functions given to
-[`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)),
-so they can be any of its arguments or style properties, such as
-`looseness`, `color`, `linetype`, or `label`.
+Changes chosen parts of a diagram made by
+[`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
+as described here, or by
+[`ob_graph()`](https://wjschne.github.io/ggdiagram/reference/ob_graph.md),
+whose parts are chosen as its help page describes.
 
 ## Usage
 
@@ -26,6 +18,8 @@ restyle(x, id, ...)
 
   a diagram made by
   [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
+  or
+  [`ob_graph()`](https://wjschne.github.io/ggdiagram/reference/ob_graph.md)
 
 - id:
 
@@ -81,6 +75,20 @@ restyle(x, id, ...)
 the diagram, with the chosen parts rebuilt
 
 ## Details
+
+Rebuilds chosen paths, variances, or covariances of a diagram made by
+[`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
+with new settings, keeping everything else (their ends, labels, and
+placement, and all other parts) as it was. Settings are passed to the
+function that made each part
+([`connect()`](https://wjschne.github.io/ggdiagram/reference/connect.md),
+[`ob_variance()`](https://wjschne.github.io/ggdiagram/reference/ob_variance.md),
+or
+[`ob_covariance()`](https://wjschne.github.io/ggdiagram/reference/ob_covariance.md),
+or the functions given to
+[`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)),
+so they can be any of its arguments or style properties, such as
+`looseness`, `color`, `linetype`, or `label`.
 
 Changes made by hand to the chosen parts (e.g., with `@color`) are
 replaced, because the parts are rebuilt. Other parts keep them.
@@ -165,15 +173,12 @@ redrawn (e.g., by
 model <- "
 visual  =~ x1 + x2 + x3
 textual =~ x4 + x5 + x6
+visual ~~ textual
 "
-fit <- lavaan::cfa(model, data = lavaan::HolzingerSwineford1939)
-dg <- ob_path_diagram(fit)
+dg <- ob_path_diagram(model)
 
 # taller variance loops on the latent variables
 dg <- restyle(dg, "latent variances", looseness = 2)
-
-# one path, by its id
-dg <- restyle(dg, "visual =~ x2", linewidth = 1)
 
 # the loadings of textual, with a tidyselect helper
 dg <- restyle(dg, starts_with("textual =~"), color = "firebrick")
@@ -181,17 +186,16 @@ dg <- restyle(dg, starts_with("textual =~"), color = "firebrick")
 # the indicators of visual, chosen by their place in the model
 dg <- restyle(dg, indicators_of("visual"), fill = "#FFF2E8")
 
-# a loading that ends at the north anchor of x1, and a covariance that
-# leaves visual at 30 degrees
-dg <- restyle(dg, "visual =~ x1", to = "north")
+# one loading, by its id, which ends at the north anchor of x1, and a
+# covariance that leaves visual at 30 degrees
+dg <- restyle(dg, "visual =~ x1", to = "north", linewidth = 1)
 dg <- restyle(dg, "visual ~~ textual", from = degree(30))
 
 # variables: a fill for each latent variable, and a new label
 dg <- restyle(dg, "latent", fill = c("#DEEFEC", "#FFF2E8"))
 dg <- restyle(dg, "visual", label = "Visual")
 
-# labels: bold names, and gray estimates on the loadings
+# labels: bold names
 dg <- restyle(dg, "latent labels", fontface = "bold")
-dg <- restyle(dg, "loading labels", color = "gray30")
 ggdiagram(font_size = 14) + dg
 ```

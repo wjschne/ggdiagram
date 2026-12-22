@@ -1,15 +1,21 @@
 # Polygons
 
 A polygon is a closed shape with straight sides. ggdiagram makes
-polygons from any set of points, and has functions for three special
+polygons from any set of points, and has functions for four special
 kinds: regular polygons
 ([`ob_ngon()`](https://wjschne.github.io/ggdiagram/reference/ob_ngon.md)),
 stars
 ([`ob_star()`](https://wjschne.github.io/ggdiagram/reference/ob_star.md)),
+trapezoids
+([`ob_trapezoid()`](https://wjschne.github.io/ggdiagram/reference/ob_trapezoid.md)
+and
+[`ob_parallelogram()`](https://wjschne.github.io/ggdiagram/reference/ob_trapezoid.md)),
 and Reuleaux polygons
 ([`ob_reuleaux()`](https://wjschne.github.io/ggdiagram/reference/ob_reuleaux.md)),
-whose sides are arcs. Like other shapes, all of them can be labeled,
-rounded, placed, and connected.
+whose sides are arcs. Block arrows
+([`ob_block_arrow()`](https://wjschne.github.io/ggdiagram/reference/ob_block_arrow.md))
+are drawn as polygons too. Like other shapes, all of them can be
+labeled, rounded, placed, and connected.
 
 ## Setup
 
@@ -207,6 +213,99 @@ edge.](polygons_files/figure-html/fig-star-1.png)
 Figure 6: The radius and inner radius of a star with rounded points, and
 arrows that meet its edge
 
+## Trapezoids and parallelograms
+
+[`ob_trapezoid()`](https://wjschne.github.io/ggdiagram/reference/ob_trapezoid.md)
+makes a trapezoid from its center, the `width` of its bottom side, its
+`height`, and the angles inside its two bottom corners, `left_angle` and
+`right_angle` (60 degrees unless given). Angles under 90 lean the sides
+in, angles over 90 lean them out, and 90 makes a side upright. When the
+two angles add up to 180, the sides are parallel:
+[`ob_parallelogram()`](https://wjschne.github.io/ggdiagram/reference/ob_trapezoid.md)
+is a trapezoid with `right_angle = 120`, and the middle shape below is
+one. The center is the middle of the line halfway up, so a label sits in
+the middle, and `angle` turns the whole shape. In flowcharts, a
+parallelogram stands for input or output and a trapezoid for a manual
+step:
+
+``` r
+
+steps <- ob_trapezoid(
+  ob_point(0, c(2.5, 0, -2.5)),
+  width = 4,
+  height = 1.2,
+  left_angle = c(60, 60, 90),
+  right_angle = c(60, 120, 110),
+  label = ob_label(
+    c("Collect forms", "Enter data", "Review"),
+    color = "white",
+    fill = NA
+  ),
+  fill = c("#AD7422", "#2B748E", "#A41E35"),
+  color = NA
+)
+
+bp +
+  steps +
+  connect(steps[1:2], steps[2:3], color = "black")
+```
+
+![Three four-sided shapes stacked from top to bottom and joined by
+arrows; a gold trapezoid narrower at the top labeled Collect forms, a
+blue parallelogram leaning right labeled Enter data, and a red shape
+with an upright left side and a right side leaning out labeled
+Review.](polygons_files/figure-html/fig-trapezoids-1.png)
+
+Figure 7: A trapezoid, a parallelogram, and a right trapezoid, with
+arrows that meet their edges
+
+## Block arrows
+
+[`ob_block_arrow()`](https://wjschne.github.io/ggdiagram/reference/ob_block_arrow.md)
+makes a filled arrow, for a flow or a step between stages. Before it is
+turned by `angle`, it points right and fills a box `width` long and
+`height` high, so it lines up with rectangles of the same size.
+`head_length` and `shaft_height` (both half the `height` unless given)
+shape the head and the shaft.
+[`ob_double_arrow()`](https://wjschne.github.io/ggdiagram/reference/ob_block_arrow.md)
+puts a head at each end:
+
+``` r
+
+stages <- ob_rectangle(
+  ob_point(c(-3, 0, 3), 1),
+  width = 1.6,
+  height = 1,
+  label = c("Plan", "Do", "Check"),
+  color = "black"
+)
+
+bp +
+  stages +
+  ob_block_arrow(
+    ob_point(c(-1.5, 1.5), 1),
+    width = 1,
+    height = 0.8,
+    fill = "#2B748E",
+    color = NA
+  ) +
+  ob_double_arrow(
+    ob_point(0, -1),
+    width = 7.6,
+    height = 0.8,
+    shaft_height = 0.3,
+    fill = "#AD7422",
+    color = NA
+  )
+```
+
+![Three white boxes in a row labeled Plan, Do, and Check, with a blue
+block arrow between each pair pointing right, and a long gold arrow with
+a head at each end beneath
+them.](polygons_files/figure-html/fig-block-arrows-1.png)
+
+Figure 8: Block arrows between stages, and a double arrow
+
 ## Reuleaux polygons
 
 A Reuleaux polygon starts as a regular polygon with an odd number of
@@ -232,7 +331,7 @@ ggdiagram() +
 bulging sides, and a lens made of two
 arcs.](polygons_files/figure-html/fig-reuleaux-1.png)
 
-Figure 7: A Reuleaux triangle, a Reuleaux-like square, and a lens
+Figure 9: A Reuleaux triangle, a Reuleaux-like square, and a lens
 
 Like regular polygons, several can be made at once:
 
@@ -256,5 +355,5 @@ ggdiagram() +
 one on the outside to a triangle in the
 middle](polygons_files/figure-html/fig-reuleauxs-1.png)
 
-Figure 8: Reuleaux polygons with 13, 11, 9, 7, 5, and 3 sides, one
+Figure 10: Reuleaux polygons with 13, 11, 9, 7, 5, and 3 sides, one
 inside the next

@@ -21,6 +21,10 @@
 - [Transformations](https://wjschne.github.io/ggdiagram/articles/transformations.md):
 - [Repetition and
   Automation](https://wjschne.github.io/ggdiagram/articles/automation.md):
+- [Causal Diagrams and
+  Flowcharts](https://wjschne.github.io/ggdiagram/articles/causal-flowcharts.md):
+- [Diagrams from Edge
+  Lists](https://wjschne.github.io/ggdiagram/articles/edge-lists.md):
 - [Colors, Shades, Patterns, and
   Shadows](https://wjschne.github.io/ggdiagram/articles/colors.md):
 - [Styles](https://wjschne.github.io/ggdiagram/articles/styles.md):

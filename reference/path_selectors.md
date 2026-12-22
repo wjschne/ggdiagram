@@ -78,9 +78,12 @@ only):
 
 Instead of names, any selector takes the keywords `"latent"`,
 `"observed"`, `"error nodes"`, and `"nodes"` (e.g.,
-`errors_of("observed")`, or `labels_of("latent")`). As in
-[`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md),
-a keyword wins over a variable with the same name.
+`errors_of("observed")`, or `labels_of("latent")`). `labels_of()` also
+takes the other keywords of
+[`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
+for parts (e.g., `labels_of("covariances")`, the same as
+`"covariance labels"`). As there, a keyword wins over a variable with
+the same name.
 
 Selectors that give variables or error nodes can be given to any
 selector (e.g., `indicators_of("visual") |> paths_to()`), and any
@@ -156,7 +159,6 @@ for the other ways to choose parts
 model <- "
 visual  =~ x1 + x2 + x3 + x9
 speed   =~ x7 + x8 + x9
-textual =~ x4 + x5 + x6
 "
 fit <- lavaan::cfa(model, data = lavaan::HolzingerSwineford1939)
 dg <- ob_path_diagram(fit)
@@ -164,14 +166,8 @@ dg <- restyle(dg, indicators_of("visual"), fill = "#DEEFEC")
 dg <- restyle(dg, loadings_of("speed"), color = "firebrick")
 # the cross-loading of x9 on whichever factor it loads on less
 dg <- restyle(dg, loadings_of(primary = FALSE), linetype = "dashed")
-ggdiagram(font_size = 14) + dg
-
-
-# \donttest{
 # selectors chain: the labels of the loadings of speed
 dg <- restyle(dg, loadings_of("speed") |> labels_of(), fontface = "bold")
 dg <- restyle(dg, variances_of(residual = FALSE), color = "gray50")
 ggdiagram(font_size = 14) + dg
-
-# }
 ```

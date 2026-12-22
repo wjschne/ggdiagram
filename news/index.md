@@ -2,7 +2,210 @@
 
 ## ggdiagram (development version)
 
+### New features
+
+- New
+  [`ob_trapezoid()`](https://wjschne.github.io/ggdiagram/reference/ob_trapezoid.md)
+  draws trapezoids, the flowchart shape for a manual operation, from a
+  center, the `width` of the bottom side, a `height`, and the angles
+  inside its bottom corners (`left_angle` and `right_angle`, 60 degrees
+  by default, as in TikZ’s `trapezium`). The center is the middle of the
+  line halfway up, so labels sit in the middle. New
+  [`ob_parallelogram()`](https://wjschne.github.io/ggdiagram/reference/ob_trapezoid.md),
+  a trapezoid with `right_angle = 120`, draws the flowchart shape for
+  input and output. Trapezoids can be labeled, rounded, placed,
+  connected, rotated, rescaled, reflected, and intersected like other
+  polygons.
+- New
+  [`ob_block_arrow()`](https://wjschne.github.io/ggdiagram/reference/ob_block_arrow.md)
+  draws block arrows (TikZ’s `single arrow`), filled shapes for a flow
+  or a step in a flowchart. Before it is turned by `angle`, an arrow
+  points right and fills a box `width` long and `height` high, like a
+  rectangle of that size; `head_length` and `shaft_height` set the head
+  and shaft (both `height / 2` by default, a right angle at the tip).
+  New
+  [`ob_double_arrow()`](https://wjschne.github.io/ggdiagram/reference/ob_block_arrow.md),
+  a block arrow with `heads = 2`, has a head at each end (TikZ’s
+  `double arrow`).
+- New
+  [`ob_cylinder()`](https://wjschne.github.io/ggdiagram/reference/ob_cylinder.md)
+  draws cylinders, the flowchart shape for a database or stored data
+  (TikZ’s `cylinder`). Before it is turned by `angle`, a cylinder stands
+  upright in a box `width` wide and `height` high, like a rectangle of
+  that size, with elliptical ends `cap_height` deep (`width / 4` by
+  default). The front rim of its top is drawn in its `color` (black when
+  none is set). Its edges, normals,
+  [`inside()`](https://wjschne.github.io/ggdiagram/reference/inside.md),
+  and crossings with lines and segments are exact.
+- New
+  [`ob_cloud()`](https://wjschne.github.io/ggdiagram/reference/ob_cloud.md)
+  draws clouds (TikZ’s `cloud`): `puffs` arcs of `puff_arc` degrees
+  around an ellipse, fitting a `width` by `height` box.
+- New
+  [`ob_callout()`](https://wjschne.github.io/ggdiagram/reference/ob_callout.md)
+  draws callouts, a box (`type = "rectangle"`) or an ellipse
+  (`type = "ellipse"`) with a pointer whose tip is the point `pointer`
+  (TikZ’s `rectangle callout` and `ellipse callout`), or a cloud
+  (`type = "cloud"`) whose pointer is a trail of shrinking `bubbles`
+  (TikZ’s `cloud callout`). The pointer’s base, `pointer_width` wide,
+  sits where the line from the center to the tip leaves the body.
+  [`nudge()`](https://wjschne.github.io/ggdiagram/reference/nudge.md),
+  [`rotate()`](https://wjschne.github.io/ggdiagram/reference/rotate.md),
+  [`rescale()`](https://wjschne.github.io/ggdiagram/reference/rescale.md),
+  [`reflect()`](https://wjschne.github.io/ggdiagram/reference/reflect.md),
+  and
+  [`stretch()`](https://wjschne.github.io/ggdiagram/reference/stretch.md)
+  move the tip with the body;
+  [`place()`](https://wjschne.github.io/ggdiagram/reference/place.md)
+  and
+  [`ob_array()`](https://wjschne.github.io/ggdiagram/reference/ob_array.md)
+  move only the body, so the tip stays on what it points at. Rounded
+  corners (`vertex_radius`, in plot units) are drawn in the outline, so
+  the pointer is kept.
+- Labels can wrap to a width (TikZ’s `text width` and `align`):
+  `text_width` in
+  [`ob_label()`](https://wjschne.github.io/ggdiagram/reference/ob_label.md)
+  and
+  [`ob_style()`](https://wjschne.github.io/ggdiagram/reference/ob_style.md)
+  is the width of the text in plot units, and `halign` (0, 0.5, or 1, or
+  `"left"`, `"center"`, or `"right"`) aligns the lines, following
+  `hjust` when it is not set. For example,
+  `ob_rectangle(width = 3, height = 2, label = ob_label("Send the *revised* form to the committee", text_width = 2.6))`.
+  Wrapped text can be turned to any angle,
+  [`ggdiagram()`](https://wjschne.github.io/ggdiagram/reference/ggdiagram.md)
+  leaves room for it, connectors end at the edge of its box, and
+  [`rescale()`](https://wjschne.github.io/ggdiagram/reference/rescale.md)
+  rescales its width. `text_width = Inf` takes the width from the shape
+  that holds the label: the whole width of a rectangle, the square
+  inside a circle, and the widest box that fits around the label in any
+  other closed shape. Labels that use neither are drawn as before.
+- New
+  [`ob_graph()`](https://wjschne.github.io/ggdiagram/reference/ob_graph.md)
+  draws a causal diagram, a flowchart, or a tree from a table of its
+  arrows (`from` and `to`). It places the nodes in layers, in an order
+  in which few arrows cross, and joins them with straight or bent arrows
+  (`route = "direct"`) or with horizontal and vertical legs
+  (`route = "elbow"`) that go around the nodes in their way. Loops are
+  allowed. A column `heads` makes two-headed arrows (e.g., for
+  unmeasured confounding), which are curved and have names such as
+  `"a <-> b"`. A second table can give nodes labels, positions, types,
+  and styles. As with
+  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
+  arrows follow when nodes are moved with
+  [`place()`](https://wjschne.github.io/ggdiagram/reference/place.md) or
+  [`nudge()`](https://wjschne.github.io/ggdiagram/reference/nudge.md),
+  and
+  [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
+  and [`omit()`](https://wjschne.github.io/ggdiagram/reference/omit.md)
+  change or remove parts by name (e.g.,
+  `restyle(dg, "Tutoring -> Achievement", color = "red")`). See the new
+  article “Diagrams from Edge Lists.”
+- [`ob_graph()`](https://wjschne.github.io/ggdiagram/reference/ob_graph.md)
+  also draws graphs made with the dagitty and ggdag packages:
+  `ob_graph(dagitty::dagitty("dag{x -> y}"))`. Exposures and outcomes
+  are filled, adjusted variables are rectangles, latent variables have a
+  dashed outline, and labels set with ggdag are used. The nodes are
+  placed automatically, or with `positions = "dag"` where the graph puts
+  them. The default `node` now has these types (`"exposure"`,
+  `"outcome"`, and `"adjusted"`) for tables of arrows, too.
+- Objects in an `ob_shape_list` can be replaced by `id` or position
+  (e.g., `l["b"]@fill <- "red"`).
+
+### Bug fixes
+
+- The `@bounding_box` of a turned
+  [`ob_ellipse()`](https://wjschne.github.io/ggdiagram/reference/ob_ellipse.md)
+  now fits it. Before, its `angle` in degrees was read as radians, so
+  `ob_ellipse(a = 2, b = 1, angle = 90)` had a box 2.53 wide instead of
+  2.
+- [`labels_of()`](https://wjschne.github.io/ggdiagram/reference/path_selectors.md)
+  takes the keywords for connectors, as
+  [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
+  does: `restyle(dg, labels_of("covariances"), color = "gray40")` is the
+  same as `restyle(dg, "covariance labels", color = "gray40")`. Before,
+  it took only the keywords for nodes, and others failed. A keyword for
+  labels the diagram does not have (e.g., `"regression labels"` in a
+  model without regressions) now changes nothing, as other keywords do,
+  rather than failing.
+- [`bind()`](https://wjschne.github.io/ggdiagram/reference/bind.md)
+  joins segments, arcs, paths, and curves of which only some have a head
+  at the start (`arrow_fins`) or the end (`arrow_head`). Before, it
+  failed.
+- Angles can be compared with numbers, which are read in the angle’s
+  unit, as in arithmetic: `degree(90) == 90` and `radian(1) < 2` are
+  `TRUE`. Before, `==`, `<`, `<=`, `>`, and `>=` failed, and `!=`
+  compared the number with the angle in turns, so `degree(90) != 90` was
+  `TRUE`. Numbers combined or compared with a plain
+  [`ob_angle()`](https://wjschne.github.io/ggdiagram/reference/ob_angle.md)
+  are read as turns, as `ob_angle(0.25)` is; before, arithmetic with
+  them failed.
+- A `linetype` set on some of the circles or ellipses in an object
+  (e.g., `x["a"]@linetype <- "dashed"`) no longer makes the plot fail.
+  The others are drawn solid.
+- [`intersection()`](https://wjschne.github.io/ggdiagram/reference/intersection.md)
+  of a segment with a circle, an ellipse, or an arc failed (“argument is
+  of length zero”) when the segment’s line missed the shape. It now
+  returns no points.
+- A rectangle whose `vertex_radius` is half its shorter side or more is
+  now drawn with round ends (a stadium, the flowchart shape for a start
+  or an end), as in
+  `ob_rectangle(width = 2, height = 0.8, vertex_radius = 0.4)`. Before,
+  it was not drawn at all. In every shape that takes a `vertex_radius`,
+  a number or a [`grid::unit()`](https://rdrr.io/r/grid/unit.html) too
+  large for the shape is now reduced to the largest that fits.
+- Rounded corners (`vertex_radius`) are now smooth at any size. Before,
+  their arcs were drawn with an error of up to 1/100 of the radius, so
+  large corners looked like a few straight pieces.
+- `label.padding` and `label.margin` keep their units. Before, they were
+  read as points whatever their units, so
+  `label.padding = ggplot2::margin(5, 5, 5, 5, "mm")` gave 5 points.
+  Labels given these in other units now have the size asked for, which
+  is larger for mm, cm, inches, and lines; for the old look, give the
+  same numbers in points.
+- [`ob_label()`](https://wjschne.github.io/ggdiagram/reference/ob_label.md)
+  now uses its `...`: `colour`, `label.colour`, and `text.colour` work
+  as other spellings, and an unknown name (e.g., a misspelled argument)
+  gives a warning, as in other constructors. Before, they were ignored.
+  A `label` set with `redefault(ob_label, label = )` is now used, too.
+- `@normal_at()` of
+  [`ob_reuleaux()`](https://wjschne.github.io/ggdiagram/reference/ob_reuleaux.md)
+  now uses its `distance`. Before, the point was always 1 unit from the
+  edge, so the curves of
+  [`ob_covariance()`](https://wjschne.github.io/ggdiagram/reference/ob_covariance.md)
+  and
+  [`ob_variance()`](https://wjschne.github.io/ggdiagram/reference/ob_variance.md)
+  on these shapes ignored `looseness` and the distance between the
+  shapes. Their heights change.
+
+### Documentation and internal changes
+
+- The `@point_at()` function of
+  [`ob_reuleaux()`](https://wjschne.github.io/ggdiagram/reference/ob_reuleaux.md)
+  works out edge points directly instead of intersecting a segment and a
+  circle for each, so
+  [`stretch()`](https://wjschne.github.io/ggdiagram/reference/stretch.md)
+  and
+  [`slant()`](https://wjschne.github.io/ggdiagram/reference/stretch.md)
+  of a Reuleaux polygon, which use 360 of them, take a fraction of a
+  second instead of about 25 s. The points are the same. A missing angle
+  now gives a missing point, as for
+  [`ob_ngon()`](https://wjschne.github.io/ggdiagram/reference/ob_ngon.md),
+  rather than an error.
+- The first drawing in a session is faster: the first arc made by
+  [`connect()`](https://wjschne.github.io/ggdiagram/reference/connect.md)
+  takes about 0.3 s instead of 3 s, and the first plot of two circles
+  about 0.4 s instead of 0.9 s. S7 methods no longer store full copies
+  of the classes in their signatures, which R had to load, and the
+  installed package is smaller.
+
+### Dependency changes
+
+- ggdiagram now imports polyclip, which draws the rounded corners.
+  ggforce already required it, so nothing new is installed.
+
 ## ggdiagram 0.4.0 *2026-12-21*
+
+CRAN release: 2026-12-21
 
 ### Breaking changes
 

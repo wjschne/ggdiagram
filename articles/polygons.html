@@ -61,6 +61,8 @@
     <li><a class="dropdown-item" href="../articles/angles.html">Angles</a></li>
     <li><a class="dropdown-item" href="../articles/transformations.html">Transformations</a></li>
     <li><a class="dropdown-item" href="../articles/automation.html">Repetition and Automation</a></li>
+    <li><a class="dropdown-item" href="../articles/causal-flowcharts.html">Causal Diagrams and Flowcharts</a></li>
+    <li><a class="dropdown-item" href="../articles/edge-lists.html">Diagrams from Edge Lists</a></li>
     <li><a class="dropdown-item" href="../articles/colors.html">Colors, Shades, Patterns, and Shadows</a></li>
     <li><a class="dropdown-item" href="../articles/styles.html">Styles</a></li>
     <li><a class="dropdown-item" href="../articles/equations.html">Equations with LaTeX</a></li>
@@ -99,7 +101,7 @@
 
 
 
-    <p>A polygon is a closed shape with straight sides. ggdiagram makes polygons from any set of points, and has functions for three special kinds: regular polygons (<code><a href="../reference/ob_ngon.html">ob_ngon()</a></code>), stars (<code><a href="../reference/ob_star.html">ob_star()</a></code>), and Reuleaux polygons (<code><a href="../reference/ob_reuleaux.html">ob_reuleaux()</a></code>), whose sides are arcs. Like other shapes, all of them can be labeled, rounded, placed, and connected.</p>
+    <p>A polygon is a closed shape with straight sides. ggdiagram makes polygons from any set of points, and has functions for four special kinds: regular polygons (<code><a href="../reference/ob_ngon.html">ob_ngon()</a></code>), stars (<code><a href="../reference/ob_star.html">ob_star()</a></code>), trapezoids (<code><a href="../reference/ob_trapezoid.html">ob_trapezoid()</a></code> and <code><a href="../reference/ob_trapezoid.html">ob_parallelogram()</a></code>), and Reuleaux polygons (<code><a href="../reference/ob_reuleaux.html">ob_reuleaux()</a></code>), whose sides are arcs. Block arrows (<code><a href="../reference/ob_block_arrow.html">ob_block_arrow()</a></code>) are drawn as polygons too. Like other shapes, all of them can be labeled, rounded, placed, and connected.</p>
 <section class="section level2"><h2 id="setup">Setup<a class="anchor" aria-label="anchor" href="#setup"></a>
 </h2>
 <p>As in the <a href="points.html">points</a> article, the plots keep a grid:</p>
@@ -278,11 +280,86 @@ Figure 6: The radius and inner radius of a star with rounded points, and arrows
 </div>
 </div>
 </div>
+</section><section class="section level2"><h2 id="trapezoids-and-parallelograms">Trapezoids and parallelograms<a class="anchor" aria-label="anchor" href="#trapezoids-and-parallelograms"></a>
+</h2>
+<p><code><a href="../reference/ob_trapezoid.html">ob_trapezoid()</a></code> makes a trapezoid from its center, the <code>width</code> of its bottom side, its <code>height</code>, and the angles inside its two bottom corners, <code>left_angle</code> and <code>right_angle</code> (60 degrees unless given). Angles under 90 lean the sides in, angles over 90 lean them out, and 90 makes a side upright. When the two angles add up to 180, the sides are parallel: <code><a href="../reference/ob_trapezoid.html">ob_parallelogram()</a></code> is a trapezoid with <code>right_angle = 120</code>, and the middle shape below is one. The center is the middle of the line halfway up, so a label sits in the middle, and <code>angle</code> turns the whole shape. In flowcharts, a parallelogram stands for input or output and a trapezoid for a manual step:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">steps</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_trapezoid.html">ob_trapezoid</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.5</span>, <span class="fl">0</span>, <span class="op">-</span><span class="fl">2.5</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  width <span class="op">=</span> <span class="fl">4</span>,</span>
+<span>  height <span class="op">=</span> <span class="fl">1.2</span>,</span>
+<span>  left_angle <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">60</span>, <span class="fl">60</span>, <span class="fl">90</span><span class="op">)</span>,</span>
+<span>  right_angle <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">60</span>, <span class="fl">120</span>, <span class="fl">110</span><span class="op">)</span>,</span>
+<span>  label <span class="op">=</span> <span class="fu"><a href="../reference/ob_label.html">ob_label</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Collect forms"</span>, <span class="st">"Enter data"</span>, <span class="st">"Review"</span><span class="op">)</span>,</span>
+<span>    color <span class="op">=</span> <span class="st">"white"</span>,</span>
+<span>    fill <span class="op">=</span> <span class="cn">NA</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  fill <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#AD7422"</span>, <span class="st">"#2B748E"</span>, <span class="st">"#A41E35"</span><span class="op">)</span>,</span>
+<span>  color <span class="op">=</span> <span class="cn">NA</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">bp</span> <span class="op">+</span></span>
+<span>  <span class="va">steps</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/connect.html">connect</a></span><span class="op">(</span><span class="va">steps</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span>, <span class="va">steps</span><span class="op">[</span><span class="fl">2</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span>, color <span class="op">=</span> <span class="st">"black"</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div id="fig-trapezoids" class="quarto-float quarto-figure quarto-figure-center" alt="Three four-sided shapes stacked from top to bottom and joined by arrows; a gold trapezoid narrower at the top labeled Collect forms, a blue parallelogram leaning right labeled Enter data, and a red shape with an upright left side and a right side leaning out labeled Review.">
+<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-trapezoids-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="polygons_files/figure-html/fig-trapezoids-1.png" alt="Three four-sided shapes stacked from top to bottom and joined by arrows; a gold trapezoid narrower at the top labeled Collect forms, a blue parallelogram leaning right labeled Enter data, and a red shape with an upright left side and a right side leaning out labeled Review." width="576">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-trapezoids-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 7: A trapezoid, a parallelogram, and a right trapezoid, with arrows that meet their edges
+</figcaption></figure>
+</div>
+</div>
+</div>
+</section><section class="section level2"><h2 id="block-arrows">Block arrows<a class="anchor" aria-label="anchor" href="#block-arrows"></a>
+</h2>
+<p><code><a href="../reference/ob_block_arrow.html">ob_block_arrow()</a></code> makes a filled arrow, for a flow or a step between stages. Before it is turned by <code>angle</code>, it points right and fills a box <code>width</code> long and <code>height</code> high, so it lines up with rectangles of the same size. <code>head_length</code> and <code>shaft_height</code> (both half the <code>height</code> unless given) shape the head and the shaft. <code><a href="../reference/ob_block_arrow.html">ob_double_arrow()</a></code> puts a head at each end:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">stages</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_rectangle.html">ob_rectangle</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">3</span>, <span class="fl">0</span>, <span class="fl">3</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span>,</span>
+<span>  width <span class="op">=</span> <span class="fl">1.6</span>,</span>
+<span>  height <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Plan"</span>, <span class="st">"Do"</span>, <span class="st">"Check"</span><span class="op">)</span>,</span>
+<span>  color <span class="op">=</span> <span class="st">"black"</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">bp</span> <span class="op">+</span></span>
+<span>  <span class="va">stages</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/ob_block_arrow.html">ob_block_arrow</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.5</span>, <span class="fl">1.5</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span>,</span>
+<span>    width <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>    height <span class="op">=</span> <span class="fl">0.8</span>,</span>
+<span>    fill <span class="op">=</span> <span class="st">"#2B748E"</span>,</span>
+<span>    color <span class="op">=</span> <span class="cn">NA</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/ob_block_arrow.html">ob_double_arrow</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">0</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span>,</span>
+<span>    width <span class="op">=</span> <span class="fl">7.6</span>,</span>
+<span>    height <span class="op">=</span> <span class="fl">0.8</span>,</span>
+<span>    shaft_height <span class="op">=</span> <span class="fl">0.3</span>,</span>
+<span>    fill <span class="op">=</span> <span class="st">"#AD7422"</span>,</span>
+<span>    color <span class="op">=</span> <span class="cn">NA</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div id="fig-block-arrows" class="quarto-float quarto-figure quarto-figure-center" alt="Three white boxes in a row labeled Plan, Do, and Check, with a blue block arrow between each pair pointing right, and a long gold arrow with a head at each end beneath them.">
+<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-block-arrows-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="polygons_files/figure-html/fig-block-arrows-1.png" alt="Three white boxes in a row labeled Plan, Do, and Check, with a blue block arrow between each pair pointing right, and a long gold arrow with a head at each end beneath them." width="576">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-block-arrows-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 8: Block arrows between stages, and a double arrow
+</figcaption></figure>
+</div>
+</div>
+</div>
 </section><section class="section level2"><h2 id="reuleaux-polygons">Reuleaux polygons<a class="anchor" aria-label="anchor" href="#reuleaux-polygons"></a>
 </h2>
 <p>A Reuleaux polygon starts as a regular polygon with an odd number of sides. Each side is replaced by an arc centered on the opposite corner. The result has the same width in every direction, so it rolls as smoothly as a circle. With an even number of sides, <code><a href="../reference/ob_reuleaux.html">ob_reuleaux()</a></code> makes a shape that looks similar but does not have a constant width; with <code>n = 2</code>, it makes a lens.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/ob_reuleaux.html">ob_reuleaux</a></span><span class="op">(</span></span>
 <span>    center <span class="op">=</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">3</span>, <span class="fl">0</span>, <span class="fl">3</span><span class="op">)</span>, <span class="fl">0</span><span class="op">)</span>,</span>
@@ -296,14 +373,14 @@ Figure 6: The radius and inner radius of a star with rounded points, and arrows
 <img src="polygons_files/figure-html/fig-reuleaux-1.png" alt="Three shapes in a row; a triangle with bulging sides, a square with bulging sides, and a lens made of two arcs." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-reuleaux-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 7: A Reuleaux triangle, a Reuleaux-like square, and a lens
+Figure 9: A Reuleaux triangle, a Reuleaux-like square, and a lens
 </figcaption></figure>
 </div>
 </div>
 </div>
 <p>Like regular polygons, several can be made at once:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/ob_reuleaux.html">ob_reuleaux</a></span><span class="op">(</span></span>
 <span>    n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">13</span>, <span class="fl">3</span>, <span class="op">-</span><span class="fl">2</span><span class="op">)</span>,</span>
@@ -322,7 +399,7 @@ Figure 7: A Reuleaux triangle, a Reuleaux-like square, and a lens
 <img src="polygons_files/figure-html/fig-reuleauxs-1.png" alt="Six Reuleaux polygons nested inside one another, from a thirteen-sided one on the outside to a triangle in the middle" width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-reuleauxs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 8: Reuleaux polygons with 13, 11, 9, 7, 5, and 3 sides, one inside the next
+Figure 10: Reuleaux polygons with 13, 11, 9, 7, 5, and 3 sides, one inside the next
 </figcaption></figure>
 </div>
 </div>

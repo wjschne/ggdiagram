@@ -10,12 +10,21 @@ Functions for creating shape objects
   : ob_arc class
 - [`ob_bezier()`](https://wjschne.github.io/ggdiagram/reference/ob_bezier.md)
   : The ob_bezier (i.e., bezier curve) class
+- [`ob_block_arrow()`](https://wjschne.github.io/ggdiagram/reference/ob_block_arrow.md)
+  [`ob_double_arrow()`](https://wjschne.github.io/ggdiagram/reference/ob_block_arrow.md)
+  : The ob_block_arrow class
 - [`ob_brace()`](https://wjschne.github.io/ggdiagram/reference/ob_brace.md)
   : The ob_brace class
+- [`ob_callout()`](https://wjschne.github.io/ggdiagram/reference/ob_callout.md)
+  : The ob_callout class
+- [`ob_cloud()`](https://wjschne.github.io/ggdiagram/reference/ob_cloud.md)
+  : The ob_cloud class
 - [`ob_function()`](https://wjschne.github.io/ggdiagram/reference/ob_function.md)
   : The ob_function class
 - [`ob_circle()`](https://wjschne.github.io/ggdiagram/reference/ob_circle.md)
   : ob_circle class
+- [`ob_cylinder()`](https://wjschne.github.io/ggdiagram/reference/ob_cylinder.md)
+  : The ob_cylinder class
 - [`ob_covariance()`](https://wjschne.github.io/ggdiagram/reference/ob_covariance.md)
   : Covariance object
 - [`ob_ellipse()`](https://wjschne.github.io/ggdiagram/reference/ob_ellipse.md)
@@ -49,6 +58,9 @@ Functions for creating shape objects
   : ob_segment class
 - [`ob_star()`](https://wjschne.github.io/ggdiagram/reference/ob_star.md)
   : The ob_star class
+- [`ob_trapezoid()`](https://wjschne.github.io/ggdiagram/reference/ob_trapezoid.md)
+  [`ob_parallelogram()`](https://wjschne.github.io/ggdiagram/reference/ob_trapezoid.md)
+  : The ob_trapezoid class
 - [`ob_variance()`](https://wjschne.github.io/ggdiagram/reference/ob_variance.md)
   : Variance object
 
@@ -123,6 +135,13 @@ Functions for working with many shapes
   : Make a variant of a function with alternate defaults
 - [`unbind()`](https://wjschne.github.io/ggdiagram/reference/unbind.md)
   : unbind
+
+## Diagrams from edge lists
+
+Functions for drawing causal diagrams, flowcharts, and other graphs
+
+- [`ob_graph()`](https://wjschne.github.io/ggdiagram/reference/ob_graph.md)
+  : Diagrams from a list of arrows
 
 ## Path diagrams
 

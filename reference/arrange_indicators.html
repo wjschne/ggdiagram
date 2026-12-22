@@ -54,6 +54,8 @@ An indicator of several latent variables is placed with the first."><meta proper
     <li><a class="dropdown-item" href="../articles/angles.html">Angles</a></li>
     <li><a class="dropdown-item" href="../articles/transformations.html">Transformations</a></li>
     <li><a class="dropdown-item" href="../articles/automation.html">Repetition and Automation</a></li>
+    <li><a class="dropdown-item" href="../articles/causal-flowcharts.html">Causal Diagrams and Flowcharts</a></li>
+    <li><a class="dropdown-item" href="../articles/edge-lists.html">Diagrams from Edge Lists</a></li>
     <li><a class="dropdown-item" href="../articles/colors.html">Colors, Shades, Patterns, and Shadows</a></li>
     <li><a class="dropdown-item" href="../articles/styles.html">Styles</a></li>
     <li><a class="dropdown-item" href="../articles/equations.html">Equations with LaTeX</a></li>
@@ -147,20 +149,20 @@ indicators along (<code>with = "indicators"</code>)</p></div>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="st">"</span></span></span>
-<span class="r-in"><span><span class="st">xi =~ x1 + x2 + x3</span></span></span>
-<span class="r-in"><span><span class="st">eta =~ y1 + y2 + y3</span></span></span>
+<span class="r-in"><span><span class="st">xi =~ x1 + x2</span></span></span>
+<span class="r-in"><span><span class="st">eta =~ y1 + y2</span></span></span>
 <span class="r-in"><span><span class="st">eta ~ xi</span></span></span>
 <span class="r-in"><span><span class="st">"</span></span></span>
 <span class="r-in"><span><span class="va">dg</span> <span class="op">&lt;-</span> <span class="fu"><a href="ob_path_diagram.html">ob_path_diagram</a></span><span class="op">(</span><span class="va">m</span>, direction <span class="op">=</span> <span class="st">"right"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">arrange_indicators</span><span class="op">(</span><span class="va">dg</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"xi"</span>, <span class="st">"eta"</span><span class="op">)</span>, where <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"left"</span>, <span class="st">"right"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;ob_path_diagram&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> * observed: 6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> * observed: 4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> * latent: 2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> * errors: 0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> * error labels: 0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> * intercepts: 0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> * paths: 7</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> * variances: 8</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> * paths: 5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> * variances: 6</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> * covariances: 0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Add it to a plot with `ggdiagram() + x`.</span>
 <span class="r-in"><span></span></span>
@@ -170,13 +172,13 @@ indicators along (<code>with = "indicators"</code>)</p></div>
 <span class="r-in"><span>  <span class="fu"><a href="place.html">place</a></span><span class="op">(</span><span class="st">"eta"</span>, from <span class="op">=</span> <span class="st">"xi"</span>, where <span class="op">=</span> <span class="st">"right"</span>, sep <span class="op">=</span> <span class="fl">4</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu">arrange_indicators</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"xi"</span>, <span class="st">"eta"</span><span class="op">)</span>, where <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"below"</span>, <span class="st">"above"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;ob_path_diagram&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> * observed: 6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> * observed: 4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> * latent: 2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> * errors: 0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> * error labels: 0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> * intercepts: 0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> * paths: 7</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> * variances: 8</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> * paths: 5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> * variances: 6</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> * covariances: 0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Add it to a plot with `ggdiagram() + x`.</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>

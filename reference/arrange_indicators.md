@@ -69,20 +69,20 @@ to move variables, and to carry their indicators along
 
 ``` r
 m <- "
-xi =~ x1 + x2 + x3
-eta =~ y1 + y2 + y3
+xi =~ x1 + x2
+eta =~ y1 + y2
 eta ~ xi
 "
 dg <- ob_path_diagram(m, direction = "right")
 arrange_indicators(dg, c("xi", "eta"), where = c("left", "right"))
 #> <ob_path_diagram>
-#> * observed: 6
+#> * observed: 4
 #> * latent: 2
 #> * errors: 0
 #> * error labels: 0
 #> * intercepts: 0
-#> * paths: 7
-#> * variances: 8
+#> * paths: 5
+#> * variances: 6
 #> * covariances: 0
 #> Add it to a plot with `ggdiagram() + x`.
 
@@ -92,13 +92,13 @@ dg |>
   place("eta", from = "xi", where = "right", sep = 4) |>
   arrange_indicators(c("xi", "eta"), where = c("below", "above"))
 #> <ob_path_diagram>
-#> * observed: 6
+#> * observed: 4
 #> * latent: 2
 #> * errors: 0
 #> * error labels: 0
 #> * intercepts: 0
-#> * paths: 7
-#> * variances: 8
+#> * paths: 5
+#> * variances: 6
 #> * covariances: 0
 #> Add it to a plot with `ggdiagram() + x`.
 # }

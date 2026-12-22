@@ -9,9 +9,11 @@
 <url><loc>https://wjschne.github.io/ggdiagram/articles/arcwedges.html</loc></url>
 <url><loc>https://wjschne.github.io/ggdiagram/articles/automation.html</loc></url>
 <url><loc>https://wjschne.github.io/ggdiagram/articles/bezier.html</loc></url>
+<url><loc>https://wjschne.github.io/ggdiagram/articles/causal-flowcharts.html</loc></url>
 <url><loc>https://wjschne.github.io/ggdiagram/articles/causalpaths.html</loc></url>
 <url><loc>https://wjschne.github.io/ggdiagram/articles/circles.html</loc></url>
 <url><loc>https://wjschne.github.io/ggdiagram/articles/colors.html</loc></url>
+<url><loc>https://wjschne.github.io/ggdiagram/articles/edge-lists.html</loc></url>
 <url><loc>https://wjschne.github.io/ggdiagram/articles/ellipses.html</loc></url>
 <url><loc>https://wjschne.github.io/ggdiagram/articles/equations.html</loc></url>
 <url><loc>https://wjschne.github.io/ggdiagram/articles/ggdiagram.html</loc></url>
@@ -67,11 +69,16 @@
 <url><loc>https://wjschne.github.io/ggdiagram/reference/ob_arc.html</loc></url>
 <url><loc>https://wjschne.github.io/ggdiagram/reference/ob_array.html</loc></url>
 <url><loc>https://wjschne.github.io/ggdiagram/reference/ob_bezier.html</loc></url>
+<url><loc>https://wjschne.github.io/ggdiagram/reference/ob_block_arrow.html</loc></url>
 <url><loc>https://wjschne.github.io/ggdiagram/reference/ob_brace.html</loc></url>
+<url><loc>https://wjschne.github.io/ggdiagram/reference/ob_callout.html</loc></url>
 <url><loc>https://wjschne.github.io/ggdiagram/reference/ob_circle.html</loc></url>
+<url><loc>https://wjschne.github.io/ggdiagram/reference/ob_cloud.html</loc></url>
 <url><loc>https://wjschne.github.io/ggdiagram/reference/ob_covariance.html</loc></url>
+<url><loc>https://wjschne.github.io/ggdiagram/reference/ob_cylinder.html</loc></url>
 <url><loc>https://wjschne.github.io/ggdiagram/reference/ob_ellipse.html</loc></url>
 <url><loc>https://wjschne.github.io/ggdiagram/reference/ob_function.html</loc></url>
+<url><loc>https://wjschne.github.io/ggdiagram/reference/ob_graph.html</loc></url>
 <url><loc>https://wjschne.github.io/ggdiagram/reference/ob_intercept.html</loc></url>
 <url><loc>https://wjschne.github.io/ggdiagram/reference/ob_label.html</loc></url>
 <url><loc>https://wjschne.github.io/ggdiagram/reference/ob_latex.html</loc></url>
@@ -87,6 +94,7 @@
 <url><loc>https://wjschne.github.io/ggdiagram/reference/ob_shape_list.html</loc></url>
 <url><loc>https://wjschne.github.io/ggdiagram/reference/ob_star.html</loc></url>
 <url><loc>https://wjschne.github.io/ggdiagram/reference/ob_style.html</loc></url>
+<url><loc>https://wjschne.github.io/ggdiagram/reference/ob_trapezoid.html</loc></url>
 <url><loc>https://wjschne.github.io/ggdiagram/reference/ob_variance.html</loc></url>
 <url><loc>https://wjschne.github.io/ggdiagram/reference/omit.html</loc></url>
 <url><loc>https://wjschne.github.io/ggdiagram/reference/path_selectors.html</loc></url>

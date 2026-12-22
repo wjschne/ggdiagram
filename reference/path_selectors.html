@@ -54,7 +54,9 @@ labels_of(loadings_of(&quot;visual&quot;))). It is the same as adding
 
 Instead of names, any selector takes the keywords &quot;latent&quot;,
 &quot;observed&quot;, &quot;error nodes&quot;, and &quot;nodes&quot; (e.g.,
-errors_of(&quot;observed&quot;), or labels_of(&quot;latent&quot;)). As in restyle(),
+errors_of(&quot;observed&quot;), or labels_of(&quot;latent&quot;)). labels_of() also
+takes the other keywords of restyle() for parts (e.g.,
+labels_of(&quot;covariances&quot;), the same as &quot;covariance labels&quot;). As there,
 a keyword wins over a variable with the same name.
 Selectors that give variables or error nodes can be given to any
 selector (e.g., indicators_of(&quot;visual&quot;) |&amp;gt; paths_to()), and any
@@ -118,7 +120,9 @@ labels_of(loadings_of(&quot;visual&quot;))). It is the same as adding
 
 Instead of names, any selector takes the keywords &quot;latent&quot;,
 &quot;observed&quot;, &quot;error nodes&quot;, and &quot;nodes&quot; (e.g.,
-errors_of(&quot;observed&quot;), or labels_of(&quot;latent&quot;)). As in restyle(),
+errors_of(&quot;observed&quot;), or labels_of(&quot;latent&quot;)). labels_of() also
+takes the other keywords of restyle() for parts (e.g.,
+labels_of(&quot;covariances&quot;), the same as &quot;covariance labels&quot;). As there,
 a keyword wins over a variable with the same name.
 Selectors that give variables or error nodes can be given to any
 selector (e.g., indicators_of(&quot;visual&quot;) |&amp;gt; paths_to()), and any
@@ -164,6 +168,8 @@ chooses primary loadings only, and primary = FALSE cross-loadings only."><meta p
     <li><a class="dropdown-item" href="../articles/angles.html">Angles</a></li>
     <li><a class="dropdown-item" href="../articles/transformations.html">Transformations</a></li>
     <li><a class="dropdown-item" href="../articles/automation.html">Repetition and Automation</a></li>
+    <li><a class="dropdown-item" href="../articles/causal-flowcharts.html">Causal Diagrams and Flowcharts</a></li>
+    <li><a class="dropdown-item" href="../articles/edge-lists.html">Diagrams from Edge Lists</a></li>
     <li><a class="dropdown-item" href="../articles/colors.html">Colors, Shades, Patterns, and Shadows</a></li>
     <li><a class="dropdown-item" href="../articles/styles.html">Styles</a></li>
     <li><a class="dropdown-item" href="../articles/equations.html">Equations with LaTeX</a></li>
@@ -229,7 +235,9 @@ nodes <code>x</code>, as other selectors give them (e.g.,
 <code>" label"</code> to each.</p></li>
 </ul><p>Instead of names, any selector takes the keywords <code>"latent"</code>,
 <code>"observed"</code>, <code>"error nodes"</code>, and <code>"nodes"</code> (e.g.,
-<code>errors_of("observed")</code>, or <code>labels_of("latent")</code>). As in <code><a href="restyle.html">restyle()</a></code>,
+<code>errors_of("observed")</code>, or <code>labels_of("latent")</code>). <code>labels_of()</code> also
+takes the other keywords of <code><a href="restyle.html">restyle()</a></code> for parts (e.g.,
+<code>labels_of("covariances")</code>, the same as <code>"covariance labels"</code>). As there,
 a keyword wins over a variable with the same name.</p>
 <p>Selectors that give variables or error nodes can be given to any
 selector (e.g., <code>indicators_of("visual") |&gt; paths_to()</code>), and any
@@ -305,7 +313,6 @@ error.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="st">"</span></span></span>
 <span class="r-in"><span><span class="st">visual  =~ x1 + x2 + x3 + x9</span></span></span>
 <span class="r-in"><span><span class="st">speed   =~ x7 + x8 + x9</span></span></span>
-<span class="r-in"><span><span class="st">textual =~ x4 + x5 + x6</span></span></span>
 <span class="r-in"><span><span class="st">"</span></span></span>
 <span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">lavaan</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lavaan/man/cfa.html" class="external-link">cfa</a></span><span class="op">(</span><span class="va">model</span>, data <span class="op">=</span> <span class="fu">lavaan</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/lavaan/man/HolzingerSwineford1939.html" class="external-link">HolzingerSwineford1939</a></span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">dg</span> <span class="op">&lt;-</span> <span class="fu"><a href="ob_path_diagram.html">ob_path_diagram</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
@@ -313,16 +320,11 @@ error.</p>
 <span class="r-in"><span><span class="va">dg</span> <span class="op">&lt;-</span> <span class="fu"><a href="restyle.html">restyle</a></span><span class="op">(</span><span class="va">dg</span>, <span class="fu">loadings_of</span><span class="op">(</span><span class="st">"speed"</span><span class="op">)</span>, color <span class="op">=</span> <span class="st">"firebrick"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="co"># the cross-loading of x9 on whichever factor it loads on less</span></span></span>
 <span class="r-in"><span><span class="va">dg</span> <span class="op">&lt;-</span> <span class="fu"><a href="restyle.html">restyle</a></span><span class="op">(</span><span class="va">dg</span>, <span class="fu">loadings_of</span><span class="op">(</span>primary <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_size <span class="op">=</span> <span class="fl">14</span><span class="op">)</span> <span class="op">+</span> <span class="va">dg</span></span></span>
-<span class="r-plt img"><img src="path_selectors-1.svg" alt="" width="700" height="433"></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="co"># selectors chain: the labels of the loadings of speed</span></span></span>
 <span class="r-in"><span><span class="va">dg</span> <span class="op">&lt;-</span> <span class="fu"><a href="restyle.html">restyle</a></span><span class="op">(</span><span class="va">dg</span>, <span class="fu">loadings_of</span><span class="op">(</span><span class="st">"speed"</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">labels_of</span><span class="op">(</span><span class="op">)</span>, fontface <span class="op">=</span> <span class="st">"bold"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">dg</span> <span class="op">&lt;-</span> <span class="fu"><a href="restyle.html">restyle</a></span><span class="op">(</span><span class="va">dg</span>, <span class="fu">variances_of</span><span class="op">(</span>residual <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>, color <span class="op">=</span> <span class="st">"gray50"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_size <span class="op">=</span> <span class="fl">14</span><span class="op">)</span> <span class="op">+</span> <span class="va">dg</span></span></span>
-<span class="r-plt img"><img src="path_selectors-2.svg" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="co"># }</span></span></span>
+<span class="r-plt img"><img src="path_selectors-1.svg" alt="" width="700" height="433"></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

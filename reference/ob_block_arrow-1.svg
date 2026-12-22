@@ -1,0 +1,48 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='525.00pt' height='324.47pt' viewBox='0 0 525.00 324.47'>
+<g class='svglite'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite text {
+      white-space: pre;
+    }
+    .svglite g.glyphgroup path {
+      fill: inherit;
+      stroke: none;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: none;'/>
+<defs>
+  <clipPath id='cpMC4wMHw1MjUuMDB8MC4wMHwzMjQuNDc='>
+    <rect x='0.00' y='0.00' width='525.00' height='324.47' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw1MjUuMDB8MC4wMHwzMjQuNDc=)'>
+</g>
+<defs>
+  <clipPath id='cpMC4wMHw1MjUuMDB8NzUuOTl8MjQ4LjQ5'>
+    <rect x='0.00' y='75.99' width='525.00' height='172.50' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw1MjUuMDB8NzUuOTl8MjQ4LjQ5)'>
+<rect x='0.00' y='75.99' width='525.00' height='172.50' style='stroke-width: 0.00; stroke: none;' />
+</g>
+<g clip-path='url(#cpMC4wMHw1MjUuMDB8MC4wMHwzMjQuNDc=)'>
+<polygon points='160.23,83.83 23.86,83.83 23.86,152.01 160.23,152.01 ' style='stroke-width: 1.07;' />
+<text x='77.15' y='121.42' style='font-size: 14.00px; font-family: "DejaVu Sans";' textLength='29.78px' lengthAdjust='spacingAndGlyphs'>Plan</text>
+<polygon points='194.32,134.96 296.59,134.96 296.59,152.01 330.68,117.92 296.59,83.83 296.59,100.87 194.32,100.87 ' style='stroke-width: 1.07; fill: #DEEFEC;' />
+<text x='246.58' y='121.42' style='font-size: 14.00px; font-family: "DejaVu Sans";' textLength='31.84px' lengthAdjust='spacingAndGlyphs'>then</text>
+<polygon points='501.14,83.83 364.77,83.83 364.77,152.01 501.14,152.01 ' style='stroke-width: 1.07;' />
+<text x='421.70' y='121.42' style='font-size: 14.00px; font-family: "DejaVu Sans";' textLength='22.52px' lengthAdjust='spacingAndGlyphs'>Act</text>
+<polygon points='160.23,220.19 180.68,240.65 180.68,230.42 344.32,230.42 344.32,240.65 364.77,220.19 344.32,199.74 344.32,209.96 180.68,209.96 180.68,199.74 ' style='stroke-width: 1.07; fill: #FFF2E8;' />
+</g>
+</g>
+</svg>
