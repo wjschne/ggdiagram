@@ -140,14 +140,16 @@ start <- ob_rectangle(
   center = ob_point(0, 0),
   width = 2,
   height = 0.8,
-  vertex_radius = 0.4,
-  label = "Start"
+  vertex_radius = 0.3,
+  label = "Start",
+  color = "black"
 )
 read <- ob_parallelogram(
   center = ob_point(0, -1.75),
   width = 2.5,
   height = 0.8,
   label = "Read data",
+  color = "black",
   fill = "#DEEFEC"
 )
 check <- ob_trapezoid(
@@ -155,6 +157,7 @@ check <- ob_trapezoid(
   width = 3,
   height = 0.8,
   label = "Check by hand",
+  color = "black",
   fill = "#FFF2E8"
 )
 ggdiagram(font_size = 14) +

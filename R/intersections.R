@@ -43,7 +43,7 @@ S7::method(intersection_angle, list(ob_segment, ob_line)) <- function(x, y) {
 
 ob_arc_or_bezier <- S7::new_union(ob_arc, ob_bezier)
 segmented <- S7::new_union(
-  ob_path, ob_ngon, ob_polygon, ob_star, ob_trapezoid
+  ob_path, ob_ngon, ob_polygon, ob_star, ob_trapezoid, ob_block_arrow
 )
 
 #' @keywords internal
@@ -309,6 +309,11 @@ S7::method(intersection, list(ob_point, ob_line)) <- function(x, y, ...) {
 }
 
 S7::method(intersection, list(ob_point, ob_segment)) <- function(x, y, ...) {
+  # no points (e.g., where a segment's line misses a circle) are on no
+  # segment
+  if (x@length == 0 || all(is.na(x@x))) {
+    return(ob_point(double(0), double(0)))
+  }
   tol <- 1e-9
   p <- map2_ob(x, y, \(xx, yy) {
     cross_product <- (xx@x - yy@p1@x) *
@@ -823,6 +828,53 @@ S7::method(intersection, list(centerpoint, centerpoint)) <- function(
 }
 
 
+## block arrow by x ----
+
+# A block arrow is not star-shaped from its center (the backs of its heads
+# cannot be seen from there), so the walk around point_at() above would skip
+# parts of its edge and jump between others. It is crossed side by side.
+block_arrow_partner <- S7::new_union(
+  ob_circle, ob_ellipse, ob_rectangle, ob_ngon, ob_star, ob_trapezoid,
+  ob_block_arrow
+)
+
+#' Where the sides of block arrows cross shapes, pair by pair
+#' @keywords internal
+#' @noRd
+block_arrow_intersection <- function(arrows, shapes) {
+  purrr::map2(unbind(arrows), unbind(shapes), \(a, s) {
+    p <- lapply(unbind(a@segment), \(seg) intersection(seg, s))
+    p <- p[vapply(p, \(pp) pp@length > 0, logical(1))]
+    if (length(p) == 0) {
+      return(ob_point(double(0), double(0)))
+    }
+    # a crossing at a corner is found on both of its sides
+    unique(bind(p))
+  }) |>
+    bind()
+}
+
+S7::method(intersection, list(ob_block_arrow, block_arrow_partner)) <- function(
+  x,
+  y,
+  ...
+) {
+  p <- block_arrow_intersection(x, y)
+  rlang::inject(set_props(p, !!!rlang::list2(...)))
+}
+
+S7::method(
+  intersection,
+  list(
+    S7::new_union(
+      ob_circle, ob_ellipse, ob_rectangle, ob_ngon, ob_star, ob_trapezoid
+    ),
+    ob_block_arrow
+  )
+) <- function(x, y, ...) {
+  intersection(y, x, ...)
+}
+
 ## arc or bezier by x ----
 
 S7::method(intersection, list(ob_bezier, ob_point)) <- function(x, y, ...) {
@@ -987,7 +1039,7 @@ curve_shape_crossings <- function(x, y, call = rlang::caller_env()) {
 
 has_inside <- S7::new_union(
   ob_circle, ob_ellipse, ob_rectangle, ob_polygon, ob_ngon, ob_reuleaux,
-  ob_star, ob_trapezoid
+  ob_star, ob_trapezoid, ob_block_arrow
 )
 
 S7::method(intersection, list(ob_function, ob_line)) <- function(x, y, ...) {

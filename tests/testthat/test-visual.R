@@ -65,6 +65,17 @@ test_that("trapezoids and parallelograms are drawn", {
   )
 })
 
+test_that("block arrows with one and two heads are drawn", {
+  vis(
+    "block arrows",
+    ggdiagram() +
+      ob_block_arrow(ob_point(0, 0), width = 3, height = 1, label = "next", fill = "gray90") +
+      ob_double_arrow(ob_point(4, 0), width = 3, height = 1, fill = "lightblue") +
+      ob_block_arrow(ob_point(8, 0), width = 3, height = 1.2, head_length = 1, shaft_height = 0.3, vertex_radius = 0.05, fill = "wheat") +
+      ob_block_arrow(ob_point(11, 0), width = 2, height = 1, angle = 90, color = "firebrick", fill = "white")
+  )
+})
+
 test_that("arcs, wedges, and circular segments are drawn", {
   vis(
     "arcs",

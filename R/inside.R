@@ -171,6 +171,19 @@ S7::method(inside, list(ob_point, ob_trapezoid)) <- function(x, y) {
 }
 
 
+S7::method(inside, list(ob_point, ob_block_arrow)) <- function(x, y) {
+  if (!(x@length == 1 || y@length == 1 || x@length == y@length)) {
+    cli::cli_abort(
+      "{.arg x} ({x@length} points) and {.arg y} ({y@length} block arrows) must have the same length, or one of them must have length 1.",
+      call = rlang::caller_env()
+    )
+  }
+  shapes <- if (y@length == 1) list(y) else unbind(y)
+  vertices <- lapply(shapes, \(s) s@vertices@tibble)
+  points_in_polygons(x@x, x@y, vertices)
+}
+
+
 S7::method(inside, list(ob_point, ob_reuleaux)) <- function(x, y) {
   if (!(x@length == 1 || y@length == 1 || x@length == y@length)) {
     cli::cli_abort(

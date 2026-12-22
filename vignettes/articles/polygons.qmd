@@ -33,7 +33,7 @@ theme_set(
 )
 ```
 
-A polygon is a closed shape with straight sides. ggdiagram makes polygons from any set of points, and has functions for four special kinds: regular polygons (`ob_ngon()`), stars (`ob_star()`), trapezoids (`ob_trapezoid()` and `ob_parallelogram()`), and Reuleaux polygons (`ob_reuleaux()`), whose sides are arcs. Like other shapes, all of them can be labeled, rounded, placed, and connected.
+A polygon is a closed shape with straight sides. ggdiagram makes polygons from any set of points, and has functions for four special kinds: regular polygons (`ob_ngon()`), stars (`ob_star()`), trapezoids (`ob_trapezoid()` and `ob_parallelogram()`), and Reuleaux polygons (`ob_reuleaux()`), whose sides are arcs. Block arrows (`ob_block_arrow()`) are drawn as polygons too. Like other shapes, all of them can be labeled, rounded, placed, and connected.
 
 # Setup
 
@@ -207,6 +207,41 @@ steps <- ob_trapezoid(
 bp +
   steps +
   connect(steps[1:2], steps[2:3], color = "black")
+```
+
+# Block arrows
+
+`ob_block_arrow()` makes a filled arrow, for a flow or a step between stages. Before it is turned by `angle`, it points right and fills a box `width` long and `height` high, so it lines up with rectangles of the same size. `head_length` and `shaft_height` (both half the `height` unless given) shape the head and the shaft. `ob_double_arrow()` puts a head at each end:
+
+```{r}
+#| label: fig-block-arrows
+#| fig-cap: Block arrows between stages, and a double arrow
+#| fig-alt: Three white boxes in a row labeled Plan, Do, and Check, with a blue block arrow between each pair pointing right, and a long gold arrow with a head at each end beneath them.
+stages <- ob_rectangle(
+  ob_point(c(-3, 0, 3), 1),
+  width = 1.6,
+  height = 1,
+  label = c("Plan", "Do", "Check"),
+  color = "black"
+)
+
+bp +
+  stages +
+  ob_block_arrow(
+    ob_point(c(-1.5, 1.5), 1),
+    width = 1,
+    height = 0.8,
+    fill = "#2B748E",
+    color = NA
+  ) +
+  ob_double_arrow(
+    ob_point(0, -1),
+    width = 7.6,
+    height = 0.8,
+    shaft_height = 0.3,
+    fill = "#AD7422",
+    color = NA
+  )
 ```
 
 # Reuleaux polygons

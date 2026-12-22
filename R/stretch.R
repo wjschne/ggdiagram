@@ -576,6 +576,31 @@ S7::method(affine, ob_trapezoid) <- function(x, A, o, ...) {
   affine_finish(out, A, ...)
 }
 
+## Block arrow ----
+# A block arrow is symmetric about its axis, so a rotation, a reflection,
+# and one scale keep it, pointing along the image of its axis. Other maps
+# make a polygon.
+S7::method(affine, ob_block_arrow) <- function(x, A, o, ...) {
+  if (affine_similar(A)) {
+    k <- affine_scale(A)
+    x <- move_label(x, \(p) affine_point(p, A, o))
+    x@center <- affine_point(x@center, A, o)
+    x@width <- x@width * k
+    x@height <- x@height * k
+    x@head_length <- x@head_length * k
+    x@shaft_height <- x@shaft_height * k
+    x@angle <- degree(affine_direction(x@angle, A))
+    return(affine_finish(x, A, ...))
+  }
+  out <- affine_each(
+    x,
+    keep = \(xx) FALSE,
+    same = NULL,
+    other = \(xx) affine_polygon(xx, xx@vertices, A, o, xx@vertex_radius)
+  )
+  affine_finish(out, A, ...)
+}
+
 ## Arc ----
 S7::method(affine, ob_arc) <- function(x, A, o, ...) {
   if (affine_similar(A)) {

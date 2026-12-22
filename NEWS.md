@@ -3,6 +3,11 @@
 ## New features
 
 * New `ob_trapezoid()` draws trapezoids, the flowchart shape for a manual operation, from a center, the `width` of the bottom side, a `height`, and the angles inside its bottom corners (`left_angle` and `right_angle`, 60 degrees by default, as in TikZ's `trapezium`). The center is the middle of the line halfway up, so labels sit in the middle. New `ob_parallelogram()`, a trapezoid with `right_angle = 120`, draws the flowchart shape for input and output. Trapezoids can be labeled, rounded, placed, connected, rotated, rescaled, reflected, and intersected like other polygons.
+* New `ob_block_arrow()` draws block arrows (TikZ's `single arrow`), filled shapes for a flow or a step in a flowchart. Before it is turned by `angle`, an arrow points right and fills a box `width` long and `height` high, like a rectangle of that size; `head_length` and `shaft_height` set the head and shaft (both `height / 2` by default, a right angle at the tip). New `ob_double_arrow()`, a block arrow with `heads = 2`, has a head at each end (TikZ's `double arrow`).
+
+## Bug fixes
+
+* `intersection()` of a segment with a circle, an ellipse, or an arc failed ("argument is of length zero") when the segment's line missed the shape. It now returns no points.
 
 # ggdiagram 0.4.0 _2026-12-21_
 

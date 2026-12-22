@@ -101,6 +101,7 @@ Collate:
     'polygons.R'
     'star.R'
     'trapezoid.R'
+    'block_arrow.R'
     'function.R'
     'connect.R'
     'path_diagram.R'

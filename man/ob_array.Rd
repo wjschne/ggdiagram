@@ -40,6 +40,7 @@ column (e.g., X~1,2~).
 \code{ob_array} is an S7 generic with methods available for the following classes:
 
 \itemize{
+\item \code{ggdiagram::ob_block_arrow}
 \item \code{ggdiagram::ob_circle}
 \item \code{ggdiagram::ob_ellipse}
 \item \code{ggdiagram::ob_label}

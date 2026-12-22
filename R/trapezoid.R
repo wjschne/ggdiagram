@@ -48,8 +48,10 @@ trapezoid_top <- function(width, height, left_angle, right_angle) {
   o$dx[, 3] - o$dx[, 4]
 }
 
-#' Where rays from a point inside a convex polygon cross its edge
+#' Where rays from a point inside a polygon first cross its edge
 #'
+#' The polygon need not be convex: each ray stops at the first edge it
+#' meets.
 #' @param cx,cy the point the rays start from (inside the polygon)
 #' @param vx,vy the vertices, counterclockwise
 #' @param theta angles in degrees (numbers)
@@ -58,7 +60,7 @@ trapezoid_top <- function(width, height, left_angle, right_angle) {
 #'   at a vertex
 #' @keywords internal
 #' @noRd
-convex_ray <- function(cx, cy, vx, vy, theta) {
+polygon_ray <- function(cx, cy, vx, vy, theta) {
   k <- length(vx)
   ax <- vx - cx
   ay <- vy - cy
@@ -92,7 +94,7 @@ convex_ray <- function(cx, cy, vx, vy, theta) {
 #' @noRd
 trapezoid_ray <- function(s, theta) {
   v <- s@vertices
-  convex_ray(s@center@x, s@center@y, v@x, v@y, theta)
+  polygon_ray(s@center@x, s@center@y, v@x, v@y, theta)
 }
 
 #' Check the geometry of trapezoids

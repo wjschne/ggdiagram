@@ -89,6 +89,15 @@ test_that("intersection: point × segment — symmetric (segment × point)", {
   expect_equal(r1@x, r2@x, tolerance = 1e-10)
 })
 
+test_that("intersection: segments whose lines miss a curved shape give no points", {
+  # failed with "argument is of length zero" before 2026-12-21
+  s <- ob_segment(ob_point(0, 5), ob_point(1, 5))
+  expect_equal(intersection(s, ob_circle())@length, 0)
+  expect_equal(intersection(s, ob_ellipse(a = 2, b = 1))@length, 0)
+  expect_equal(intersection(s, ob_arc(start = 0, end = 180))@length, 0)
+  expect_equal(intersection(ob_point(double(0), double(0)), s)@length, 0)
+})
+
 # point-circle ----
 
 test_that("intersection: circle × point — point on circle returns point", {
