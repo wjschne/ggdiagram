@@ -3367,7 +3367,9 @@ path_eval_names <- function(quo, x = NULL) {
 #'
 #' Instead of names, any selector takes the keywords `"latent"`,
 #' `"observed"`, `"error nodes"`, and `"nodes"` (e.g.,
-#' `errors_of("observed")`, or `labels_of("latent")`). As in [restyle()],
+#' `errors_of("observed")`, or `labels_of("latent")`). `labels_of()` also
+#' takes the other keywords of [restyle()] for parts (e.g.,
+#' `labels_of("covariances")`, the same as `"covariance labels"`). As there,
 #' a keyword wins over a variable with the same name.
 #'
 #' Selectors that give variables or error nodes can be given to any
@@ -3503,6 +3505,7 @@ labels_of <- function(x) {
 #' @keywords internal
 #' @noRd
 path_selector_mask <- function(x) {
+  x_diagram <- x # the selectors have an argument `x` of their own
   error_nodes <- x@errors
   errors <- if (is.null(error_nodes)) character(0) else error_nodes@id
   error_lab <- if (is.null(x@error_labels)) character(0) else x@error_labels@id
@@ -3515,9 +3518,9 @@ path_selector_mask <- function(x) {
     "error nodes" = errors,
     nodes = c(vars, errors)
   )
-  expand_keywords <- function(v) {
+  expand_keywords <- function(v, keywords = node_keywords) {
     unique(unlist(lapply(v, \(i) {
-      if (i %in% names(node_keywords)) node_keywords[[i]] else i
+      if (i %in% names(keywords)) keywords[[i]] else i
     }), use.names = FALSE))
   }
   recipes <- x@recipes
@@ -3657,7 +3660,21 @@ path_selector_mask <- function(x) {
           "labels_of"
         )
       }
-      x <- expand_keywords(x)
+      # the keywords of restyle(), also those of connectors
+      node_ids <- path_node_ids(x_diagram)
+      x <- expand_keywords(x, c(
+        path_connector_keywords(x_diagram),
+        list(
+          latent = node_ids$latent,
+          observed = node_ids$observed,
+          "error nodes" = node_ids$errors,
+          "intercept nodes" = node_ids$intercepts,
+          nodes = unlist(node_ids, use.names = FALSE)
+        )
+      ))
+      if (length(x) == 0) {
+        return(character(0))
+      }
       # ids that are labels already (e.g., from variances_of(errors_of()))
       is_label <- endsWith(x, path_one_label)
       x[!is_label] <- paste0(x[!is_label], path_one_label)
@@ -3737,6 +3754,27 @@ path_select <- function(
   chosen
 }
 
+#' The connectors that keywords stand for, in `id` and in `labels_of()`
+#' @keywords internal
+#' @noRd
+path_connector_keywords <- function(x) {
+  recipes <- x@recipes
+  roles <- vapply(recipes, \(r) r$role, character(1))
+  first_var <- vapply(recipes, \(r) r$vars[1], character(1))
+  latent <- x@layout$id[x@layout$type == "latent"]
+  list(
+    paths = names(recipes)[roles %in% c("loading", "regression", "error")],
+    loadings = names(recipes)[roles == "loading"],
+    regressions = names(recipes)[roles == "regression"],
+    "error paths" = names(recipes)[roles == "error"],
+    intercepts = names(recipes)[roles == "intercept"],
+    variances = names(recipes)[roles == "variance"],
+    "latent variances" = names(recipes)[roles == "variance" & first_var %in% latent],
+    "observed variances" = names(recipes)[roles == "variance" & !(first_var %in% latent)],
+    covariances = names(recipes)[roles == "covariance"]
+  )
+}
+
 #' The ids that restyle() changes: ids as given, or the ids that keywords
 #' stand for. With `nodes` (in restyle()), variables and labels can be
 #' chosen too. With `omitting` (in omit()), the residual variances beside
@@ -3751,30 +3789,17 @@ path_restyle_ids <- function(
   call = rlang::caller_env()
 ) {
   recipes <- x@recipes
-  roles <- vapply(recipes, \(r) r$role, character(1))
-  first_var <- vapply(recipes, \(r) r$vars[1], character(1))
-  latent <- x@layout$id[x@layout$type == "latent"]
-  keywords <- list(
-    paths = names(recipes)[roles %in% c("loading", "regression", "error")],
-    loadings = names(recipes)[roles == "loading"],
-    regressions = names(recipes)[roles == "regression"],
-    "error paths" = names(recipes)[roles == "error"],
-    intercepts = names(recipes)[roles == "intercept"],
-    variances = names(recipes)[roles == "variance"],
-    "latent variances" = names(recipes)[roles == "variance" & first_var %in% latent],
-    "observed variances" = names(recipes)[roles == "variance" & !(first_var %in% latent)],
-    covariances = names(recipes)[roles == "covariance"]
-  )
+  keywords <- path_connector_keywords(x)
   node_ids <- path_node_ids(x)
   label_ids <- character(0)
   all_nodes <- unlist(node_ids, use.names = FALSE)
   error_lab <- if (is.null(x@error_labels)) character(0) else x@error_labels@id
   if (omitting) {
-    label_ids <- paste0(path_error_label_mark, error_lab)
+    label_ids <- paste0(path_error_label_mark, error_lab, recycle0 = TRUE)
     keywords <- c(keywords, list("error labels" = label_ids))
   }
   if (nodes) {
-    lab <- \(ids) paste0(path_label_mark, ids)
+    lab <- \(ids) paste0(path_label_mark, ids, recycle0 = TRUE)
     label_keywords <- list(
       "latent labels" = lab(node_ids$latent),
       "observed labels" = lab(node_ids$observed),
@@ -3785,7 +3810,7 @@ path_restyle_ids <- function(
       "intercept labels" = lab(keywords$intercepts),
       "variance labels" = lab(keywords$variances),
       "covariance labels" = lab(keywords$covariances),
-      "error labels" = paste0(path_error_label_mark, error_lab)
+      "error labels" = paste0(path_error_label_mark, error_lab, recycle0 = TRUE)
     )
     label_ids <- unique(unlist(label_keywords, use.names = FALSE))
     keywords <- c(keywords, list(
@@ -3812,7 +3837,8 @@ path_restyle_ids <- function(
   }
   out <- unlist(lapply(id, \(i) {
     if (i %in% names(keywords)) keywords[[i]] else one_label(i)
-  }), use.names = FALSE)
+  }), use.names = FALSE) %||%
+    character(0)
   # removing an error node removes its path (and so the node)
   if (omitting) {
     is_error <- out %in% node_ids$errors

@@ -2151,6 +2151,23 @@ test_that("selectors take the node keywords in place of names", {
   r <- restyle(de, labels_of("latent"), color = "red")
   expect_equal(r@latent@label@color, "red")
   expect_equal(pick(labels_of("error nodes")), pick("error labels"))
+  # ... and those of connectors, as in `id`
+  labels <- c(
+    paths = "path labels",
+    loadings = "loading labels",
+    variances = "variance labels",
+    observed = "observed labels"
+  )
+  for (k in names(labels)) {
+    expect_equal(pick(labels_of(k)), pick(labels[[k]]))
+  }
+  expect_length(pick(labels_of("latent variances")), 1)
+  # a keyword that stands for nothing here gives nothing
+  expect_length(pick(labels_of("covariances")), 0)
+  expect_equal(
+    restyle(de, labels_of("covariances"), color = "red"),
+    restyle(de, "covariance labels", color = "red")
+  )
   # keywords win over a variable with the same name
   d$observed <- d$x1
   m2 <- "F =~ observed + x2 + x3"
@@ -2167,6 +2184,11 @@ test_that("selectors take error nodes, which stand for their variables' residual
   pick <- function(id) path_select(de, rlang::enquo(id), nodes = TRUE)
   pick_omit <- function(id) path_select(de, rlang::enquo(id), omitting = TRUE)
   e1 <- "<error label>e_x1"
+  expect_equal(pick(labels_of("covariances")), pick("covariance labels"))
+  expect_equal(
+    restyle(de, labels_of("covariances"), color = "gray40"),
+    restyle(de, "covariance labels", color = "gray40")
+  )
   # what each selector chooses for an error node, in restyle() and omit()
   for (p in list(pick, pick_omit)) {
     expect_equal(p(variances_of(errors_of("x1"))), e1)

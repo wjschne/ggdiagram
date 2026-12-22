@@ -118,7 +118,9 @@ nodes \code{x}, as other selectors give them (e.g.,
 
 Instead of names, any selector takes the keywords \code{"latent"},
 \code{"observed"}, \code{"error nodes"}, and \code{"nodes"} (e.g.,
-\code{errors_of("observed")}, or \code{labels_of("latent")}). As in \code{\link[=restyle]{restyle()}},
+\code{errors_of("observed")}, or \code{labels_of("latent")}). \code{labels_of()} also
+takes the other keywords of \code{\link[=restyle]{restyle()}} for parts (e.g.,
+\code{labels_of("covariances")}, the same as \code{"covariance labels"}). As there,
 a keyword wins over a variable with the same name.
 
 Selectors that give variables or error nodes can be given to any

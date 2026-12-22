@@ -14,6 +14,7 @@
 ## Bug fixes
 
 * The `@bounding_box` of a turned `ob_ellipse()` now fits it. Before, its `angle` in degrees was read as radians, so `ob_ellipse(a = 2, b = 1, angle = 90)` had a box 2.53 wide instead of 2.
+* `labels_of()` takes the keywords for connectors, as `restyle()` does: `restyle(dg, labels_of("covariances"), color = "gray40")` is the same as `restyle(dg, "covariance labels", color = "gray40")`. Before, it took only the keywords for nodes, and others failed. A keyword for labels the diagram does not have (e.g., `"regression labels"` in a model without regressions) now changes nothing, as other keywords do, rather than failing.
 * Angles can be compared with numbers, which are read in the angle's unit, as in arithmetic: `degree(90) == 90` and `radian(1) < 2` are `TRUE`. Before, `==`, `<`, `<=`, `>`, and `>=` failed, and `!=` compared the number with the angle in turns, so `degree(90) != 90` was `TRUE`. Numbers combined or compared with a plain `ob_angle()` are read as turns, as `ob_angle(0.25)` is; before, arithmetic with them failed.
 * A `linetype` set on some of the circles or ellipses in an object (e.g., `x["a"]@linetype <- "dashed"`) no longer makes the plot fail. The others are drawn solid.
 * `intersection()` of a segment with a circle, an ellipse, or an arc failed ("argument is of length zero") when the segment's line missed the shape. It now returns no points.
