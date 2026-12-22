@@ -33,7 +33,7 @@ theme_set(
 )
 ```
 
-A polygon is a closed shape with straight sides. ggdiagram makes polygons from any set of points, and has functions for three special kinds: regular polygons (`ob_ngon()`), stars (`ob_star()`), and Reuleaux polygons (`ob_reuleaux()`), whose sides are arcs. Like other shapes, all of them can be labeled, rounded, placed, and connected.
+A polygon is a closed shape with straight sides. ggdiagram makes polygons from any set of points, and has functions for four special kinds: regular polygons (`ob_ngon()`), stars (`ob_star()`), trapezoids (`ob_trapezoid()` and `ob_parallelogram()`), and Reuleaux polygons (`ob_reuleaux()`), whose sides are arcs. Like other shapes, all of them can be labeled, rounded, placed, and connected.
 
 # Setup
 
@@ -179,6 +179,34 @@ bp +
   st +
   ob_segment(st@center, st@vertices[1:2], color = "white") +
   connect(ob_point(c(-4, 4), -3.5), st, color = "#A41E35")
+```
+
+# Trapezoids and parallelograms
+
+`ob_trapezoid()` makes a trapezoid from its center, the `width` of its bottom side, its `height`, and the angles inside its two bottom corners, `left_angle` and `right_angle` (60 degrees unless given). Angles under 90 lean the sides in, angles over 90 lean them out, and 90 makes a side upright. When the two angles add up to 180, the sides are parallel: `ob_parallelogram()` is a trapezoid with `right_angle = 120`, and the middle shape below is one. The center is the middle of the line halfway up, so a label sits in the middle, and `angle` turns the whole shape. In flowcharts, a parallelogram stands for input or output and a trapezoid for a manual step:
+
+```{r}
+#| label: fig-trapezoids
+#| fig-cap: A trapezoid, a parallelogram, and a right trapezoid, with arrows that meet their edges
+#| fig-alt: Three four-sided shapes stacked from top to bottom and joined by arrows; a gold trapezoid narrower at the top labeled Collect forms, a blue parallelogram leaning right labeled Enter data, and a red shape with an upright left side and a right side leaning out labeled Review.
+steps <- ob_trapezoid(
+  ob_point(0, c(2.5, 0, -2.5)),
+  width = 4,
+  height = 1.2,
+  left_angle = c(60, 60, 90),
+  right_angle = c(60, 120, 110),
+  label = ob_label(
+    c("Collect forms", "Enter data", "Review"),
+    color = "white",
+    fill = NA
+  ),
+  fill = c("#AD7422", "#2B748E", "#A41E35"),
+  color = NA
+)
+
+bp +
+  steps +
+  connect(steps[1:2], steps[2:3], color = "black")
 ```
 
 # Reuleaux polygons

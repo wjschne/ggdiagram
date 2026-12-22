@@ -1,5 +1,9 @@
 # ggdiagram (development version)
 
+## New features
+
+* New `ob_trapezoid()` draws trapezoids, the flowchart shape for a manual operation, from a center, the `width` of the bottom side, a `height`, and the angles inside its bottom corners (`left_angle` and `right_angle`, 60 degrees by default, as in TikZ's `trapezium`). The center is the middle of the line halfway up, so labels sit in the middle. New `ob_parallelogram()`, a trapezoid with `right_angle = 120`, draws the flowchart shape for input and output. Trapezoids can be labeled, rounded, placed, connected, rotated, rescaled, reflected, and intersected like other polygons.
+
 # ggdiagram 0.4.0 _2026-12-21_
 
 ## Breaking changes

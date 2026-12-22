@@ -49,6 +49,7 @@ column (e.g., X~1,2~).
 \item \code{ggdiagram::ob_rectangle}
 \item \code{ggdiagram::ob_reuleaux}
 \item \code{ggdiagram::ob_star}
+\item \code{ggdiagram::ob_trapezoid}
 }
 }
 

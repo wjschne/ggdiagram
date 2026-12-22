@@ -548,6 +548,34 @@ S7::method(affine, ob_ngon) <- affine_radial
 S7::method(affine, ob_star) <- affine_radial
 S7::method(affine, ob_reuleaux) <- affine_radial
 
+## Trapezoid ----
+# A rotation, a reflection, and one scale keep a trapezoid; a reflection
+# swaps its left and right sides and turns it half around, so that its
+# bottom stays the bottom. Other maps make a polygon.
+S7::method(affine, ob_trapezoid) <- function(x, A, o, ...) {
+  if (affine_similar(A)) {
+    k <- affine_scale(A)
+    x <- move_label(x, \(p) affine_point(p, A, o))
+    x@center <- affine_point(x@center, A, o)
+    x@width <- x@width * k
+    x@height <- x@height * k
+    th <- affine_direction(x@angle, A)
+    if (det(A) < 0) {
+      x <- trapezoid_mirror(x, th)
+    } else {
+      x@angle <- degree(th)
+    }
+    return(affine_finish(x, A, ...))
+  }
+  out <- affine_each(
+    x,
+    keep = \(xx) FALSE,
+    same = NULL,
+    other = \(xx) affine_polygon(xx, xx@vertices, A, o, xx@vertex_radius)
+  )
+  affine_finish(out, A, ...)
+}
+
 ## Arc ----
 S7::method(affine, ob_arc) <- function(x, A, o, ...) {
   if (affine_similar(A)) {

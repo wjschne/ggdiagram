@@ -241,6 +241,7 @@ S7::method(bind, S7::class_list) <- function(x, ...) {
     ob_reuleaux = ob_reuleaux,
     ob_segment = ob_segment,
     ob_star = ob_star,
+    ob_trapezoid = ob_trapezoid,
     ob_style = ob_style,
     ob_polar = ob_point,
     cli::cli_abort("{.fn bind} does not support {.cls {(.f)}} objects.")

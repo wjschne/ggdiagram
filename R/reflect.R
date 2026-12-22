@@ -233,6 +233,43 @@ S7::method(reflect, centerpoint) <- function(
   reflect_set(x, ...)
 }
 
+## Reflect trapezoid ----
+# The mirror image of a trapezoid's bottom runs right to left, so the image
+# is turned half around and its left and right angles swap, keeping the
+# bottom at the bottom.
+S7::method(reflect, ob_trapezoid) <- function(
+  x,
+  mirror = ob_line(xintercept = 0),
+  ...
+) {
+  m <- reflect_mirror(mirror)
+  mo <- m_object(m)
+  x@center <- reflect(x@center, mo)
+  x <- move_label(x, \(p) reflect(p, mo))
+  if (m$type == "point") {
+    # a point mirror turns the shape half around without mirroring it
+    x@angle <- reflect_angle(x@angle, m)
+  } else {
+    x <- trapezoid_mirror(x, c(reflect_angle(x@angle, m)) * 360)
+  }
+  x <- shade_mirror(x, m)
+  reflect_set(x, ...)
+}
+
+#' Turn a mirrored trapezoid so that its bottom stays the bottom
+#' @param th the direction (degrees) of the image of its bottom side
+#' @keywords internal
+#' @noRd
+trapezoid_mirror <- function(x, th) {
+  la <- x@left_angle
+  S7::set_props(
+    x,
+    angle = degree(th + 180),
+    left_angle = x@right_angle,
+    right_angle = la
+  )
+}
+
 ## Reflect label ----
 # A label moves with its center but keeps its angle, as in rotate().
 S7::method(reflect, ob_label) <- function(

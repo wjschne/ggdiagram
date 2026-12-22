@@ -54,6 +54,17 @@ test_that("polygons, regular polygons, stars, and Reuleaux polygons are drawn", 
   )
 })
 
+test_that("trapezoids and parallelograms are drawn", {
+  vis(
+    "trapezoids",
+    ggdiagram() +
+      ob_trapezoid(ob_point(0, 0), width = 3, height = 1, label = "trapezoid", fill = "gray90") +
+      ob_parallelogram(ob_point(4, 0), width = 3, height = 1, label = "parallelogram", fill = "lightblue") +
+      ob_trapezoid(ob_point(8, 0), width = 3, height = 1, left_angle = 90, right_angle = 120, vertex_radius = 0.1, fill = "wheat") +
+      ob_trapezoid(ob_point(11, 0), width = 2, height = 1, angle = 90, color = "firebrick", fill = "white")
+  )
+})
+
 test_that("arcs, wedges, and circular segments are drawn", {
   vis(
     "arcs",
