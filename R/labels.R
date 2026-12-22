@@ -150,7 +150,9 @@ label_outlines <- function(x) {
     x@pointer <- x@center
   }
   if (S7::S7_inherits(x, ob_reuleaux)) {
-    return(purrr::map(seq_len(x@length), \(i) xy_of(affine_outline(x[i]))))
+    # the outline it is drawn with
+    p <- get_tibble(x)
+    return(unname(purrr::map(split(p, p$group), \(d) cbind(x = d$x, y = d$y))))
   }
   if (S7::S7_inherits(x, ob_polygon)) {
     return(purrr::map(x@p, xy_of))

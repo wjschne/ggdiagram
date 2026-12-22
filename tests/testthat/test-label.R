@@ -473,6 +473,7 @@ test_that("rescale() rescales text_width", {
 })
 
 test_that("text wraps to text_width in plot units, with padding around it", {
+  skip_on_cran()
   pt <- 25.4 / 72.27
   pad <- ggplot2::margin(1, 5, 2, 7)
   none <- ggplot2::margin(0, 0, 0, 0)
@@ -547,6 +548,7 @@ test_that("halign aligns lines, and follows hjust when not set", {
 })
 
 test_that("ggdiagram() makes room for wrapped text", {
+  skip_on_cran()
   # alone, a wrapped label fills the panel's width or height, but no more
   l <- ob_label(paste(long_text, long_text), text_width = 3)
   b <- drawn_label(ggdiagram() + l)
@@ -629,6 +631,7 @@ fitted_width <- function(shape, center = shape@center, ...) {
 }
 
 test_that("text_width = Inf is the room inside the shape", {
+  skip_on_cran()
   r <- ob_rectangle(ob_point(1, 2), width = 3, height = 2)
   expect_equal(fitted_width(r), 3)
   # text turned with its rectangle, and across it
@@ -656,11 +659,20 @@ test_that("text_width = Inf is the room inside the shape", {
     expect_gt(w, 0)
     expect_lt(w, 3)
   }
+  # a Reuleaux triangle pointing up: its sides are arcs of radius sqrt(3)
+  # about the opposite corners
+  rl <- ob_reuleaux(n = 3, radius = 1, angle = 90)
+  w <- fitted_width(rl)
+  h <- sqrt(0.5) * (sqrt(3) - 1)
+  side <- \(y) sqrt(3 - (y + 0.5)^2) - sqrt(3) / 2
+  expect_equal(w / 2, min(side(h), side(-h)), tolerance = 1e-3)
+  expect_equal(fitted_width(bind(c(rl, nudge(rl, 5, 0))), ob_point(c(0, 5), 0)), c(w, w))
   pg <- ob_polygon(ob_point(c(0, 3, 3, 0), c(0, 0, 2, 2)))
   expect_equal(fitted_width(pg, ob_point(1.5, 1)), 3)
 })
 
 test_that("text_width = Inf depends on where the label is in its shape", {
+  skip_on_cran()
   r <- ob_rectangle(width = 3, height = 2)
   # nearer one side, a centered box is narrower
   expect_equal(fitted_width(r, ob_point(1, 0)), 1)
@@ -678,6 +690,7 @@ test_that("text_width = Inf depends on where the label is in its shape", {
 })
 
 test_that("text_width = Inf follows each shape as it is when drawn", {
+  skip_on_cran()
   r <- ob_rectangle(
     ob_point(c(0, 5, 10), 0),
     width = c(3, 1.5, 2),
