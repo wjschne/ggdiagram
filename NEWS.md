@@ -17,6 +17,10 @@
 * `label.padding` and `label.margin` keep their units. Before, they were read as points whatever their units, so `label.padding = ggplot2::margin(5, 5, 5, 5, "mm")` gave 5 points. Labels given these in other units now have the size asked for, which is larger for mm, cm, inches, and lines; for the old look, give the same numbers in points.
 * `ob_label()` now uses its `...`: `colour`, `label.colour`, and `text.colour` work as other spellings, and an unknown name (e.g., a misspelled argument) gives a warning, as in other constructors. Before, they were ignored. A `label` set with `redefault(ob_label, label = )` is now used, too.
 
+## Documentation and internal changes
+
+* The `@point_at()` function of `ob_reuleaux()` works out edge points directly instead of intersecting a segment and a circle for each, so `stretch()` and `slant()` of a Reuleaux polygon, which use 360 of them, take a fraction of a second instead of about 25 s. The points are the same. A missing angle now gives a missing point, as for `ob_ngon()`, rather than an error.
+
 ## Dependency changes
 
 * ggdiagram now imports polyclip, which draws the rounded corners. ggforce already required it, so nothing new is installed.

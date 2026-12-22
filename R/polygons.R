@@ -1474,9 +1474,20 @@ ob_reuleaux <- S7::new_class(
           if (!S7::S7_inherits(theta, ob_angle)) {
             theta <- degree(theta)
           }
-          s <- ob_segment(self@center, self@circumscribed@point_at(theta))
-          a <- self@arc_at(theta)@circle
-          intersection(s, a, ...)
+          # Each side is an arc about the point across from its middle, which
+          # is `radius` from the center (`w` is its direction). The edge
+          # point is where the ray from the center (direction `u`) meets it.
+          side <- c(self@central_angle)
+          i <- floor(c(theta - self@angle) / side)
+          w <- c(self@angle) + (i + 0.5) * side + 0.5
+          uw <- cospi(2 * (c(theta) - w))
+          side_radius <- 2 * cospi(side / 2)
+          r <- self@radius * (uw + sqrt(side_radius^2 - 1 + uw^2))
+          ob_point(
+            self@center@x + r * cospi(2 * c(theta)),
+            self@center@y + r * sinpi(2 * c(theta)),
+            ...
+          )
         }
       }
     )

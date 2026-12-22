@@ -1128,3 +1128,27 @@ test_that("ob_reuleaux() takes integer radii", {
   expect_equal(r@radius, 1:3)
   expect_equal(r@length, 3)
 })
+
+test_that("ob_reuleaux point_at is on the arcs of its sides", {
+  for (n in c(3L, 4L, 5L)) {
+    r <- ob_reuleaux(ob_point(1, 2), n = n, radius = 2, angle = 20)
+    th <- c(-100, 0, 33, 90, 200, 359)
+    p <- r@point_at(th)
+    # in the direction asked for
+    off <- (p - r@center)@theta@degree - th
+    expect_equal((off + 180) %% 360 - 180, rep(0, 6), tolerance = 1e-8)
+    # as far from the center of the side's arc as the arc is
+    a <- r@arc_at(th)
+    expect_equal(distance(p, a@center), a@radius)
+    # the corners
+    corners <- 20 + (seq_len(n) - 1) * 360 / n
+    expect_equal(distance(r@point_at(corners), r@center), rep(2, n))
+  }
+  # one angle for each shape, or for all of them
+  r <- ob_reuleaux(ob_point(0:1, 0), n = 3L, radius = c(1, 2), angle = 90)
+  expect_equal(r@point_at(90)@xy, ob_point(0:1, 1:2)@xy)
+  expect_equal(r@point_at(c(90, 270))@y, c(1, -2 * (sqrt(3) - 1)))
+  # a missing angle gives a missing point, and styles are kept
+  expect_equal(is.na(r[1]@point_at(c(0, NA))@x), c(FALSE, TRUE))
+  expect_equal(r[1]@point_at(0, color = "red")@color, "red")
+})
