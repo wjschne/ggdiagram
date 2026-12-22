@@ -159,6 +159,7 @@ articles:
       - articles/angles
       - articles/transformations
       - articles/automation
+      - articles/causal-flowcharts
       - articles/colors
       - articles/styles
       - articles/equations
