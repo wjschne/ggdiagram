@@ -481,7 +481,7 @@ S7::method(get_tibble_defaults, ob_star) <- function(x) {
 S7::method(as.geom, ob_star) <- function(x, ...) {
   gp <- as.geom(S7::super(x, has_style), ...)
   if (S7::S7_inherits(x@label, ob_label)) {
-    gp <- list(gp, as.geom(x@label))
+    gp <- list(gp, as.geom(x@label, label_shape = x))
   }
   gp
 }

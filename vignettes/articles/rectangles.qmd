@@ -124,6 +124,21 @@ ggdiagram(font_family = my_font, font_size = 14) +
   ob_rectangle(ob_point(7, 0), width = 3, height = 2, label = wrapped(step, halign = 1))
 ```
 
+With `text_width = Inf`, the label takes its width from its shape, so one label style serves boxes of any size. It works in circles, ellipses, and other closed shapes, too:
+
+```{r}
+#| label: fig-wrapfit
+#| fig-cap: Text wrapped to the room in each shape
+#| fig-alt: A wide box, a narrow box, and a circle, each with the text Send the revised form to the review committee wrapped to fit inside it.
+#| fig-height: 2.5
+filled <- redefault(ob_label, text_width = Inf, fill = NA)
+
+ggdiagram(font_family = my_font, font_size = 14) +
+  ob_rectangle(ob_point(0, 0), width = 4, height = 2.4, label = filled(step)) +
+  ob_rectangle(ob_point(3.75, 0), width = 2.5, height = 2.4, label = filled(step)) +
+  ob_circle(ob_point(7, 0), radius = 1.5, label = filled(step))
+```
+
 The width follows the plot, but the font size does not. If the figure is made smaller, the same text takes more lines, so check that it still fits its box.
 
 # Points and sides

@@ -619,3 +619,95 @@ test_that("ob_label() uses its `...`", {
   expect_equal(hi("a")@label, "a")
   expect_equal(ob_label()@label, "(0,0)")
 })
+
+# text_width = Inf ----
+# the width of the box a label with `text_width = Inf` gets in a shape
+fitted_width <- function(shape, center = shape@center, ...) {
+  shape@label <- ob_label(long_text, center, text_width = Inf, ...)
+  layers <- (ggplot2::ggplot() + shape)$layers
+  unlist(unname(purrr::map(layers, \(l) l$geom_params$box_width)))
+}
+
+test_that("text_width = Inf is the room inside the shape", {
+  r <- ob_rectangle(ob_point(1, 2), width = 3, height = 2)
+  expect_equal(fitted_width(r), 3)
+  # text turned with its rectangle, and across it
+  expect_equal(fitted_width(rotate(r, 30), angle = 30), 3)
+  expect_equal(fitted_width(r, angle = 90), 2)
+  # the square inside a circle, and the same for an ellipse
+  expect_equal(fitted_width(ob_circle(radius = 2)), 2 * sqrt(2), tolerance = 1e-3)
+  e <- ob_ellipse(a = 2, b = 1)
+  expect_equal(fitted_width(e), 2 * sqrt(2), tolerance = 1e-3)
+  expect_equal(fitted_width(e, angle = 90), sqrt(2), tolerance = 1e-3)
+  # a parallelogram's sides lean in by cot(60) over sqrt(0.5) of its height
+  expect_equal(
+    fitted_width(ob_parallelogram(width = 3, height = 1)),
+    3 - sqrt(0.5) / sqrt(3)
+  )
+  expect_equal(fitted_width(ob_cylinder(width = 2, height = 2)), 2, tolerance = 1e-6)
+  # a callout's body, wherever its pointer is
+  for (tip in list(ob_point(0, -3), ob_point(4, 0))) {
+    expect_equal(fitted_width(ob_callout(width = 2, height = 1, pointer = tip)), 2)
+  }
+  # the other closed shapes have room, inside their extent
+  for (s in list(ob_ngon(n = 6), ob_star(), ob_reuleaux(), ob_intercept(),
+    ob_block_arrow(), ob_cloud())) {
+    w <- fitted_width(s)
+    expect_gt(w, 0)
+    expect_lt(w, 3)
+  }
+  pg <- ob_polygon(ob_point(c(0, 3, 3, 0), c(0, 0, 2, 2)))
+  expect_equal(fitted_width(pg, ob_point(1.5, 1)), 3)
+})
+
+test_that("text_width = Inf depends on where the label is in its shape", {
+  r <- ob_rectangle(width = 3, height = 2)
+  # nearer one side, a centered box is narrower
+  expect_equal(fitted_width(r, ob_point(1, 0)), 1)
+  # text starting at the left side, or hanging from the top, has it all
+  expect_equal(fitted_width(r, r@west, hjust = 0), 3, tolerance = 1e-5)
+  expect_equal(fitted_width(r, r@east, hjust = 1), 3, tolerance = 1e-5)
+  expect_equal(fitted_width(r, r@north, vjust = 1), 3)
+  # outside the shape, on its own, or on a segment, it is not wrapped
+  expect_null(fitted_width(r, ob_point(0, 5)))
+  expect_null(fitted_width(r, ob_point(5, 0)))
+  geom_of <- \(x) class(as.geom(x)[[1]]$geom)[1]
+  expect_equal(geom_of(ob_label("a", text_width = Inf)), "GeomRichText")
+  s <- ob_segment(ob_point(), ob_point(1, 1), label = ob_label("a", text_width = Inf))
+  expect_no_error(ggplot2::ggplot_build(ggplot2::ggplot() + s))
+})
+
+test_that("text_width = Inf follows each shape as it is when drawn", {
+  r <- ob_rectangle(
+    ob_point(c(0, 5, 10), 0),
+    width = c(3, 1.5, 2),
+    height = 2,
+    label = ob_label(long_text, text_width = Inf)
+  )
+  widths <- \(x) unlist(unname(purrr::map((ggplot2::ggplot() + x)$layers, \(l) l$geom_params$box_width)))
+  expect_equal(widths(r), c(3, 1.5, 2))
+  expect_equal(widths(r[2]), 1.5)
+  expect_equal(widths(rescale(r, 2)), c(6, 3, 4))
+  r@width <- c(4, 4, 4)
+  expect_equal(unique(widths(r)), 4)
+  # beside a label with a width of its own, and one with none
+  b <- bind(c(
+    ob_rectangle(width = 3, height = 2, label = ob_label("a", text_width = Inf)),
+    ob_rectangle(x = 5, width = 3, height = 2, label = ob_label("b", text_width = 1)),
+    ob_rectangle(x = 10, width = 3, height = 2, label = "c")
+  ))
+  expect_equal(b@label@text_width, c(Inf, 1, NA))
+  p <- (ggplot2::ggplot() + b)$layers[-1]
+  expect_equal(unname(purrr::map_chr(p, \(l) class(l$geom)[1])), c("GeomLabelText", "GeomLabelText", "GeomRichText"))
+})
+
+test_that("the box of a label that fills its shape is as wide as the shape", {
+  r <- ob_rectangle(
+    width = 3,
+    height = 2,
+    label = ob_label(long_text, text_width = Inf, label.padding = ggplot2::margin(2, 9, 2, 9))
+  )
+  b <- drawn_label(ggdiagram() + r, layer = 2)
+  expect_equal(b$w, 3 * b$mm)
+  expect_gt(b$h, 0)
+})

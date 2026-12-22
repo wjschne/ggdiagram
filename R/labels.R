@@ -112,19 +112,141 @@ set_or_null <- function(x) {
 #' One label's grob, wrapped to a width
 #' @param text the label
 #' @param width the width of the text (without padding), a grid unit
+#' @param is_box is `width` that of the box, with its padding and margin?
 #' @param padding,margin grid units: top, right, bottom, left
 #' @param ... passed to `gridtext::textbox_grob()`
 #' @keywords internal
 #' @noRd
-wrapped_label_grob <- function(text, width, padding, margin, ...) {
+wrapped_label_grob <- function(text, width, padding, margin, is_box = FALSE, ...) {
+  if (!is_box) {
+    # textbox_grob()'s width includes the padding and margin
+    width <- width + padding[2] + padding[4] + margin[2] + margin[4]
+  }
   gridtext::textbox_grob(
     text,
-    # textbox_grob()'s width includes the padding and margin
-    width = width + padding[2] + padding[4] + margin[2] + margin[4],
+    width = width,
     padding = padding,
     margin = margin,
     ...
   )
+}
+
+#' The outline of each shape that holds a label
+#' @param x a shape
+#' @returns a list with one two-column matrix (x and y) for each shape, or
+#'   `NULL` when the shape has no closed outline
+#' @keywords internal
+#' @noRd
+label_outlines <- function(x) {
+  xy_of <- \(p) cbind(x = p@x, y = p@y)
+  if (S7::S7_inherits(x, ob_rectangle)) {
+    corners <- list(x@northeast, x@northwest, x@southwest, x@southeast)
+    cx <- do.call(cbind, purrr::map(corners, \(p) p@x))
+    cy <- do.call(cbind, purrr::map(corners, \(p) p@y))
+    return(purrr::map(seq_len(nrow(cx)), \(i) cbind(x = cx[i, ], y = cy[i, ])))
+  }
+  if (S7::S7_inherits(x, ob_callout)) {
+    # the body, without its pointer
+    x@pointer <- x@center
+  }
+  if (S7::S7_inherits(x, ob_reuleaux)) {
+    return(purrr::map(seq_len(x@length), \(i) xy_of(affine_outline(x[i]))))
+  }
+  if (S7::S7_inherits(x, ob_polygon)) {
+    return(purrr::map(x@p, xy_of))
+  }
+  if (!S7::prop_exists(x, "polygon")) {
+    return(NULL)
+  }
+  p <- x@polygon
+  if (S7::S7_inherits(p, ob_polygon)) {
+    return(purrr::map(p@p, xy_of))
+  }
+  unname(purrr::map(split(p, p$group), \(d) cbind(x = d$x, y = d$y)))
+}
+
+#' The width of the widest box for a label that fits inside an outline
+#'
+#' The box is placed as the label's is: around its point, by `hjust` and
+#' `vjust`, and turned by `angle`. Its height is `sqrt(0.5)` of the tallest
+#' that fits at the point, so that a circle gives its inscribed square, and
+#' an ellipse the box with the same proportions.
+#' @param xy the outline's points, a two-column matrix
+#' @param x,y the label's point
+#' @param angle degrees
+#' @returns the width, or `NA` when the point is not inside the outline
+#' @keywords internal
+#' @noRd
+label_room_width <- function(xy, x, y, angle = 0, hjust = 0.5, vjust = 0.5) {
+  # the outline from the label's point, with u along the text and v up it
+  dx <- xy[, 1] - x
+  dy <- xy[, 2] - y
+  u <- dx * cospi(angle / 180) + dy * sinpi(angle / 180)
+  v <- dy * cospi(angle / 180) - dx * sinpi(angle / 180)
+  eps <- 1e-6 * max(diff(range(u)), diff(range(v)))
+  nxt <- c(seq_along(u)[-1], 1)
+  u2 <- u[nxt]
+  v2 <- v[nxt]
+  # the nearest of `d` on each side of 0, as the size a box can have when
+  # the share `j` of it is on the negative side
+  size_between <- function(d, j) {
+    side <- function(d, share) {
+      if (share == 0) {
+        return(Inf)
+      }
+      d <- d[d > eps]
+      if (length(d) == 0) NA else min(d) / share
+    }
+    min(side(-d, j), side(d, 1 - j))
+  }
+
+  # where the line up through the point crosses the outline; for a point on
+  # the side of a shape, the line just inside it
+  u0 <- eps * sign(0.5 - hjust)
+  crosses <- (u <= u0) != (u2 <= u0)
+  at <- v + (u0 - u) / (u2 - u) * (v2 - v)
+  height <- sqrt(0.5) * size_between(at[crosses], vjust)
+  if (is.na(height)) {
+    return(NA_real_)
+  }
+
+  # the parts of the outline between the bottom and top of the box
+  low <- -vjust * height
+  high <- (1 - vjust) * height
+  t_at <- \(level) (level - v) / (v2 - v)
+  flat <- abs(v2 - v) < 1e-12
+  t1 <- ifelse(flat, 0, pmax(0, pmin(t_at(low), t_at(high))))
+  t2 <- ifelse(flat, 1, pmin(1, pmax(t_at(low), t_at(high))))
+  within <- ifelse(flat, v > low + eps & v < high - eps, t1 <= t2)
+  ends <- c((u + t1 * (u2 - u))[within], (u + t2 * (u2 - u))[within])
+  size_between(ends, hjust)
+}
+
+#' The width each label's box can have in its shape
+#' @param d the labels' drawing data
+#' @param shape the shape that holds them
+#' @keywords internal
+#' @noRd
+label_shape_widths <- function(d, shape) {
+  outlines <- label_outlines(shape)
+  n <- nrow(d)
+  if (length(outlines) == 0) {
+    return(rep(NA_real_, n))
+  }
+  col <- \(name, default) rep_len(d[[name]] %||% default, n)
+  angle <- as.numeric(col("angle", 0))
+  angle[is.na(angle)] <- 0
+  hjust <- purrr::map_dbl(col("hjust", 0.5), just_number)
+  vjust <- purrr::map_dbl(col("vjust", 0.5), just_number)
+  shape_of <- rep_len(seq_along(outlines), n)
+  purrr::map_dbl(seq_len(n), \(i) {
+    if (!is.infinite(d$text_width[i]) || is.na(d$label[i])) {
+      return(NA_real_)
+    }
+    label_room_width(
+      outlines[[shape_of[i]]], d$x[i], d$y[i], angle[i], hjust[i], vjust[i]
+    )
+  })
 }
 
 # The default aesthetics are ggtext::GeomRichText's, looked up when a plot is
@@ -132,7 +254,7 @@ wrapped_label_grob <- function(text, width, padding, margin, ...) {
 GeomLabelText <- ggplot2::ggproto(
   "GeomLabelText",
   ggtext::GeomRichText,
-  extra_params = c("na.rm", "text_width", "halign"),
+  extra_params = c("na.rm", "text_width", "halign", "box_width"),
   draw_panel = function(
     data,
     panel_params,
@@ -142,10 +264,13 @@ GeomLabelText <- ggplot2::ggproto(
     label.r = grid::unit(0.15, "lines"),
     text_width = NULL,
     halign = NULL,
+    # the width of the box, padding included, of a label that fills its shape
+    box_width = NULL,
     na.rm = FALSE
   ) {
     data <- coord$transform(data, panel_params)
-    text_width <- set_or_null(text_width)
+    is_box <- !is.null(set_or_null(box_width))
+    text_width <- set_or_null(if (is_box) box_width else text_width)
     halign <- set_or_null(halign)
     x_range <- panel_params$x.range
     if (!is.null(text_width) && !is.null(x_range)) {
@@ -187,6 +312,7 @@ GeomLabelText <- ggplot2::ggproto(
       rlang::inject(wrapped_label_grob(
         d$label,
         width = grid::unit(1, "npc"),
+        is_box = is_box,
         x = grid::unit(0.5, "npc"),
         y = grid::unit(0.5, "npc"),
         vp = grid::viewport(
@@ -211,14 +337,15 @@ GeomLabelText <- ggplot2::ggproto(
 #' `ggtext::geom_richtext()`, with `text_width` and `halign`
 #' @keywords internal
 #' @noRd
-geom_label_text <- function(..., text_width = NULL, halign = NULL) {
+geom_label_text <- function(..., text_width = NULL, halign = NULL, box_width = NULL) {
   layer <- ggtext::geom_richtext(...)
-  if (is.null(set_or_null(text_width)) && is.null(set_or_null(halign))) {
+  if (all(purrr::map_lgl(list(text_width, halign, box_width), \(v) is.null(set_or_null(v))))) {
     return(layer)
   }
   layer$geom <- GeomLabelText
   layer$geom_params$text_width <- text_width
   layer$geom_params$halign <- halign
+  layer$geom_params$box_width <- box_width
   layer
 }
 
@@ -354,7 +481,8 @@ lb_props <- list(
             "nudge_x",
             "nudge_y",
             "halign",
-            "text_width"
+            "text_width",
+            "box_width"
           ),
           required_aes = c("x", "y", "label"),
           omit_names = c("group", "position", "straight", "id"),
@@ -406,6 +534,12 @@ lb_props <- list(
 #'       text_width = 2.6,
 #'       halign = 0
 #'     )
+#'   )
+#' # Text wrapped to the room in its shape
+#' ggdiagram() +
+#'   ob_circle(
+#'     radius = 1.5,
+#'     label = ob_label("Send the form to the review committee", text_width = Inf)
 #'   )
 #' @template properties
 ob_label <- S7::new_class(
@@ -723,7 +857,9 @@ S7::method(get_tibble_defaults, ob_label) <- function(x) {
 }
 
 
-S7::method(as.geom, ob_label) <- function(x, ...) {
+# `label_shape` is the shape that holds the label, which a label with a
+# `text_width` of `Inf` fills
+S7::method(as.geom, ob_label) <- function(x, ..., label_shape = NULL) {
   overides <- get_non_empty_props(quiet_style(...))
   if ("size" %in% names(overides)) {
     overides$size <- overides$size / ggplot2::.pt
@@ -737,6 +873,12 @@ S7::method(as.geom, ob_label) <- function(x, ...) {
   # `label` column
   if (!("label" %in% names(d))) {
     return(list())
+  }
+  if (any(is.infinite(d[["text_width"]]))) {
+    if (!is.null(label_shape)) {
+      d$box_width <- label_shape_widths(d, label_shape)
+    }
+    d$text_width[is.infinite(d$text_width)] <- NA
   }
   d <- d[!is.na(d$label), , drop = FALSE]
   if (nrow(d) == 0) {
@@ -1046,7 +1188,7 @@ label_end_props <- list(
 # built, and widens the limits until each box fits.
 
 # columns of a label layer's data that carry what its box is measured with
-label_box_columns <- c("label_box_padding", "label_box_margin", "label_box_text_width")
+label_box_columns <- c("label_box_padding", "label_box_margin", "label_box_text_width", "label_box_width")
 
 #' The boxes (mm) of the labels in a plot's layers, measured on the current
 #' device, beside their points
@@ -1086,6 +1228,9 @@ label_boxes_mm <- function(data) {
     angle <- as.numeric(col("angle", 0))
     angle[is.na(angle)] <- 0
     text_width <- as.numeric(col("label_box_text_width", NA_real_))
+    box_width <- as.numeric(col("label_box_width", NA_real_))
+    is_box <- !is.na(box_width)
+    text_width[is_box] <- box_width[is_box]
     pad <- d$label_box_padding
     mar <- d$label_box_margin
     # width and height (mm) of a label's box, its text wrapped to `width` mm
@@ -1107,7 +1252,7 @@ label_boxes_mm <- function(data) {
       g <- if (is.na(width)) {
         do.call(gridtext::richtext_grob, args)
       } else {
-        do.call(wrapped_label_grob, c(args, list(width = grid::unit(width, "mm"))))
+        do.call(wrapped_label_grob, c(args, list(width = grid::unit(width, "mm"), is_box = is_box[i])))
       }
       c(
         grid::convertWidth(grid::grobWidth(g), "mm", valueOnly = TRUE),

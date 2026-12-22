@@ -222,6 +222,21 @@ test_that("labels wrap to a width and align", {
   )
 })
 
+test_that("labels wrap to the room in their shapes", {
+  l <- ob_label("Send the *revised* form to the **review** committee", text_width = Inf, fill = NA)
+  vis(
+    text_sized = TRUE,
+    "labels fitted to shapes",
+    ggdiagram() +
+      ob_rectangle(width = 3, height = 2, label = l) +
+      ob_circle(ob_point(3.5, 0), radius = 1.2, label = l) +
+      ob_parallelogram(ob_point(7, 0), width = 3.4, height = 1.6, label = l) +
+      ob_callout(ob_point(0, -3), width = 2.6, height = 1.6, pointer = ob_point(1.5, -5), label = l, fill = "gray90") +
+      ob_cloud(ob_point(3.5, -3), width = 3.2, height = 2.2, label = l, fill = "gray90") +
+      ob_ngon(ob_point(7, -3), n = 6, radius = 1.3, label = l, fill = "gray90")
+  )
+})
+
 test_that("connectors are cut back to the boxes of labels", {
   pad <- ggplot2::margin(4, 4, 4, 4)
   a <- ob_label("Start", fill = "lightblue", label.padding = pad)

@@ -33,7 +33,7 @@ S7::method(as.geom, centerpoint) <- function(x, ...) {
   gc <- as.geom(S7::super(x, has_style), ...)
 
   if (S7::S7_inherits(x@label, ob_label)) {
-    gl <- as.geom(x@label)
+    gl <- as.geom(x@label, label_shape = x)
     gc <- list(gc, gl)
   }
   gc

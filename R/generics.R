@@ -645,6 +645,7 @@ make_geom_helper <- function(d = NULL, aesthetics, user_overrides, ...) {
     d$label_box_padding <- d[["label.padding"]] %||% list(NULL)
     d$label_box_margin <- d[["label.margin"]] %||% list(NULL)
     d$label_box_text_width <- d[["text_width"]] %||% NA_real_
+    d$label_box_width <- d[["box_width"]] %||% NA_real_
     aesthetics@omit_names <- unique(c(aesthetics@omit_names, label_box_columns))
   }
   omit_names <- unique(

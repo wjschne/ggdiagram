@@ -92,7 +92,7 @@ ob_label(
 
 \item{halign}{Alignment of the lines of a label's text within its box: 0 (or \code{"left"}), 0.5 (or \code{"center"}), or 1 (or \code{"right"}). If not set, it follows \code{hjust}.}
 
-\item{text_width}{Width of a label's text in plot units. Longer text wraps to more lines, at spaces, and the padding is added around it. The font size does not depend on the size of the figure, so the same text takes more lines in a smaller figure. If not set (or \code{NA}), text is not wrapped. Not used by text set along a curve.}
+\item{text_width}{Width of a label's text in plot units. Longer text wraps to more lines, at spaces, and the padding is added around it. The font size does not depend on the size of the figure, so the same text takes more lines in a smaller figure. If not set (or \code{NA}), text is not wrapped. \code{Inf} makes the label of a shape as wide as the shape has room for: its box, with its padding and margin, is the widest that fits inside the outline around the label's position, at about 70\% (\code{sqrt(0.5)}) of the shape's height there. That is the whole width of a rectangle and the square inside a circle. For a turned shape, give the label the same \code{angle}. A label that is not inside a closed shape (e.g., on a segment or an arc, or on its own) is not wrapped by \code{Inf}. Not used by text set along a curve.}
 
 \item{style}{a style list}
 
@@ -138,6 +138,12 @@ ggdiagram() +
       text_width = 2.6,
       halign = 0
     )
+  )
+# Text wrapped to the room in its shape
+ggdiagram() +
+  ob_circle(
+    radius = 1.5,
+    label = ob_label("Send the form to the review committee", text_width = Inf)
   )
 }
 \section{Additional properties}{

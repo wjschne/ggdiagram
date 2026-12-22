@@ -595,7 +595,7 @@ S7::method(as.geom, ob_cylinder) <- function(x, ...) {
     gp <- c(gp, list(rim))
   }
   if (S7::S7_inherits(x@label, ob_label)) {
-    gp <- c(gp, list(as.geom(x@label)))
+    gp <- c(gp, list(as.geom(x@label, label_shape = x)))
   }
   gp
 }

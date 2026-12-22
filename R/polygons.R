@@ -482,7 +482,7 @@ S7::method(get_tibble_defaults, ob_polygon) <- function(x) {
 S7::method(as.geom, ob_polygon) <- function(x, ...) {
   gp <- as.geom(S7::super(x, has_style), ...)
   if (S7::S7_inherits(x@label, ob_label)) {
-    gl <- as.geom(x@label)
+    gl <- as.geom(x@label, label_shape = x)
     gp <- list(gp, gl)
   }
   gp
@@ -1025,7 +1025,7 @@ S7::method(get_tibble_defaults, ob_ngon) <- function(x) {
 S7::method(as.geom, ob_ngon) <- function(x, ...) {
   gp <- as.geom(S7::super(x, has_style), ...)
   if (S7::S7_inherits(x@label, ob_label)) {
-    gl <- as.geom(x@label)
+    gl <- as.geom(x@label, label_shape = x)
     gp <- list(gp, gl)
   }
   gp
@@ -1696,7 +1696,7 @@ S7::method(get_tibble_defaults, ob_reuleaux) <- function(x) {
 S7::method(as.geom, ob_reuleaux) <- function(x, ...) {
   gp <- as.geom(S7::super(x, has_style), ...)
   if (S7::S7_inherits(x@label, ob_label)) {
-    gl <- as.geom(x@label)
+    gl <- as.geom(x@label, label_shape = x)
     gp <- list(gp, gl)
   }
   gp

@@ -235,7 +235,7 @@ columns_compatible <- function(l) {
 #' @param vjust vertical justification. 0 means bottom aligned, 1 means top aligned, 0.5 means vertically centered
 #' @param linetype type of lines
 #' @param halign Alignment of the lines of a label's text within its box: 0 (or `"left"`), 0.5 (or `"center"`), or 1 (or `"right"`). If not set, it follows `hjust`.
-#' @param text_width Width of a label's text in plot units. Longer text wraps to more lines, at spaces, and the padding is added around it. The font size does not depend on the size of the figure, so the same text takes more lines in a smaller figure. If not set (or `NA`), text is not wrapped. Not used by text set along a curve.
+#' @param text_width Width of a label's text in plot units. Longer text wraps to more lines, at spaces, and the padding is added around it. The font size does not depend on the size of the figure, so the same text takes more lines in a smaller figure. If not set (or `NA`), text is not wrapped. `Inf` makes the label of a shape as wide as the shape has room for: its box, with its padding and margin, is the widest that fits inside the outline around the label's position, at about 70% (`sqrt(0.5)`) of the shape's height there. That is the whole width of a rectangle and the square inside a circle. For a turned shape, give the label the same `angle`. A label that is not inside a closed shape (e.g., on a segment or an arc, or on its own) is not wrapped by `Inf`. Not used by text set along a curve.
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> `colour`, `label.colour`,
 #'   `text.colour`, and `stroke_colour` as other spellings of the color
 #'   properties. Other names are ignored with a warning, so that a misspelled
