@@ -437,6 +437,9 @@ test_that("graphs are drawn", {
     heads = c(1, 1, 1, 1, 2),
     label = c(NA, NA, "again", NA, NA)
   )
+  crossed <- expand.grid(from = c("A", "B", "C"), to = c("X", "Y", "Z"))
+  crossed$label <- paste0(crossed$from, crossed$to)
+  vis("graph crossed labels", ggdiagram() + ob_graph(crossed))
   vis("graph loops direct", ggdiagram() + ob_graph(loops))
   vis("graph loops elbow", ggdiagram() + ob_graph(loops, route = "elbow", direction = "down"))
   vis(

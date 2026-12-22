@@ -118,6 +118,13 @@ name in \code{from} and \code{to}, and an \code{id} such as \code{"a -> a"}. It 
 of the node with the most room, and its label lies beyond it. To choose the
 side, set \code{where} to a direction, in a column of \code{edges} or with
 \code{restyle(dg, "a -> a", where = "below")}.
+
+The label of an arrow is in the middle of the arrow, unless it would cover
+another arrow, another label, a node, or an arrowhead. Then it slides
+along its arrow to the nearest place that covers less. The sizes of labels
+are estimated, so some can still touch in a crowded diagram. To choose the
+place, set \code{position} from 0 (the start of the arrow) to 1 (its end):
+\code{restyle(dg, "a -> b label", position = 0.3)}.
 }
 \section{Graphs from dagitty and ggdag}{
 \code{edges} can also be a graph made with dagitty (\code{dagitty::dagitty()}) or

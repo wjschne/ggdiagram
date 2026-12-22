@@ -768,3 +768,63 @@ test_that("the side, label, and style of a loop can be set", {
   expect_length(omit(dg, paths_from("a"))@recipes, 0)
   expect_equal(names(omit(dg, "a -> a")@recipes), "a -> b")
 })
+
+# labels of arrows ----
+
+test_that("labels stay in the middle when nothing is in the way", {
+  e <- data.frame(from = c("a", "b"), to = c("b", "c"), label = c("x", "y"))
+  dg <- ob_graph(e)
+  expect_equal(vapply(dg@recipes, \(r) r$position, 1), c("a -> b" = 0.5, "b -> c" = 0.5))
+  expect_equal(dg@edges@label@center@xy, midpoint(dg@edges)@xy)
+})
+
+test_that("labels slide along their arrows, off crossings", {
+  skip_on_cran()
+  # a -> d and b -> c cross in the middle
+  nodes <- data.frame(id = letters[1:4], x = c(0, 0, 6, 6), y = c(3, 0, 3, 0))
+  e <- data.frame(from = c("a", "b"), to = c("d", "c"), label = c("one", "two"))
+  dg <- ob_graph(e, nodes)
+  at <- dg@edges@label@center
+  expect_true(all(abs(at@x - 3) > 0.3))
+  # still on their arrows
+  expect_equal(at@y, c(3 - at@x[1] / 2, at@x[2] / 2), tolerance = 1e-5)
+  # an arrow with no label is kept clear of, too
+  e$label[2] <- NA
+  expect_gt(abs(ob_graph(e, nodes)@edges["a -> d"]@label@center@x - 3), 0.3)
+
+  # a position set by hand stays
+  set <- restyle(dg, "a -> d label", position = 0.5)
+  expect_equal(set@edges["a -> d"]@label@center@xy, cbind(x = 3, y = 1.5), ignore_attr = TRUE)
+  # with the other arrow gone, the label goes back to the middle
+  expect_equal(omit(dg, "b -> c")@recipes[["a -> d"]]$position, 0.5)
+  # and an arrow bent by hand is known where it goes
+  bent <- restyle(dg, "b -> c", arc_bend = 1)
+  expect_equal(bent@recipes[["a -> d"]]$position, 0.5)
+})
+
+test_that("a label that slides on a curved arrow is on the curve", {
+  skip_on_cran()
+  nodes <- data.frame(id = letters[1:4], x = c(0, 0, 6, 6), y = c(3, 0, 3, 0))
+  e <- data.frame(from = c("a", "b"), to = c("d", "c"), label = c("one", NA), heads = c(2, 1))
+  o <- ob_graph(e, nodes)@edges["a <-> d"]
+  expect_s7_class(o, ob_arc)
+  from_center <- o@label@center - o@center
+  expect_equal(from_center@r, o@radius, tolerance = 1e-5)
+})
+
+test_that("graph_label_positions() leaves loops and unknown ways alone", {
+  boxes <- data.frame(
+    id = c("a", "b"), x = c(0, 6), y = 0, width = 2, height = 1,
+    box_x = c(0, 6), box_y = 0
+  )
+  ways <- list(graph_arc(c(0, 0), c(6, 0), 0), NULL)
+  expect_equal(
+    graph_label_positions(boxes, c("a", "b"), c("b", "a"), ways, c("x", "y"), c(NA, NA)),
+    c(0.5, 0.5)
+  )
+  expect_equal(
+    graph_label_positions(boxes, c("a", "b"), c("b", "a"), ways, c("x", "y"), c(0.2, NA)),
+    c(0.2, 0.5)
+  )
+  expect_equal(graph_along(cbind(c(0, 1, 1), c(0, 0, 3)), c(0, 0.5, 1)), cbind(c(0, 1, 1), c(0, 1, 3)))
+})

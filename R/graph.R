@@ -586,7 +586,153 @@ graph_routes <- function(
     routes[[e]] <- list(loop = loop)
     ways[[e]] <- graph_loop_way(boxes[match(from[e], boxes$id), ], loop, route)
   }
+  # the points along each arrow, for `graph_label_positions()`
+  attr(routes, "ways") <- ways
   routes
+}
+
+# Labels of arrows ----
+
+#' The part of a line between the two nodes it joins
+#' @param p a two-column matrix of points
+#' @param boxes the boxes of the two nodes
+#' @returns a matrix, or `NULL` if nothing is left
+#' @keywords internal
+#' @noRd
+graph_between <- function(p, boxes) {
+  ends <- graph_ends(p, boxes)
+  # as in `graph_ends()`, nodes are the ellipses in their boxes
+  outside <- \(k) {
+    ((p[, 1] - boxes$box_x[k]) / boxes$width[k])^2 +
+      ((p[, 2] - boxes$box_y[k]) / boxes$height[k])^2 > 0.25
+  }
+  first <- which(outside(1))[1]
+  last <- utils::tail(which(outside(2)), 1)
+  if (is.na(first) || length(last) == 0 || first > last) {
+    return(NULL)
+  }
+  rbind(ends[1, ], p[first:last, , drop = FALSE], ends[2, ])
+}
+
+#' Points at positions from 0 to 1 along a line, by its length
+#' @keywords internal
+#' @noRd
+graph_along <- function(p, position) {
+  d <- c(0, cumsum(sqrt(rowSums(diff(p)^2))))
+  at <- \(v) stats::approx(d, v, position * d[length(d)], ties = "ordered")$y
+  cbind(at(p[, 1]), at(p[, 2]))
+}
+
+#' Where along its arrow each label goes
+#'
+#' In the middle, unless that covers another arrow, another label, a node, or
+#' the end of its own arrow. Then the label slides along its arrow to the
+#' nearest place that covers the least. Each label is placed three times, so
+#' that it takes account of where the others went. Sizes of labels are
+#' estimates.
+#' @param ways points along each arrow, or `NULL` where they are not known
+#' @param label the text of each arrow
+#' @param fixed position set for each label, or `NA`
+#' @returns positions, from 0 to 1; loops, whose labels lie beyond them, and
+#'   arrows with no text have 0.5
+#' @keywords internal
+#' @noRd
+graph_label_positions <- function(boxes, from, to, ways, label, fixed) {
+  n <- length(from)
+  position <- ifelse(is.na(fixed), 0.5, fixed)
+  size <- graph_label_size(label)
+  own <- from == to
+  lines <- lapply(seq_len(n), \(e) {
+    if (own[e] || is.null(ways[[e]])) {
+      return(ways[[e]])
+    }
+    graph_between(ways[[e]], boxes[match(c(from[e], to[e]), boxes$id), ])
+  })
+  known <- !vapply(lines, is.null, logical(1))
+  shown <- size[, 1] > 0 & known
+  movable <- which(shown & !own & is.na(fixed))
+  if (length(movable) == 0) {
+    return(position)
+  }
+
+  center <- matrix(NA_real_, n, 2)
+  for (e in which(shown)) {
+    center[e, ] <- if (own[e]) {
+      # a loop's label is beyond its top
+      p <- lines[[e]]
+      node <- graph_center(boxes, from[e])
+      out <- p[ceiling(nrow(p) / 2), ] - node
+      out <- out / sqrt(sum(out^2))
+      p[ceiling(nrow(p) / 2), ] + out * size[e, ] / 2
+    } else {
+      graph_along(lines[[e]], position[e])
+    }
+  }
+
+  # steps of 0.05, nearest the middle first
+  step <- seq(0.05, 0.35, by = 0.05)
+  tried <- c(0.5, 0.5 + rbind(-step, step))
+  # points close enough together that a label cannot fall between them
+  points <- lapply(lines, \(p) {
+    if (is.null(p)) p else graph_along(p, seq(0, 1, length.out = 200))
+  })
+  spots <- lapply(lines, \(p) if (is.null(p)) p else graph_along(p, tried))
+  covers <- function(e) {
+    half <- size[e, ] / 2
+    at <- spots[[e]]
+    # 1 where a line runs through the middle of the label, falling to 0 near
+    # its edge, because sizes are estimates
+    on_line <- \(p) {
+      off <- pmax(
+        abs(outer(at[, 1], p[, 1], `-`)) / half[1],
+        abs(outer(at[, 2], p[, 2], `-`)) / half[2]
+      )
+      pmin(pmax((0.9 - apply(off, 1, min)) / 0.4, 0), 1)
+    }
+    # how much of the label is on each box, as a share of the smaller one's
+    # width and height
+    on_box <- \(x, y, w, h) {
+      dx <- half[1] + w / 2 - abs(outer(at[, 1], x, `-`))
+      dy <- half[2] + h / 2 - abs(outer(at[, 2], y, `-`))
+      most <- rep(1, length(tried))
+      dx <- pmin(pmax(dx, 0) / outer(most, pmin(w, size[e, 1])), 1)
+      dy <- pmin(pmax(dy, 0) / outer(most, pmin(h, size[e, 2])), 1)
+      rowSums(matrix(dx * dy, nrow = length(tried)))
+    }
+    others <- setdiff(which(known), e)
+    fixed_cost <- rowSums(cbind(
+      0,
+      vapply(points[others], on_line, numeric(length(tried)))
+    )) +
+      6 * on_box(boxes$box_x, boxes$box_y, boxes$width, boxes$height) +
+      # its own end, and above all its head
+      on_line(lines[[e]][1, , drop = FALSE]) +
+      3 * on_line(lines[[e]][nrow(lines[[e]]), , drop = FALSE])
+    list(
+      fixed = fixed_cost,
+      on_labels = \(k) 3 * on_box(center[k, 1], center[k, 2], size[k, 1], size[k, 2])
+    )
+  }
+  costs <- lapply(movable, covers)
+  names(costs) <- movable
+  for (pass in 1:3) {
+    was <- position
+    for (e in movable) {
+      k <- setdiff(which(shown), e)
+      # each step from the middle costs a little
+      cost <- costs[[as.character(e)]]$fixed + abs(tried - 0.5)
+      if (length(k) > 0) {
+        cost <- cost + costs[[as.character(e)]]$on_labels(k)
+      }
+      best <- which.min(round(cost, 6))
+      position[e] <- tried[best]
+      center[e, ] <- spots[[e]][best, ]
+    }
+    if (identical(was, position)) {
+      break
+    }
+  }
+  position
 }
 
 # Arrows from a node to itself ----
@@ -1195,6 +1341,13 @@ graph_node_setter <- function(self, value) {
 #' side, set `where` to a direction, in a column of `edges` or with
 #' `restyle(dg, "a -> a", where = "below")`.
 #'
+#' The label of an arrow is in the middle of the arrow, unless it would cover
+#' another arrow, another label, a node, or an arrowhead. Then it slides
+#' along its arrow to the nearest place that covers less. The sizes of labels
+#' are estimated, so some can still touch in a crowded diagram. To choose the
+#' place, set `position` from 0 (the start of the arrow) to 1 (its end):
+#' `restyle(dg, "a -> b label", position = 0.3)`.
+#'
 #' # Graphs from dagitty and ggdag
 #'
 #' `edges` can also be a graph made with dagitty (`dagitty::dagitty()`) or
@@ -1409,6 +1562,7 @@ ob_graph <- S7::new_class(
         heads = edges$heads[e],
         back = back[e],
         route = NULL,
+        position = 0.5,
         settings = Filter(\(v) !(is.atomic(v) && all(is.na(v))), s),
         label_settings = list()
       )
@@ -1642,7 +1796,33 @@ graph_redraw <- function(
     where = lapply(unname(x@recipes), graph_loop_where, call = call),
     label = vapply(x@recipes, \(r) as.character(r$label), character(1), USE.NAMES = FALSE)
   )
-  rerouted <- !mapply(
+  ways <- attr(routes, "ways")
+  # the ways of arrows with settings of their own
+  for (e in seq_along(x@recipes)) {
+    set <- x@recipes[[e]]$settings
+    if (from[e] != to[e] && any(graph_way_settings %in% names(set))) {
+      bend <- if (identical(intersect(graph_way_settings, names(set)), "arc_bend")) {
+        set$arc_bend
+      }
+      ways[e] <- list(if (is.numeric(bend) && length(bend) == 1) {
+        graph_arc(graph_center(boxes, from[e]), graph_center(boxes, to[e]), bend)
+      })
+    }
+  }
+  positions <- graph_label_positions(
+    boxes,
+    unname(from),
+    unname(to),
+    ways,
+    vapply(x@recipes, \(r) as.character(r$label), character(1)),
+    vapply(x@recipes, \(r) {
+      # a label placed by hand stays
+      p <- r$label_settings$position
+      if (is.numeric(p) && length(p) == 1) p else NA_real_
+    }, numeric(1))
+  )
+  shifted <- vapply(x@recipes, \(r) r$position %||% 0.5, numeric(1)) != positions
+  rerouted <- shifted | !mapply(
     \(r, now) identical(r$route, now),
     x@recipes,
     routes
@@ -1665,6 +1845,7 @@ graph_redraw <- function(
   )
   for (e in redo) {
     x@recipes[[e]]$route <- routes[[match(e, names(x@recipes))]]
+    x@recipes[[e]]$position <- unname(positions[match(e, names(x@recipes))])
     r <- x@recipes[[e]]
     made <- graph_make_edge(r, e, bare[[r$from]], bare[[r$to]], s$edge, call, square = s$route == "elbow")
     was <- old[[e]]
@@ -1715,7 +1896,7 @@ graph_make_loop <- function(r, id, node, args, edge, square) {
   # an ordinary arrow of the same kind, for its look
   args <- args[setdiff(
     names(args),
-    c("where", "from", "to", "arc_bend", "route", "from_offset", "to_offset")
+    c("where", graph_way_settings)
   )]
   label <- args$label
   args$label <- character(0)
@@ -1791,6 +1972,11 @@ graph_round_corners <- function(p, args, edge) {
   p
 }
 
+#' Settings that give an arrow a way of its own
+#' @keywords internal
+#' @noRd
+graph_way_settings <- c("from", "to", "arc_bend", "route", "from_offset", "to_offset")
+
 #' Make one arrow of a diagram
 #' @param r its recipe
 #' @param from,to the nodes it joins, without style
@@ -1801,6 +1987,9 @@ graph_round_corners <- function(p, args, edge) {
 graph_make_edge <- function(r, id, from, to, edge, call = rlang::caller_env(), square = FALSE) {
   label <- if (is.na(r$label)) character(0) else path_label(r$label)
   if (S7::S7_inherits(label, ob_label)) {
+    if (r$position != 0.5) {
+      label@position <- r$position
+    }
     label <- path_set_label_props(label, r$label_settings, call)
   }
   args <- list(from = from, to = to, label = label, id = id)
@@ -1823,8 +2012,7 @@ graph_make_edge <- function(r, id, from, to, edge, call = rlang::caller_env(), s
     }
   }
   # a way of its own, given with restyle() or a column of `edges`, wins
-  own <- any(c("from", "to", "arc_bend", "route", "from_offset", "to_offset") %in%
-    names(r$settings))
+  own <- any(graph_way_settings %in% names(r$settings))
   if (own) {
     return(finish_graph_edge(rlang::exec(edge, !!!args), r, call))
   }
@@ -1865,6 +2053,13 @@ finish_graph_edge <- function(o, r, call) {
     if (!("length_fins" %in% names(r$settings)) && length(o@length_head) > 0) {
       o@length_fins <- o@length_head
     }
+  }
+  # `connect()` measures positions on an arc from center to center
+  if (
+    r$from != r$to && r$position != 0.5 && S7::S7_inherits(o, ob_arc) &&
+      S7::S7_inherits(o@label, ob_label)
+  ) {
+    o@label@center <- midpoint(o, position = r$position)
   }
   if (length(r$label_settings) > 0 && S7::S7_inherits(o@label, ob_label)) {
     o@label <- path_set_label_props(o@label, r$label_settings, call)
