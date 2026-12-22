@@ -290,6 +290,10 @@ circle with a black border, and a slice of an unset color drew none.
 a shape drawn with it ends with `default_outline()` (decided 2026-12-22 for
 the shapes that were new then). *Why:* a white cylinder on a pale background
 nearly vanished, while a rectangle given the same `fill` had a border.
+Exceptions: `ob_polygon`, `ob_ngon`, `ob_star`, `ob_intercept`, `ob_wedge`,
+and `ob_circular_segment` have no outline when `color` is not set. They were
+on CRAN before the rule, and an outline would change how existing diagrams
+look.
 
 **ARG-3: The same idea has the same name, and the same default, everywhere.**
 *Checked* for `id`: every exported constructor of a class with a style has
@@ -655,4 +659,6 @@ Found and resolved on 2026-12-21, in the release review of the functions exporte
 
 Resolved on 2026-12-22: 33 (DOC-6: the help pages of `reflect()`, `rotate()`, `rescale()`, `nudge()`, `place()`, and `connect()` now list their classes, with the new `generic_classes()`, recorded under DOC-6), and 34 (TEST-5: a snapshot of shadows was added; vdiffr's SVG engine does not draw patterns, which is recorded as an exception under TEST-5).
 
-Open: 35 (ARG-2c: `ob_polygon`, `ob_ngon`, `ob_star`, `ob_intercept`, `ob_wedge`, and `ob_circular_segment` have no outline when `color` is not set. They were on CRAN before the rule, and an outline would change how existing diagrams look).
+Resolved on 2026-12-22, later: 35 (ARG-2c: six older shapes have no outline when `color` is not set; accepted as an exception, recorded under ARG-2c).
+
+Open: none.
