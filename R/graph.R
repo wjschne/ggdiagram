@@ -1393,7 +1393,8 @@ graph_node_setter <- function(self, value) {
 #' @param edge a function that makes arrows, called with `from`, `to`,
 #'   `label`, and `id`, such as [connect()] or a [redefault()] of it
 #' @param node_label a function that makes the label of a node from its text.
-#'   The default wraps text to the room in the node.
+#'   The default wraps text to the room in the node. If the text of a node
+#'   does not fit inside it, there is a warning when the plot is drawn.
 #' @param node_sep,layer_sep the distance between the edges of neighboring
 #'   nodes in a layer (`node_sep`), and between neighboring layers
 #'   (`layer_sep`). Neighbors in a layer that are joined by a two-headed

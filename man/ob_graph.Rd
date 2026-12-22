@@ -56,7 +56,8 @@ are filled, and \code{"adjusted"} is a rectangle.}
 \code{label}, and \code{id}, such as \code{\link[=connect]{connect()}} or a \code{\link[=redefault]{redefault()}} of it}
 
 \item{node_label}{a function that makes the label of a node from its text.
-The default wraps text to the room in the node.}
+The default wraps text to the room in the node. If the text of a node
+does not fit inside it, there is a warning when the plot is drawn.}
 
 \item{node_sep, layer_sep}{the distance between the edges of neighboring
 nodes in a layer (\code{node_sep}), and between neighboring layers

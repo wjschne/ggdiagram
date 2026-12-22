@@ -790,3 +790,59 @@ test_that("offset connectors between shapes keep label_sloped", {
   expect_false(off(a, b, label_sloped = FALSE)@label_sloped)
   expect_true(off(a, b)@label_sloped)
 })
+
+test_that("text that does not fit inside its shape gives one warning when drawn", {
+  skip_on_cran()
+  # the warnings from drawing a plot
+  drawn <- function(p, size = 3) {
+    f <- withr::local_tempfile(fileext = ".pdf")
+    grDevices::pdf(f, size, size)
+    on.exit(grDevices::dev.off())
+    found <- character(0)
+    withCallingHandlers(
+      grid::grid.draw(p),
+      ggdiagram_label_overflow = \(w) {
+        found <<- c(found, cli::ansi_strip(conditionMessage(w)))
+        invokeRestart("muffleWarning")
+      }
+    )
+    gsub("\\s+", " ", found)
+  }
+  fill <- \(x, ...) ob_label(x, text_width = Inf, ...)
+  long <- "Send the <b>form</b><br>to the {review} committee"
+  tall <- ggdiagram() +
+    ob_rectangle(width = 2, height = 0.3, label = fill(long)) +
+    ob_circle(x = 3, label = fill("ok"))
+  w <- drawn(tall)
+  expect_length(w, 1)
+  expect_match(w, "1 shape does not fit inside it: \"Send the form to the {review} committee\"", fixed = TRUE)
+  expect_no_match(w, "ok")
+  # it depends on the size of the figure
+  expect_length(drawn(tall, 20), 0)
+  # one warning for all of the labels, and none left over for the next plot
+  two <- ob_rectangle(x = c(0, 3), width = 1, height = 0.3, label = fill(c("one two three", "four five six")))
+  expect_match(drawn(ggdiagram() + two), "2 shapes")
+  expect_length(drawn(ggdiagram() + ob_circle(label = fill("ok"))), 0)
+  # a word that is too wide
+  wide <- ob_ellipse(a = 1, b = 3, label = fill("Internationalization"))
+  expect_length(drawn(ggdiagram() + wide, 1.5), 1)
+  # labels that do not fill their shape are left alone
+  expect_length(drawn(ggdiagram() + ob_rectangle(width = 2, height = 0.3, label = ob_label(long, text_width = 1))), 0)
+  # nodes of a graph
+  g <- ob_graph(
+    data.frame(from = "a", to = "Uses far more words than the node has room for"),
+    node = redefault(ob_rectangle, width = 2, height = 0.5)
+  )
+  expect_match(drawn(ggdiagram() + g), "Uses far more words")
+})
+
+test_that("words_stick_out() compares words with an outline", {
+  square <- cbind(c(0, 4, 4, 0), c(0, 0, 4, 4))
+  word <- \(l, r, b, t) data.frame(left = l, right = r, bottom = b, top = t)
+  expect_false(words_stick_out(word(1, 3, 1, 2), square))
+  expect_true(words_stick_out(word(1, 5, 1, 2), square))
+  expect_true(words_stick_out(rbind(word(1, 3, 1, 2), word(1, 3, 3, 5)), square))
+  # a notch in the outline that reaches into a word
+  notched <- cbind(c(0, 4, 4, 2, 0), c(0, 0, 4, 1.5, 4))
+  expect_true(words_stick_out(word(0.5, 3.5, 1, 2), notched))
+})
