@@ -103,6 +103,18 @@ Ordered by value for the diagrams ggdiagram is used for (path diagrams, flowchar
 - [ ] **Magnified insets** (TikZ `spy` library).
 - Not planned: 3-D drawing, animations, and TikZ's domain libraries (circuits, mindmaps, calendars, chains), unless a use case appears.
 
+## 7. Needs seen in others' use
+
+From a search on 2026-12-22 of public comments (GitHub issues, Bluesky, blogs) and public code that uses ggdiagram. The evidence is a handful of people, mostly from August and September 2025, before many of the features in 0.4.0.
+
+- [ ] **Article on causal DAGs and flowcharts** (added 2026-12-22): no published article mentions DAGs, though three people drew DAGs or causal diagrams (<https://github.com/benjaminguinaudeau/daggr>, <https://github.com/tgerke/ggdiagram-dag>, <https://bsky.app/profile/andrew.heiss.phd/post/3lydcvkagck2j>). Show:
+  - defining, placing, and connecting shapes step by step, including `ob_array()` with a set position (<https://ito4303.sakura.ne.jp/posts/2025-08-26-ggdiagram/> used absolute positions because relative placement and arrays were unclear);
+  - `redefault()` to set node and arrow styles once (daggr and the diagram on Bluesky repeat or wrap the same settings for every node);
+  - filled labels as boxes that fit their text, joined with `connect()`.
+- [ ] **Diagrams from DAG objects** (added 2026-12-22): make editable nodes and arrows from a dagitty or ggdag object, or from an edge list. An edge list also gives a compact way to draw many edges, as daggr's `dag_edges()` does. Build on "General graph layouts" (section 6), and decide there whether this is a separate function.
+- [ ] **Shapes sized to their labels** (GitHub issue #4; added 2026-12-22): the half of the issue that `connect()` for labels did not solve. A label's box has no size in data units until the plot is drawn, so a filled `ob_label()` is the current answer. Decide whether that is enough (e.g., it cannot give several boxes one shared width), then reply on the issue, which is still open.
+- [ ] **Example of a diagram drawn over a data plot** (added 2026-12-22): a ggplot2 book leaves ggdiagram out as working "outside the ggplot2 paradigm" (<https://github.com/AnttiRask/ggplot2-extended-book>, `geoms.qmd`). Show objects added to an ordinary `ggplot()` with data, if no article does so prominently.
+
 ## Ideas / backlog
 
 - [ ] Long-term goal (added 2026-12-09): give ggdiagram most of the major features of TikZ. The survey of TikZ's features against ggdiagram's was done on 2026-12-09; the gaps are roadmap items in section 6.
