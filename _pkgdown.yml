@@ -6,6 +6,12 @@ template:
     base_font: {google: "Roboto Condensed"}
     heading_font: {google: "Roboto"}
     code_font: {google: "JetBrains Mono"}
+footer:
+  structure:
+    left: [developed_by, built_with]
+    right: [ai]
+  components:
+    ai: "Code and documentation drafted with AI assistance (Claude, Anthropic). Reviewed and edited by W. Joel Schneider."
 reference:
   - title: "Shapes"
     desc: "Functions for creating shape objects"
