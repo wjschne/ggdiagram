@@ -81,6 +81,17 @@
   other closed shape. If such text still does not fit inside its shape,
   there is a warning when the plot is drawn. Labels that use neither are
   drawn as before.
+- [`ob_label()`](https://wjschne.github.io/ggdiagram/reference/ob_label.md)
+  gains `same_width` and `same_height`: the boxes of its labels are all
+  as wide (or as tall) as the largest, so that a column of boxes lines
+  up ([\#4](https://github.com/wjschne/ggdiagram/issues/4)). For
+  example,
+  `ob_label(c("Start", "A much longer step"), center = ob_point(0, c(1, 0)), fill = "lightblue", same_width = TRUE)`.
+  The size is worked out when the plot is drawn, connectors end at the
+  edges of the boxes, and a label taken from the others (e.g., `x[1]`)
+  keeps the size it has among them. Labels made separately share a size
+  when they are bound with
+  [`bind()`](https://wjschne.github.io/ggdiagram/reference/bind.md).
 - New
   [`ob_graph()`](https://wjschne.github.io/ggdiagram/reference/ob_graph.md)
   draws a causal diagram, a flowchart, or a tree from a table of its
@@ -114,6 +125,15 @@
   placed automatically, or with `positions = "dag"` where the graph puts
   them. The default `node` now has these types (`"exposure"`,
   `"outcome"`, and `"adjusted"`) for tables of arrows, too.
+- New
+  [`check_diagram()`](https://wjschne.github.io/ggdiagram/reference/check_diagram.md)
+  lists the problems in a drawn diagram in words, for anyone who writes
+  a diagram without looking at each version of it, including AI
+  assistants. For a figure of a given size, it finds shapes that overlap
+  or hide others, text that does not fit its shape or is on another
+  shape, text, or arrow, arrows that run through shapes or are too short
+  to draw, and anything past the edge of the figure. `ignore` leaves out
+  chosen checks.
 - Objects in an `ob_shape_list` can be replaced by `id` or position
   (e.g., `l["b"]@fill <- "red"`).
 
@@ -260,6 +280,9 @@
 
 - ggdiagram now imports polyclip, which draws the rounded corners.
   ggforce already required it, so nothing new is installed.
+- ragg is now suggested.
+  [`check_diagram()`](https://wjschne.github.io/ggdiagram/reference/check_diagram.md)
+  measures text with it when it is installed.
 
 ## ggdiagram 0.4.0 *2026-12-21*
 

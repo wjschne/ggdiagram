@@ -75,6 +75,9 @@
 <span>  plot_point <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  position <span class="op">=</span> <span class="fl">0.5</span>,</span>
 <span>  spacing <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
+<span>  same_width <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  same_height <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  size_group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  alpha <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
 <span>  color <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
 <span>  family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
@@ -130,6 +133,14 @@
 
 <dt id="arg-spacing">spacing<a class="anchor" aria-label="anchor" href="#arg-spacing"></a></dt>
 <dd><p>letter spacing for labels used with ob_path and ob_bezier</p></dd>
+
+
+<dt id="arg-same-width-same-height">same_width, same_height<a class="anchor" aria-label="anchor" href="#arg-same-width-same-height"></a></dt>
+<dd><p>If <code>TRUE</code>, the boxes of the labels are all as wide (or as tall) as the largest of them, so that a column of boxes lines up. The size is worked out when the plot is drawn, connectors end at the edges of the boxes, and <code>halign</code> sets where the text goes in the extra width. A label taken from the others (e.g., <code>x[1]</code>) keeps the size it has among them. To give labels made separately the same size, bind them: <code>bind(list(a, b))</code>. Labels with a <code>text_width</code> are left as they are.</p></dd>
+
+
+<dt id="arg-size-group">size_group<a class="anchor" aria-label="anchor" href="#arg-size-group"></a></dt>
+<dd><p>The labels that each label shares its size with, set when labels are taken from an <code>ob_label</code> with <code>[</code>. It is not meant to be set by hand.</p></dd>
 
 
 <dt id="arg-alpha">alpha<a class="anchor" aria-label="anchor" href="#arg-alpha"></a></dt>
@@ -307,6 +318,15 @@ read, except those marked <em>Settable.</em></p>
 <span class="r-in"><span>    label <span class="op">=</span> <span class="fu">ob_label</span><span class="op">(</span><span class="st">"Send the form to the review committee"</span>, text_width <span class="op">=</span> <span class="cn">Inf</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="op">)</span></span></span>
 <span class="r-plt img"><img src="ob_label-4.svg" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="co"># Boxes with the same width</span></span></span>
+<span class="r-in"><span><span class="va">steps</span> <span class="op">&lt;-</span> <span class="fu">ob_label</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Start"</span>, <span class="st">"A much longer step"</span>, <span class="st">"Done"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  center <span class="op">=</span> <span class="fu"><a href="ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  fill <span class="op">=</span> <span class="st">"lightblue"</span>,</span></span>
+<span class="r-in"><span>  same_width <span class="op">=</span> <span class="cn">TRUE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="ggdiagram.html">ggdiagram</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="va">steps</span> <span class="op">+</span> <span class="fu"><a href="connect.html">connect</a></span><span class="op">(</span><span class="va">steps</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span>, <span class="va">steps</span><span class="op">[</span><span class="fl">2</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="ob_label-5.svg" alt="" width="700" height="433"></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

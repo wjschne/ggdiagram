@@ -143,6 +143,33 @@ The width follows the plot, but the font size does not. If the figure is
 made smaller, the same text takes more lines, so check that it still
 fits its box.
 
+When the box should follow its text instead, use a filled
+[`ob_label()`](https://wjschne.github.io/ggdiagram/reference/ob_label.md)
+without a rectangle. With `same_width = TRUE`, the boxes of its labels
+are all as wide as the widest (`same_height = TRUE` does the same for
+height):
+
+``` r
+
+steps <- ob_label(
+  c("Start", "Review by the committee", "Done"),
+  center = ob_point(0, c(3, 1.5, 0)),
+  fill = "#DEEFEC",
+  label.padding = 6,
+  same_width = TRUE
+)
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  steps +
+  connect(steps[1:2], steps[2:3], resect = 2)
+```
+
+![Three light blue boxes of equal width in a column, labeled Start,
+Review by the committee, and Done, joined from top to bottom by
+arrows.](rectangles_files/figure-html/fig-samewidth-1.png)
+
+Figure 5: Labels with boxes of the same width
+
 ## Points and sides
 
 A rectangle has named points at its center, its four corners, and the
@@ -165,7 +192,7 @@ north, northeast, east, southeast, south, southwest, west, and
 northwest, and a red point on its top edge at 60 degrees from the
 center.](rectangles_files/figure-html/fig-points-1.png)
 
-Figure 5: The named points of a rectangle, and the point at 60°
+Figure 6: The named points of a rectangle, and the point at 60°
 
 `@side` holds the four sides as
 [segments](https://wjschne.github.io/ggdiagram/articles/segments.md):
@@ -187,7 +214,7 @@ bp +
 ![The rectangle with its top side drawn as a thick red
 segment.](rectangles_files/figure-html/fig-side-1.png)
 
-Figure 6: The north side of a rectangle
+Figure 7: The north side of a rectangle
 
 ## Rounded corners and rotation
 
@@ -207,7 +234,7 @@ bp +
 and one tilted up 30 degrees below
 it.](rectangles_files/figure-html/fig-round-1.png)
 
-Figure 7: A rectangle with rounded corners, and the same rectangle
+Figure 8: A rectangle with rounded corners, and the same rectangle
 turned 30°
 
 Angles can differ from one rectangle to the next. Here 72 thin
@@ -234,7 +261,7 @@ ggdiagram() +
 from red through gold to blue around the
 circle.](rectangles_files/figure-html/fig-starburst-1.png)
 
-Figure 8: Many rectangles, each turned to its own angle
+Figure 9: Many rectangles, each turned to its own angle
 
 ## Fitting a rectangle around other shapes
 
@@ -262,7 +289,7 @@ bp +
 rounded corners, with the label Stage 1 just above the
 rectangle.](rectangles_files/figure-html/fig-fit-1.png)
 
-Figure 9: A labeled frame around a circle, a square, and a segment
+Figure 10: A labeled frame around a circle, a square, and a segment
 
 ## Placing and connecting rectangles
 
@@ -299,7 +326,7 @@ to its right; below Check is a box labeled Done with an arrow down to
 it, and an elbow arrow runs from the bottom of Start down and across to
 the left side of Done.](rectangles_files/figure-html/fig-connect-1.png)
 
-Figure 10: Boxes placed beside one another and connected, with an elbow
+Figure 11: Boxes placed beside one another and connected, with an elbow
 connector from the side of one to the top of another
 
 See the [Getting
@@ -344,7 +371,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 labeled Records in the middle, which has an arrow to a box labeled
 Report at the right.](rectangles_files/figure-html/fig-cylinder-1.png)
 
-Figure 11: A cylinder for stored data, connected to boxes
+Figure 12: A cylinder for stored data, connected to boxes
 
 ## Callouts
 
@@ -392,7 +419,7 @@ cream note above the first box reads Week 1 and points down to its top
 edge, and a blue ellipse above the second reads Week 12 and points down
 to its top edge.](rectangles_files/figure-html/fig-callout-1.png)
 
-Figure 12: Callouts pointing at the edges of two shapes
+Figure 13: Callouts pointing at the edges of two shapes
 
 Because `pointer` is a point of the diagram,
 [`place()`](https://wjschne.github.io/ggdiagram/reference/place.md)
@@ -446,7 +473,7 @@ Internet to a box labeled Server. Above the client, a cream cloud
 reading Is it up? trails three small bubbles down to the client
 box.](rectangles_files/figure-html/fig-cloud-1.png)
 
-Figure 13: A cloud between two boxes, and a cloud callout
+Figure 14: A cloud between two boxes, and a cloud callout
 
 A cloud’s edge follows its puffs, so connectors and
 [`intersection()`](https://wjschne.github.io/ggdiagram/reference/intersection.md)

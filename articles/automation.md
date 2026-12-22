@@ -569,6 +569,61 @@ Points on a shape, such as `bars@east`, carry the shape’s style, so the
 connectors are given a `color` of their own here; otherwise they would
 take the bars’ `color = NA` and not be drawn.
 
+## Checking a diagram
+
+A diagram made by a loop or from data is easy to get wrong in ways that
+show only when it is drawn.
+[`check_diagram()`](https://wjschne.github.io/ggdiagram/reference/check_diagram.md)
+lays a plot out for a figure of a given size and lists its problems in
+words:
+
+``` r
+
+box <- redefault(ob_rectangle, width = 2, height = 1)
+a <- box(label = "Start")
+b <- box(x = 3, label = "Review by the committee")
+d <- box(x = 6, label = "Done")
+
+p <- ggdiagram(font_family = my_font, font_size = 14) +
+  a + b + d +
+  connect(a, d)
+check_diagram(p, width = 6, height = 3)
+#> 2 problems in a figure of 6 x 3 inches
+#> * Text "Review by the committee" does not fit in its shape (text 49 x 5 mm, shape 35 x 17 mm).
+#> * Arrow from "Start" to "Done" runs through shape "Review by the committee".
+```
+
+Here, the text needs to wrap (with `text_width`), and the arrows should
+go through the middle step rather than past it:
+
+``` r
+
+b <- box(x = 3, label = ob_label("Review by the committee", text_width = Inf))
+
+p <- ggdiagram(font_family = my_font, font_size = 14) +
+  a + b + d +
+  connect(a, b, resect = 2) +
+  connect(b, d, resect = 2)
+check_diagram(p, width = 6, height = 3)
+#> No problems found in a figure of 6 x 3 inches
+p
+```
+
+![Three boxes in a row, labeled Start, Review by the committee (on two
+lines), and Done, with an arrow from each to the
+next.](automation_files/figure-html/fig-checked-1.png)
+
+Figure 11: The same diagram without its problems
+
+This is also a way for an AI assistant, which often cannot see the
+figure it writes code for, to find and fix its own mistakes. When an
+overlap is intended, leave its check out (e.g., `ignore = "overlap"`).
+Check a plot right after making it, because
+[`ggdiagram()`](https://wjschne.github.io/ggdiagram/reference/ggdiagram.md)
+sets the default font for the plots drawn after it.
+
+## Path diagrams
+
 For path diagrams of structural equation models, which ggdiagram was
 first made for,
 [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)

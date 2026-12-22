@@ -139,12 +139,8 @@
     <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
-<dl><dt id="arg-from">from<a class="anchor" aria-label="anchor" href="#arg-from"></a></dt>
-<dd><p>first shape object</p></dd>
-
-
-<dt id="arg-to">to<a class="anchor" aria-label="anchor" href="#arg-to"></a></dt>
-<dd><p>second shape object</p></dd>
+<dl><dt id="arg-from-to">from, to<a class="anchor" aria-label="anchor" href="#arg-from-to"></a></dt>
+<dd><p>the objects to connect, each of one of the classes under Methods</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -282,7 +278,12 @@ shapes, the <code><a href="ob_path.html">ob_path</a></code> left when it is cut 
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p><code>connect_elbow()</code> is <code>connect()</code> with <code>route = "hv"</code>.</p>
-<p>If <code>color</code> and <code>gradient</code> are not specified, the connector is drawn with a color gradient from the color of the <code>from</code> object to the color of the <code>to</code> object. The color of an object is its <code>color</code>, or its <code>fill</code> if <code>color</code> is <code>NA</code>, or black if both are <code>NA</code>. The color of a label is the line around its box (<code>label.color</code>), or black: its <code>color</code> is its text, and its <code>fill</code> a background. If the two colors are identical, no gradient is used and the connector has that color.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="methods">Methods<a class="anchor" aria-label="anchor" href="#methods"></a></h2>
+    <p><code>connect()</code> is an S7 generic with methods available for the following classes:</p><ul><li><p><code>from</code>: <code><a href="ob_arc.html">ob_arc</a></code>, <code><a href="ob_block_arrow.html">ob_block_arrow</a></code>, <code><a href="ob_brace.html">ob_brace</a></code>, <code><a href="ob_callout.html">ob_callout</a></code>, <code><a href="ob_circle.html">ob_circle</a></code>, <code><a href="ob_cloud.html">ob_cloud</a></code>, <code><a href="ob_cylinder.html">ob_cylinder</a></code>, <code><a href="ob_ellipse.html">ob_ellipse</a></code>, <code><a href="ob_function.html">ob_function</a></code>, <code><a href="ob_intercept.html">ob_intercept</a></code>, <code><a href="ob_label.html">ob_label</a></code>, <code><a href="ob_line.html">ob_line</a></code>, <code><a href="ob_ngon.html">ob_ngon</a></code>, <code><a href="ob_point.html">ob_point</a></code>, <code><a href="ob_point.html">ob_polar</a></code>, <code><a href="ob_polygon.html">ob_polygon</a></code>, <code><a href="ob_rectangle.html">ob_rectangle</a></code>, <code><a href="ob_reuleaux.html">ob_reuleaux</a></code>, <code><a href="ob_shape_list.html">ob_shape_list</a></code>, <code><a href="ob_star.html">ob_star</a></code>, <code><a href="ob_trapezoid.html">ob_trapezoid</a></code></p></li>
+<li><p><code>to</code>: <code><a href="ob_arc.html">ob_arc</a></code>, <code><a href="ob_block_arrow.html">ob_block_arrow</a></code>, <code><a href="ob_brace.html">ob_brace</a></code>, <code><a href="ob_callout.html">ob_callout</a></code>, <code><a href="ob_circle.html">ob_circle</a></code>, <code><a href="ob_cloud.html">ob_cloud</a></code>, <code><a href="ob_cylinder.html">ob_cylinder</a></code>, <code><a href="ob_ellipse.html">ob_ellipse</a></code>, <code><a href="ob_function.html">ob_function</a></code>, <code><a href="ob_intercept.html">ob_intercept</a></code>, <code><a href="ob_label.html">ob_label</a></code>, <code><a href="ob_line.html">ob_line</a></code>, <code><a href="ob_ngon.html">ob_ngon</a></code>, <code><a href="ob_point.html">ob_point</a></code>, <code><a href="ob_point.html">ob_polar</a></code>, <code><a href="ob_polygon.html">ob_polygon</a></code>, <code><a href="ob_rectangle.html">ob_rectangle</a></code>, <code><a href="ob_reuleaux.html">ob_reuleaux</a></code>, <code><a href="ob_star.html">ob_star</a></code>, <code><a href="ob_trapezoid.html">ob_trapezoid</a></code></p></li>
+</ul><p>If <code>color</code> and <code>gradient</code> are not specified, the connector is drawn with a color gradient from the color of the <code>from</code> object to the color of the <code>to</code> object. The color of an object is its <code>color</code>, or its <code>fill</code> if <code>color</code> is <code>NA</code>, or black if both are <code>NA</code>. The color of a label is the line around its box (<code>label.color</code>), or black: its <code>color</code> is its text, and its <code>fill</code> a background. If the two colors are identical, no gradient is used and the connector has that color.</p>
 <p>A connector from or to an <code><a href="ob_label.html">ob_label</a></code> runs to the label's point (its <code>center</code>, moved by <code>nudge_x</code> and <code>nudge_y</code>), and is cut back to the edge of the label's box when the plot is drawn, because the box has no size until then: its text, font, padding, and the size of the figure decide it. The labels are kept in the connector's <code>from_label</code> and <code>to_label</code>, so its <code>@p1</code> and <code>@p2</code>, and a label on it, are at the labels' points, and <code>resect</code> is measured from the box's edge. The cut follows the direction in which the connector leaves the label, as <code><a href="ggdiagram.html">ggdiagram()</a></code> draws it (with equal scales on both axes, as <code><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html" class="external-link">ggplot2::coord_equal()</a></code>).</p>
     </div>
 

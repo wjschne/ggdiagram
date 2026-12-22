@@ -229,11 +229,36 @@ Figure 4: Text wrapped to the room in each shape
 </div>
 </div>
 <p>The width follows the plot, but the font size does not. If the figure is made smaller, the same text takes more lines, so check that it still fits its box.</p>
+<p>When the box should follow its text instead, use a filled <code><a href="../reference/ob_label.html">ob_label()</a></code> without a rectangle. With <code>same_width = TRUE</code>, the boxes of its labels are all as wide as the widest (<code>same_height = TRUE</code> does the same for height):</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">steps</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_label.html">ob_label</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Start"</span>, <span class="st">"Review by the committee"</span>, <span class="st">"Done"</span><span class="op">)</span>,</span>
+<span>  center <span class="op">=</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">1.5</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  fill <span class="op">=</span> <span class="st">"#DEEFEC"</span>,</span>
+<span>  label.padding <span class="op">=</span> <span class="fl">6</span>,</span>
+<span>  same_width <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">16</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="va">steps</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/connect.html">connect</a></span><span class="op">(</span><span class="va">steps</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span>, <span class="va">steps</span><span class="op">[</span><span class="fl">2</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span>, resect <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div id="fig-samewidth" class="quarto-float quarto-figure quarto-figure-center" alt="Three light blue boxes of equal width in a column, labeled Start, Review by the committee, and Done, joined from top to bottom by arrows.">
+<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-samewidth-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="rectangles_files/figure-html/fig-samewidth-1.png" alt="Three light blue boxes of equal width in a column, labeled Start, Review by the committee, and Done, joined from top to bottom by arrows." width="576">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-samewidth-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 5: Labels with boxes of the same width
+</figcaption></figure>
+</div>
+</div>
+</div>
 </section><section class="section level2"><h2 id="points-and-sides">Points and sides<a class="anchor" aria-label="anchor" href="#points-and-sides"></a>
 </h2>
 <p>A rectangle has named points at its center, its four corners, and the middles of its four sides. <code>@point_at()</code> finds the point on its edge at any angle from the center:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">compass</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"center"</span>, <span class="st">"north"</span>, <span class="st">"northeast"</span>, <span class="st">"east"</span>, <span class="st">"southeast"</span>, <span class="st">"south"</span>, <span class="st">"southwest"</span>, <span class="st">"west"</span>, <span class="st">"northwest"</span><span class="op">)</span></span>
 <span><span class="va">pts</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bind.html">bind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">compass</span>, \<span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="fu">S7</span><span class="fu">::</span><span class="fu"><a href="https://rconsortium.github.io/S7/reference/prop.html" class="external-link">prop</a></span><span class="op">(</span><span class="va">r1</span>, <span class="va">n</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
@@ -247,14 +272,14 @@ Figure 4: Text wrapped to the room in each shape
 <img src="rectangles_files/figure-html/fig-points-1.png" alt="The rectangle with its nine named points marked and labeled center, north, northeast, east, southeast, south, southwest, west, and northwest, and a red point on its top edge at 60 degrees from the center." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-points-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 5: The named points of a rectangle, and the point at 60°
+Figure 6: The named points of a rectangle, and the point at 60°
 </figcaption></figure>
 </div>
 </div>
 </div>
 <p><code>@side</code> holds the four sides as <a href="segments.html">segments</a>:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">r1</span><span class="op">@</span><span class="va">side</span><span class="op">@</span><span class="va">north</span></span>
 <span><span class="co">#&gt; ── &lt;ob_segment&gt; </span></span>
 <span><span class="co">#&gt; # A tibble: 1 × 7</span></span>
@@ -271,7 +296,7 @@ Figure 5: The named points of a rectangle, and the point at 60°
 <img src="rectangles_files/figure-html/fig-side-1.png" alt="The rectangle with its top side drawn as a thick red segment." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-side-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 6: The north side of a rectangle
+Figure 7: The north side of a rectangle
 </figcaption></figure>
 </div>
 </div>
@@ -280,7 +305,7 @@ Figure 6: The north side of a rectangle
 </h2>
 <p><code>vertex_radius</code> rounds the corners. It can be a <code><a href="https://rdrr.io/r/grid/unit.html" class="external-link">unit()</a></code> (e.g., <code>unit(3, "mm")</code>) or a number in plot units. Rounding does not move the corner points. <code>angle</code> turns a rectangle about its center:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bp</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/ob_rectangle.html">ob_rectangle</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">2</span><span class="op">)</span>, width <span class="op">=</span> <span class="fl">5</span>, height <span class="op">=</span> <span class="fl">1.5</span>, vertex_radius <span class="op">=</span> <span class="fl">0.4</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/ob_rectangle.html">ob_rectangle</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">0</span>, <span class="op">-</span><span class="fl">1.5</span><span class="op">)</span>, width <span class="op">=</span> <span class="fl">5</span>, height <span class="op">=</span> <span class="fl">1.5</span>, vertex_radius <span class="op">=</span> <span class="fl">0.4</span>, angle <span class="op">=</span> <span class="fl">30</span><span class="op">)</span></span></code></pre></div>
@@ -290,14 +315,14 @@ Figure 6: The north side of a rectangle
 <img src="rectangles_files/figure-html/fig-round-1.png" alt="Two rectangles with rounded corners, one level at the top of the plot and one tilted up 30 degrees below it." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-round-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 7: A rectangle with rounded corners, and the same rectangle turned 30°
+Figure 8: A rectangle with rounded corners, and the same rectangle turned 30°
 </figcaption></figure>
 </div>
 </div>
 </div>
 <p>Angles can differ from one rectangle to the next. Here 72 thin rectangles, each turned to point away from the center, make a starburst:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">th</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">355</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">hole</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">len</span> <span class="op">&lt;-</span> <span class="fl">4</span> <span class="op">-</span> <span class="va">hole</span></span>
@@ -317,7 +342,7 @@ Figure 7: A rectangle with rounded corners, and the same rectangle turned 30°
 <img src="rectangles_files/figure-html/fig-starburst-1.png" alt="Seventy-two thin bars radiating from a hole in the center, shading from red through gold to blue around the circle." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-starburst-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 8: Many rectangles, each turned to its own angle
+Figure 9: Many rectangles, each turned to its own angle
 </figcaption></figure>
 </div>
 </div>
@@ -326,7 +351,7 @@ Figure 8: Many rectangles, each turned to its own angle
 </h2>
 <p>With <code>fit</code>, a rectangle is drawn around other shapes: one shape, a list of shapes, or an <code>ob_shape_list</code>. It is their bounding box with <code>fit_sep</code> (0.25 by default) added on every side, so it sets the center, width, and height. This is how to frame a group:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">group</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="op">-</span><span class="fl">2</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span>, radius <span class="op">=</span> <span class="fl">0.75</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="../reference/ob_rectangle.html">ob_rectangle</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">1.5</span>, <span class="fl">0</span><span class="op">)</span>, width <span class="op">=</span> <span class="fl">1.5</span>, height <span class="op">=</span> <span class="fl">1.5</span><span class="op">)</span>,</span>
@@ -344,7 +369,7 @@ Figure 8: Many rectangles, each turned to its own angle
 <img src="rectangles_files/figure-html/fig-fit-1.png" alt="A circle, a square, and a short segment inside a rectangle with rounded corners, with the label Stage 1 just above the rectangle." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fit-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 9: A labeled frame around a circle, a square, and a segment
+Figure 10: A labeled frame around a circle, a square, and a segment
 </figcaption></figure>
 </div>
 </div>
@@ -353,7 +378,7 @@ Figure 9: A labeled frame around a circle, a square, and a segment
 </h2>
 <p><code><a href="../reference/place.html">place()</a></code> puts a rectangle beside another, and <code><a href="../reference/connect.html">connect()</a></code> draws arrows between them from edge to edge. To join particular sides, connect their named points; <code>route</code> makes elbow connectors. <code><a href="../reference/redefault.html">redefault()</a></code> makes a version of <code><a href="../reference/ob_rectangle.html">ob_rectangle()</a></code> with new defaults, so every box has the same size and corners:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># a rectangle function with our defaults</span></span>
 <span><span class="va">box</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/redefault.html">redefault</a></span><span class="op">(</span><span class="va">ob_rectangle</span>, width <span class="op">=</span> <span class="fl">2.4</span>, height <span class="op">=</span> <span class="fl">1.2</span>, vertex_radius <span class="op">=</span> <span class="fl">0.15</span><span class="op">)</span></span>
 <span></span>
@@ -374,7 +399,7 @@ Figure 9: A labeled frame around a circle, a square, and a segment
 <img src="rectangles_files/figure-html/fig-connect-1.png" alt="A box labeled Start at the left with an arrow to a box labeled Check to its right; below Check is a box labeled Done with an arrow down to it, and an elbow arrow runs from the bottom of Start down and across to the left side of Done." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-connect-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 10: Boxes placed beside one another and connected, with an elbow connector from the side of one to the top of another
+Figure 11: Boxes placed beside one another and connected, with an elbow connector from the side of one to the top of another
 </figcaption></figure>
 </div>
 </div>
@@ -384,7 +409,7 @@ Figure 10: Boxes placed beside one another and connected, with an elbow connect
 </h2>
 <p>In flowcharts, a cylinder stands for a database or stored data. <code><a href="../reference/ob_cylinder.html">ob_cylinder()</a></code> fits one in a box <code>width</code> wide and <code>height</code> high, as a rectangle of that size would be, with elliptical ends <code>cap_height</code> deep (a quarter of the width unless given). The front rim of the top is drawn in the cylinder’s <code>color</code>, and <code>angle</code> turns the whole shape. <code><a href="../reference/connect.html">connect()</a></code> and <code><a href="../reference/place.html">place()</a></code> treat cylinders as they treat boxes:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">records</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_cylinder.html">ob_cylinder</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>,</span>
 <span>  width <span class="op">=</span> <span class="fl">1.8</span>,</span>
@@ -409,7 +434,7 @@ Figure 10: Boxes placed beside one another and connected, with an elbow connect
 <img src="rectangles_files/figure-html/fig-cylinder-1.png" alt="A box labeled Collect at the left with an arrow to a blue cylinder labeled Records in the middle, which has an arrow to a box labeled Report at the right." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cylinder-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 11: A cylinder for stored data, connected to boxes
+Figure 12: A cylinder for stored data, connected to boxes
 </figcaption></figure>
 </div>
 </div>
@@ -418,7 +443,7 @@ Figure 11: A cylinder for stored data, connected to boxes
 </h2>
 <p>A callout is a box with a pointer, for a note about part of a diagram. <code><a href="../reference/ob_callout.html">ob_callout()</a></code> makes the box from its <code>center</code>, <code>width</code>, and <code>height</code>, and the pointer from <code>pointer</code>, the point its tip touches. The pointer leaves the box where the line from the center to the tip crosses its edge. <code>type = "ellipse"</code> makes a speech-bubble ellipse instead, and <code>vertex_radius</code> rounds the box’s corners but not the tip:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pre</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/box.html" class="external-link">box</a></span><span class="op">(</span>center <span class="op">=</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="op">-</span><span class="fl">2</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span>, label <span class="op">=</span> <span class="st">"Pretest"</span>, color <span class="op">=</span> <span class="st">"black"</span><span class="op">)</span></span>
 <span><span class="va">post</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/box.html" class="external-link">box</a></span><span class="op">(</span>center <span class="op">=</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">2</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span>, label <span class="op">=</span> <span class="st">"Posttest"</span>, color <span class="op">=</span> <span class="st">"black"</span><span class="op">)</span></span>
 <span></span>
@@ -452,7 +477,7 @@ Figure 11: A cylinder for stored data, connected to boxes
 <img src="rectangles_files/figure-html/fig-callout-1.png" alt="Two boxes labeled Pretest and Posttest joined by an arrow; a rounded cream note above the first box reads Week 1 and points down to its top edge, and a blue ellipse above the second reads Week 12 and points down to its top edge." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-callout-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 12: Callouts pointing at the edges of two shapes
+Figure 13: Callouts pointing at the edges of two shapes
 </figcaption></figure>
 </div>
 </div>
@@ -462,7 +487,7 @@ Figure 12: Callouts pointing at the edges of two shapes
 </h2>
 <p><code><a href="../reference/ob_cloud.html">ob_cloud()</a></code> draws a cloud that fills a <code>width</code> by <code>height</code> box, for a network, an idea, or anything not yet pinned down. Its <code>puffs</code> (default 10) are arcs of <code>puff_arc</code> degrees (default 135); larger arcs make rounder puffs. A callout with <code>type = "cloud"</code> is a thought bubble, its pointer a trail of shrinking <code>bubbles</code>:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">client</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/box.html" class="external-link">box</a></span><span class="op">(</span>center <span class="op">=</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="op">-</span><span class="fl">4</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span>, label <span class="op">=</span> <span class="st">"Client"</span>, color <span class="op">=</span> <span class="st">"black"</span><span class="op">)</span></span>
 <span><span class="va">web</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_cloud.html">ob_cloud</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">0</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span>,</span>
@@ -496,7 +521,7 @@ Figure 12: Callouts pointing at the edges of two shapes
 <img src="rectangles_files/figure-html/fig-cloud-1.png" alt="A box labeled Client connects by arrows through a blue cloud labeled Internet to a box labeled Server. Above the client, a cream cloud reading Is it up? trails three small bubbles down to the client box." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cloud-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 13: A cloud between two boxes, and a cloud callout
+Figure 14: A cloud between two boxes, and a cloud callout
 </figcaption></figure>
 </div>
 </div>

@@ -587,8 +587,52 @@ Figure 10: A project timeline, with each phase’s bar placed and sized by its 
 </div>
 </div>
 <p>Points on a shape, such as <code>bars@east</code>, carry the shape’s style, so the connectors are given a <code>color</code> of their own here; otherwise they would take the bars’ <code>color = NA</code> and not be drawn.</p>
+</section></section><section class="section level2"><h2 id="checking-a-diagram">Checking a diagram<a class="anchor" aria-label="anchor" href="#checking-a-diagram"></a>
+</h2>
+<p>A diagram made by a loop or from data is easy to get wrong in ways that show only when it is drawn. <code><a href="../reference/check_diagram.html">check_diagram()</a></code> lays a plot out for a figure of a given size and lists its problems in words:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">box</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/redefault.html">redefault</a></span><span class="op">(</span><span class="va">ob_rectangle</span>, width <span class="op">=</span> <span class="fl">2</span>, height <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/box.html" class="external-link">box</a></span><span class="op">(</span>label <span class="op">=</span> <span class="st">"Start"</span><span class="op">)</span></span>
+<span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/box.html" class="external-link">box</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fl">3</span>, label <span class="op">=</span> <span class="st">"Review by the committee"</span><span class="op">)</span></span>
+<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/box.html" class="external-link">box</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fl">6</span>, label <span class="op">=</span> <span class="st">"Done"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">14</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="va">a</span> <span class="op">+</span> <span class="va">b</span> <span class="op">+</span> <span class="va">d</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/connect.html">connect</a></span><span class="op">(</span><span class="va">a</span>, <span class="va">d</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/check_diagram.html">check_diagram</a></span><span class="op">(</span><span class="va">p</span>, width <span class="op">=</span> <span class="fl">6</span>, height <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="co">#&gt; 2 problems in a figure of 6 x 3 inches</span></span>
+<span><span class="co">#&gt; * Text "Review by the committee" does not fit in its shape (text 49 x 5 mm, shape 35 x 17 mm).</span></span>
+<span><span class="co">#&gt; * Arrow from "Start" to "Done" runs through shape "Review by the committee".</span></span></code></pre></div>
+</div>
+<p>Here, the text needs to wrap (with <code>text_width</code>), and the arrows should go through the middle step rather than past it:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/box.html" class="external-link">box</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fl">3</span>, label <span class="op">=</span> <span class="fu"><a href="../reference/ob_label.html">ob_label</a></span><span class="op">(</span><span class="st">"Review by the committee"</span>, text_width <span class="op">=</span> <span class="cn">Inf</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">14</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="va">a</span> <span class="op">+</span> <span class="va">b</span> <span class="op">+</span> <span class="va">d</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/connect.html">connect</a></span><span class="op">(</span><span class="va">a</span>, <span class="va">b</span>, resect <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/connect.html">connect</a></span><span class="op">(</span><span class="va">b</span>, <span class="va">d</span>, resect <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/check_diagram.html">check_diagram</a></span><span class="op">(</span><span class="va">p</span>, width <span class="op">=</span> <span class="fl">6</span>, height <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="co">#&gt; No problems found in a figure of 6 x 3 inches</span></span>
+<span><span class="va">p</span></span></code></pre></div>
+<div class="cell-output-display">
+<div id="fig-checked" class="quarto-float quarto-figure quarto-figure-center" alt="Three boxes in a row, labeled Start, Review by the committee (on two lines), and Done, with an arrow from each to the next.">
+<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-checked-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="automation_files/figure-html/fig-checked-1.png" alt="Three boxes in a row, labeled Start, Review by the committee (on two lines), and Done, with an arrow from each to the next." width="576">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-checked-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 11: The same diagram without its problems
+</figcaption></figure>
+</div>
+</div>
+</div>
+<p>This is also a way for an AI assistant, which often cannot see the figure it writes code for, to find and fix its own mistakes. When an overlap is intended, leave its check out (e.g., <code>ignore = "overlap"</code>). Check a plot right after making it, because <code><a href="../reference/ggdiagram.html">ggdiagram()</a></code> sets the default font for the plots drawn after it.</p>
+</section><section class="section level2"><h2 id="path-diagrams">Path diagrams<a class="anchor" aria-label="anchor" href="#path-diagrams"></a>
+</h2>
 <p>For path diagrams of structural equation models, which ggdiagram was first made for, <code><a href="../reference/ob_path_diagram.html">ob_path_diagram()</a></code> now lays out a fitted lavaan model and returns ordinary ggdiagram objects; see the <a href="lavaan-diagrams.html">Path Diagrams from lavaan Models</a> article.</p>
-</section></section><script id="quarto-html-after-body" type="application/javascript">
+</section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
