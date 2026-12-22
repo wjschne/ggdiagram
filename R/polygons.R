@@ -1464,7 +1464,7 @@ ob_reuleaux <- S7::new_class(
         p <- self@point_at(theta)
         a <- self@arc_at(theta)
         theta_a <- (p - a@center)@theta
-        a@normal_at(theta_a, ...)
+        a@normal_at(theta_a, distance = distance, ...)
       }
     }),
     point_at = S7::new_property(

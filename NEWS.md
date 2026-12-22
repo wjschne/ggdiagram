@@ -16,6 +16,7 @@
 * Rounded corners (`vertex_radius`) are now smooth at any size. Before, their arcs were drawn with an error of up to 1/100 of the radius, so large corners looked like a few straight pieces.
 * `label.padding` and `label.margin` keep their units. Before, they were read as points whatever their units, so `label.padding = ggplot2::margin(5, 5, 5, 5, "mm")` gave 5 points. Labels given these in other units now have the size asked for, which is larger for mm, cm, inches, and lines; for the old look, give the same numbers in points.
 * `ob_label()` now uses its `...`: `colour`, `label.colour`, and `text.colour` work as other spellings, and an unknown name (e.g., a misspelled argument) gives a warning, as in other constructors. Before, they were ignored. A `label` set with `redefault(ob_label, label = )` is now used, too.
+* `@normal_at()` of `ob_reuleaux()` now uses its `distance`. Before, the point was always 1 unit from the edge, so the curves of `ob_covariance()` and `ob_variance()` on these shapes ignored `looseness` and the distance between the shapes. Their heights change.
 
 ## Documentation and internal changes
 

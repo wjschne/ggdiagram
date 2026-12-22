@@ -747,6 +747,24 @@ test_that("ob_reuleaux central and inscribed angles", {
   expect_equal(distance(n30, p30), 1)
   expect_equal(distance(p30, arc_center), rel3@arc_radius)
   expect_equal(distance(n30, arc_center), rel3@arc_radius + 1)
+  # or as far as asked, out or in, by name or position
+  for (k in c(3, 0.5, 0, -0.5)) {
+    n <- rel3@normal_at(30, distance = k)
+    expect_equal(distance(n, p30), abs(k))
+    expect_equal(distance(n, arc_center), rel3@arc_radius + k)
+    expect_equal(rel3@normal_at(30, k)@xy, n@xy)
+  }
+  # one distance for each angle
+  expect_equal(
+    distance(rel3@normal_at(c(30, 100), distance = 2:3), rel3@point_at(c(30, 100))),
+    c(2, 3)
+  )
+  expect_equal(rel3@normal_at(30, distance = 2, color = "red")@color, "red")
+  # so covariances follow their looseness
+  top <- \(k) {
+    ob_covariance(rel3, ob_reuleaux(ob_point(4, 0)), looseness = k)@bounding_box@north@y
+  }
+  expect_gt(top(2), top(1) + 0.5)
   expect_equal(rel3@arc_radius, sqrt(3))
   expect_equal(rel3@normal_at(degree(30))@xy, n30@xy)
   # at a point: the normal at that point's angle
