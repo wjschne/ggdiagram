@@ -34,7 +34,7 @@ test_that("ob_callout() is vectorized, and xend and yend set the tip", {
 test_that("ob_callout() checks its arguments", {
   expect_error(ob_callout(width = 0), "must be positive")
   expect_error(ob_callout(pointer_width = -1), "must be positive")
-  expect_error(ob_callout(type = "cloud"), "must be one of")
+  expect_error(ob_callout(type = "fog"), "must be one of")
   expect_error(ob_callout(type = "ellipse", n = 2), "at least 3")
   expect_error(ob_callout(vertex_radius = grid::unit(2, "mm")), "must be a number")
 })
@@ -95,6 +95,32 @@ test_that("an ellipse callout leaves the ellipse toward its tip", {
   # its base is about pointer_width wide
   expect_equal(distance(v[1], v[50]), 1 / 3, tolerance = 0.05)
   expect_equal(ob_callout(type = "ellipse", pointer = ob_point(0, 0), n = 20)@vertices@length, 20)
+})
+
+test_that("a cloud callout has bubbles from the cloud to its tip", {
+  co <- ob_callout(type = "cloud", pointer = ob_point(3, 0), bubbles = 3)
+  # the edge is the cloud's
+  expect_equal(co@vertices@xy, ob_cloud()@vertices@xy)
+  d <- get_tibble(co)
+  # three bubbles of 24 points, drawn before the cloud
+  expect_equal(unique(d$group), 1:4)
+  expect_equal(sum(d$group < 4), 3 * 24)
+  last <- d[d$group == 3, ]
+  expect_equal(c(mean(last$x), mean(last$y)), c(3, 0), tolerance = 1e-8)
+  first <- d[d$group == 1, ]
+  # the first is pointer_width across and touches the cloud at its east
+  expect_equal(diff(range(first$x)), 1 / 3, tolerance = 1e-3)
+  expect_equal(min(first$x), 1, tolerance = 1e-3)
+  expect_equal(nrow(get_tibble(ob_callout(type = "cloud", bubbles = 0))), 120)
+  expect_equal(nrow(get_tibble(ob_callout(type = "cloud", pointer = ob_point(0, 0)))), 120)
+  expect_error(ob_callout(type = "cloud", bubbles = -1), "0 or more")
+  expect_error(ob_callout(type = "cloud", puffs = 2), "at least 3")
+  # cloud columns appear only when there is a cloud
+  expect_false("puffs" %in% names(ob_callout()@tibble))
+  b <- bind(list(ob_callout(), co))
+  expect_equal(b@type, c("rectangle", "cloud"))
+  expect_equal(b[2]@bubbles, 3)
+  expect_equal(b[1]@vertices@length, 7)
 })
 
 # functions ----

@@ -43,6 +43,7 @@ column (e.g., X~1,2~).
 \item \code{ggdiagram::ob_block_arrow}
 \item \code{ggdiagram::ob_callout}
 \item \code{ggdiagram::ob_circle}
+\item \code{ggdiagram::ob_cloud}
 \item \code{ggdiagram::ob_cylinder}
 \item \code{ggdiagram::ob_ellipse}
 \item \code{ggdiagram::ob_label}

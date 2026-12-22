@@ -18,7 +18,12 @@
 #' @keywords internal
 #' @noRd
 callout_offsets <- function(width, height, px, py, pointer_width, type, n,
-                            r = 0) {
+                            r = 0, puffs = 10, puff_arc = 135, bubbles = 3) {
+  if (type == "cloud") {
+    return(callout_cloud_offsets(
+      width, height, px, py, pointer_width, puffs, puff_arc, bubbles
+    ))
+  }
   a <- width / 2
   b <- height / 2
   w2 <- pointer_width / 2
@@ -89,28 +94,71 @@ callout_offsets <- function(width, height, px, py, pointer_width, type, n,
 #' @keywords internal
 #' @noRd
 callout_corners <- function(cx, cy, width, height, xend, yend, pointer_width,
-                            angle, type, n, vertex_radius = 0) {
+                            angle, type, n, vertex_radius = 0, puffs = 10,
+                            puff_arc = 135, bubbles = 3) {
   if (length(vertex_radius) == 0) {
     vertex_radius <- 0
   }
   purrr::pmap(
     list(
       cx, cy, width, height, xend, yend, pointer_width, angle, type, n,
-      vertex_radius
+      vertex_radius, puffs, puff_arc, bubbles
     ),
-    \(x0, y0, w, h, x1, y1, pw, ang, sh, nn, vr) {
+    \(x0, y0, w, h, x1, y1, pw, ang, sh, nn, vr, pf, pa, bb) {
       ca <- cospi(ang / 180)
       sa <- sinpi(ang / 180)
       # the tip in the callout's own frame
       px <- (x1 - x0) * ca + (y1 - y0) * sa
       py <- -(x1 - x0) * sa + (y1 - y0) * ca
-      o <- callout_offsets(w, h, px, py, pw, sh, nn, vr)
+      o <- callout_offsets(w, h, px, py, pw, sh, nn, vr, pf, pa, bb)
       list(
         x = x0 + o$dx * ca - o$dy * sa,
-        y = y0 + o$dx * sa + o$dy * ca
+        y = y0 + o$dx * sa + o$dy * ca,
+        bx = x0 + (o$bx %||% numeric(0)) * ca - (o$by %||% numeric(0)) * sa,
+        by = y0 + (o$bx %||% numeric(0)) * sa + (o$by %||% numeric(0)) * ca,
+        bg = o$bg %||% numeric(0)
       )
     }
   )
+}
+
+#' The outline of one cloud callout and its bubbles
+#'
+#' The body is a cloud (`cloud_offsets()`). Its bubbles are circles on the
+#' line from where that line leaves the body to the tip: the first,
+#' `pointer_width` across, just touches the body, and they shrink to half
+#' that, the last centered on the tip. A tip inside the body draws none.
+#' @returns a list of `dx` and `dy` (the body), and `bx`, `by`, and `bg` (the
+#'   bubbles' outlines and their numbers), empty when there are none
+#' @keywords internal
+#' @noRd
+callout_cloud_offsets <- function(width, height, px, py, pointer_width,
+                                  puffs, puff_arc, bubbles) {
+  o <- cloud_offsets(width, height, puffs, puff_arc)
+  o$bx <- o$by <- o$bg <- numeric(0)
+  if (bubbles == 0 || (px == 0 && py == 0)) {
+    return(o)
+  }
+  deg <- atan2(py, px) * 180 / pi
+  e <- polygon_ray(0, 0, o$dx, o$dy, deg)
+  if (is.na(e$x) || px^2 + py^2 <= e$x^2 + e$y^2) {
+    return(o)
+  }
+  len <- sqrt((px - e$x)^2 + (py - e$y)^2)
+  ux <- (px - e$x) / len
+  uy <- (py - e$y) / len
+  r1 <- pointer_width / 2
+  j <- seq_len(bubbles)
+  r <- if (bubbles == 1) r1 else r1 * (1 - 0.5 * (j - 1) / (bubbles - 1))
+  # from touching the body to the tip
+  along <- if (bubbles == 1) len else r1 + (len - r1) * (j - 1) / (bubbles - 1)
+  th <- seq(0, 2 * pi, length.out = 25)[-25]
+  for (i in j) {
+    o$bx <- c(o$bx, e$x + ux * along[i] + r[i] * cos(th))
+    o$by <- c(o$by, e$y + uy * along[i] + r[i] * sin(th))
+    o$bg <- c(o$bg, rep(i, length(th)))
+  }
+  o
 }
 
 #' Outlines of each callout from its properties
@@ -128,7 +176,10 @@ callout_corners_of <- function(self) {
     c(self@angle) * 360,
     self@type,
     self@n,
-    self@vertex_radius
+    self@vertex_radius,
+    self@puffs,
+    self@puff_arc,
+    self@bubbles
   )
 }
 
@@ -153,12 +204,14 @@ callout_check <- function(width, height, pointer_width, n,
 #' @keywords internal
 #' @noRd
 callout_type <- function(type, call = rlang::caller_env()) {
-  choices <- c("rectangle", "ellipse")
+  choices <- c("rectangle", "ellipse", "cloud")
   for (s in unique(type)) {
     rlang::arg_match(s, choices, error_arg = "type", error_call = call)
   }
   type
 }
+
+callout_outline <- outline_props(callout_corners_of)
 
 ob_callout_props <- list(
   ## primary ----
@@ -173,60 +226,19 @@ ob_callout_props <- list(
   extra = list(
     label = label_or_character_or_angle,
     type = S7::class_character,
+    puffs = S7::class_numeric,
+    puff_arc = S7::class_numeric,
+    bubbles = S7::class_numeric,
     n = S7::class_numeric,
     vertex_radius = ob_polygon_props$extra$vertex_radius
   ),
   ## derived ----
-  derived = list(
-    area = S7::new_property(getter = \(self) {
-      vapply(
-        callout_corners_of(self),
-        \(v) {
-          abs(sum(v$x * c(v$y[-1], v$y[1]) - c(v$x[-1], v$x[1]) * v$y)) / 2
-        },
-        numeric(1)
-      )
-    }),
-    bounding_box = S7::new_property(getter = \(self) {
-      self@vertices@bounding_box
-    }),
+  derived = rlang::list2(
+    !!!callout_outline$derived,
     length = S7::new_property(getter = \(self) {
       nrow(self@tibble)
     }),
-    perimeter = S7::new_property(getter = \(self) {
-      vapply(
-        callout_corners_of(self),
-        \(v) {
-          sum(sqrt(
-            (c(v$x[-1], v$x[1]) - v$x)^2 + (c(v$y[-1], v$y[1]) - v$y)^2
-          ))
-        },
-        numeric(1)
-      )
-    }),
-    polygon = S7::new_property(getter = \(self) {
-      map_ob(self, \(s) ob_polygon(s@vertices, style = s@style))
-    }),
-    segment = S7::new_property(getter = \(self) {
-      map_ob(self, \(s) {
-        v <- s@vertices
-        m <- v@length
-        ob_segment(v[seq(1, m)], v[c(seq(2, m), 1)], style = s@style)
-      })
-    }),
-    style = S7::new_property(
-      getter = function(self) {
-        pr <- purrr::map(ob_polygon_styles, prop, object = self) |>
-          `names<-`(ob_polygon_styles)
-        rlang::inject(ob_style(!!!get_non_empty_list(pr)))
-      },
-      setter = function(self, value) {
-        s <- self@style + value
-        s_list <- get_non_empty_props(s)
-        s_list <- s_list[names(s_list) %in% ob_polygon_styles]
-        rlang::inject(set_props(self, !!!s_list))
-      }
-    ),
+    style = polygon_style_prop(),
     tibble = S7::new_property(getter = function(self) {
       d <- list(
         x = self@center@x,
@@ -238,6 +250,9 @@ ob_callout_props <- list(
         pointer_width = self@pointer_width,
         angle = c(self@angle) * 360,
         type = self@type,
+        puffs = if (any(self@type == "cloud")) self@puffs,
+        puff_arc = if (any(self@type == "cloud")) self@puff_arc,
+        bubbles = if (any(self@type == "cloud")) self@bubbles,
         n = self@n,
         vertex_radius = self@vertex_radius,
         alpha = self@alpha,
@@ -252,99 +267,27 @@ ob_callout_props <- list(
       )
       get_non_empty_tibble(d)
     }),
-    vertices = S7::new_property(getter = \(self) {
-      v <- callout_corners_of(self)
-      ob_point(
-        unlist(lapply(v, `[[`, "x")),
-        unlist(lapply(v, `[[`, "y"))
-      )
-    })
   ),
   ## functions ----
-  funs = list(
-    angle_at = S7::new_property(S7::class_function, getter = function(self) {
-      \(point) {
-        (point - self@center)@theta
-      }
-    }),
-    normal_at = S7::new_property(S7::class_function, getter = function(self) {
-      \(theta = degree(0), distance = 1, ...) {
-        if (S7::S7_inherits(theta, ob_point)) {
-          theta <- (theta - self@center)@theta
-        }
-        if (!S7::S7_inherits(theta, ob_angle)) {
-          theta <- degree(theta)
-        }
-        p <- purrr::map2(unbind(self), unbind(theta), \(s, th) {
-          deg <- c(th) * 360
-          v <- s@vertices
-          ray <- polygon_ray(s@center@x, s@center@y, v@x, v@y, deg)
-          # outward from an edge (the vertices go counterclockwise), or
-          # straight out from the center at a vertex
-          out <- if (is.na(ray$edge)) deg else ray$edge - 90
-          ob_point(ray$x, ray$y) + ob_polar(degree(out), r = distance)
-        }) |>
-          bind()
-        rlang::inject(set_props(p, !!!rlang::list2(...)))
-      }
-    }),
-    point_at = S7::new_property(S7::class_function, getter = function(self) {
-      \(theta = degree(0), ...) {
-        if (!S7::S7_inherits(theta, ob_angle)) {
-          theta <- degree(theta)
-        }
-        if (self@length == 1) {
-          v <- self@vertices
-          deg <- c(theta) * 360
-          ray <- polygon_ray(
-            self@center@x,
-            self@center@y,
-            v@x,
-            v@y,
-            ifelse(is.na(deg), 0, deg)
-          )
-          p <- ob_point(
-            ifelse(is.na(deg), NA_real_, ray$x),
-            ifelse(is.na(deg), NA_real_, ray$y)
-          )
-        } else {
-          p <- purrr::map2(unbind(self), unbind(theta), \(s, th) {
-            s@point_at(th)
-          }) |>
-            bind()
-        }
-        rlang::inject(set_props(p, !!!rlang::list2(...)))
-      }
-    }),
-    tangent_at = S7::new_property(S7::class_function, getter = function(self) {
-      \(theta = degree(0), ...) {
-        if (S7::S7_inherits(theta, ob_point)) {
-          theta <- (theta - self@center)@theta
-        }
-        if (!S7::S7_inherits(theta, ob_angle)) {
-          theta <- degree(theta)
-        }
-        p <- self@point_at(theta)
-        p_normal <- self@normal_at(theta)
-        l <- ob_segment(
-          p1 = p,
-          p2 = rotate(p_normal, degree(90), origin = p)
-        )@line
-        rlang::inject(set_props(l, !!!rlang::list2(...)))
-      }
-    })
-  )
+  funs = callout_outline$funs
 )
 
 #' The ob_callout class
 #'
-#' A callout: a box or an ellipse with a pointer to what it is about, as a
-#' speech bubble or a note on a diagram (TikZ's `rectangle callout` and
-#' `ellipse callout`, with an absolute pointer). The body is `width` wide and
+#' A callout: a box, an ellipse, or a cloud with a pointer to what it is
+#' about, as a speech bubble, a thought, or a note on a diagram (TikZ's
+#' `rectangle callout`, `ellipse callout`, and `cloud callout`, with an
+#' absolute pointer). The body is `width` wide and
 #' `height` high before it is turned by `angle`. The pointer's tip is the
 #' point `pointer`; its base, `pointer_width` wide, sits where the line from
 #' the center to the tip crosses the body's edge, kept within that side. A
 #' tip inside the body draws no pointer.
+#'
+#' A cloud callout (`type = "cloud"`) is an [ob_cloud()] whose pointer is a
+#' trail of `bubbles` circles: the first, `pointer_width` across, touches
+#' the cloud, and they shrink to half that, the last centered on the tip.
+#' The bubbles are drawn but are not part of the callout's edge, so
+#' `@point_at()`, [inside()], and [intersection()] see only the cloud.
 #'
 #' The tip is a point of the diagram, not of the callout: `nudge()`,
 #' `rotate()`, `rescale()`, `reflect()`, and `stretch()` move it with the
@@ -360,10 +303,16 @@ ob_callout_props <- list(
 #'   below the body, left of its middle: `width / 4` left of the center and
 #'   `height` below it (turned with the body).
 #' @param pointer_width Width of the pointer where it meets the body.
-#'   Defaults to a third of the shorter of `width` and `height`.
+#'   Defaults to a third of the shorter of `width` and `height`. For a
+#'   cloud, the first bubble's diameter.
 #' @param angle Rotation of the body, counterclockwise
 #' @param label A character, angle, or label object
-#' @param type The body: `"rectangle"` (the default) or `"ellipse"`
+#' @param type The body: `"rectangle"` (the default), `"ellipse"`, or
+#'   `"cloud"`
+#' @param puffs,puff_arc For clouds, the number of puffs (default 10) and
+#'   the degrees of arc in each (default 135), as in [ob_cloud()]
+#' @param bubbles For clouds, the number of bubbles in the pointer (default
+#'   3); 0 draws none
 #' @param n Number of points used to draw an ellipse's edge (default 100)
 #' @param vertex_radius Radius of the rectangle's corners, a number in plot
 #'   units (not a [grid::unit()], unlike other shapes). Only the four
@@ -381,7 +330,8 @@ ob_callout_props <- list(
 #' @param style Gets and sets the styles associated with [`ob_callout`]
 #' @prop aesthetics A list of information about the object's aesthetic
 #'   properties
-#' @prop area The area of each callout, its pointer included
+#' @prop area The area of each callout, its pointer included (but not a
+#'   cloud callout's bubbles)
 #' @prop bounding_box a rectangle that contains all the callouts
 #' @prop length The number of callouts in the [`ob_callout`] object
 #' @prop angle_at A function that finds the angle from the center to a point
@@ -427,7 +377,7 @@ ob_callout_props <- list(
 #'   width = 2.4,
 #'   height = 1.2,
 #'   pointer = node@point_at(150),
-#'   type = "ellipse",
+#'   type = "cloud",
 #'   label = "Measured?",
 #'   fill = "#DEEFEC",
 #'   color = "black"
@@ -459,7 +409,10 @@ ob_callout <- S7::new_class(
     pointer_width = numeric(0),
     angle = 0,
     label = character(0),
-    type = c("rectangle", "ellipse"),
+    type = c("rectangle", "ellipse", "cloud"),
+    puffs = 10,
+    puff_arc = 135,
+    bubbles = 3,
     n = 100,
     vertex_radius = numeric(0),
     alpha = numeric(0),
@@ -523,9 +476,23 @@ ob_callout <- S7::new_class(
       height = height,
       angle = c(angle),
       type = type,
+      puffs = puffs,
+      puff_arc = puff_arc,
+      bubbles = bubbles,
       n = n
     )
     k <- nrow(d)
+    # binding callouts with clouds to those without leaves these empty
+    d$puffs[is.na(d$puffs)] <- 10
+    d$puff_arc[is.na(d$puff_arc)] <- 135
+    d$bubbles[is.na(d$bubbles)] <- 3
+    clouds <- d$type == "cloud"
+    if (any(clouds)) {
+      cloud_check(d$width[clouds], d$height[clouds], d$puffs[clouds], d$puff_arc[clouds])
+      if (any(d$bubbles < 0) || any(d$bubbles != round(d$bubbles))) {
+        cli::cli_abort("{.arg bubbles} must be a whole number, 0 or more.")
+      }
+    }
     if (length(xend) > 0 || length(yend) > 0) {
       pointer <- ob_point(
         if (length(xend) > 0) xend else pointer@x,
@@ -590,6 +557,9 @@ ob_callout <- S7::new_class(
       angle = turn(d$angle),
       label = label,
       type = d$type,
+      puffs = d$puffs,
+      puff_arc = d$puff_arc,
+      bubbles = d$bubbles,
       n = d$n,
       vertex_radius = vertex_radius,
       alpha = d[["alpha"]] %||% alpha,
@@ -608,28 +578,31 @@ ob_callout <- S7::new_class(
 # Methods for callouts ----
 
 S7::method(get_tibble, ob_callout) <- function(x) {
-  # corners are rounded in the outline itself (see callout_offsets())
+  # corners are rounded in the outline itself (see callout_offsets()); a
+  # cloud callout's bubbles are drawn first, each as a group of its own, so
+  # that the body covers where they meet it
   d <- x@tibble |>
-    dplyr::rename(x0 = "x", y0 = "y") |>
-    dplyr::mutate(group = dplyr::row_number()) |>
-    dplyr::select(-dplyr::any_of("vertex_radius"))
+    dplyr::mutate(row = dplyr::row_number()) |>
+    dplyr::select(
+      -dplyr::any_of(c(
+        "x", "y", "width", "height", "xend", "yend", "pointer_width",
+        "angle", "type", "puffs", "puff_arc", "bubbles", "n", "vertex_radius"
+      ))
+    )
   v <- callout_corners_of(x)
+  m <- max(vapply(v, \(vv) max(c(0, vv$bg)), numeric(1))) + 1
   d |>
     dplyr::mutate(
-      v = lapply(v, \(vv) tibble::tibble(x = vv$x, y = vv$y))
+      v = lapply(seq_along(v), \(i) {
+        vv <- v[[i]]
+        tibble::tibble(
+          x = c(vv$bx, vv$x),
+          y = c(vv$by, vv$y),
+          group = (i - 1) * m + c(vv$bg, rep(m, length(vv$x)))
+        )
+      })
     ) |>
-    dplyr::select(
-      -"x0",
-      -"y0",
-      -"width",
-      -"height",
-      -"xend",
-      -"yend",
-      -"pointer_width",
-      -"angle",
-      -"type",
-      -"n"
-    ) |>
+    dplyr::select(-"row") |>
     tidyr::unnest("v")
 }
 
@@ -715,6 +688,9 @@ S7::method(ob_array, ob_callout) <- function(
         pointer_width = x@pointer_width,
         angle = x@angle,
         type = x@type,
+        puffs = x@puffs,
+        puff_arc = x@puff_arc,
+        bubbles = x@bubbles,
         n = x@n,
         vertex_radius = x@vertex_radius,
         style = x@style

@@ -98,6 +98,16 @@ test_that("callouts are drawn with their pointers", {
   )
 })
 
+test_that("clouds and cloud callouts are drawn", {
+  vis(
+    "clouds",
+    ggdiagram() +
+      ob_cloud(ob_point(c(0, 3.5), 0), width = 2.5, height = 1.5, puffs = c(10, 7), puff_arc = c(135, 170), fill = "white", color = "black") +
+      ob_point(7, -1.5) +
+      ob_callout(ob_point(6, 0.5), width = 2.5, height = 1.4, pointer = ob_point(7, -1.5), type = "cloud", fill = "lightblue", color = "black")
+  )
+})
+
 test_that("arcs, wedges, and circular segments are drawn", {
   vis(
     "arcs",

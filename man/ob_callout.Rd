@@ -12,7 +12,10 @@ ob_callout(
   pointer_width = numeric(0),
   angle = 0,
   label = character(0),
-  type = c("rectangle", "ellipse"),
+  type = c("rectangle", "ellipse", "cloud"),
+  puffs = 10,
+  puff_arc = 135,
+  bubbles = 3,
   n = 100,
   vertex_radius = numeric(0),
   alpha = numeric(0),
@@ -42,13 +45,21 @@ below the body, left of its middle: \code{width / 4} left of the center and
 \code{height} below it (turned with the body).}
 
 \item{pointer_width}{Width of the pointer where it meets the body.
-Defaults to a third of the shorter of \code{width} and \code{height}.}
+Defaults to a third of the shorter of \code{width} and \code{height}. For a
+cloud, the first bubble's diameter.}
 
 \item{angle}{Rotation of the body, counterclockwise}
 
 \item{label}{A character, angle, or label object}
 
-\item{type}{The body: \code{"rectangle"} (the default) or \code{"ellipse"}}
+\item{type}{The body: \code{"rectangle"} (the default), \code{"ellipse"}, or
+\code{"cloud"}}
+
+\item{puffs, puff_arc}{For clouds, the number of puffs (default 10) and
+the degrees of arc in each (default 135), as in \code{\link[=ob_cloud]{ob_cloud()}}}
+
+\item{bubbles}{For clouds, the number of bubbles in the pointer (default
+3); 0 draws none}
 
 \item{n}{Number of points used to draw an ellipse's edge (default 100)}
 
@@ -95,15 +106,22 @@ y-coordinate of \code{pointer}.}
 \code{\link{ob_callout}} object
 }
 \description{
-A callout: a box or an ellipse with a pointer to what it is about, as a
-speech bubble or a note on a diagram (TikZ's \verb{rectangle callout} and
-\verb{ellipse callout}, with an absolute pointer). The body is \code{width} wide and
+A callout: a box, an ellipse, or a cloud with a pointer to what it is
+about, as a speech bubble, a thought, or a note on a diagram (TikZ's
+\verb{rectangle callout}, \verb{ellipse callout}, and \verb{cloud callout}, with an
+absolute pointer). The body is \code{width} wide and
 \code{height} high before it is turned by \code{angle}. The pointer's tip is the
 point \code{pointer}; its base, \code{pointer_width} wide, sits where the line from
 the center to the tip crosses the body's edge, kept within that side. A
 tip inside the body draws no pointer.
 }
 \details{
+A cloud callout (\code{type = "cloud"}) is an \code{\link[=ob_cloud]{ob_cloud()}} whose pointer is a
+trail of \code{bubbles} circles: the first, \code{pointer_width} across, touches
+the cloud, and they shrink to half that, the last centered on the tip.
+The bubbles are drawn but are not part of the callout's edge, so
+\verb{@point_at()}, \code{\link[=inside]{inside()}}, and \code{\link[=intersection]{intersection()}} see only the cloud.
+
 The tip is a point of the diagram, not of the callout: \code{nudge()},
 \code{rotate()}, \code{rescale()}, \code{reflect()}, and \code{stretch()} move it with the
 body, but \code{place()} and \code{ob_array()} move only the body, so the tip stays
@@ -138,7 +156,7 @@ thought <- ob_callout(
   width = 2.4,
   height = 1.2,
   pointer = node@point_at(150),
-  type = "ellipse",
+  type = "cloud",
   label = "Measured?",
   fill = "#DEEFEC",
   color = "black"
@@ -154,7 +172,8 @@ ggdiagram(font_size = 14) +
 \item{\code{@aesthetics}}{A list of information about the object's aesthetic
 properties}
 
-\item{\code{@area}}{The area of each callout, its pointer included}
+\item{\code{@area}}{The area of each callout, its pointer included (but not a
+cloud callout's bubbles)}
 
 \item{\code{@bounding_box}}{a rectangle that contains all the callouts}
 

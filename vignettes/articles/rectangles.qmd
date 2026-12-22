@@ -33,7 +33,7 @@ theme_set(
 )
 ```
 
-Rectangles are the boxes of most diagrams: steps in a flowchart, observed variables in a path diagram, and frames around groups of shapes. This article shows the ways to make a rectangle, the points and sides it gives, rounded corners and rotation, and how to fit, place, and connect rectangles. It ends with two shapes built on a box: cylinders, the flowchart shape for stored data, and callouts, boxes with a pointer.
+Rectangles are the boxes of most diagrams: steps in a flowchart, observed variables in a path diagram, and frames around groups of shapes. This article shows the ways to make a rectangle, the points and sides it gives, rounded corners and rotation, and how to fit, place, and connect rectangles. It ends with shapes built on a box: cylinders, the flowchart shape for stored data; callouts, boxes with a pointer; and clouds.
 
 # Setup
 
@@ -287,3 +287,43 @@ ggdiagram(font_family = my_font, font_size = 16) +
 ```
 
 Because `pointer` is a point of the diagram, `place()` moves a callout's box and leaves its tip where it is, while `nudge()`, `rotate()`, and the other transformations move the tip with the box.
+
+# Clouds
+
+`ob_cloud()` draws a cloud that fills a `width` by `height` box, for a network, an idea, or anything not yet pinned down. Its `puffs` (default 10) are arcs of `puff_arc` degrees (default 135); larger arcs make rounder puffs. A callout with `type = "cloud"` is a thought bubble, its pointer a trail of shrinking `bubbles`:
+
+```{r}
+#| label: fig-cloud
+#| fig-cap: A cloud between two boxes, and a cloud callout
+#| fig-alt: A box labeled Client connects by arrows through a blue cloud labeled Internet to a box labeled Server. Above the client, a cream cloud reading Is it up? trails three small bubbles down to the client box.
+#| fig-height: 3.5
+client <- box(center = ob_point(-4, -1), label = "Client", color = "black")
+web <- ob_cloud(
+  ob_point(0, -1),
+  width = 3,
+  height = 1.6,
+  label = "Internet",
+  fill = "#DEEFEC",
+  color = "black"
+)
+server <- box(center = ob_point(4, -1), label = "Server", color = "black")
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  client +
+  web +
+  server +
+  connect(client, web, resect = 1) +
+  connect(web, server, resect = 1) +
+  ob_callout(
+    ob_point(-1.6, 1.4),
+    width = 2.4,
+    height = 1.2,
+    pointer = client@point_at(60),
+    type = "cloud",
+    label = "Is it up?",
+    fill = "#FFF2E8",
+    color = "black"
+  )
+```
+
+A cloud's edge follows its puffs, so connectors and `intersection()` meet it where it is drawn. The bubbles of a cloud callout are drawn, but are not part of its edge.

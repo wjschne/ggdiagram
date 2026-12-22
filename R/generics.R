@@ -229,6 +229,7 @@ S7::method(bind, S7::class_list) <- function(x, ...) {
     ob_bezier = ob_bezier,
     ob_brace = ob_brace,
     ob_callout = ob_callout,
+    ob_cloud = ob_cloud,
     ob_circle = ob_circle,
     ob_cylinder = ob_cylinder,
     ob_ellipse = ob_ellipse,

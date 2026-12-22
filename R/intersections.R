@@ -43,8 +43,7 @@ S7::method(intersection_angle, list(ob_segment, ob_line)) <- function(x, y) {
 
 ob_arc_or_bezier <- S7::new_union(ob_arc, ob_bezier)
 segmented <- S7::new_union(
-  ob_path, ob_ngon, ob_polygon, ob_star, ob_trapezoid, ob_block_arrow,
-  ob_callout
+  ob_path, ob_ngon, ob_polygon, ob_star, ob_trapezoid, ob_block_arrow
 )
 
 #' @keywords internal
@@ -836,7 +835,7 @@ S7::method(intersection, list(centerpoint, centerpoint)) <- function(
 # parts of its edge and jump between others. It is crossed side by side.
 block_arrow_partner <- S7::new_union(
   ob_circle, ob_ellipse, ob_rectangle, ob_ngon, ob_star, ob_trapezoid,
-  ob_cylinder, ob_block_arrow, ob_callout
+  ob_cylinder, ob_block_arrow
 )
 
 #' Where the sides of block arrows cross shapes, pair by pair
@@ -958,22 +957,148 @@ S7::method(intersection, list(ob_segment, ob_cylinder)) <- function(x, y, ...) {
   intersection(y, x, ...)
 }
 
-## callout by x ----
+## callout or cloud by x ----
 
-# A callout's pointer can hide part of its edge from its center, so it too
-# is crossed side by side.
-callout_partner <- S7::new_union(
+# Callouts and clouds are outlines of many short sides, and their pointers
+# and the dips between puffs can hide part of the edge from the center. They
+# are crossed side by side, all sides at once (outline_crossings()).
+outlined <- S7::new_union(ob_callout, ob_cloud)
+
+outline_partner <- S7::new_union(
   ob_circle, ob_ellipse, ob_rectangle, ob_ngon, ob_star, ob_trapezoid,
-  ob_cylinder, ob_block_arrow, ob_callout
+  ob_cylinder, ob_block_arrow, ob_polygon, ob_callout, ob_cloud
 )
 
-S7::method(intersection, list(ob_callout, callout_partner)) <- function(
+#' Where the sides of a closed outline cross a line, a segment, or another
+#' shape's edge
+#'
+#' The outline's vertices (`vx`, `vy`) go around once; each side includes
+#' its first end but not its last, so that a crossing at a vertex is found
+#' once.
+#' @returns an `ob_point`
+#' @keywords internal
+#' @noRd
+outline_crossings <- function(vx, vy, y) {
+  ax <- vx
+  ay <- vy
+  rx <- c(vx[-1], vx[1]) - vx
+  ry <- c(vy[-1], vy[1]) - vy
+  tol <- 1e-9
+  hit <- \(t, keep) {
+    keep <- keep & !is.na(t)
+    ob_point(ax[keep] + t[keep] * rx[keep], ay[keep] + t[keep] * ry[keep])
+  }
+  # sides of the outline against sides cx -> dx (all pairs)
+  sides <- \(cx, cy, dx, dy, closed) {
+    sx <- dx - cx
+    sy <- dy - cy
+    den <- outer(rx, sy) - outer(ry, sx)
+    qx <- outer(-ax, cx, "+")
+    qy <- outer(-ay, cy, "+")
+    t <- (qx * rep(sy, each = length(ax)) - qy * rep(sx, each = length(ax))) / den
+    u <- (qx * ry - qy * rx) / den
+    ok <- abs(den) > 1e-12 & t >= -tol & t < 1 - tol & u >= -tol &
+      (if (closed) u < 1 - tol else u <= 1 + tol)
+    i <- which(ok, arr.ind = TRUE)
+    ob_point(ax[i[, 1]] + t[ok] * rx[i[, 1]], ay[i[, 1]] + t[ok] * ry[i[, 1]])
+  }
+  closed_sides <- \(px, py) {
+    sides(px, py, c(px[-1], px[1]), c(py[-1], py[1]), closed = TRUE)
+  }
+  # sides against the unit circle, after moving the shape there
+  conic <- \(x0, y0, a, b, th) {
+    ct <- cospi(th / 180)
+    st <- sinpi(th / 180)
+    px <- ((ax - x0) * ct + (ay - y0) * st) / a
+    py <- (-(ax - x0) * st + (ay - y0) * ct) / b
+    dx <- (rx * ct + ry * st) / a
+    dy <- (-rx * st + ry * ct) / b
+    qa <- dx^2 + dy^2
+    qb <- 2 * (px * dx + py * dy)
+    qc <- px^2 + py^2 - 1
+    disc <- qb^2 - 4 * qa * qc
+    root <- sqrt(pmax(disc, 0))
+    t1 <- (-qb - root) / (2 * qa)
+    t2 <- (-qb + root) / (2 * qa)
+    ok <- disc >= 0
+    p1 <- hit(t1, ok & t1 >= -tol & t1 < 1 - tol)
+    p2 <- hit(t2, ok & disc > 0 & t2 >= -tol & t2 < 1 - tol)
+    bind(list(p1, p2))
+  }
+  if (S7::S7_inherits(y, ob_line)) {
+    # a x + b y + c = 0
+    f0 <- y@a * ax + y@b * ay + y@c
+    df <- y@a * rx + y@b * ry
+    t <- -f0 / df
+    return(hit(t, abs(df) > 1e-12 & t >= -tol & t < 1 - tol))
+  }
+  if (S7::S7_inherits(y, ob_segment)) {
+    return(sides(y@p1@x, y@p1@y, y@p2@x, y@p2@y, closed = FALSE))
+  }
+  if (S7::S7_inherits(y, ob_circle)) {
+    return(conic(y@center@x, y@center@y, y@radius, y@radius, 0))
+  }
+  if (S7::S7_inherits(y, ob_ellipse) && y@m1 == 2 && y@m2 == 2) {
+    return(conic(y@center@x, y@center@y, y@a, y@b, c(y@angle) * 360))
+  }
+  v <- if (S7::S7_inherits(y, ob_ellipse)) {
+    y@point_at(degree(seq(0, 359.5, 0.5)))
+  } else if (S7::S7_inherits(y, ob_rectangle)) {
+    bind(c(y@southwest, y@southeast, y@northeast, y@northwest))
+  } else if (S7::S7_inherits(y, ob_polygon)) {
+    y@p
+  } else if (S7::S7_inherits(y, ob_cylinder)) {
+    y@polygon@p
+  } else {
+    y@vertices
+  }
+  closed_sides(v@x, v@y)
+}
+
+#' Crossings of each callout or cloud with each partner, pairwise
+#' @keywords internal
+#' @noRd
+outline_intersection <- function(x, y, ...) {
+  p <- map2_ob(x, y, \(xx, yy) {
+    v <- xx@vertices
+    outline_crossings(v@x, v@y, yy)
+  })
+  if (p@length > 0) {
+    p <- unique(p)
+  }
+  rlang::inject(set_props(p, !!!rlang::list2(...)))
+}
+
+S7::method(intersection, list(outlined, ob_line)) <- function(x, y, ...) {
+  outline_intersection(x, y, ...)
+}
+
+S7::method(intersection, list(outlined, ob_segment)) <- function(x, y, ...) {
+  outline_intersection(x, y, ...)
+}
+
+S7::method(intersection, list(outlined, outline_partner)) <- function(
   x,
   y,
   ...
 ) {
-  p <- block_arrow_intersection(x, y)
-  rlang::inject(set_props(p, !!!rlang::list2(...)))
+  outline_intersection(x, y, ...)
+}
+
+S7::method(intersection, list(outlined, ob_point)) <- function(x, y, ...) {
+  intersection(y, x@polygon, ...)
+}
+
+S7::method(intersection, list(ob_point, outlined)) <- function(x, y, ...) {
+  intersection(x, y@polygon, ...)
+}
+
+S7::method(intersection, list(ob_line, outlined)) <- function(x, y, ...) {
+  intersection(y, x, ...)
+}
+
+S7::method(intersection, list(ob_segment, outlined)) <- function(x, y, ...) {
+  intersection(y, x, ...)
 }
 
 S7::method(
@@ -981,9 +1106,9 @@ S7::method(
   list(
     S7::new_union(
       ob_circle, ob_ellipse, ob_rectangle, ob_ngon, ob_star, ob_trapezoid,
-      ob_cylinder
+      ob_cylinder, ob_block_arrow, ob_polygon
     ),
-    ob_callout
+    outlined
   )
 ) <- function(x, y, ...) {
   intersection(y, x, ...)
@@ -1153,7 +1278,7 @@ curve_shape_crossings <- function(x, y, call = rlang::caller_env()) {
 
 has_inside <- S7::new_union(
   ob_circle, ob_ellipse, ob_rectangle, ob_polygon, ob_ngon, ob_reuleaux,
-  ob_star, ob_trapezoid, ob_block_arrow, ob_cylinder, ob_callout
+  ob_star, ob_trapezoid, ob_block_arrow, ob_cylinder, ob_callout, ob_cloud
 )
 
 S7::method(intersection, list(ob_function, ob_line)) <- function(x, y, ...) {

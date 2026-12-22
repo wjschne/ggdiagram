@@ -103,6 +103,7 @@ Collate:
     'trapezoid.R'
     'block_arrow.R'
     'cylinder.R'
+    'cloud.R'
     'callout.R'
     'function.R'
     'connect.R'

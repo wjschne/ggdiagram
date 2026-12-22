@@ -15,6 +15,7 @@ reference:
       - ob_block_arrow
       - ob_brace
       - ob_callout
+      - ob_cloud
       - ob_function
       - ob_circle
       - ob_cylinder
