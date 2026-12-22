@@ -42,6 +42,15 @@ test_that("circles, ellipses, and rectangles are drawn", {
   )
 })
 
+test_that("rectangles with round ends are drawn", {
+  vis(
+    "stadiums",
+    ggdiagram() +
+      ob_rectangle(ob_point(0, 0), width = 2, height = 0.8, vertex_radius = 0.4, label = "start", fill = "gray90") +
+      ob_rectangle(ob_point(3, 0), width = 2, height = 0.8, vertex_radius = 5, angle = 30, color = "firebrick")
+  )
+})
+
 test_that("polygons, regular polygons, stars, and Reuleaux polygons are drawn", {
   vis(
     "polygons",

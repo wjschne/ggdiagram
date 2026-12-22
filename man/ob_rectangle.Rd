@@ -70,7 +70,7 @@ kept as a property.}}
 \item{fit_sep}{with \code{fit}, the padding between the objects' bounding
 box and the rectangle's edges. Defaults to 0.25.}
 
-\item{vertex_radius}{A numeric or unit vector of length one, specifying the corner radius for rounded corners. A number is in plot units, as for the radius of a circle (it is scaled to the panel width, so it is exact when the axes have the same scale, as with \code{coord_equal()}); a \code{\link[grid:unit]{grid::unit()}} such as \code{grid::unit(3, "mm")} is used as given. Larger than the shape, it erases the shape.}
+\item{vertex_radius}{A numeric or unit vector of length one, specifying the corner radius for rounded corners. A number is in plot units, as for the radius of a circle (it is scaled to the panel width, so it is exact when the axes have the same scale, as with \code{coord_equal()}); a \code{\link[grid:unit]{grid::unit()}} such as \code{grid::unit(3, "mm")} is used as given. A radius too large for the shape is reduced to the largest that fits, so half the shorter side of a rectangle (or more) gives round ends.}
 
 \item{label}{A character, angle, or \code{\link{ob_label}} object}
 

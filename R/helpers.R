@@ -2419,7 +2419,9 @@ connect_default_gradient <- function(s, from, to, color_given, style, dots) {
 #' disappeared. `GeomShapeDiagram` reads a plain number in plot units (as for
 #' the radius of a circle) by converting it to a fraction of the panel's x
 #' range, which is exact when the axes have the same scale (e.g.,
-#' `coord_equal()`). A `grid::unit()` is passed on unchanged.
+#' `coord_equal()`). A `grid::unit()` is passed on unchanged. A radius too
+#' large for a shape is reduced when the shape is drawn (see
+#' `makeContent.ggdiagram_shape()`).
 #' @keywords internal
 #' @noRd
 GeomShapeDiagram <- ggplot2::ggproto(
@@ -2441,15 +2443,78 @@ GeomShapeDiagram <- ggplot2::ggproto(
         grid::unit(radius / abs(diff(x_range)), "npc")
       }
     }
-    ggplot2::ggproto_parent(ggforce::GeomShape, self)$draw_panel(
+    g <- ggplot2::ggproto_parent(ggforce::GeomShape, self)$draw_panel(
       data,
       panel_params,
       coord,
       expand = expand,
       radius = radius
     )
+    if (inherits(g, "shape")) {
+      class(g) <- c("ggdiagram_shape", class(g))
+    }
+    g
   }
 )
+
+#' Round the corners of shapes, reducing a radius that is too large
+#'
+#' ggforce rounds corners by shrinking a shape by the radius and growing it
+#' back, so a shape no wider than twice the radius (e.g., a stadium, whose
+#' radius is half its height) shrinks to nothing and is not drawn. Each such
+#' shape is drawn here with the largest radius that leaves something to
+#' grow back, found by halving. Sizes in mm are known only when the shape is
+#' drawn, so this works for a radius in plot units or a `grid::unit()`.
+#' @param x a grob made by `ggforce::shapeGrob()`
+#' @keywords internal
+#' @noRd
+#' @exportS3Method grid::makeContent
+makeContent.ggdiagram_shape <- function(x) {
+  class(x) <- setdiff(class(x), "ggdiagram_shape")
+  out <- grid::makeContent(x)
+  ids <- sort(unique(x$id))
+  if (inherits(out, "polygon") && all(seq_along(ids) %in% out$id)) {
+    return(out)
+  }
+  radius <- grid::convertWidth(x$radius, "mm", valueOnly = TRUE)
+  pieces <- lapply(ids, \(i) {
+    one <- x
+    one$x <- x$x[x$id == i]
+    one$y <- x$y[x$id == i]
+    one$id <- rep(1L, sum(x$id == i))
+    rounded <- \(r) {
+      one$radius <- grid::unit(r, "mm")
+      g <- grid::makeContent(one)
+      if (inherits(g, "polygon")) g
+    }
+    best <- rounded(radius)
+    if (is.null(best)) {
+      low <- 0
+      high <- radius
+      for (k in seq_len(25)) {
+        mid <- (low + high) / 2
+        g <- rounded(mid)
+        if (is.null(g)) {
+          high <- mid
+        } else {
+          low <- mid
+          best <- g
+        }
+      }
+    }
+    # a shape with no area cannot be rounded
+    g <- best %||% one
+    list(
+      x = grid::convertX(g$x, "mm", valueOnly = TRUE),
+      y = grid::convertY(g$y, "mm", valueOnly = TRUE)
+    )
+  })
+  x$x <- grid::unit(unlist(lapply(pieces, `[[`, "x")), "mm")
+  x$y <- grid::unit(unlist(lapply(pieces, `[[`, "y")), "mm")
+  x$id <- rep(seq_along(pieces), lengths(lapply(pieces, `[[`, "x")))
+  class(x)[1] <- "polygon"
+  x
+}
 
 #' `ggforce::geom_shape()` with `GeomShapeDiagram` as its geom
 #' @keywords internal

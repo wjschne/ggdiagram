@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' class='svglite' data-engine-version='2.0' width='720.00pt' height='576.00pt' viewBox='0 0 720.00 576.00'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: #FFFFFF;'/>
+<defs>
+  <clipPath id='cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA='>
+    <rect x='0.00' y='0.00' width='720.00' height='576.00' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA=)'>
+</g>
+<defs>
+  <clipPath id='cpMC4wMHw3MjAuMDB8MTU5LjA1fDQxNi45NQ=='>
+    <rect x='0.00' y='159.05' width='720.00' height='257.89' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw3MjAuMDB8MTU5LjA1fDQxNi45NQ==)'>
+<rect x='0.00' y='159.05' width='720.00' height='257.89' style='stroke-width: 0.00; stroke: none;' />
+</g>
+<g clip-path='url(#cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA=)'>
+<polygon points='253.89,346.28 267.17,340.27 278.25,330.79 286.24,318.59 290.51,304.65 291.13,296.65 291.13,296.65 289.08,282.22 283.07,268.93 273.59,257.85 261.39,249.86 247.45,245.59 239.45,244.97 84.41,244.97 69.97,247.03 56.69,253.03 45.61,262.51 37.62,274.71 33.35,288.65 32.73,296.65 32.73,296.65 34.78,311.09 40.79,324.37 50.27,335.45 62.47,343.44 76.41,347.71 84.41,348.33 239.45,348.33 ' style='stroke-width: 1.07; fill: #E5E5E5;' />
+<text x='151.23' y='299.30' style='font-size: 11.00px; font-family: sans;' textLength='21.40px' lengthAdjust='spacingAndGlyphs'>start</text>
+<polygon points='508.24,380.17 642.52,302.65 653.99,293.65 662.49,281.80 667.35,268.06 668.17,253.50 664.89,239.29 661.05,231.40 661.05,231.40 651.88,220.06 639.91,211.73 626.09,207.08 611.52,206.47 590.83,213.13 456.56,290.66 445.09,299.65 436.59,311.50 431.73,325.25 430.91,339.81 434.19,354.01 438.03,361.91 438.03,361.91 447.20,373.25 459.17,381.58 472.99,386.23 487.55,386.84 ' style='stroke-width: 1.07; stroke: #B22222; fill: none;' />
+<text x='0.00' y='173.62' style='font-size: 13.20px; font-family: sans;' textLength='52.83px' lengthAdjust='spacingAndGlyphs'>stadiums</text>
+</g>
+</svg>

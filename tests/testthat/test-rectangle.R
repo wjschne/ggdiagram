@@ -481,3 +481,78 @@ test_that("parts of shapes with unit corner radii can be replaced", {
   tri["a"] <- ob_intercept(center = ob_point(5, 5), vertex_radius = grid::unit(2, "pt"))
   expect_equal(tri@center@x, c(5, 1))
 })
+
+# large corner radii ----
+# the shapes of the first layer as drawn, in plot units, on a panel 8 units
+# (160 mm) wide
+drawn_shapes <- function(obj) {
+  p <- ggplot2::ggplot() +
+    obj +
+    ggplot2::coord_equal(xlim = c(-4, 4), ylim = c(-4, 4), expand = FALSE)
+  grob <- ggplot2::layer_grob(p, 1)[[1]]
+  grDevices::pdf(NULL)
+  withr::defer(grDevices::dev.off())
+  grid::pushViewport(grid::viewport(
+    width = grid::unit(160, "mm"),
+    height = grid::unit(160, "mm")
+  ))
+  g <- grid::makeContent(grob)
+  if (inherits(g, "ggdiagram_fill")) {
+    g <- g$children[[1]]
+  }
+  d <- data.frame(
+    x = grid::convertX(g$x, "mm", valueOnly = TRUE) / 20 - 4,
+    y = grid::convertY(g$y, "mm", valueOnly = TRUE) / 20 - 4
+  )
+  unname(split(d, g$id))
+}
+
+# distance of each point from the segment between the centers of the ends
+stadium_distance <- function(d, half) {
+  sqrt(pmax(abs(d$x) - half, 0)^2 + d$y^2)
+}
+
+test_that("a radius of half the shorter side, or more, draws a stadium", {
+  mm <- grid::unit(8, "mm")
+  shaded <- shade_linear(c("white", "blue"))
+  for (r in list(
+    ob_rectangle(width = 2, height = 0.8, vertex_radius = 0.4),
+    ob_rectangle(width = 2, height = 0.8, vertex_radius = 5),
+    ob_rectangle(width = 2, height = 0.8, vertex_radius = mm),
+    ob_rectangle(width = 2, height = 0.8, vertex_radius = 0.4, shade = shaded)
+  )) {
+    d <- drawn_shapes(r)
+    expect_length(d, 1)
+    expect_equal(range(d[[1]]$x), c(-1, 1), tolerance = 0.005)
+    expect_equal(range(d[[1]]$y), c(-0.4, 0.4), tolerance = 0.005)
+    expect_equal(stadium_distance(d[[1]], 0.6), rep(0.4, nrow(d[[1]])), tolerance = 0.01)
+  }
+})
+
+test_that("a radius is reduced only for the rectangles too small for it", {
+  r <- ob_rectangle(ob_point(0, c(0, 2)), width = 2, height = c(0.6, 1.6), vertex_radius = 0.4)
+  d <- drawn_shapes(r)
+  expect_length(d, 2)
+  expect_equal(stadium_distance(d[[1]], 0.7), rep(0.3, nrow(d[[1]])), tolerance = 0.01)
+  # the larger one keeps 0.4: its top side is straight for 2 - 2 * 0.4
+  top <- d[[2]]$x[abs(d[[2]]$y - 2.8) < 1e-3]
+  expect_equal(range(top), c(-0.6, 0.6), tolerance = 0.01)
+})
+
+test_that("a turned stadium and other shapes with a large radius are drawn", {
+  d <- drawn_shapes(ob_rectangle(width = 2, height = 0.8, angle = 30, vertex_radius = 0.4))[[1]]
+  back <- data.frame(
+    x = d$x * cospi(1 / 6) + d$y * sinpi(1 / 6),
+    y = d$y * cospi(1 / 6) - d$x * sinpi(1 / 6)
+  )
+  expect_equal(stadium_distance(back, 0.6), rep(0.4, nrow(back)), tolerance = 0.01)
+  # the largest circle in a hexagon of radius 1 has radius cos(30)
+  h <- drawn_shapes(ob_ngon(n = 6, radius = 1, vertex_radius = 3))[[1]]
+  expect_equal(sqrt(h$x^2 + h$y^2), rep(cospi(1 / 6), nrow(h)), tolerance = 0.01)
+})
+
+test_that("a rectangle with no height and a radius is drawn as it is", {
+  d <- drawn_shapes(ob_rectangle(width = 2, height = 0, vertex_radius = 0.4))
+  expect_length(d, 1)
+  expect_equal(range(d[[1]]$x), c(-1, 1))
+})

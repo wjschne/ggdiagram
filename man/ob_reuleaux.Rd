@@ -37,7 +37,7 @@ ob_reuleaux(
 
 \item{label}{A character, angle, or \code{\link{ob_label}} object}
 
-\item{vertex_radius}{A numeric or unit vector of length one, specifying the corner radius. A number is in plot units, as for the radius of a circle (it is scaled to the panel width, so it is exact when the axes have the same scale, as with \code{coord_equal()}); a \code{\link[grid:unit]{grid::unit()}} such as \code{grid::unit(3, "mm")} is used as given. Larger than the shape, it erases the shape.}
+\item{vertex_radius}{A numeric or unit vector of length one, specifying the corner radius. A number is in plot units, as for the radius of a circle (it is scaled to the panel width, so it is exact when the axes have the same scale, as with \code{coord_equal()}); a \code{\link[grid:unit]{grid::unit()}} such as \code{grid::unit(3, "mm")} is used as given. A radius too large for the shape is reduced to the largest that fits.}
 
 \item{alpha}{numeric value for alpha transparency}
 
