@@ -367,12 +367,38 @@ Figure 6: A flowchart with two decisions and a loop
 </div>
 </div>
 </div>
-</section><section class="section level2"><h2 id="limits">Limits<a class="anchor" aria-label="anchor" href="#limits"></a>
+<section class="level2"><h3 id="repeated-steps">Repeated steps<a class="anchor" aria-label="anchor" href="#repeated-steps"></a>
+</h3>
+<p>An arrow with the same node in <code>from</code> and <code>to</code> is a small loop on a free side of the node, such as a step that is repeated. Its label lies beyond it. To choose the side yourself, set <code>where</code>, as for the last step here:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">writing</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
+<span>  <span class="op">~</span><span class="va">from</span>,       <span class="op">~</span><span class="va">to</span>,         <span class="op">~</span><span class="va">label</span>,</span>
+<span>  <span class="st">"Draft"</span>,     <span class="st">"Revise"</span>,    <span class="cn">NA</span>,</span>
+<span>  <span class="st">"Revise"</span>,    <span class="st">"Proofread"</span>, <span class="cn">NA</span>,</span>
+<span>  <span class="st">"Revise"</span>,    <span class="st">"Revise"</span>,    <span class="st">"until clear"</span>,</span>
+<span>  <span class="st">"Proofread"</span>, <span class="st">"Proofread"</span>, <span class="st">"twice"</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">14</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/ob_graph.html">ob_graph</a></span><span class="op">(</span><span class="va">writing</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/restyle.html">restyle</a></span><span class="op">(</span><span class="st">"Proofread -&gt; Proofread"</span>, where <span class="op">=</span> <span class="st">"below"</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div id="fig-repeat" class="quarto-float quarto-figure quarto-figure-center" alt="Three steps from left to right, Draft, Revise, and Proofread. Revise has a loop above it labeled until clear, and Proofread has a loop below it labeled twice.">
+<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-repeat-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="edge-lists_files/figure-html/fig-repeat-1.png" alt="Three steps from left to right, Draft, Revise, and Proofread. Revise has a loop above it labeled until clear, and Proofread has a loop below it labeled twice." width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-repeat-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 7: Steps that are repeated
+</figcaption></figure>
+</div>
+</div>
+</div>
+</section></section><section class="section level2"><h2 id="limits">Limits<a class="anchor" aria-label="anchor" href="#limits"></a>
 </h2>
 <ul>
 <li>The size of a node does not follow its text. Choose sizes in <code>node</code> that suit the longest label.</li>
 <li>Elbow arrows can overlap when many of them run between the same two layers. <code>route = "direct"</code> is clearer there.</li>
-<li>An arrow from a node to itself cannot be drawn.</li>
 <li>Edges without arrowheads, as in some graphs from dagitty (<code>a -- b</code>), cannot be drawn.</li>
 </ul>
 <p><em>Drafted with AI assistance (Claude Opus 5.6, Anthropic). Reviewed and edited by W. Joel Schneider, CEHD, Temple University.</em></p>

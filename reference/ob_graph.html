@@ -177,7 +177,8 @@ stretched so that nodes are at least <code>node_sep</code> apart</p></dd>
     <p>The nodes are put in layers, so that arrows run in one <code>direction</code> as far
 as they can: each node is one layer past the last node that points to it.
 Each layer is put in an order in which few arrows cross. Diagrams can have
-loops; an arrow that closes a loop runs backward.</p>
+loops; an arrow that closes a loop runs backward. An arrow from a node to
+itself is a small loop on a free side of the node.</p>
 <p>The parts of the diagram, <code>@nodes</code> and <code>@edges</code>, are ordinary ggdiagram
 objects, which can be read and changed with <code>@</code> (e.g.,
 <code>dg@nodes["a"]@fill &lt;- "firebrick"</code>). When a node is moved or changes
@@ -198,6 +199,17 @@ of each kind. They are always curved, and do not affect which layer a node
 is in (except of nodes with no other arrows). They point to both nodes, so
 <code><a href="path_selectors.html">paths_to()</a></code> chooses them, and <code><a href="path_selectors.html">paths_from()</a></code> does not; <code>contains("&lt;-&gt;")</code>
 chooses all of them.</p>
+<p>An arrow from a node to itself (e.g., a step that is repeated) has the same
+name in <code>from</code> and <code>to</code>, and an <code>id</code> such as <code>"a -&gt; a"</code>. It goes on the side
+of the node with the most room, and its label lies beyond it. To choose the
+side, set <code>where</code> to a direction, in a column of <code>edges</code> or with
+<code>restyle(dg, "a -&gt; a", where = "below")</code>.</p>
+<p>The label of an arrow is in the middle of the arrow, unless it would cover
+another arrow, another label, a node, or an arrowhead. Then it slides
+along its arrow to the nearest place that covers less. The sizes of labels
+are estimated, so some can still touch in a crowded diagram. To choose the
+place, set <code>position</code> from 0 (the start of the arrow) to 1 (its end):
+<code>restyle(dg, "a -&gt; b label", position = 0.3)</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="graphs-from-dagitty-and-ggdag">Graphs from dagitty and ggdag<a class="anchor" aria-label="anchor" href="#graphs-from-dagitty-and-ggdag"></a></h2>
@@ -234,7 +246,8 @@ article, and <code><a href="connect.html">connect()</a></code> to join shapes on
 <dt><code>@edges</code></dt>
 <dd><p>The arrows, with <code>id</code>s such as <code>"a -&gt; b"</code> or <code>"a &lt;-&gt; b"</code>: segments, arcs, or
 paths, as they run, in an <code><a href="ob_shape_list.html">ob_shape_list</a></code> if there are several kinds;
-<code>NULL</code> if there are none. <em>Settable.</em></p></dd>
+<code>NULL</code> if there are none. An arrow from a node to itself is an <code><a href="ob_arc.html">ob_arc</a></code>,
+or an <code><a href="ob_path.html">ob_path</a></code> if <code>route = "elbow"</code>. <em>Settable.</em></p></dd>
 
 
 <dt><code>@layout</code></dt>

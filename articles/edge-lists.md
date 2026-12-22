@@ -325,13 +325,39 @@ regrets.](edge-lists_files/figure-html/fig-flowchart-1.png)
 
 Figure 6: A flowchart with two decisions and a loop
 
+### Repeated steps
+
+An arrow with the same node in `from` and `to` is a small loop on a free
+side of the node, such as a step that is repeated. Its label lies beyond
+it. To choose the side yourself, set `where`, as for the last step here:
+
+``` r
+
+writing <- tribble(
+  ~from,       ~to,         ~label,
+  "Draft",     "Revise",    NA,
+  "Revise",    "Proofread", NA,
+  "Revise",    "Revise",    "until clear",
+  "Proofread", "Proofread", "twice"
+)
+
+ggdiagram(font_family = my_font, font_size = 14) +
+  ob_graph(writing) |>
+  restyle("Proofread -> Proofread", where = "below")
+```
+
+![Three steps from left to right, Draft, Revise, and Proofread. Revise
+has a loop above it labeled until clear, and Proofread has a loop below
+it labeled twice.](edge-lists_files/figure-html/fig-repeat-1.png)
+
+Figure 7: Steps that are repeated
+
 ## Limits
 
 - The size of a node does not follow its text. Choose sizes in `node`
   that suit the longest label.
 - Elbow arrows can overlap when many of them run between the same two
   layers. `route = "direct"` is clearer there.
-- An arrow from a node to itself cannot be drawn.
 - Edges without arrowheads, as in some graphs from dagitty (`a -- b`),
   cannot be drawn.
 

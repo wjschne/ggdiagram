@@ -88,8 +88,10 @@
   (`route = "elbow"`) that go around the nodes in their way. Loops are
   allowed. A column `heads` makes two-headed arrows (e.g., for
   unmeasured confounding), which are curved and have names such as
-  `"a <-> b"`. A second table can give nodes labels, positions, types,
-  and styles. As with
+  `"a <-> b"`. An arrow from a node to itself is a small loop on a free
+  side of the node, or the side set with `where`. Labels of arrows slide
+  along them to keep clear of other arrows, labels, and nodes. A second
+  table can give nodes labels, positions, types, and styles. As with
   [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
   arrows follow when nodes are moved with
   [`place()`](https://wjschne.github.io/ggdiagram/reference/place.md) or
@@ -217,6 +219,17 @@
   of empty markup, or `"(,)"`.
 - Angles in radians that round to half a turn print as `π`, not `1π`,
   and infinite angles as `NA`, not `NA°`.
+- Labels on curved connectors
+  ([`connect()`](https://wjschne.github.io/ggdiagram/reference/connect.md)
+  with `arc_bend`, `from_offset`, or `to_offset`) are at their
+  `position` between the edges of the shapes, as on straight ones.
+  Before, it was measured between the centers, so labels were off by up
+  to the size of the shapes, mostly near the ends, and slightly in the
+  middle for shapes of different sizes. For the old place, set the
+  label’s `center` or change its `position`.
+- [`connect()`](https://wjschne.github.io/ggdiagram/reference/connect.md)
+  with `from_offset` or `to_offset` between shapes now uses
+  `label_sloped = FALSE`. Before, the label was always sloped.
 
 ### Documentation and internal changes
 

@@ -111,7 +111,8 @@ An `ob_graph` object
 The nodes are put in layers, so that arrows run in one `direction` as
 far as they can: each node is one layer past the last node that points
 to it. Each layer is put in an order in which few arrows cross. Diagrams
-can have loops; an arrow that closes a loop runs backward.
+can have loops; an arrow that closes a loop runs backward. An arrow from
+a node to itself is a small loop on a free side of the node.
 
 The parts of the diagram, `@nodes` and `@edges`, are ordinary ggdiagram
 objects, which can be read and changed with `@` (e.g.,
@@ -152,6 +153,19 @@ They point to both nodes, so
 chooses them, and
 [`paths_from()`](https://wjschne.github.io/ggdiagram/reference/path_selectors.md)
 does not; `contains("<->")` chooses all of them.
+
+An arrow from a node to itself (e.g., a step that is repeated) has the
+same name in `from` and `to`, and an `id` such as `"a -> a"`. It goes on
+the side of the node with the most room, and its label lies beyond it.
+To choose the side, set `where` to a direction, in a column of `edges`
+or with `restyle(dg, "a -> a", where = "below")`.
+
+The label of an arrow is in the middle of the arrow, unless it would
+cover another arrow, another label, a node, or an arrowhead. Then it
+slides along its arrow to the nearest place that covers less. The sizes
+of labels are estimated, so some can still touch in a crowded diagram.
+To choose the place, set `position` from 0 (the start of the arrow) to 1
+(its end): `restyle(dg, "a -> b label", position = 0.3)`.
 
 ## Graphs from dagitty and ggdag
 
@@ -201,7 +215,12 @@ to join shapes one at a time
   The arrows, with `id`s such as `"a -> b"` or `"a <-> b"`: segments,
   arcs, or paths, as they run, in an
   [`ob_shape_list`](https://wjschne.github.io/ggdiagram/reference/ob_shape_list.md)
-  if there are several kinds; `NULL` if there are none. *Settable.*
+  if there are several kinds; `NULL` if there are none. An arrow from a
+  node to itself is an
+  [`ob_arc`](https://wjschne.github.io/ggdiagram/reference/ob_arc.md),
+  or an
+  [`ob_path`](https://wjschne.github.io/ggdiagram/reference/ob_path.md)
+  if `route = "elbow"`. *Settable.*
 
 - `@layout`:
 
