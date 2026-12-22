@@ -487,7 +487,7 @@ ggdiagram(font_family = my_font, font_size = 11) +
     node_sep = .2
   )} |>
   restyle("latent labels", color = "white", size = 18) |> 
-  restyle("error labels", color = "transparent") 
+  omit("error labels") 
 ```
 
 ![Two latent variables drawn as dark blue ellipses with white labels,
