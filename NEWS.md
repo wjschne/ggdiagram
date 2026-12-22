@@ -28,6 +28,7 @@
 ## Documentation and internal changes
 
 * The `@point_at()` function of `ob_reuleaux()` works out edge points directly instead of intersecting a segment and a circle for each, so `stretch()` and `slant()` of a Reuleaux polygon, which use 360 of them, take a fraction of a second instead of about 25 s. The points are the same. A missing angle now gives a missing point, as for `ob_ngon()`, rather than an error.
+* The first drawing in a session is faster: the first arc made by `connect()` takes about 0.3 s instead of 3 s, and the first plot of two circles about 0.4 s instead of 0.9 s. S7 methods no longer store full copies of the classes in their signatures, which R had to load, and the installed package is smaller.
 
 ## Dependency changes
 

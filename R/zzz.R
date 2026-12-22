@@ -164,6 +164,52 @@ if ("S7_on_build" %in% getNamespaceExports("S7")) {
   getExportedValue("S7", "S7_on_build")()
 }
 
+# Make the classes stored in the signatures of S7 methods small.
+#
+# S7 keeps the signature of each method in its `signature` attribute, with
+# a full copy of every class in it (over 1 MB for some shapes). The first use
+# of a generic in a session loads all its methods, so the first arc drawn
+# by `connect()` waited about 3 s for the 183 methods of `intersection()`.
+# S7 finds methods by class name in the generic's method table, and uses the
+# signature only to print them, which needs only the names of the classes.
+# So the properties, constructors, and validators of these copies are
+# removed. The classes themselves are not changed.
+slim_method_signatures <- function(ns) {
+  slim_class <- function(x) {
+    if (!inherits(x, "S7_class")) return(x)
+    attr(x, "properties") <- list()
+    attr(x, "constructor") <- NULL
+    attr(x, "validator") <- NULL
+    attr(x, "parent") <- slim_class(attr(x, "parent", exact = TRUE))
+    x
+  }
+  slim_env <- function(env) {
+    for (nm in ls(env, all.names = TRUE)) {
+      obj <- get(nm, envir = env, inherits = FALSE)
+      if (is.environment(obj)) {
+        slim_env(obj)
+      } else if (inherits(obj, "S7_method")) {
+        signature <- attr(obj, "signature", exact = TRUE)
+        signature[] <- lapply(signature, slim_class)
+        attr(obj, "signature") <- signature
+        assign(nm, obj, envir = env)
+      }
+    }
+  }
+  for (nm in ls(ns, all.names = TRUE)) {
+    obj <- get(nm, envir = ns, inherits = FALSE)
+    if (inherits(obj, "S7_generic")) {
+      methods <- attr(obj, "methods", exact = TRUE)
+      if (is.environment(methods)) {
+        slim_env(methods)
+      }
+    }
+  }
+  invisible(NULL)
+}
+
+slim_method_signatures(environment())
+
 # Byte-compile the methods of the package's S7 generics.
 #
 # R CMD INSTALL byte-compiles the functions bound in the namespace, but S7

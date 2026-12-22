@@ -72,3 +72,48 @@ test_that("force_srcfile_bindings() forces the promises of source files", {
   attr(ns2$path_layout, "srcref") <- NULL
   expect_false(force_srcfile_bindings(ns2))
 })
+
+test_that("the signatures of methods hold small copies of classes", {
+  sizes <- numeric(0)
+  visit <- function(env) {
+    for (nm in ls(env)) {
+      m <- get(nm, envir = env, inherits = FALSE)
+      if (is.environment(m)) {
+        visit(m)
+      } else {
+        for (cl in attr(m, "signature", exact = TRUE)) {
+          if (inherits(cl, "S7_class")) {
+            sizes <<- c(sizes, length(attr(cl, "properties", exact = TRUE)))
+          }
+        }
+      }
+    }
+  }
+  visit(attr(intersection, "methods", exact = TRUE))
+  expect_gt(length(sizes), 100)
+  expect_true(all(sizes == 0))
+  # the classes themselves keep their properties
+  expect_true("radius" %in% names(ob_circle@properties))
+})
+
+test_that("methods with small signatures print and are found", {
+  m <- S7::method(intersection, list(ob_arc, ob_circle))
+  expect_output(
+    print(m),
+    "method(intersection, list(ggdiagram::ob_arc, ggdiagram::ob_circle))",
+    fixed = TRUE
+  )
+  expect_output(print(intersection), "ggdiagram::ob_circle", fixed = TRUE)
+  # a subclass uses the method of its parent
+  kid <- S7::new_class("kid", ob_circle)
+  p <- intersection(kid(radius = 2), ob_line(slope = 0, intercept = 0))
+  expect_equal(sort(p@x), c(-2, 2))
+  # methods can be added for a new class
+  inter <- intersection
+  methods <- attr(intersection, "methods", exact = TRUE)
+  before <- ls(methods)
+  mine <- S7::new_class("mine", properties = list(r = S7::class_numeric))
+  S7::method(inter, list(mine, ob_circle)) <- function(x, y, ...) "own"
+  withr::defer(rm(list = setdiff(ls(methods), before), envir = methods))
+  expect_identical(inter(mine(r = 1), ob_circle()), "own")
+})
