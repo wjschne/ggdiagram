@@ -880,7 +880,7 @@ S7::method(as.geom, ob_arc) <- function(x, ...) {
 
       d <- dplyr::mutate(
         d,
-        label.padding = purrr::map_dbl(label.padding, \(lp) c(lp[1] / 96))
+        label.padding = purrr::map_dbl(label.padding, \(lp) margin_points(lp) / 96)
       )
 
       gl <- make_geom_helper(

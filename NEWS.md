@@ -14,6 +14,8 @@
 * `intersection()` of a segment with a circle, an ellipse, or an arc failed ("argument is of length zero") when the segment's line missed the shape. It now returns no points.
 * A rectangle whose `vertex_radius` is half its shorter side or more is now drawn with round ends (a stadium, the flowchart shape for a start or an end), as in `ob_rectangle(width = 2, height = 0.8, vertex_radius = 0.4)`. Before, it was not drawn at all. In every shape that takes a `vertex_radius`, a number or a `grid::unit()` too large for the shape is now reduced to the largest that fits.
 * Rounded corners (`vertex_radius`) are now smooth at any size. Before, their arcs were drawn with an error of up to 1/100 of the radius, so large corners looked like a few straight pieces.
+* `label.padding` and `label.margin` keep their units. Before, they were read as points whatever their units, so `label.padding = ggplot2::margin(5, 5, 5, 5, "mm")` gave 5 points. Labels given these in other units now have the size asked for, which is larger for mm, cm, inches, and lines; for the old look, give the same numbers in points.
+* `ob_label()` now uses its `...`: `colour`, `label.colour`, and `text.colour` work as other spellings, and an unknown name (e.g., a misspelled argument) gives a warning, as in other constructors. Before, they were ignored. A `label` set with `redefault(ob_label, label = )` is now used, too.
 
 ## Dependency changes
 

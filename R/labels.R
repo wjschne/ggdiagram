@@ -510,7 +510,8 @@ ob_label <- S7::new_class(
     }
 
     # Default label is point location or arc degree
-    if (missing(label)) {
+    # (a label given as a default, as with `redefault()`, is kept)
+    if (missing(label) && length(label) == 0) {
       if (is_center_arc) {
         label = as.character(degree(alt_center@theta@degree))
       } else {
@@ -577,7 +578,9 @@ ob_label <- S7::new_class(
         vjust = vjust,
         halign = halign,
         text_width = text_width,
-        id = id
+        id = id,
+        # other spellings (e.g., `colour`), and a warning for unknown names
+        ...
       )
 
     if (is_center_segment) {

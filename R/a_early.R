@@ -222,7 +222,8 @@ class_margin <- S7::new_class(
       if (is.numeric(x) && !grid::is.unit(x)) {
         x <- grid::unit(x, units = units)
       }
-      if (is.list(x)) {
+      # a unit with sides in several units is also a list
+      if (is.list(x) && !grid::is.unit(x)) {
         if (
           all(purrr::map_lgl(x, \(o) {
             inherits(o, "margin")
@@ -246,18 +247,26 @@ class_margin <- S7::new_class(
         }
       }
 
-      if (inherits(x, "margin")) {} else if (inherits(x, "unit")) {
-        if (length(x) == 1) {
-          x <- ggplot2::margin(x, x, x, x, unit = units)
-        } else if (length(x) == 2) {
-          x <- ggplot2::margin(x[1], x[2], x[1], x[2], unit = units)
-        } else if (length(x) == 4) {
-          x <- ggplot2::margin(x[1], x[2], x[3], x[4], unit = units)
-        } else {
+      if (grid::is.unit(x)) {
+        sides <- switch(
+          as.character(length(x)),
+          "1" = c(1, 1, 1, 1),
+          "2" = c(1, 2, 1, 2),
+          "4" = 1:4
+        )
+        if (is.null(sides)) {
           cli::cli_abort(c(
             "Margins must have 1, 2, or 4 elements, not {length(x)}.",
             i = "Use 1 for all sides, 2 for vertical and horizontal, or 4 for top, right, bottom, and left."
           ))
+        }
+        x <- x[sides]
+        type <- unique(grid::unitType(x))
+        # ggplot2::margin() takes numbers in one unit, so sides in several
+        # units (e.g., mm and pt) stay a plain unit
+        if (length(type) == 1 && !type %in% c("sum", "min", "max")) {
+          x <- as.numeric(x)
+          x <- ggplot2::margin(x[1], x[2], x[3], x[4], unit = type)
         }
       } else {
         cli::cli_abort(
@@ -269,6 +278,24 @@ class_margin <- S7::new_class(
   }
 )
 
+#' The first side of a margin, in points
+#'
+#' Text along a curve has one padding for all sides, given as a number.
+#' Units that depend on the font (e.g., lines) are read at grid's defaults,
+#' 12 points and a line height of 1.2.
+#' @keywords internal
+#' @noRd
+margin_points <- function(x) {
+  x <- x[1]
+  per <- c(
+    points = 1, bigpts = 72.27 / 72, mm = 72.27 / 25.4, cm = 72.27 / 2.54,
+    inches = 72.27, picas = 12, lines = 14.4, char = 12
+  )[grid::unitType(x)]
+  if (is.na(per)) {
+    per <- 1
+  }
+  as.numeric(x) * unname(per)
+}
 
 ## class_arrowhead ----
 class_arrowhead <- S7::new_class(

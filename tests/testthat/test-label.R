@@ -564,3 +564,58 @@ test_that("ggdiagram() makes room for wrapped text", {
   expect_lt(diff(b$x), 4)
   expect_gt(b$h, diff(b$y) * b$mm)
 })
+
+# units of padding and margins ----
+test_that("label.padding and label.margin keep their units", {
+  pad <- \(m) ob_label("a", label.padding = m)@tibble$label.padding[[1]]
+  mm <- ggplot2::margin(1, 5, 2, 7, "mm")
+  expect_equal(grid::unitType(pad(mm)), rep("mm", 4))
+  expect_equal(as.numeric(pad(mm)), c(1, 5, 2, 7))
+  expect_equal(as.character(pad(grid::unit(c(1, 2), "mm"))), c("1mm", "2mm", "1mm", "2mm"))
+  expect_equal(as.character(pad(grid::unit(1, "lines"))), rep("1lines", 4))
+  # a number is in points
+  expect_equal(as.character(pad(3)), rep("3points", 4))
+  # sides in several units
+  mixed <- grid::unit(1:4, c("mm", "pt", "mm", "pt"))
+  expect_equal(as.character(pad(mixed)), as.character(mixed))
+  l <- ob_label("a", label.margin = mm)
+  expect_equal(as.numeric(l@tibble$label.margin[[1]]), c(1, 5, 2, 7))
+  expect_equal(as.numeric(ob_style(label.padding = mm)@label.padding[[1]]), c(1, 5, 2, 7))
+  # as drawn: 12 mm wider than with no padding
+  grDevices::pdf(NULL)
+  withr::defer(grDevices::dev.off())
+  width <- function(m) {
+    p <- ggplot2::ggplot() + ob_label("a", label.padding = m)
+    grid::convertWidth(grid::grobWidth(ggplot2::layer_grob(p)[[1]]), "mm", valueOnly = TRUE)
+  }
+  expect_equal(width(mm) - width(0), 12, tolerance = 1e-6)
+})
+
+test_that("padding of text along a curve is converted to points", {
+  expect_equal(margin_points(grid::unit(c(2, 9), "pt")), 2)
+  expect_equal(margin_points(grid::unit(25.4, "mm")), 72.27)
+  expect_equal(margin_points(grid::unit(1, "inches")), 72.27)
+  expect_equal(margin_points(grid::unit(1, "lines")), 14.4)
+  a <- ob_arc(
+    end = 180,
+    label = ob_label("a", label.padding = grid::unit(25.4, "mm")),
+    label_sloped = TRUE
+  )
+  layers <- (ggplot2::ggplot() + a)$layers
+  pads <- purrr::compact(purrr::map(layers, \(l) l$geom_params$label.padding))
+  expect_equal(as.numeric(pads[[1]]), 72.27 / 96)
+})
+
+# other arguments ----
+test_that("ob_label() uses its `...`", {
+  expect_equal(ob_label("a", colour = "red")@color, "red")
+  expect_equal(ob_label("a", label.colour = "blue")@label.color, "blue")
+  expect_equal(ob_label("a", text.colour = "blue")@text.color, "blue")
+  expect_warning(ob_label("a", hjst = 0), "Ignored `hjst`: not an argument of `ob_label()`", fixed = TRUE)
+  expect_no_warning(ob_label("a", hjust = 0, position = 0.3, spacing = 1))
+  # a default label from redefault()
+  hi <- redefault(ob_label, label = "hi")
+  expect_equal(hi()@label, "hi")
+  expect_equal(hi("a")@label, "a")
+  expect_equal(ob_label()@label, "(0,0)")
+})

@@ -475,7 +475,7 @@ S7::method(as.geom, ob_path) <- function(x, ...) {
     if ("label.padding" %in% colnames(d)) {
       d <- dplyr::mutate(
         d,
-        label.padding = purrr::map_dbl(label.padding, \(lp) c(lp[1] / 96))
+        label.padding = purrr::map_dbl(label.padding, \(lp) margin_points(lp) / 96)
       )
     }
 
