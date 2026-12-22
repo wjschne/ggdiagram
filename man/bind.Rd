@@ -7,9 +7,10 @@
 bind(x, ...)
 }
 \arguments{
-\item{x}{list of objects to bind}
+\item{x}{list of objects to bind, or the first of them}
 
-\item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> properties passed to style}
+\item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> more objects to bind
+(unnamed), or properties for the bound object (named)}
 }
 \value{
 a bound object of same class as x (or list of objects if x contains objects of different types)
@@ -18,6 +19,8 @@ a bound object of same class as x (or list of objects if x contains objects of d
 bind method
 }
 \examples{
+bind(ob_point(1,2), ob_point(3,4))
+# A list of objects
 bind(c(ob_point(1,2), ob_point(3,4)))
 bind(c(ob_circle(ob_point(0,0), radius = 1),
        ob_circle(ob_point(1,1), radius = 2)))

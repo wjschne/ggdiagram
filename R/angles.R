@@ -520,9 +520,7 @@ S7::method(unbind, ob_angle) <- function(x) {
   purrr::map(seq_len(length(x)), \(i) x[i])
 }
 
-S7::method(bind, ob_angle) <- function(x, ...) {
-  x
-}
+S7::method(bind, ob_angle) <- bind_object
 
 #' @export
 `[<-.ggdiagram::ob_angle` <- function(x, i, value) {

@@ -171,9 +171,12 @@ ob_array <- S7::new_generic(
 ## bind ----
 
 #' bind method
-#' @param x list of objects to bind
-#' @param ... <[`dynamic-dots`][rlang::dyn-dots]> properties passed to style
+#' @param x list of objects to bind, or the first of them
+#' @param ... <[`dynamic-dots`][rlang::dyn-dots]> more objects to bind
+#'   (unnamed), or properties for the bound object (named)
 #' @examples
+#' bind(ob_point(1,2), ob_point(3,4))
+#' # A list of objects
 #' bind(c(ob_point(1,2), ob_point(3,4)))
 #' bind(c(ob_circle(ob_point(0,0), radius = 1),
 #'        ob_circle(ob_point(1,1), radius = 2)))
@@ -181,11 +184,57 @@ ob_array <- S7::new_generic(
 #' @returns a bound object of same class as x (or list of objects if x contains objects of different types)
 bind <- S7::new_generic(name = "bind", dispatch_args = "x")
 
-S7::method(bind, shape) <- function(x, ...) {
-  x
+#' Bind one object to those after it. The method for shapes and
+#' labels, and for styles and angles in the files of their classes
+#' @keywords internal
+#' @noRd
+bind_object <- function(x, ...) {
+  dots <- rlang::list2(...)
+  if (length(dots) == 0) {
+    return(x)
+  }
+  more <- bind_more(dots, call = rlang::caller_env())
+  bind(c(list(x), more$objects), !!!more$properties)
+}
+
+S7::method(bind, has_style) <- bind_object
+
+#' Split what follows the first argument of bind() into objects (unnamed)
+#' and properties (named)
+#' @keywords internal
+#' @noRd
+bind_more <- function(dots, call = rlang::caller_env()) {
+  named <- rlang::have_name(dots)
+  objects <- dots[!named]
+  check <- function(o) {
+    known <- purrr::map_lgl(
+      list(has_style, ob_angle, ob_shape_list, ob_style),
+      \(k) S7::S7_inherits(o, k)
+    )
+    if (any(known) || is.null(o)) {
+      return(NULL)
+    }
+    if (rlang::is_bare_list(o)) {
+      return(for (p in o) check(p))
+    }
+    cli::cli_abort(
+      "{.fn bind} takes ggdiagram objects, not {.obj_type_friendly {o}}.",
+      call = call
+    )
+  }
+  for (o in objects) check(o)
+  objects <- purrr::map(objects, \(o) {
+    if (S7::S7_inherits(o, ob_shape_list)) S7::S7_data(o) else o
+  })
+  list(objects = objects, properties = dots[named])
 }
 
 S7::method(bind, S7::class_list) <- function(x, ...) {
+  dots <- rlang::list2(...)
+  if (!all(rlang::have_name(dots))) {
+    more <- bind_more(dots, call = rlang::caller_env())
+    return(bind(c(x, more$objects), !!!more$properties))
+  }
   all_angles <- all(purrr::map_lgl(x, S7::S7_inherits, class = ob_angle))
   if (all_angles) {
     if (length(x) == 0) {
@@ -263,7 +312,6 @@ S7::method(bind, S7::class_list) <- function(x, ...) {
       o@label_sloped <- ls
     }
   }
-  dots <- rlang::list2(...)
   if (length(dots) > 0) {
     o <- rlang::inject(S7::set_props(o, !!!dots))
   }
@@ -289,6 +337,11 @@ S7::method(bind, S7::class_list) <- function(x, ...) {
 
 
 S7::method(bind, ob_shape_list) <- function(x, ...) {
+  dots <- rlang::list2(...)
+  if (!all(rlang::have_name(dots))) {
+    more <- bind_more(dots, call = rlang::caller_env())
+    return(bind(c(S7::S7_data(x), more$objects), !!!more$properties))
+  }
   .f <- unique(lapply(x, S7::S7_class))
 
   csl <- lapply(.f, \(.ff) {
@@ -990,7 +1043,8 @@ label_object <- S7::new_generic("label_object", "object")
 #'   `from` and enters `to`, so the legs meet the shapes' sides. Legs of zero
 #'   length are dropped, so objects in line give a straight connector. Cannot
 #'   be combined with `arc_bend`, `from_offset`, or `to_offset`. Labels on
-#'   elbow connectors are upright unless `label_sloped` is given.
+#'   elbow connectors are upright unless `label_sloped` is given. A sloped
+#'   label on a straight connector is above it, and never upside down.
 #' @param vertex_radius Corner radius of an elbow connector (a `route` other
 #'   than `"straight"`), in plot units, as for the radius of a circle. Each
 #'   corner becomes a quarter circle, made smaller where a leg is too short

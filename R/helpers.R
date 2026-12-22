@@ -247,6 +247,18 @@ default_style_geom_shape <- function() {
   )
 }
 
+#' A black outline for shapes whose color is not set, as rectangles and
+#' circles have. ggforce::geom_shape() draws none.
+#' @param d a tibble of drawing data
+#' @keywords internal
+#' @noRd
+default_outline <- function(d) {
+  if (!("color" %in% colnames(d))) {
+    d$color <- rep(default_style_geom_shape()@color, nrow(d))
+  }
+  d
+}
+
 #' @rdname default_style_geom_shape
 #' @keywords internal
 #' @noRd

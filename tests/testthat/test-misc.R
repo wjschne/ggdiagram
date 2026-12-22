@@ -944,3 +944,45 @@ test_that("same_width is checked, and text along a curve leaves it out", {
   a <- ob_array(ob_label("a", same_width = TRUE), k = 2, label = c("a", "bbb"))
   expect_equal(a@same_width, c(TRUE, TRUE))
 })
+
+# Binding objects given one by one ----
+
+test_that("bind() takes objects one by one as well as in a list", {
+  a <- ob_circle(label = "a")
+  b <- ob_circle(x = 3, label = "b")
+  r <- ob_rectangle(x = 6)
+  expect_equal(bind(a, b)@center@x, c(0, 3))
+  expect_equal(bind(a, b)@label@label, c("a", "b"))
+  expect_equal(bind(a, list(b, b))@length, 3)
+  expect_equal(bind(list(a), b)@length, 2)
+  expect_equal(bind(a)@length, 1)
+  mixed <- bind(a, r)
+  expect_true(S7::S7_inherits(mixed, ob_shape_list))
+  expect_equal(length(mixed), 2)
+  expect_equal(bind(mixed, b)[[1]]@length, 2)
+  expect_equal(bind(a, bind(b, r))[[1]]@length, 2)
+  # labels, angles, and styles
+  expect_equal(bind(ob_label("a"), ob_label("b"))@label, c("a", "b"))
+  expect_equal(bind(degree(10), degree(20))@degree, c(10, 20))
+  expect_equal(bind(ob_style(color = "red"), ob_style(color = "blue"))@color, c("red", "blue"))
+  # named arguments are properties
+  expect_equal(unique(bind(a, b, color = "red")@color), "red")
+  expect_equal(bind(a, color = "red")@color, "red")
+  expect_error(bind(a, "b"), "takes ggdiagram objects, not a string")
+  expect_error(bind(list(a), 3), "takes ggdiagram objects, not a number")
+})
+
+# Outlines of shapes whose color is not set ----
+
+test_that("shapes given only a fill have a black outline", {
+  shapes <- list(
+    ob_block_arrow, ob_callout, ob_circle, ob_cloud, ob_cylinder,
+    ob_ellipse, ob_rectangle, ob_trapezoid
+  )
+  for (f in shapes) {
+    d <- ggplot2::ggplot_build(ggdiagram() + f(fill = "gray80"))@data[[1]]
+    expect_equal(unique(d$colour), "black")
+    d <- ggplot2::ggplot_build(ggdiagram() + f(fill = "gray80", color = NA))@data[[1]]
+    expect_true(all(is.na(d$colour)))
+  }
+})

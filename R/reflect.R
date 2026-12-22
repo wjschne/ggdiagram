@@ -127,12 +127,14 @@ reflect_angle <- function(theta, m) {
   m$angle * 2 - theta
 }
 
-#' An angle of text between -90 and 90 degrees, so that it is not upside
-#' down
+#' An angle of text, turned half way around if the text would be upside
+#' down. Vertical text can be read in either direction, so it is left as it is.
 #' @keywords internal
 #' @noRd
 upright_angle <- function(theta) {
-  degree(((theta@degree + 90) %% 180) - 90)
+  d <- ((theta@degree + 180) %% 360) - 180
+  upside_down <- abs(d) > 90 + 1e-6
+  degree(ifelse(upside_down, d - 180 * sign(d), theta@degree))
 }
 
 #' Set the style properties given in `...`

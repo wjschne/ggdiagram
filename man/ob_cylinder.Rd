@@ -83,9 +83,9 @@ straight sides and elliptical ends, with the front rim of the top drawn
 across it, as TikZ's \code{cylinder} shape. Before it is turned by \code{angle}, it
 stands upright in a box \code{width} wide and \code{height} high, so cylinders line
 up with rectangles of the same size. Its center is the middle of that box.
-The rim is drawn in the cylinder's \code{color}, \code{linewidth}, and \code{linetype}:
-black when no color is set (so that a cylinder with only a fill still
-shows its top), and not at all with \code{color = NA}.
+The outline and the rim are drawn in the cylinder's \code{color}, \code{linewidth},
+and \code{linetype}: black when no color is set, and not at all with
+\code{color = NA}.
 Like other shapes with a center, cylinders can be placed, connected,
 moved, rotated, and rescaled, and their edges can be found with
 \verb{@point_at()} and \code{\link[=intersection]{intersection()}}.

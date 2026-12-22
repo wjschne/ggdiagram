@@ -794,6 +794,8 @@ S7::method(get_tibble, ob_style) <- function(x) {
 }
 
 
+S7::method(bind, ob_style) <- bind_object
+
 S7::method(as.geom, has_style) <- function(x, ...) {
   d <- get_tibble_defaults(x)
   make_geom_helper(

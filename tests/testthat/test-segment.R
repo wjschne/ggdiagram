@@ -537,3 +537,46 @@ test_that("a text label takes the segment's style, not its start point's", {
   k <- ob_segment(ob_point(0, 0, color = NA), ob_point(1, 1), label = "A", color = "blue")
   expect_equal(k@label@color, "blue")
 })
+
+# Sloped labels and arrowheads ----
+
+test_that("sloped labels are never upside down", {
+  o <- ob_point(0, 0)
+  # in degrees, whether stored as a number or an angle
+  text_angle <- \(s) degree(s@label@angle)@degree
+  angle <- function(theta, ...) {
+    s <- connect(o, ob_polar(degree(theta), r = 3), label = "x", ...)
+    (text_angle(s) + 180) %% 360 - 180
+  }
+  expect_equal(angle(0), 0)
+  expect_equal(angle(60), 60)
+  expect_equal(angle(-60), -60)
+  expect_equal(angle(180) %% 360, 0)
+  expect_equal(angle(150), -30)
+  expect_equal(angle(210), 30)
+  # vertical text is left as it is
+  expect_equal(angle(90), 90)
+  expect_equal(angle(-90), -90)
+  # given as a label object, set later, and turned
+  s <- ob_segment(ob_point(3, 0), o, label = ob_label("x"))
+  expect_equal(text_angle(s) %% 360, 0)
+  s <- ob_segment(ob_point(3, 0), o)
+  s@label <- "x"
+  expect_equal(text_angle(s) %% 360, 0)
+  s <- rotate(ob_segment(o, ob_point(3, 0), label = "x"), 150)
+  expect_equal(text_angle(s), -30)
+  # an angle that was given is kept
+  s <- ob_segment(o, ob_point(3, 0), label = ob_label("x", angle = 180))
+  expect_equal(text_angle(s), 180)
+})
+
+test_that("arrow_head = list() draws no arrowhead", {
+  drawn_head <- function(...) {
+    s <- connect(ob_point(0, 0), ob_point(3, 0), ...)
+    b <- ggplot2::ggplot_build(ggdiagram() + s)
+    b@plot@layers[[1]]$geom_params$arrow$head
+  }
+  # a flat end, as a line has
+  expect_equal(drawn_head(arrow_head = list()), ggarrow::arrow_head_minimal(90))
+  expect_false(identical(drawn_head(), ggarrow::arrow_head_minimal(90)))
+})

@@ -299,9 +299,9 @@ cylinder_styles <- c(
 #' across it, as TikZ's `cylinder` shape. Before it is turned by `angle`, it
 #' stands upright in a box `width` wide and `height` high, so cylinders line
 #' up with rectangles of the same size. Its center is the middle of that box.
-#' The rim is drawn in the cylinder's `color`, `linewidth`, and `linetype`:
-#' black when no color is set (so that a cylinder with only a fill still
-#' shows its top), and not at all with `color = NA`.
+#' The outline and the rim are drawn in the cylinder's `color`, `linewidth`,
+#' and `linetype`: black when no color is set, and not at all with
+#' `color = NA`.
 #' Like other shapes with a center, cylinders can be placed, connected,
 #' moved, rotated, and rescaled, and their edges can be found with
 #' `@point_at()` and [intersection()].
@@ -532,7 +532,8 @@ S7::method(get_tibble_defaults, ob_cylinder) <- function(x) {
     x = x,
     default_style = default_style_geom_shape(),
     required_aes = c("x", "y", "group")
-  )
+  ) |>
+    default_outline()
 }
 
 #' The front rims of cylinders, as a layer drawn in their border styles

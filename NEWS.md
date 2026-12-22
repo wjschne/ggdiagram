@@ -16,6 +16,9 @@
 
 ## Bug fixes
 
+* `bind(a, b)` binds both objects. Before, everything after the first was dropped without a message, and only a list worked (`bind(list(a, b))`, which still does). Named arguments still set properties (e.g., `bind(a, b, color = "red")`).
+* The sloped label of a straight connector or segment that points left is no longer upside down. It is now above the line, as on one that points right.
+* `connect()` and `ob_segment()` with `arrow_head = list()` draw a line without an arrowhead, as arcs, Bezier curves, and paths did. Before, straight ones were drawn with ggarrow's default arrowhead.
 * The `@bounding_box` of a turned `ob_ellipse()` now fits it. Before, its `angle` in degrees was read as radians, so `ob_ellipse(a = 2, b = 1, angle = 90)` had a box 2.53 wide instead of 2.
 * `labels_of()` takes the keywords for connectors, as `restyle()` does: `restyle(dg, labels_of("covariances"), color = "gray40")` is the same as `restyle(dg, "covariance labels", color = "gray40")`. Before, it took only the keywords for nodes, and others failed. A keyword for labels the diagram does not have (e.g., `"regression labels"` in a model without regressions) now changes nothing, as other keywords do, rather than failing.
 * `bind()` joins segments, arcs, paths, and curves of which only some have a head at the start (`arrow_fins`) or the end (`arrow_head`). Before, it failed.

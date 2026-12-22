@@ -45,7 +45,7 @@ sg_props <- list(
             label = value,
             center = ob_point(m@x, m@y),
             vjust = ifelse(sloped, 0, 0.5),
-            angle = if (sloped) degree((self@p2 - self@p1)@theta) else degree(0),
+            angle = if (sloped) upright_angle((self@p2 - self@p1)@theta) else degree(0),
             fill = ifelse(sloped, NA, "white")
           )
           value@style <- self@style + value@style
@@ -498,14 +498,14 @@ ob_segment <- S7::new_class(
         label@center <- midpoint(p1, p2, position = pos)
       }
       if (all(length(label@angle) == 0) && label_sloped) {
-        label@angle <- (p2 - p1)@theta
+        label@angle <- upright_angle((p2 - p1)@theta)
       }
       label@style <- s_style + label@style
     } else {
       if (length(label) > 0) {
         th <- degree(0)
         if (label_sloped) {
-          th <- degree((p2 - p1)@theta)
+          th <- upright_angle((p2 - p1)@theta)
         }
         # an unstyled center: a midpoint carries the style of p1 (e.g., a
         # point on a shape's edge with color = NA), which would override
@@ -676,9 +676,15 @@ S7::method(as.geom, ob_segment) <- function(x, ...) {
     d <- dplyr::rename(d, length = arrowhead_length)
   }
 
+  # no arrowhead is a line, not ggarrow's default arrowhead
+  overrides <- get_non_empty_props(quiet_style(...))
+  if (!("arrow_head" %in% c(colnames(d), names(overrides)))) {
+    overrides$arrow_head <- ggarrow::arrow_head_minimal(90)
+  }
+
   gs <- make_geom_helper(
     d = d,
-    user_overrides = get_non_empty_props(quiet_style(...)),
+    user_overrides = overrides,
     aesthetics = label_end_aesthetics(x@aesthetics)
   )
   gs <- label_end_layers(gs, x)

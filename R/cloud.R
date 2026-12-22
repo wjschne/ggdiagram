@@ -553,7 +553,8 @@ S7::method(get_tibble_defaults, ob_cloud) <- function(x) {
     x = x,
     default_style = default_style_geom_shape(),
     required_aes = c("x", "y", "group")
-  )
+  ) |>
+    default_outline()
 }
 
 S7::method(as.geom, ob_cloud) <- function(x, ...) {

@@ -96,7 +96,8 @@ objects' centers (a brace's tip, or a point), and is cut where it leaves
 \code{from} and enters \code{to}, so the legs meet the shapes' sides. Legs of zero
 length are dropped, so objects in line give a straight connector. Cannot
 be combined with \code{arc_bend}, \code{from_offset}, or \code{to_offset}. Labels on
-elbow connectors are upright unless \code{label_sloped} is given.}
+elbow connectors are upright unless \code{label_sloped} is given. A sloped
+label on a straight connector is above it, and never upside down.}
 
 \item{vertex_radius}{Corner radius of an elbow connector (a \code{route} other
 than \code{"straight"}), in plot units, as for the radius of a circle. Each

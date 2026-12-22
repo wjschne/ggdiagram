@@ -28,11 +28,11 @@
 <rect x='0.00' y='223.96' width='720.00' height='128.07' style='stroke-width: 0.00; stroke: none;' />
 </g>
 <g clip-path='url(#cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA=)'>
-<polygon points='32.73,321.83 183.78,321.83 154.71,271.48 61.80,271.48 ' style='stroke-width: 1.07; stroke: none; fill: #E5E5E5;' />
+<polygon points='32.73,321.83 183.78,321.83 154.71,271.48 61.80,271.48 ' style='stroke-width: 1.07; fill: #E5E5E5;' />
 <text x='85.62' y='299.30' style='font-size: 11.00px; font-family: sans;' textLength='45.26px' lengthAdjust='spacingAndGlyphs'>trapezoid</text>
-<polygon points='219.59,321.83 370.64,321.83 399.71,271.48 248.66,271.48 ' style='stroke-width: 1.07; stroke: none; fill: #ADD8E6;' />
+<polygon points='219.59,321.83 370.64,321.83 399.71,271.48 248.66,271.48 ' style='stroke-width: 1.07; fill: #ADD8E6;' />
 <text x='276.33' y='299.30' style='font-size: 11.00px; font-family: sans;' textLength='66.65px' lengthAdjust='spacingAndGlyphs'>parallelogram</text>
-<polygon points='577.46,321.71 578.47,321.38 579.39,320.84 580.18,320.12 580.76,319.31 604.02,279.03 604.45,278.05 604.66,277.01 604.66,275.94 604.42,274.90 603.98,273.93 603.34,273.08 602.53,272.38 601.60,271.87 600.57,271.56 599.65,271.48 433.29,271.48 432.23,271.59 431.22,271.92 430.30,272.46 429.51,273.19 428.90,274.06 428.48,275.04 428.26,276.51 428.26,316.79 428.37,317.85 428.70,318.87 429.24,319.79 429.97,320.57 430.84,321.19 431.82,321.61 433.29,321.83 576.40,321.83 ' style='stroke-width: 1.07; stroke: none; fill: #F5DEB3;' />
+<polygon points='577.46,321.71 578.47,321.38 579.39,320.84 580.18,320.12 580.76,319.31 604.02,279.03 604.45,278.05 604.66,277.01 604.66,275.94 604.42,274.90 603.98,273.93 603.34,273.08 602.53,272.38 601.60,271.87 600.57,271.56 599.65,271.48 433.29,271.48 432.23,271.59 431.22,271.92 430.30,272.46 429.51,273.19 428.90,274.06 428.48,275.04 428.26,276.51 428.26,316.79 428.37,317.85 428.70,318.87 429.24,319.79 429.97,320.57 430.84,321.19 431.82,321.61 433.29,321.83 576.40,321.83 ' style='stroke-width: 1.07; fill: #F5DEB3;' />
 <polygon points='687.27,347.00 687.27,246.30 636.92,275.37 636.92,317.93 ' style='stroke-width: 1.07; stroke: #B22222; fill: #FFFFFF;' />
 <text x='0.00' y='238.53' style='font-size: 13.20px; font-family: sans;' textLength='60.91px' lengthAdjust='spacingAndGlyphs'>trapezoids</text>
 </g>
