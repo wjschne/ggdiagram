@@ -39,7 +39,7 @@ el_props <- list(
               y <- b * (abs(sn)^(2 / m2)) * sign(sn)
               xy <- rotate2columnmatrix(
                 cbind(x, y),
-                angle
+                angle * pi / 180
               )
               xr <- xy[, 1] + x0
               yr <- xy[, 2] + y0
@@ -559,7 +559,7 @@ S7::method(get_tibble_defaults, ob_ellipse) <- function(x) {
     linejoin = "round",
     linewidth = replace_na(ggforce::GeomCircle$default_aes$linewidth, 0.5),
     linetype = replace_na(
-      ggforce::GeomCircle$default_aes$default_aes$linetype,
+      ggforce::GeomCircle$default_aes$linetype,
       1
     ),
     n = 360

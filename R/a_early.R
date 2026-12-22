@@ -624,6 +624,37 @@ S7::method(`[`, ob_shape_list) <- function(x, i) {
   shape_list_simplify(pieces)
 }
 
+# Replaces shapes of an ob_shape_list by id or objects by position. A shape
+# that takes the place of one of another class splits the object it was in.
+#' @export
+`[<-.ggdiagram::ob_shape_list` <- function(x, i, value) {
+  objects <- S7::S7_data(x)
+  values <- if (S7::S7_inherits(value, ob_shape_list)) {
+    S7::S7_data(value)
+  } else if (is.list(value)) {
+    value
+  } else {
+    unbind(value)
+  }
+  if (!is.character(i) && !is.factor(i)) {
+    objects[i] <- values
+    return(ob_shape_list(objects))
+  }
+  i <- as.character(i)
+  values <- rep_len(values, length(i))
+  for (k in seq_along(i)) {
+    at <- Position(\(o) i[k] %in% o@id, objects)
+    if (is.na(at)) {
+      cli::cli_abort("There are no objects with an {.arg id} equal to {.val {i[k]}}.")
+    }
+    pieces <- unbind(objects[[at]])
+    pieces[[match(i[k], objects[[at]]@id)]] <- values[[k]]
+    same <- length(unique(vapply(pieces, \(o) S7::S7_class(o)@name, character(1)))) == 1
+    objects <- append(objects[-at], if (same) list(bind(pieces)) else pieces, at - 1)
+  }
+  ob_shape_list(objects)
+}
+
 #' One object if every object in a list has the same class (bound
 #' together), otherwise an ob_shape_list, in the same order
 #' @keywords internal

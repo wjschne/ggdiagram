@@ -62,7 +62,11 @@ as with the shapes (`@` to read and change parts, `+` to plot), and, like
 them, it is made by its own constructor, `ob_path_diagram(model, ...)`.
 It is not vectorized (CLASS-5) or built from a `<prefix>_props` list
 (CLASS-2). Its node properties have setters that redraw the connectors of
-a node that moved.
+a node that moved. `ob_graph` is a whole diagram in the same way, made from
+a table of arrows, with the properties `@nodes` and `@edges`. The same
+functions change both kinds of diagram (`place()`, `nudge()`, `restyle()`,
+and `omit()`), and the `id` of an arrow is `"from -> to"`. Styles set by hand
+with `@` on the arrows of an `ob_graph` are kept when they are redrawn.
 
 Functions that choose parts of a diagram (`restyle()`, `omit()`,
 `align_labels()`) take ids, keywords, or a tidyselect selection. Connectors
@@ -292,7 +296,7 @@ so "the names" would be ambiguous.
 | Idea | Name | Default |
 |---|---|---|
 | Direction from an object | `where` | depends on the function (`"right"` in `place()`, `"east"` in `ob_array()`, `"north"` in `ob_variance()`) |
-| Distance between objects | `sep` | `1` (`node_sep = 0.4` in `ob_path_diagram()`, with `layer_sep = 2.55` for the distance between layers; there `node_spacing` and `layer_spacing`, distances between centers, replace them when given; `error_sep = 0.75` and `error_spacing` for error nodes; in `arrange_indicators()`, `layer_sep = 2` from the latent variable to the row of its indicators and `node_sep = 0.25` between them) |
+| Distance between objects | `sep` | `1` (`node_sep = 0.75` and `layer_sep = 1.5` in `ob_graph()`; `node_sep = 0.4` in `ob_path_diagram()`, with `layer_sep = 2.55` for the distance between layers; there `node_spacing` and `layer_spacing`, distances between centers, replace them when given; `error_sep = 0.75` and `error_spacing` for error nodes; in `arrange_indicators()`, `layer_sep = 2` from the latent variable to the row of its indicators and `node_sep = 0.25` between them) |
 | Objects a shape is drawn around, and the padding | `fit`, `fit_sep` | `NULL`, `0.25` (in `ob_rectangle()`, `ob_ellipse()`, and `ob_circle()`) |
 | Number of copies | `k` | `2` |
 | Anchor point of a bounding box | `anchor` | `"center"` |
@@ -307,7 +311,7 @@ so "the names" would be ambiguous.
 | Draw the arrowhead on an arrow that is too short | `force_arrow` | empty (`FALSE`) |
 | Control-point distance of a curve | `looseness` | `1` |
 | Bulge of an arc, as a proportion of half the chord | `arc_bend` | `NULL` (no arc) in `connect()` and `ob_covariance()` |
-| How a connector runs | `route` | `c("straight", "hv", "vh", "hvh", "vhv")` in `connect()` |
+| How a connector runs | `route` | `c("straight", "hv", "vh", "hvh", "vhv")` in `connect()`; `c("direct", "elbow")` in `ob_graph()`, which chooses the bend or the legs of each arrow |
 | Labels a connector starts and ends at, cut back to their boxes when drawn | `from_label`, `to_label` | empty (`list()`) in `ob_segment()`, `ob_path()`, `ob_arc()`, and `ob_bezier()`; set by `connect()` |
 | Corner radius | `vertex_radius` | empty (square corners); a number or `grid::unit()` in polygons, rectangles, and stars, a number in `connect(route = )` |
 | Rotation of control points | `bend` | `0` |

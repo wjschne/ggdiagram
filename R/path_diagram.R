@@ -2269,6 +2269,10 @@ S7::method(print, ob_path_diagram) <- function(x, ...) {
 
 #' Change parts of a path diagram
 #'
+#' Changes chosen parts of a diagram made by [ob_path_diagram()], as
+#' described here, or by [ob_graph()], whose parts are chosen as its help
+#' page describes.
+#'
 #' Rebuilds chosen paths, variances, or covariances of a diagram made by
 #' [ob_path_diagram()] with new settings, keeping everything else (their ends,
 #' labels, and placement, and all other parts) as it was. Settings are
@@ -2335,7 +2339,7 @@ S7::method(print, ob_path_diagram) <- function(x, ...) {
 #' centers), their distance from it (e.g., `restyle(dg, "e_x1", where =
 #' "left", sep = 1)`). The residual variance beside each one moves with it,
 #' and both are kept when the diagram is redrawn (e.g., by [place()]).
-#' @param x a diagram made by [ob_path_diagram()]
+#' @param x a diagram made by [ob_path_diagram()] or [ob_graph()]
 #' @param id which parts to change, as one of:
 #'
 #'   * their `id`s, in lavaan syntax (e.g., `"visual =~ x1"`, `"x4 ~ x1"`,
@@ -2404,9 +2408,10 @@ S7::method(print, ob_path_diagram) <- function(x, ...) {
 #' dg <- restyle(dg, "loading labels", color = "gray30")
 #' ggdiagram(font_size = 14) + dg
 restyle <- function(x, id, ...) {
-  if (!S7::S7_inherits(x, ob_path_diagram)) {
+  is_graph <- S7::S7_inherits(x, ob_graph)
+  if (!is_graph && !S7::S7_inherits(x, ob_path_diagram)) {
     cli::cli_abort(
-      "{.arg x} must be a diagram made by {.fn ob_path_diagram}, not {.obj_type_friendly {x}}."
+      "{.arg x} must be a diagram made by {.fn ob_path_diagram} or {.fn ob_graph}, not {.obj_type_friendly {x}}."
     )
   }
   settings <- rlang::list2(...)
@@ -2418,6 +2423,9 @@ restyle <- function(x, id, ...) {
   settings <- lapply(settings, \(v) {
     if (S7::S7_inherits(v, class_color)) c(v@color) else v
   })
+  if (is_graph) {
+    return(graph_restyle(x, rlang::enquo(id), settings, call = rlang::current_env()))
+  }
   chosen <- path_select(x, rlang::enquo(id), nodes = TRUE)
   path_deferred(x, \(x) path_restyle_chosen(x, chosen, settings))
 }
@@ -3194,7 +3202,8 @@ path_restyle_nodes <- function(x, ids, settings, call = rlang::caller_env()) {
 #' To leave parts out from the start, leave them out of the model syntax
 #' or the parameter table given to [ob_path_diagram()] (e.g., with
 #' `residuals = "none"` for all variances).
-#' @param x a diagram made by [ob_path_diagram()]
+#' @param x a diagram made by [ob_path_diagram()] or [ob_graph()] (where
+#'   removing a node removes its arrows, too)
 #' @param id which parts to remove, chosen as in [restyle()]: their `id`s
 #'   (e.g., `"x1 ~~ x1"` or `"visual ~~ textual"`), keywords such as
 #'   `"observed variances"`, `"covariances"`, or `"error labels"`,
@@ -3219,9 +3228,12 @@ path_restyle_nodes <- function(x, ids, settings, call = rlang::caller_env()) {
 #' ggdiagram(font_size = 14) +
 #'   omit(dg, "observed variances")
 omit <- function(x, id) {
+  if (S7::S7_inherits(x, ob_graph)) {
+    return(graph_omit(x, rlang::enquo(id), call = rlang::current_env()))
+  }
   if (!S7::S7_inherits(x, ob_path_diagram)) {
     cli::cli_abort(
-      "{.arg x} must be a diagram made by {.fn ob_path_diagram}, not {.obj_type_friendly {x}}."
+      "{.arg x} must be a diagram made by {.fn ob_path_diagram} or {.fn ob_graph}, not {.obj_type_friendly {x}}."
     )
   }
   chosen <- path_select(x, rlang::enquo(id), omitting = TRUE)
@@ -4013,7 +4025,6 @@ S7::method(
     call = call
   )
   n <- length(ids)
-  part_of <- \(v) if (lay$type[lay$id == v] == "latent") "latent" else "observed"
   # a function of the diagram as it is now, so that a chain of steps can
   # refer to where earlier steps put things
   if (is.function(from) || rlang::is_formula(from)) {
@@ -4031,7 +4042,7 @@ S7::method(
         call = call
       )
     }
-    lapply(rep_len(from, n), \(f) S7::prop(x, part_of(f))[f])
+    lapply(rep_len(from, n), \(f) path_whole_node(x, f))
   } else if (n == 1) {
     list(from)
   } else {
@@ -4063,7 +4074,7 @@ S7::method(
   pick <- \(v, i) if (length(v) == 1) v else v[i]
   moved <- stats::setNames(lapply(seq_len(n), \(i) {
     place(
-      S7::prop(x, part_of(ids[i]))[ids[i]],
+      path_whole_node(x, ids[i]),
       from = froms[[i]],
       where = pick(where, i),
       sep = pick(sep, i)
@@ -4071,12 +4082,23 @@ S7::method(
   }), ids)
   # the variables carried along move as far as the one they go with
   for (i in seq_len(n)) {
-    shift <- moved[[i]]@center - path_node(x, ids[i])@center
+    shift <- moved[[i]]@center - path_whole_node(x, ids[i])@center
     for (v in carried[[i]]) {
-      moved[[v]] <- nudge(S7::prop(x, part_of(v))[v], shift)
+      moved[[v]] <- nudge(path_whole_node(x, v), shift)
     }
   }
   path_set_nodes(x, moved)
+}
+
+#' A variable of a path diagram, or a node of an ob_graph(), by name
+#' @keywords internal
+#' @noRd
+path_whole_node <- function(x, v) {
+  if (S7::S7_inherits(x, ob_graph)) {
+    return(x@nodes[v])
+  }
+  latent <- x@layout$type[match(v, x@layout$id)] == "latent"
+  S7::prop(x, if (latent) "latent" else "observed")[v]
 }
 
 #' Set moved nodes, named by their variables, part by part, so that what is
@@ -4084,6 +4106,14 @@ S7::method(
 #' @keywords internal
 #' @noRd
 path_set_nodes <- function(x, moved) {
+  if (S7::S7_inherits(x, ob_graph)) {
+    nodes <- x@nodes
+    for (v in names(moved)) {
+      nodes[v] <- moved[[v]]
+    }
+    x@nodes <- nodes
+    return(x)
+  }
   lay <- x@layout
   ids <- names(moved)
   parts <- ifelse(lay$type[match(ids, lay$id)] == "latent", "latent", "observed")
@@ -4122,9 +4152,14 @@ path_select_vars <- function(
     subject = "{.arg id} must name",
     call = rlang::caller_env()) {
   lay <- x@layout
-  latent <- lay$id[lay$type == "latent"]
+  is_graph <- S7::S7_inherits(x, ob_graph)
+  latent <- if (!is_graph) lay$id[lay$type == "latent"]
   keywords <- list(latent = latent)
-  if (latent_only) {
+  if (is_graph) {
+    vars <- lay$id
+    what <- "nodes"
+    keywords <- list(nodes = vars)
+  } else if (latent_only) {
     vars <- latent
     what <- "latent variables"
   } else {
@@ -4146,7 +4181,7 @@ path_select_vars <- function(
     (rlang::is_symbol(expr) && !(rlang::as_string(expr) %in% vars)) ||
       rlang::is_call(expr)
   ) {
-    v <- path_eval_names(quo, x)
+    v <- path_eval_names(quo, if (!is_graph) x)
     if (is.character(v)) {
       value <- v
     }
@@ -4417,14 +4452,10 @@ path_nudge <- function(x, dx, dy, id, with, call) {
   dx <- rep_len(dx, n)
   dy <- rep_len(dy, n)
   carried <- path_carried(x, id, with, call = call)
-  lay <- x@layout
-  node_of <- \(v) {
-    S7::prop(x, if (lay$type[lay$id == v] == "latent") "latent" else "observed")[v]
-  }
   moved <- list()
   for (i in seq_len(n)) {
     for (v in c(id[i], carried[[i]])) {
-      moved[[v]] <- nudge(node_of(v), dx[i], dy[i])
+      moved[[v]] <- nudge(path_whole_node(x, v), dx[i], dy[i])
     }
   }
   path_set_nodes(x, moved)

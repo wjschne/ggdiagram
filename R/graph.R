@@ -1,0 +1,1276 @@
+# Diagrams from edge lists ----
+#
+# `graph_layout()` places the nodes, `graph_routes()` finds a way for each
+# arrow that misses the nodes, and `ob_graph()` builds the objects from them.
+# The arrows are kept as recipes, as in `ob_path_diagram()`, so that they can
+# be made again when a node moves.
+
+# Layout ----
+
+#' Which arrows to turn around so that no loops are left
+#'
+#' Found depth first, starting from the nodes no arrow points to.
+#' @param ids names of the nodes
+#' @param edges data frame with `from` and `to`
+#' @returns a logical vector, one for each arrow
+#' @keywords internal
+#' @noRd
+graph_loops <- function(ids, edges) {
+  # 0 = not seen, 1 = on the way here, 2 = done
+  state <- stats::setNames(rep(0L, length(ids)), ids)
+  out <- split(seq_len(nrow(edges)), factor(edges$from, levels = ids))
+  back <- rep(FALSE, nrow(edges))
+  visit <- function(v) {
+    state[[v]] <<- 1L
+    for (e in out[[v]]) {
+      w <- edges$to[e]
+      if (state[[w]] == 1L) {
+        back[e] <<- TRUE
+      } else if (state[[w]] == 0L) {
+        visit(w)
+      }
+    }
+    state[[v]] <<- 2L
+  }
+  for (v in c(setdiff(ids, edges$to), ids)) {
+    if (state[[v]] == 0L) {
+      visit(v)
+    }
+  }
+  back
+}
+
+#' Number of crossings between neighboring layers
+#' @param pos place of each node in its layer, named
+#' @param rank layer of each node, named
+#' @param links data frame with `from` and `to`, each one layer long
+#' @keywords internal
+#' @noRd
+graph_crossings <- function(pos, rank, links) {
+  sum(vapply(split(links, rank[links$from]), \(l) {
+    a <- pos[l$from]
+    b <- pos[l$to]
+    sum(outer(a, a, `<`) & outer(b, b, `>`))
+  }, numeric(1)))
+}
+
+#' Order each layer so that few links cross
+#'
+#' Sweeps down and up, putting each node at the mean place of its neighbors
+#' in the layer before, and then swaps neighbors where that removes
+#' crossings. Starts from the order given and from its reverse, and keeps the
+#' best order seen.
+#' @returns a list with the names in each layer, in order
+#' @keywords internal
+#' @noRd
+graph_order <- function(all, rank, links, sweeps = 12) {
+  by_node <- stats::setNames(all, all)
+  near <- list(
+    before = lapply(by_node, \(v) links$from[links$to == v]),
+    after = lapply(by_node, \(v) links$to[links$from == v])
+  )
+  place_of <- \(ly) stats::setNames(
+    unlist(lapply(ly, seq_along), use.names = FALSE),
+    unlist(ly, use.names = FALSE)
+  )[all]
+  layers <- unname(split(all, rank[all]))
+  best <- layers
+  fewest <- Inf
+  for (ly in list(layers, lapply(layers, rev))) {
+    for (s in seq(0, sweeps)) {
+      if (s > 0) {
+        down <- s %% 2 == 1
+        side <- if (down) "before" else "after"
+        steps <- if (down) seq_along(ly)[-1] else rev(seq_along(ly))[-1]
+        for (r in steps) {
+          pos <- place_of(ly)
+          want <- vapply(ly[[r]], \(v) {
+            n <- near[[side]][[v]]
+            if (length(n) == 0) as.numeric(pos[[v]]) else mean(pos[n])
+          }, numeric(1))
+          ly[[r]] <- ly[[r]][order(want)]
+        }
+        pos <- place_of(ly)
+        for (r in seq_along(ly)) {
+          for (i in seq_len(length(ly[[r]]) - 1)) {
+            a <- ly[[r]][i]
+            b <- ly[[r]][i + 1]
+            # only the links of these two nodes change
+            now <- swapped <- 0
+            for (side in names(near)) {
+              pa <- pos[near[[side]][[a]]]
+              pb <- pos[near[[side]][[b]]]
+              now <- now + sum(outer(pa, pb, `>`))
+              swapped <- swapped + sum(outer(pa, pb, `<`))
+            }
+            if (swapped < now) {
+              ly[[r]][c(i, i + 1)] <- c(b, a)
+              pos[c(a, b)] <- pos[c(b, a)]
+            }
+          }
+        }
+      }
+      crossings <- graph_crossings(place_of(ly), rank, links)
+      if (crossings < fewest) {
+        fewest <- crossings
+        best <- ly
+      }
+      if (fewest == 0) {
+        return(best)
+      }
+    }
+  }
+  best
+}
+
+#' Positions of the nodes of a directed graph, in layers
+#'
+#' Arrows that make a loop are turned around, each node goes one layer past
+#' the last node that points to it, each layer is ordered so that few arrows
+#' cross, and the nodes of each layer are lined up with the nodes they are
+#' joined to. An arrow that skips layers holds a place in each layer it
+#' passes, so that there is room for it. Arrows that run backward go around
+#' the outside (or bend), so they hold no places.
+#' @param edges data frame with `from` and `to`
+#' @param sizes data frame with `id`, `width`, and `height`
+#' @returns a data frame with `id`, `rank`, `order`, `x`, and `y`, with the
+#'   attribute `back`: which arrows run backward
+#' @keywords internal
+#' @noRd
+graph_layout <- function(edges, sizes, direction, node_sep, layer_sep) {
+  ids <- sizes$id
+  rows <- direction %in% c("down", "up")
+  along <- stats::setNames(if (rows) sizes$width else sizes$height, ids)
+  across <- stats::setNames(if (rows) sizes$height else sizes$width, ids)
+
+  back <- graph_loops(ids, edges)
+  forward <- data.frame(
+    from = ifelse(back, edges$to, edges$from),
+    to = ifelse(back, edges$from, edges$to)
+  )
+  rank <- path_ranks(ids, forward)
+  # a node nothing points to goes just before the first node it points to
+  for (v in intersect(setdiff(ids, forward$to), forward$from)) {
+    rank[[v]] <- min(rank[forward$to[forward$from == v]]) - 1L
+  }
+
+  # a chain of links, one layer long each, for each arrow
+  forward <- unique(forward[!back, ])
+  held <- character(0)
+  links <- data.frame(from = character(0), to = character(0))
+  for (i in seq_len(nrow(forward))) {
+    a <- forward$from[i]
+    b <- forward$to[i]
+    between <- seq_len(rank[[b]] - rank[[a]] - 1L)
+    h <- if (length(between) > 0) paste0("<held ", i, " ", between, ">")
+    rank[h] <- rank[[a]] + between
+    held <- c(held, h)
+    links <- rbind(links, data.frame(from = c(a, h), to = c(h, b)))
+  }
+  along[held] <- 0
+  all <- c(ids, held)
+  layers <- graph_order(all, rank, links)
+
+  # Along its layer, each node goes as near the mean of its neighbors as the
+  # order and the sizes allow. `isoreg()` gives the least-squares positions
+  # of a layer; weighting each node by its number of links (by repeating
+  # it) makes every step lower the same sum of squares, so the steps settle.
+  gaps <- lapply(layers, \(l) {
+    half <- along[l] / 2
+    by_held <- l[-1] %in% held | l[-length(l)] %in% held
+    cumsum(c(0, half[-1] + half[-length(l)] + node_sep / (1 + by_held)))
+  })
+  u <- stats::setNames(numeric(length(all)), all)
+  for (r in seq_along(layers)) {
+    u[layers[[r]]] <- gaps[[r]] - mean(range(gaps[[r]]))
+  }
+  near <- lapply(stats::setNames(all, all), \(v) {
+    c(links$from[links$to == v], links$to[links$from == v])
+  })
+  for (s in seq_len(400)) {
+    was <- u
+    for (r in if (s %% 2 == 1) seq_along(layers) else rev(seq_along(layers))) {
+      l <- layers[[r]]
+      want <- vapply(l, \(v) {
+        if (length(near[[v]]) == 0) u[[v]] else mean(u[near[[v]]])
+      }, numeric(1))
+      times <- pmax(lengths(near[l]), 1L)
+      fit <- stats::isoreg(rep(want - gaps[[r]], times))$yf
+      u[l] <- fit[cumsum(times)] + gaps[[r]]
+    }
+    if (max(abs(u - was)) < 1e-6) {
+      break
+    }
+  }
+  # whatever is left of the last steps would show as small jogs
+  u <- round(u[ids] - mean(range(u[ids])), 3)
+
+  depth <- vapply(split(across[ids], rank[ids]), max, numeric(1))
+  v <- cumsum(c(0, (depth[-1] + depth[-length(depth)]) / 2 + layer_sep))
+  rank <- match(rank[ids], as.integer(names(depth)))
+  v <- unname(v)[rank]
+  xy <- switch(
+    direction,
+    down = list(x = u, y = -v),
+    up = list(x = u, y = v),
+    right = list(x = v, y = -u),
+    left = list(x = -v, y = -u)
+  )
+  order <- match(ids, unlist(lapply(layers, setdiff, y = held)))
+  tibble::tibble(
+    id = ids,
+    rank = rank,
+    order = as.integer(stats::ave(order, rank, FUN = base::rank)),
+    x = unname(xy$x),
+    y = unname(xy$y)
+  ) |>
+    structure(back = back)
+}
+
+# Routes ----
+
+#' The centers of nodes, and the boxes around them
+#' @param nodes a shape or an `ob_shape_list`
+#' @returns a tibble: `id`, `x` and `y` (center), `width`, `height`, and
+#'   `box_x` and `box_y` (center of the box)
+#' @keywords internal
+#' @noRd
+graph_boxes <- function(nodes) {
+  objects <- if (S7::S7_inherits(nodes, ob_shape_list)) S7::S7_data(nodes) else list(nodes)
+  purrr::map(objects, \(o) {
+    # shapes that hold their size are measured together
+    size <- if (S7::S7_inherits(o, ob_circle)) {
+      list(2 * o@radius, 2 * o@radius)
+    } else if (S7::S7_inherits(o, ob_ellipse) && all(c(o@angle) == 0)) {
+      list(2 * o@a, 2 * o@b)
+    } else if (S7::S7_inherits(o, ob_rectangle) && all(c(o@angle) == 0)) {
+      list(o@width, o@height)
+    }
+    if (!is.null(size)) {
+      return(tibble::tibble(
+        id = o@id,
+        x = o@center@x,
+        y = o@center@y,
+        width = size[[1]],
+        height = size[[2]],
+        box_x = .data$x,
+        box_y = .data$y
+      ))
+    }
+    purrr::map(if (o@length == 1) list(o) else unbind(o), \(o) {
+      b <- o@bounding_box
+      tibble::tibble(
+        id = o@id,
+        x = o@center@x,
+        y = o@center@y,
+        width = b@width,
+        height = b@height,
+        box_x = b@center@x,
+        box_y = b@center@y
+      )
+    }) |>
+      purrr::list_rbind()
+  }) |>
+    purrr::list_rbind()
+}
+
+#' Points along the arc that `connect(arc_bend = bend)` draws between centers
+#'
+#' A positive bend bulges to the right, by `bend` times half the length.
+#' @returns a two-column matrix
+#' @keywords internal
+#' @noRd
+graph_arc <- function(a, b, bend, n = 60) {
+  t <- seq(0, 1, length.out = n)
+  chord <- b - a
+  half <- sqrt(sum(chord^2)) / 2
+  off <- 0
+  if (bend != 0 && half > 0) {
+    s <- abs(bend) * half
+    r <- (half^2 + s^2) / (2 * s)
+    off <- sign(bend) * (sqrt(pmax(r^2 - (half * (2 * t - 1))^2, 0)) - (r - s))
+    off <- off / (2 * half)
+  }
+  cbind(a[1] + t * chord[1] + off * chord[2], a[2] + t * chord[2] - off * chord[1])
+}
+
+#' Points along straight legs
+#' @param v the corners, a two-column matrix
+#' @keywords internal
+#' @noRd
+graph_legs <- function(v, n = 40) {
+  t <- seq(0, 1, length.out = n)
+  do.call(rbind, lapply(seq_len(nrow(v) - 1), \(i) {
+    cbind(
+      v[i, 1] + t * (v[i + 1, 1] - v[i, 1]),
+      v[i, 2] + t * (v[i + 1, 2] - v[i, 2])
+    )
+  }))
+}
+
+#' Which points are within `margin` of any of the boxes?
+#' @keywords internal
+#' @noRd
+graph_inside <- function(p, boxes, margin = 0) {
+  if (nrow(boxes) == 0) {
+    return(rep(FALSE, nrow(p)))
+  }
+  near <- \(at, center, size) {
+    abs(outer(at, center, `-`)) < rep(size / 2 + margin, each = length(at))
+  }
+  rowSums(near(p[, 1], boxes$box_x, boxes$width) &
+    near(p[, 2], boxes$box_y, boxes$height)) > 0
+}
+
+#' How each arrow runs
+#'
+#' With `route = "direct"`, an arrow is straight, or bends as little as
+#' misses the other nodes. With `"elbow"`, it takes the first elbow route of
+#' `connect()` that misses the other nodes and does not run along an arrow
+#' already drawn, or else goes around the outside of the diagram.
+#' @param boxes from `graph_boxes()`
+#' @param from,to names of the nodes joined
+#' @param back which arrows run backward (these find their way last)
+#' @returns a list with one route for each arrow: a list with `arc_bend` or
+#'   `route`, arguments of `connect()`; or `corners`, a matrix; or empty, for
+#'   a straight arrow
+#' @keywords internal
+#' @noRd
+graph_routes <- function(boxes, from, to, back, route, direction, margin) {
+  i <- match(from, boxes$id)
+  j <- match(to, boxes$id)
+  two_way <- paste(from, to, sep = "\r") %in% paste(to, from, sep = "\r")
+  routes <- rep(list(list()), length(from))
+  xy <- cbind(boxes$x, boxes$y)
+  if (route == "direct") {
+    size <- seq(0.1, 1, by = 0.1)
+    for (e in seq_along(from)) {
+      # two arrows between the same nodes each bulge to their own right
+      bends <- if (two_way[e]) size[size >= 0.3] else c(0, rbind(size, -size))
+      others <- boxes[-c(i[e], j[e]), ]
+      hits <- numeric(length(bends))
+      for (k in seq_along(bends)) {
+        hits[k] <- mean(graph_inside(
+          graph_arc(xy[i[e], ], xy[j[e], ], bends[k]), others, margin
+        ))
+        if (hits[k] == 0) {
+          hits <- hits[seq_len(k)]
+          break
+        }
+      }
+      bend <- bends[which.min(hits)]
+      if (bend != 0) {
+        routes[[e]] <- list(arc_bend = bend)
+      }
+    }
+    return(routes)
+  }
+
+  rows <- direction %in% c("up", "down")
+  # if the layers are columns, everything is found with x and y exchanged
+  flip <- if (rows) 1:2 else 2:1
+  if (!rows) {
+    xy <- xy[, flip, drop = FALSE]
+    boxes[c("box_x", "box_y", "width", "height")] <-
+      boxes[c("box_y", "box_x", "height", "width")]
+  }
+  name <- if (rows) identity else c(vhv = "hvh", hv = "vh", vh = "hv", hvh = "vhv")
+  sides <- c(
+    min(boxes$box_x - boxes$width / 2),
+    max(boxes$box_x + boxes$width / 2)
+  )
+  taken <- list()
+  # does the route run along (not just across) an arrow already drawn?
+  # Arrows with the same start, or the same end, may share a line.
+  # With `crossing = TRUE`, any touch counts.
+  overlaps <- function(p, e, crossing) {
+    p <- p[!graph_inside(p, boxes[c(i[e], j[e]), ]), , drop = FALSE]
+    for (o in taken) {
+      if (o$i == i[e] || o$j == j[e] || nrow(p) == 0) {
+        next
+      }
+      near <- outer(p[, 1], o$p[, 1], `-`)^2 + outer(p[, 2], o$p[, 2], `-`)^2
+      if (mean(rowSums(near < margin^2) > 0) > (if (crossing) 0 else 0.1)) {
+        return(TRUE)
+      }
+    }
+    FALSE
+  }
+  for (e in order(back)) {
+    a <- xy[i[e], ]
+    b <- xy[j[e], ]
+    others <- boxes[-c(i[e], j[e]), ]
+    mid <- (a[2] + b[2]) / 2
+    middle <- (a[1] + b[1]) / 2
+    # the arrows of a node with several leave it by its sides
+    tried <- list(
+      vhv = rbind(a, c(a[1], mid), c(b[1], mid), b),
+      hv = rbind(a, c(b[1], a[2]), b),
+      vh = rbind(a, c(a[1], b[2]), b),
+      hvh = rbind(a, c(middle, a[2]), c(middle, b[2]), b)
+    )
+    if (sum(from == from[e]) > 1) {
+      tried <- tried[c("hv", "vhv", "vh", "hvh")]
+    }
+    # nodes in line: a route whose corners all fall on one line
+    if (abs(a[1] - b[1]) < 0.005) {
+      tried <- tried["vhv"]
+    } else if (abs(a[2] - b[2]) < 0.005) {
+      tried <- tried["hvh"]
+    }
+    # around the outside: the nearer side first, and farther out where
+    # another arrow is
+    toward <- if (a[1] + b[1] > sum(sides)) c(2, 1) else c(1, 2)
+    around <- unlist(lapply(1:6, \(lane) {
+      lapply(toward, \(s) {
+        out <- sides[s] + c(-1, 1)[s] * 3 * margin * lane
+        rbind(a, c(out, a[2]), c(out, b[2]), b)
+      })
+    }), recursive = FALSE)
+    all <- c(tried, around)
+    find_open <- \(crossing) Position(\(v) {
+      p <- graph_legs(v)
+      !any(graph_inside(p, others, margin)) && !overlaps(p, e, crossing)
+    }, all)
+    # an arrow that runs backward goes around the others if it can
+    open <- if (back[e]) find_open(TRUE) else NA
+    if (is.na(open)) {
+      open <- find_open(FALSE)
+    }
+    if (is.na(open)) {
+      open <- length(tried) + 1L
+      if (length(tried) > 1) {
+        # better across an arrow or a node than far around it
+        open <- 1L
+      }
+    }
+    v <- all[[open]]
+    taken <- c(taken, list(list(i = i[e], j = j[e], p = graph_legs(v))))
+    r <- names(tried)[open]
+    routes[[e]] <- if (is.na(r)) {
+      list(corners = unname(v[, flip]))
+    } else {
+      list(route = if (is.function(name)) r else name[[r]])
+    }
+  }
+  routes
+}
+
+# ob_graph ----
+
+# Setting the nodes (e.g., with `place()`, or `dg@nodes["a"]@center <- ...`)
+# redraws the arrows of nodes that moved or changed size
+graph_node_setter <- function(self, value) {
+  self@nodes <- value
+  lay <- self@layout
+  if (nrow(lay) == 0) {
+    return(self)
+  }
+  boxes <- graph_boxes(value)
+  if (!identical(boxes$id, lay$id)) {
+    cli::cli_abort(
+      c(
+        "The nodes of a diagram must keep their {.field id}s and their order.",
+        i = "Use {.fn omit} to remove a node, or make the diagram again to add one."
+      ),
+      call = NULL
+    )
+  }
+  size <- c("x", "y", "width", "height")
+  change <- abs(as.matrix(boxes[size]) - as.matrix(lay[size])) > 1e-9
+  changed <- lay$id[rowSums(change) > 0]
+  if (length(changed) == 0) {
+    return(self)
+  }
+  lay[size] <- boxes[size]
+  # moved nodes are no longer in a layer
+  moved <- rowSums(change[, c("x", "y"), drop = FALSE]) > 0
+  lay$rank[moved] <- NA_integer_
+  lay$order[moved] <- NA_integer_
+  self@layout <- lay
+  graph_redraw(self, nodes = changed, boxes = boxes)
+}
+
+#' Diagrams from a list of arrows
+#'
+#' Makes a causal diagram (DAG), a flowchart, a tree, or another diagram of
+#' nodes joined by arrows from a table of the arrows. The nodes are placed
+#' automatically, and arrows go around the nodes in their way. Add the
+#' diagram to a plot with `ggdiagram() + ob_graph(edges)`.
+#'
+#' The nodes are put in layers, so that arrows run in one `direction` as far
+#' as they can: each node is one layer past the last node that points to it.
+#' Each layer is put in an order in which few arrows cross. Diagrams can have
+#' loops; an arrow that closes a loop runs backward.
+#'
+#' The parts of the diagram, `@nodes` and `@edges`, are ordinary ggdiagram
+#' objects, which can be read and changed with `@` (e.g.,
+#' `dg@nodes["a"]@fill <- "firebrick"`). When a node is moved or changes
+#' size, its arrows are redrawn, and so are other arrows that now need
+#' another way around it. These functions work on the diagram:
+#'
+#' * [place()] and [nudge()] move nodes: `place(dg, "a", from = "b", where =
+#'   "below", sep = 1)` and `nudge(dg, y = 1, id = "a")`.
+#' * [restyle()] changes chosen nodes, arrows, or labels:
+#'   `restyle(dg, "a -> b", linetype = "dashed")`.
+#' * [omit()] removes arrows, or nodes with their arrows: `omit(dg, "a")`.
+#'
+#' In all of these, nodes are chosen by name, arrows by an `id` such as `"a
+#' -> b"`, and either with the keywords `"nodes"` and `"edges"`.
+#' `paths_from("a")` and `paths_to("a")` choose the arrows of a node, and
+#' [tidy selections][dplyr::dplyr_tidy_select] such as `ends_with("-> b")`
+#' choose among the `id`s of arrows. In [restyle()], `"node labels"`, `"edge
+#' labels"`, and one part's `id` followed by `" label"` (`"a -> b label"`)
+#' choose labels.
+#'
+#' For diagrams of lavaan models, use [ob_path_diagram()].
+#' @param edges a data frame with one row for each arrow, and columns `from`
+#'   and `to`, the names of the nodes it joins. A column `label` labels the
+#'   arrows. Other columns are given to `edge` as arguments (e.g., `color` or
+#'   `linetype`), where they are not `NA`. A row with `NA` in `to` adds a
+#'   node with no arrow.
+#' @param nodes `NULL`, or a data frame with a row for each node that needs
+#'   more than its name. Column `id` has the names. Other columns, all
+#'   optional and used where they are not `NA`, are `label` (the text of the
+#'   node, if not its name), `type` (which of the functions in `node` makes
+#'   it), `x` and `y` (a position of its own, instead of the automatic one),
+#'   and arguments of the functions in `node` (e.g., `fill`).
+#' @param direction direction in which the arrows run: `"right"`, `"down"`,
+#'   `"left"`, or `"up"`
+#' @param route how arrows run: `"direct"` arrows are straight, and bend
+#'   around nodes in their way; `"elbow"` arrows run in horizontal and
+#'   vertical legs, as in flowcharts. In a diagram with many arrows between
+#'   the same two layers, elbows can overlap.
+#' @param node a function that makes nodes, called with `center`, `label`, and
+#'   `id`, or a named list of such functions, chosen with the column `type`
+#'   of `nodes` (the first is used if there is no `type`). Use
+#'   [redefault()] to set sizes and styles.
+#' @param edge a function that makes arrows, called with `from`, `to`,
+#'   `label`, and `id`, such as [connect()] or a [redefault()] of it
+#' @param node_label a function that makes the label of a node from its text.
+#'   The default wraps text to the room in the node.
+#' @param node_sep,layer_sep the distance between the edges of neighboring
+#'   nodes in a layer (`node_sep`), and between neighboring layers
+#'   (`layer_sep`)
+#' @param margin the least distance from an arrow to the nodes it goes around
+#' @returns An `ob_graph` object
+#' @prop nodes The nodes, with their names as `id`: one object (e.g., an
+#'   [`ob_ellipse`]) if they are all of one class, otherwise an
+#'   [`ob_shape_list`]. *Settable.*
+#' @prop edges The arrows, with `id`s such as `"a -> b"`: segments, arcs, or
+#'   paths, as they run, in an [`ob_shape_list`] if there are several kinds;
+#'   `NULL` if there are none. *Settable.*
+#' @prop layout A tibble with the position and size of each node (`id`,
+#'   `rank` (its layer), `order` (its place in the layer), `x`, `y`, `width`,
+#'   and `height`). Nodes that were moved have no `rank` or `order`.
+#' @prop recipes,settings Internal: how each arrow is made
+#' @seealso The
+#'   [Diagrams from Edge Lists](https://wjschne.github.io/ggdiagram/articles/edge-lists.html)
+#'   article, and [connect()] to join shapes one at a time
+#' @export
+#' @examples
+#' # a causal diagram
+#' edges <- data.frame(
+#'   from = c("Motivation", "Motivation", "Tutoring", "Study time", "Tutoring"),
+#'   to = c("Tutoring", "Achievement", "Study time", "Achievement", "Achievement")
+#' )
+#' dg <- ob_graph(edges)
+#' dg
+#'
+#' # move and restyle parts; the arrows follow
+#' dg <- dg |>
+#'   place("Motivation", from = "Study time", where = "above", sep = 1) |>
+#'   restyle("Motivation", linetype = "dashed") |>
+#'   restyle(paths_from("Motivation"), linetype = "dashed")
+#' ggdiagram(font_size = 14) + dg
+#'
+#' # a flowchart, with a shape for each type of node (drawn in the article
+#' # linked above)
+#' chart <- ob_graph(
+#'   data.frame(
+#'     from = c("Apply", "Complete?", "Complete?", "Revise"),
+#'     to = c("Complete?", "Review", "Revise", "Apply"),
+#'     label = c(NA, "Yes", "No", NA)
+#'   ),
+#'   nodes = data.frame(id = "Complete?", type = "decision"),
+#'   node = list(
+#'     step = redefault(ob_rectangle, width = 2.5, height = 1),
+#'     decision = redefault(ob_ellipse, a = 1.6, b = 0.9, m1 = 1)
+#'   ),
+#'   direction = "down",
+#'   route = "elbow"
+#' )
+#' chart
+ob_graph <- S7::new_class(
+  name = "ob_graph",
+  package = "ggdiagram",
+  properties = list(
+    nodes = S7::new_property(S7::class_any, setter = graph_node_setter),
+    edges = S7::class_any,
+    layout = S7::class_data.frame,
+    recipes = S7::class_list,
+    settings = S7::class_list
+  ),
+  constructor = function(
+    edges,
+    nodes = NULL,
+    direction = c("right", "down", "left", "up"),
+    route = c("direct", "elbow"),
+    node = redefault(ob_ellipse, a = 1.4, b = 0.6),
+    edge = redefault(connect, resect = 2, color = "black"),
+    node_label = redefault(ob_label, text_width = Inf, fill = NA),
+    node_sep = 0.75,
+    layer_sep = 1.5,
+    margin = 0.2
+  ) {
+    call <- rlang::current_env()
+    direction <- rlang::arg_match(
+      direction,
+      c("right", "down", "left", "up"),
+      error_call = call
+    )
+    route <- rlang::arg_match(route, c("direct", "elbow"), error_call = call)
+    for (arg in c("node_sep", "layer_sep", "margin")) {
+      v <- get(arg)
+      if (!(is.numeric(v) && length(v) == 1 && is.finite(v) && v >= 0)) {
+        cli::cli_abort(
+          "{.arg {arg}} must be a number of at least 0, not {.obj_type_friendly {v}}.",
+          call = call
+        )
+      }
+    }
+    tables <- graph_tables(edges, nodes, call = call)
+    edges <- tables$edges
+    nodes <- tables$nodes
+    if (is.function(node)) {
+      node <- list(node)
+    }
+    # made once at the origin, to measure them, and again where they go
+    sizes <- graph_boxes(graph_make_nodes(nodes, node, node_label, call = call))
+    lay <- graph_layout(edges, sizes, direction, node_sep, layer_sep)
+    back <- attr(lay, "back")
+    attr(lay, "back") <- NULL
+    own <- !is.na(nodes$x) & !is.na(nodes$y)
+    lay$x[own] <- nodes$x[own]
+    lay$y[own] <- nodes$y[own]
+    lay$rank[own] <- NA_integer_
+    lay$order[own] <- NA_integer_
+    lay$width <- sizes$width
+    lay$height <- sizes$height
+
+    settings <- setdiff(names(edges), c("from", "to", "label"))
+    recipes <- lapply(seq_len(nrow(edges)), \(e) {
+      s <- lapply(edges[e, settings, drop = FALSE], \(v) {
+        if (is.list(v)) v[[1]] else v
+      })
+      list(
+        from = edges$from[e],
+        to = edges$to[e],
+        label = edges$label[e],
+        back = back[e],
+        route = NULL,
+        settings = Filter(\(v) !(is.atomic(v) && all(is.na(v))), s),
+        label_settings = list()
+      )
+    })
+    names(recipes) <- paste(edges$from, "->", edges$to)
+    x <- S7::new_object(
+      S7::S7_object(),
+      nodes = graph_make_nodes(nodes, node, node_label, lay$x, lay$y, call = call),
+      edges = NULL,
+      layout = lay,
+      recipes = recipes,
+      settings = list(
+        edge = edge,
+        direction = direction,
+        route = route,
+        margin = margin
+      )
+    )
+    graph_redraw(x, edges = names(recipes), call = call)
+  }
+)
+
+#' Check the tables given to ob_graph()
+#' @returns a list: `edges`, with `from`, `to`, and `label` as text; and
+#'   `nodes`, with a row for each node, and `label`, `type`, `x`, and `y`
+#' @keywords internal
+#' @noRd
+graph_tables <- function(edges, nodes, call = rlang::caller_env()) {
+  if (!is.data.frame(edges) || !all(c("from", "to") %in% names(edges))) {
+    cli::cli_abort(
+      c(
+        "{.arg edges} must be a data frame with columns {.field from} and {.field to}.",
+        i = if (is.data.frame(edges)) {
+          "Its columns are {.field {names(edges)}}."
+        } else {
+          "It is {.obj_type_friendly {edges}}."
+        }
+      ),
+      call = call
+    )
+  }
+  if (!is.null(nodes) && !(is.data.frame(nodes) && "id" %in% names(nodes))) {
+    cli::cli_abort(
+      "{.arg nodes} must be a data frame with a column {.field id}, the names of the nodes.",
+      call = call
+    )
+  }
+  edges <- as.data.frame(edges)
+  edges$from <- as.character(edges$from)
+  edges$to <- as.character(edges$to)
+  edges$label <- as.character(edges$label %||% rep(NA_character_, nrow(edges)))
+  if (anyNA(edges$from)) {
+    cli::cli_abort("Column {.field from} of {.arg edges} has missing names.", call = call)
+  }
+  in_edges <- as.vector(rbind(edges$from, edges$to))
+  ids <- unique(c(in_edges[!is.na(in_edges)], as.character(nodes$id)))
+  if (length(ids) == 0) {
+    cli::cli_abort("{.arg edges} and {.arg nodes} name no nodes.", call = call)
+  }
+  edges <- edges[!is.na(edges$to), , drop = FALSE]
+  own <- edges$from == edges$to
+  if (any(own)) {
+    cli::cli_abort(
+      "Arrows from a node to itself cannot be drawn: {.val {unique(edges$from[own])}}.",
+      call = call
+    )
+  }
+  twice <- duplicated(edges[c("from", "to")])
+  if (any(twice)) {
+    cli::cli_abort(
+      "Each arrow can be listed once, but {.val {unique(paste(edges$from, '->', edges$to)[twice])}} {?is/are} in {.arg edges} more than once.",
+      call = call
+    )
+  }
+  if (anyNA(nodes$id) || anyDuplicated(nodes$id)) {
+    cli::cli_abort(
+      "Column {.field id} of {.arg nodes} must name each node once.",
+      call = call
+    )
+  }
+  k <- match(ids, as.character(nodes$id))
+  full <- if (is.null(nodes)) {
+    tibble::tibble(id = ids)
+  } else {
+    d <- tibble::as_tibble(nodes)[k, ]
+    d$id <- ids
+    d
+  }
+  # `$` on a tibble without the column would warn
+  column <- \(nm, none) if (nm %in% names(full)) full[[nm]] else rep(none, length(ids))
+  full$label <- dplyr::coalesce(as.character(column("label", NA)), ids)
+  full$type <- as.character(column("type", NA))
+  full$x <- as.numeric(column("x", NA))
+  full$y <- as.numeric(column("y", NA))
+  if (any(is.na(full$x) != is.na(full$y))) {
+    cli::cli_abort(
+      "Nodes with a position of their own need both {.field x} and {.field y}: {.val {ids[is.na(full$x) != is.na(full$y)]}}.",
+      call = call
+    )
+  }
+  list(edges = edges, nodes = full)
+}
+
+#' Make the nodes of an ob_graph()
+#'
+#' Nodes made by the same function, and with the same columns set, are made
+#' together.
+#' @param nodes from `graph_tables()`
+#' @param node a list of functions
+#' @param x,y positions
+#' @returns one object, or an `ob_shape_list` of single shapes, in order
+#' @keywords internal
+#' @noRd
+graph_make_nodes <- function(nodes, node, node_label, x = 0, y = 0, call = rlang::caller_env()) {
+  n <- nrow(nodes)
+  x <- rep_len(x, n)
+  y <- rep_len(y, n)
+  maker <- ifelse(is.na(nodes$type), 1L, match(nodes$type, names(node)))
+  if (anyNA(maker)) {
+    cli::cli_abort(
+      c(
+        "Column {.field type} of {.arg nodes} must have names of functions in {.arg node}, not {.val {unique(nodes$type[is.na(maker)])}}.",
+        i = if (is.null(names(node))) {
+          "Give {.arg node} a named list of functions."
+        } else {
+          "{.arg node} has {.val {names(node)}}."
+        }
+      ),
+      call = call
+    )
+  }
+  settings <- nodes[setdiff(names(nodes), c("id", "label", "type", "x", "y"))]
+  unset <- vapply(settings, \(v) {
+    if (is.list(v)) lengths(v) == 0 else is.na(v)
+  }, logical(n))
+  unset <- matrix(unset, nrow = n)
+  key <- paste(maker, apply(unset, 1, paste, collapse = " "))
+  made <- vector("list", n)
+  for (k in split(seq_len(n), key)) {
+    args <- list(
+      center = ob_point(x[k], y[k]),
+      label = node_label(nodes$label[k]),
+      id = nodes$id[k]
+    )
+    args <- c(args, lapply(settings[!unset[k[1], ]], \(v) v[k]))
+    objects <- tryCatch(
+      {
+        o <- rlang::exec(node[[maker[k[1]]]], !!!args)
+        stopifnot(S7::S7_inherits(o, centerpoint), !S7::S7_inherits(o, ob_label))
+        o
+      },
+      error = function(e) {
+        cli::cli_abort(
+          c(
+            "{.arg node} could not make the {cli::qty(length(k))}node{?s} {.val {nodes$id[k]}}.",
+            i = "It must be a function that makes shapes with a center and a size, such as {.fn ob_ellipse} or {.fn ob_rectangle}."
+          ),
+          parent = e,
+          call = call
+        )
+      }
+    )
+    made[k] <- if (length(k) == 1) list(objects) else unbind(objects)
+  }
+  shape_list_simplify(made)
+}
+
+#' A copy of a node without its style, so that arrows do not take on the
+#' colors of the nodes they join
+#' @keywords internal
+#' @noRd
+graph_bare <- function(o) {
+  style <- ob_style()
+  # `n` and `angle` are geometry in some shapes
+  for (nm in setdiff(intersect(style_prop_names, S7::prop_names(o)), c("n", "angle"))) {
+    if (length(S7::prop(o, nm)) > 0) {
+      S7::prop(o, nm) <- S7::prop(style, nm)
+    }
+  }
+  o
+}
+
+#' Make the arrows of a diagram again
+#'
+#' Finds the way of every arrow, and makes those that are attached to `nodes`,
+#' are named in `edges`, or now go another way. Styles set by hand with `@`
+#' are kept, except the ones named in `new`.
+#' @param new names of settings just given with restyle()
+#' @keywords internal
+#' @noRd
+graph_redraw <- function(
+  x,
+  nodes = character(0),
+  edges = character(0),
+  new = character(0),
+  boxes = graph_boxes(x@nodes),
+  call = rlang::caller_env()
+) {
+  if (length(x@recipes) == 0) {
+    x@edges <- NULL
+    return(x)
+  }
+  from <- vapply(x@recipes, \(r) r$from, character(1))
+  to <- vapply(x@recipes, \(r) r$to, character(1))
+  s <- x@settings
+  routes <- graph_routes(
+    boxes,
+    unname(from),
+    unname(to),
+    vapply(x@recipes, \(r) r$back, logical(1)),
+    route = s$route,
+    direction = s$direction,
+    margin = s$margin
+  )
+  rerouted <- !mapply(
+    \(r, now) identical(r$route, now),
+    x@recipes,
+    routes
+  )
+  redo <- names(x@recipes)[
+    rerouted | from %in% nodes | to %in% nodes | names(x@recipes) %in% edges
+  ]
+  old <- path_objects(x@edges)
+  names(old) <- vapply(old, \(o) o@id, character(1))
+  bare <- lapply(
+    stats::setNames(nm = unique(c(from[redo], to[redo]))),
+    \(v) graph_bare(x@nodes[v])
+  )
+  for (e in redo) {
+    x@recipes[[e]]$route <- routes[[match(e, names(x@recipes))]]
+    r <- x@recipes[[e]]
+    made <- graph_make_edge(r, e, bare[[r$from]], bare[[r$to]], s$edge, call)
+    was <- old[[e]]
+    if (!is.null(was) && !("style" %in% new)) {
+      kept <- setdiff(style_prop_names, new)
+      for (nm in intersect(intersect(kept, S7::prop_names(was)), S7::prop_names(made))) {
+        if (length(S7::prop(was, nm)) > 0) {
+          S7::prop(made, nm) <- S7::prop(was, nm)
+        }
+      }
+    }
+    old[[e]] <- made
+  }
+  x@edges <- path_bind(unname(old[names(x@recipes)]))
+  x
+}
+
+#' Make one arrow of a diagram
+#' @param r its recipe
+#' @param from,to the nodes it joins, without style
+#' @param edge the function that makes arrows
+#' @keywords internal
+#' @noRd
+graph_make_edge <- function(r, id, from, to, edge, call = rlang::caller_env()) {
+  label <- if (is.na(r$label)) character(0) else path_label(r$label)
+  if (S7::S7_inherits(label, ob_label)) {
+    label <- path_set_label_props(label, r$label_settings, call)
+  }
+  args <- list(from = from, to = to, label = label, id = id)
+  args[names(r$settings)] <- r$settings
+  for (end in intersect(c("from", "to"), names(r$settings))) {
+    a <- r$settings[[end]]
+    if (is.character(a) || is.numeric(a) || S7::S7_inherits(a, ob_angle)) {
+      args[[end]] <- path_anchor(if (end == "from") from else to, a, end, call)
+    }
+  }
+  # a way of its own, given with restyle() or a column of `edges`, wins
+  own <- any(c("from", "to", "arc_bend", "route", "from_offset", "to_offset") %in%
+    names(r$settings))
+  if (own) {
+    return(finish_graph_edge(rlang::exec(edge, !!!args), r, call))
+  }
+  corners <- r$route$corners
+  if (is.null(corners)) {
+    args[names(r$route)] <- r$route
+    return(finish_graph_edge(rlang::exec(edge, !!!args), r, call))
+  }
+  # around the outside: a path with the look of an ordinary arrow
+  args$route <- "hv"
+  plain <- rlang::exec(edge, !!!args)
+  p <- ob_point(corners[, 1], corners[, 2])
+  n <- nrow(corners)
+  ends <- bind(c(route_exit(from, p), route_exit(to, p[rev(seq_len(n))])))
+  p <- ob_point(
+    c(ends@x[1], corners[-c(1, n), 1], ends@x[2]),
+    c(ends@y[1], corners[-c(1, n), 2], ends@y[2])
+  )
+  radius <- args$vertex_radius %||% tryCatch(
+    eval(formals(edge)$vertex_radius, envir = environment(edge)),
+    error = \(e) numeric(0)
+  )
+  if (is.numeric(radius) && length(radius) == 1) {
+    p <- round_route_corners(list(p), radius)[[1]]
+  }
+  ob_path(
+    p,
+    label = label,
+    label_sloped = FALSE,
+    style = plain@style,
+    id = id
+  ) |>
+    finish_graph_edge(r, call)
+}
+
+#' Set the label styles of an arrow again, in case its maker changed them
+#' @keywords internal
+#' @noRd
+finish_graph_edge <- function(o, r, call) {
+  if (length(r$label_settings) > 0 && S7::S7_inherits(o@label, ob_label)) {
+    o@label <- path_set_label_props(o@label, r$label_settings, call)
+  }
+  o
+}
+
+# methods ----
+
+S7::method(
+  update_ggplot,
+  list(ob_graph, class_ggplot)
+) <- function(object, plot, ...) {
+  if (!is.null(object@edges)) {
+    plot <- plot + as.geom(object@edges)
+  }
+  plot + as.geom(object@nodes)
+}
+
+S7::method(print, ob_graph) <- function(x, ...) {
+  cat("<ob_graph>\n")
+  cat("* nodes: ", nrow(x@layout), "\n", sep = "")
+  cat("* edges: ", length(x@recipes), "\n", sep = "")
+  cat("Add it to a plot with `ggdiagram() + x`.\n")
+  invisible(x)
+}
+
+S7::method(str, ob_graph) <- function(object, ...) {
+  cat("<ob_graph>\n")
+  for (nm in c("nodes", "edges")) {
+    o <- S7::prop(object, nm)
+    what <- if (is.null(o)) {
+      "NULL"
+    } else if (S7::S7_inherits(o, ob_shape_list)) {
+      paste0("<ob_shape_list> of ", length(o))
+    } else {
+      paste0("<", S7::S7_class(o)@name, "> of ", o@length)
+    }
+    cat(" @ ", format(nm, width = 6), ": ", what, "\n", sep = "")
+  }
+  cat(" @ layout: ", nrow(object@layout), " nodes\n", sep = "")
+  invisible(object)
+}
+
+# Moving nodes: the methods of path diagrams, which find and set nodes with
+# path_whole_node() and path_set_nodes()
+S7::method(place, list(ob_graph, S7::class_any)) <-
+  S7::method(place, list(ob_path_diagram, S7::class_any))
+
+S7::method(nudge, list(ob_graph, S7::class_numeric, S7::class_numeric)) <- function(object, x, y, ..., id = NULL, with = NULL) {
+  path_nudge(object, x, y, id = rlang::enquo(id), with = with, call = rlang::caller_env())
+}
+
+S7::method(nudge, list(ob_graph, S7::class_numeric, S7::class_missing)) <- function(object, x, y, ..., id = NULL, with = NULL) {
+  path_nudge(object, x, 0, id = rlang::enquo(id), with = with, call = rlang::caller_env())
+}
+
+S7::method(nudge, list(ob_graph, S7::class_missing, S7::class_numeric)) <- function(object, x, y, ..., id = NULL, with = NULL) {
+  path_nudge(object, 0, y, id = rlang::enquo(id), with = with, call = rlang::caller_env())
+}
+
+S7::method(nudge, list(ob_graph, ob_point, S7::class_missing)) <- function(object, x, y, ..., id = NULL, with = NULL) {
+  path_nudge(object, x@x, x@y, id = rlang::enquo(id), with = with, call = rlang::caller_env())
+}
+
+# restyle and omit ----
+
+#' The parts of an ob_graph() chosen by `id` in restyle() and omit()
+#' @param labels can labels be chosen?
+#' @returns a list of names: `nodes`, `edges`, `node_labels`, `edge_labels`
+#' @keywords internal
+#' @noRd
+graph_select <- function(x, quo, labels = TRUE, call = rlang::caller_env()) {
+  if (rlang::quo_is_missing(quo)) {
+    cli::cli_abort("{.arg id} must choose the parts to change.", call = call)
+  }
+  nodes <- x@layout$id
+  edges <- names(x@recipes)
+  ends <- function(end) {
+    function(v) {
+      if (S7::S7_inherits(v, has_style)) {
+        v <- v@id
+      }
+      bad <- setdiff(v, nodes)
+      if (length(bad) > 0) {
+        cli::cli_abort(
+          c(
+            "There are no nodes named {.val {bad}} in the diagram.",
+            i = "Its nodes are {.val {nodes}}."
+          ),
+          class = "ggdiagram_selector_error",
+          call = call
+        )
+      }
+      edges[vapply(x@recipes, \(r) r[[end]] %in% v, logical(1))]
+    }
+  }
+  mask <- list(
+    all_of = identity,
+    paths_from = ends("from"),
+    paths_to = ends("to")
+  )
+  value <- tryCatch(rlang::eval_tidy(quo, data = mask), error = identity)
+  if (inherits(value, "ggdiagram_selector_error")) {
+    rlang::cnd_signal(value)
+  }
+  if (!is.character(value)) {
+    value <- tryCatch(
+      names(tidyselect::eval_select(
+        quo,
+        rlang::set_names(as.list(edges), edges),
+        allow_rename = FALSE
+      )),
+      error = function(e) {
+        cli::cli_abort(
+          c(
+            "{.arg id} could not choose parts of the diagram.",
+            i = "Give the names of nodes, {.field id}s of arrows such as {.val {edges[1]}}, or keywords such as {.val edges}, as strings."
+          ),
+          parent = e,
+          call = call
+        )
+      }
+    )
+  }
+  keywords <- list(nodes = nodes, edges = edges)
+  label_keywords <- list("node labels" = nodes, "edge labels" = edges)
+  out <- list(
+    nodes = character(0),
+    edges = character(0),
+    node_labels = character(0),
+    edge_labels = character(0)
+  )
+  bad <- character(0)
+  for (v in value) {
+    one <- sub(paste0(path_one_label, "$"), "", v)
+    part <- if (v %in% names(keywords)) {
+      v
+    } else if (labels && v %in% names(label_keywords)) {
+      sub(" ", "_", v)
+    } else if (v %in% nodes) {
+      "nodes"
+    } else if (v %in% edges) {
+      "edges"
+    } else if (labels && one != v && one %in% nodes) {
+      "node_labels"
+    } else if (labels && one != v && one %in% edges) {
+      "edge_labels"
+    } else {
+      bad <- c(bad, v)
+      next
+    }
+    out[[part]] <- unique(c(
+      out[[part]],
+      keywords[[v]] %||% label_keywords[[v]] %||% (if (endsWith(part, "labels")) one else v)
+    ))
+  }
+  if (length(bad) > 0) {
+    cli::cli_abort(
+      c(
+        "The diagram has no parts named {.val {bad}}.",
+        i = "Its nodes are {.val {nodes}}.",
+        i = if (length(edges) > 0) "Its arrows have {.field id}s such as {.val {edges[1]}}.",
+        i = "Keywords are {.val {c(names(keywords), if (labels) names(label_keywords))}}."
+      ),
+      call = call
+    )
+  }
+  if (sum(lengths(out)) == 0) {
+    cli::cli_abort("{.arg id} chose no parts of the diagram.", call = call)
+  }
+  out
+}
+
+#' restyle() for an ob_graph()
+#' @keywords internal
+#' @noRd
+graph_restyle <- function(x, quo, settings, call = rlang::caller_env()) {
+  chosen <- graph_select(x, quo, call = call)
+  n <- sum(lengths(chosen))
+  each <- path_each_part(settings, n)
+  at <- 0
+  # the settings of the next part chosen: its own value of each setting with
+  # one for each part
+  next_settings <- function() {
+    at <<- at + 1
+    settings[each] <- lapply(settings[each], \(v) v[[at]])
+    settings
+  }
+  label_text <- function(old, new) {
+    if (is.function(new) || rlang::is_formula(new)) {
+      new <- rlang::as_function(new, call = call)(old)
+    }
+    if (length(new) == 0 || is.na(new)) old else as.character(new)
+  }
+
+  moving <- intersect(names(settings), c("center", "x", "y", "id"))
+  if (length(moving) > 0 && length(chosen$nodes) > 0) {
+    cli::cli_abort(
+      "{.arg {moving}} of nodes cannot be set with {.fn restyle}. Move nodes with {.fn place} or {.fn nudge}.",
+      call = call
+    )
+  }
+  nodes <- x@nodes
+  for (v in chosen$nodes) {
+    nodes[v] <- graph_set_props(nodes[v], next_settings(), v, call)
+  }
+  edges <- chosen$edges
+  for (e in edges) {
+    s <- next_settings()
+    if ("label" %in% names(s) && !S7::S7_inherits(s$label, ob_label)) {
+      x@recipes[[e]]$label <- if (length(s$label) == 0) {
+        NA_character_
+      } else {
+        label_text(x@recipes[[e]]$label, s$label)
+      }
+      s$label <- NULL
+    }
+    x@recipes[[e]]$settings[names(s)] <- s
+  }
+  for (v in chosen$node_labels) {
+    s <- next_settings()
+    o <- nodes[v]
+    if ("label" %in% names(s)) {
+      s$label <- label_text(o@label@label, s$label)
+    }
+    o@label <- path_set_label_props(o@label, s, call)
+    nodes[v] <- o
+  }
+  for (e in chosen$edge_labels) {
+    s <- next_settings()
+    if ("label" %in% names(s)) {
+      x@recipes[[e]]$label <- label_text(x@recipes[[e]]$label, s$label)
+      s$label <- NULL
+    }
+    x@recipes[[e]]$label_settings[names(s)] <- s
+  }
+  if (length(c(chosen$nodes, chosen$node_labels)) > 0) {
+    x@nodes <- nodes
+  }
+  redo <- c(edges, chosen$edge_labels)
+  if (length(redo) > 0) {
+    x <- graph_redraw(
+      x,
+      edges = redo,
+      new = if (length(edges) > 0) names(settings) else character(0),
+      call = call
+    )
+  }
+  x
+}
+
+#' Set properties of one node, as `@` would
+#' @keywords internal
+#' @noRd
+graph_set_props <- function(o, settings, id, call) {
+  bad <- setdiff(names(settings), S7::prop_names(o))
+  if (length(bad) > 0) {
+    cli::cli_abort(
+      "{.arg {bad}} cannot be set on node {.val {id}}, {.obj_type_friendly {o}}.",
+      call = call
+    )
+  }
+  if ("label" %in% names(settings) && !S7::S7_inherits(settings$label, ob_label)) {
+    # text replaces the text of the label, keeping its style
+    if (!is.na(settings$label)) {
+      o@label@label <- as.character(settings$label)
+    }
+    settings$label <- NULL
+  }
+  path_set_label_props(o, settings, call)
+}
+
+#' omit() for an ob_graph()
+#' @keywords internal
+#' @noRd
+graph_omit <- function(x, quo, call = rlang::caller_env()) {
+  chosen <- graph_select(x, quo, labels = FALSE, call = call)
+  keep <- !(x@layout$id %in% chosen$nodes)
+  if (!any(keep)) {
+    cli::cli_abort("A diagram must keep at least one node.", call = call)
+  }
+  gone <- vapply(
+    x@recipes,
+    \(r) r$from %in% chosen$nodes || r$to %in% chosen$nodes,
+    logical(1)
+  )
+  x@recipes <- x@recipes[!gone & !(names(x@recipes) %in% chosen$edges)]
+  if (!all(keep)) {
+    lay <- x@layout
+    nodes <- x@nodes[lay$id[keep]]
+    # with no layout, the nodes are set without comparing them
+    x@layout <- lay[0, ]
+    x@nodes <- nodes
+    x@layout <- lay[keep, ]
+  }
+  graph_redraw(x, call = call)
+}

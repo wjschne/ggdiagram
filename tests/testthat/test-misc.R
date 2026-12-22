@@ -623,3 +623,31 @@ test_that("line_used_up() follows ggarrow's straight-line resection", {
   expect_true(line_used_up(x, y, start = 0, end = 12))
   expect_true(line_used_up(0, 0, 0, 0))
 })
+
+test_that("shapes in an ob_shape_list are replaced by id or position", {
+  l <- ob_shape_list(list(
+    ob_circle(ob_point(0:1, 0), id = c("a", "b")),
+    ob_rectangle(id = "c")
+  ))
+  l["b"]@fill <- "red"
+  expect_equal(length(l), 2L)
+  expect_equal(l["b"]@fill, "red")
+  expect_equal(l["a"]@fill, character(0))
+  # a shape of another class splits the object it was in, in its place
+  l["a"] <- ob_ellipse(id = "a")
+  ids <- vapply(S7::S7_data(l), \(o) o@id, character(1))
+  expect_equal(ids, c("a", "b", "c"))
+  expect_true(S7::S7_inherits(l["a"], ob_ellipse))
+  l[3] <- ob_circle(id = "d")
+  expect_equal(l[3]@id, "d")
+  expect_error(l["z"] <- ob_circle(), "no objects with an")
+})
+
+test_that("a linetype set on some circles or ellipses leaves the others solid", {
+  for (f in list(ob_circle, ob_ellipse)) {
+    o <- f(ob_point(c(0, 5), 0), id = c("a", "b"))
+    o["a"]@linetype <- "dashed"
+    d <- ggplot2::layer_data(ggdiagram() + o, 1)
+    expect_equal(unique(d$linetype), c("dashed", "solid"))
+  }
+})

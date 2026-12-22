@@ -1,0 +1,388 @@
+# the diagrams used below, made once
+med <- data.frame(
+  from = c("M", "M", "T", "S", "T"),
+  to = c("T", "A", "S", "A", "A")
+)
+dg <- ob_graph(med)
+steps <- data.frame(
+  from = c("Apply", "Ok?", "Ok?", "Revise"),
+  to = c("Ok?", "Review", "Revise", "Apply"),
+  label = c(NA, "Yes", "No", NA)
+)
+chart <- ob_graph(
+  steps,
+  nodes = data.frame(id = "Ok?", type = "decision"),
+  node = list(
+    step = redefault(ob_rectangle, width = 2.5, height = 1),
+    decision = redefault(ob_ellipse, a = 1.6, b = 0.9, m1 = 1)
+  ),
+  direction = "down",
+  route = "elbow"
+)
+
+edge_objects <- function(x) {
+  o <- path_objects(x@edges)
+  stats::setNames(o, vapply(o, \(e) e@id, character(1)))
+}
+# the points an arrow is drawn through
+edge_points <- function(o) {
+  if (S7::S7_inherits(o, ob_segment)) {
+    graph_legs(rbind(o@p1@xy, o@p2@xy))
+  } else if (S7::S7_inherits(o, ob_arc)) {
+    as.matrix(o@polygon[c("x", "y")])
+  } else {
+    graph_legs(o@p[[1]]@xy)
+  }
+}
+# does any arrow run over a node it does not join?
+hits <- function(x) {
+  boxes <- graph_boxes(x@nodes)
+  o <- edge_objects(x)
+  any(vapply(names(o), \(e) {
+    r <- x@recipes[[e]]
+    any(graph_inside(edge_points(o[[e]]), boxes[!(boxes$id %in% c(r$from, r$to)), ]))
+  }, logical(1)))
+}
+# how far a point is from the edge of a node, along the line from its center
+# (arcs are cut at shapes approximately)
+off_edge <- function(p, node) {
+  distance(p, node@point_at((p - node@center)@theta))
+}
+where_is <- \(x, id) unlist(x@layout[match(id, x@layout$id), c("x", "y")])
+
+# layout ----
+
+test_that("nodes are in layers, past the nodes that point to them", {
+  skip_on_cran()
+  lay <- dg@layout
+  expect_equal(lay$rank[match(c("M", "T", "S", "A"), lay$id)], 1:4)
+  # layers are layer_sep apart, from edge to edge
+  expect_equal(diff(sort(lay$x)), rep(2.8 + 1.5, 3))
+  # the four directions turn the same layout
+  small <- data.frame(from = "a", to = "b")
+  step <- \(d) {
+    unname(where_is(g <- ob_graph(small, direction = d), "b") - where_is(g, "a"))
+  }
+  expect_equal(step("right"), c(4.3, 0))
+  expect_equal(step("left"), c(-4.3, 0))
+  expect_equal(step("down"), c(0, -2.7))
+  expect_equal(step("up"), c(0, 2.7))
+})
+
+test_that("neighbors are node_sep apart, and parents are centered", {
+  tree <- ob_graph(
+    data.frame(from = "a", to = c("b", "c", "d")),
+    node = ob_circle,
+    direction = "down",
+    node_sep = 0.5
+  )
+  kids <- tree@layout[tree@layout$id != "a", ]
+  expect_equal(diff(sort(kids$x)), c(2.5, 2.5))
+  expect_equal(where_is(tree, "a")[["x"]], mean(kids$x))
+})
+
+test_that("a chain is in line, also beside a loop", {
+  skip_on_cran()
+  x <- ob_graph(
+    data.frame(from = c("a", "b", "c", "c"), to = c("b", "c", "d", "a")),
+    direction = "down"
+  )
+  expect_equal(x@layout$x, rep(0, 4))
+  expect_equal(x@layout$rank, 1:4)
+})
+
+test_that("layers are ordered so that arrows do not cross", {
+  skip_on_cran()
+  # in the order given, all three arrows cross
+  lay <- ob_graph(
+    data.frame(from = c("a", "b", "c", "a"), to = c("z", "y", "x", "y")),
+    nodes = data.frame(id = c("a", "b", "c", "x", "y", "z"))
+  )@layout
+  at <- stats::setNames(lay$y, lay$id)
+  s <- sign(at[["a"]] - at[["c"]])
+  expect_equal(sign(at[["z"]] - at[["x"]]), s)
+  expect_equal(sign(at[["y"]] - at[["x"]]), s)
+})
+
+test_that("graph_loops() leaves no loops", {
+  e <- data.frame(from = c("a", "b", "c", "c", "d"), to = c("b", "c", "a", "d", "b"))
+  back <- graph_loops(letters[1:4], e)
+  expect_equal(back, c(FALSE, FALSE, TRUE, FALSE, TRUE))
+})
+
+test_that("graph_boxes() measures nodes of every kind", {
+  o <- list(
+    ob_circle(ob_point(1:2, 0), radius = 1:2, id = c("a", "b")),
+    ob_ellipse(a = 2, b = 1, id = "c"),
+    ob_ellipse(a = 2, b = 1, angle = 90, id = "d"),
+    ob_rectangle(ob_point(1, 1), width = 3, height = 2, id = "e"),
+    ob_rectangle(width = 3, height = 2, angle = 90, id = "f"),
+    ob_ngon(n = 3, radius = 1, angle = 90, id = "g")
+  )
+  b <- graph_boxes(ob_shape_list(o))
+  expect_equal(b$id, letters[1:7])
+  expect_equal(b$width, c(2, 4, 4, 2, 3, 2, sqrt(3)), tolerance = 1e-3)
+  expect_equal(b$height, c(2, 4, 2, 4, 2, 3, 1.5), tolerance = 1e-3)
+  # the center of a triangle is not that of its box
+  expect_equal(b$y, c(0, 0, 0, 0, 1, 0, 0))
+  expect_equal(b$box_y[7], 0.25, tolerance = 1e-3)
+})
+
+test_that("graph_crossings() counts crossings", {
+  links <- expand.grid(from = c("a", "b", "c"), to = c("x", "y", "z"), stringsAsFactors = FALSE)
+  pos <- c(a = 1, b = 2, c = 3, x = 1, y = 2, z = 3)
+  rank <- c(a = 1, b = 1, c = 1, x = 2, y = 2, z = 2)
+  # the complete graph of 3 and 3 has 9 however it is ordered
+  expect_equal(graph_crossings(pos, rank, links), 9)
+  expect_equal(graph_crossings(pos, rank, links[links$from == "a", ]), 0)
+})
+
+test_that("nodes keep a position of their own", {
+  skip_on_cran()
+  x <- ob_graph(med, nodes = data.frame(id = "M", x = 3, y = 5))
+  expect_equal(unname(where_is(x, "M")), c(3, 5))
+  expect_equal(x@nodes["M"]@center@y, 5)
+})
+
+# arrows ----
+
+test_that("arrows join their nodes and go around the others", {
+  skip_on_cran()
+  expect_equal(names(edge_objects(dg)), paste(med$from, "->", med$to))
+  expect_false(hits(dg))
+  expect_false(hits(chart))
+  # in a row, the arrow over the middle node bends
+  row <- ob_graph(
+    data.frame(from = c("a", "b", "a"), to = c("b", "c", "c")),
+    nodes = data.frame(id = c("a", "b", "c"), x = c(0, 4, 8), y = 0)
+  )
+  expect_true(S7::S7_inherits(row@edges["a -> c"], ob_arc))
+  expect_true(S7::S7_inherits(row@edges["a -> b"], ob_segment))
+  expect_false(hits(row))
+  # it starts and ends on the edges of its nodes
+  ends <- edge_points(row@edges["a -> c"])
+  ends <- ob_point(ends[c(1, nrow(ends)), 1], ends[c(1, nrow(ends)), 2])
+  expect_equal(off_edge(ends[1], row@nodes["a"]), 0, tolerance = 1e-3)
+  expect_equal(off_edge(ends[2], row@nodes["c"]), 0, tolerance = 1e-3)
+})
+
+test_that("graph_arc() is the arc that connect() draws", {
+  a <- ob_point(0, 0)
+  b <- ob_point(4, 2)
+  for (k in c(0.4, -0.4, 1)) {
+    arc <- connect(a, b, arc_bend = k)
+    p <- graph_arc(c(0, 0), c(4, 2), k)
+    expect_equal(
+      distance(ob_point(p[, 1], p[, 2]), arc@center),
+      rep(arc@radius, nrow(p))
+    )
+    expect_equal(p[c(1, 60), ], rbind(c(0, 0), c(4, 2)))
+  }
+})
+
+test_that("two arrows between the same nodes bend apart", {
+  skip_on_cran()
+  x <- ob_graph(data.frame(from = c("a", "b"), to = c("b", "a")))
+  y <- vapply(edge_objects(x), \(o) o@midpoint()@y, numeric(1))
+  expect_equal(y[[1]], -y[[2]])
+  expect_gt(abs(y[[1]]), 0.1)
+})
+
+test_that("a loop goes around the outside of a flowchart", {
+  skip_on_cran()
+  back <- edge_points(chart@edges["Revise -> Apply"])
+  lay <- chart@layout
+  expect_gt(max(abs(back[, 1])), max(abs(lay$x) + lay$width / 2))
+  # legs are horizontal or vertical
+  p <- chart@edges["Revise -> Apply"]@p[[1]]
+  expect_true(all(pmin(abs(diff(p@x)), abs(diff(p@y))) < 1e-6))
+  # layers side by side: the same, turned
+  turned <- ob_graph(steps, direction = "right", route = "elbow")
+  expect_false(hits(turned))
+  p <- turned@edges["Revise -> Apply"]@p[[1]]
+  expect_gt(max(abs(p@y)), max(abs(turned@layout$y) + turned@layout$height / 2))
+})
+
+test_that("columns of the tables set labels, types, and styles", {
+  skip_on_cran()
+  x <- ob_graph(
+    data.frame(from = "a", to = c("b", "c"), color = c("red", NA), label = c("yes", NA)),
+    nodes = data.frame(id = c("a", "d"), label = c("Start", NA), fill = c("gold", NA))
+  )
+  expect_equal(x@edges["a -> b"]@color, "red")
+  expect_equal(x@edges["a -> c"]@color, "black")
+  expect_equal(x@edges["a -> b"]@label@label, "yes")
+  expect_equal(x@nodes["a"]@fill, "gold")
+  expect_equal(x@nodes["a"]@label@label, "Start")
+  # a node only in `nodes`, and named by its id
+  expect_equal(x@nodes["d"]@label@label, "d")
+  expect_true(S7::S7_inherits(chart@nodes["Ok?"], ob_ellipse))
+  expect_true(S7::S7_inherits(chart@nodes["Apply"], ob_rectangle))
+  # a row with no `to` adds a node
+  y <- ob_graph(data.frame(from = c("a", "z"), to = c("b", NA)))
+  expect_equal(y@layout$id, c("a", "b", "z"))
+  expect_length(y@recipes, 1)
+})
+
+test_that("vertex_radius rounds every elbow, also around the outside", {
+  skip_on_cran()
+  x <- ob_graph(
+    steps,
+    route = "elbow",
+    edge = redefault(connect, vertex_radius = 0.2)
+  )
+  expect_gt(x@edges["Revise -> Apply"]@p[[1]]@length, 10)
+})
+
+# moving ----
+
+test_that("arrows follow a node that is moved", {
+  skip_on_cran()
+  to_edge <- function(x) {
+    p <- edge_points(x@edges["M -> T"])
+    off_edge(ob_point(p[1, 1], p[1, 2]), x@nodes["M"])
+  }
+  up <- nudge(dg, y = 2, id = "M")
+  expect_equal(where_is(up, "M") - where_is(dg, "M"), c(x = 0, y = 2))
+  expect_equal(to_edge(up), 0, tolerance = 1e-3)
+  expect_equal(is.na(up@layout$rank), up@layout$id == "M")
+  # the same with place(), and with @
+  placed <- place(dg, "M", from = "S", where = "above", sep = 1)
+  expect_equal(unname(where_is(placed, "M") - where_is(placed, "S")), c(0, 2.2))
+  expect_equal(to_edge(placed), 0, tolerance = 1e-3)
+  by_hand <- dg
+  by_hand@nodes["M"]@center <- ob_point(0, 4)
+  expect_equal(unname(where_is(by_hand, "M")), c(0, 4))
+  expect_equal(to_edge(by_hand), 0, tolerance = 1e-3)
+  # several shapes, in a list
+  far <- nudge(chart, x = 3, id = "Revise")
+  expect_equal(far@nodes["Revise"]@center@x, chart@nodes["Revise"]@center@x + 3)
+  expect_equal(far@nodes["Revise"]@label@center@xy, far@nodes["Revise"]@center@xy)
+  expect_false(hits(far))
+  # all of them
+  all <- nudge(dg, x = 1)
+  expect_equal(all@layout$x, dg@layout$x + 1)
+})
+
+test_that("an arrow elsewhere bends around a node moved into its way", {
+  skip_on_cran()
+  x <- ob_graph(
+    data.frame(from = c("a", "c"), to = c("b", NA)),
+    nodes = data.frame(id = c("a", "b", "c"), x = c(0, 8, 4), y = c(0, 0, 5))
+  )
+  expect_true(S7::S7_inherits(x@edges, ob_segment))
+  y <- nudge(x, y = -5, id = "c")
+  expect_true(S7::S7_inherits(y@edges, ob_arc))
+  expect_false(hits(y))
+  # and is straight again when it is gone
+  expect_true(S7::S7_inherits(omit(y, "c")@edges, ob_segment))
+})
+
+test_that("a node that changes size redraws its arrows", {
+  x <- restyle(dg, "M", a = 2)
+  p <- edge_points(x@edges["M -> T"])
+  expect_equal(off_edge(ob_point(p[1, 1], p[1, 2]), x@nodes["M"]), 0, tolerance = 1e-3)
+  expect_equal(x@layout$width[x@layout$id == "M"], 4)
+})
+
+test_that("styles are kept when arrows are redrawn", {
+  skip_on_cran()
+  x <- dg
+  x@edges["M -> T"]@linetype <- "dashed"
+  x <- restyle(x, "M -> A", color = "red") |>
+    nudge(y = 1, id = "M")
+  expect_equal(x@edges["M -> T"]@linetype, "dashed")
+  expect_equal(x@edges["M -> A"]@color, "red")
+  # restyle() keeps other styles, and replaces its own
+  x <- restyle(x, "M -> T", color = "blue")
+  expect_equal(x@edges["M -> T"]@linetype, "dashed")
+  expect_equal(x@edges["M -> T"]@color, "blue")
+  expect_equal(restyle(x, "M -> T", linetype = "solid")@edges["M -> T"]@linetype, "solid")
+})
+
+# restyle and omit ----
+
+test_that("restyle() chooses nodes, arrows, and labels", {
+  skip_on_cran()
+  x <- restyle(dg, c("M", "M -> T"), color = c("red", "blue"))
+  expect_equal(x@nodes["M"]@color, "red")
+  expect_equal(x@edges["M -> T"]@color, "blue")
+  x <- restyle(dg, "nodes", fill = c("red", "gold", "blue", "gray"))
+  expect_equal(x@nodes@fill, c("red", "gold", "blue", "gray"))
+  color_of <- \(x) vapply(edge_objects(x), \(o) o@color, character(1), USE.NAMES = FALSE)
+  is_red <- \(x) color_of(x) == "red"
+  expect_equal(is_red(restyle(dg, "edges", color = "red")), rep(TRUE, 5))
+  expect_equal(is_red(restyle(dg, paths_from("M"), color = "red")), med$from == "M")
+  expect_equal(is_red(restyle(dg, paths_to("A"), color = "red")), med$to == "A")
+  expect_equal(is_red(restyle(dg, ends_with("-> A"), color = "red")), med$to == "A")
+  # labels, and their text
+  x <- restyle(dg, "node labels", color = "red", label = toupper)
+  expect_equal(x@nodes["T"]@label@color, "red")
+  x <- restyle(dg, "M", label = "Motivation")
+  expect_equal(x@nodes["M"]@label@label, "Motivation")
+  x <- restyle(chart, "edge labels", size = 20) |>
+    restyle("Ok? -> Review label", label = "Fine") |>
+    nudge(y = 1, id = "Ok?")
+  expect_equal(x@edges["Ok? -> Review"]@label@label, "Fine")
+  expect_equal(x@edges["Ok? -> Review"]@label@size, 20)
+  expect_equal(x@edges["Ok? -> Revise"]@label@label, "No")
+  x <- restyle(dg, "M -> T", label = "a")
+  expect_equal(x@edges["M -> T"]@label@label, "a")
+})
+
+test_that("the ends and the bend of an arrow can be set", {
+  x <- restyle(dg, "M -> A", from = "north", arc_bend = -0.5) |>
+    nudge(y = 1, id = "M")
+  o <- x@edges["M -> A"]
+  expect_true(S7::S7_inherits(o, ob_arc))
+  p <- edge_points(o)
+  expect_equal(unname(p[1, ]), c(x@nodes["M"]@north@xy), tolerance = 1e-6)
+})
+
+test_that("omit() removes arrows, and nodes with their arrows", {
+  x <- omit(dg, "M -> A")
+  expect_equal(names(edge_objects(x)), setdiff(names(edge_objects(dg)), "M -> A"))
+  x <- omit(dg, "S")
+  expect_equal(x@layout$id, setdiff(dg@layout$id, "S"))
+  expect_equal(x@nodes@id, x@layout$id)
+  expect_equal(names(edge_objects(x)), c("M -> T", "M -> A", "T -> A"))
+  expect_null(omit(dg, "edges")@edges)
+  expect_error(omit(dg, "nodes"), "at least one node")
+})
+
+# drawing and printing ----
+
+test_that("graphs are added to plots and printed", {
+  skip_on_cran()
+  p <- ggdiagram() + dg
+  x <- unlist(lapply(seq_along(p$layers), \(i) ggplot2::layer_data(p, i)$x))
+  expect_equal(range(x), c(-1.4, 14.3), tolerance = 1e-3)
+  expect_output(print(dg), "nodes: 4")
+  expect_output(print(dg), "edges: 5")
+  expect_output(str(dg), "<ob_ellipse> of 4")
+  expect_output(str(omit(dg, "edges")), "edges : NULL")
+})
+
+# errors ----
+
+test_that("wrong tables and choices give errors that say what is wrong", {
+  skip_on_cran()
+  expect_error(ob_graph(data.frame(a = 1)), "from.*to")
+  expect_error(ob_graph(1), "data frame")
+  expect_error(ob_graph(med, nodes = data.frame(name = "M")), "id")
+  expect_error(ob_graph(data.frame(from = "a", to = "a")), "to itself")
+  expect_error(ob_graph(rbind(med, med)), "more than once")
+  expect_error(ob_graph(data.frame(from = NA, to = "a")), "missing")
+  expect_error(ob_graph(med, nodes = data.frame(id = c("M", "M"))), "once")
+  expect_error(ob_graph(med, nodes = data.frame(id = "M", x = 1)), "both")
+  expect_error(ob_graph(med, nodes = data.frame(id = "M", type = "z")), "not \"z\"")
+  expect_error(ob_graph(med, node = ob_label), "could not make")
+  expect_error(ob_graph(med, node_sep = -1), "at least 0")
+  expect_error(restyle(dg, "z", color = "red"), "no parts named")
+  expect_error(restyle(dg, paths_from("z"), color = "red"), "no nodes named")
+  expect_error(restyle(dg, "M", center = ob_point()), "place")
+  expect_error(restyle(dg, "M", sides = 3), "cannot be set")
+  expect_error(place(dg, "z", from = "M"), "names of nodes")
+  expect_error(dg@nodes <- dg@nodes[1:2], "keep their")
+  expect_error(restyle(ob_circle(), "a"), "ob_graph")
+})

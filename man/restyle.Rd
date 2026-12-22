@@ -7,7 +7,7 @@
 restyle(x, id, ...)
 }
 \arguments{
-\item{x}{a diagram made by \code{\link[=ob_path_diagram]{ob_path_diagram()}}}
+\item{x}{a diagram made by \code{\link[=ob_path_diagram]{ob_path_diagram()}} or \code{\link[=ob_graph]{ob_graph()}}}
 
 \item{id}{which parts to change, as one of:
 \itemize{
@@ -43,6 +43,11 @@ the function that makes each part, or set on the chosen variables}
 the diagram, with the chosen parts rebuilt
 }
 \description{
+Changes chosen parts of a diagram made by \code{\link[=ob_path_diagram]{ob_path_diagram()}}, as
+described here, or by \code{\link[=ob_graph]{ob_graph()}}, whose parts are chosen as its help
+page describes.
+}
+\details{
 Rebuilds chosen paths, variances, or covariances of a diagram made by
 \code{\link[=ob_path_diagram]{ob_path_diagram()}} with new settings, keeping everything else (their ends,
 labels, and placement, and all other parts) as it was. Settings are
@@ -50,8 +55,7 @@ passed to the function that made each part (\code{\link[=connect]{connect()}},
 \code{\link[=ob_variance]{ob_variance()}}, or \code{\link[=ob_covariance]{ob_covariance()}}, or the functions given to
 \code{\link[=ob_path_diagram]{ob_path_diagram()}}), so they can be any of its arguments or style
 properties, such as \code{looseness}, \code{color}, \code{linetype}, or \code{label}.
-}
-\details{
+
 Changes made by hand to the chosen parts (e.g., with \verb{@color}) are
 replaced, because the parts are rebuilt. Other parts keep them.
 

@@ -547,3 +547,13 @@ test_that("normal_at() points outward from rotated ellipses and superellipses", 
   expect_equal(sq90@normal_at(30)@xy, sq@normal_at(30)@xy, tolerance = 1e-6)
 })
 
+test_that("the bounding box of a turned ellipse fits it", {
+  size <- \(o) c(o@bounding_box@width, o@bounding_box@height)
+  expect_equal(size(ob_ellipse(a = 2, b = 1, angle = 90)), c(2, 4))
+  # half the width is sqrt(a^2 * cos(angle)^2 + b^2 * sin(angle)^2)
+  expect_equal(
+    size(ob_ellipse(a = 2, b = 1, angle = 30)),
+    2 * sqrt(c(4 * 0.75 + 0.25, 4 * 0.25 + 0.75)),
+    tolerance = 1e-4
+  )
+})

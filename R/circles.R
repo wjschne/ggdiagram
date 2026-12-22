@@ -428,7 +428,7 @@ S7::method(get_tibble_defaults, ob_circle) <- function(x) {
     linejoin = "round",
     linewidth = replace_na(ggforce::GeomCircle$default_aes$linewidth, 0.5),
     linetype = replace_na(
-      ggforce::GeomCircle$default_aes$default_aes$linetype,
+      ggforce::GeomCircle$default_aes$linetype,
       1
     ),
     n = 360L

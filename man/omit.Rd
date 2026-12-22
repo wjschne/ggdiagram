@@ -7,7 +7,8 @@
 omit(x, id)
 }
 \arguments{
-\item{x}{a diagram made by \code{\link[=ob_path_diagram]{ob_path_diagram()}}}
+\item{x}{a diagram made by \code{\link[=ob_path_diagram]{ob_path_diagram()}} or \code{\link[=ob_graph]{ob_graph()}} (where
+removing a node removes its arrows, too)}
 
 \item{id}{which parts to remove, chosen as in \code{\link[=restyle]{restyle()}}: their \code{id}s
 (e.g., \code{"x1 ~~ x1"} or \code{"visual ~~ textual"}), keywords such as

@@ -385,3 +385,36 @@ test_that("intercepts are drawn in growth and path models", {
       ob_path_diagram("y ~ .4*x\ny ~ 2*1\nx ~ 1", residuals = "none")
   )
 })
+
+# Diagrams from edge lists ----
+
+test_that("graphs are drawn", {
+  vis(
+    "graph direct",
+    ggdiagram() +
+      ob_graph(
+        data.frame(
+          from = c("A", "A", "B", "C", "B"),
+          to = c("B", "D", "C", "D", "D")
+        )
+      )
+  )
+  vis(
+    "graph elbow",
+    ggdiagram() +
+      ob_graph(
+        data.frame(
+          from = c("A", "B", "B", "D"),
+          to = c("B", "C", "D", "A"),
+          label = c(NA, "Yes", "No", NA)
+        ),
+        nodes = data.frame(id = "B", type = "decision", fill = "gray90"),
+        node = list(
+          step = redefault(ob_rectangle, width = 2.5, height = 1),
+          decision = redefault(ob_ellipse, a = 1.6, b = 0.9, m1 = 1)
+        ),
+        direction = "down",
+        route = "elbow"
+      )
+  )
+})

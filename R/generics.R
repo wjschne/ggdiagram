@@ -532,10 +532,10 @@ nudge <- S7::new_generic(
 #' @keywords internal
 #' @noRd
 transform_set <- function(x, ...) {
-  # a path diagram's `...` holds the arguments of its methods (`id`,
+  # the `...` of a whole diagram holds the arguments of its methods (`id`,
   # `with`), not properties; `id` can be a selection, so they are not
   # evaluated here
-  if (inherits(x, "ggdiagram::ob_path_diagram")) {
+  if (inherits(x, c("ggdiagram::ob_path_diagram", "ggdiagram::ob_graph"))) {
     return(x)
   }
   s <- rlang::list2(...)

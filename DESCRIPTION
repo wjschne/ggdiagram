@@ -109,6 +109,7 @@ Collate:
     'function.R'
     'connect.R'
     'path_diagram.R'
+    'graph.R'
     'equations.R'
     'distances.R'
     'intersections.R'
