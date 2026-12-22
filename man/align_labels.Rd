@@ -57,22 +57,17 @@ quietly to \code{position} along its path instead.
 }
 \examples{
 model <- "
-visual  =~ x1 + x2 + x3
-textual =~ x4 + x5 + x6
+visual  =~ .8*x1 + .4*x2 + .6*x3
+textual =~ .9*x4 + .8*x5
 "
-fit <- lavaan::cfa(model, data = lavaan::HolzingerSwineford1939)
 
 # loading labels at one height
-dg <- ob_path_diagram(fit) |>
+dg <- ob_path_diagram(model) |>
   align_labels("loadings")
-ggdiagram(font_size = 14) + dg
 
-\donttest{
-# only the loadings of visual, nearer the indicators
-dg <- ob_path_diagram(fit) |>
-  align_labels(starts_with("visual =~"), position = 0.7)
+# the loadings of visual only, nearer the indicators
+dg <- align_labels(dg, starts_with("visual =~"), position = 0.6)
 ggdiagram(font_size = 14) + dg
-}
 }
 \seealso{
 \code{\link[=ob_path_diagram]{ob_path_diagram()}}, \code{\link[=restyle]{restyle()}}, \link{place_path_diagram}

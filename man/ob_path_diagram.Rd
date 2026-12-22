@@ -185,7 +185,6 @@ dg <- ob_path_diagram(fit)
 dg
 dg@latent
 dg@variables
-ggdiagram(font_size = 14) + dg
 
 # change a part with @
 dg@paths@color <- "gray40"
@@ -193,8 +192,7 @@ dg@latent["visual"]@fill <- "gray90"
 ggdiagram(font_size = 14) + dg
 
 # a model written as standardized syntax
-ggdiagram(font_size = 14) +
-  ob_path_diagram("visual =~ .7*x1 + .8*x2 + .6*x3")
+ob_path_diagram("visual =~ .7*x1 + .8*x2 + .6*x3")
 }
 \seealso{
 \code{\link[=restyle]{restyle()}}, \code{\link[=omit]{omit()}}, \code{\link[=align_labels]{align_labels()}}, \link{place_path_diagram},

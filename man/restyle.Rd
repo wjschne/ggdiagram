@@ -114,15 +114,12 @@ and both are kept when the diagram is redrawn (e.g., by \code{\link[=place]{plac
 model <- "
 visual  =~ x1 + x2 + x3
 textual =~ x4 + x5 + x6
+visual ~~ textual
 "
-fit <- lavaan::cfa(model, data = lavaan::HolzingerSwineford1939)
-dg <- ob_path_diagram(fit)
+dg <- ob_path_diagram(model)
 
 # taller variance loops on the latent variables
 dg <- restyle(dg, "latent variances", looseness = 2)
-
-# one path, by its id
-dg <- restyle(dg, "visual =~ x2", linewidth = 1)
 
 # the loadings of textual, with a tidyselect helper
 dg <- restyle(dg, starts_with("textual =~"), color = "firebrick")
@@ -130,18 +127,17 @@ dg <- restyle(dg, starts_with("textual =~"), color = "firebrick")
 # the indicators of visual, chosen by their place in the model
 dg <- restyle(dg, indicators_of("visual"), fill = "#FFF2E8")
 
-# a loading that ends at the north anchor of x1, and a covariance that
-# leaves visual at 30 degrees
-dg <- restyle(dg, "visual =~ x1", to = "north")
+# one loading, by its id, which ends at the north anchor of x1, and a
+# covariance that leaves visual at 30 degrees
+dg <- restyle(dg, "visual =~ x1", to = "north", linewidth = 1)
 dg <- restyle(dg, "visual ~~ textual", from = degree(30))
 
 # variables: a fill for each latent variable, and a new label
 dg <- restyle(dg, "latent", fill = c("#DEEFEC", "#FFF2E8"))
 dg <- restyle(dg, "visual", label = "Visual")
 
-# labels: bold names, and gray estimates on the loadings
+# labels: bold names
 dg <- restyle(dg, "latent labels", fontface = "bold")
-dg <- restyle(dg, "loading labels", color = "gray30")
 ggdiagram(font_size = 14) + dg
 }
 \seealso{

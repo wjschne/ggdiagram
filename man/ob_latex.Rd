@@ -109,22 +109,16 @@ read, except those marked \emph{Settable.}
 # files to the working directory, so use a temporary one.
 if (tinytex::is_tinytex() || nzchar(Sys.which("xelatex"))) {
   old <- setwd(tempdir())
-  eq <- ob_latex("x^2 + y^2 = r^2", width = 2)
-  # a marked term, labeled below and connected to its box
-  eq2 <- ob_latex(
-    "X = T + \\\\eqmark[red]{err}{E}",
-    center = ob_point(0, -3),
-    width = 2
-  )
+  # an equation with a marked term
+  eq <- ob_latex("X = T + \\\\eqmark[red]{err}{E}", width = 2)
   setwd(old)
-  err <- eq2@marks["err"]
-  lb <- ob_label("Error", center = err@south + ob_point(0, -1.2), color = "red")
+  # the term is labeled below, and the label is connected to its box
+  err <- eq@marks["err"]
+  lb <- ob_label("Error", center = err@south + ob_point(0, -0.6), color = "red")
   ggdiagram() +
-    ob_circle(radius = 2) +
     eq +
-    eq2 +
     lb +
-    connect(err@south + ob_point(0, -0.9), err@south, color = "red", resect = 1)
+    connect(lb, err@south, color = "red", resect = 1)
 }
 }
 }

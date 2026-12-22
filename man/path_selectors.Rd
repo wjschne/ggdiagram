@@ -137,7 +137,6 @@ chooses primary loadings only, and \code{primary = FALSE} cross-loadings only.
 model <- "
 visual  =~ x1 + x2 + x3 + x9
 speed   =~ x7 + x8 + x9
-textual =~ x4 + x5 + x6
 "
 fit <- lavaan::cfa(model, data = lavaan::HolzingerSwineford1939)
 dg <- ob_path_diagram(fit)
@@ -145,14 +144,10 @@ dg <- restyle(dg, indicators_of("visual"), fill = "#DEEFEC")
 dg <- restyle(dg, loadings_of("speed"), color = "firebrick")
 # the cross-loading of x9 on whichever factor it loads on less
 dg <- restyle(dg, loadings_of(primary = FALSE), linetype = "dashed")
-ggdiagram(font_size = 14) + dg
-
-\donttest{
 # selectors chain: the labels of the loadings of speed
 dg <- restyle(dg, loadings_of("speed") |> labels_of(), fontface = "bold")
 dg <- restyle(dg, variances_of(residual = FALSE), color = "gray50")
 ggdiagram(font_size = 14) + dg
-}
 }
 \seealso{
 \code{\link[=restyle]{restyle()}} for the other ways to choose parts

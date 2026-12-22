@@ -164,37 +164,28 @@ A connector from or to an \code{\link{ob_label}} runs to the label's point (its 
 \examples{
 c1 <- ob_circle(x = 0, label = "A")
 c2 <- ob_circle(x = 4, label = "B")
-# A segment between the edges of two circles
-ggdiagram() + c1 + c2 + connect(c1, c2)
-# An arc, and a Bezier curve that leaves c1 upward
+# A segment between the edges of two circles, an arc, and a Bezier curve
+# that leaves c1 upward
 ggdiagram() +
   c1 +
   c2 +
+  connect(c1, c2) +
   connect(c1, c2, arc_bend = 0.5, color = "steelblue") +
   connect(c1, c2, from_offset = ob_polar(degree(90), 2), color = "firebrick")
-# Elbow connectors
-a <- ob_rectangle(ob_point(0, 2), width = 2, height = 1, label = "A")
-b <- ob_rectangle(ob_point(c(3, 3), c(0, 4)), width = 1.5, height = 1,
-                  label = c("B", "C"))
+# Labels, joined at the edges of their boxes: a segment, and elbow
+# connectors with square and rounded corners
+box <- redefault(
+  ob_label,
+  fill = "lightblue",
+  label.padding = ggplot2::margin(5, 5, 5, 5)
+)
+start <- box("Start")
+step <- box("A much longer step", center = ob_point(0, -1.5))
+done <- box("Done", center = ob_point(3, 0))
+end <- box("Archive", center = ob_point(1.5, 1.5))
 ggdiagram() +
-  a +
-  b +
-  connect_elbow(a, b[1]) +
-  connect(a, b[2], route = "vhv")
-# Rounded corners
-ggdiagram() +
-  a +
-  b +
-  connect_elbow(a, b[1], vertex_radius = 0.3) +
-  connect(a, b[2], route = "vhv", vertex_radius = 0.3)
-# Labels, joined at the edges of their boxes
-start <- ob_label("Start", fill = "lightblue", label.padding = ggplot2::margin(5, 5, 5, 5))
-step <- ob_label("A much longer step", center = ob_point(0, -1.5), fill = "lightblue",
-                label.padding = ggplot2::margin(5, 5, 5, 5))
-done <- ob_label("Done", center = ob_point(3, 0), fill = "lightblue",
-                label.padding = ggplot2::margin(5, 5, 5, 5))
-ggdiagram() +
-  start + step + done +
+  start + step + done + end +
   connect(start, step) +
-  connect_elbow(step, done)
+  connect_elbow(step, done) +
+  connect(done, end, route = "vhv", vertex_radius = 0.2)
 }

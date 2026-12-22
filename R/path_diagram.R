@@ -835,7 +835,6 @@ path_variable_roles <- function(x) {
 #' dg
 #' dg@latent
 #' dg@variables
-#' ggdiagram(font_size = 14) + dg
 #'
 #' # change a part with @
 #' dg@paths@color <- "gray40"
@@ -843,8 +842,7 @@ path_variable_roles <- function(x) {
 #' ggdiagram(font_size = 14) + dg
 #'
 #' # a model written as standardized syntax
-#' ggdiagram(font_size = 14) +
-#'   ob_path_diagram("visual =~ .7*x1 + .8*x2 + .6*x3")
+#' ob_path_diagram("visual =~ .7*x1 + .8*x2 + .6*x3")
 ob_path_diagram <- S7::new_class(
   name = "ob_path_diagram",
   package = "ggdiagram",
@@ -2378,15 +2376,12 @@ S7::method(print, ob_path_diagram) <- function(x, ...) {
 #' model <- "
 #' visual  =~ x1 + x2 + x3
 #' textual =~ x4 + x5 + x6
+#' visual ~~ textual
 #' "
-#' fit <- lavaan::cfa(model, data = lavaan::HolzingerSwineford1939)
-#' dg <- ob_path_diagram(fit)
+#' dg <- ob_path_diagram(model)
 #'
 #' # taller variance loops on the latent variables
 #' dg <- restyle(dg, "latent variances", looseness = 2)
-#'
-#' # one path, by its id
-#' dg <- restyle(dg, "visual =~ x2", linewidth = 1)
 #'
 #' # the loadings of textual, with a tidyselect helper
 #' dg <- restyle(dg, starts_with("textual =~"), color = "firebrick")
@@ -2394,18 +2389,17 @@ S7::method(print, ob_path_diagram) <- function(x, ...) {
 #' # the indicators of visual, chosen by their place in the model
 #' dg <- restyle(dg, indicators_of("visual"), fill = "#FFF2E8")
 #'
-#' # a loading that ends at the north anchor of x1, and a covariance that
-#' # leaves visual at 30 degrees
-#' dg <- restyle(dg, "visual =~ x1", to = "north")
+#' # one loading, by its id, which ends at the north anchor of x1, and a
+#' # covariance that leaves visual at 30 degrees
+#' dg <- restyle(dg, "visual =~ x1", to = "north", linewidth = 1)
 #' dg <- restyle(dg, "visual ~~ textual", from = degree(30))
 #'
 #' # variables: a fill for each latent variable, and a new label
 #' dg <- restyle(dg, "latent", fill = c("#DEEFEC", "#FFF2E8"))
 #' dg <- restyle(dg, "visual", label = "Visual")
 #'
-#' # labels: bold names, and gray estimates on the loadings
+#' # labels: bold names
 #' dg <- restyle(dg, "latent labels", fontface = "bold")
-#' dg <- restyle(dg, "loading labels", color = "gray30")
 #' ggdiagram(font_size = 14) + dg
 restyle <- function(x, id, ...) {
   is_graph <- S7::S7_inherits(x, ob_graph)
@@ -3400,7 +3394,6 @@ path_eval_names <- function(quo, x = NULL) {
 #' model <- "
 #' visual  =~ x1 + x2 + x3 + x9
 #' speed   =~ x7 + x8 + x9
-#' textual =~ x4 + x5 + x6
 #' "
 #' fit <- lavaan::cfa(model, data = lavaan::HolzingerSwineford1939)
 #' dg <- ob_path_diagram(fit)
@@ -3408,14 +3401,10 @@ path_eval_names <- function(quo, x = NULL) {
 #' dg <- restyle(dg, loadings_of("speed"), color = "firebrick")
 #' # the cross-loading of x9 on whichever factor it loads on less
 #' dg <- restyle(dg, loadings_of(primary = FALSE), linetype = "dashed")
-#' ggdiagram(font_size = 14) + dg
-#'
-#' \donttest{
 #' # selectors chain: the labels of the loadings of speed
 #' dg <- restyle(dg, loadings_of("speed") |> labels_of(), fontface = "bold")
 #' dg <- restyle(dg, variances_of(residual = FALSE), color = "gray50")
 #' ggdiagram(font_size = 14) + dg
-#' }
 NULL
 
 #' Abort when a relationship selector is used outside a diagram's `id`
@@ -4359,8 +4348,8 @@ S7::method(nudge, list(ob_path_diagram, ob_point, S7::class_missing)) <- functio
 #' @export
 #' @examples
 #' m <- "
-#' xi =~ x1 + x2 + x3
-#' eta =~ y1 + y2 + y3
+#' xi =~ x1 + x2
+#' eta =~ y1 + y2
 #' eta ~ xi
 #' "
 #' dg <- ob_path_diagram(m, direction = "right")
@@ -4643,22 +4632,17 @@ path_reaches <- function(x) {
 #' @export
 #' @examples
 #' model <- "
-#' visual  =~ x1 + x2 + x3
-#' textual =~ x4 + x5 + x6
+#' visual  =~ .8*x1 + .4*x2 + .6*x3
+#' textual =~ .9*x4 + .8*x5
 #' "
-#' fit <- lavaan::cfa(model, data = lavaan::HolzingerSwineford1939)
 #'
 #' # loading labels at one height
-#' dg <- ob_path_diagram(fit) |>
+#' dg <- ob_path_diagram(model) |>
 #'   align_labels("loadings")
-#' ggdiagram(font_size = 14) + dg
 #'
-#' \donttest{
-#' # only the loadings of visual, nearer the indicators
-#' dg <- ob_path_diagram(fit) |>
-#'   align_labels(starts_with("visual =~"), position = 0.7)
+#' # the loadings of visual only, nearer the indicators
+#' dg <- align_labels(dg, starts_with("visual =~"), position = 0.6)
 #' ggdiagram(font_size = 14) + dg
-#' }
 align_labels <- function(x, id = "paths", position = 0.5, value = NULL) {
   if (!S7::S7_inherits(x, ob_path_diagram)) {
     cli::cli_abort(

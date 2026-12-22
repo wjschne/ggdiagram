@@ -48,8 +48,8 @@ An indicator of several latent variables is placed with the first.
 }
 \examples{
 m <- "
-xi =~ x1 + x2 + x3
-eta =~ y1 + y2 + y3
+xi =~ x1 + x2
+eta =~ y1 + y2
 eta ~ xi
 "
 dg <- ob_path_diagram(m, direction = "right")
