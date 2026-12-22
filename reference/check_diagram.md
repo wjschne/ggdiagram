@@ -59,7 +59,9 @@ The checks, by the names used in `problem` and `ignore`:
   shape inside a larger one is not a problem.
 
 - `"hidden"`: a shape or text is covered by a filled shape drawn after
-  it.
+  it, or text cannot be seen because it has no color (a label takes the
+  `color` of its shape, so `color = NA` hides it) or the color of what
+  is behind it.
 
 - `"text_fit"`: text sticks out of the shape it is in.
 

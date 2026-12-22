@@ -304,6 +304,9 @@ the default arrowhead.
 - **Color**:
   [Colors](https://wjschne.github.io/ggdiagram/articles/colors.html)
   covers color objects, gradients, and shading.
+- **AI assistants**: [A Guide for AI
+  Assistants](https://wjschne.github.io/ggdiagram/articles/ai-guide.html)
+  is a short page to give an assistant that writes ggdiagram code.
 
 ## Why ggdiagram?
 

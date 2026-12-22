@@ -48,6 +48,9 @@ each version of it, including AI assistants."><meta property="og:image" content=
     <li><a class="dropdown-item" href="../articles/styles.html">Styles</a></li>
     <li><a class="dropdown-item" href="../articles/equations.html">Equations with LaTeX</a></li>
     <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>AI assistants</h6></li>
+    <li><a class="dropdown-item" href="../articles/ai-guide.html">A Guide for AI Assistants</a></li>
+    <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Path diagrams</h6></li>
     <li><a class="dropdown-item" href="../articles/causalpaths.html">Path Diagrams</a></li>
     <li><a class="dropdown-item" href="../articles/lavaan-diagrams.html">Path Diagrams from lavaan Models</a></li>
@@ -121,7 +124,9 @@ the R session, so text without a <code>size</code> or <code>family</code> of its
 and checked, with the font of the latest <code><a href="ggdiagram.html">ggdiagram()</a></code>.</p>
 <p>The checks, by the names used in <code>problem</code> and <code>ignore</code>:</p><ul><li><p><code>"overlap"</code>: two shapes overlap in part, or are in the same place. A
 shape inside a larger one is not a problem.</p></li>
-<li><p><code>"hidden"</code>: a shape or text is covered by a filled shape drawn after it.</p></li>
+<li><p><code>"hidden"</code>: a shape or text is covered by a filled shape drawn after it,
+or text cannot be seen because it has no color (a label takes the <code>color</code>
+of its shape, so <code>color = NA</code> hides it) or the color of what is behind it.</p></li>
 <li><p><code>"text_fit"</code>: text sticks out of the shape it is in.</p></li>
 <li><p><code>"text_on_shape"</code>: text is partly on a shape that it is not in.</p></li>
 <li><p><code>"text_on_text"</code>: two texts overlap.</p></li>

@@ -140,7 +140,8 @@ connect_elbow(
   Legs of zero length are dropped, so objects in line give a straight
   connector. Cannot be combined with `arc_bend`, `from_offset`, or
   `to_offset`. Labels on elbow connectors are upright unless
-  `label_sloped` is given.
+  `label_sloped` is given. A sloped label on a straight connector is
+  above it, and never upside down.
 
 - vertex_radius:
 

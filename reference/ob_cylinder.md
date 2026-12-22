@@ -5,12 +5,11 @@ straight sides and elliptical ends, with the front rim of the top drawn
 across it, as TikZ's `cylinder` shape. Before it is turned by `angle`,
 it stands upright in a box `width` wide and `height` high, so cylinders
 line up with rectangles of the same size. Its center is the middle of
-that box. The rim is drawn in the cylinder's `color`, `linewidth`, and
-`linetype`: black when no color is set (so that a cylinder with only a
-fill still shows its top), and not at all with `color = NA`. Like other
-shapes with a center, cylinders can be placed, connected, moved,
-rotated, and rescaled, and their edges can be found with `@point_at()`
-and
+that box. The outline and the rim are drawn in the cylinder's `color`,
+`linewidth`, and `linetype`: black when no color is set, and not at all
+with `color = NA`. Like other shapes with a center, cylinders can be
+placed, connected, moved, rotated, and rescaled, and their edges can be
+found with `@point_at()` and
 [`intersection()`](https://wjschne.github.io/ggdiagram/reference/intersection.md).
 
 ## Usage

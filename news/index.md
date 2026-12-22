@@ -130,15 +130,28 @@
   lists the problems in a drawn diagram in words, for anyone who writes
   a diagram without looking at each version of it, including AI
   assistants. For a figure of a given size, it finds shapes that overlap
-  or hide others, text that does not fit its shape or is on another
-  shape, text, or arrow, arrows that run through shapes or are too short
-  to draw, and anything past the edge of the figure. `ignore` leaves out
-  chosen checks.
+  or hide others, text that does not fit its shape, cannot be seen, or
+  is on another shape, text, or arrow, arrows that run through shapes or
+  are too short to draw, and anything past the edge of the figure.
+  `ignore` leaves out chosen checks.
 - Objects in an `ob_shape_list` can be replaced by `id` or position
   (e.g., `l["b"]@fill <- "red"`).
 
 ### Bug fixes
 
+- `bind(a, b)` binds both objects. Before, everything after the first
+  was dropped without a message, and only a list worked
+  (`bind(list(a, b))`, which still does). Named arguments still set
+  properties (e.g., `bind(a, b, color = "red")`).
+- The sloped label of a straight connector or segment that points left
+  is no longer upside down. It is now above the line, as on one that
+  points right.
+- [`connect()`](https://wjschne.github.io/ggdiagram/reference/connect.md)
+  and
+  [`ob_segment()`](https://wjschne.github.io/ggdiagram/reference/ob_segment.md)
+  with `arrow_head = list()` draw a line without an arrowhead, as arcs,
+  Bezier curves, and paths did. Before, straight ones were drawn with
+  ggarrow’s default arrowhead.
 - The `@bounding_box` of a turned
   [`ob_ellipse()`](https://wjschne.github.io/ggdiagram/reference/ob_ellipse.md)
   now fits it. Before, its `angle` in degrees was read as radians, so
@@ -257,6 +270,11 @@
 
 ### Documentation and internal changes
 
+- New article, [A Guide for AI
+  Assistants](https://wjschne.github.io/ggdiagram/articles/ai-guide.html):
+  a short page to give an AI assistant that writes ggdiagram code, with
+  how the package works, mistakes that are easy to make, and complete
+  examples.
 - The `@point_at()` function of
   [`ob_reuleaux()`](https://wjschne.github.io/ggdiagram/reference/ob_reuleaux.md)
   works out edge points directly instead of intersecting a segment and a

@@ -12,12 +12,13 @@ bind(x, ...)
 
 - x:
 
-  list of objects to bind
+  list of objects to bind, or the first of them
 
 - ...:
 
   \<[`dynamic-dots`](https://rlang.r-lib.org/reference/dyn-dots.html)\>
-  properties passed to style
+  more objects to bind (unnamed), or properties for the bound object
+  (named)
 
 ## Value
 
@@ -27,6 +28,14 @@ objects of different types)
 ## Examples
 
 ``` r
+bind(ob_point(1,2), ob_point(3,4))
+#> ── <ob_point> 
+#> # A tibble: 2 × 2
+#>       x     y
+#>   <dbl> <dbl>
+#> 1     1     2
+#> 2     3     4
+# A list of objects
 bind(c(ob_point(1,2), ob_point(3,4)))
 #> ── <ob_point> 
 #> # A tibble: 2 × 2

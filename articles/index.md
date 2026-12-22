@@ -31,6 +31,11 @@
 - [Equations with
   LaTeX](https://wjschne.github.io/ggdiagram/articles/equations.md):
 
+### AI assistants
+
+- [A Guide for AI
+  Assistants](https://wjschne.github.io/ggdiagram/articles/ai-guide.md):
+
 ### Path diagrams
 
 - [Path
