@@ -58,6 +58,7 @@
 * `connect()` with `from_offset` or `to_offset` between shapes now uses `label_sloped = FALSE`. Before, the label was always sloped.
 * `midpoint()` of a path uses the style properties it is given (e.g., `midpoint(p, color = "blue")`), which it ignored, and finds the start of a path whose first points are the same, which was `NA`.
 * A shade, shadow, or pattern can be set after a shape is made: `x@shadow <- shadow_drop()`. Before, it was lost without a message. The short forms that constructors take also work (e.g., `x@shadow <- TRUE`).
+* Labels no longer show the asterisks and tildes of some markdown: italic letters written as entities before a subscript or superscript (e.g., `*&beta;*~0~`), and subscripts and superscripts that begin with punctuation (e.g., `x~*i*~` or `x^-1^`). `<sub>` and `<sup>` are not needed for them.
 * Lines with and without a `distort` can be in one object (e.g., `distort = c("sinewave", NA)`, or bound with `bind()`). Before, the plot failed with "Cannot find function `distort_NA()`".
 
 ## Documentation and internal changes

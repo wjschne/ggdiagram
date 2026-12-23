@@ -89,6 +89,9 @@ textpath_label_names <- function(d) {
     h <- purrr::map_dbl(d$halign, just_number)
     d$halign <- c("left", "center", "right")[round(2 * h) + 1]
   }
+  if ("label" %in% nms) {
+    d$label <- label_markdown(d$label)
+  }
   d
 }
 
@@ -518,11 +521,78 @@ makeContent.ggdiagram_sloped_label <- function(x) {
   grid::setChildren(x, grid::gList(label))
 }
 
+#' Label text as markdown reads it best
+#'
+#' Two kinds of label that people write are shown with their asterisks and
+#' tildes, because of the rules for where emphasis can begin and end:
+#'
+#' - `*&beta;*~0~`: an entity ends in a semicolon, which is punctuation, so
+#'   the second asterisk does not end the italics. Entities that stand for
+#'   letters become the letters. Others (e.g., `&lt;`) are left as they are.
+#' - `x~*i*~` and `x^-1^`: a subscript or superscript that begins with
+#'   punctuation just after a letter or number does not begin. These become
+#'   `<sub>` and `<sup>`.
+#' @keywords internal
+#' @noRd
+label_markdown <- function(text) {
+  if (!is.character(text) || !any(grepl("[&~^]", text))) {
+    return(text)
+  }
+  entities <- unique(unlist(stringr::str_extract_all(
+    text[!is.na(text)],
+    "&([A-Za-z]+|#[0-9]{1,7}|#[xX][0-9A-Fa-f]{1,6});"
+  )))
+  for (e in entities) {
+    text <- gsub(e, entity_letter(e), text, fixed = TRUE)
+  }
+  for (mark in c("~", "^")) {
+    text <- gsub(
+      paste0(
+        "(?<=[\\p{L}\\p{N}])\\", mark,
+        # punctuation, other than the marks themselves
+        "((?![~^])[[:punct:]](?:[^\\s", if (mark == "^") "\\^" else "~", "]*[^\\s\\\\",
+        if (mark == "^") "\\^" else "~", "])?)",
+        "\\", mark, "(?!\\", mark, ")"
+      ),
+      if (mark == "~") "<sub>\\1</sub>" else "<sup>\\1</sup>",
+      text,
+      perl = TRUE
+    )
+  }
+  text
+}
+
+#' The letter an HTML entity stands for, or the entity itself if it is not a
+#' letter
+#' @keywords internal
+#' @noRd
+entity_letter <- function(e) {
+  name <- substr(e, 2, nchar(e) - 1)
+  if (!startsWith(name, "#")) {
+    # two of HTML's names differ from LaTeX's
+    html <- c(greek_letters, sigmaf = "\u03c2", thetasym = "\u03d1", straightphi = "\u03d5")
+    return(if (name %in% names(html)) html[[name]] else e)
+  }
+  code <- if (grepl("^#[xX]", name)) {
+    strtoi(substring(name, 3), 16L)
+  } else {
+    as.integer(substring(name, 2))
+  }
+  if (is.na(code) || code == 0 || code > 0x10FFFF || (code >= 0xD800 && code <= 0xDFFF)) {
+    return(e)
+  }
+  letter <- intToUtf8(code)
+  if (grepl("^\\p{L}$", letter, perl = TRUE)) letter else e
+}
+
 #' `ggtext::geom_richtext()`, with `text_width` and `halign`
 #' @keywords internal
 #' @noRd
 geom_label_text <- function(..., text_width = NULL, halign = NULL, box_width = NULL) {
   layer <- ggtext::geom_richtext(...)
+  if (is.data.frame(layer$data) && "label" %in% names(layer$data)) {
+    layer$data$label <- label_markdown(layer$data$label)
+  }
   if ("label_line_x" %in% names(layer$data)) {
     # the ends of the lines that labels slope with, as positions, so that
     # they go through the plot's scales
@@ -1680,7 +1750,7 @@ label_size_mm <- function(r, side) {
       rm(list = ls(label_sizes_kept), envir = label_sizes_kept)
     }
     g <- gridtext::richtext_grob(
-      r$label,
+      label_markdown(r$label),
       padding = r$padding[[1]],
       gp = do.call(grid::gpar, args)
     )
@@ -1786,7 +1856,7 @@ label_boxes_mm <- function(data) {
         return(c(0, 0))
       }
       args <- list(
-        label[i],
+        label_markdown(label[i]),
         padding = pad[[i]] %||% grid::unit(c(0.25, 0.25, 0.25, 0.25), "lines"),
         margin = mar[[i]] %||% grid::unit(c(0, 0, 0, 0), "lines"),
         gp = grid::gpar(

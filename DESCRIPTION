@@ -54,6 +54,7 @@ Suggests:
     dagitty,
     ggdag,
     knitr,
+    markdown,
     methods,
     quarto,
     ragg,
