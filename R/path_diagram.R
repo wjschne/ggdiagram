@@ -3210,19 +3210,18 @@ path_restyle_nodes <- function(x, ids, settings, call = rlang::caller_env()) {
 #' @export
 #' @examples
 #' model <- "
-#' visual  =~ x1 + x2 + x3
-#' textual =~ x4 + x5 + x6
+#' visual  =~ .8*x1 + .7*x2 + .6*x3
+#' textual =~ .9*x4 + .8*x5
+#' visual ~~ .5*textual
 #' "
-#' fit <- lavaan::cfa(model, data = lavaan::HolzingerSwineford1939)
-#' dg <- ob_path_diagram(fit)
+#' dg <- ob_path_diagram(model)
 #'
 #' # one covariance and one variance, by their ids
-#' ggdiagram(font_size = 14) +
-#'   omit(dg, c("visual ~~ textual", "x1 ~~ x1"))
+#' dg <- omit(dg, c("visual ~~ textual", "x1 ~~ x1"))
 #'
-#' # all variances of the observed variables
-#' ggdiagram(font_size = 14) +
-#'   omit(dg, "observed variances")
+#' # all variances of the latent variables
+#' dg <- omit(dg, "latent variances")
+#' ggdiagram(font_size = 14) + dg
 omit <- function(x, id) {
   if (S7::S7_inherits(x, ob_graph)) {
     return(graph_omit(x, rlang::enquo(id), call = rlang::current_env()))
@@ -3394,19 +3393,19 @@ path_eval_names <- function(quo, x = NULL) {
 #' @name path_selectors
 #' @examples
 #' model <- "
-#' visual  =~ x1 + x2 + x3 + x9
-#' speed   =~ x7 + x8 + x9
+#' visual =~ .8*x1 + .7*x2 + .3*x3
+#' speed  =~ .6*x3 + .8*x4
 #' "
-#' fit <- lavaan::cfa(model, data = lavaan::HolzingerSwineford1939)
-#' dg <- ob_path_diagram(fit)
+#' dg <- ob_path_diagram(model)
 #' dg <- restyle(dg, indicators_of("visual"), fill = "#DEEFEC")
-#' dg <- restyle(dg, loadings_of("speed"), color = "firebrick")
-#' # the cross-loading of x9 on whichever factor it loads on less
+#' # the cross-loading of x3 on whichever factor it loads on less
 #' dg <- restyle(dg, loadings_of(primary = FALSE), linetype = "dashed")
 #' # selectors chain: the labels of the loadings of speed
 #' dg <- restyle(dg, loadings_of("speed") |> labels_of(), fontface = "bold")
-#' dg <- restyle(dg, variances_of(residual = FALSE), color = "gray50")
 #' ggdiagram(font_size = 14) + dg
+#'
+#' # the variances of the latent variables, without the residual variances:
+#' # restyle(dg, variances_of(residual = FALSE), color = "gray50")
 NULL
 
 #' Abort when a relationship selector is used outside a diagram's `id`
@@ -3944,15 +3943,13 @@ path_restyle_ids <- function(
 #'   selection
 #' @examples
 #' model <- "
-#' visual  =~ x1 + x2 + x3
-#' textual =~ x4 + x5 + x6
+#' visual =~ .8*x1 + .7*x2 + .6*x3
 #' "
-#' fit <- lavaan::cfa(model, data = lavaan::HolzingerSwineford1939)
 #'
 #' # put the indicators of visual in a column to its left: x2 first, then x1
 #' # and x3 above and below it (`from` as a formula of the diagram, `.x`,
 #' # refers to where the earlier step put x2)
-#' dg <- ob_path_diagram(fit) |>
+#' dg <- ob_path_diagram(model) |>
 #'   place("x2", from = "visual", where = "left", sep = 2) |>
 #'   place(c("x1", "x3"), from = ~ .x@observed["x2"],
 #'         where = c("above", "below"), sep = 0.1)
@@ -3960,7 +3957,7 @@ path_restyle_ids <- function(
 #'
 #' # nudge() moves variables by a distance; `with = "indicators"` carries
 #' # each latent variable's indicators along, e.g.,
-#' # nudge(dg, y = -2, id = "textual", with = "indicators")
+#' # nudge(dg, y = -2, id = "visual", with = "indicators")
 NULL
 
 S7::method(
