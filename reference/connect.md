@@ -109,11 +109,11 @@ connect_elbow(
 - arc_bend:
 
   If specified, the arrow will be an arc with a sagitta sized in
-  proportion to the distance between points. The sagitta is is the
-  largest distance from the arc's chord to the arc itself. Negative
-  values bend left. Positive values bend right. 1 and -1 create
-  semi-circles. 0 is a straight segment. If specified, will override
-  `from_offset` and `to_offset`.
+  proportion to the distance between points. The sagitta is the largest
+  distance from the arc's chord to the arc itself. Negative values bend
+  left. Positive values bend right. 1 and -1 create semi-circles. 0 is
+  not allowed; leave it out for a straight connector. If specified, will
+  override `from_offset` and `to_offset`.
 
 - from_offset:
 
@@ -337,12 +337,16 @@ runs to the label's point (its `center`, moved by `nudge_x` and
 is drawn, because the box has no size until then: its text, font,
 padding, and the size of the figure decide it. The labels are kept in
 the connector's `from_label` and `to_label`, so its `@p1` and `@p2`, and
-a label on it, are at the labels' points, and `resect` is measured from
-the box's edge. The cut follows the direction in which the connector
-leaves the label, as
-[`ggdiagram()`](https://wjschne.github.io/ggdiagram/reference/ggdiagram.md)
-draws it (with equal scales on both axes, as
-[`ggplot2::coord_equal()`](https://ggplot2.tidyverse.org/reference/coord_fixed.html)).
+a label on it, are at the labels' points, and `resect` is the gap
+between the connector and the nearest part of the box.
+
+The bend of an arc (`arc_bend`) is measured on the page, so it looks the
+same in any plot. In plots whose axes differ in scale, as in most plots
+of data, the
+[`ob_arc`](https://wjschne.github.io/ggdiagram/reference/ob_arc.md)
+itself describes an arc in the units of the axes (e.g., its
+`@midpoint()`), which is not where the arrow is drawn. Give the arrow a
+`label` rather than placing one at a point on the arc.
 
 ## Examples
 

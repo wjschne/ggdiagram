@@ -279,6 +279,25 @@
   and arrows could start inside the text. Diagrams made with
   [`ggdiagram()`](https://wjschne.github.io/ggdiagram/reference/ggdiagram.md),
   whose axes have the same scale, look the same.
+- [`connect()`](https://wjschne.github.io/ggdiagram/reference/connect.md)
+  with `arc_bend` bends arrows by the same amount in any plot. Before,
+  in plots whose axes differ in scale, as in most plots of data, the arc
+  was part of a circle in the units of the axes, which was drawn
+  squashed (on `ggplot(mtcars, aes(wt, mpg))`, a nearly level arrow with
+  `arc_bend = 0.5` bent about as much as 0.1 should). The axes make room
+  for the arc, and its label moves with it. Arcs made with
+  [`ob_arc()`](https://wjschne.github.io/ggdiagram/reference/ob_arc.md)
+  are drawn as before, unless the new `bend_on_page` is `TRUE`.
+- [`check_diagram()`](https://wjschne.github.io/ggdiagram/reference/check_diagram.md)
+  finds problems with sloped labels on segments and straight connectors.
+  Before, it took them to have no size.
+- `resect` leaves the gap asked for between an arrow and the box of a
+  label it starts or ends at. Before, the gap was measured along the
+  arrow, or, for bent arrows, along the direction in which it left the
+  label, so an arrow that ran along the box could start much closer to
+  it (with `resect = 3`, 0 to 1.8 mm away). In diagrams made with
+  [`ggdiagram()`](https://wjschne.github.io/ggdiagram/reference/ggdiagram.md),
+  such arrows are now a little shorter.
 - Labels can be drawn by
   [`ggdiagram()`](https://wjschne.github.io/ggdiagram/reference/ggdiagram.md)
   on an axis with a log, reversed, or other transformed scale. Before, a

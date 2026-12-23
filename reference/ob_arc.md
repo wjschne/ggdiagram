@@ -18,6 +18,7 @@ ob_arc(
   type = "arc",
   from_label = list(),
   to_label = list(),
+  bend_on_page = logical(0),
   alpha = numeric(0),
   arrow_head = list(),
   arrow_fins = list(),
@@ -64,6 +65,7 @@ ob_wedge(
   type = "wedge",
   from_label = list(),
   to_label = list(),
+  bend_on_page = logical(0),
   alpha = numeric(0),
   arrow_head = list(),
   arrow_fins = list(),
@@ -110,6 +112,7 @@ ob_circular_segment(
   type = "segment",
   from_label = list(),
   to_label = list(),
+  bend_on_page = logical(0),
   alpha = numeric(0),
   arrow_head = list(),
   arrow_fins = list(),
@@ -206,6 +209,18 @@ ob_circular_segment(
   label's box, which has no size until then.
   [`connect()`](https://wjschne.github.io/ggdiagram/reference/connect.md)
   sets them for connectors between labels.
+
+- bend_on_page:
+
+  If `TRUE`, the arc is drawn between its two ends with its bend
+  measured on the page, as
+  [`connect()`](https://wjschne.github.io/ggdiagram/reference/connect.md)
+  does. On a plot whose axes differ in scale, an arc is otherwise drawn
+  as part of a stretched circle, as it is in the units of the axes. It
+  makes no difference in plots made with
+  [`ggdiagram()`](https://wjschne.github.io/ggdiagram/reference/ggdiagram.md).
+  The arc's properties (e.g., `@midpoint()`) are always those of the arc
+  in the units of the axes.
 
 - alpha:
 
