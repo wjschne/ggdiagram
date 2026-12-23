@@ -585,6 +585,7 @@ cylinder_rim_layer <- function(x, ...) {
       linetype = I(.data$linetype)
     ),
     inherit.aes = FALSE,
+    show.legend = FALSE,
     lineend = "round"
   )
 }

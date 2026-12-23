@@ -142,6 +142,10 @@ From a search on 2026-12-22 of public comments (GitHub issues, Bluesky, blogs) a
 - [x] **A guide for AI assistants** (2026-12-22): `vignettes/articles/ai-guide.qmd`. An assistant given it and some help pages drew four new diagrams without errors.
 - [x] **Silent traps found while writing the guide** (2026-12-22): `bind(a, b)` kept only `a`; `arrow_head = list()` left an arrowhead on straight connectors; sloped labels on connectors that point left were upside down; and cylinders, clouds, callouts, trapezoids, and block arrows with only a `fill` had no outline.
 - [ ] **Example of a diagram drawn over a data plot** (added 2026-12-22): a ggplot2 book leaves ggdiagram out as working "outside the ggplot2 paradigm" (<https://github.com/AnttiRask/ggplot2-extended-book>, `geoms.qmd`). Show objects added to an ordinary `ggplot()` with data, if no article does so prominently.
+  - Tried 2026-12-22: 29 kinds of object on ordinary plots. Labels, arrows, elbows, rectangles, wrapped text, lines, and functions work, also with log, date, reversed, and flipped axes, and facets.
+  - [x] Objects failed on plots with aesthetics of their own (fixed 2026-12-22: `separate_layer()`).
+  - [ ] Angles are worked out in data units, not as drawn, so where the axes differ in scale, sloped labels do not follow their lines, and an arrow at a label is not cut back to the edge of its box (`cw` and `ch` in `label_end_info()`). Work both out when the plot is drawn.
+  - [ ] Explain in the article, or change: circles, stars, regular polygons, braces, and named corner radii are flattened there (they are drawn in data units), and labels near an edge can be cut off (only `ggdiagram()` makes room). `ob_point("suv", 40)` is an error on a category axis.
 
 ## Ideas / backlog
 

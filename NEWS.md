@@ -19,6 +19,7 @@
 
 ## Bug fixes
 
+* Objects can be added to plots that set their own aesthetics in `ggplot()`. Before, their layers looked for the plot's columns in their own data, so that `ggplot(mtcars, aes(wt, mpg)) + geom_point() + ob_circle(ob_point(3, 20))` failed with "object 'wt' not found", as most objects did when the plot also mapped `color`, `group`, or `size`. Objects are also no longer drawn in the keys of the plot's legends.
 * `bind(a, b)` binds both objects. Before, everything after the first was dropped without a message, and only a list worked (`bind(list(a, b))`, which still does). Named arguments still set properties (e.g., `bind(a, b, color = "red")`).
 * The sloped label of a straight connector or segment that points left is no longer upside down. It is now above the line, as on one that points right.
 * `connect()` and `ob_segment()` with `arrow_head = list()` draw a line without an arrowhead, as arcs, Bezier curves, and paths did. Before, straight ones were drawn with ggarrow's default arrowhead.

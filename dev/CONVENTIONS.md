@@ -35,7 +35,7 @@ For a new shape (or a new preset of an existing one):
 - [ ] Help page: every argument and every property documented, examples that run ([DOC](#documentation))
 - [ ] Listed in `_pkgdown.yml` and, if it is a new kind of shape, in an article ([DOC-5](#documentation))
 - [ ] Placed under a descriptive heading in its file ([CODE-4](#code))
-- [ ] Tests of each property and method ([TEST](#tests))
+- [ ] Tests of each property and method ([TEST](#tests)), and the shape added to `test-data-plots.R` ([CLASS-6](#classes))
 - [ ] NEWS entry under the right heading ([NEWS](#news))
 
 ---
@@ -190,6 +190,11 @@ A shape with an `ob_array()` method has a `[` method of the form
 them into positions with `grid_index()`, so that grids made with
 `ob_array(k = c(rows, columns))` (whose cells have ids `"r{i}c{j}"`) can be
 indexed as `x[i, j]`.
+
+A layer made for an object ignores the plot's own aesthetics and legends
+(`inherit.aes = FALSE`, `show.legend = FALSE`), because the object has its
+own data. `make_geom_helper()` sees to it; a layer made another way sets both.
+*Checked* in `test-data-plots.R`, which a new shape is added to.
 
 **CLASS-7: A shape that differs only in its defaults is a `redefault()`
 preset, not a new class.** `ob_wedge` and `ob_circular_segment` are

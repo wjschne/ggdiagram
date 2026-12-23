@@ -816,7 +816,7 @@ make_geom_helper <- function(d = NULL, aesthetics, user_overrides, ...) {
     # from; if that were this frame, its unevaluated promises would chain
     # back through every calling frame, and saving the plot (e.g., in a
     # knitr/Quarto cache) would serialize all of them.
-    rlang::exec(
+    layer <- rlang::exec(
       aesthetics@geom,
       mapping = myaes,
       data = data,
@@ -825,7 +825,25 @@ make_geom_helper <- function(d = NULL, aesthetics, user_overrides, ...) {
       !!!dots,
       .env = globalenv()
     )
+    separate_layer(layer)
   })
+}
+
+#' Keep a layer apart from the plot's own aesthetics and legends
+#'
+#' An object has its own data, so the plot's aesthetics (e.g., `x = wt` in
+#' `ggplot(mtcars, aes(wt, mpg))`) would look for columns it does not have.
+#' Its styles are used as they are, so it has nothing to show in a legend,
+#' but it would be drawn in the keys of the plot's other layers. These are
+#' set on the layer, not given to the geom, because `geom_abline()` and
+#' `geom_vline()` do not take `inherit.aes`.
+#' @param layer a ggplot2 layer
+#' @keywords internal
+#' @noRd
+separate_layer <- function(layer) {
+  layer$inherit.aes <- FALSE
+  layer$show.legend <- FALSE
+  layer
 }
 
 #' @keywords internal
