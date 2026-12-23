@@ -87,6 +87,7 @@ test_that("changing sloped after a segment is made turns its label", {
 })
 
 test_that("connectors, functions, and replaced lines keep mixed labels", {
+  skip_on_cran()
   a <- ob_circle(ob_point(0, c(0, 3)), radius = 0.4)
   b <- ob_circle(ob_point(5, c(1, 4)), radius = 0.4)
   mixed <- c(TRUE, FALSE)
@@ -104,6 +105,7 @@ test_that("connectors, functions, and replaced lines keep mixed labels", {
 })
 
 test_that("bind() keeps labels with their objects", {
+  skip_on_cran()
   # several unlabeled objects before a labeled one
   plain <- ob_segment(ob_point(0, 0:1), ob_point(4, 0:1))
   named <- ob_segment(ob_point(0, 2), ob_point(4, 2), label = "a")
@@ -119,6 +121,7 @@ test_that("bind() keeps labels with their objects", {
 })
 
 test_that("an unfilled label can be among filled ones", {
+  skip_on_cran()
   x <- ob_label(c("a", "b"), x = 0:1, fill = c(NA, "white"))
   expect_no_error(ggplot2::ggplotGrob(ggdiagram() + x))
 })

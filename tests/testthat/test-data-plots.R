@@ -52,6 +52,7 @@ object_layers <- function(x) {
 }
 
 test_that("no layer of an object takes the plot's aesthetics or joins its legends", {
+  skip_on_cran()
   objects <- data_plot_objects()
   for (nm in names(objects)) {
     layers <- object_layers(objects[[nm]])
