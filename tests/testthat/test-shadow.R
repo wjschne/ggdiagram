@@ -182,3 +182,21 @@ test_that("shadows go under shades and patterns", {
   expect_true(inherits(ch[[2]]$gp$fill, "GridRadialGradient"))
   expect_true(inherits(ch[[3]], "segments"))
 })
+
+test_that("shades, shadows, and patterns can be set after a shape is made", {
+  x <- ob_circle()
+  x@shadow <- shadow_drop(blur = 1)
+  expect_equal(x@shadow, list(shadow_drop(blur = 1)))
+  x@shadow <- TRUE
+  expect_equal(x@shadow, list(shadow_drop()))
+  x@shadow <- list()
+  expect_length(x@shadow, 0)
+  x@shade <- shade_ball("red")
+  expect_equal(x@shade, list(shade_ball("red")))
+  r <- S7::set_props(ob_rectangle(), pattern = "dots")
+  expect_equal(r@pattern, list(pattern_dots()))
+  s <- ob_style()
+  s@shade <- c("red", "blue")
+  expect_equal(s@shade, list(shade_linear(c("red", "blue"))))
+  expect_error(x@shadow <- 3, "shadow_drop")
+})

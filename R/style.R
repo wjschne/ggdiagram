@@ -181,6 +181,39 @@ columns_compatible <- function(l) {
 }
 
 # ob_style----
+#' A property that holds shades, patterns, shadows, or marks, one per object
+#'
+#' Each is built on an empty list, so one that is set by itself after an
+#' object is made (e.g., `x@shadow <- shadow_drop()`) would be kept as an
+#' empty list and lost. The setter takes what the constructors take.
+#' @param name the name of the property
+#' @keywords internal
+#' @noRd
+pr_spec_list <- function(name) {
+  S7::new_property(
+    S7::class_list,
+    setter = switch(
+      name,
+      mark = function(self, value) {
+        self@mark <- as_mark_list(value)
+        self
+      },
+      pattern = function(self, value) {
+        self@pattern <- as_pattern_list(value)
+        self
+      },
+      shade = function(self, value) {
+        self@shade <- as_shade_list(value)
+        self
+      },
+      shadow = function(self, value) {
+        self@shadow <- as_shadow_list(value)
+        self
+      }
+    )
+  )
+}
+
 #' ob_style class
 #'
 #' @param id character string to identify object
@@ -303,18 +336,11 @@ ob_style <- S7::new_class(
     linewidth_head = S7::class_numeric,
     linewidth = S7::class_numeric,
     linetype = class_numeric_or_character,
-    mark = S7::new_property(
-      S7::class_list,
-      # so that one mark, or its name, can be set after a line is made
-      setter = function(self, value) {
-        self@mark <- as_mark_list(value)
-        self
-      }
-    ),
+    mark = pr_spec_list("mark"),
     n = S7::class_numeric,
     nudge_x = S7::class_numeric,
     nudge_y = S7::class_numeric,
-    pattern = S7::class_list,
+    pattern = pr_spec_list("pattern"),
     polar_just = S7::new_property(
       S7::class_numeric,
       setter = function(self, value) {
@@ -339,8 +365,8 @@ ob_style <- S7::new_class(
     resect = class_numeric_or_unit,
     resect_fins = class_numeric_or_unit,
     resect_head = class_numeric_or_unit,
-    shade = S7::class_list,
-    shadow = S7::class_list,
+    shade = pr_spec_list("shade"),
+    shadow = pr_spec_list("shadow"),
     shape = class_numeric_or_character,
     size = class_numeric_or_unit,
     size.unit = class_numeric_or_unit,
