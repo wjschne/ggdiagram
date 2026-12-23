@@ -21,6 +21,7 @@ lb_styles <- c(
   "vjust",
   "halign",
   "text_width",
+  "center_letters",
   "id"
 )
 
@@ -386,7 +387,7 @@ makeContent.ggdiagram_label_overflow <- function(x) {
 GeomLabelText <- ggplot2::ggproto(
   "GeomLabelText",
   ggtext::GeomRichText,
-  extra_params = c("na.rm", "text_width", "halign", "box_width", "outlines"),
+  extra_params = c("na.rm", "text_width", "halign", "box_width", "outlines", "center_letters"),
   draw_panel = function(
     data,
     panel_params,
@@ -400,12 +401,14 @@ GeomLabelText <- ggplot2::ggproto(
     box_width = NULL,
     # the outlines of the shapes such labels fill, from label_shape_room()
     outlines = NULL,
+    center_letters = NULL,
     na.rm = FALSE
   ) {
     data <- coord$transform(data, panel_params)
     is_box <- !is.null(set_or_null(box_width))
     text_width <- set_or_null(if (is_box) box_width else text_width)
     halign <- set_or_null(halign)
+    on_letters <- isTRUE(set_or_null(center_letters))
     x_range <- panel_params$x.range
     if (!is.null(text_width) && !is.null(x_range)) {
       text_width <- text_width / abs(diff(x_range))
@@ -434,13 +437,14 @@ GeomLabelText <- ggplot2::ggproto(
         )
       )
       if (is.null(text_width)) {
-        return(rlang::inject(gridtext::richtext_grob(
+        g <- rlang::inject(gridtext::richtext_grob(
           d$label,
           x = grid::unit(d$x, "native"),
           y = grid::unit(d$y, "native"),
           rot = d$angle,
           !!!args
-        )))
+        ))
+        return(if (on_letters) center_on_letters(g, label.padding, label.margin) else g)
       }
       g <- rlang::inject(wrapped_label_grob(
         d$label,
@@ -457,6 +461,9 @@ GeomLabelText <- ggplot2::ggproto(
         ),
         !!!args
       ))
+      if (on_letters) {
+        g <- center_on_letters(g, label.padding, label.margin)
+      }
       outline <- if (!is.null(d$label_outline)) outlines[[d$label_outline]]
       if (is_box && !is.null(outline)) {
         g$outline <- outline
@@ -496,6 +503,85 @@ GeomLabelText <- ggplot2::ggproto(
     }
   }
 )
+
+# Text centered on its letters ----
+
+# gridtext centers text on the font's ascent and descent, whatever its
+# letters. A label is drawn as pieces of text (its words, and its
+# subscripts), each with a baseline and a font, so how far its letters reach
+# can be measured as it is drawn, on the device it is drawn on. The pieces
+# are then moved up or down in the label's box, which stays where it is.
+
+#' Have a label's text centered on its letters when it is drawn
+#' @param g a `richtext_grob` or a `textbox_grob`
+#' @param padding,margin of the label's box, grid units: top, right, bottom,
+#'   left
+#' @keywords internal
+#' @noRd
+center_on_letters <- function(g, padding, margin) {
+  mark <- function(o) {
+    o$around <- list(padding = padding, margin = margin)
+    class(o) <- c("ggdiagram_center_letters", class(o))
+    o
+  }
+  if (inherits(g, "richtext_grob")) {
+    # each child is a label, in a viewport of its own
+    g$children[] <- lapply(g$children, mark)
+    return(g)
+  }
+  mark(g)
+}
+
+#' @noRd
+#' @exportS3Method grid::makeContent
+makeContent.ggdiagram_center_letters <- function(x) {
+  x <- NextMethod()
+  # a problem with measuring must not keep the label from being drawn
+  tryCatch(move_to_letters(x), error = function(e) x)
+}
+
+#' Move the pieces of a label's text so that their middle is that of the box
+#' @keywords internal
+#' @noRd
+move_to_letters <- function(x) {
+  height <- \(u) grid::convertHeight(u, "pt", valueOnly = TRUE)
+  at_y <- \(u) grid::convertY(u, "pt", valueOnly = TRUE)
+  is_text <- vapply(x$children, inherits, logical(1), "text")
+  words <- Filter(\(g) nzchar(trimws(g$label)), x$children[is_text])
+  if (length(words) == 0) {
+    return(x)
+  }
+  if (!is.null(x$yext)) {
+    # the corners of the box, from the label's point, turned back to level
+    a <- (x$vp$angle %||% 0) / 180
+    middle <- mean(x$yext) * cospi(a) - mean(x$xext) * sinpi(a)
+  } else {
+    # wrapped text, whose box is one of its parts
+    box <- Filter(\(g) inherits(g, c("roundrect", "rect")), x$children)[[1]]
+    middle <- at_y(box$y) +
+      height(box$height) * (0.5 - grid::resolveVJust(box$just, box$vjust))
+  }
+  # the text is in the middle of what the padding and margin leave
+  edges <- vapply(
+    x$around,
+    \(u) height(rep(u, length.out = 4)[c(1, 3)]),
+    numeric(2)
+  )
+  if (is.null(x$yext)) {
+    # this box is drawn inside the margin
+    edges[, "margin"] <- 0
+  }
+  middle <- middle + (sum(edges[2, ]) - sum(edges[1, ])) / 2
+  base <- vapply(words, \(g) at_y(g$y), numeric(1))
+  up <- vapply(words, \(g) height(grid::grobAscent(g)), numeric(1))
+  down <- vapply(words, \(g) height(grid::grobDescent(g)), numeric(1))
+  shift <- grid::unit(middle - (max(base + up) + min(base - down)) / 2, "pt")
+  x$children[is_text] <- lapply(x$children[is_text], \(g) {
+    g$y <- g$y + shift
+    g
+  })
+  x
+}
 
 #' Turn a label to the line it slopes with, as the line is drawn
 #'
@@ -585,10 +671,17 @@ entity_letter <- function(e) {
   if (grepl("^\\p{L}$", letter, perl = TRUE)) letter else e
 }
 
-#' `ggtext::geom_richtext()`, with `text_width` and `halign`
+#' `ggtext::geom_richtext()`, with `text_width`, `halign`, and
+#' `center_letters`
 #' @keywords internal
 #' @noRd
-geom_label_text <- function(..., text_width = NULL, halign = NULL, box_width = NULL) {
+geom_label_text <- function(
+  ...,
+  text_width = NULL,
+  halign = NULL,
+  box_width = NULL,
+  center_letters = NULL
+) {
   layer <- ggtext::geom_richtext(...)
   if (is.data.frame(layer$data) && "label" %in% names(layer$data)) {
     layer$data$label <- label_markdown(layer$data$label)
@@ -603,10 +696,15 @@ geom_label_text <- function(..., text_width = NULL, halign = NULL, box_width = N
     layer$mapping$ymax <- quote(label_line_yend)
     layer$mapping$label_line_reach <- quote(label_line_reach)
   }
-  if (all(purrr::map_lgl(list(text_width, halign, box_width), \(v) is.null(set_or_null(v))))) {
+  on_letters <- isTRUE(set_or_null(center_letters))
+  if (
+    !on_letters &&
+      all(purrr::map_lgl(list(text_width, halign, box_width), \(v) is.null(set_or_null(v))))
+  ) {
     return(layer)
   }
   layer$geom <- GeomLabelText
+  layer$geom_params$center_letters <- on_letters
   layer$geom_params$text_width <- text_width
   layer$geom_params$halign <- halign
   layer$geom_params$box_width <- box_width
@@ -682,6 +780,7 @@ lb_props <- list(
         vjust = self@vjust,
         halign = self@halign,
         text_width = self@text_width,
+        center_letters = self@center_letters,
         same_width = if (any(self@same_width, na.rm = TRUE)) self@same_width,
         same_height = if (any(self@same_height, na.rm = TRUE)) self@same_height,
         size_group = if (any(c(self@same_width, self@same_height), na.rm = TRUE)) self@size_group,
@@ -762,7 +861,8 @@ lb_props <- list(
             "nudge_y",
             "halign",
             "text_width",
-            "box_width"
+            "box_width",
+            "center_letters"
           ),
           required_aes = c("x", "y", "label"),
           omit_names = c(
@@ -880,6 +980,7 @@ ob_label <- S7::new_class(
     vjust = numeric(0),
     halign = numeric(0),
     text_width = numeric(0),
+    center_letters = logical(0),
     style = S7::class_missing,
     x = numeric(0),
     y = numeric(0),
@@ -1002,6 +1103,7 @@ ob_label <- S7::new_class(
         vjust = vjust,
         halign = halign,
         text_width = text_width,
+        center_letters = center_letters,
         id = id,
         # other spellings (e.g., `colour`), and a warning for unknown names
         ...
@@ -1076,6 +1178,7 @@ ob_label <- S7::new_class(
       vjust = d[["vjust"]] %||% vjust,
       halign = d[["halign"]] %||% halign,
       text_width = d[["text_width"]] %||% text_width,
+      center_letters = d[["center_letters"]] %||% center_letters,
       plot_point = plot_point,
       position = position,
       sloped = sloped,

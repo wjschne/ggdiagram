@@ -89,6 +89,31 @@ bp +
   )
 ```
 
+# Labels in circles
+
+A circle's `label` goes in its center. For more control, give it an `ob_label()`. Text is centered on the height of its font, whatever letters it has, so that labels in a row share a baseline. In a small circle, a number then looks a little high, and a letter that goes below the line a little low. With `center_letters = TRUE`, each label is centered on the letters it has:
+
+```{r}
+#| label: fig-centerletters
+#| fig-cap: Labels centered on the height of the font (top) and on their own letters (bottom)
+#| fig-alt: Two rows of four circles, labeled 7, g, x squared, and u with subscript 1. In the bottom row, each label is exactly in the middle of its circle.
+#| fig-width: 8
+#| fig-height: 4.2
+symbols <- c("7", "*g*", "*x*^2^", "*u*~1~")
+
+ggdiagram(font_family = my_font) +
+  ob_circle(
+    ob_point(3 * 1:4, 3),
+    label = ob_label(symbols, size = 44, fill = NA)
+  ) +
+  ob_circle(
+    ob_point(3 * 1:4, 0),
+    label = ob_label(symbols, size = 44, fill = NA, center_letters = TRUE)
+  )
+```
+
+It suits symbols and numbers. For words in a row, the default usually looks better, because words centered one by one (e.g., "Home" and "age") sit at different heights. In a path diagram, choose the labels with `labels_of()` (e.g., `restyle(dg, labels_of("latent"), center_letters = TRUE)`).
+
 # Points on a circle
 
 `@point_at()` finds the point on the edge at an angle, measured counterclockwise from straight right (east):

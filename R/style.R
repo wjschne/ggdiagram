@@ -270,6 +270,7 @@ pr_spec_list <- function(name) {
 #' @param linetype type of lines
 #' @param halign Alignment of the lines of a label's text within its box: 0 (or `"left"`), 0.5 (or `"center"`), or 1 (or `"right"`). If not set, it follows `hjust`.
 #' @param text_width Width of a label's text in plot units. Longer text wraps to more lines, at spaces, and the padding is added around it. The font size does not depend on the size of the figure, so the same text takes more lines in a smaller figure. If not set (or `NA`), text is not wrapped. `Inf` makes the label of a shape as wide as the shape has room for: its box, with its padding and margin, is the widest that fits inside the outline around the label's position, at about 70% (`sqrt(0.5)`) of the shape's height there. That is the whole width of a rectangle and the square inside a circle. For a turned shape, give the label the same `angle`. A label that is not inside a closed shape (e.g., on a segment or an arc, or on its own) is not wrapped by `Inf`. Not used by text set along a curve. In a plot made with [ggdiagram()], there is a warning when the plot is drawn if text with a `text_width` of `Inf` does not fit inside its shape.
+#' @param center_letters If `TRUE`, a label's text is centered up and down on the letters it has, subscripts and superscripts included. If not set, it is centered on the height of the font, whatever its letters, so numbers and capitals sit a little high, and text with letters or subscripts below the line (e.g., "age") a little low. It suits symbols and numbers in small shapes. Labels in a row (e.g., "Home" and "age") no longer share a baseline with it. The label's box stays where it is. Not used by text set along a curve.
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> `colour`, `label.colour`,
 #'   `text.colour`, and `stroke_colour` as other spellings of the color
 #'   properties. Other names are ignored with a warning, so that a misspelled
@@ -395,7 +396,8 @@ ob_style <- S7::new_class(
           "must be positive numbers (plot units)."
         }
       }
-    )
+    ),
+    center_letters = S7::class_logical
   ),
   constructor = function(
     id = character(0),
@@ -451,6 +453,7 @@ ob_style <- S7::new_class(
     vjust = numeric(0),
     halign = numeric(0),
     text_width = numeric(0),
+    center_letters = logical(0),
     ...
   ) {
     id <- as.character(id)
@@ -569,7 +572,8 @@ ob_style <- S7::new_class(
       text.color = as.character(text.color),
       vjust = vjust,
       halign = halign,
-      text_width = text_width
+      text_width = text_width,
+      center_letters = center_letters
     )
     non_empty_list <- get_non_empty_list(initial_list)
 
@@ -639,7 +643,8 @@ ob_style <- S7::new_class(
       text.color = as.character(text.color),
       vjust = vjust,
       halign = halign,
-      text_width = text_width
+      text_width = text_width,
+      center_letters = center_letters
     )
     fast_set_template(ob_style, o)
   }
