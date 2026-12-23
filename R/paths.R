@@ -305,10 +305,7 @@ ob_path <- S7::new_class(
       )
     }
 
-    p_style <- purrr::map(p, \(x) {
-      purrr::map(unbind(x), \(xx) xx@style) |>
-        purrr::reduce(`+`)
-    })
+    p_style <- purrr::map(p, points_style)
 
     p_style <- bind(p_style)
 
@@ -566,36 +563,77 @@ S7::method(str, ob_path) <- function(
   })
 }
 
+#' The style that points give to the line through them
+#'
+#' Later points' styles are added to those of earlier ones. Points that all
+#' have the same style, as most do, are not taken apart, which is slow.
+#' @param p an [`ob_point`]
+#' @returns an [`ob_style`]
+#' @keywords internal
+#' @noRd
+points_style <- function(p) {
+  d <- p@tibble
+  same <- vapply(
+    setdiff(colnames(d), c("x", "y")),
+    \(n) is.atomic(d[[n]]) && !anyNA(d[[n]]) && length(unique(d[[n]])) == 1,
+    logical(1)
+  )
+  if (nrow(d) > 0 && all(same)) {
+    return(p[1]@style)
+  }
+  purrr::map(unbind(p), \(x) x@style) |>
+    purrr::reduce(`+`)
+}
+
 S7::method(midpoint, list(ob_path, S7::class_missing)) <- function(
   x,
   y,
   position = 0.5,
   ...
 ) {
-  purrr::map2(unbind(x), position, \(xx, pos) {
-    if (pos < 0 || pos > 1) {
-      ob_point(NA_real_, NA_real_, ...)
-    } else {
-      total_distance <- sum(xx@segment@distance)
-      mid_distance <- total_distance * pos
-      tibble::tibble(s = unbind(xx@segment)) |>
-        dplyr::mutate(
-          d = purrr::map_dbl(s, distance),
-          end_cd = cumsum(d),
-          end_cp = end_cd / max(end_cd),
-          start_cd = dplyr::lag(end_cd, default = 0),
-          start_cp = dplyr::lag(end_cp, default = 0)
-        ) |>
-        dplyr::select(s, d, start_cd, end_cd, start_cp, end_cp) |>
-        dplyr::filter(pos >= start_cp & pos <= end_cp) |>
-        dplyr::slice(1) |>
-        dplyr::mutate(
-          md = mid_distance - start_cd,
-          mp = md / d,
-          m = purrr::map(s, midpoint, position = mp)
-        ) |>
-        dplyr::pull(m)
-    }
-  }) |>
-    bind()
+  # worked out from the coordinates, as making a segment for each piece of a
+  # long path is slow
+  k <- vctrs::vec_recycle_common(seq_len(x@length), position)[[1]]
+  position <- rep_len(position, length(k))
+  xy <- purrr::map(x@p, \(p) p@xy)
+  m <- purrr::map2(k, position, \(i, pos) point_along_path(xy[[i]], pos))
+  # the points take the styles of their paths that points have
+  d <- x@tibble
+  styles <- purrr::map(as.list(d[intersect(pt_styles, colnames(d))]), \(v) v[k])
+  # as a point of a segment, black if the path has no color
+  styles$color <- styles$color %||% "black"
+  dots <- rlang::list2(...)
+  styles <- styles[setdiff(names(styles), names(dots))]
+  rlang::inject(ob_point(
+    x = purrr::map_dbl(m, 1),
+    y = purrr::map_dbl(m, 2),
+    !!!styles,
+    !!!dots
+  ))
+}
+
+#' The point at a fraction of a path's length
+#' @param xy the path's points, a matrix with a row for each
+#' @param position a number from 0 to 1
+#' @returns x and y (`NA` for a position that is not on the path)
+#' @keywords internal
+#' @noRd
+point_along_path <- function(xy, position) {
+  if (is.na(position) || position < 0 || position > 1) {
+    return(c(NA_real_, NA_real_))
+  }
+  xy <- unname(xy)
+  step <- diff(xy)
+  d <- sqrt(rowSums(step^2))
+  if (anyNA(d)) {
+    return(c(NA_real_, NA_real_))
+  }
+  end <- cumsum(d)
+  total <- end[length(end)]
+  if (total == 0) {
+    return(xy[1, ])
+  }
+  # the first piece that reaches the position and has a length
+  i <- which(d > 0 & end / total >= position)[1]
+  xy[i, ] + step[i, ] * (total * position - (end[i] - d[i])) / d[i]
 }

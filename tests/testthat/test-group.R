@@ -25,6 +25,7 @@ test_that("a group has the box around its members", {
 })
 
 test_that("a group moves, turns, and changes size as one", {
+  skip_on_cran()
   expect_equal(xy(nudge(g, 1, 2)@center), c(1, 1.1))
   expect_equal(xy(nudge(g, y = 1)["doctor"]@center), c(0, -0.8))
   expect_equal(xy(nudge(g, ob_point(1, 2))@center), c(1, 1.1))

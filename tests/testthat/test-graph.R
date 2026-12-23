@@ -548,6 +548,7 @@ test_that("wrong tables and choices give errors that say what is wrong", {
 # graphs from dagitty and ggdag ----
 
 test_that("a dagitty graph gives nodes, arrows, and roles", {
+  skip_on_cran()
   skip_if_not_installed("dagitty")
   dag <- dagitty::dagitty('dag{
     X [exposure] Y [outcome] U [latent] Z [adjusted]

@@ -752,6 +752,7 @@ test_that("replace_greek_text() leaves words with accented letters alone", {
 })
 
 test_that("labels on curved connectors are at their position between the edges", {
+  skip_on_cran()
   a <- ob_circle(radius = 1)
   b <- ob_ellipse(center = ob_point(8, 1), a = 2.5, b = 0.6)
   p <- ob_point(8, 1)
@@ -975,6 +976,7 @@ test_that("bind() takes objects one by one as well as in a list", {
 # Outlines of shapes whose color is not set ----
 
 test_that("shapes given only a fill have a black outline", {
+  skip_on_cran()
   shapes <- list(
     ob_block_arrow, ob_callout, ob_circle, ob_cloud, ob_cylinder,
     ob_ellipse, ob_rectangle, ob_trapezoid

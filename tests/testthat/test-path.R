@@ -520,3 +520,30 @@ test_that("paths whose label is NA or empty are drawn without a label", {
   r <- ob_path(list(ob_point(0:1, 0:1)), label = ob_label(""))
   expect_length(ggplot2::ggplot_build(ggplot2::ggplot() + r)$data, 1)
 })
+
+test_that("midpoint() of a path finds points at fractions of its length", {
+  p <- ob_path(ob_point(c(0, 1, 1), c(0, 0, 3)), color = "red")
+  m <- midpoint(p, position = c(0, 0.25, 0.5, 1))
+  expect_equal(m@x, c(0, 1, 1, 1))
+  expect_equal(m@y, c(0, 0, 1, 3))
+  expect_equal(unique(m@color), "red")
+  # a style given is used
+  expect_equal(midpoint(p, color = "blue")@color, "blue")
+  # one position for each path
+  two <- bind(p, ob_path(ob_point(c(0, 4), c(5, 5))))
+  expect_equal(midpoint(two, position = c(0.25, 0.5))@x, c(1, 2))
+  # points that repeat have no length between them
+  r <- ob_path(ob_point(c(0, 0, 2, 2), c(0, 0, 0, 0)))
+  expect_equal(midpoint(r, position = c(0, 0.5, 1))@x, c(0, 1, 2))
+  expect_equal(midpoint(ob_path(ob_point(c(1, 1), c(2, 2))))@xy, cbind(x = 1, y = 2))
+  # positions off the path
+  expect_equal(midpoint(p, position = c(-1, 2, NA))@x, rep(NA_real_, 3))
+})
+
+test_that("a path takes the styles of its points", {
+  one <- ob_path(ob_point(0:2, 0:2, color = "red"))
+  expect_equal(one@color, "red")
+  # the last point's, where they differ
+  last <- ob_path(ob_point(0:2, 0:2, color = c("red", "blue", "green")))
+  expect_equal(last@color, "green")
+})

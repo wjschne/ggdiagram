@@ -387,10 +387,7 @@ ob_bezier <- S7::new_class(
       )
     }
 
-    p_style <- purrr::map(p, \(x) {
-      purrr::map(unbind(x), \(xx) xx@style) |>
-        purrr::reduce(`+`)
-    }) |>
+    p_style <- purrr::map(p, points_style) |>
       bind()
 
     bz_style <- p_style +

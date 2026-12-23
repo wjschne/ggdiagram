@@ -53,9 +53,11 @@
 * Angles in radians that round to half a turn print as `π`, not `1π`, and infinite angles as `NA`, not `NA°`.
 * Labels on curved connectors (`connect()` with `arc_bend`, `from_offset`, or `to_offset`) are at their `position` between the edges of the shapes, as on straight ones. Before, it was measured between the centers, so labels were off by up to the size of the shapes, mostly near the ends, and slightly in the middle for shapes of different sizes. For the old place, set the label's `center` or change its `position`.
 * `connect()` with `from_offset` or `to_offset` between shapes now uses `label_sloped = FALSE`. Before, the label was always sloped.
+* `midpoint()` of a path uses the style properties it is given (e.g., `midpoint(p, color = "blue")`), which it ignored, and finds the start of a path whose first points are the same, which was `NA`.
 
 ## Documentation and internal changes
 
+* Labeled curved connectors, and `midpoint()` of paths, are several times faster. For example, `connect()` with `from_offset`, `to_offset`, and a `label` took about 1.5 seconds and now takes less than 0.2.
 * New article: [Annotating Data Plots](https://wjschne.github.io/ggdiagram/articles/data-plots.html), on adding labels, arrows, regions, brackets, and curves to ordinary ggplot2 plots.
 * New article, [A Guide for AI Assistants](https://wjschne.github.io/ggdiagram/articles/ai-guide.html): a short page to give an AI assistant that writes ggdiagram code, with how the package works, mistakes that are easy to make, and complete examples.
 * The `@point_at()` function of `ob_reuleaux()` works out edge points directly instead of intersecting a segment and a circle for each, so `stretch()` and `slant()` of a Reuleaux polygon, which use 360 of them, take a fraction of a second instead of about 25 s. The points are the same. A missing angle now gives a missing point, as for `ob_ngon()`, rather than an error.

@@ -748,9 +748,7 @@ move_curve_label <- function(old, new) {
   position <- label@position
   position[is.na(position)] <- 0.5
   position <- rep_len(position, new@length)
-  at <- \(o) {
-    bind(lapply(seq_len(o@length), \(i) midpoint(o[i], position = position[i])))
-  }
+  at <- \(o) midpoint(o, position = position)
   if (label@center@length == new@length && same_points(label@center, at(old))) {
     label@center <- at(new)
   }
