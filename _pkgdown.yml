@@ -118,6 +118,7 @@ reference:
       - pattern_lines
       - shadow_drop
       - mark_ticks
+      - wave_snake
   - title: "Labels"
     desc: "Functions making and altering labels"
     contents:

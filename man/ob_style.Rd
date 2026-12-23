@@ -76,7 +76,7 @@ ob_style(
 
 \item{color}{character string for color}
 
-\item{distort}{a character string associated with a ggarrow distort function (or a custom distort function with a distort prefix). If the custom function is \code{distort_mydistortion}, then the \code{distort} slot here should be \code{"mydistortion"}.}
+\item{distort}{a wavy, zigzag, or coiled line, made with \code{\link[=wave_snake]{wave_snake()}}, \code{\link[=wave_zigzag]{wave_zigzag()}}, or \code{\link[=wave_coil]{wave_coil()}}, or named (\code{"snake"}, \code{"zigzag"}, or \code{"coil"}). Also a character string associated with a ggarrow distort function (or a custom distort function with a distort prefix). If the custom function is \code{distort_mydistortion}, then the \code{distort} slot here should be \code{"mydistortion"}.}
 
 \item{family}{font family}
 

@@ -89,6 +89,7 @@ Collate:
     'pattern.R'
     'shadow.R'
     'mark.R'
+    'wave.R'
     'style.R'
     'points.R'
     'labels.R'

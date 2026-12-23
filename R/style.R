@@ -224,7 +224,7 @@ pr_spec_list <- function(name) {
 #' @param arrow_mid A 2-column matrix of polygon points
 #' @param arrowhead_length Determines the size of the arrow ornaments. This parameter becomes the `length` parameter in ggarrow functions. Numeric values set the ornament size relative to the linewidth. A [grid::unit] value sets the ornament size in an absolute manner. Segments, paths, Bezier curves, arcs, and connectors default to [arrowhead_length()], which is 7 unless changed with [set_default_arrowhead_length()].
 #' @param color character string for color
-#' @param distort a character string associated with a ggarrow distort function (or a custom distort function with a distort prefix). If the custom function is `distort_mydistortion`, then the `distort` slot here should be `"mydistortion"`.
+#' @param distort a wavy, zigzag, or coiled line, made with [wave_snake()], [wave_zigzag()], or [wave_coil()], or named (`"snake"`, `"zigzag"`, or `"coil"`). Also a character string associated with a ggarrow distort function (or a custom distort function with a distort prefix). If the custom function is `distort_mydistortion`, then the `distort` slot here should be `"mydistortion"`.
 #' @param family font family
 #' @param force_arrow Force arrow to be drawn even if the segment, path, curve, or arc is too short.
 #' @param gradient A character vector of 2 or more colors (or a list of such vectors, one per object) that make a smooth color gradient from the arrow's fins to its head. Used by [ob_segment]. Requires a graphics device that supports gradients (e.g., ragg, svg, pdf).

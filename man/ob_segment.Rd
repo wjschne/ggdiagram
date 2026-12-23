@@ -61,7 +61,7 @@ ob_segment(
 
 \item{arrowhead_length}{Determines the size of the arrow ornaments. This parameter becomes the \code{length} parameter in ggarrow functions. Numeric values set the ornament size relative to the linewidth. A \link[grid:unit]{grid::unit} value sets the ornament size in an absolute manner. Segments, paths, Bezier curves, arcs, and connectors default to \code{\link[=arrowhead_length]{arrowhead_length()}}, which is 7 unless changed with \code{\link[=set_default_arrowhead_length]{set_default_arrowhead_length()}}.}
 
-\item{distort}{a character string associated with a ggarrow distort function (or a custom distort function with a distort prefix). If the custom function is \code{distort_mydistortion}, then the \code{distort} slot here should be \code{"mydistortion"}.}
+\item{distort}{a wavy, zigzag, or coiled line, made with \code{\link[=wave_snake]{wave_snake()}}, \code{\link[=wave_zigzag]{wave_zigzag()}}, or \code{\link[=wave_coil]{wave_coil()}}, or named (\code{"snake"}, \code{"zigzag"}, or \code{"coil"}). Also a character string associated with a ggarrow distort function (or a custom distort function with a distort prefix). If the custom function is \code{distort_mydistortion}, then the \code{distort} slot here should be \code{"mydistortion"}.}
 
 \item{force_arrow}{Force arrow to be drawn even if the segment, path, curve, or arc is too short.}
 

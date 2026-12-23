@@ -1735,6 +1735,8 @@ GeomArrowSegmentGradient <- ggplot2::ggproto(
     label_ends = NULL,
     mark = NULL
   ) {
+    # ggdiagram's own waves; ggarrow draws the others
+    wave <- read_wave(distort)
     grob <- ggplot2::ggproto_parent(ggarrow::GeomArrowSegment, self)$draw_panel(
       data,
       panel_params,
@@ -1750,7 +1752,7 @@ GeomArrowSegmentGradient <- ggplot2::ggproto(
       mid_place = mid_place,
       resect = resect,
       sep = sep,
-      distort = distort
+      distort = if (is.null(wave)) distort
     )
     grob <- label_end_resect(grob, label_ends, panel_params, coord)
     if (length(gradient) > 1L) {
@@ -1762,7 +1764,7 @@ GeomArrowSegmentGradient <- ggplot2::ggproto(
       )
     }
     # outermost, so arrowheads are fitted before the gradient is placed
-    mark_lines(check_short_arrows(grob), mark)
+    mark_lines(wave_lines(check_short_arrows(grob), wave), mark)
   }
 )
 
@@ -2420,6 +2422,8 @@ GeomArrowGradient <- ggplot2::ggproto(
     label_ends = NULL,
     mark = NULL
   ) {
+    # ggdiagram's own waves; ggarrow draws the others
+    wave <- read_wave(distort)
     grob <- ggplot2::ggproto_parent(ggarrow::GeomArrow, self)$draw_panel(
       data,
       panel_params,
@@ -2435,7 +2439,7 @@ GeomArrowGradient <- ggplot2::ggproto(
       mid_place = mid_place,
       sep = sep,
       resect = resect,
-      distort = distort
+      distort = if (is.null(wave)) distort
     )
     grob <- label_end_resect(grob, label_ends, panel_params, coord)
     if (length(gradient) > 1L) {
@@ -2447,7 +2451,7 @@ GeomArrowGradient <- ggplot2::ggproto(
       )
     }
     # outermost, so arrowheads are fitted before the gradient is placed
-    mark_lines(check_short_arrows(grob), mark)
+    mark_lines(wave_lines(check_short_arrows(grob), wave), mark)
   }
 )
 
