@@ -170,7 +170,7 @@ box and the rectangle's edges. Defaults to 0.25.</p></dd>
 
 
 <dt id="arg-vertex-radius">vertex_radius<a class="anchor" aria-label="anchor" href="#arg-vertex-radius"></a></dt>
-<dd><p>A numeric or unit vector of length one, specifying the corner radius for rounded corners. A number is in plot units, as for the radius of a circle (it is scaled to the panel width, so it is exact when the axes have the same scale, as with <code>coord_equal()</code>); a <code><a href="https://rdrr.io/r/grid/unit.html" class="external-link">grid::unit()</a></code> such as <code>grid::unit(3, "mm")</code> is used as given. A radius too large for the shape is reduced to the largest that fits, so half the shorter side of a rectangle (or more) gives round ends.</p></dd>
+<dd><p>A numeric or unit vector of length one, specifying the corner radius for rounded corners. A number is in plot units, as for the radius of a circle (it is scaled to the panel width, so it is exact when the axes have the same scale, as with <code>coord_equal()</code>); a <code><a href="https://rdrr.io/r/grid/unit.html" class="external-link">grid::unit()</a></code> such as <code>grid::unit(3, "mm")</code> is used as given. A radius too large for the shape is reduced to the largest that fits, so half the shorter side of a rectangle (or more) gives round ends. For different corners, name them: <code>c(northwest = 0.3, southeast = 0.3)</code>, or use a side for both of its corners (<code>c(north = 0.3)</code>). Corners without a name are square, and named radii are numbers in plot units.</p></dd>
 
 
 <dt id="arg-label">label<a class="anchor" aria-label="anchor" href="#arg-label"></a></dt>

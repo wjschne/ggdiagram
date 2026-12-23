@@ -289,6 +289,12 @@ treat `backend` as a single shape. Place a group before drawing
 connectors to it, because connectors drawn from outside the group do not
 follow it.
 
+For a box with a heading, or a table, use
+[`ob_parts()`](https://wjschne.github.io/ggdiagram/reference/ob_parts.md)
+instead of stacking rectangles:
+`ob_parts(c(head = "**Step 1**", text = "Collect<br>the data"))`. Its
+parts are connected by name, as in `connect(box["head"], other)`.
+
 ## Before you finish
 
 - [`check_diagram()`](https://wjschne.github.io/ggdiagram/reference/check_diagram.md)

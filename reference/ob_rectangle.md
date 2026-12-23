@@ -129,7 +129,10 @@ ob_rectangle(
   [`grid::unit()`](https://rdrr.io/r/grid/unit.html) such as
   `grid::unit(3, "mm")` is used as given. A radius too large for the
   shape is reduced to the largest that fits, so half the shorter side of
-  a rectangle (or more) gives round ends.
+  a rectangle (or more) gives round ends. For different corners, name
+  them: `c(northwest = 0.3, southeast = 0.3)`, or use a side for both of
+  its corners (`c(north = 0.3)`). Corners without a name are square, and
+  named radii are numbers in plot units.
 
 - label:
 

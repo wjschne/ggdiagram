@@ -153,6 +153,23 @@
   [`ob_group()`](https://wjschne.github.io/ggdiagram/reference/ob_group.md)
   are defaults for its members, and styles set later (e.g.,
   `g@color <- "red"`) replace those of every member.
+- New
+  [`ob_parts()`](https://wjschne.github.io/ggdiagram/reference/ob_parts.md)
+  draws a box divided into rows or columns, each with its own text
+  (TikZ’s `rectangle split`), as in class diagrams, database tables, and
+  flowchart steps with a heading. For example,
+  `ob_parts(c(name = "**Animal**", fields = "name<br>age"))`. A part
+  given as a list is divided the other way, so rows can have columns.
+  Rows are sized by their lines of text, or by `height` and `ratio`. The
+  box is an
+  [`ob_group()`](https://wjschne.github.io/ggdiagram/reference/ob_group.md),
+  so it is moved, turned, and connected as one, and its parts are
+  changed and connected by name (e.g., `connect(box["name"], other)`).
+- [`ob_rectangle()`](https://wjschne.github.io/ggdiagram/reference/ob_rectangle.md)
+  can have a different radius at each corner:
+  `vertex_radius = c(northwest = 0.3, southeast = 0.3)`, or a side for
+  both of its corners (`c(north = 0.3)`). Corners without a name are
+  square.
 - Objects in an `ob_shape_list` can be replaced by `id` or position
   (e.g., `l["b"]@fill <- "red"`).
 

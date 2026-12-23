@@ -216,6 +216,95 @@ segment.](rectangles_files/figure-html/fig-side-1.png)
 
 Figure 7: The north side of a rectangle
 
+## Boxes divided into parts
+
+[`ob_parts()`](https://wjschne.github.io/ggdiagram/reference/ob_parts.md)
+divides a box into rows, each with its own text. The names of the text
+are the names of the parts:
+
+``` r
+
+class_box <- redefault(
+  ob_parts,
+  fill = c("#DEEFEC", NA, NA),
+  halign = c("center", "left", "left"),
+  vertex_radius = 0.2
+)
+animal <- class_box(
+  c(name = "**Animal**", fields = "name<br>age", methods = "speak()")
+)
+dog <- class_box(
+  c(name = "**Dog**", fields = "breed", methods = "speak()<br>fetch()")
+) |>
+  place(animal, "below", sep = 1.2)
+
+ggdiagram(font_family = my_font) +
+  animal +
+  dog +
+  connect(dog, animal, resect = 2)
+```
+
+![A box for the class Animal above a box for the class Dog, with an
+arrow from Dog up to Animal. Each box has a shaded heading with the name
+of the class, a part that lists its fields, and a part that lists its
+methods.](rectangles_files/figure-html/fig-parts-1.png)
+
+Figure 8: A class diagram made of boxes with three parts
+
+Each row is as tall as its lines of text. Only lines broken with `<br>`
+are counted, so give the box a `height` when longer text wraps by
+itself. `ratio` sets the sizes of the parts relative to each other, and
+`where = "east"` makes columns instead of rows.
+
+The box is a group (see
+[`ob_group()`](https://wjschne.github.io/ggdiagram/reference/ob_group.md)),
+so it is placed, turned, and connected as one. A part is an ordinary
+rectangle, found by its name: `animal["name"]@fill <- "gold"` changes
+one heading.
+
+A part that is given as a list is divided the other way. Here, the rows
+of two tables are divided into columns, and an arrow joins one row to
+another:
+
+``` r
+
+table_box <- redefault(ob_parts, width = 4, halign = "left")
+animals <- table_box(
+  list(
+    title = "**animals**",
+    animal = list("animal", "int"),
+    species = list("species", "chr")
+  ),
+  fill = c("#A41E35", NA, NA),
+  text.color = c("white", NA, NA)
+)
+visits <- table_box(
+  list(
+    title = "**visits**",
+    visit = list("visit", "int"),
+    animal = list("animal", "int"),
+    date = list("date", "date")
+  ),
+  fill = c("#A41E35", NA, NA, NA),
+  text.color = c("white", NA, NA, NA)
+) |>
+  place(animals, "right", sep = 2)
+
+ggdiagram(font_family = my_font) +
+  animals +
+  visits +
+  connect(visits["animal"], animals["animal"], resect = 2)
+```
+
+![A table named animals, with rows for animal and species, and a table
+named visits, with rows for visit, animal, and date. Each row gives the
+name and type of a column. An arrow runs from the animal row of visits
+to the animal row of
+animals.](rectangles_files/figure-html/fig-parts-table-1.png)
+
+Figure 9: Two tables, with an arrow from a row of one to a row of the
+other
+
 ## Rounded corners and rotation
 
 `vertex_radius` rounds the corners. It can be a
@@ -234,8 +323,28 @@ bp +
 and one tilted up 30 degrees below
 it.](rectangles_files/figure-html/fig-round-1.png)
 
-Figure 8: A rectangle with rounded corners, and the same rectangle
+Figure 10: A rectangle with rounded corners, and the same rectangle
 turned 30°
+
+To round some corners and not others, name them. A side stands for both
+of its corners, so `c(north = 0.4)` makes the top of a tab. These radii
+are numbers in plot units:
+
+``` r
+
+corner_box <- redefault(ob_rectangle, width = 3, height = 1.5, fill = "#DEEFEC")
+ggdiagram(font_family = my_font) +
+  corner_box(x = 0, vertex_radius = c(north = 0.4)) +
+  corner_box(x = 4, vertex_radius = c(northwest = 0.6, southeast = 0.6)) +
+  corner_box(x = 8, vertex_radius = c(east = 0.75))
+```
+
+![Three rectangles in a row. The first is rounded at its two top
+corners, the second at its upper left and lower right corners, and the
+third on its whole right side, which is a half
+circle.](rectangles_files/figure-html/fig-corners-1.png)
+
+Figure 11: Rectangles with a radius for each corner
 
 Angles can differ from one rectangle to the next. Here 72 thin
 rectangles, each turned to point away from the center, make a starburst:
@@ -261,7 +370,7 @@ ggdiagram() +
 from red through gold to blue around the
 circle.](rectangles_files/figure-html/fig-starburst-1.png)
 
-Figure 9: Many rectangles, each turned to its own angle
+Figure 12: Many rectangles, each turned to its own angle
 
 ## Fitting a rectangle around other shapes
 
@@ -289,7 +398,7 @@ bp +
 rounded corners, with the label Stage 1 just above the
 rectangle.](rectangles_files/figure-html/fig-fit-1.png)
 
-Figure 10: A labeled frame around a circle, a square, and a segment
+Figure 13: A labeled frame around a circle, a square, and a segment
 
 ## Placing and connecting rectangles
 
@@ -326,7 +435,7 @@ to its right; below Check is a box labeled Done with an arrow down to
 it, and an elbow arrow runs from the bottom of Start down and across to
 the left side of Done.](rectangles_files/figure-html/fig-connect-1.png)
 
-Figure 11: Boxes placed beside one another and connected, with an elbow
+Figure 14: Boxes placed beside one another and connected, with an elbow
 connector from the side of one to the top of another
 
 See the [Getting
@@ -371,7 +480,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 labeled Records in the middle, which has an arrow to a box labeled
 Report at the right.](rectangles_files/figure-html/fig-cylinder-1.png)
 
-Figure 12: A cylinder for stored data, connected to boxes
+Figure 15: A cylinder for stored data, connected to boxes
 
 ## Callouts
 
@@ -419,7 +528,7 @@ cream note above the first box reads Week 1 and points down to its top
 edge, and a blue ellipse above the second reads Week 12 and points down
 to its top edge.](rectangles_files/figure-html/fig-callout-1.png)
 
-Figure 13: Callouts pointing at the edges of two shapes
+Figure 16: Callouts pointing at the edges of two shapes
 
 Because `pointer` is a point of the diagram,
 [`place()`](https://wjschne.github.io/ggdiagram/reference/place.md)
@@ -473,7 +582,7 @@ Internet to a box labeled Server. Above the client, a cream cloud
 reading Is it up? trails three small bubbles down to the client
 box.](rectangles_files/figure-html/fig-cloud-1.png)
 
-Figure 14: A cloud between two boxes, and a cloud callout
+Figure 17: A cloud between two boxes, and a cloud callout
 
 A cloud’s edge follows its puffs, so connectors and
 [`intersection()`](https://wjschne.github.io/ggdiagram/reference/intersection.md)

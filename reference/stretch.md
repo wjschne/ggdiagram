@@ -108,7 +108,8 @@ kind, and otherwise becomes the class that can draw it:
 
 When some shapes of an object can keep their class and others cannot,
 all of them change, so the result is one object. Rounded corners
-(`vertex_radius`) are not stretched.
+(`vertex_radius`) are not stretched, except that a rectangle with its
+own radius at each corner is slanted as it is drawn.
 
 The lines of a pattern
 ([`pattern_lines()`](https://wjschne.github.io/ggdiagram/reference/pattern_lines.md))

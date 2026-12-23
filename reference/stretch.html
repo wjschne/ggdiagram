@@ -162,7 +162,8 @@ an <code><a href="ob_polygon.html">ob_polygon()</a></code>).</p></li>
 angles, and otherwise becomes an <code><a href="ob_path.html">ob_path()</a></code>.</p></li>
 </ul><p>When some shapes of an object can keep their class and others cannot, all
 of them change, so the result is one object. Rounded corners
-(<code>vertex_radius</code>) are not stretched.</p>
+(<code>vertex_radius</code>) are not stretched, except that a rectangle with its own
+radius at each corner is slanted as it is drawn.</p>
 <p>The lines of a pattern (<code><a href="pattern_lines.html">pattern_lines()</a></code>) are turned as lines of the
 shape would be, and a linear shade (<code><a href="shade_linear.html">shade_linear()</a></code>) keeps its bands
 parallel to the same parts of the shape. Shadows (<code><a href="shadow_drop.html">shadow_drop()</a></code>) are
