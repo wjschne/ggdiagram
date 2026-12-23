@@ -245,6 +245,7 @@ test_that("connectors are cut back to the box of a wrapped label", {
 })
 
 test_that("labels take the color of a connector's gradient where they are", {
+  skip_on_cran()
   a <- ob_circle(ob_point(0, 0), radius = 0.5, color = NA, fill = "#0000FF")
   b <- ob_circle(ob_point(6, 0), radius = 0.5, color = NA, fill = "#FF0000")
   at <- \(p) gradient_colours_at(c("#0000FF", "#FF0000"), c(0, 1), p)
@@ -272,6 +273,7 @@ test_that("labels take the color of a connector's gradient where they are", {
 })
 
 test_that("labels have the color of their line, unless they have their own", {
+  skip_on_cran()
   p <- ob_point(0:2, c(0, 1, 0))
   g <- c("#0000FF", "#FF0000")
   at <- \(p) gradient_colours_at(g, c(0, 1), p)

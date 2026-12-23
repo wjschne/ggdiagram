@@ -17,6 +17,12 @@
 #' Sizes are in mm, so waves look the same however the plot is scaled. The
 #' waves are stretched or squeezed a little, so that a whole number of them
 #' fits on the line. A line too short for one wave is drawn straight.
+#'
+#' A sloped label above or below a wavy segment is moved clear of the waves.
+#'
+#' The names of ggarrow's distortions, `"sinewave"`, `"sawtooth"`, and
+#' `"squarewave"`, also work. They have one size, and no straight part at
+#' an arrowhead.
 #' @param length The length of each wave along the line, in mm
 #' @param width The height of the waves from side to side, in mm
 #' @param lead The length of the straight part at each end of the line, in

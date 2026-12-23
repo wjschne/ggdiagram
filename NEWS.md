@@ -20,6 +20,7 @@
 * New `label_room()` makes room for labels in ordinary ggplot2 plots, where a label near the edge is cut off. Added last (e.g., `ggplot(mtcars, aes(wt, mpg)) + geom_point() + ob_label("The heaviest car", ob_point(5.424, 12)) + label_room()`), it widens the axes just enough for the labels' boxes. Plots made with `ggdiagram()` do this without it.
 * New `category_at()` finds where a category is on a plot's axis, so that objects can be placed there: `ob_point(category_at(p, "suv"), 28)`. `ob_point()` given text says to use it.
 * Lines take marks (TikZ's `decorations.markings`): a new `mark` style property of segments, arcs, paths, Bezier curves, functions, and `connect()` draws marks made with the new `mark_ticks()`, `mark_slash()`, `mark_cross()`, `mark_chevron()`, and `mark_dot()`, or named (`mark = "slash"`). For example, `ob_segment(p1, p2, mark = mark_ticks(2))` marks a side of a triangle. Marks are sized in mm and turned to the line as it is drawn, so they also look right on plots of data, and they stay with their line when it is moved, turned, mirrored, or bound with others. The `@hatch()` function of segments and arcs is superseded by `mark`, but it still works as before, without a warning.
+* Lines can be wavy, zigzag, or coiled, as a spring is (TikZ's `decorations.pathmorphing`): the `distort` property of segments, arcs, paths, Bezier curves, functions, and `connect()` takes the new `wave_snake()`, `wave_zigzag()`, and `wave_coil()`, or their names (e.g., `distort = "coil"`). Their `length`, `width`, and `lead`, the straight part at each end, are in mm. The names of ggarrow's distortions (e.g., `"sinewave"`) work as before.
 * The label of a segment, arc, path, Bezier curve, function, or connector has the color of its line, unless the label has a `color` of its own. On a line with a gradient, it is the gradient's color where the label is. Before, labels on arcs, labels made with `ob_label()` for paths and curves, and labels on lines with a gradient could be black. So was the label of a connector that takes its color from the shapes it joins.
 
 ## Bug fixes
@@ -57,6 +58,7 @@
 * `connect()` with `from_offset` or `to_offset` between shapes now uses `label_sloped = FALSE`. Before, the label was always sloped.
 * `midpoint()` of a path uses the style properties it is given (e.g., `midpoint(p, color = "blue")`), which it ignored, and finds the start of a path whose first points are the same, which was `NA`.
 * A shade, shadow, or pattern can be set after a shape is made: `x@shadow <- shadow_drop()`. Before, it was lost without a message. The short forms that constructors take also work (e.g., `x@shadow <- TRUE`).
+* Lines with and without a `distort` can be in one object (e.g., `distort = c("sinewave", NA)`, or bound with `bind()`). Before, the plot failed with "Cannot find function `distort_NA()`".
 
 ## Documentation and internal changes
 

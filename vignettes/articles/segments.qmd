@@ -257,6 +257,26 @@ A mark belongs to its line, so it moves and turns with the line. Arcs, paths, BÃ
 
 An older way to make tick marks, the `@hatch()` function of segments and arcs, is superseded by `mark`. It still works, and it is useful for marks that should grow with the diagram: it returns separate segments whose `height` and `sep` are in the units of the plot.
 
+# Waves and coils
+
+The `distort` property makes a line wavy (`"snake"`), zigzag (`"zigzag"`), or coiled (`"coil"`). To set the size, use `wave_snake()`, `wave_zigzag()`, or `wave_coil()`. `length` is the length of each wave, `width` its height from side to side, and `lead` the straight part at each end of the line, all in mm:
+
+```{r}
+#| label: fig-waves
+#| fig-cap: Wavy, zigzag, and coiled lines
+#| fig-alt: Four horizontal arrows. The first is a gentle wave, the second a zigzag, and the third a tight coil. The fourth, labeled spring, is a coil with larger loops and longer straight ends.
+bp +
+  ob_segment(
+    ob_point(-3, 2:-1),
+    ob_point(3, 2:-1),
+    arrow_head = arrowhead(),
+    distort = c("snake", "zigzag", "coil", wave_coil(length = 3, width = 6, lead = 5)),
+    label = c(NA, NA, NA, "spring")
+  )
+```
+
+Arcs, paths, BÃ©zier curves, functions, and connectors take waves, too.
+
 # Color gradients
 
 `gradient` makes a smooth color change from the fins of a segment to its head. It takes 2 or more colors, which are spread evenly along the segment (after resection). It needs a graphics device that supports gradients (e.g., ragg, svg, or pdf).

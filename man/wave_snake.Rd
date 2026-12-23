@@ -43,6 +43,12 @@ The name of a wave is the same as the wave with its defaults:
 Sizes are in mm, so waves look the same however the plot is scaled. The
 waves are stretched or squeezed a little, so that a whole number of them
 fits on the line. A line too short for one wave is drawn straight.
+
+A sloped label above or below a wavy segment is moved clear of the waves.
+
+The names of ggarrow's distortions, \code{"sinewave"}, \code{"sawtooth"}, and
+\code{"squarewave"}, also work. They have one size, and no straight part at
+an arrowhead.
 }
 \examples{
 ggdiagram() +

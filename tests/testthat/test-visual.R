@@ -224,6 +224,21 @@ test_that("marks are drawn on lines", {
   )
 })
 
+test_that("waves are drawn along lines", {
+  vis(
+    "waves",
+    ggdiagram() +
+      ob_segment(
+        ob_point(0, 3:1),
+        ob_point(5, 3:1),
+        arrow_head = arrowhead(),
+        distort = c("snake", "zigzag", wave_coil(3, 5, 4)),
+        label = c(NA, NA, "spring")
+      ) +
+      ob_bezier(ob_point(c(0, 2.5, 5), c(-1, 1, -1)), distort = "coil")
+  )
+})
+
 test_that("shadows are drawn under shapes", {
   vis(
     "shadows",

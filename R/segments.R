@@ -785,7 +785,8 @@ turn_sloped_labels <- function(x, f) {
 #'
 #' A label given an angle of its own keeps it.
 #' @returns a data frame with a row for each segment (`NA` for a label that
-#'   does not slope), or `NULL` if none does
+#'   does not slope), or `NULL` if none does. Its last column is how far (mm)
+#'   the waves of a wavy line reach to the side.
 #' @keywords internal
 #' @noRd
 segment_label_line <- function(x) {
@@ -806,6 +807,14 @@ segment_label_line <- function(x) {
   }
   d <- data.frame(x@p1@x, x@p1@y, x@p2@x, x@p2@y)
   d[!slopes, ] <- NA
+  # how far the waves of a wavy line reach, which the label must clear
+  reach <- vapply(
+    rep_len(if (length(x@distort) == 0) NA_character_ else x@distort, nrow(d)),
+    \(w) (read_wave(w)$width %||% 0) / 2,
+    numeric(1),
+    USE.NAMES = FALSE
+  )
+  d$reach <- reach
   d
 }
 

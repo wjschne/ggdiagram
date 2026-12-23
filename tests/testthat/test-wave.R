@@ -74,3 +74,48 @@ test_that("waves are drawn, with arrowheads and marks", {
   # ggarrow's own still work
   expect_gt(n(drawn(distort = "sinewave")), 20)
 })
+
+test_that("lines with and without waves are drawn together", {
+  p1 <- ob_point(0, 0:1)
+  p2 <- ob_point(4, 0:1)
+  for (w in c("coil", "sinewave")) {
+    s <- ob_segment(p1, p2, distort = c(w, NA))
+    grDevices::pdf(NULL)
+    b <- ggplot2::ggplot_build(ggdiagram() + s)
+    grid::pushViewport(grid::viewport())
+    n <- vapply(1:2, \(i) {
+      g <- grid::makeContent(ggplot2::layer_grob(b, i)[[1]])
+      length(g$children[[1]]$x)
+    }, integer(1))
+    grDevices::dev.off()
+    # one is a wave, and the other two points and the corners of its ends
+    expect_gt(max(n), 20)
+    expect_lt(min(n), 10)
+  }
+})
+
+test_that("sloped labels are moved clear of waves", {
+  p1 <- ob_point(0, 0)
+  reach <- \(...) segment_label_line(ob_segment(p1, ob_point(4, 3), label = "a", ...))$reach
+  expect_equal(reach(distort = wave_coil(width = 6)), 3)
+  expect_equal(reach(), 0)
+  # 3 mm at right angles to a line that rises 45 degrees, up or down
+  moved <- \(reach) {
+    f <- withr::local_tempfile(fileext = ".pdf")
+    grDevices::pdf(f, width = 4, height = 4)
+    on.exit(grDevices::dev.off())
+    vp <- makeContent.ggdiagram_sloped_label(grid::gTree(
+      ends = list(xmin = 0, xmax = 1, ymin = 0, ymax = 1),
+      angle = 45,
+      reach = reach,
+      draw = \(angle) grid::nullGrob(),
+      cl = "ggdiagram_sloped_label"
+    ))$children[[1]]$vp
+    c(
+      grid::convertX(vp$x, "mm", valueOnly = TRUE),
+      grid::convertY(vp$y, "mm", valueOnly = TRUE)
+    ) - 2 * 25.4
+  }
+  expect_equal(moved(3), c(-3, 3) / sqrt(2), tolerance = 1e-6)
+  expect_equal(moved(-3), c(3, -3) / sqrt(2), tolerance = 1e-6)
+})

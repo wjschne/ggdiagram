@@ -1752,7 +1752,7 @@ GeomArrowSegmentGradient <- ggplot2::ggproto(
       mid_place = mid_place,
       resect = resect,
       sep = sep,
-      distort = if (is.null(wave)) distort
+      distort = if (is.null(wave) && !identical(is.na(distort), TRUE)) distort
     )
     grob <- label_end_resect(grob, label_ends, panel_params, coord)
     if (length(gradient) > 1L) {
@@ -2439,7 +2439,7 @@ GeomArrowGradient <- ggplot2::ggproto(
       mid_place = mid_place,
       sep = sep,
       resect = resect,
-      distort = if (is.null(wave)) distort
+      distort = if (is.null(wave) && !identical(is.na(distort), TRUE)) distort
     )
     grob <- label_end_resect(grob, label_ends, panel_params, coord)
     if (length(gradient) > 1L) {

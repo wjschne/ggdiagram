@@ -469,8 +469,12 @@ GeomLabelText <- ggplot2::ggproto(
         # a label that slopes with a line is turned when it is drawn
         ends <- d[c("xmin", "ymin", "xmax", "ymax")]
         d[names(ends)] <- NULL
+        # the text above or below a wavy line is moved clear of its waves
+        vjust <- if (is.character(d$vjust)) just_number(d$vjust) else d$vjust
+        reach <- (d$label_line_reach %||% 0) * sign(0.5 - vjust)
         return(grid::gTree(
           ends = ends,
+          reach = reach,
           angle = d$angle,
           draw = \(angle) {
             d$angle <- angle
@@ -504,7 +508,14 @@ makeContent.ggdiagram_sloped_label <- function(x) {
   drawn <- upright_angle(radian(drawn))@degree
   # the same, but for rounding, in a plot whose axes have one scale
   angle <- if (abs(drawn - x$angle) < 0.01) x$angle else drawn
-  grid::setChildren(x, grid::gList(x$draw(angle)))
+  label <- x$draw(angle)
+  if (isTRUE(x$reach != 0)) {
+    label <- grid::grobTree(label, vp = grid::viewport(
+      x = grid::unit(0.5, "npc") - grid::unit(x$reach * sinpi(angle / 180), "mm"),
+      y = grid::unit(0.5, "npc") + grid::unit(x$reach * cospi(angle / 180), "mm")
+    ))
+  }
+  grid::setChildren(x, grid::gList(label))
 }
 
 #' `ggtext::geom_richtext()`, with `text_width` and `halign`
@@ -520,6 +531,7 @@ geom_label_text <- function(..., text_width = NULL, halign = NULL, box_width = N
     layer$mapping$ymin <- quote(label_line_y)
     layer$mapping$xmax <- quote(label_line_xend)
     layer$mapping$ymax <- quote(label_line_yend)
+    layer$mapping$label_line_reach <- quote(label_line_reach)
   }
   if (all(purrr::map_lgl(list(text_width, halign, box_width), \(v) is.null(set_or_null(v))))) {
     return(layer)
@@ -1722,7 +1734,7 @@ heightDetails.ggdiagram_label_gap <- function(x) {
 # built, and widens the limits until each box fits.
 
 # columns of a label layer's data that carry what its box is measured with
-label_line_columns <- c("label_line_x", "label_line_y", "label_line_xend", "label_line_yend")
+label_line_columns <- c("label_line_x", "label_line_y", "label_line_xend", "label_line_yend", "label_line_reach")
 label_box_columns <- c(label_line_columns, "label_box_padding", "label_box_margin", "label_box_text_width", "label_box_width", "label_box_outline")
 
 #' The boxes (mm) of the labels in a plot's layers, measured on the current

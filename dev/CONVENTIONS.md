@@ -344,7 +344,7 @@ so "the names" would be ambiguous.
 | Distance cut from the ends of an arrow | `resect`, `resect_head`, `resect_fins` | empty |
 | Arrowheads | `arrow_head`, `arrow_fins`, `arrow_mid` | per shape |
 | Size of the arrowheads | `arrowhead_length` (`length_head` and `length_fins` for one end) | `the$arrowhead_length`: 7 unless changed with `set_default_arrowhead_length()` |
-| Distortion of an arrow (ggarrow) | `distort` | empty |
+| Waves along a line | `distort` (made with `wave_snake()`, `wave_zigzag()`, or `wave_coil()`, or the name of one, e.g., `"coil"`, sized in mm; or the name of a ggarrow distortion). Always a string, so that waves are bound and grouped as names are | empty |
 | Color gradient that fills a shape | `shade` (made with `shade_linear()`, `shade_radial()`, or `shade_ball()`) | empty (filled with `fill`) |
 | Lines or dots drawn over a shape's fill | `pattern` (made with `pattern_lines()`, `pattern_crosshatch()`, or `pattern_dots()`) | empty (no pattern) |
 | Shadow drawn under a shape | `shadow` (made with `shadow_drop()`; `TRUE` for the defaults) | empty (no shadow) |
