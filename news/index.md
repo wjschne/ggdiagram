@@ -244,6 +244,15 @@
   work on these diagrams, and coefficients stay on their paths when
   variables move. Models with one grouping variable and one set of
   random effects are supported.
+- [`ob_label()`](https://wjschne.github.io/ggdiagram/reference/ob_label.md)
+  and
+  [`ob_style()`](https://wjschne.github.io/ggdiagram/reference/ob_style.md)
+  gain `center_letters`. With `center_letters = TRUE`, a label’s text is
+  centered on the letters it has, subscripts included, rather than on
+  the height of its font. It suits numbers and symbols in small shapes
+  (e.g.,
+  `ob_circle(label = ob_label("*u*~1~", center_letters = TRUE))`). The
+  label’s box does not move.
 - The label of a segment, arc, path, Bezier curve, function, or
   connector has the color of its line, unless the label has a `color` of
   its own. On a line with a gradient, it is the gradient’s color where

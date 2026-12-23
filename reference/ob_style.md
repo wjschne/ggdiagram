@@ -59,6 +59,7 @@ ob_style(
   vjust = numeric(0),
   halign = numeric(0),
   text_width = numeric(0),
+  center_letters = logical(0),
   ...
 )
 ```
@@ -375,6 +376,17 @@ ob_style(
   [`ggdiagram()`](https://wjschne.github.io/ggdiagram/reference/ggdiagram.md),
   there is a warning when the plot is drawn if text with a `text_width`
   of `Inf` does not fit inside its shape.
+
+- center_letters:
+
+  If `TRUE`, a label's text is centered up and down on the letters it
+  has, subscripts and superscripts included. If not set, it is centered
+  on the height of the font, whatever its letters, so numbers and
+  capitals sit a little high, and text with letters or subscripts below
+  the line (e.g., "age") a little low. It suits symbols and numbers in
+  small shapes. Labels in a row (e.g., "Home" and "age") no longer share
+  a baseline with it. The label's box stays where it is. Not used by
+  text set along a curve.
 
 - ...:
 

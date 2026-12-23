@@ -74,6 +74,44 @@ blue.](circles_files/figure-html/fig-many-1.png)
 
 Figure 2: Three circles made with one call
 
+## Labels in circles
+
+A circle’s `label` goes in its center. For more control, give it an
+[`ob_label()`](https://wjschne.github.io/ggdiagram/reference/ob_label.md).
+Text is centered on the height of its font, whatever letters it has, so
+that labels in a row share a baseline. In a small circle, a number then
+looks a little high, and a letter that goes below the line a little low.
+With `center_letters = TRUE`, each label is centered on the letters it
+has:
+
+``` r
+
+symbols <- c("7", "*g*", "*x*^2^", "*u*~1~")
+
+ggdiagram(font_family = my_font) +
+  ob_circle(
+    ob_point(3 * 1:4, 3),
+    label = ob_label(symbols, size = 44, fill = NA)
+  ) +
+  ob_circle(
+    ob_point(3 * 1:4, 0),
+    label = ob_label(symbols, size = 44, fill = NA, center_letters = TRUE)
+  )
+```
+
+![Two rows of four circles, labeled 7, g, x squared, and u with
+subscript 1. In the bottom row, each label is exactly in the middle of
+its circle.](circles_files/figure-html/fig-centerletters-1.png)
+
+Figure 3: Labels centered on the height of the font (top) and on their
+own letters (bottom)
+
+It suits symbols and numbers. For words in a row, the default usually
+looks better, because words centered one by one (e.g., “Home” and “age”)
+sit at different heights. In a path diagram, choose the labels with
+[`labels_of()`](https://wjschne.github.io/ggdiagram/reference/path_selectors.md)
+(e.g., `restyle(dg, labels_of("latent"), center_letters = TRUE)`).
+
 ## Points on a circle
 
 `@point_at()` finds the point on the edge at an angle, measured
@@ -95,7 +133,7 @@ bp +
 its edge at 60 degrees; an arc near the center marks the 60 degree
 angle.](circles_files/figure-html/fig-pointat-1.png)
 
-Figure 3: The point on a circle at 60°
+Figure 4: The point on a circle at 60°
 
 Several angles give several points, and named directions (e.g., `"top"`,
 `"northeast"`, `"north-northeast"`) work in place of angles. The compass
@@ -117,7 +155,7 @@ bp +
 name such as top, left, and
 northeast.](circles_files/figure-html/fig-named-1.png)
 
-Figure 4: Points on a circle at named directions
+Figure 5: Points on a circle at named directions
 
 `@tangent_at()` gives the
 [line](https://wjschne.github.io/ggdiagram/articles/lines.md) that
@@ -141,7 +179,7 @@ bp +
 overlaps it on the right, and the two points where the circles cross are
 marked in red.](circles_files/figure-html/fig-tangent-1.png)
 
-Figure 5: A tangent line, and where two circles cross
+Figure 6: A tangent line, and where two circles cross
 
 ## Placing circles
 
@@ -169,7 +207,7 @@ bp +
 it, evenly spaced, each the same distance from its
 edge.](circles_files/figure-html/fig-place-1.png)
 
-Figure 6: Six circles placed around a circle, 0.5 units from its edge
+Figure 7: Six circles placed around a circle, 0.5 units from its edge
 
 The named directions are east, right, east-northeast, northeast, top
 right, above right, north-northeast, north, top, above, north-northwest,
@@ -200,7 +238,7 @@ bp +
 passing through the rectangle's
 corners.](circles_files/figure-html/fig-fit-1.png)
 
-Figure 7: A circle fitted around three points, with no padding
+Figure 8: A circle fitted around three points, with no padding
 
 ## Connecting circles
 
@@ -236,7 +274,7 @@ labeled That at the lower right, with an arrow labeled Causes from the
 edge of one to the edge of the
 other.](circles_files/figure-html/fig-connect-1.png)
 
-Figure 8: Two labeled circles connected by a labeled arrow
+Figure 9: Two labeled circles connected by a labeled arrow
 
 `resect = 2` leaves a 2 mm gap at each end. A connector takes its style
 from the shape it starts at, so `color = "black"` keeps the arrow from
@@ -262,7 +300,7 @@ bp +
 circle to the line at a right angle, and another runs straight down to
 it.](circles_files/figure-html/fig-connectline-1.png)
 
-Figure 9: Arrows from a circle to a line, by the shortest path and
+Figure 10: Arrows from a circle to a line, by the shortest path and
 straight across
 
 For curved, elbowed, and other kinds of arrows, see the
