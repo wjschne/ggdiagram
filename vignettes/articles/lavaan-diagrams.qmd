@@ -254,7 +254,7 @@ By default, the labels are estimates. The rest of this article applies to these 
 ```{r}
 #| label: fig-multilevel-styled
 #| fig-cap: The same model with its estimates, restyled
-#| fig-alt: The multilevel diagram with estimates as labels, gold circles for the coefficients, and blue paths from class size.
+#| fig-alt: The multilevel diagram with estimates as labels, blue circles for the coefficients, and purple paths from class size.
 #| fig-width: 9
 #| fig-height: 6.5
 ggdiagram(font_family = my_font, font_size = 14) +
