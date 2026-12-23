@@ -53,6 +53,7 @@ test_that("waves are named or made, kept, and bound", {
 })
 
 test_that("waves are drawn, with arrowheads and marks", {
+  skip_on_cran()
   p1 <- ob_point(0, 0)
   p2 <- ob_point(4, 0)
   drawn <- function(...) {

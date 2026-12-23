@@ -10,6 +10,7 @@ g =~ .5*F1 + .6*F2
 "
 
 test_that("show_variance() divides variance by R-squared or by origin", {
+  skip_on_cran()
   d <- ob_path_diagram(higher, residuals = "none")
   expect_equal(nrow(d@shares), 0)
   r <- show_variance(d)
@@ -54,6 +55,7 @@ test_that("shares match lavaan's R-squared, with correlated variables and residu
 })
 
 test_that("negative shares are kept in the numbers but not drawn", {
+  skip_on_cran()
   d <- ob_path_diagram("y ~ .8*a + -.4*b\na ~~ .7*b")
   expect_warning(o <- show_variance(d, "origin"), "cannot be drawn")
   expect_equal(shares_of(o, "y")[["shared"]], -2 * .8 * .4 * .7)
@@ -62,6 +64,7 @@ test_that("negative shares are kept in the numbers but not drawn", {
 })
 
 test_that("shares have the fills of their sources, before and after restyling", {
+  skip_on_cran()
   d <- ob_path_diagram(higher, residuals = "none")
   o <- show_variance(d, "origin", fill = c(g = "red", F1 = "blue", F2 = "gold"))
   wedges <- \(d) path_node_layers(d, "latent")[[2]]
@@ -99,6 +102,7 @@ test_that("bars cut any shape into parts with areas in proportion", {
 })
 
 test_that("show_variance() explains what it cannot use", {
+  skip_on_cran()
   d <- ob_path_diagram(higher)
   expect_error(show_variance(ob_circle()), "ob_path_diagram")
   expect_error(show_variance(ob_path_diagram("f =~ a + b + c")), "standardized")

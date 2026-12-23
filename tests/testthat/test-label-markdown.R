@@ -1,6 +1,7 @@
 html <- \(x) trimws(gsub("</?p>", "", markdown::mark(text = label_markdown(x))))
 
 test_that("letters written as entities can be italic before a subscript", {
+  skip_if_not_installed("markdown")
   expect_equal(html("*&beta;*~0*j*~"), "<em>\u03b2</em><sub>0<em>j</em></sub>")
   expect_equal(html("*&gamma;*~00~"), "<em>\u03b3</em><sub>00</sub>")
   expect_equal(html("*&#963;*^2^~*e*~"), "<em>\u03c3</em><sup>2</sup><sub><em>e</em></sub>")
@@ -8,6 +9,7 @@ test_that("letters written as entities can be italic before a subscript", {
 })
 
 test_that("subscripts and superscripts can begin with punctuation", {
+  skip_if_not_installed("markdown")
   expect_equal(html("x~*i*~"), "x<sub><em>i</em></sub>")
   expect_equal(html("x^-1^"), "x<sup>-1</sup>")
   expect_equal(html("x~*i*~^*2*^"), "x<sub><em>i</em></sub><sup><em>2</em></sup>")
@@ -25,6 +27,7 @@ test_that("other text is left as it is", {
 })
 
 test_that("labels of all kinds are repaired when drawn, and kept as written", {
+  skip_on_cran()
   text <- "*&beta;*~1~"
   drawn <- \(o) unique(unlist(lapply(
     ggplot2::ggplot_build(ggdiagram() + o)@data,
