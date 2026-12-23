@@ -1063,7 +1063,7 @@ label_object <- S7::new_generic("label_object", "object")
 #' * `to`: `r generic_classes("connect", 2)`
 #'
 #' @param from,to the objects to connect, each of one of the classes under Methods
-#' @param arc_bend If specified, the arrow will be an arc with a sagitta sized in proportion to the distance between points. The sagitta is is the largest distance from the arc's chord to the arc itself. Negative values bend left. Positive values bend right. 1 and -1 create semi-circles. 0 is a straight segment. If specified, will override `from_offset` and `to_offset`.
+#' @param arc_bend If specified, the arrow will be an arc with a sagitta sized in proportion to the distance between points. The sagitta is the largest distance from the arc's chord to the arc itself. Negative values bend left. Positive values bend right. 1 and -1 create semi-circles. 0 is not allowed; leave it out for a straight connector. If specified, will override `from_offset` and `to_offset`.
 #' @param from_offset If specified, arrow will be a bezier curve. The `from_offset` is a point (ob_point or ob_polar) that is added to `from` to act as a control point in the bezier curve.
 #' @param to_offset If specified, arrow will be a bezier curve. The `to_offset` is a point (ob_point or ob_polar) that is added to `to` to act as a control point in the bezier curve.
 #' @param route How the connector runs: `"straight"` (the default), or in
@@ -1085,7 +1085,9 @@ label_object <- S7::new_generic("label_object", "object")
 #'   per connector.
 #' @details If `color` and `gradient` are not specified, the connector is drawn with a color gradient from the color of the `from` object to the color of the `to` object. The color of an object is its `color`, or its `fill` if `color` is `NA`, or black if both are `NA`. The color of a label is the line around its box (`label.color`), or black: its `color` is its text, and its `fill` a background. If the two colors are identical, no gradient is used and the connector has that color. The text of a label has the connector's color (that of the gradient at the label's `position`), unless the label has a `color` of its own.
 #'
-#' A connector from or to an [`ob_label`] runs to the label's point (its `center`, moved by `nudge_x` and `nudge_y`), and is cut back to the edge of the label's box when the plot is drawn, because the box has no size until then: its text, font, padding, and the size of the figure decide it. The labels are kept in the connector's `from_label` and `to_label`, so its `@p1` and `@p2`, and a label on it, are at the labels' points, and `resect` is measured from the box's edge. The cut follows the direction in which the connector leaves the label, as `ggdiagram()` draws it (with equal scales on both axes, as [ggplot2::coord_equal()]).
+#' A connector from or to an [`ob_label`] runs to the label's point (its `center`, moved by `nudge_x` and `nudge_y`), and is cut back to the edge of the label's box when the plot is drawn, because the box has no size until then: its text, font, padding, and the size of the figure decide it. The labels are kept in the connector's `from_label` and `to_label`, so its `@p1` and `@p2`, and a label on it, are at the labels' points, and `resect` is the gap between the connector and the nearest part of the box.
+#'
+#' The bend of an arc (`arc_bend`) is measured on the page, so it looks the same in any plot. In plots whose axes differ in scale, as in most plots of data, the [`ob_arc`] itself describes an arc in the units of the axes (e.g., its `@midpoint()`), which is not where the arrow is drawn. Give the arrow a `label` rather than placing one at a point on the arc.
 #'
 #' @inheritParams ob_bezier
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> Arguments passed to [ob_style] (e.g., `distort`, `force_arrow`, or `gradient`), which apply whether the connector is a segment, an arc, or a Bezier curve.

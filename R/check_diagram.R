@@ -255,7 +255,7 @@ read_panel <- function(built, panel, figure) {
           to_mm(c(d$x[i], d$xend[i]), c(d$y[i], d$yend[i]))
         })
       } else {
-        purrr::map(unname(split(d, d$group)), \(g) to_mm(g$x, g$y))
+        bend_panel_lines(purrr::map(unname(split(d, d$group)), \(g) to_mm(g$x, g$y)), layer)
       }
       arrows <- c(arrows, parts)
       # drawing notes the arrows that are too short for their arrowheads
@@ -264,8 +264,10 @@ read_panel <- function(built, panel, figure) {
       short <- c(short, the$short_arrows)
       the$short_arrows <- NULL
     } else if (any(grepl("^Geom(Label|Text)path$", kind))) {
-      for (g in split(d, d$group)) {
-        labels <- c(labels, read_curve_label(g, to_mm, order = k))
+      groups <- unname(split(d, d$group))
+      lines <- bend_panel_lines(purrr::map(groups, \(g) to_mm(g$x, g$y)), layer)
+      for (i in seq_along(groups)) {
+        labels <- c(labels, read_curve_label(groups[[i]], lines[[i]], order = k))
       }
     } else if ("GeomRichText" %in% kind) {
       labels <- c(labels, read_labels(d, layer, draw, layout, panel, to_mm, order = k))
@@ -298,6 +300,17 @@ read_panel <- function(built, panel, figure) {
     edges = edges,
     to_plot = \(at) unname((at - origin[1, ]) / (origin[2, ] - origin[1, ]))
   )
+}
+
+#' The lines of a panel (a list of points in mm) as their layer bends them
+#' @keywords internal
+#' @noRd
+bend_panel_lines <- function(lines, layer) {
+  bend <- layer$geom_params$page_bend
+  if (is.null(bend) || length(bend) != length(lines)) {
+    return(lines)
+  }
+  purrr::map2(lines, bend, \(xy, b) do.call(cbind, unname(bend_line(xy[, 1], xy[, 2], b))))
 }
 
 #' @keywords internal
@@ -354,6 +367,11 @@ read_labels <- function(d, layer, draw, layout, panel, to_mm, order) {
     r <- d[i, , drop = FALSE]
     angle <- (r$angle %||% 0) * pi / 180
     r$angle <- 0
+    # a label that follows a line is placed when it is drawn. Without its
+    # line, its box can be measured.
+    line <- r
+    follows <- !is.na(r$xmin %||% NA)
+    r[c("xmin", "ymin", "xmax", "ymax")] <- NULL
     g <- layer$draw_geom(r, layout)[[panel]]
     # text that fills its shape is compared with it when it is drawn
     label_overflow$text <- character(0)
@@ -364,8 +382,25 @@ read_labels <- function(d, layer, draw, layout, panel, to_mm, order) {
     label_overflow$text <- character(0)
     w <- grid::convertWidth(grid::grobWidth(g), "mm", valueOnly = TRUE)
     h <- grid::convertHeight(grid::grobHeight(g), "mm", valueOnly = TRUE)
+    at <- c(to_mm(r$x, r$y))
     hj <- just_number(r$hjust)
     vj <- just_number(r$vjust)
+    ends <- if (follows) to_mm(c(line$xmin, line$xmax), c(line$ymin, line$ymax))
+    if (follows && is.null(r$label_line_sweep)) {
+      angle <- upright_angle(radian(atan2(diff(ends[, 2]), diff(ends[, 1]))))@radian
+    } else if (follows) {
+      # on an arc that is bent when it is drawn
+      placed <- arc_label_place(
+        ends,
+        r$label_line_sweep,
+        r$label_line_position
+      )
+      at <- placed$at
+      if (isTRUE(r$label_line_just)) {
+        hj <- placed$just[["h"]]
+        vj <- placed$just[["v"]]
+      }
+    }
     x <- c(
       -hj * w + around(4, grid::convertWidth),
       (1 - hj) * w - around(2, grid::convertWidth)
@@ -374,7 +409,6 @@ read_labels <- function(d, layer, draw, layout, panel, to_mm, order) {
       -vj * h + around(3, grid::convertHeight),
       (1 - vj) * h - around(1, grid::convertHeight)
     )[c(1, 1, 2, 2)]
-    at <- c(to_mm(r$x, r$y))
     list(
       text = plain_label(r$label),
       at = at,
@@ -395,12 +429,12 @@ read_labels <- function(d, layer, draw, layout, panel, to_mm, order) {
 #' Text along a curve, as a straight box at its place on the curve
 #' @keywords internal
 #' @noRd
-read_curve_label <- function(g, to_mm, order) {
+read_curve_label <- function(g, line, order) {
   text <- plain_label(g$label[1])
   if (is.na(text) || !nzchar(text) || nrow(g) < 2) {
     return(list())
   }
-  path <- walk_path(to_mm(g$x, g$y))
+  path <- walk_path(line)
   n <- nrow(path)
   i <- min(n - 1, max(2, round(1 + just_number(g$hjust[1]) * (n - 1))))
   if (n < 3) {

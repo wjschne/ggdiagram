@@ -160,3 +160,18 @@ test_that("problems print as sentences, and no device is left open", {
   many <- r[rep(1, 25), ]
   expect_output(print(many), "... and 5 more", fixed = TRUE)
 })
+
+test_that("labels that follow lines are measured", {
+  skip_on_cran()
+  plot <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
+  # past the edges of the plot: under an arc bent on the page, and above a line
+  under <- connect(
+    ob_point(2, 12), ob_point(3.5, 12),
+    arc_bend = 0.5, label = ob_label("under", sloped = FALSE)
+  )
+  on_line <- ob_segment(ob_point(2, 35), ob_point(4, 35), label = "on the line", label_sloped = TRUE)
+  fixed <- ggplot2::coord_cartesian(ylim = c(9.4, 35), expand = FALSE)
+  expect_equal(check_diagram(plot + under, width = 6, height = 4)$problem, "off_figure")
+  expect_equal(check_diagram(plot + fixed + on_line, width = 6, height = 4)$problem, "off_figure")
+  expect_equal(nrow(check_diagram(plot + under + label_room(), width = 6, height = 4)), 0)
+})

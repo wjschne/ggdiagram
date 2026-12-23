@@ -360,6 +360,7 @@ so "the names" would be ambiguous.
 | Bulge of an arc, as a proportion of half the chord | `arc_bend` | `NULL` (no arc) in `connect()` and `ob_covariance()` |
 | How a connector runs | `route` | `c("straight", "hv", "vh", "hvh", "vhv")` in `connect()`; `c("direct", "elbow")` in `ob_graph()`, which chooses the bend or the legs of each arrow |
 | Labels a connector starts and ends at, cut back to their boxes when drawn | `from_label`, `to_label` | empty (`list()`) in `ob_segment()`, `ob_path()`, `ob_arc()`, and `ob_bezier()`; set by `connect()` |
+| Arc whose bend is measured on the page, not in the units of the axes | `bend_on_page` | empty (`FALSE`) in `ob_arc()`; `TRUE` in the arcs `connect()` makes |
 | Corner radius | `vertex_radius` | empty (square corners); a number or `grid::unit()` in polygons, rectangles, and stars, a number in `connect(route = )`. Rectangles also take numbers named with corners or sides (`c(north = 0.3)`); unnamed values of length 4 are an error, because they could be meant for four rectangles |
 | Rotation of control points | `bend` | `0` |
 | Identifier of each shape | `id` | `character(0)` |

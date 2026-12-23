@@ -479,6 +479,25 @@ GeomLabelText <- ggplot2::ggproto(
         # a label that slopes with a line is turned when it is drawn
         ends <- d[c("xmin", "ymin", "xmax", "ymax")]
         d[names(ends)] <- NULL
+        if (!is.null(d$label_line_sweep)) {
+          # a label on an arc that is bent when it is drawn moves with it
+          return(grid::gTree(
+            ends = ends,
+            sweep = d$label_line_sweep,
+            position = d$label_line_position,
+            just = d$label_line_just,
+            draw = \(x, y, just) {
+              d$x <- x
+              d$y <- y
+              if (!is.null(just)) {
+                d$hjust <- just[["h"]]
+                d$vjust <- just[["v"]]
+              }
+              draw_label(d)
+            },
+            cl = "ggdiagram_arc_label"
+          ))
+        }
         # the text above or below a wavy line is moved clear of its waves
         vjust <- if (is.character(d$vjust)) just_number(d$vjust) else d$vjust
         reach <- (d$label_line_reach %||% 0) * sign(0.5 - vjust)
@@ -695,6 +714,25 @@ geom_label_text <- function(
     layer$mapping$xmax <- quote(label_line_xend)
     layer$mapping$ymax <- quote(label_line_yend)
     layer$mapping$label_line_reach <- quote(label_line_reach)
+    if ("label_line_sweep" %in% names(layer$data)) {
+      # labels on arcs that are bent when they are drawn
+      layer$mapping$label_line_sweep <- quote(label_line_sweep)
+      layer$mapping$label_line_position <- quote(label_line_position)
+      layer$mapping$label_line_just <- quote(label_line_just)
+      layer <- page_bend_layer(layer, \(d, place) {
+        for (i in which(!is.na(d$label_line_sweep))) {
+          at <- place(
+            c(d$label_line_x[i], d$label_line_xend[i]),
+            c(d$label_line_y[i], d$label_line_yend[i]),
+            d$label_line_sweep[i],
+            d$label_line_position[i]
+          )
+          d$x[i] <- at$x
+          d$y[i] <- at$y
+        }
+        d
+      })
+    }
   }
   on_letters <- isTRUE(set_or_null(center_letters))
   if (
@@ -1365,7 +1403,7 @@ S7::method(as.geom, ob_label) <- function(x, ..., label_shape = NULL, label_line
     d$text_width[is.infinite(d$text_width)] <- NA
   }
   if (!is.null(label_line) && nrow(label_line) == nrow(d)) {
-    d[label_line_columns] <- label_line
+    d[label_line_columns[seq_along(label_line)]] <- label_line
   }
   d <- d[!is.na(d$label), , drop = FALSE]
   if (nrow(d) == 0) {
@@ -1907,7 +1945,7 @@ heightDetails.ggdiagram_label_gap <- function(x) {
 # built, and widens the limits until each box fits.
 
 # columns of a label layer's data that carry what its box is measured with
-label_line_columns <- c("label_line_x", "label_line_y", "label_line_xend", "label_line_yend", "label_line_reach")
+label_line_columns <- c("label_line_x", "label_line_y", "label_line_xend", "label_line_yend", "label_line_reach", "label_line_sweep", "label_line_position", "label_line_just")
 label_box_columns <- c(label_line_columns, "label_box_padding", "label_box_margin", "label_box_text_width", "label_box_width", "label_box_outline")
 
 #' The boxes (mm) of the labels in a plot's layers, measured on the current

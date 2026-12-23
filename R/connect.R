@@ -178,6 +178,8 @@ S7::method(connect, list(ob_point, ob_point)) <- function(
 
     s <- ob_arc(
       center = center,
+      # drawn with this bend whatever the scales of the plot's axes
+      bend_on_page = TRUE,
       radius = cc@radius,
       label = label,
       start = theta_start,
@@ -895,9 +897,8 @@ assign_connectors <- function(x, i, value) {
 # `from_label` or `to_label`. When the plot is drawn, the geom adds to that
 # end's `resect` the distance from the label's point to the edge of its box,
 # measured on the grob ggtext draws for the label (grid's `grobwidth` and
-# `grobheight` units, which are resolved only then). The distance is taken
-# along the direction in which the connector leaves the label as it is drawn,
-# which is not its direction in data units where the axes differ in scale.
+# `grobheight` units, which are resolved only then), so that the drawn end is
+# `resect` away from the box, however the connector leaves it.
 
 #' The point a connector to a label runs to: its center, nudged
 #' @keywords internal
@@ -936,44 +937,6 @@ S7::method(connect, list(S7::class_any, ob_label)) <- connect_method(
   }
 )
 
-#' The directions (radians) in which connectors leave their first and last
-#' points, pointing away from the object at that end
-#' @returns a list with `fins` and `head`, one angle for each connector
-#' @keywords internal
-#' @noRd
-connector_end_angles <- function(x) {
-  away <- function(p, q) atan2(q@y - p@y, q@x - p@x)
-  # the first point of `p` that is not `p[1]`, or the last that is not p[n]
-  ends_of <- function(p) {
-    xy <- cbind(p@x, p@y)
-    n <- nrow(xy)
-    moved <- rowSums(abs(sweep(xy, 2, xy[1, ]))) > 1e-9
-    i2 <- if (any(moved)) which(moved)[1] else n
-    moved_end <- rowSums(abs(sweep(xy, 2, xy[n, ]))) > 1e-9
-    j2 <- if (any(moved_end)) max(which(moved_end)) else 1
-    c(
-      fins = atan2(xy[i2, 2] - xy[1, 2], xy[i2, 1] - xy[1, 1]),
-      head = atan2(xy[j2, 2] - xy[n, 2], xy[j2, 1] - xy[n, 1])
-    )
-  }
-  if (S7::S7_inherits(x, ob_segment)) {
-    return(list(fins = away(x@p1, x@p2), head = away(x@p2, x@p1)))
-  }
-  if (S7::S7_inherits(x, ob_arc)) {
-    s <- c(x@start@radian)
-    e <- c(x@end@radian)
-    turning <- ifelse(e >= s, 1, -1)
-    return(list(fins = s + turning * pi / 2, head = e - turning * pi / 2))
-  }
-  # paths and Bezier curves: their points (control points for a curve, whose
-  # ends leave along the line to the next control point)
-  a <- purrr::map(x@p, ends_of)
-  list(
-    fins = purrr::map_dbl(a, "fins"),
-    head = purrr::map_dbl(a, "head")
-  )
-}
-
 #' Read a justification as a number between 0 and 1
 #' @keywords internal
 #' @noRd
@@ -996,8 +959,7 @@ just_number <- function(j) {
 #'
 #' For each end at a label: the label's drawing data (as ggtext gets it, but
 #' unrotated, to measure the box's own width and height) and parameters, its
-#' justification, its angle, and the direction (radians, in data units) in
-#' which the connector leaves it (`theta`).
+#' justification, and its angle.
 #' @returns `NULL` when no end is at a label, else a list with one element
 #'   for each connector, each a list with `fins` and `head` (`NULL` for an end
 #'   not at a label)
@@ -1015,12 +977,11 @@ label_end_info <- function(x) {
     key <- rlang::hash(lab)
     boxes[[key]] <- boxes[[key]] %||% label_end_box(lab)
   }
-  angles <- connector_end_angles(x)
-  end_info <- function(lab, theta) if (!is.null(lab)) c(box_of(lab), theta = theta)
+  end_info <- function(lab) if (!is.null(lab)) box_of(lab)
   purrr::map(seq_len(n), \(i) {
     list(
-      fins = if (length(fl) > 0) end_info(fl[[i]], angles$fins[i]),
-      head = if (length(tl) > 0) end_info(tl[[i]], angles$head[i])
+      fins = if (length(fl) > 0) end_info(fl[[i]]),
+      head = if (length(tl) > 0) end_info(tl[[i]])
     )
   })
 }
@@ -1106,10 +1067,11 @@ label_end_layers <- function(layers, x) {
 #'
 #' Called by the geoms ggdiagram draws arrows with, on the arrow grob
 #' ggarrow makes, before a gradient is placed. `label_ends` has one element
-#' for each arrow, in the order the grob draws them.
+#' for each arrow, in the order the grob draws them. `page_bend` is that of
+#' page_bend_grob(), which bends the arrows later.
 #' @keywords internal
 #' @noRd
-label_end_resect <- function(grob, label_ends, panel_params, coord) {
+label_end_resect <- function(grob, label_ends, panel_params, coord, page_bend = NULL) {
   if (length(label_ends) == 0 || !inherits(grob, "arrow_path")) {
     return(grob)
   }
@@ -1118,91 +1080,547 @@ label_end_resect <- function(grob, label_ends, panel_params, coord) {
     # (e.g., an arrow left out for a missing value): leave the ends as they are
     return(grob)
   }
-  ways <- arrow_end_directions(grob)
-  trim <- function(e, way) {
-    if (is.null(e) || is.null(e$data)) {
-      return(grid::unit(0, "mm"))
-    }
-    box <- do.call(
-      GeomLabelText$draw_panel,
-      c(list(data = e$data, panel_params = panel_params, coord = coord), e$params)
-    )
-    step <- coord$transform(
-      data.frame(x = c(0, cos(e$theta)), y = c(0, sin(e$theta))),
-      panel_params
-    )
-    grid::unit(1, "grobwidth", grid::grob(
-      box = box,
-      way = way,
-      tangent = list(
-        x = grid::unit(diff(step$x), "npc"),
-        y = grid::unit(diff(step$y), "npc")
-      ),
-      angle = e$angle,
-      hjust = e$hjust,
-      vjust = e$vjust,
-      cl = "ggdiagram_label_reach"
-    ))
+  size <- vctrs::field(grob$id_rle, "length")
+  last <- cumsum(size)
+  if (length(page_bend) != n) {
+    page_bend <- rep(NA_real_, n)
   }
-  fins <- purrr::map(seq_len(n), \(i) trim(label_ends[[i]]$fins, ways$fins[[i]]))
-  head <- purrr::map(seq_len(n), \(i) trim(label_ends[[i]]$head, ways$head[[i]]))
-  grob$resect$fins <- rep(grob$resect$fins, length.out = n) + do.call(grid::unit.c, fins)
-  grob$resect$head <- rep(grob$resect$head, length.out = n) + do.call(grid::unit.c, head)
+  # how far each arrow is cut back at one end, `resect` included
+  cuts <- function(end) {
+    resect <- rep(grob$resect[[end]], length.out = n)
+    cut <- purrr::map(seq_len(n), \(i) {
+      e <- label_ends[[i]][[end]]
+      if (is.null(e) || is.null(e$data)) {
+        return(resect[i])
+      }
+      box <- do.call(
+        GeomLabelText$draw_panel,
+        c(list(data = e$data, panel_params = panel_params, coord = coord), e$params)
+      )
+      rows <- seq(last[i] - size[i] + 1, last[i])
+      grid::unit(1, "grobwidth", grid::grob(
+        box = box,
+        px = grob$x[rows],
+        py = grob$y[rows],
+        sweep = page_bend[i],
+        at_end = end == "head",
+        resect = resect[i],
+        angle = e$angle,
+        hjust = e$hjust,
+        vjust = e$vjust,
+        cl = "ggdiagram_label_reach"
+      ))
+    })
+    do.call(grid::unit.c, cut)
+  }
+  grob$resect <- list(head = cuts("head"), fins = cuts("fins"))
   grob
 }
 
-#' The directions in which arrows leave their first and last points
-#' @param grob the arrows, as ggarrow draws them
-#' @returns a list with `fins` and `head`, each a list with a unit of length 2
-#'   for each arrow: across and up to the nearest point that is not the end
-#' @keywords internal
-#' @noRd
-arrow_end_directions <- function(grob) {
-  size <- vctrs::field(grob$id_rle, "length")
-  last <- cumsum(size)
-  x <- as.numeric(grob$x)
-  y <- as.numeric(grob$y)
-  way <- function(from, others) {
-    moved <- others[abs(x[others] - x[from]) + abs(y[others] - y[from]) > 1e-9]
-    to <- if (length(moved) > 0) moved[1] else from
-    list(x = grob$x[to] - grob$x[from], y = grob$y[to] - grob$y[from])
-  }
-  rows <- purrr::map2(last - size + 1, last, seq)
-  list(
-    fins = purrr::map(rows, \(i) way(i[1], i[-1])),
-    head = purrr::map(rows, \(i) way(i[length(i)], rev(i)[-1]))
-  )
-}
-
-#' The distance from a label's point to the edge of its box, in the direction
-#' in which an arrow is drawn
+#' How far from its label's point an arrow is cut back, so that it ends
+#' `resect` away from the label's box
+#'
+#' ggarrow removes the part of an arrow within a distance of its end, so the
+#' width is the distance from the label's point to where the arrow, as it is
+#' drawn, is first `resect` away from the nearest part of the box.
 #' @noRd
 #' @exportS3Method grid::widthDetails
 widthDetails.ggdiagram_label_reach <- function(x) {
-  direction <- function(way) {
-    atan2(
-      grid::convertHeight(way$y, "mm", valueOnly = TRUE),
-      grid::convertWidth(way$x, "mm", valueOnly = TRUE)
-    )
-  }
-  # The first piece of a drawn curve is a little off its tangent. The tangent
-  # is that of the data, so it is not the direction drawn where a scale
-  # changes the data (e.g., a log or reversed axis).
-  theta <- direction(x$way)
-  tangent <- direction(x$tangent)
-  if (cos(tangent - theta) > cos(5 * pi / 180)) {
-    theta <- tangent
-  }
-  theta <- theta - x$angle * pi / 180
-  # to the side of the box that the arrow meets first
-  reach <- function(u, just, size) {
-    if (abs(u) < 1e-9) Inf else (if (u > 0) 1 - just else just) * size / abs(u)
-  }
+  px <- grid::convertX(x$px, "mm", valueOnly = TRUE)
+  py <- grid::convertY(x$py, "mm", valueOnly = TRUE)
+  bent <- bend_line(px, py, x$sweep)
   width <- grid::convertWidth(grid::grobWidth(x$box), "mm", valueOnly = TRUE)
   height <- grid::convertHeight(grid::grobHeight(x$box), "mm", valueOnly = TRUE)
-  grid::unit(
-    min(reach(cos(theta), x$hjust, width), reach(sin(theta), x$vjust, height)),
-    "mm"
+  resect <- grid::convertWidth(x$resect, "mm", valueOnly = TRUE)
+  if (x$at_end) {
+    bent <- lapply(bent, rev)
+  }
+  reach <- label_box_reach(
+    bent$x - bent$x[1],
+    bent$y - bent$y[1],
+    left = -x$hjust * width,
+    bottom = -x$vjust * height,
+    width = width,
+    height = height,
+    angle = x$angle,
+    gap = max(resect, 0)
+  )
+  # a negative `resect` runs the arrow into the box
+  grid::unit(reach + min(resect, 0), "mm")
+}
+
+#' How far from its start a line is first `gap` away from a box
+#' @param x,y the points of the line, from the label's point (0, 0), in mm
+#' @param left,bottom,width,height the box before it is turned, in mm
+#' @param angle the angle of the box, in degrees
+#' @returns the distance in a straight line from the start
+#' @keywords internal
+#' @noRd
+label_box_reach <- function(x, y, left, bottom, width, height, angle = 0, gap = 0) {
+  if (anyNA(x) || anyNA(y)) {
+    return(gap)
+  }
+  # in the directions of the box's sides
+  a <- angle / 180
+  u <- x * cospi(a) + y * sinpi(a)
+  v <- y * cospi(a) - x * sinpi(a)
+  outside <- function(u, v) {
+    du <- pmax(left - u, 0, u - left - width)
+    dv <- pmax(bottom - v, 0, v - bottom - height)
+    sqrt(du^2 + dv^2) > gap + 1e-9
+  }
+  k <- which(outside(u, v))[1]
+  if (is.na(k)) {
+    # all of the line is too close: nothing is left of it
+    return(max(sqrt(u^2 + v^2)) + gap + 0.01)
+  }
+  if (k == 1) {
+    return(0)
+  }
+  # where it gets that far, between two points
+  low <- 0
+  high <- 1
+  between <- function(t) c(u[k - 1] + t * (u[k] - u[k - 1]), v[k - 1] + t * (v[k] - v[k - 1]))
+  for (i in seq_len(40)) {
+    middle <- (low + high) / 2
+    at <- between(middle)
+    if (outside(at[1], at[2])) high <- middle else low <- middle
+  }
+  sqrt(sum(between(low)^2))
+}
+
+# Arcs bent on the page ----
+
+# `connect(arc_bend = )` makes an arc of a circle in data units. Where the
+# axes differ in scale, that circle is drawn squashed or stretched, and so is
+# the bend. Such an arc (`bend_on_page`) is therefore drawn anew when the plot
+# is drawn: a circle's arc, on the page, between the same two ends and with the
+# same angle from its start to its end. In a plot whose axes have one scale it
+# is the arc it was.
+
+#' The angles (radians) arcs turn through, for those bent on the page
+#' @returns a number for each arc (`NA` for one that is part of a circle in
+#'   data units), or `NULL` if none is bent on the page
+#' @keywords internal
+#' @noRd
+page_sweeps <- function(x) {
+  on_page <- x@bend_on_page %in% TRUE
+  if (!any(on_page) || x@type != "arc") {
+    return(NULL)
+  }
+  # in turns, because `@radian` leaves out whole turns
+  sweep <- rep_len(2 * pi * (c(turn(x@end)) - c(turn(x@start))), x@length)
+  sweep[!rep_len(on_page, x@length)] <- NA
+  sweep
+}
+
+#' The points of a line bent into a circle's arc between its ends
+#' @param x,y the points of the line, in mm. Only the ends and the number of
+#'   points are used.
+#' @param sweep the angle (radians) from the arc's start to its end, positive
+#'   when it turns counterclockwise; `NA` leaves the line as it is
+#' @returns a list with `x` and `y`
+#' @keywords internal
+#' @noRd
+bend_line <- function(x, y, sweep) {
+  n <- length(x)
+  if (is.na(sweep) || n < 2 || anyNA(x[c(1, n)]) || anyNA(y[c(1, n)])) {
+    return(list(x = x, y = y))
+  }
+  bend_point(x[c(1, n)], y[c(1, n)], sweep, seq(0, 1, length.out = n))
+}
+
+#' Points on a circle's arc between two points
+#' @param position how far along the arc, from 0 to 1
+#' @keywords internal
+#' @noRd
+bend_point <- function(x, y, sweep, position) {
+  half <- sweep / 2
+  dx <- x[2] - x[1]
+  dy <- y[2] - y[1]
+  if (abs(sin(half)) < 1e-9) {
+    return(list(x = x[1] + position * dx, y = y[1] + position * dy))
+  }
+  # along the line between the ends, and to the left of it
+  turned <- position * sweep - half
+  along <- (sin(half) + sin(turned)) / (2 * sin(half))
+  left <- (cos(half) - cos(turned)) / (2 * sin(half))
+  list(x = x[1] + along * dx - left * dy, y = y[1] + along * dy + left * dx)
+}
+
+#' Give the layers of arcs the angles they turn through (page_sweeps())
+#' @param layers a layer or a list of them
+#' @param sweeps from page_sweeps()
+#' @keywords internal
+#' @noRd
+page_bend_layers <- function(layers, sweeps) {
+  if (is.null(sweeps)) {
+    return(layers)
+  }
+  if (!inherits(layers, "Layer")) {
+    return(if (is.list(layers)) lapply(layers, page_bend_layers, sweeps) else layers)
+  }
+  # each group is the number of its arc
+  bend <- sweeps[as.integer(as.character(unique(layers$data$group)))]
+  if (inherits(layers$geom, "GeomLabelpath")) {
+    layers$geom <- GeomBentLabelpath
+  }
+  layers$geom_params$page_bend <- bend
+  page_bend_layer(layers, \(d, place) {
+    rows <- split(seq_len(nrow(d)), match(d$group, unique(d$group)))
+    for (i in which(!is.na(bend))) {
+      r <- rows[[i]]
+      n <- length(r)
+      if (n < 3) {
+        next
+      }
+      at <- place(d$x[r[c(1, n)]], d$y[r[c(1, n)]], bend[i], seq(0, 1, length.out = n))
+      # the ends are what the arc is drawn from, so they stay as they are
+      d$x[r[-c(1, n)]] <- at$x[-c(1, n)]
+      d$y[r[-c(1, n)]] <- at$y[-c(1, n)]
+    }
+    d
+  })
+}
+
+#' Have a layer put its arcs about where they will be drawn
+#'
+#' A layer's points set the plot's limits. An arc of a circle in data units
+#' can reach far beyond the arc drawn on the page, or not as far, so in a plot
+#' whose axes can differ in scale the points are moved to where the arc will
+#' be, as nearly as can be told before the plot is drawn (page_view()).
+#' @param layer a layer
+#' @param move a function of the layer's data and of a function like
+#'   bend_point() for points in data units
+#' @keywords internal
+#' @noRd
+page_bend_layer <- function(layer, move) {
+  ggplot2::ggproto(
+    NULL,
+    layer,
+    setup_layer = function(self, data, plot) {
+      data <- ggplot2::ggproto_parent(layer, self)$setup_layer(data, plot)
+      if (identical(as.numeric(plot@coordinates$ratio), 1)) {
+        return(data)
+      }
+      move(data, page_view(plot)$place %||% chord_point)
+    }
+  )
+}
+
+#' As bend_point(), for a line that is not bent
+#' @keywords internal
+#' @noRd
+chord_point <- function(x, y, sweep, position) {
+  list(
+    x = x[1] + position * (x[2] - x[1]),
+    y = y[1] + position * (y[2] - y[1])
+  )
+}
+
+#' How a plot will show its axes, with room for the arcs bent on the page
+#'
+#' The plot is built once with straight lines for its arcs, to find the size
+#' of its panel (the first, with facets) and the ranges of its axes. The
+#' ranges are then widened until they hold the arcs, whose reach in data
+#' units depends on the ranges.
+#' @param plot the plot being built. All of its layers ask about the same one,
+#'   so the last answer is kept.
+#' @returns a list with `place`, a function like bend_point() for points in
+#'   data units, which is `NULL` when this cannot be worked out
+#' @keywords internal
+#' @noRd
+page_view <- function(plot) {
+  if (isTRUE(the$page_view_building)) {
+    return(NULL)
+  }
+  if (!is.null(the$page_view) && rlang::is_reference(the$page_view$plot, plot)) {
+    return(the$page_view$view)
+  }
+  the$page_view_building <- TRUE
+  on.exit(the$page_view_building <- FALSE)
+  # without it, the arcs are drawn as they should be, but can be cut off
+  view <- tryCatch(
+    list(place = find_page_view(plot)),
+    error = function(e) NULL
+  )
+  the$page_view <- list(plot = plot, view = view)
+  view
+}
+
+#' @keywords internal
+#' @noRd
+find_page_view <- function(plot) {
+  coord <- plot@coordinates
+  if (!inherits(coord, "CoordCartesian") || inherits(coord, c("CoordTransform", "CoordSf"))) {
+    return(NULL)
+  }
+  built <- ggplot2::ggplot_build(plot)
+  # about the size of a figure's panel, when no figure is being drawn
+  mm <- if (grDevices::dev.cur() == 1) c(150, 100) else panel_size_mm(built)
+  scales <- list(
+    x = built@layout$panel_scales_x[[1]],
+    y = built@layout$panel_scales_y[[1]]
+  )
+  flipped <- inherits(coord, "CoordFlip")
+  if (flipped) {
+    mm <- rev(mm)
+  }
+  names(mm) <- c("x", "y")
+  # the range of the data on each axis, and the space beside it
+  fixed <- c(x = !is.null(coord$limits$x), y = !is.null(coord$limits$y)) |
+    vapply(scales, \(s) !is.null(s$limits) && !s$is_discrete(), logical(1))
+  start <- lapply(c(x = "x", y = "y"), \(a) {
+    axis_view(scales[[a]], coord$limits[[a]], coord$expand %||% TRUE)
+  })
+  inner <- lapply(c(x = "x", y = "y"), \(a) {
+    axis_view(scales[[a]], coord$limits[[a]], FALSE)
+  })
+  space <- lapply(c(x = "x", y = "y"), \(a) {
+    beside <- abs(start[[a]] - inner[[a]])
+    if (scales[[a]]$is_discrete() || diff(inner[[a]]) == 0) {
+      list(add = beside, times = 0)
+    } else {
+      list(add = 0, times = beside / diff(inner[[a]]))
+    }
+  })
+  if (any(!is.finite(c(unlist(start), mm))) || any(mm <= 0)) {
+    return(NULL)
+  }
+  # an axis that runs the other way turns the bends of a mirror image
+  reverse <- coord$reverse %||% "none"
+  way <- c(x = if (reverse %in% c("x", "xy")) -1 else 1, y = if (reverse %in% c("y", "xy")) -1 else 1)
+  per_unit <- function(view) {
+    s <- mm / c(diff(view$x), diff(view$y))
+    if (!is.null(coord$ratio)) {
+      s <- min(s[1], s[2] / coord$ratio) * c(1, coord$ratio)
+    }
+    s * way
+  }
+  # x and y are in the units of the axes after their scales change them
+  bend <- function(x, y, sweep, position, s) {
+    at <- bend_point(x * s[1], y * s[2], if (flipped) -sweep else sweep, position)
+    list(x = at$x / s[1], y = at$y / s[2])
+  }
+  ends <- do.call(c, lapply(built@plot@layers, \(l) {
+    sweeps <- l$geom_params$page_bend
+    if (is.null(sweeps) || !inherits(l$geom, "GeomArrow")) {
+      return(NULL)
+    }
+    d <- l$data
+    rows <- split(seq_len(nrow(d)), match(d$group, unique(d$group)))
+    purrr::map2(rows, sweeps, \(r, sweep) {
+      if (!is.na(sweep)) {
+        r <- r[c(1, length(r))]
+        list(x = on_scale(scales$x, d$x[r]), y = on_scale(scales$y, d$y[r]), sweep = sweep)
+      }
+    }) |>
+      unname() |>
+      purrr::compact()
+  }))
+  view <- start
+  for (k in seq_len(30)) {
+    s <- per_unit(view)
+    arcs <- lapply(ends, \(e) bend(e$x, e$y, e$sweep, seq(0, 1, length.out = 60), s))
+    new <- lapply(c(x = "x", y = "y"), \(a) {
+      if (fixed[[a]]) {
+        return(start[[a]])
+      }
+      r <- range(inner[[a]], unlist(lapply(arcs, `[[`, a)), finite = TRUE)
+      r + c(-1, 1) * (space[[a]]$add + space[[a]]$times * diff(r))
+    })
+    # an arc about as tall as the panel would leave no room for the data
+    if (any(purrr::map2_lgl(new, start, \(v, w) diff(v) > 3 * diff(w)))) {
+      return(NULL)
+    }
+    moved <- max(abs(new$x - view$x) / diff(new$x), abs(new$y - view$y) / diff(new$y))
+    view <- new
+    if (moved < 1e-5) {
+      break
+    }
+  }
+  s <- per_unit(view)
+  back <- function(a, v) {
+    scale <- scales[[a]]
+    if (scale$is_discrete()) {
+      return(v)
+    }
+    # beyond an axis with set limits, points would be left out
+    if (!is.null(scale$limits)) {
+      r <- range(scale$get_limits())
+      v <- pmin(pmax(v, r[1]), r[2])
+    }
+    change <- scale$get_transformation()
+    if (change$name %in% c("date", "time", "hms")) v else as.numeric(change$inverse(v))
+  }
+  function(x, y, sweep, position) {
+    at <- bend(on_scale(scales$x, x), on_scale(scales$y, y), sweep, position, s)
+    list(x = back("x", at$x), y = back("y", at$y))
+  }
+}
+
+#' Have a grob bend its lines when it is drawn
+#' @param x the grob ggarrow makes, or geomtextpath's
+#' @param page_bend the angle (radians) each line turns through, or `NULL`
+#' @keywords internal
+#' @noRd
+page_bend_grob <- function(x, page_bend) {
+  if (is.null(page_bend) || !inherits(x, c("arrow_path", "labelpath"))) {
+    return(x)
+  }
+  x$ggdiagram_page_bend <- page_bend
+  class(x) <- unique(c("ggdiagram_page_bend", class(x)))
+  x
+}
+
+#' @noRd
+#' @exportS3Method grid::makeContent
+makeContent.ggdiagram_page_bend <- function(x) {
+  # curved text keeps its line in `textpath`
+  on_text <- !is.null(x$textpath)
+  d <- if (on_text) x$textpath$data else x
+  line <- if (on_text) d$id else rep(seq_along(x$id_rle), vctrs::field(x$id_rle, "length"))
+  bend <- x$ggdiagram_page_bend
+  rows <- split(seq_along(line), match(line, unique(line)))
+  if (length(rows) == length(bend)) {
+    px <- grid::convertX(d$x, "mm", valueOnly = TRUE)
+    py <- grid::convertY(d$y, "mm", valueOnly = TRUE)
+    for (i in seq_along(rows)) {
+      bent <- bend_line(px[rows[[i]]], py[rows[[i]]], bend[i])
+      px[rows[[i]]] <- bent$x
+      py[rows[[i]]] <- bent$y
+    }
+    px <- grid::unit(px, "mm")
+    py <- grid::unit(py, "mm")
+    if (on_text) {
+      x$textpath$data$x <- x$textpath$data$line_x <- px
+      x$textpath$data$y <- x$textpath$data$line_y <- py
+    } else {
+      x$x <- px
+      x$y <- py
+    }
+  }
+  # the rest of the steps, with the new lines
+  class(x) <- setdiff(class(x), "ggdiagram_page_bend")
+  grid::makeContent(x)
+}
+
+#' geomtextpath's geom for text on a curve, with arcs bent on the page
+#' @keywords internal
+#' @noRd
+GeomBentLabelpath <- ggplot2::ggproto(
+  "GeomBentLabelpath",
+  geomtextpath::GeomLabelpath,
+  # ggplot2 only passes parameters named in draw_panel's formals, so they are
+  # listed
+  draw_panel = function(
+    self,
+    data,
+    panel_params,
+    coord,
+    lineend = "butt",
+    linejoin = "round",
+    linemitre = 10,
+    label.padding = grid::unit(0.25, "lines"),
+    label.r = grid::unit(0.15, "lines"),
+    arrow = NULL,
+    text_params = geomtextpath::static_text_params("label"),
+    page_bend = NULL
+  ) {
+    ggplot2::ggproto_parent(geomtextpath::GeomLabelpath, self)$draw_panel(
+      data,
+      panel_params,
+      coord,
+      lineend = lineend,
+      linejoin = linejoin,
+      linemitre = linemitre,
+      label.padding = label.padding,
+      label.r = label.r,
+      arrow = arrow,
+      text_params = text_params
+    ) |>
+      page_bend_grob(page_bend)
+  }
+)
+
+#' The arcs that labels are on, for labels that move with them
+#'
+#' As segment_label_line(), for level labels. A label the arc put at its
+#' `position` moves with it. A label with a `center` of its own stays.
+#' @returns a data frame with a row for each arc (`NA` for a label that
+#'   stays), or `NULL`
+#' @keywords internal
+#' @noRd
+arc_label_line <- function(x, sweeps) {
+  label <- x@label
+  if (is.null(sweeps) || label@center@length != x@length) {
+    return(NULL)
+  }
+  position <- label@position
+  position[is.na(position)] <- 0.5
+  position <- rep_len(position, x@length)
+  # as in the constructor of `ob_arc`
+  theta <- x@start + (x@end - x@start) * position
+  at <- x@center + ob_polar(theta = theta, r = x@radius)
+  same <- \(u, v) if (length(u) == 0) FALSE else abs(rep_len(u, x@length) - v) < 1e-8
+  size <- pmax(x@radius, 1)
+  moves <- !is.na(sweeps) &
+    abs(label@center@x - at@x) < 1e-8 * size &
+    abs(label@center@y - at@y) < 1e-8 * size
+  if (!any(moves, na.rm = TRUE)) {
+    return(NULL)
+  }
+  p1 <- x@midpoint(0)
+  p2 <- x@midpoint(1)
+  d <- data.frame(
+    p1@x, p1@y, p2@x, p2@y,
+    reach = 0,
+    sweep = sweeps,
+    position = position,
+    # justified by where it is on the arc
+    just = same(label@hjust, polar2just(theta, 1.4, axis = "h")) &
+      same(label@vjust, polar2just(theta, 1.4, axis = "v"))
+  )
+  d[!(moves %in% TRUE), ] <- NA
+  d
+}
+
+#' @noRd
+#' @exportS3Method grid::makeContent
+makeContent.ggdiagram_arc_label <- function(x) {
+  width <- grid::convertWidth(grid::unit(1, "npc"), "mm", valueOnly = TRUE)
+  height <- grid::convertHeight(grid::unit(1, "npc"), "mm", valueOnly = TRUE)
+  placed <- arc_label_place(
+    cbind(c(x$ends$xmin, x$ends$xmax) * width, c(x$ends$ymin, x$ends$ymax) * height),
+    x$sweep,
+    x$position
+  )
+  label <- x$draw(
+    placed$at[1] / width,
+    placed$at[2] / height,
+    if (isTRUE(x$just)) placed$just
+  )
+  grid::setChildren(x, grid::gList(label))
+}
+
+#' Where the label of an arc bent on the page goes
+#' @param ends the ends of the arc, a two-row matrix, in mm
+#' @param sweep,position the angle (radians) the arc turns through, and how
+#'   far along it the label is
+#' @returns a list with the point `at`, in mm, and `just`, the `h` and `v` of
+#'   a label outside the arc there
+#' @keywords internal
+#' @noRd
+arc_label_place <- function(ends, sweep, position) {
+  # the direction from the arc's center to the label
+  outward <- atan2(diff(ends[, 2]), diff(ends[, 1])) + (position - 0.5) * sweep -
+    sign(sweep) * pi / 2
+  list(
+    at = unlist(bend_point(ends[, 1], ends[, 2], sweep, position), use.names = FALSE),
+    just = c(
+      h = polar2just(outward, 1.4, axis = "h"),
+      v = polar2just(outward, 1.4, axis = "v")
+    )
   )
 }
 

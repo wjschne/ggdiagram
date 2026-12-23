@@ -19,6 +19,7 @@ ob_arc(
   type = "arc",
   from_label = list(),
   to_label = list(),
+  bend_on_page = logical(0),
   alpha = numeric(0),
   arrow_head = list(),
   arrow_fins = list(),
@@ -65,6 +66,7 @@ ob_wedge(
   type = "wedge",
   from_label = list(),
   to_label = list(),
+  bend_on_page = logical(0),
   alpha = numeric(0),
   arrow_head = list(),
   arrow_fins = list(),
@@ -111,6 +113,7 @@ ob_circular_segment(
   type = "segment",
   from_label = list(),
   to_label = list(),
+  bend_on_page = logical(0),
   alpha = numeric(0),
   arrow_head = list(),
   arrow_fins = list(),
@@ -166,6 +169,8 @@ ob_circular_segment(
 \item{type}{Type of object to drawn. Can be "arc", "wedge", or "segment"}
 
 \item{from_label, to_label}{the \code{\link{ob_label}} objects the connectors start and end at, if any (one for all, one for each, or a list with \code{NULL} for those whose end is not at a label). When the plot is drawn, those ends are cut back to the edge of the label's box, which has no size until then. \code{\link[=connect]{connect()}} sets them for connectors between labels.}
+
+\item{bend_on_page}{If \code{TRUE}, the arc is drawn between its two ends with its bend measured on the page, as \code{\link[=connect]{connect()}} does. On a plot whose axes differ in scale, an arc is otherwise drawn as part of a stretched circle, as it is in the units of the axes. It makes no difference in plots made with \code{\link[=ggdiagram]{ggdiagram()}}. The arc's properties (e.g., \verb{@midpoint()}) are always those of the arc in the units of the axes.}
 
 \item{alpha}{numeric value for alpha transparency}
 

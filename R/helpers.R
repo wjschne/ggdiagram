@@ -2420,6 +2420,7 @@ GeomArrowGradient <- ggplot2::ggproto(
     stops = NULL,
     space = NULL,
     label_ends = NULL,
+    page_bend = NULL,
     mark = NULL
   ) {
     # ggdiagram's own waves; ggarrow draws the others
@@ -2441,7 +2442,7 @@ GeomArrowGradient <- ggplot2::ggproto(
       resect = resect,
       distort = if (is.null(wave) && !identical(is.na(distort), TRUE)) distort
     )
-    grob <- label_end_resect(grob, label_ends, panel_params, coord)
+    grob <- label_end_resect(grob, label_ends, panel_params, coord, page_bend)
     if (length(gradient) > 1L) {
       grob <- gradient_arrows(
         grob,
@@ -2451,7 +2452,8 @@ GeomArrowGradient <- ggplot2::ggproto(
       )
     }
     # outermost, so arrowheads are fitted before the gradient is placed
-    mark_lines(wave_lines(check_short_arrows(grob), wave), mark)
+    mark_lines(wave_lines(check_short_arrows(grob), wave), mark) |>
+      page_bend_grob(page_bend)
   }
 )
 

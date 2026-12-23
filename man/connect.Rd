@@ -80,7 +80,7 @@ connect_elbow(
 
 \item{label_sloped}{A logical value indicating whether the label should be sloped with the curve}
 
-\item{arc_bend}{If specified, the arrow will be an arc with a sagitta sized in proportion to the distance between points. The sagitta is is the largest distance from the arc's chord to the arc itself. Negative values bend left. Positive values bend right. 1 and -1 create semi-circles. 0 is a straight segment. If specified, will override \code{from_offset} and \code{to_offset}.}
+\item{arc_bend}{If specified, the arrow will be an arc with a sagitta sized in proportion to the distance between points. The sagitta is the largest distance from the arc's chord to the arc itself. Negative values bend left. Positive values bend right. 1 and -1 create semi-circles. 0 is not allowed; leave it out for a straight connector. If specified, will override \code{from_offset} and \code{to_offset}.}
 
 \item{from_offset}{If specified, arrow will be a bezier curve. The \code{from_offset} is a point (ob_point or ob_polar) that is added to \code{from} to act as a control point in the bezier curve.}
 
@@ -165,7 +165,9 @@ By default, will create an \code{\link{ob_segment}} with an arrowhead on the end
 
 If \code{color} and \code{gradient} are not specified, the connector is drawn with a color gradient from the color of the \code{from} object to the color of the \code{to} object. The color of an object is its \code{color}, or its \code{fill} if \code{color} is \code{NA}, or black if both are \code{NA}. The color of a label is the line around its box (\code{label.color}), or black: its \code{color} is its text, and its \code{fill} a background. If the two colors are identical, no gradient is used and the connector has that color. The text of a label has the connector's color (that of the gradient at the label's \code{position}), unless the label has a \code{color} of its own.
 
-A connector from or to an \code{\link{ob_label}} runs to the label's point (its \code{center}, moved by \code{nudge_x} and \code{nudge_y}), and is cut back to the edge of the label's box when the plot is drawn, because the box has no size until then: its text, font, padding, and the size of the figure decide it. The labels are kept in the connector's \code{from_label} and \code{to_label}, so its \verb{@p1} and \verb{@p2}, and a label on it, are at the labels' points, and \code{resect} is measured from the box's edge. The cut follows the direction in which the connector leaves the label, as \code{ggdiagram()} draws it (with equal scales on both axes, as \code{\link[ggplot2:coord_equal]{ggplot2::coord_equal()}}).
+A connector from or to an \code{\link{ob_label}} runs to the label's point (its \code{center}, moved by \code{nudge_x} and \code{nudge_y}), and is cut back to the edge of the label's box when the plot is drawn, because the box has no size until then: its text, font, padding, and the size of the figure decide it. The labels are kept in the connector's \code{from_label} and \code{to_label}, so its \verb{@p1} and \verb{@p2}, and a label on it, are at the labels' points, and \code{resect} is the gap between the connector and the nearest part of the box.
+
+The bend of an arc (\code{arc_bend}) is measured on the page, so it looks the same in any plot. In plots whose axes differ in scale, as in most plots of data, the \code{\link{ob_arc}} itself describes an arc in the units of the axes (e.g., its \verb{@midpoint()}), which is not where the arrow is drawn. Give the arrow a \code{label} rather than placing one at a point on the arc.
 }
 
 \examples{

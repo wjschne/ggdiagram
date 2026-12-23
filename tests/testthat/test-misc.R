@@ -925,6 +925,8 @@ test_that("connectors meet the box a label has among the others", {
       if (inherits(x, "arrow_path")) found <<- x else for (k in x$children) find(k)
     }
     find(g$grobs[[which(g$layout$name == "panel")]])
+    # as in a panel, because the cut depends on the arrow as it is drawn
+    grid::pushViewport(grid::viewport())
     grid::convertWidth(found$resect$fins, "mm", valueOnly = TRUE)
   }
   alone <- l

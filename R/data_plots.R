@@ -77,10 +77,11 @@ ggplot_add.ggdiagram_label_room <- function(object, plot, ...) {
 }
 
 #' The size (mm) of a plot's panel on the current device
+#' @param plot a plot, or one that has been built
 #' @keywords internal
 #' @noRd
 panel_size_mm <- function(plot) {
-  g <- ggplot2::ggplotGrob(plot)
+  g <- if (ggplot2::is_ggplot(plot)) ggplot2::ggplotGrob(plot) else ggplot2::ggplot_gtable(plot)
   at <- g$layout[grepl("^panel", g$layout$name), , drop = FALSE]
   size <- function(units, i, whole, convert) {
     flexible <- grid::unitType(units) == "null"

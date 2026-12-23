@@ -80,6 +80,10 @@ arc_props <- list(
   styles = ob_style@properties[arc_styles],
   extra = list(
     label_sloped = pr_label_sloped,
+    bend_on_page = S7::new_property(
+      class = S7::class_logical,
+      default = logical(0)
+    ),
     type = S7::new_property(
       class = S7::class_character,
       validator = function(value) {
@@ -320,7 +324,8 @@ arc_props <- list(
           type = self@type,
           id = self@id,
           from_label = self@from_label,
-          to_label = self@to_label
+          to_label = self@to_label,
+          bend_on_page = self@bend_on_page
         )
       }
       if (length(self@center@x) == 0) {
@@ -504,6 +509,7 @@ arc_props <- list(
 #' @param label A character, angle, or label object
 #' @param label_sloped If TRUE, label runs along arc.
 #' @param from_label,to_label the [`ob_label`] objects the connectors start and end at, if any (one for all, one for each, or a list with `NULL` for those whose end is not at a label). When the plot is drawn, those ends are cut back to the edge of the label's box, which has no size until then. [connect()] sets them for connectors between labels.
+#' @param bend_on_page If `TRUE`, the arc is drawn between its two ends with its bend measured on the page, as [connect()] does. On a plot whose axes differ in scale, an arc is otherwise drawn as part of a stretched circle, as it is in the units of the axes. It makes no difference in plots made with [ggdiagram()]. The arc's properties (e.g., `@midpoint()`) are always those of the arc in the units of the axes.
 #' @param start_point Specify where arc starts. Overrides `@center`
 #' @param end_point Specify where arc ends Overrides `@center`
 #' @param n number of points in arc (default = 360)
@@ -566,6 +572,7 @@ ob_arc <- S7::new_class(
     type = "arc",
     from_label = list(),
     to_label = list(),
+    bend_on_page = logical(0),
     alpha = numeric(0),
     arrow_head = list(),
     arrow_fins = list(),
@@ -771,6 +778,7 @@ ob_arc <- S7::new_class(
       label_sloped = label_sloped,
       from_label = label_end_list(from_label, length(d$radius), "from_label"),
       to_label = label_end_list(to_label, length(d$radius), "to_label"),
+      bend_on_page = d[["bend_on_page"]] %||% bend_on_page,
       radius = d$radius,
       start = start,
       end = end,
@@ -851,7 +859,9 @@ S7::method(as.geom, ob_arc) <- function(x, ...) {
     ) |>
     tidyr::unnest(xy) |>
     dplyr::select(-c(x0, y0, r, start, end, n))
+  sweeps <- page_sweeps(x)
   d <- label_end_data(d)
+  d$bend_on_page <- NULL
 
   overrides <- get_non_empty_props(quiet_style(...))
 
@@ -869,7 +879,7 @@ S7::method(as.geom, ob_arc) <- function(x, ...) {
     user_overrides = overrides,
     aesthetics = arc_aesthetics
   )
-  gc <- label_end_layers(gc, x)
+  gc <- page_bend_layers(label_end_layers(gc, x), sweeps)
 
   if (S7::S7_inherits(x@label, ob_label)) {
     if (length(unique(x@label_sloped)) > 1) {
@@ -914,9 +924,10 @@ S7::method(as.geom, ob_arc) <- function(x, ...) {
         d,
         aesthetics = gtextcurve_aes,
         user_overrides = NULL
-      )
+      ) |>
+        page_bend_layers(sweeps)
     } else {
-      gl <- as.geom(x@label)
+      gl <- as.geom(x@label, label_line = arc_label_line(x, sweeps))
     }
 
     gc <- list(gc, gl)
