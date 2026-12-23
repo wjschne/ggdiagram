@@ -572,8 +572,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
     color = .x@color) |>
   restyle_each(
     "covariances", 
-    gradient = c(.from@color, .to@color)) |> 
-  restyle("covariance labels", color = "gray30")
+    gradient = c(.from@color, .to@color))  
 ```
 
 ## Lining up labels
@@ -588,7 +587,7 @@ The labels of loadings are lined up by default: `align_labels()` slides each alo
 #| fig-height: 6
 ggdiagram(font_family = my_font, font_size = 16) +
   ob_path_diagram(fit, labels = replace_subscript_text) |>
-  align_labels("loadings", position = 0.65)
+  align_labels("loadings", position = 0.6)
 ```
 
 ## Showing explained variance
