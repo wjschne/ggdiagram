@@ -4651,12 +4651,10 @@ path_reaches <- function(x) {
 #' textual =~ .9*x4 + .8*x5
 #' "
 #'
-#' # loading labels at one height
-#' dg <- ob_path_diagram(model) |>
-#'   align_labels("loadings")
-#'
-#' # the loadings of visual only, nearer the indicators
-#' dg <- align_labels(dg, starts_with("visual =~"), position = 0.6)
+#' # the labels of loadings are at one height already; move those of visual
+#' # nearer the indicators
+#' dg <- ob_path_diagram(model, residuals = "none") |>
+#'   align_labels(starts_with("visual =~"), position = 0.7)
 #' ggdiagram(font_size = 14) + dg
 align_labels <- function(x, id = "paths", position = 0.5, value = NULL) {
   if (!S7::S7_inherits(x, ob_path_diagram)) {
