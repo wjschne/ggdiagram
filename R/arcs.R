@@ -78,7 +78,7 @@ arc_props <- list(
   ),
   styles = ob_style@properties[arc_styles],
   extra = list(
-    label_sloped = S7::class_logical,
+    label_sloped = pr_label_sloped,
     type = S7::new_property(
       class = S7::class_character,
       validator = function(value) {
@@ -711,13 +711,15 @@ ob_arc <- S7::new_class(
     }
 
     if (S7::S7_inherits(label, ob_label)) {
+      label <- fill_label_sloped(label, label_sloped)
+      slopes <- label@sloped
       if (all(label@center@x == 0) && all(label@center@y == 0)) {
         pos <- label@position
         pos[is.na(pos)] <- 0.5
         m <- start + ((end - start) * pos)
         label@center <- center + ob_polar(theta = m, r = radius)
 
-        if (all(label_sloped)) {
+        if (all(slopes)) {
           # text along the arc starts its run at position, as on paths
           if (all(length(label@hjust) == 0)) {
             label@hjust <- pos
@@ -730,6 +732,10 @@ ob_arc <- S7::new_class(
           if (all(length(label@hjust) == 0) && all(length(label@vjust) == 0)) {
             label@hjust <- polar2just(m, 1.4, axis = "h")
             label@vjust <- polar2just(m, 1.4, axis = "v")
+            if (any(slopes)) {
+              label@hjust <- ifelse(slopes, pos, label@hjust)
+              label@vjust <- ifelse(slopes, 0.5, label@vjust)
+            }
           } else {
             if (all(length(label@hjust) == 0)) {
               label@hjust <- 0.5
@@ -848,6 +854,9 @@ S7::method(as.geom, ob_arc) <- function(x, ...) {
   gc <- label_end_layers(gc, x)
 
   if (S7::S7_inherits(x@label, ob_label)) {
+    if (length(unique(x@label_sloped)) > 1) {
+      return(list(gc, mixed_label_layers(x)))
+    }
     if (all(x@label_sloped)) {
       d <- x@polygon |>
         dplyr::select(group, x, y) |>

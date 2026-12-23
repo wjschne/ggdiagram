@@ -397,9 +397,7 @@ S7::method(affine, ob_segment) <- function(x, A, o, ...) {
   )
   x <- move_label(x, \(p) affine_point(p, A, o))
   # a sloped label lies along the segment, upright
-  if (S7::S7_inherits(x@label, ob_label) && isTRUE(all(x@label_sloped))) {
-    x@label@angle <- upright_angle(degree(affine_direction(x@label@angle, A)))
-  }
+  x <- turn_sloped_labels(x, \(a) degree(affine_direction(a, A)))
   reflect_set(x, ...)
 }
 

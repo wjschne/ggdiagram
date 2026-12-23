@@ -593,6 +593,7 @@ lb_props <- list(
         nudge_y = self@nudge_y,
         polar_just = self@polar_just,
         position = self@position,
+        sloped = self@sloped,
         straight = self@straight,
         size = self@size,
         text.color = self@text.color,
@@ -644,6 +645,7 @@ lb_props <- list(
     ),
     position = S7::new_property(S7::class_numeric),
     spacing = S7::new_property(S7::class_numeric),
+    sloped = S7::new_property(S7::class_logical),
     same_width = S7::new_property(S7::class_logical, default = FALSE),
     same_height = S7::new_property(S7::class_logical, default = FALSE),
     size_group = S7::new_property(S7::class_list)
@@ -683,7 +685,7 @@ lb_props <- list(
           required_aes = c("x", "y", "label"),
           omit_names = c(
             "group", "position", "straight", "id",
-            "same_width", "same_height", "size_group"
+            "same_width", "same_height", "size_group", "sloped"
           ),
           inherit.aes = FALSE,
           style = lb_styles
@@ -704,6 +706,7 @@ lb_props <- list(
 #' @param plot_point plot center [ob_point] (default = FALSE)
 #' @param spacing letter spacing for labels used with ob_path and ob_bezier
 #' @param position position (0 to 1). Used to position a label on an [ob_segment], [ob_arc], [ob_path], or [ob_bezier] that is not given a `center`. `NA` means the middle (0.5).
+#' @param sloped If `TRUE`, the label of a line (an [ob_segment], [ob_arc], [ob_path], [ob_bezier], or [ob_function]) slopes with it; if `FALSE`, it is level. `NA`, or no value, leaves it to the line's `label_sloped`. It has no effect on other labels.
 #' @param same_width,same_height If `TRUE`, the boxes of the labels are all as wide (or as tall) as the largest of them, so that a column of boxes lines up. The size is worked out when the plot is drawn, connectors end at the edges of the boxes, and `halign` sets where the text goes in the extra width. A label taken from the others (e.g., `x[1]`) keeps the size it has among them. To give labels made separately the same size, bind them: `bind(list(a, b))`. Labels with a `text_width` are left as they are.
 #' @param size_group The labels that each label shares its size with, set when labels are taken from an `ob_label` with `[`. It is not meant to be set by hand.
 #' @param x x-coordinate of center point. If specified, overrides x-coordinate of `@center`
@@ -769,6 +772,7 @@ ob_label <- S7::new_class(
     angle = numeric(0),
     plot_point = FALSE,
     position = 0.5,
+    sloped = logical(0),
     spacing = numeric(0),
     same_width = FALSE,
     same_height = FALSE,
@@ -992,6 +996,7 @@ ob_label <- S7::new_class(
       text_width = d[["text_width"]] %||% text_width,
       plot_point = plot_point,
       position = position,
+      sloped = sloped,
       spacing = spacing,
       same_width = rep_len(same_width, nrow(d)),
       same_height = rep_len(same_height, nrow(d)),
@@ -1025,6 +1030,92 @@ label_or_character_or_angle <- S7::new_union(
   S7::class_character,
   ob_angle
 )
+
+# Labels that slope with their lines ----
+
+# Whether a label slopes is kept in the label (`sloped`), one value for each,
+# so that it stays with the label when objects are bound or taken apart. The
+# `label_sloped` of a line is a view of its labels' values. It also keeps the
+# value the line was given, for lines without a label and for labels whose
+# `sloped` is not set.
+
+#' One value if they are all the same
+#' @keywords internal
+#' @noRd
+one_if_same <- function(x) {
+  if (length(unique(x)) == 1) x[1] else x
+}
+
+#' The `label_sloped` property of lines
+#' @keywords internal
+#' @noRd
+pr_label_sloped <- S7::new_property(
+  S7::class_logical,
+  getter = function(self) {
+    given <- attr(self, "label_sloped_given") %||% logical(0)
+    if (!S7::S7_inherits(self@label, ob_label)) {
+      return(given)
+    }
+    own <- self@label@sloped
+    if (!any(!is.na(own))) {
+      return(given)
+    }
+    n <- max(length(own), length(given))
+    own <- rep_len(own, n)
+    unset <- is.na(own)
+    if (length(given) > 0) {
+      own[unset] <- rep_len(given, n)[unset]
+    }
+    if (length(given) > 1) own else one_if_same(own)
+  },
+  setter = function(self, value) {
+    # the constructors set their labels themselves
+    is_new <- is.null(attr(self, "label_sloped_given"))
+    old <- if (!is_new) self@label_sloped
+    attr(self, "label_sloped_given") <- value
+    if (!is_new && S7::S7_inherits(self@label, ob_label)) {
+      n <- max(length(old), length(value))
+      if (n > 0 && !identical(rep_len(old, n), rep_len(value, n))) {
+        self@label@sloped <- value
+      }
+    }
+    self
+  }
+)
+
+#' Set the `sloped` of labels that have none
+#' @param label an [`ob_label`]
+#' @param label_sloped the value the line was given
+#' @keywords internal
+#' @noRd
+fill_label_sloped <- function(label, label_sloped) {
+  own <- label@sloped
+  if (length(own) == 0) {
+    own <- NA
+  }
+  n <- max(length(own), length(label_sloped))
+  own <- rep_len(own, n)
+  unset <- is.na(own)
+  own[unset] <- rep_len(label_sloped, n)[unset]
+  label@sloped <- one_if_same(own)
+  label
+}
+
+#' Draw lines whose labels are partly sloped and partly level
+#'
+#' Text along a curve and level text are drawn by different geoms.
+#' @returns the layers of the labels
+#' @keywords internal
+#' @noRd
+mixed_label_layers <- function(x) {
+  sloped <- rep_len(x@label_sloped, x@length)
+  purrr::map(c(TRUE, FALSE), \(s) {
+    layers <- as.geom(x[which(sloped == s)])
+    # the first is the lines
+    if (is.list(layers) && length(layers) > 1) layers[[2]]
+  }) |>
+    purrr::compact()
+}
 
 S7::method(str, ob_label) <- function(
   object,

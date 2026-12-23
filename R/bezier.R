@@ -71,7 +71,7 @@ bz_props <- list(
   ),
   extra = list(
     label = label_or_character_or_angle,
-    label_sloped = S7::new_property(S7::class_logical)
+    label_sloped = pr_label_sloped
   ),
   styles = ob_style@properties[bz_styles],
   # derived ----
@@ -447,6 +447,7 @@ ob_bezier <- S7::new_class(
     }
     # If there is one object but many labels, make multiple objects
     if (S7::S7_inherits(label, ob_label)) {
+      label <- fill_label_sloped(label, label_sloped)
       if (label@length > 1 && nrow(d) == 1) {
         d <- dplyr::mutate(d, k = label@length) |>
           tidyr::uncount(.data$k)
@@ -574,6 +575,9 @@ S7::method(as.geom, ob_bezier) <- function(x, ...) {
     S7::S7_inherits(x@label, ob_label) &&
       "label" %in% colnames(x@label@tibble)
   ) {
+    if (length(unique(x@label_sloped)) > 1) {
+      return(list(gc, mixed_label_layers(x)))
+    }
     if (all(x@label_sloped)) {
       d_label <- tidyr::nest(dplyr::select(d, p_unnest, group), .by = group) |>
         dplyr::bind_cols(

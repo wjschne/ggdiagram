@@ -10,6 +10,7 @@ ob_label(
   angle = numeric(0),
   plot_point = FALSE,
   position = 0.5,
+  sloped = logical(0),
   spacing = numeric(0),
   same_width = FALSE,
   same_height = FALSE,
@@ -52,6 +53,8 @@ ob_label(
 \item{plot_point}{plot center \link{ob_point} (default = FALSE)}
 
 \item{position}{position (0 to 1). Used to position a label on an \link{ob_segment}, \link{ob_arc}, \link{ob_path}, or \link{ob_bezier} that is not given a \code{center}. \code{NA} means the middle (0.5).}
+
+\item{sloped}{If \code{TRUE}, the label of a line (an \link{ob_segment}, \link{ob_arc}, \link{ob_path}, \link{ob_bezier}, or \link{ob_function}) slopes with it; if \code{FALSE}, it is level. \code{NA}, or no value, leaves it to the line's \code{label_sloped}. It has no effect on other labels.}
 
 \item{spacing}{letter spacing for labels used with ob_path and ob_bezier}
 

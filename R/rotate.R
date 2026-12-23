@@ -114,9 +114,7 @@ S7::method(rotate, list(ob_segment, ob_angle_or_numeric)) <- function(
   x <- set_props(x, p1 = p1r, p2 = p2r)
   x <- move_label(x, \(p) rotate(p, theta, origin = origin))
   # a sloped label turns with the segment
-  if (S7::S7_inherits(x@label, ob_label) && isTRUE(all(x@label_sloped))) {
-    x@label@angle <- upright_angle(x@label@angle + theta)
-  }
+  x <- turn_sloped_labels(x, \(a) a + theta)
   x@style <- style
   x
 }

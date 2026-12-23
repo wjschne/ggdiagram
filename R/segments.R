@@ -48,13 +48,14 @@ sg_props <- list(
             angle = if (sloped) upright_angle((self@p2 - self@p1)@theta) else degree(0),
             fill = ifelse(sloped, NA, "white")
           )
+          value@sloped <- sloped
           value@style <- self@style + value@style
         }
         self@label <- value
         self
       }
     ),
-    label_sloped = S7::new_property(S7::class_logical)
+    label_sloped = pr_label_sloped
   ),
   styles = ob_style@properties[sg_styles],
   # derived ----
@@ -497,15 +498,32 @@ ob_segment <- S7::new_class(
       if (all(label@center == ob_point(0, 0))) {
         label@center <- midpoint(p1, p2, position = pos)
       }
-      if (all(length(label@angle) == 0) && label_sloped) {
-        label@angle <- upright_angle((p2 - p1)@theta)
+      # a label with an angle keeps it, unless it is set to slope
+      if (length(label@angle) == 0) {
+        label <- fill_label_sloped(label, label_sloped)
+      }
+      slopes <- label@sloped %in% TRUE
+      if (any(slopes)) {
+        th <- upright_angle((p2 - p1)@theta)@degree
+        k <- max(length(th), length(slopes), label@length)
+        slopes <- rep_len(slopes, k)
+        own <- if (length(label@angle) == 0) 0 else c(degree(label@angle)@degree)
+        label@angle <- if (all(slopes)) {
+          upright_angle((p2 - p1)@theta)
+        } else {
+          degree(ifelse(slopes, rep_len(th, k), rep_len(own, k)))
+        }
       }
       label@style <- s_style + label@style
     } else {
       if (length(label) > 0) {
         th <- degree(0)
-        if (label_sloped) {
+        if (all(label_sloped)) {
           th <- upright_angle((p2 - p1)@theta)
+        } else if (any(label_sloped)) {
+          k <- max(length(label), length(label_sloped), nrow(d))
+          th <- upright_angle((p2 - p1)@theta)@degree
+          th <- degree(ifelse(rep_len(label_sloped, k), rep_len(th, k), 0))
         }
         # an unstyled center: a midpoint carries the style of p1 (e.g., a
         # point on a shape's edge with color = NA), which would override
@@ -515,8 +533,10 @@ ob_segment <- S7::new_class(
           label = label,
           center = ob_point(m@x, m@y),
           vjust = ifelse(label_sloped, 0, 0.5),
+          sloped = one_if_same(label_sloped),
           angle = th,
-          fill = ifelse(label_sloped, NA, "white")
+          # NA among other colors would be filled with a default
+          fill = if (all(label_sloped)) NA else ifelse(label_sloped, "transparent", "white")
         )
 
         label@style <- s_style + label@style
@@ -696,6 +716,26 @@ S7::method(as.geom, ob_segment) <- function(x, ...) {
   gs
 }
 
+#' Turn the sloped labels of segments
+#' @param x an [`ob_segment`]
+#' @param f takes the labels' angles and gives their new angles
+#' @returns the segment, with its level labels as they were
+#' @keywords internal
+#' @noRd
+turn_sloped_labels <- function(x, f) {
+  sloped <- x@label_sloped
+  if (!S7::S7_inherits(x@label, ob_label) || !any(sloped %in% TRUE)) {
+    return(x)
+  }
+  turned <- upright_angle(f(x@label@angle))
+  if (!all(sloped)) {
+    old <- c(degree(x@label@angle)@degree)
+    turned <- degree(ifelse(rep_len(sloped, length(old)), c(turned@degree), old))
+  }
+  x@label@angle <- turned
+  x
+}
+
 #' The ends of the segments whose labels slope with them
 #'
 #' A label given an angle of its own keeps it.
@@ -705,15 +745,17 @@ S7::method(as.geom, ob_segment) <- function(x, ...) {
 #' @noRd
 segment_label_line <- function(x) {
   turned <- x@label@angle
-  if (!all(x@label_sloped) || length(turned) == 0) {
+  sloped <- x@label@sloped %in% TRUE
+  if (!any(sloped) || length(turned) == 0) {
     return(NULL)
   }
   if (!S7::S7_inherits(turned, ob_angle)) {
     turned <- degree(turned)
   }
   off <- (turned@degree - (x@p2 - x@p1)@theta@degree) %% 180
-  # NA for a segment without a label, among others with one
-  slopes <- !is.na(off) & pmin(off, 180 - off) < 1e-6
+  # NA for a segment without a label, among others with one. A label whose
+  # angle was changed after its segment was made keeps that angle.
+  slopes <- rep_len(sloped, length(off)) & !is.na(off) & pmin(off, 180 - off) < 1e-6
   if (!any(slopes)) {
     return(NULL)
   }

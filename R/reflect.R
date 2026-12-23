@@ -194,9 +194,7 @@ S7::method(reflect, ob_segment) <- function(
   )
   x <- move_label(x, \(p) reflect(p, m_object(m)))
   # a sloped label lies along the reflected segment, upright
-  if (S7::S7_inherits(x@label, ob_label) && isTRUE(all(x@label_sloped))) {
-    x@label@angle <- upright_angle(reflect_angle(x@label@angle, m))
-  }
+  x <- turn_sloped_labels(x, \(a) reflect_angle(a, m))
   reflect_set(x, ...)
 }
 

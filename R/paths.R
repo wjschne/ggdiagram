@@ -50,7 +50,7 @@ path_props <- list(
   ),
   extra = list(
     label = label_or_character_or_angle,
-    label_sloped = S7::class_logical
+    label_sloped = pr_label_sloped
   ),
   styles = ob_style@properties[path_styles],
   # derived ----
@@ -367,6 +367,7 @@ ob_path <- S7::new_class(
     }
     # If there is one object but many labels, make multiple objects
     if (S7::S7_inherits(label, ob_label)) {
+      label <- fill_label_sloped(label, label_sloped)
       if (label@length > 1 && nrow(d) == 1) {
         d <- dplyr::mutate(d, k = label@length) |>
           tidyr::uncount(.data$k)
@@ -442,6 +443,10 @@ S7::method(as.geom, ob_path) <- function(x, ...) {
     aesthetics = label_end_aesthetics(x@aesthetics)
   )
   gc <- label_end_layers(gc, x)
+
+  if (S7::S7_inherits(x@label, ob_label) && length(unique(x@label_sloped)) > 1) {
+    return(list(gc, mixed_label_layers(x)))
+  }
 
   if (S7::S7_inherits(x@label, ob_label) && !all(x@label_sloped)) {
     return(list(gc, path_label_level(x)))
