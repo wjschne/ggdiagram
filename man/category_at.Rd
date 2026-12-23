@@ -19,7 +19,8 @@ a number for each category
 }
 \description{
 Points are numbers in ggdiagram, and the categories of an axis are at 1, 2,
-3, and so on. \code{category_at()} finds the number of a category in a plot, in
+3, and so on. (Bars or boxes set side by side in a category are to the left
+and right of its number.) \code{category_at()} finds the number of a category in a plot, in
 the order in which the plot shows them.
 }
 \examples{

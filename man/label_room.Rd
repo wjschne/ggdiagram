@@ -20,8 +20,11 @@ text. Adding \code{label_room()} widens the axes just enough for the boxes of th
 with \code{\link[=ggdiagram]{ggdiagram()}} make room for labels without it.
 }
 \details{
-Add it last: it measures the panel of the plot it is added to. The room is
-worked out for the size at which the plot is drawn. An axis with limits set
+Add it last: it measures the panel of the plot it is added to, so what is
+added later (e.g., a theme with larger text) is not counted. The room is
+worked out for the size at which the plot is drawn, as a figure of its own
+(not as a part of a larger figure, as with the patchwork package). Text set
+along a curve is not counted. An axis with limits set
 in the plot's coordinate system (e.g., \code{coord_cartesian(ylim = c(0, 40))})
 keeps them.
 }

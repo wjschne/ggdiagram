@@ -75,3 +75,33 @@ test_that("category_at() finds categories in the plot's order", {
   expect_error(category_at(scatter(), "a"), "no axis with categories")
   expect_error(ob_point("suv", 40), "category_at")
 })
+
+test_that("labels have room on log and reversed axes of ggdiagram()", {
+  skip_on_cran()
+  for (scale in list(ggplot2::scale_x_log10(), ggplot2::scale_x_reverse())) {
+    p <- ggdiagram() + ob_point(c(1, 1000), 1:2) + scale +
+      ob_label("A label at one thousand", ob_point(1000, 1.5))
+    grDevices::pdf(NULL, width = 5, height = 4)
+    b <- ggplot2::ggplot_build(p)
+    reach <- label_boxes_mm(list(p@layers[[2]]$data))
+    pp <- b$layout$panel_params[[1]]
+    x <- b$data[[2]]$x
+    # the coord's axes have one scale: at most the panel's width / its range
+    mm <- (5 * 25.4 - 2 * 5.5 / ggplot2::.pt) / diff(pp$x.range)
+    expect_lte(x + reach$right / mm, pp$x.range[2] + 1e-6)
+    expect_gte(x - reach$left / mm, pp$x.range[1] - 1e-6)
+    grDevices::dev.off()
+  }
+})
+
+test_that("label_room() works on axes of dates", {
+  skip_on_cran()
+  p <- ggplot2::ggplot(ggplot2::economics, ggplot2::aes(date, unemploy)) +
+    ggplot2::geom_line() +
+    ob_label("The latest month in the data", ob_point(16526, 13000))
+  # ggplot2 warns about numbers on an axis of dates
+  suppressWarnings({
+    expect_false(labels_fit(p))
+    expect_true(labels_fit(p + label_room()))
+  })
+})

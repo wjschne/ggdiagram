@@ -17,11 +17,14 @@
 * `ob_rectangle()` can have a different radius at each corner: `vertex_radius = c(northwest = 0.3, southeast = 0.3)`, or a side for both of its corners (`c(north = 0.3)`). Corners without a name are square.
 * Objects in an `ob_shape_list` can be replaced by `id` or position (e.g., `l["b"]@fill <- "red"`).
 * `ob_label()` gains `sloped`, so that some labels of a set of lines can slope with them while others are level: `connect(a, b, label = ob_label(c("yes", "no"), sloped = c(TRUE, FALSE)))`. When it is not set, the line's `label_sloped` decides, as before. `label_sloped` can also have a value for each line.
+* New `label_room()` makes room for labels in ordinary ggplot2 plots, where a label near the edge is cut off. Added last (e.g., `ggplot(mtcars, aes(wt, mpg)) + geom_point() + ob_label("The heaviest car", ob_point(5.424, 12)) + label_room()`), it widens the axes just enough for the labels' boxes. Plots made with `ggdiagram()` do this without it.
+* New `category_at()` finds where a category is on a plot's axis, so that objects can be placed there: `ob_point(category_at(p, "suv"), 28)`. `ob_point()` given text says to use it.
 
 ## Bug fixes
 
 * Objects can be added to plots that set their own aesthetics in `ggplot()`. Before, their layers looked for the plot's columns in their own data, so that `ggplot(mtcars, aes(wt, mpg)) + geom_point() + ob_circle(ob_point(3, 20))` failed with "object 'wt' not found", as most objects did when the plot also mapped `color`, `group`, or `size`. Objects are also no longer drawn in the keys of the plot's legends.
 * In plots whose axes differ in scale, as in most plots of data, sloped labels on segments and connectors follow their lines, and arrows from or to a label stop at the edge of its box. Before, both used the angle of the line in data units, so labels were tilted away from their lines and arrows could start inside the text. Diagrams made with `ggdiagram()`, whose axes have the same scale, look the same.
+* Labels can be drawn by `ggdiagram()` on an axis with a log, reversed, or other transformed scale. Before, a plot with a log axis could fail with "'from' must be a finite number", because the room for labels was worked out from values that had not been transformed.
 * `bind()` keeps labels with their objects when several unlabeled objects are bound with labeled ones. Before, unlabeled objects made together counted as one, so that a label could move to another object or be lost: in `bind(ob_segment(ob_point(0, 0:1), ob_point(4, 0:1)), ob_segment(ob_point(0, 2), ob_point(4, 2), label = "a"))`, the third segment had no label.
 * Paths, curves, and arcs bound together with both sloped and level labels draw each label its own way. Before, all were level.
 * Changing the `label_sloped` of a segment turns its label. Before, nothing changed.
@@ -53,6 +56,7 @@
 
 ## Documentation and internal changes
 
+* New article: [Annotating Data Plots](https://wjschne.github.io/ggdiagram/articles/data-plots.html), on adding labels, arrows, regions, brackets, and curves to ordinary ggplot2 plots.
 * New article, [A Guide for AI Assistants](https://wjschne.github.io/ggdiagram/articles/ai-guide.html): a short page to give an AI assistant that writes ggdiagram code, with how the package works, mistakes that are easy to make, and complete examples.
 * The `@point_at()` function of `ob_reuleaux()` works out edge points directly instead of intersecting a segment and a circle for each, so `stretch()` and `slant()` of a Reuleaux polygon, which use 360 of them, take a fraction of a second instead of about 25 s. The points are the same. A missing angle now gives a missing point, as for `ob_ngon()`, rather than an error.
 * The first drawing in a session is faster: the first arc made by `connect()` takes about 0.3 s instead of 3 s, and the first plot of two circles about 0.4 s instead of 0.9 s. S7 methods no longer store full copies of the classes in their signatures, which R had to load, and the installed package is smaller.

@@ -11,8 +11,11 @@
 #' [`ob_label`]s in the plot. If all of them fit, nothing changes. Plots made
 #' with [ggdiagram()] make room for labels without it.
 #'
-#' Add it last: it measures the panel of the plot it is added to. The room is
-#' worked out for the size at which the plot is drawn. An axis with limits set
+#' Add it last: it measures the panel of the plot it is added to, so what is
+#' added later (e.g., a theme with larger text) is not counted. The room is
+#' worked out for the size at which the plot is drawn, as a figure of its own
+#' (not as a part of a larger figure, as with the patchwork package). Text set
+#' along a curve is not counted. An axis with limits set
 #' in the plot's coordinate system (e.g., `coord_cartesian(ylim = c(0, 40))`)
 #' keeps them.
 #'
@@ -92,13 +95,6 @@ panel_size_mm <- function(plot) {
   )
 }
 
-#' Values as their scale changes them (e.g., their logs)
-#' @keywords internal
-#' @noRd
-on_scale <- function(scale, x) {
-  if (scale$is_discrete()) x else scale$get_transformation()$transform(x)
-}
-
 #' The range an axis shows, with the space around its data
 #' @keywords internal
 #' @noRd
@@ -163,7 +159,7 @@ label_room_view <- function(coord, scale_x, scale_y, params, pad) {
     }
     stats::setNames(s, c("x", "y"))
   }
-  boxes <- params$label_boxes
+  boxes <- boxes_on_scales(params$label_boxes, scale_x, scale_y)
   wraps <- !is.data.frame(boxes)
   free <- c(x = is.null(coord$limits$x), y = is.null(coord$limits$y))
   for (k in 1:30) {
@@ -175,9 +171,6 @@ label_room_view <- function(coord, scale_x, scale_y, params, pad) {
     } else {
       b <- boxes
     }
-    # the labels' points have not been through the scales yet
-    b$x <- on_scale(scale_x, b$x)
-    b$y <- on_scale(scale_y, b$y)
     new <- view
     for (a in names(which(free))) {
       # text wider than the panel cannot fit; it gets three quarters of it
@@ -213,7 +206,8 @@ label_room_view <- function(coord, scale_x, scale_y, params, pad) {
 #' Where a category is on a plot's axis
 #'
 #' Points are numbers in ggdiagram, and the categories of an axis are at 1, 2,
-#' 3, and so on. `category_at()` finds the number of a category in a plot, in
+#' 3, and so on. (Bars or boxes set side by side in a category are to the left
+#' and right of its number.) `category_at()` finds the number of a category in a plot, in
 #' the order in which the plot shows them.
 #'
 #' @param plot a ggplot2 plot with categories on an axis

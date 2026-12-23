@@ -1956,6 +1956,41 @@ label_room_limits <- function(x, y, boxes, ratio = 1, expand = 0.05,
   list(x = lim_x, y = lim_y)
 }
 
+#' Values as their scale changes them (e.g., their logs)
+#' @keywords internal
+#' @noRd
+on_scale <- function(scale, x) {
+  if (scale$is_discrete()) {
+    return(x)
+  }
+  change <- scale$get_transformation()
+  # numbers on an axis of dates or times are already what dates become
+  if (is.numeric(x) && change$name %in% c("date", "time", "hms")) x else change$transform(x)
+}
+
+#' Labels' boxes with their points as the scales change them
+#'
+#' A coord sees the data before it goes through the scales, but works with
+#' ranges that have been through them.
+#' @param boxes from label_boxes_mm()
+#' @keywords internal
+#' @noRd
+boxes_on_scales <- function(boxes, scale_x, scale_y) {
+  if (is.null(boxes)) {
+    return(NULL)
+  }
+  change <- function(b) {
+    b$x <- on_scale(scale_x, b$x)
+    b$y <- on_scale(scale_y, b$y)
+    b
+  }
+  if (is.data.frame(boxes)) {
+    change(boxes)
+  } else {
+    list(measure = boxes$measure, at = \(...) change(boxes$at(...)))
+  }
+}
+
 #' The coord ggdiagram() draws with: coord_equal(), with room for labels
 #' @keywords internal
 #' @noRd
@@ -1978,9 +2013,14 @@ CoordDiagram <- ggplot2::ggproto(
       room <- label_room_limits(
         scale_x$dimension(),
         scale_y$dimension(),
-        params$label_boxes,
+        boxes_on_scales(params$label_boxes, scale_x, scale_y),
         ratio = self$ratio
       )
+      # limits are given in the units of the data
+      if (!is.null(room)) {
+        room$x <- scale_x$get_transformation()$inverse(room$x)
+        room$y <- scale_y$get_transformation()$inverse(room$y)
+      }
     }
     if (is.null(room)) {
       return(parent$setup_panel_params(scale_x, scale_y, params))
