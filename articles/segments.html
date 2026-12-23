@@ -266,9 +266,29 @@ Figure 6: A segment with a label
 </div>
 </div>
 </div>
-<p><code><a href="../reference/ob_label.html">ob_label()</a></code> sets where the label goes along the segment (<code>position</code>) and how it looks:</p>
+<p>When segments are made together, <code><a href="../reference/ob_label.html">ob_label()</a></code> sets which labels slope:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">bp</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/ob_segment.html">ob_segment</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="op">-</span><span class="fl">3</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">2</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    label <span class="op">=</span> <span class="fu"><a href="../reference/ob_label.html">ob_label</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Sloped"</span>, <span class="st">"Level"</span><span class="op">)</span>, sloped <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">TRUE</span>, <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div id="fig-label-sloped" class="quarto-float quarto-figure quarto-figure-center" alt="Two parallel segments that rise to the right. The label of the lower one, &quot;Sloped&quot;, is tilted to match it, and the label of the upper one, &quot;Level&quot;, is horizontal.">
+<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-label-sloped-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="segments_files/figure-html/fig-label-sloped-1.png" alt="Two parallel segments that rise to the right. The label of the lower one, &quot;Sloped&quot;, is tilted to match it, and the label of the upper one, &quot;Level&quot;, is horizontal." width="576">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-label-sloped-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 7: Sloped and level labels
+</figcaption></figure>
+</div>
+</div>
+</div>
+<p><code><a href="../reference/ob_label.html">ob_label()</a></code> sets where the label goes along the segment (<code>position</code>) and how it looks:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bp</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/ob_segment.html">ob_segment</a></span><span class="op">(</span></span>
 <span>    <span class="va">p1</span>,</span>
@@ -287,14 +307,14 @@ Figure 6: A segment with a label
 <img src="segments_files/figure-html/fig-label2-1.png" alt="The segment from (-3, -1) to (3, 3), with a label in a light blue box a quarter of the way along it." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-label2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 7: A label a quarter of the way along a segment, in a colored box
+Figure 8: A label a quarter of the way along a segment, in a colored box
 </figcaption></figure>
 </div>
 </div>
 </div>
 <p>When several segments have labels, <code>@set_label_x()</code> and <code>@set_label_y()</code> move the labels along their segments so that they line up at the same <em>x</em> or <em>y</em>:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fan_labeled</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_segment.html">ob_segment</a></span><span class="op">(</span></span>
 <span>  p1 <span class="op">=</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="op">-</span><span class="fl">3</span>, <span class="fl">0</span><span class="op">)</span>,</span>
 <span>  p2 <span class="op">=</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">0</span>, <span class="op">-</span><span class="fl">3</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -309,7 +329,7 @@ Figure 7: A label a quarter of the way along a segment, in a colored box
 <img src="segments_files/figure-html/fig-labely-1.png" alt="Three segments fanning out from the left, each labeled where it crosses the same height, so the labels form a column." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-labely-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 8: Labels lined up at the same height
+Figure 9: Labels lined up at the same height
 </figcaption></figure>
 </div>
 </div>
@@ -318,7 +338,7 @@ Figure 8: Labels lined up at the same height
 </h2>
 <p>In geometry figures, equal hatch (tally) marks show which segments have the same length. <code>@hatch()</code> makes them: <code>k</code> is the number of marks, <code>height</code> their length, and <code>sep</code> the space between them:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tri</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">2</span>, <span class="fl">0</span>, <span class="fl">2</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">2</span>, <span class="fl">2.5</span>, <span class="op">-</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">sides</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_segment.html">ob_segment</a></span><span class="op">(</span><span class="va">tri</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span>, <span class="va">tri</span><span class="op">[</span><span class="fl">2</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span><span class="op">)</span></span>
 <span></span>
@@ -331,7 +351,7 @@ Figure 8: Labels lined up at the same height
 <img src="segments_files/figure-html/fig-hatch-1.png" alt="An isosceles triangle whose two equal sides each have two hatch marks across their middles." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-hatch-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 9: Two sides of a triangle marked as equal
+Figure 10: Two sides of a triangle marked as equal
 </figcaption></figure>
 </div>
 </div>
@@ -340,7 +360,7 @@ Figure 9: Two sides of a triangle marked as equal
 </h2>
 <p><code>gradient</code> makes a smooth color change from the fins of a segment to its head. It takes 2 or more colors, which are spread evenly along the segment (after resection). It needs a graphics device that supports gradients (e.g., ragg, svg, or pdf).</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">c1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"#2B748E"</span>, color <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span></span>
 <span><span class="va">c2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"#A41E35"</span>, color <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/place.html">place</a></span><span class="op">(</span><span class="va">c1</span>, where <span class="op">=</span> <span class="st">"right"</span>, sep <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
@@ -362,7 +382,7 @@ Figure 9: Two sides of a triangle marked as equal
 <img src="segments_files/figure-html/fig-gradient-1.png" alt="A dark blue circle on the left and a dark red circle on the right, joined by a thick arrow that changes from blue to red." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-gradient-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 10: An arrow between two circles that fades from one circle’s color to the other’s
+Figure 11: An arrow between two circles that fades from one circle’s color to the other’s
 </figcaption></figure>
 </div>
 </div>

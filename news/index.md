@@ -172,6 +172,12 @@
   square.
 - Objects in an `ob_shape_list` can be replaced by `id` or position
   (e.g., `l["b"]@fill <- "red"`).
+- [`ob_label()`](https://wjschne.github.io/ggdiagram/reference/ob_label.md)
+  gains `sloped`, so that some labels of a set of lines can slope with
+  them while others are level:
+  `connect(a, b, label = ob_label(c("yes", "no"), sloped = c(TRUE, FALSE)))`.
+  When it is not set, the line’s `label_sloped` decides, as before.
+  `label_sloped` can also have a value for each line.
 
 ### Bug fixes
 
@@ -190,6 +196,21 @@
   and arrows could start inside the text. Diagrams made with
   [`ggdiagram()`](https://wjschne.github.io/ggdiagram/reference/ggdiagram.md),
   whose axes have the same scale, look the same.
+- [`bind()`](https://wjschne.github.io/ggdiagram/reference/bind.md)
+  keeps labels with their objects when several unlabeled objects are
+  bound with labeled ones. Before, unlabeled objects made together
+  counted as one, so that a label could move to another object or be
+  lost: in
+  `bind(ob_segment(ob_point(0, 0:1), ob_point(4, 0:1)), ob_segment(ob_point(0, 2), ob_point(4, 2), label = "a"))`,
+  the third segment had no label.
+- Paths, curves, and arcs bound together with both sloped and level
+  labels draw each label its own way. Before, all were level.
+- Changing the `label_sloped` of a segment turns its label. Before,
+  nothing changed.
+- Labels with and without a fill can be made together (e.g.,
+  `ob_label(c("a", "b"), fill = c(NA, "white"))`). Before, they failed
+  with “Unknown colour name: fill”. As with other styles, `NA` among
+  other values means the default, which is white.
 - `bind(a, b)` binds both objects. Before, everything after the first
   was dropped without a message, and only a list worked
   (`bind(list(a, b))`, which still does). Named arguments still set

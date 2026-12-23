@@ -85,11 +85,18 @@
 <li>
 <code><a href="../reference/ob_rectangle.html">ob_rectangle()</a></code> can have a different radius at each corner: <code>vertex_radius = c(northwest = 0.3, southeast = 0.3)</code>, or a side for both of its corners (<code>c(north = 0.3)</code>). Corners without a name are square.</li>
 <li>Objects in an <code>ob_shape_list</code> can be replaced by <code>id</code> or position (e.g., <code>l["b"]@fill &lt;- "red"</code>).</li>
+<li>
+<code><a href="../reference/ob_label.html">ob_label()</a></code> gains <code>sloped</code>, so that some labels of a set of lines can slope with them while others are level: <code>connect(a, b, label = ob_label(c("yes", "no"), sloped = c(TRUE, FALSE)))</code>. When it is not set, the line’s <code>label_sloped</code> decides, as before. <code>label_sloped</code> can also have a value for each line.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
 <ul><li>Objects can be added to plots that set their own aesthetics in <code><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot()</a></code>. Before, their layers looked for the plot’s columns in their own data, so that <code>ggplot(mtcars, aes(wt, mpg)) + geom_point() + ob_circle(ob_point(3, 20))</code> failed with “object ‘wt’ not found”, as most objects did when the plot also mapped <code>color</code>, <code>group</code>, or <code>size</code>. Objects are also no longer drawn in the keys of the plot’s legends.</li>
 <li>In plots whose axes differ in scale, as in most plots of data, sloped labels on segments and connectors follow their lines, and arrows from or to a label stop at the edge of its box. Before, both used the angle of the line in data units, so labels were tilted away from their lines and arrows could start inside the text. Diagrams made with <code><a href="../reference/ggdiagram.html">ggdiagram()</a></code>, whose axes have the same scale, look the same.</li>
+<li>
+<code><a href="../reference/bind.html">bind()</a></code> keeps labels with their objects when several unlabeled objects are bound with labeled ones. Before, unlabeled objects made together counted as one, so that a label could move to another object or be lost: in <code>bind(ob_segment(ob_point(0, 0:1), ob_point(4, 0:1)), ob_segment(ob_point(0, 2), ob_point(4, 2), label = "a"))</code>, the third segment had no label.</li>
+<li>Paths, curves, and arcs bound together with both sloped and level labels draw each label its own way. Before, all were level.</li>
+<li>Changing the <code>label_sloped</code> of a segment turns its label. Before, nothing changed.</li>
+<li>Labels with and without a fill can be made together (e.g., <code>ob_label(c("a", "b"), fill = c(NA, "white"))</code>). Before, they failed with “Unknown colour name: fill”. As with other styles, <code>NA</code> among other values means the default, which is white.</li>
 <li>
 <code>bind(a, b)</code> binds both objects. Before, everything after the first was dropped without a message, and only a list worked (<code>bind(list(a, b))</code>, which still does). Named arguments still set properties (e.g., <code>bind(a, b, color = "red")</code>).</li>
 <li>The sloped label of a straight connector or segment that points left is no longer upside down. It is now above the line, as on one that points right.</li>

@@ -77,6 +77,7 @@
 <span>  angle <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
 <span>  plot_point <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  position <span class="op">=</span> <span class="fl">0.5</span>,</span>
+<span>  sloped <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/logical.html" class="external-link">logical</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
 <span>  spacing <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
 <span>  same_width <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  same_height <span class="op">=</span> <span class="cn">FALSE</span>,</span>
@@ -132,6 +133,10 @@
 
 <dt id="arg-position">position<a class="anchor" aria-label="anchor" href="#arg-position"></a></dt>
 <dd><p>position (0 to 1). Used to position a label on an <a href="ob_segment.html">ob_segment</a>, <a href="ob_arc.html">ob_arc</a>, <a href="ob_path.html">ob_path</a>, or <a href="ob_bezier.html">ob_bezier</a> that is not given a <code>center</code>. <code>NA</code> means the middle (0.5).</p></dd>
+
+
+<dt id="arg-sloped">sloped<a class="anchor" aria-label="anchor" href="#arg-sloped"></a></dt>
+<dd><p>If <code>TRUE</code>, the label of a line (an <a href="ob_segment.html">ob_segment</a>, <a href="ob_arc.html">ob_arc</a>, <a href="ob_path.html">ob_path</a>, <a href="ob_bezier.html">ob_bezier</a>, or <a href="ob_function.html">ob_function</a>) slopes with it; if <code>FALSE</code>, it is level. <code>NA</code>, or no value, leaves it to the line's <code>label_sloped</code>. It has no effect on other labels.</p></dd>
 
 
 <dt id="arg-spacing">spacing<a class="anchor" aria-label="anchor" href="#arg-spacing"></a></dt>

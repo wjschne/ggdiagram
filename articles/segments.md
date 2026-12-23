@@ -189,6 +189,27 @@ it.](segments_files/figure-html/fig-label-1.png)
 
 Figure 6: A segment with a label
 
+When segments are made together,
+[`ob_label()`](https://wjschne.github.io/ggdiagram/reference/ob_label.md)
+sets which labels slope:
+
+``` r
+
+bp +
+  ob_segment(
+    ob_point(-3, c(-2, 1)),
+    ob_point(3, c(0, 3)),
+    label = ob_label(c("Sloped", "Level"), sloped = c(TRUE, FALSE))
+  )
+```
+
+![Two parallel segments that rise to the right. The label of the lower
+one, "Sloped", is tilted to match it, and the label of the upper one,
+"Level", is
+horizontal.](segments_files/figure-html/fig-label-sloped-1.png)
+
+Figure 7: Sloped and level labels
+
 [`ob_label()`](https://wjschne.github.io/ggdiagram/reference/ob_label.md)
 sets where the label goes along the segment (`position`) and how it
 looks:
@@ -213,7 +234,7 @@ bp +
 a quarter of the way along
 it.](segments_files/figure-html/fig-label2-1.png)
 
-Figure 7: A label a quarter of the way along a segment, in a colored box
+Figure 8: A label a quarter of the way along a segment, in a colored box
 
 When several segments have labels, `@set_label_x()` and `@set_label_y()`
 move the labels along their segments so that they line up at the same
@@ -235,7 +256,7 @@ bp +
 crosses the same height, so the labels form a
 column.](segments_files/figure-html/fig-labely-1.png)
 
-Figure 8: Labels lined up at the same height
+Figure 9: Labels lined up at the same height
 
 ## Hatch marks
 
@@ -256,7 +277,7 @@ bp +
 ![An isosceles triangle whose two equal sides each have two hatch marks
 across their middles.](segments_files/figure-html/fig-hatch-1.png)
 
-Figure 9: Two sides of a triangle marked as equal
+Figure 10: Two sides of a triangle marked as equal
 
 ## Color gradients
 
@@ -288,7 +309,7 @@ ggdiagram() +
 joined by a thick arrow that changes from blue to
 red.](segments_files/figure-html/fig-gradient-1.png)
 
-Figure 10: An arrow between two circles that fades from one circle’s
+Figure 11: An arrow between two circles that fades from one circle’s
 color to the other’s
 
 Colors are mixed in the OKLab color space, which looks more even than

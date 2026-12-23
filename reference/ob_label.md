@@ -11,6 +11,7 @@ ob_label(
   angle = numeric(0),
   plot_point = FALSE,
   position = 0.5,
+  sloped = logical(0),
   spacing = numeric(0),
   same_width = FALSE,
   same_height = FALSE,
@@ -74,6 +75,18 @@ ob_label(
   or
   [ob_bezier](https://wjschne.github.io/ggdiagram/reference/ob_bezier.md)
   that is not given a `center`. `NA` means the middle (0.5).
+
+- sloped:
+
+  If `TRUE`, the label of a line (an
+  [ob_segment](https://wjschne.github.io/ggdiagram/reference/ob_segment.md),
+  [ob_arc](https://wjschne.github.io/ggdiagram/reference/ob_arc.md),
+  [ob_path](https://wjschne.github.io/ggdiagram/reference/ob_path.md),
+  [ob_bezier](https://wjschne.github.io/ggdiagram/reference/ob_bezier.md),
+  or
+  [ob_function](https://wjschne.github.io/ggdiagram/reference/ob_function.md))
+  slopes with it; if `FALSE`, it is level. `NA`, or no value, leaves it
+  to the line's `label_sloped`. It has no effect on other labels.
 
 - spacing:
 
