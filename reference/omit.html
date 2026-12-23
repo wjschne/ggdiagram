@@ -133,21 +133,19 @@ or the parameter table given to <code><a href="ob_path_diagram.html">ob_path_dia
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="st">"</span></span></span>
-<span class="r-in"><span><span class="st">visual  =~ x1 + x2 + x3</span></span></span>
-<span class="r-in"><span><span class="st">textual =~ x4 + x5 + x6</span></span></span>
+<span class="r-in"><span><span class="st">visual  =~ .8*x1 + .7*x2 + .6*x3</span></span></span>
+<span class="r-in"><span><span class="st">textual =~ .9*x4 + .8*x5</span></span></span>
+<span class="r-in"><span><span class="st">visual ~~ .5*textual</span></span></span>
 <span class="r-in"><span><span class="st">"</span></span></span>
-<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">lavaan</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lavaan/man/cfa.html" class="external-link">cfa</a></span><span class="op">(</span><span class="va">model</span>, data <span class="op">=</span> <span class="fu">lavaan</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/lavaan/man/HolzingerSwineford1939.html" class="external-link">HolzingerSwineford1939</a></span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">dg</span> <span class="op">&lt;-</span> <span class="fu"><a href="ob_path_diagram.html">ob_path_diagram</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">dg</span> <span class="op">&lt;-</span> <span class="fu"><a href="ob_path_diagram.html">ob_path_diagram</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># one covariance and one variance, by their ids</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_size <span class="op">=</span> <span class="fl">14</span><span class="op">)</span> <span class="op">+</span></span></span>
-<span class="r-in"><span>  <span class="fu">omit</span><span class="op">(</span><span class="va">dg</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"visual ~~ textual"</span>, <span class="st">"x1 ~~ x1"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="omit-1.svg" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="va">dg</span> <span class="op">&lt;-</span> <span class="fu">omit</span><span class="op">(</span><span class="va">dg</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"visual ~~ textual"</span>, <span class="st">"x1 ~~ x1"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># all variances of the observed variables</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_size <span class="op">=</span> <span class="fl">14</span><span class="op">)</span> <span class="op">+</span></span></span>
-<span class="r-in"><span>  <span class="fu">omit</span><span class="op">(</span><span class="va">dg</span>, <span class="st">"observed variances"</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="omit-2.svg" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="co"># all variances of the latent variables</span></span></span>
+<span class="r-in"><span><span class="va">dg</span> <span class="op">&lt;-</span> <span class="fu">omit</span><span class="op">(</span><span class="va">dg</span>, <span class="st">"latent variances"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_size <span class="op">=</span> <span class="fl">14</span><span class="op">)</span> <span class="op">+</span> <span class="va">dg</span></span></span>
+<span class="r-plt img"><img src="omit-1.svg" alt="" width="700" height="433"></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

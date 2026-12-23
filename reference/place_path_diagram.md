@@ -134,15 +134,13 @@ selection
 
 ``` r
 model <- "
-visual  =~ x1 + x2 + x3
-textual =~ x4 + x5 + x6
+visual =~ .8*x1 + .7*x2 + .6*x3
 "
-fit <- lavaan::cfa(model, data = lavaan::HolzingerSwineford1939)
 
 # put the indicators of visual in a column to its left: x2 first, then x1
 # and x3 above and below it (`from` as a formula of the diagram, `.x`,
 # refers to where the earlier step put x2)
-dg <- ob_path_diagram(fit) |>
+dg <- ob_path_diagram(model) |>
   place("x2", from = "visual", where = "left", sep = 2) |>
   place(c("x1", "x3"), from = ~ .x@observed["x2"],
         where = c("above", "below"), sep = 0.1)
@@ -151,5 +149,5 @@ ggdiagram(font_size = 14) + dg
 
 # nudge() moves variables by a distance; `with = "indicators"` carries
 # each latent variable's indicators along, e.g.,
-# nudge(dg, y = -2, id = "textual", with = "indicators")
+# nudge(dg, y = -2, id = "visual", with = "indicators")
 ```

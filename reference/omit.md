@@ -61,18 +61,16 @@ to change parts instead
 
 ``` r
 model <- "
-visual  =~ x1 + x2 + x3
-textual =~ x4 + x5 + x6
+visual  =~ .8*x1 + .7*x2 + .6*x3
+textual =~ .9*x4 + .8*x5
+visual ~~ .5*textual
 "
-fit <- lavaan::cfa(model, data = lavaan::HolzingerSwineford1939)
-dg <- ob_path_diagram(fit)
+dg <- ob_path_diagram(model)
 
 # one covariance and one variance, by their ids
-ggdiagram(font_size = 14) +
-  omit(dg, c("visual ~~ textual", "x1 ~~ x1"))
+dg <- omit(dg, c("visual ~~ textual", "x1 ~~ x1"))
 
-
-# all variances of the observed variables
-ggdiagram(font_size = 14) +
-  omit(dg, "observed variances")
+# all variances of the latent variables
+dg <- omit(dg, "latent variances")
+ggdiagram(font_size = 14) + dg
 ```

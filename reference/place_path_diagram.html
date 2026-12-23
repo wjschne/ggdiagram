@@ -214,15 +214,13 @@ selection</p></div>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="st">"</span></span></span>
-<span class="r-in"><span><span class="st">visual  =~ x1 + x2 + x3</span></span></span>
-<span class="r-in"><span><span class="st">textual =~ x4 + x5 + x6</span></span></span>
+<span class="r-in"><span><span class="st">visual =~ .8*x1 + .7*x2 + .6*x3</span></span></span>
 <span class="r-in"><span><span class="st">"</span></span></span>
-<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">lavaan</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lavaan/man/cfa.html" class="external-link">cfa</a></span><span class="op">(</span><span class="va">model</span>, data <span class="op">=</span> <span class="fu">lavaan</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/lavaan/man/HolzingerSwineford1939.html" class="external-link">HolzingerSwineford1939</a></span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># put the indicators of visual in a column to its left: x2 first, then x1</span></span></span>
 <span class="r-in"><span><span class="co"># and x3 above and below it (`from` as a formula of the diagram, `.x`,</span></span></span>
 <span class="r-in"><span><span class="co"># refers to where the earlier step put x2)</span></span></span>
-<span class="r-in"><span><span class="va">dg</span> <span class="op">&lt;-</span> <span class="fu"><a href="ob_path_diagram.html">ob_path_diagram</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span><span class="va">dg</span> <span class="op">&lt;-</span> <span class="fu"><a href="ob_path_diagram.html">ob_path_diagram</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="place.html">place</a></span><span class="op">(</span><span class="st">"x2"</span>, from <span class="op">=</span> <span class="st">"visual"</span>, where <span class="op">=</span> <span class="st">"left"</span>, sep <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="place.html">place</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x1"</span>, <span class="st">"x3"</span><span class="op">)</span>, from <span class="op">=</span> <span class="op">~</span> <span class="va">.x</span><span class="op">@</span><span class="va">observed</span><span class="op">[</span><span class="st">"x2"</span><span class="op">]</span>,</span></span>
 <span class="r-in"><span>        where <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"above"</span>, <span class="st">"below"</span><span class="op">)</span>, sep <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span></span></span>
@@ -231,7 +229,7 @@ selection</p></div>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># nudge() moves variables by a distance; `with = "indicators"` carries</span></span></span>
 <span class="r-in"><span><span class="co"># each latent variable's indicators along, e.g.,</span></span></span>
-<span class="r-in"><span><span class="co"># nudge(dg, y = -2, id = "textual", with = "indicators")</span></span></span>
+<span class="r-in"><span><span class="co"># nudge(dg, y = -2, id = "visual", with = "indicators")</span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

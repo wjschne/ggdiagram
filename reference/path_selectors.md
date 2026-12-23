@@ -157,17 +157,18 @@ for the other ways to choose parts
 
 ``` r
 model <- "
-visual  =~ x1 + x2 + x3 + x9
-speed   =~ x7 + x8 + x9
+visual =~ .8*x1 + .7*x2 + .3*x3
+speed  =~ .6*x3 + .8*x4
 "
-fit <- lavaan::cfa(model, data = lavaan::HolzingerSwineford1939)
-dg <- ob_path_diagram(fit)
+dg <- ob_path_diagram(model)
 dg <- restyle(dg, indicators_of("visual"), fill = "#DEEFEC")
-dg <- restyle(dg, loadings_of("speed"), color = "firebrick")
-# the cross-loading of x9 on whichever factor it loads on less
+# the cross-loading of x3 on whichever factor it loads on less
 dg <- restyle(dg, loadings_of(primary = FALSE), linetype = "dashed")
 # selectors chain: the labels of the loadings of speed
 dg <- restyle(dg, loadings_of("speed") |> labels_of(), fontface = "bold")
-dg <- restyle(dg, variances_of(residual = FALSE), color = "gray50")
 ggdiagram(font_size = 14) + dg
+
+
+# the variances of the latent variables, without the residual variances:
+# restyle(dg, variances_of(residual = FALSE), color = "gray50")
 ```
