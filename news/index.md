@@ -359,9 +359,19 @@
 - [`connect()`](https://wjschne.github.io/ggdiagram/reference/connect.md)
   with `from_offset` or `to_offset` between shapes now uses
   `label_sloped = FALSE`. Before, the label was always sloped.
+- [`midpoint()`](https://wjschne.github.io/ggdiagram/reference/midpoint.md)
+  of a path uses the style properties it is given (e.g.,
+  `midpoint(p, color = "blue")`), which it ignored, and finds the start
+  of a path whose first points are the same, which was `NA`.
 
 ### Documentation and internal changes
 
+- Labeled curved connectors, and
+  [`midpoint()`](https://wjschne.github.io/ggdiagram/reference/midpoint.md)
+  of paths, are several times faster. For example,
+  [`connect()`](https://wjschne.github.io/ggdiagram/reference/connect.md)
+  with `from_offset`, `to_offset`, and a `label` took about 1.5 seconds
+  and now takes less than 0.2.
 - New article: [Annotating Data
   Plots](https://wjschne.github.io/ggdiagram/articles/data-plots.html),
   on adding labels, arrows, regions, brackets, and curves to ordinary
