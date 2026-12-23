@@ -281,9 +281,10 @@ Functions about angles
 - [`intersection_angle()`](https://wjschne.github.io/ggdiagram/reference/intersection_angle.md)
   : Compute the angle of the intersection of two objects
 
-## Color, shading, patterns, and shadows
+## Color, shading, patterns, shadows, and marks
 
-Functions about colors, and the fills and shadows of shapes
+Functions about colors, and the fills and shadows of shapes, and the
+marks on lines
 
 - [`class_color()`](https://wjschne.github.io/ggdiagram/reference/class_color.md)
   : color class
@@ -301,6 +302,12 @@ Functions about colors, and the fills and shadows of shapes
   : Fill shapes with lines or dots
 - [`shadow_drop()`](https://wjschne.github.io/ggdiagram/reference/shadow_drop.md)
   : Draw a shadow under a shape
+- [`mark_ticks()`](https://wjschne.github.io/ggdiagram/reference/mark_ticks.md)
+  [`mark_slash()`](https://wjschne.github.io/ggdiagram/reference/mark_ticks.md)
+  [`mark_cross()`](https://wjschne.github.io/ggdiagram/reference/mark_ticks.md)
+  [`mark_chevron()`](https://wjschne.github.io/ggdiagram/reference/mark_ticks.md)
+  [`mark_dot()`](https://wjschne.github.io/ggdiagram/reference/mark_ticks.md)
+  : Marks on lines
 
 ## Labels
 

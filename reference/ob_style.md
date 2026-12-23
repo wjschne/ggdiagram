@@ -37,6 +37,7 @@ ob_style(
   linewidth_head = numeric(0),
   linewidth = numeric(0),
   linetype = numeric(0),
+  mark = list(),
   n = numeric(0),
   nudge_x = numeric(0),
   nudge_y = numeric(0),
@@ -223,6 +224,19 @@ ob_style(
 - linetype:
 
   type of lines
+
+- mark:
+
+  Marks drawn on a line, made with
+  [`mark_ticks()`](https://wjschne.github.io/ggdiagram/reference/mark_ticks.md),
+  [`mark_slash()`](https://wjschne.github.io/ggdiagram/reference/mark_ticks.md),
+  [`mark_cross()`](https://wjschne.github.io/ggdiagram/reference/mark_ticks.md),
+  [`mark_chevron()`](https://wjschne.github.io/ggdiagram/reference/mark_ticks.md),
+  or
+  [`mark_dot()`](https://wjschne.github.io/ggdiagram/reference/mark_ticks.md)
+  (or a list of them, one per object). The name of a mark (e.g.,
+  `"slash"`) makes that mark with its defaults. Used by segments, arcs,
+  paths, Bézier curves, and functions.
 
 - n:
 

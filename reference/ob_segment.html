@@ -95,6 +95,7 @@
 <span>  linewidth_fins <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
 <span>  linewidth_head <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
 <span>  linetype <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
+<span>  mark <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  resect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
 <span>  resect_fins <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
 <span>  resect_head <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
@@ -198,6 +199,10 @@
 <dd><p>type of lines</p></dd>
 
 
+<dt id="arg-mark">mark<a class="anchor" aria-label="anchor" href="#arg-mark"></a></dt>
+<dd><p>Marks drawn on a line, made with <code><a href="mark_ticks.html">mark_ticks()</a></code>, <code><a href="mark_ticks.html">mark_slash()</a></code>, <code><a href="mark_ticks.html">mark_cross()</a></code>, <code><a href="mark_ticks.html">mark_chevron()</a></code>, or <code><a href="mark_ticks.html">mark_dot()</a></code> (or a list of them, one per object). The name of a mark (e.g., <code>"slash"</code>) makes that mark with its defaults. Used by segments, arcs, paths, Bézier curves, and functions.</p></dd>
+
+
 <dt id="arg-resect">resect<a class="anchor" aria-label="anchor" href="#arg-resect"></a></dt>
 <dd><p>A numeric(1) denoting millimeters or <a href="https://rdrr.io/r/grid/unit.html" class="external-link">grid::unit</a> to shorten the arrow head and fins.</p></dd>
 
@@ -282,7 +287,7 @@ read, except those marked <em>Settable.</em></p>
 
 
 <dt><code>@hatch</code></dt>
-<dd><p>A function that puts hatch (tally) marks on segments. Often used to indicate which segments have the same length. The <code>k</code> parameter controls how many hatch marks to display. The <code>height</code> parameter is the length of each hatch mark (default 0.1), centered on the line. The <code>sep</code> parameter controls the separation between hatch marks when <code>k &gt; 2</code>. Additional parameters sent to <code>ob_segment</code>.</p></dd>
+<dd><p>A function that puts hatch (tally) marks on segments. Often used to indicate which segments have the same length. The <code>k</code> parameter controls how many hatch marks to display. The <code>height</code> parameter is the length of each hatch mark (default 0.1), centered on the line. The <code>sep</code> parameter controls the separation between hatch marks when <code>k &gt; 2</code>. Additional parameters sent to <code>ob_segment</code>. Marks made with the <code>mark</code> property (see <code><a href="mark_ticks.html">mark_ticks()</a></code>) stay with the line and keep their size and angle however the plot is scaled.</p></dd>
 
 
 <dt><code>@length</code></dt>

@@ -258,26 +258,66 @@ column.](segments_files/figure-html/fig-labely-1.png)
 
 Figure 9: Labels lined up at the same height
 
-## Hatch marks
+## Marks
 
-In geometry figures, equal hatch (tally) marks show which segments have
-the same length. `@hatch()` makes them: `k` is the number of marks,
-`height` their length, and `sep` the space between them:
+In geometry figures, sides with the same number of tick marks have the
+same length. The `mark` property draws marks on a line.
+[`mark_ticks()`](https://wjschne.github.io/ggdiagram/reference/mark_ticks.md)
+makes ticks: `k` is the number of ticks, `height` their length, and
+`sep` the space between them, in mm. Each segment can have its own mark:
 
 ``` r
 
-tri <- ob_point(c(-2, 0, 2), c(-2, 2.5, -2))
-sides <- ob_segment(tri[1:2], tri[2:3])
+kite <- ob_point(c(0, 1.5, 0, -1.5), c(2, 0.5, -2.5, 0.5))
 
 bp +
-  ob_segment(tri[c(1:3, 1)]) +
-  sides@hatch(k = 2, height = 0.4, sep = 0.15)
+  ob_segment(
+    kite,
+    kite[c(2:4, 1)],
+    mark = list(mark_ticks(1), mark_ticks(2), mark_ticks(2), mark_ticks(1))
+  )
 ```
 
-![An isosceles triangle whose two equal sides each have two hatch marks
-across their middles.](segments_files/figure-html/fig-hatch-1.png)
+![A kite whose two short upper sides each have one tick mark across
+their middles and whose two long lower sides each have
+two.](segments_files/figure-html/fig-ticks-1.png)
 
-Figure 10: Two sides of a triangle marked as equal
+Figure 10: Sides of a kite marked as equal
+
+There are also slashes, crosses, chevrons, and dots. `position` places
+them anywhere along the line, in as many places as you like. A mark with
+its defaults can be given by name (e.g., `mark = "slash"`):
+
+``` r
+
+bp +
+  ob_segment(
+    ob_point(-3, 2:-2),
+    ob_point(3, 2:-2),
+    arrow_head = arrowhead(),
+    mark = list(
+      mark_ticks(3),
+      mark_slash(),
+      mark_cross(color = "firebrick", linewidth = 1),
+      mark_chevron(2, position = c(0.25, 0.75)),
+      mark_dot(position = c(0.25, 0.5, 0.75))
+    )
+  )
+```
+
+![Five horizontal arrows. The first has three ticks in the middle, the
+second a slash, the third a red cross, the fourth pairs of chevrons at
+one quarter and three quarters of its length, and the fifth three
+dots.](segments_files/figure-html/fig-marks-1.png)
+
+Figure 11: Kinds of marks
+
+A mark belongs to its line, so it moves and turns with the line. Arcs,
+paths, Bézier curves, functions, and connectors take marks, too.
+
+`@hatch()` also makes tick marks on segments and arcs, as separate
+segments whose `height` and `sep` are in the units of the plot. Use it
+for marks that should grow with the diagram.
 
 ## Color gradients
 
@@ -309,7 +349,7 @@ ggdiagram() +
 joined by a thick arrow that changes from blue to
 red.](segments_files/figure-html/fig-gradient-1.png)
 
-Figure 11: An arrow between two circles that fades from one circle’s
+Figure 12: An arrow between two circles that fades from one circle’s
 color to the other’s
 
 Colors are mixed in the OKLab color space, which looks more even than

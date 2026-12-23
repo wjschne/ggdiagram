@@ -1,0 +1,50 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='525.00pt' height='324.47pt' viewBox='0 0 525.00 324.47'>
+<g class='svglite'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite text {
+      white-space: pre;
+    }
+    .svglite g.glyphgroup path {
+      fill: inherit;
+      stroke: none;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: none;'/>
+<defs>
+  <clipPath id='cpMC4wMHw1MjUuMDB8MC4wMHwzMjQuNDc='>
+    <rect x='0.00' y='0.00' width='525.00' height='324.47' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw1MjUuMDB8MC4wMHwzMjQuNDc=)'>
+</g>
+<defs>
+  <clipPath id='cpNDYuMTh8NDc4LjgyfDAuMDB8MzI0LjQ3'>
+    <rect x='46.18' y='0.00' width='432.63' height='324.47' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpNDYuMTh8NDc4LjgyfDAuMDB8MzI0LjQ3)'>
+<rect x='46.18' y='0.00' width='432.63' height='324.47' style='stroke-width: 0.00; stroke: none;' />
+</g>
+<g clip-path='url(#cpMC4wMHw1MjUuMDB8MC4wMHwzMjQuNDc=)'>
+<path d='M 262.95 15.04 L 262.50 14.75 L 262.06 14.45 L 65.40 309.43 L 66.29 310.02 Z' style='fill-rule: evenodd; fill: #000000; stroke-width: 0.53; stroke: none; stroke-linecap: butt;' />
+<path d='M 459.15 309.73 L 459.60 309.43 L 262.94 14.45 L 262.06 15.04 L 458.71 310.03 Z' style='fill-rule: evenodd; fill: #000000; stroke-width: 0.53; stroke: none; stroke-linecap: butt;' />
+<polyline points='166.77,166.01 159.69,161.29 ' style='stroke-width: 1.07; stroke-linecap: butt; stroke-linejoin: miter;' />
+<polyline points='168.66,163.18 161.58,158.46 ' style='stroke-width: 1.07; stroke-linecap: butt; stroke-linejoin: miter;' />
+<polyline points='356.34,163.18 363.42,158.46 ' style='stroke-width: 1.07; stroke-linecap: butt; stroke-linejoin: miter;' />
+<polyline points='358.23,166.01 365.31,161.29 ' style='stroke-width: 1.07; stroke-linecap: butt; stroke-linejoin: miter;' />
+<path d='M 447.99 312.96 L 448.03 312.95 L 448.07 312.94 L 448.13 312.92 L 448.19 312.89 L 448.26 312.86 L 448.34 312.82 L 448.42 312.78 L 448.52 312.74 L 448.63 312.69 L 448.74 312.63 L 448.87 312.58 L 449.00 312.51 L 449.15 312.45 L 449.30 312.38 L 449.46 312.31 L 449.63 312.24 L 449.81 312.16 L 450.00 312.08 L 450.20 312.01 L 450.40 311.92 L 450.61 311.84 L 450.83 311.76 L 451.06 311.68 L 451.29 311.59 L 451.53 311.51 L 451.78 311.43 L 452.03 311.35 L 452.28 311.26 L 452.54 311.18 L 452.80 311.10 L 453.07 311.03 L 453.33 310.95 L 453.60 310.87 L 453.87 310.80 L 454.14 310.73 L 454.41 310.66 L 454.67 310.60 L 454.94 310.53 L 455.20 310.47 L 455.46 310.41 L 455.72 310.36 L 455.97 310.30 L 456.21 310.25 L 456.45 310.21 L 456.69 310.16 L 456.91 310.12 L 457.13 310.08 L 457.34 310.04 L 457.54 310.01 L 457.73 309.98 L 457.91 309.95 L 458.08 309.92 L 458.24 309.90 L 458.39 309.88 L 458.52 309.86 L 458.65 309.84 L 458.76 309.82 L 458.85 309.80 L 458.94 309.79 L 459.01 309.78 L 459.06 309.76 L 459.11 309.75 L 459.14 309.74 L 459.15 309.73 L 459.15 309.72 L 459.14 309.71 L 459.11 309.70 L 459.06 309.69 L 459.01 309.67 L 458.94 309.66 L 458.85 309.65 L 458.76 309.63 L 458.65 309.61 L 458.52 309.60 L 458.39 309.58 L 458.24 309.55 L 458.08 309.53 L 457.91 309.50 L 457.73 309.47 L 457.54 309.44 L 457.34 309.41 L 457.13 309.37 L 456.91 309.33 L 456.69 309.29 L 456.45 309.25 L 456.21 309.20 L 455.97 309.15 L 455.72 309.09 L 455.46 309.04 L 455.20 308.98 L 454.94 308.92 L 454.67 308.86 L 454.41 308.79 L 454.14 308.72 L 453.87 308.65 L 453.60 308.58 L 453.33 308.50 L 453.07 308.43 L 452.80 308.35 L 452.54 308.27 L 452.28 308.19 L 452.03 308.11 L 451.78 308.02 L 451.53 307.94 L 451.29 307.86 L 451.06 307.77 L 450.83 307.69 L 450.61 307.61 L 450.40 307.53 L 450.20 307.45 L 450.00 307.37 L 449.81 307.29 L 449.63 307.21 L 449.46 307.14 L 449.30 307.07 L 449.15 307.00 L 449.00 306.94 L 448.87 306.88 L 448.74 306.82 L 448.63 306.76 L 448.52 306.71 L 448.42 306.67 L 448.34 306.63 L 448.26 306.59 L 448.19 306.56 L 448.13 306.54 L 448.07 306.52 L 448.03 306.50 L 447.99 306.49 L 447.97 306.49 L 447.94 306.49 L 447.93 306.50 L 447.92 306.52 L 447.92 306.54 L 447.93 306.57 L 447.94 306.60 L 447.95 306.64 L 447.97 306.69 L 448.00 306.75 L 448.03 306.81 L 448.06 306.87 L 448.09 306.95 L 448.13 307.03 L 448.17 307.11 L 448.21 307.20 L 448.25 307.30 L 448.29 307.40 L 448.33 307.51 L 448.37 307.62 L 448.41 307.74 L 448.45 307.86 L 448.49 307.99 L 448.53 308.12 L 448.56 308.25 L 448.59 308.39 L 448.62 308.53 L 448.65 308.67 L 448.67 308.82 L 448.69 308.97 L 448.71 309.12 L 448.72 309.19 L 65.85 309.19 L 65.85 310.26 L 448.72 310.26 L 448.71 310.34 L 448.69 310.49 L 448.67 310.63 L 448.65 310.78 L 448.62 310.92 L 448.59 311.06 L 448.56 311.20 L 448.53 311.34 L 448.49 311.47 L 448.45 311.59 L 448.41 311.71 L 448.37 311.83 L 448.33 311.94 L 448.29 312.05 L 448.25 312.15 L 448.21 312.25 L 448.17 312.34 L 448.13 312.43 L 448.09 312.50 L 448.06 312.58 L 448.03 312.64 L 448.00 312.71 L 447.97 312.76 L 447.95 312.81 L 447.94 312.85 L 447.93 312.88 L 447.92 312.91 L 447.92 312.93 L 447.93 312.95 L 447.94 312.96 L 447.97 312.96 Z' style='fill-rule: evenodd; fill: #000000; stroke-width: 0.53; stroke: none; stroke-linecap: butt;' />
+<polyline points='181.00,314.64 186.67,304.82 ' style='stroke-width: 1.07; stroke-linecap: butt; stroke-linejoin: miter;' />
+<polyline points='338.33,314.64 344.00,304.82 ' style='stroke-width: 1.07; stroke-linecap: butt; stroke-linejoin: miter;' />
+</g>
+</g>
+</svg>

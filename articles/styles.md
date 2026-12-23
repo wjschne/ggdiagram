@@ -28,8 +28,8 @@ s@aesthetics@style
 #>  [5] "color"            "distort"          "force_arrow"      "gradient"        
 #>  [9] "length_head"      "length_fins"      "lineend"          "linejoin"        
 #> [13] "linewidth"        "linewidth_fins"   "linewidth_head"   "linetype"        
-#> [17] "resect"           "resect_fins"      "resect_head"      "stroke_color"    
-#> [21] "stroke_width"
+#> [17] "mark"             "resect"           "resect_fins"      "resect_head"     
+#> [21] "stroke_color"     "stroke_width"
 ```
 
 Styles can be set in three ways: when the shape is made, by assigning a

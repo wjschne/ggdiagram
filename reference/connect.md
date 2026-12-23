@@ -326,7 +326,9 @@ a color gradient from the color of the `from` object to the color of the
 `color` is `NA`, or black if both are `NA`. The color of a label is the
 line around its box (`label.color`), or black: its `color` is its text,
 and its `fill` a background. If the two colors are identical, no
-gradient is used and the connector has that color.
+gradient is used and the connector has that color. The text of a label
+has the connector's color (that of the gradient at the label's
+`position`), unless the label has a `color` of its own.
 
 A connector from or to an
 [`ob_label`](https://wjschne.github.io/ggdiagram/reference/ob_label.md)

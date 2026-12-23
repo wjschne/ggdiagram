@@ -335,33 +335,64 @@ Figure 9: Labels lined up at the same height
 </div>
 </div>
 </div>
-</section><section class="section level2"><h2 id="hatch-marks">Hatch marks<a class="anchor" aria-label="anchor" href="#hatch-marks"></a>
+</section><section class="section level2"><h2 id="marks">Marks<a class="anchor" aria-label="anchor" href="#marks"></a>
 </h2>
-<p>In geometry figures, equal hatch (tally) marks show which segments have the same length. <code>@hatch()</code> makes them: <code>k</code> is the number of marks, <code>height</code> their length, and <code>sep</code> the space between them:</p>
+<p>In geometry figures, sides with the same number of tick marks have the same length. The <code>mark</code> property draws marks on a line. <code><a href="../reference/mark_ticks.html">mark_ticks()</a></code> makes ticks: <code>k</code> is the number of ticks, <code>height</code> their length, and <code>sep</code> the space between them, in mm. Each segment can have its own mark:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">tri</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">2</span>, <span class="fl">0</span>, <span class="fl">2</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">2</span>, <span class="fl">2.5</span>, <span class="op">-</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">sides</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_segment.html">ob_segment</a></span><span class="op">(</span><span class="va">tri</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span>, <span class="va">tri</span><span class="op">[</span><span class="fl">2</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">kite</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1.5</span>, <span class="fl">0</span>, <span class="op">-</span><span class="fl">1.5</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">0.5</span>, <span class="op">-</span><span class="fl">2.5</span>, <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">bp</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/ob_segment.html">ob_segment</a></span><span class="op">(</span><span class="va">tri</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="fl">1</span><span class="op">)</span><span class="op">]</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="va">sides</span><span class="op">@</span><span class="va">hatch</span><span class="op">(</span>k <span class="op">=</span> <span class="fl">2</span>, height <span class="op">=</span> <span class="fl">0.4</span>, sep <span class="op">=</span> <span class="fl">0.15</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu"><a href="../reference/ob_segment.html">ob_segment</a></span><span class="op">(</span></span>
+<span>    <span class="va">kite</span>,</span>
+<span>    <span class="va">kite</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span><span class="op">:</span><span class="fl">4</span>, <span class="fl">1</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>    mark <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="../reference/mark_ticks.html">mark_ticks</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span>, <span class="fu"><a href="../reference/mark_ticks.html">mark_ticks</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span>, <span class="fu"><a href="../reference/mark_ticks.html">mark_ticks</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span>, <span class="fu"><a href="../reference/mark_ticks.html">mark_ticks</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
-<div id="fig-hatch" class="quarto-float quarto-figure quarto-figure-center" alt="An isosceles triangle whose two equal sides each have two hatch marks across their middles.">
-<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-hatch-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="segments_files/figure-html/fig-hatch-1.png" alt="An isosceles triangle whose two equal sides each have two hatch marks across their middles." width="576">
+<div id="fig-ticks" class="quarto-float quarto-figure quarto-figure-center" alt="A kite whose two short upper sides each have one tick mark across their middles and whose two long lower sides each have two.">
+<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-ticks-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="segments_files/figure-html/fig-ticks-1.png" alt="A kite whose two short upper sides each have one tick mark across their middles and whose two long lower sides each have two." width="576">
 </div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-hatch-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 10: Two sides of a triangle marked as equal
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ticks-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 10: Sides of a kite marked as equal
 </figcaption></figure>
 </div>
 </div>
 </div>
+<p>There are also slashes, crosses, chevrons, and dots. <code>position</code> places them anywhere along the line, in as many places as you like. A mark with its defaults can be given by name (e.g., <code>mark = "slash"</code>):</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">bp</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/ob_segment.html">ob_segment</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="op">-</span><span class="fl">3</span>, <span class="fl">2</span><span class="op">:</span><span class="op">-</span><span class="fl">2</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">2</span><span class="op">:</span><span class="op">-</span><span class="fl">2</span><span class="op">)</span>,</span>
+<span>    arrow_head <span class="op">=</span> <span class="fu"><a href="../reference/arrowhead.html">arrowhead</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>    mark <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>      <span class="fu"><a href="../reference/mark_ticks.html">mark_ticks</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="../reference/mark_ticks.html">mark_slash</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="../reference/mark_ticks.html">mark_cross</a></span><span class="op">(</span>color <span class="op">=</span> <span class="st">"firebrick"</span>, linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="../reference/mark_ticks.html">mark_chevron</a></span><span class="op">(</span><span class="fl">2</span>, position <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.25</span>, <span class="fl">0.75</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="../reference/mark_ticks.html">mark_dot</a></span><span class="op">(</span>position <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.25</span>, <span class="fl">0.5</span>, <span class="fl">0.75</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="op">)</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div id="fig-marks" class="quarto-float quarto-figure quarto-figure-center" alt="Five horizontal arrows. The first has three ticks in the middle, the second a slash, the third a red cross, the fourth pairs of chevrons at one quarter and three quarters of its length, and the fifth three dots.">
+<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-marks-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="segments_files/figure-html/fig-marks-1.png" alt="Five horizontal arrows. The first has three ticks in the middle, the second a slash, the third a red cross, the fourth pairs of chevrons at one quarter and three quarters of its length, and the fifth three dots." width="576">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-marks-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 11: Kinds of marks
+</figcaption></figure>
+</div>
+</div>
+</div>
+<p>A mark belongs to its line, so it moves and turns with the line. Arcs, paths, Bézier curves, functions, and connectors take marks, too.</p>
+<p><code>@hatch()</code> also makes tick marks on segments and arcs, as separate segments whose <code>height</code> and <code>sep</code> are in the units of the plot. Use it for marks that should grow with the diagram.</p>
 </section><section class="section level2"><h2 id="color-gradients">Color gradients<a class="anchor" aria-label="anchor" href="#color-gradients"></a>
 </h2>
 <p><code>gradient</code> makes a smooth color change from the fins of a segment to its head. It takes 2 or more colors, which are spread evenly along the segment (after resection). It needs a graphics device that supports gradients (e.g., ragg, svg, or pdf).</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">c1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"#2B748E"</span>, color <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span></span>
 <span><span class="va">c2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"#A41E35"</span>, color <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/place.html">place</a></span><span class="op">(</span><span class="va">c1</span>, where <span class="op">=</span> <span class="st">"right"</span>, sep <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
@@ -383,7 +414,7 @@ Figure 10: Two sides of a triangle marked as equal
 <img src="segments_files/figure-html/fig-gradient-1.png" alt="A dark blue circle on the left and a dark red circle on the right, joined by a thick arrow that changes from blue to red." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-gradient-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 11: An arrow between two circles that fades from one circle’s color to the other’s
+Figure 12: An arrow between two circles that fades from one circle’s color to the other’s
 </figcaption></figure>
 </div>
 </div>
