@@ -1,11 +1,13 @@
-# Path diagrams from lavaan models
+# Path diagrams from lavaan and lme4 models
 
-Makes a path diagram of a lavaan model as ordinary ggdiagram objects:
-nodes for the observed and latent variables, paths for loadings and
-regressions, and variances and covariances, labeled with the estimates.
-Add it to a plot with `ggdiagram() + ob_path_diagram(fit)`. Its parts
-are ordinary ggdiagram objects, so they can be read and changed with `@`
-(e.g., `dg@paths@color <- "gray40"`, or
+Makes a path diagram of a lavaan model, or of a multilevel model fitted
+with [`lme4::lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html), as
+ordinary ggdiagram objects: nodes for the observed and latent variables,
+paths for loadings and regressions, and variances and covariances,
+labeled with the estimates. Add it to a plot with
+`ggdiagram() + ob_path_diagram(fit)`. Its parts are ordinary ggdiagram
+objects, so they can be read and changed with `@` (e.g.,
+`dg@paths@color <- "gray40"`, or
 `dg@latent["speed"]@fill <- "firebrick"`). Moving a node (e.g., with
 [`place()`](https://wjschne.github.io/ggdiagram/reference/place.md), or
 by setting its `@center`) redraws the paths, variances, covariances,
@@ -49,12 +51,14 @@ ob_path_diagram(
 
 - model:
 
-  a lavaan fit object, lavaan model syntax, or a lavaan parameter table.
-  Estimates are shown only when it has them: a fit, a table with
-  estimate columns, or syntax with coefficients. Syntax whose loadings,
-  regressions, and covariances all have coefficients from -1 to 1 (e.g.,
-  `"F =~ .7*x1 + .8*x2"`) is taken as a standardized model and completed
-  with
+  a lavaan fit object, lavaan model syntax, a lavaan parameter table, or
+  a multilevel model fitted with
+  [`lme4::lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) (see the
+  section below). Estimates are shown only when it has them: a fit, a
+  table with estimate columns, or syntax with coefficients. Syntax whose
+  loadings, regressions, and covariances all have coefficients from -1
+  to 1 (e.g., `"F =~ .7*x1 + .8*x2"`) is taken as a standardized model
+  and completed with
   [`simstandard::model_complete()`](https://rdrr.io/pkg/simstandard/man/model_complete.html),
   which adds the residual variances, unless the syntax sets variances
   itself; other coefficients in syntax are shown as given.
@@ -235,9 +239,47 @@ together.
 Intercepts (`~1`) are drawn as triangles labeled `1`, each with a path
 to its variable, beside the variable's variance (see `intercepts`).
 
-Models with several groups or levels, composites (`<~`), or feedback
-loops are not supported yet. Thresholds (`|`) and defined parameters
-(`:=`) are not drawn.
+Lavaan models with several groups or levels, composites (`<~`), or
+feedback loops are not supported yet. Thresholds (`|`) and defined
+parameters (`:=`) are not drawn.
+
+## Multilevel models
+
+A model fitted with
+[`lme4::lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) is drawn in the
+style of Curran and Bauer (2007). The level-1 predictors are on the
+left, the outcome is on the right, and the level-2 predictors (those
+with one value in each group) are on top. The triangles `1_1` and `1_2`
+are the intercepts of the two levels. Each intercept or slope that
+varies among groups, or depends on a level-2 predictor, is a circle on
+its path, with its random effect as an error node. An interaction of
+predictors from different levels (e.g., `x:w`) is a path from the
+level-2 predictor to the slope of the other one (`"b_x ~ w"`).
+
+For example:
+
+    fit <- lme4::lmer(Reaction ~ Days + (Days | Subject), lme4::sleepstudy)
+    ggdiagram() + ob_path_diagram(fit, estimates = "symbols")
+
+Coefficients have ids such as `"b_x"` and `"b_intercept"`. They are the
+`latent` nodes, and stay on their paths when other variables move. One
+that is moved itself stays where it is put.
+
+For these models, `estimates` is `"est"` (the default), `"symbols"`
+(Greek letters, such as the \\\gamma\_{01}\\ of a path), or `"none"`,
+and `residuals` is `"error"` (the default) or `"none"`. Variances and
+covariances are shown, not standard deviations and correlations.
+`node_sep` is the distance between the rows of level-1 predictors, and
+`layer_sep` the distance from them to the outcome. The diagram always
+runs to the right with its intercepts, and has no significance stars.
+Models with more than one grouping variable, or more than one set of
+random effects (e.g., `(x || group)`), are not supported yet.
+
+## References
+
+Curran, P. J., & Bauer, D. J. (2007). Building path diagrams for
+multilevel models. *Psychological Methods*, *12*(3), 283–297.
+[doi:10.1037/1082-989X.12.3.283](https://doi.org/10.1037/1082-989X.12.3.283)
 
 ## See also
 
@@ -319,7 +361,8 @@ for the nodes; and
 
   A tibble with each variable's name (`id`), `type` (`"observed"` or
   `"latent"`), and `role` (`"indicator"`, `"factor"`, `"outcome"`,
-  `"predictor"`, or `"other"`)
+  `"predictor"`, or `"other"`). A multilevel model also has the type and
+  role `"intercept"` and the role `"coefficient"`.
 
 - `@shares`:
 

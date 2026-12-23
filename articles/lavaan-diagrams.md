@@ -161,7 +161,7 @@ to Z.](lavaan-diagrams_files/figure-html/fig-sem-1.png)
 
 Figure 3: A structural equation model, as drawn by default
 
-[Figure 11](#fig-sem-straight), below, rearranges this model so that
+[Figure 13](#fig-sem-straight), below, rearranges this model so that
 every path is straight.
 
 ### Path models
@@ -256,6 +256,78 @@ The intercept triangles are made by
 [`ob_intercept()`](https://wjschne.github.io/ggdiagram/reference/ob_intercept.md),
 and can be styled with the `intercept` argument, as the nodes are.
 
+### Multilevel models
+
+[`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
+also draws multilevel models fitted with `lmer()` from the lme4 package,
+in the style of [Curran and Bauer
+(2007)](https://doi.org/10.1037/1082-989X.12.3.283). Suppose that
+students are in classrooms, and that the effect of a student’s effort on
+reading differs among classrooms, partly because class sizes differ:
+
+``` r
+
+set.seed(20)
+n_classes <- 40
+n_students <- 12
+class <- rep(1:n_classes, each = n_students)
+size <- rnorm(n_classes)[class]
+effort <- rnorm(n_classes * n_students)
+age <- rnorm(n_classes * n_students)
+intercept <- 5 - 0.4 * size + rnorm(n_classes, sd = 0.8)[class]
+slope <- 0.6 - 0.3 * size + rnorm(n_classes, sd = 0.5)[class]
+reading <- intercept + slope * effort + 0.2 * age +
+  rnorm(n_classes * n_students)
+
+fit_multilevel <- lme4::lmer(
+  reading ~ effort * size + age + (effort | class)
+)
+
+ggdiagram(font_family = my_font, font_size = 14) +
+  ob_path_diagram(fit_multilevel, estimates = "symbols")
+```
+
+![Student effort and age point to reading. Circles for the intercept and
+the slope of effort sit on their paths, each with a random effect, and
+class size points to both
+circles.](lavaan-diagrams_files/figure-html/fig-multilevel-1.png)
+
+Figure 6: A multilevel model with a random slope and a cross-level
+interaction
+
+The level-1 predictors are on the left and the level-2 predictors, which
+have one value in each classroom, are on top. You do not say which is
+which:
+[`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
+finds out from the data. Each coefficient that varies among classrooms
+is a circle on its path, with its random effect beside it. The
+interaction `effort:size` is the path from class size to the slope of
+effort. The slope of age is the same in every classroom, so its path has
+a label and no circle.
+
+By default, the labels are estimates. The rest of this article applies
+to these diagrams, too: the coefficients are the diagram’s `"latent"`
+nodes, with names such as `"b_effort"` and `"b_intercept"`, and they
+stay on their paths when variables move.
+
+``` r
+
+ggdiagram(font_family = my_font, font_size = 14) +
+  ob_path_diagram(
+    fit_multilevel,
+    labels = c(size = "Class<br>Size", effort = "Effort", age = "Age", reading = "Reading")
+  ) |>
+  restyle("latent", fill = "dodgerblue1") |>
+  restyle(paths_from("size"), color = "orchid4") |>
+  nudge(1, 0, id = "size")
+```
+
+![The multilevel diagram with estimates as labels, gold circles for the
+coefficients, and blue paths from class
+size.](lavaan-diagrams_files/figure-html/fig-multilevel-styled-1.png)
+
+Figure 7: The same model with its estimates, restyled
+
 ### Models written as syntax
 
 [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
@@ -288,7 +360,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 indicators; the paths are labeled with the names of their parameters,
 with subscripts.](lavaan-diagrams_files/figure-html/fig-syntax-1.png)
 
-Figure 6: A model drawn from its syntax, with its parameters named
+Figure 8: A model drawn from its syntax, with its parameters named
 
 Other coefficients (e.g., values above 1) label their paths as given,
 without completing the model.
@@ -333,7 +405,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 small error node below it, and the estimates have significance
 stars.](lavaan-diagrams_files/figure-html/fig-errors-1.png)
 
-Figure 7: Unstandardized estimates with stars, and error nodes
+Figure 9: Unstandardized estimates with stars, and error nodes
 
 ### Spacing
 
@@ -396,7 +468,7 @@ ggdiagram() +
 
 ![](lavaan-diagrams_files/figure-html/fig-spacing-1.png)
 
-Figure 8: Layout spacing
+Figure 10: Layout spacing
 
 ### Labels
 
@@ -407,7 +479,7 @@ the labels, such as
 or
 [`replace_greek_text()`](https://wjschne.github.io/ggdiagram/reference/replace_greek_text.md).
 `path_labels` does the same for the labels of paths, variances, and
-covariances (as in [Figure 6](#fig-syntax)). Labels can use markdown and
+covariances (as in [Figure 8](#fig-syntax)). Labels can use markdown and
 HTML, as in all ggdiagram labels.
 
 ``` r
@@ -433,7 +505,7 @@ ggdiagram(font_family = my_font, font_size = 18) +
 regression path from xi 1 to eta
 1.](lavaan-diagrams_files/figure-html/fig-greek-1.png)
 
-Figure 9: Greek letters and subscripts from the names of variables
+Figure 11: Greek letters and subscripts from the names of variables
 
 ### Shapes for each role
 
@@ -494,7 +566,7 @@ ggdiagram(font_family = my_font, font_size = 11) +
 above light teal boxes for their
 indicators.](lavaan-diagrams_files/figure-html/fig-style-1.png)
 
-Figure 10: Node labels and styles for each role
+Figure 12: Node labels and styles for each role
 
 ## Styling a diagram in one chain
 
@@ -562,7 +634,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 row above their
 indicators.](lavaan-diagrams_files/figure-html/fig-sem-straight-1.png)
 
-Figure 11: The structural equation model, rearranged so that all paths
+Figure 13: The structural equation model, rearranged so that all paths
 are straight
 
 Several variables can be moved at once, each beside its own `from`, with
@@ -602,7 +674,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 at the lower left and lower right with their indicators below
 them.](lavaan-diagrams_files/figure-html/fig-place-1.png)
 
-Figure 12: The latent variables arranged in a circle
+Figure 14: The latent variables arranged in a circle
 
 ### Restyling parts
 
@@ -632,7 +704,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 indicators shaded, and taller variance loops on the latent
 variables.](lavaan-diagrams_files/figure-html/fig-restyle-1.png)
 
-Figure 13: Looser variances on the latent variables, and one factor’s
+Figure 15: Looser variances on the latent variables, and one factor’s
 loadings and indicators highlighted
 
 A vector of values gives each chosen part its own. Colors made with
@@ -658,7 +730,7 @@ in blue; each factor's node is a light tint of its color, and its label
 and loadings are darker
 shades.](lavaan-diagrams_files/figure-html/fig-colors-1.png)
 
-Figure 14: One color for each factor, on its node, label, and loadings
+Figure 16: One color for each factor, on its node, label, and loadings
 
 The ends of a path or covariance can be set at an anchor of its node
 with `from` and `to`: a named point (e.g., `to = "north"`) or an angle
@@ -666,7 +738,7 @@ with `from` and `to`: a named point (e.g., `to = "north"`) or an angle
 
 ### Restyling each group of parts
 
-In [Figure 14](#fig-colors), the loadings of each factor took one
+In [Figure 16](#fig-colors), the loadings of each factor took one
 [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
 call each.
 [`restyle_each()`](https://wjschne.github.io/ggdiagram/reference/restyle_each.md)
@@ -691,7 +763,7 @@ in blue; each factor's node is a light tint of its color, and its label
 and loadings are in its
 color.](lavaan-diagrams_files/figure-html/fig-each-1.png)
 
-Figure 15: Each factor, its label, and its loadings in its own color,
+Figure 17: Each factor, its label, and its loadings in its own color,
 with one call
 
 The set can also be a style with an `id` for each item, made with
@@ -744,7 +816,7 @@ variances are in that color, and each covariance changes color from one
 factor's color to the
 other's.](lavaan-diagrams_files/figure-html/fig-each-style-1.png)
 
-Figure 16: Each factor and its indicators styled from a set of named
+Figure 18: Each factor and its indicators styled from a set of named
 styles, the labels of its paths in the color of its node, and
 covariances fading between the colors of the factors they join
 
@@ -777,7 +849,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 thirds of the way down their
 paths.](lavaan-diagrams_files/figure-html/fig-align-1.png)
 
-Figure 17: Loading labels lined up nearer the indicators
+Figure 19: Loading labels lined up nearer the indicators
 
 ### Showing explained variance
 
@@ -797,7 +869,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 for the variance
 explained.](lavaan-diagrams_files/figure-html/fig-r2-1.png)
 
-Figure 18: Explained variance in the hierarchical model
+Figure 20: Explained variance in the hierarchical model
 
 With `by = "origin"`, the explained variance is traced back to the
 variables where it began, in their colors. Here each indicator has a
@@ -817,7 +889,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 colored parts for g and for its own
 factor.](lavaan-diagrams_files/figure-html/fig-origin-1.png)
 
-Figure 19: Where the variance of each variable began
+Figure 21: Where the variance of each variable began
 
 When the variables where variance began are correlated, some of the
 explained variance belongs to no one of them. It is drawn as a gray,
@@ -861,7 +933,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 variances on the
 indicators.](lavaan-diagrams_files/figure-html/fig-omit-1.png)
 
-Figure 20: The factor model without its covariances and residual
+Figure 22: The factor model without its covariances and residual
 variances
 
 ## Adding other objects
@@ -894,7 +966,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 indicators; a brace under the Speed indicators is labeled Speeded
 tests.](lavaan-diagrams_files/figure-html/fig-combine-1.png)
 
-Figure 21: A path diagram with a brace
+Figure 23: A path diagram with a brace
 
 A rectangle (or ellipse) can be drawn around a group of nodes with
 `fit`. Here a shaded, rounded box frames the indicators of `Textual`.
@@ -923,7 +995,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 Textual indicators, labeled Verbal tests below
 it.](lavaan-diagrams_files/figure-html/fig-fitnodes-1.png)
 
-Figure 22: A path diagram with the indicators of one factor framed
+Figure 24: A path diagram with the indicators of one factor framed
 
 ## A complete example
 
@@ -1002,7 +1074,7 @@ Speed, each above its tests with descriptive names; each factor's
 loadings are drawn in its
 color.](lavaan-diagrams_files/figure-html/fig-complete-1.png)
 
-Figure 23: A hierarchical model of cognitive abilities, styled in one
+Figure 25: A hierarchical model of cognitive abilities, styled in one
 chain
 
 ## Under the hood
@@ -1054,7 +1126,7 @@ ggdiagram(font_family = my_font, font_size = 16) + dg
 red, and the other loadings in light
 gray.](lavaan-diagrams_files/figure-html/fig-edit-1.png)
 
-Figure 24: One factor highlighted by changing the diagram’s properties
+Figure 26: One factor highlighted by changing the diagram’s properties
 
 Changes made with `@` are not kept when parts are redrawn (e.g., by
 [`place()`](https://wjschne.github.io/ggdiagram/reference/place.md)), so
@@ -1069,11 +1141,14 @@ does.
 ## Current limits
 
 [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
-draws models with one group and one level. It stops with a clear message
-for models with several groups or levels, composites (`<~`), or feedback
-loops, and it does not draw thresholds or defined parameters. Intercepts
-are drawn when they are written in the model syntax (or with
-`intercepts = TRUE`).
+draws lavaan models with one group and one level, and lme4 models with
+one grouping variable and one set of random effects. With three or more
+random slopes, the covariances of the random effects crowd each other;
+[`omit()`](https://wjschne.github.io/ggdiagram/reference/omit.md) can
+remove some of them. It stops with a clear message for models with
+several groups or levels, composites (`<~`), or feedback loops, and it
+does not draw thresholds or defined parameters. Intercepts are drawn
+when they are written in the model syntax (or with `intercepts = TRUE`).
 
 In large models, labels of neighboring paths can crowd each other. More
 room (`node_sep` and `layer_sep`), labels lined up farther along their

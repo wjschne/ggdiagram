@@ -152,7 +152,7 @@ Functions for drawing causal diagrams, flowcharts, and other graphs
 Functions for drawing and changing path diagrams of lavaan models
 
 - [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
-  : Path diagrams from lavaan models
+  : Path diagrams from lavaan and lme4 models
 - [`place()`](https://wjschne.github.io/ggdiagram/reference/place_path_diagram.md)
   [`nudge()`](https://wjschne.github.io/ggdiagram/reference/place_path_diagram.md)
   : Move variables in a path diagram

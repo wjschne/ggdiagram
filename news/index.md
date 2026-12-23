@@ -229,6 +229,21 @@
   variable, in the colors of those variables. The parts follow nodes
   that are moved, resized, or restyled later, and the numbers are in the
   diagram’s `@shares`.
+- [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
+  also draws multilevel models fitted with
+  [`lme4::lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html), in the style
+  of Curran and Bauer (2007):
+  `ob_path_diagram(lme4::lmer(Reaction ~ Days + (Days | Subject), lme4::sleepstudy))`.
+  Intercepts and slopes that vary among groups are circles on their
+  paths, with their random effects beside them, and level-2 predictors
+  have paths to the intercepts and slopes they explain. The labels are
+  estimates or, with `estimates = "symbols"`, Greek letters.
+  [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md),
+  [`place()`](https://wjschne.github.io/ggdiagram/reference/place.md),
+  and [`omit()`](https://wjschne.github.io/ggdiagram/reference/omit.md)
+  work on these diagrams, and coefficients stay on their paths when
+  variables move. Models with one grouping variable and one set of
+  random effects are supported.
 - The label of a segment, arc, path, Bezier curve, function, or
   connector has the color of its line, unless the label has a `color` of
   its own. On a line with a gradient, it is the gradient’s color where
@@ -462,6 +477,7 @@
 
 - ggdiagram now imports polyclip, which draws the rounded corners.
   ggforce already required it, so nothing new is installed.
+- lme4 is now suggested. It is needed only to draw multilevel models.
 - ragg is now suggested.
   [`check_diagram()`](https://wjschne.github.io/ggdiagram/reference/check_diagram.md)
   measures text with it when it is installed.
