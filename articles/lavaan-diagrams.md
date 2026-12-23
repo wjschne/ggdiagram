@@ -322,8 +322,8 @@ ggdiagram(font_family = my_font, font_size = 14) +
   nudge(1, 0, id = "size")
 ```
 
-![The multilevel diagram with estimates as labels, gold circles for the
-coefficients, and blue paths from class
+![The multilevel diagram with estimates as labels, blue circles for the
+coefficients, and purple paths from class
 size.](lavaan-diagrams_files/figure-html/fig-multilevel-styled-1.png)
 
 Figure 7: The same model with its estimates, restyled
