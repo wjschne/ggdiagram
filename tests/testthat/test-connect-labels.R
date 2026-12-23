@@ -270,3 +270,49 @@ test_that("labels take the color of a connector's gradient where they are", {
     c(at(0.5), gradient_colours_at(c("#0000FF", "#00FF00"), c(0, 1), 0.5))
   )
 })
+
+test_that("labels have the color of their line, unless they have their own", {
+  p <- ob_point(0:2, c(0, 1, 0))
+  g <- c("#0000FF", "#FF0000")
+  at <- \(p) gradient_colours_at(g, c(0, 1), p)
+  color <- \(o) as.character(o@label@color)
+  lines <- list(
+    \(...) ob_segment(ob_point(0, 0), ob_point(4, 0), ...),
+    \(...) ob_arc(radius = 1, start = degree(0), end = degree(90), ...),
+    \(...) ob_path(p, ...),
+    \(...) ob_bezier(p, ...),
+    \(...) ob_function(sin, xlim = c(0, 3), ...)
+  )
+  for (f in lines) {
+    expect_equal(color(f(label = "x", color = "red")), "red")
+    expect_equal(color(f(label = ob_label("x"), color = "red")), "red")
+    expect_equal(color(f(label = "x", gradient = g)), at(0.5))
+    expect_equal(color(f(label = ob_label("x", position = 0.2), gradient = g)), at(0.2))
+    expect_equal(color(f(label = ob_label("x", color = "purple"), gradient = g)), "purple")
+  }
+  # some with a gradient, and some with a color of their own
+  s <- ob_segment(
+    ob_point(0, 0:2),
+    ob_point(4, 0:2),
+    label = ob_label(c("a", "b", "c"), color = c(NA, NA, "purple")),
+    gradient = list(g, character(0), g),
+    color = "green"
+  )
+  expect_equal(color(s), c(at(0.5), "green", "purple"))
+  # a connector's color from the shapes it joins
+  a <- ob_circle(color = NA, fill = "blue")
+  b <- ob_circle(ob_point(6, 0), color = NA, fill = "blue")
+  expect_equal(color(connect(a, b, label = "x")), "blue")
+  expect_equal(color(connect(a, b, label = "x", arc_bend = 0.5)), "blue")
+  # covariances, between shapes and between points
+  d <- ob_circle(ob_point(6, 0), color = NA, fill = "red")
+  half <- gradient_colours_at(c("blue", "red"), c(0, 1), 0.5)
+  expect_equal(color(ob_covariance(a, d, label = "x")), half)
+  expect_equal(color(ob_covariance(a, d, label = "x", arc_bend = 0.5)), half)
+  expect_equal(color(ob_covariance(a, d, label = "x", color = "green")), "green")
+  p2 <- ob_point(c(0, 4), 0, color = c("blue", "red"))
+  expect_equal(color(ob_covariance(p2[1], p2[2], label = "x")), half)
+  # not the outline of a wedge
+  w <- ob_wedge(radius = 1, start = degree(0), end = degree(90), label = "x", color = "red")
+  expect_length(color(w), 0)
+})

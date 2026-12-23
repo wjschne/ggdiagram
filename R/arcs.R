@@ -663,6 +663,7 @@ ob_arc <- S7::new_class(
       ) +
       ob_style(...)
 
+    own_color <- label_own_color(label)
     if (length(label) > 0) {
       if (is.character(label) || S7::S7_inherits(label, ob_angle)) {
         label <- ob_label(label = label)
@@ -694,6 +695,17 @@ ob_arc <- S7::new_class(
         d <- dplyr::mutate(d, k = label@length) |>
           tidyr::uncount(.data$k)
       }
+    }
+
+    # the label of a wedge is on a filled shape, not on a line
+    if (identical(type, "arc")) {
+      label <- label_line_color(
+        label,
+        own_color,
+        d[["color"]],
+        d[["gradient"]],
+        nrow(d)
+      )
     }
 
     center <- set_props(center, x = d$x, y = d$y)

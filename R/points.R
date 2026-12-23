@@ -862,7 +862,7 @@ S7::method(ob_covariance, list(ob_point, ob_point)) <- function(
     !!!dots
   ))
   # colored from x to y unless a color is given, as arcs are by connect()
-  connect_default_gradient(
+  s <- connect_default_gradient(
     s,
     x,
     y,
@@ -870,6 +870,7 @@ S7::method(ob_covariance, list(ob_point, ob_point)) <- function(
     style = style,
     dots = dots
   )
+  connect_label_color(s, l)
 }
 
 S7::method(unique, ob_point) <- function(x, incomparables = FALSE, ...) {

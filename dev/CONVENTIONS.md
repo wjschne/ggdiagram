@@ -377,6 +377,9 @@ part chosen in `restyle()` (e.g., an error node's `sep`).
 `the$arrowhead_length` (7 unless changed with `set_default_arrowhead_length()`,
 as `set_default_arrowhead()` changes `the$arrow_head`), a formal default that
 yields to a style (ARG-2a).
+The label of a line has the line's color (its gradient's color at the label's
+position) unless the label has a color of its own (`label_line_color()`). The
+label of a wedge does not, because it is on a filled shape.
 `fill` is kept on paths and Bezier curves, where it is not drawn, and
 is used by arcs for wedges and circular segments. Likewise `shade`, `pattern`,
 and `shadow` are kept on arcs drawn as lines, where they are not drawn, and

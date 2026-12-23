@@ -498,6 +498,7 @@ ob_segment <- S7::new_class(
       }
     }
     pos <- 0.5
+    own_color <- label_own_color(label)
 
     if (S7::S7_inherits(label, ob_label)) {
       pos <- label@position
@@ -559,6 +560,14 @@ ob_segment <- S7::new_class(
           tidyr::uncount(.data$k)
       }
     }
+
+    label <- label_line_color(
+      label,
+      own_color,
+      d[["color"]],
+      d[["gradient"]],
+      nrow(d)
+    )
 
     p1 <- set_props(p1, x = d$p1x, y = d$p1y)
     p2 <- set_props(p2, x = d$p2x, y = d$p2y)

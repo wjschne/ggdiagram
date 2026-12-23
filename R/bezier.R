@@ -433,6 +433,7 @@ ob_bezier <- S7::new_class(
       d <- fast_bind_cols(d, non_empty_list)
     }
 
+    own_color <- label_own_color(label)
     if (
       is.character(label) ||
         is.numeric(label) ||
@@ -455,6 +456,14 @@ ob_bezier <- S7::new_class(
           tidyr::uncount(.data$k)
       }
     }
+
+    label <- label_line_color(
+      label,
+      own_color,
+      d[["color"]],
+      d[["gradient"]],
+      nrow(d)
+    )
 
     bz <- S7::new_object(
       S7::S7_object(),

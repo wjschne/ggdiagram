@@ -2525,45 +2525,88 @@ connect_default_gradient <- function(s, from, to, color_given, style, dots) {
   s
 }
 
-#' Give a connector's labels the colors of its gradient where they are
-#'
-#' As marks do (see [mark_ticks()]). A label that has a color of its own
-#' keeps it.
-#' @param s a connector
-#' @param label the `label` argument of [connect()]
+#' The color a label was given, before it takes the style of its line
+#' @param label the `label` argument of a line
+#' @returns a character vector, empty if the label has no color of its own
 #' @keywords internal
 #' @noRd
-connect_label_gradient <- function(s, label) {
-  if (S7::S7_inherits(label, ob_label) && length(label@color) > 0) {
-    return(s)
+label_own_color <- function(label) {
+  if (S7::S7_inherits(label, ob_label)) {
+    as.character(label@color)
+  } else {
+    character(0)
   }
-  if (
-    !S7::S7_inherits(s, has_style) ||
-      !S7::prop_exists(s, "gradient") ||
-      !S7::prop_exists(s, "label") ||
-      !S7::S7_inherits(s@label, ob_label)
-  ) {
-    return(s)
+}
+
+#' Give the labels of lines the colors of their lines
+#'
+#' On a line with a gradient, a label takes the gradient's color at its
+#' position, as marks do (see [mark_ticks()]). A label that has a color of
+#' its own keeps it; `NA` among other colors is not a color of its own.
+#' @param label the lines' label, an [`ob_label`] (anything else is returned
+#'   as it is)
+#' @param own the color the label was given (label_own_color())
+#' @param color,gradient the colors and gradients of the lines
+#' @param n the number of lines
+#' @keywords internal
+#' @noRd
+label_line_color <- function(label, own, color, gradient, n) {
+  if (!S7::S7_inherits(label, ob_label) || (length(own) > 0 && all(is.na(own)))) {
+    return(label)
   }
-  n <- s@label@length
-  i <- rep_len(seq_len(s@length), n)
-  gradient <- rep_len(s@gradient, s@length)[i]
-  has_gradient <- lengths(gradient) > 1
-  if (!any(has_gradient)) {
-    return(s)
+  k <- label@length
+  if (k == 0 || n == 0 || (length(own) > 0 && !anyNA(own))) {
+    return(label)
   }
-  position <- s@label@position
-  position[is.na(position)] <- 0.5
-  position <- rep_len(if (length(position) == 0) 0.5 else position, n)
-  color <- s@label@color
-  color <- rep_len(if (length(color) == 0) NA_character_ else color, n)
-  space <- getOption("ggdiagram.gradient_space", "oklab")
-  color[has_gradient] <- purrr::map2_chr(
-    gradient[has_gradient],
-    position[has_gradient],
-    \(g, p) gradient_colours_at(g, seq(0, 1, length.out = length(g)), p, space)
-  )
-  s@label@color <- color
+  i <- rep_len(seq_len(n), k)
+  line_color <- if (length(color) == 0) {
+    rep(NA_character_, k)
+  } else {
+    rep_len(as.character(color), n)[i]
+  }
+  if (any(lengths(gradient) > 1)) {
+    gradient <- rep_len(gradient, n)[i]
+    position <- label@position
+    position[is.na(position)] <- 0.5
+    position <- rep_len(if (length(position) == 0) 0.5 else position, k)
+    space <- getOption("ggdiagram.gradient_space", "oklab")
+    for (l in which(lengths(gradient) > 1)) {
+      g <- gradient[[l]]
+      line_color[l] <- gradient_colours_at(
+        g,
+        seq(0, 1, length.out = length(g)),
+        position[l],
+        space
+      )
+    }
+  }
+  if (length(own) > 0) {
+    own <- rep_len(own, k)
+    line_color <- ifelse(is.na(own), line_color, own)
+  }
+  if (all(is.na(line_color))) {
+    return(label)
+  }
+  label@color <- one_if_same(line_color)
+  label
+}
+
+#' Give the labels of a connector its color, once the default color or
+#' gradient has been set (connect_default_gradient())
+#' @param s a connector
+#' @param label the label as it was given
+#' @keywords internal
+#' @noRd
+connect_label_color <- function(s, label) {
+  if (S7::S7_inherits(s, has_style) && S7::prop_exists(s, "gradient")) {
+    s@label <- label_line_color(
+      s@label,
+      label_own_color(label),
+      s@color,
+      s@gradient,
+      s@length
+    )
+  }
   s
 }
 
