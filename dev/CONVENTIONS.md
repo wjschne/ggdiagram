@@ -643,6 +643,19 @@ The move to 1.0.0 is the maintainer's call: it says that the names of
 functions, arguments, and properties are settled, so that later breaking
 changes are rare and raise the major version.
 
+**NEWS-5: Supersede what still works; deprecate what is wrong or in the
+way.** When something better replaces a function, property, or argument:
+
+- **Supersede** it if it still gives correct results. It keeps working,
+  without a warning. Its help begins with "Superseded by ..." and says when
+  it is still useful, articles and examples use the replacement, and the
+  replacement's NEWS entry mentions it. Example: `@hatch()`, superseded by
+  the `mark` property on 2026-12-23.
+- **Deprecate** it if it gives wrong results, or if keeping it blocks
+  another change. It warns (CODE-2) and names the replacement, which must
+  already be in a CRAN release. Remove it no sooner than the next minor
+  version after the warning was released.
+
 ---
 
 ## Open inconsistencies

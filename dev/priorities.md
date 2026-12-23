@@ -65,7 +65,7 @@ Compared on 2026-12-09: TikZ's main features against ggdiagram 0.3.0.9000. TikZ'
 | Labels on paths (`pos`, `sloped`) | `position`, `label_sloped`, text set along curves |
 | Coordinate calculations (calc) | point arithmetic, polar coordinates, `midpoint()`, `projection()`, `perpendicular_point()`, the `%\|-%` and `%-\|%` operators (TikZ's `\|-` and `-\|`), `distance()` |
 | Intersections | `intersection()` for most pairs of shapes |
-| Decorations | braces (`ob_brace()`), marks on lines (`mark`), hatch marks (`@hatch()`), ggarrow distortions (e.g., sine waves) |
+| Decorations | braces (`ob_brace()`), marks on lines (`mark`), hatch marks (`@hatch()`, superseded by `mark`), ggarrow distortions (e.g., sine waves) |
 | Styles | `ob_style()`, `redefault()` presets, `restyle()` for path diagrams |
 | Transformations | `nudge()`, `rotate()`, `rescale()` |
 | Text | markdown labels (ggtext), LaTeX (`ob_latex()`) |

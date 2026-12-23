@@ -255,7 +255,7 @@ bp +
 
 A mark belongs to its line, so it moves and turns with the line. Arcs, paths, Bézier curves, functions, and connectors take marks, too.
 
-`@hatch()` also makes tick marks on segments and arcs, as separate segments whose `height` and `sep` are in the units of the plot. Use it for marks that should grow with the diagram.
+An older way to make tick marks, the `@hatch()` function of segments and arcs, is superseded by `mark`. It still works, and it is useful for marks that should grow with the diagram: it returns separate segments whose `height` and `sep` are in the units of the plot.
 
 # Color gradients
 
