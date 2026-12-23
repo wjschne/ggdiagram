@@ -1137,7 +1137,7 @@ S7::method(get_tibble_defaults, ob_label) <- function(x) {
     color = replace_na(ggtext::GeomRichText$default_aes$colour, "black"),
     angle = replace_na(ggtext::GeomRichText$default_aes$angle, degree(0)),
     family = replace_na(ggtext::GeomRichText$default_aes$family, "sans"),
-    fill = "fill",
+    fill = replace_na(ggtext::GeomRichText$default_aes$fill, "white"),
     fontface = "plain",
     hjust = 0.5,
     label.color = "black",

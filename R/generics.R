@@ -333,10 +333,12 @@ S7::method(bind, S7::class_list) <- function(x, ...) {
     x_label <- purrr::map(x, \(xx) xx@label)
     is_ob_label <- purrr::map_lgl(x_label, S7::S7_inherits, class = ob_label)
     if (any(is_ob_label)) {
-      ol <- ob_label(NA)
-      x_label <- purrr::map(x_label, \(xx) {
+      # a label for each object, so that labels stay with their objects
+      x_label <- purrr::map2(x_label, x, \(xx, o) {
         if (!S7::S7_inherits(xx, ob_label)) {
-          xx <- ol
+          xx <- ob_label(rep(NA, o@length))
+        } else if (xx@length == 1 && o@length > 1) {
+          xx <- xx[rep(1, o@length)]
         }
         xx
       })

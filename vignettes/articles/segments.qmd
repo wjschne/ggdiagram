@@ -164,6 +164,20 @@ bp +
   ob_segment(p1, p2, label = "My label")
 ```
 
+When segments are made together, `ob_label()` sets which labels slope:
+
+```{r}
+#| label: fig-label-sloped
+#| fig-cap: Sloped and level labels
+#| fig-alt: Two parallel segments that rise to the right. The label of the lower one, "Sloped", is tilted to match it, and the label of the upper one, "Level", is horizontal.
+bp +
+  ob_segment(
+    ob_point(-3, c(-2, 1)),
+    ob_point(3, c(0, 3)),
+    label = ob_label(c("Sloped", "Level"), sloped = c(TRUE, FALSE))
+  )
+```
+
 `ob_label()` sets where the label goes along the segment (`position`) and how it looks:
 
 ```{r}

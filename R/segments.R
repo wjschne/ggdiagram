@@ -50,6 +50,8 @@ sg_props <- list(
           )
           value@sloped <- sloped
           value@style <- self@style + value@style
+        } else if (S7::S7_inherits(value, ob_label) && S7::S7_inherits(self@label, ob_label)) {
+          value <- slope_changed(self, value)
         }
         self@label <- value
         self
@@ -714,6 +716,34 @@ S7::method(as.geom, ob_segment) <- function(x, ...) {
     gs <- list(gs, gl)
   }
   gs
+}
+
+#' Turn labels whose `sloped` was changed after their segments were made
+#' @param x an [`ob_segment`] with its old label
+#' @param label its new label
+#' @returns the new label. Where `sloped` has become `TRUE`, its angle is the
+#'   segment's, and where it has become `FALSE`, 0.
+#' @keywords internal
+#' @noRd
+slope_changed <- function(x, label) {
+  n <- x@length
+  old <- x@label@sloped
+  new <- label@sloped
+  if (
+    identical(old, new) || length(old) == 0 || length(new) == 0 ||
+      label@length != x@label@length || !identical(label@angle, x@label@angle)
+  ) {
+    return(label)
+  }
+  new <- rep_len(new, n)
+  changed <- !is.na(new) & !(new == rep_len(old, n)) %in% TRUE
+  if (!any(changed)) {
+    return(label)
+  }
+  angle <- if (length(label@angle) == 0) 0 else c(degree(label@angle)@degree)
+  to <- ifelse(new, c(upright_angle((x@p2 - x@p1)@theta)@degree), 0)
+  label@angle <- degree(ifelse(changed, to, rep_len(angle, n)))
+  label
 }
 
 #' Turn the sloped labels of segments

@@ -68,3 +68,57 @@ test_that("curves bound with sloped and level labels draw both kinds", {
     expect_true(all(c("GeomLabelpath", "GeomRichText") %in% kinds), label = n)
   }
 })
+
+test_that("changing sloped after a segment is made turns its label", {
+  s <- ob_segment(ob_point(0, 0), ob_point(4, 4), label = "a")
+  s@label_sloped <- FALSE
+  expect_equal(c(degree(s@label@angle)@degree), 0)
+  s@label@sloped <- TRUE
+  expect_true(s@label_sloped)
+  expect_equal(c(degree(s@label@angle)@degree), 45)
+  # only the ones that changed
+  s <- two()
+  s@label@sloped <- c(TRUE, TRUE)
+  expect_equal(c(degree(s@label@angle)@degree), c(45, 45))
+  # an angle set by hand is kept
+  s@label@angle <- c(10, 20)
+  expect_equal(c(degree(s@label@angle)@degree), c(10, 20))
+  expect_null(segment_label_line(s))
+})
+
+test_that("connectors, functions, and replaced lines keep mixed labels", {
+  a <- ob_circle(ob_point(0, c(0, 3)), radius = 0.4)
+  b <- ob_circle(ob_point(5, c(1, 4)), radius = 0.4)
+  mixed <- c(TRUE, FALSE)
+  lab <- ob_label(c("a", "b"), sloped = mixed)
+  expect_equal(connect(a, b, label = lab)@label_sloped, mixed)
+  expect_equal(connect(a, b, label = lab, arc_bend = 0.2)@label_sloped, mixed)
+  expect_equal(connect(a, b, label = lab, route = "hvh")@label_sloped, mixed)
+  s <- connect(a, b, label = lab)
+  expect_equal(bind(unbind(s))@label_sloped, mixed)
+  s[1] <- s[2]
+  expect_equal(rep_len(s@label_sloped, 2), c(FALSE, FALSE))
+  f <- ob_function(list(sin, cos), xlim = c(0, 6), label = lab)
+  expect_equal(f@label_sloped, mixed)
+  expect_equal(f@path@label_sloped, mixed)
+})
+
+test_that("bind() keeps labels with their objects", {
+  # several unlabeled objects before a labeled one
+  plain <- ob_segment(ob_point(0, 0:1), ob_point(4, 0:1))
+  named <- ob_segment(ob_point(0, 2), ob_point(4, 2), label = "a")
+  s <- bind(plain, named)
+  expect_equal(s@label@label, c(NA, NA, "a"))
+  expect_equal(s@label@center@y[3], 2)
+  arcs <- bind(
+    ob_arc(end = c(90, 100), label = ob_label(c("a", "b"), sloped = c(TRUE, FALSE))),
+    ob_arc(end = c(110, 120))
+  )
+  expect_length(as.geom(arcs[3:4]), 1)
+  expect_no_error(ggplot2::ggplotGrob(ggdiagram() + arcs))
+})
+
+test_that("an unfilled label can be among filled ones", {
+  x <- ob_label(c("a", "b"), x = 0:1, fill = c(NA, "white"))
+  expect_no_error(ggplot2::ggplotGrob(ggdiagram() + x))
+})

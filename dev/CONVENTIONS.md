@@ -263,6 +263,13 @@ paths, Bezier curves, and connectors, but to `FALSE` for arcs, because
 labels along a curve read better upright, and for elbow connectors
 (`connect(route = )`), whose labels would bend around the corners.
 
+Whether a label slopes is kept in the label (`ob_label`'s `sloped`, one
+value for each label), so that it stays with the label when objects are
+bound or taken apart. The `label_sloped` of a line is a view of its labels'
+values (`pr_label_sloped`), and new kinds of lines use that property. A value
+set in the label wins over `label_sloped`, and a segment's label with an
+`angle` of its own keeps the angle. Decided 2026-12-23.
+
 **ARG-2: Style arguments default to empty.** *Checked* for the exported
 constructors of classes with a style, allowing presets their own defaults
 (CLASS-7) and the arrowhead defaults of ARG-3 and ARG-3a.
