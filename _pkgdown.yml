@@ -97,6 +97,7 @@ reference:
       - restyle_each
       - path_selectors
       - omit
+      - show_variance
       - ob_latent
       - ob_observed
       - ob_error

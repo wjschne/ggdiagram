@@ -269,7 +269,10 @@ read_panel <- function(built, panel, figure) {
       }
     } else if ("GeomRichText" %in% kind) {
       labels <- c(labels, read_labels(d, layer, draw, layout, panel, to_mm, order = k))
-    } else if (any(c("GeomCircle", "GeomPolygon", "GeomShape") %in% kind)) {
+    } else if (
+      any(c("GeomCircle", "GeomPolygon", "GeomShape") %in% kind) &&
+        !isTRUE(layer$ggdiagram_node_part)
+    ) {
       for (g in split(d, d$group)) {
         shapes[[length(shapes) + 1]] <- list(
           xy = to_mm(g$x, g$y),

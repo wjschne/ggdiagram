@@ -195,8 +195,8 @@ ggdiagram(font_size = 14) + dg
 ob_path_diagram("visual =~ .7*x1 + .8*x2 + .6*x3")
 }
 \seealso{
-\code{\link[=restyle]{restyle()}}, \code{\link[=omit]{omit()}}, \code{\link[=align_labels]{align_labels()}}, \link{place_path_diagram},
-\code{\link[=arrange_indicators]{arrange_indicators()}}, and \link{path_selectors} to change a diagram;
+\code{\link[=restyle]{restyle()}}, \code{\link[=omit]{omit()}}, \code{\link[=align_labels]{align_labels()}}, \code{\link[=show_variance]{show_variance()}},
+\link{place_path_diagram}, \code{\link[=arrange_indicators]{arrange_indicators()}}, and \link{path_selectors} to change a diagram;
 \code{\link[=ob_observed]{ob_observed()}}, \code{\link[=ob_latent]{ob_latent()}}, \code{\link[=ob_error]{ob_error()}}, and \code{\link[=ob_intercept]{ob_intercept()}} for
 the nodes; and \code{\link[=get_depth]{get_depth()}}
 }
@@ -236,7 +236,10 @@ intercepts, with \code{id}s in lavaan syntax (e.g., \code{"visual =~ x1"} or
 (\code{"observed"} or \code{"latent"}), and \code{role} (\code{"indicator"},
 \code{"factor"}, \code{"outcome"}, \code{"predictor"}, or \code{"other"})}
 
-\item{\code{@recipes,makers,outward,direction,error_text,error_sep,error_spacing,error_where,alignments}}{Internal: how each connector is made, where each error node goes, and
-settings from \code{\link[=restyle]{restyle()}} and \code{\link[=align_labels]{align_labels()}}}
+\item{\code{@shares}}{The shares of each variable's variance, set by
+\code{\link[=show_variance]{show_variance()}}; no rows without them}
+
+\item{\code{@recipes,makers,outward,direction,error_text,error_sep,error_spacing,error_where,alignments,share_fill}}{Internal: how each connector is made, where each error node goes, and
+settings from \code{\link[=restyle]{restyle()}}, \code{\link[=align_labels]{align_labels()}}, and \code{\link[=show_variance]{show_variance()}}}
 }}
 

@@ -817,11 +817,13 @@ path_variable_roles <- function(x) {
 #' @prop variables A tibble with each variable's name (`id`), `type`
 #'   (`"observed"` or `"latent"`), and `role` (`"indicator"`,
 #'   `"factor"`, `"outcome"`, `"predictor"`, or `"other"`)
-#' @prop recipes,makers,outward,direction,error_text,error_sep,error_spacing,error_where,alignments
+#' @prop shares The shares of each variable's variance, set by
+#'   [show_variance()]; no rows without them
+#' @prop recipes,makers,outward,direction,error_text,error_sep,error_spacing,error_where,alignments,share_fill
 #'   Internal: how each connector is made, where each error node goes, and
-#'   settings from [restyle()] and [align_labels()]
-#' @seealso [restyle()], [omit()], [align_labels()], [place_path_diagram],
-#'   [arrange_indicators()], and [path_selectors] to change a diagram;
+#'   settings from [restyle()], [align_labels()], and [show_variance()]
+#' @seealso [restyle()], [omit()], [align_labels()], [show_variance()],
+#'   [place_path_diagram], [arrange_indicators()], and [path_selectors] to change a diagram;
 #'   [ob_observed()], [ob_latent()], [ob_error()], and [ob_intercept()] for
 #'   the nodes; and [get_depth()]
 #' @export
@@ -874,7 +876,9 @@ ob_path_diagram <- S7::new_class(
     error_sep = S7::class_numeric,
     error_spacing = S7::class_numeric,
     error_where = S7::class_list,
-    alignments = S7::class_list
+    alignments = S7::class_list,
+    shares = S7::class_data.frame,
+    share_fill = S7::class_character
   ),
   constructor = function(
     model,
@@ -1103,7 +1107,9 @@ ob_path_diagram <- S7::new_class(
         rep(error_spacing %||% NA_real_, sum(has_error)),
         self$lhs[has_error]
       ),
-      error_where = list()
+      error_where = list(),
+      shares = data.frame(),
+      share_fill = character(0)
     )
     x@error_labels <- path_error_labels(x)
 
@@ -2233,8 +2239,18 @@ S7::method(
   update_ggplot,
   list(ob_path_diagram, class_ggplot)
 ) <- function(object, plot, ...) {
-  for (part in path_diagram_parts(object)) {
-    plot <- plot + as.geom(part)
+  parts <- path_diagram_parts(object)
+  for (nm in names(parts)) {
+    layers <- if (nm %in% c("observed", "latent")) {
+      path_node_layers(object, nm)
+    } else {
+      unname(parts[nm])
+    }
+    for (i in seq_along(layers)) {
+      g <- as.geom(layers[[i]])
+      # what is drawn over a node to show its shares is not another shape
+      plot <- plot + if (i > 1) mark_node_part(g) else g
+    }
   }
   plot
 }

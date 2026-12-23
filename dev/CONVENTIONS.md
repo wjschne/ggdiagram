@@ -103,6 +103,12 @@ new selector is added to both, and to the `path_selectors` help page.
 nodes are not rebuilt, so `restyle()` sets their properties as `@` would,
 and a keyword for nodes must not be read as one for connectors.
 
+What a function shows inside the nodes of a diagram (`show_variance()`) is
+kept as data (`@shares`) and drawn from the nodes as they are when the
+diagram is added to a plot (`path_node_layers()`), so that it follows later
+`restyle()` and `place()`. Its layers are marked with `mark_node_part()`, so
+that `check_diagram()` does not count them as shapes.
+
 `ob_group` makes several objects act as one. Like `ob_shape_list` and the
 whole diagrams, it is not a `has_style` class: it has no style of its own,
 and its style properties read and set those of its members. So the rules for

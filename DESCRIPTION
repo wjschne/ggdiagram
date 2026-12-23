@@ -115,6 +115,7 @@ Collate:
     'function.R'
     'connect.R'
     'path_diagram.R'
+    'variance_shares.R'
     'graph.R'
     'equations.R'
     'distances.R'

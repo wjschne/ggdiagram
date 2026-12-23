@@ -591,6 +591,44 @@ ggdiagram(font_family = my_font, font_size = 16) +
   align_labels("loadings", position = 0.65)
 ```
 
+## Showing explained variance
+
+`show_variance()` divides each variable into the variance the model explains and does not: a pie in a circle, and stacked bars in other shapes. By default, the gray part is the variable's *R*^2^.
+
+```{r}
+#| label: fig-r2
+#| fig-cap: Explained variance in the hierarchical model
+#| fig-alt: The hierarchical model with a gray part in each factor and indicator for the variance explained.
+#| fig-width: 10
+#| fig-height: 7
+ggdiagram(font_family = my_font, font_size = 16) +
+  ob_path_diagram(fit_g, labels = replace_subscript_text, residuals = "none") |>
+  show_variance()
+```
+
+With `by = "origin"`, the explained variance is traced back to the variables where it began, in their colors. Here each indicator has a share from *g* and a share from what is unique to its own factor:
+
+```{r}
+#| label: fig-origin
+#| fig-cap: Where the variance of each variable began
+#| fig-alt: The hierarchical model with each factor and indicator divided into colored parts for g and for its own factor.
+#| fig-width: 10
+#| fig-height: 7
+ggdiagram(font_family = my_font, font_size = 16) +
+  {dg_origin <- ob_path_diagram(fit_g, labels = replace_subscript_text, residuals = "none") |>
+    show_variance(
+      by = "origin",
+      fill = c(g = "#D3A9CF", Visual = "#8DB7CF", Textual = "#F2B880", Speed = "#A8CF9A")
+    )}
+```
+
+When the variables where variance began are correlated, some of the explained variance belongs to no one of them. It is drawn as a gray, lined part. It can be negative (e.g., with suppression), and then the variable is left whole, with a warning. The numbers are in `@shares`:
+
+```{r}
+#| label: shares
+dg_origin@shares
+```
+
 ## Removing parts
 
 `omit()` removes paths, variances, or covariances, chosen as in `restyle()`. The rest of the diagram stays where it is.
