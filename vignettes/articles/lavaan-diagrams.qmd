@@ -217,6 +217,56 @@ ggdiagram(font_family = my_font, font_size = 16) +
 
 Here scores start at `r scales::number(coef(fit_growth)[["i~1"]], accuracy = 0.01)` on average and rise by `r scales::number(coef(fit_growth)[["s~1"]], accuracy = 0.01)` per occasion. The intercepts that lavaan adds to the observed variables (fixed at 0 in a growth model) are not drawn, because they are not in the syntax; `intercepts = TRUE` draws them too, and `intercepts = FALSE` draws none. The intercept triangles are made by `ob_intercept()`, and can be styled with the `intercept` argument, as the nodes are.
 
+## Multilevel models
+
+`ob_path_diagram()` also draws multilevel models fitted with `lmer()` from the lme4 package, in the style of [Curran and Bauer (2007)](https://doi.org/10.1037/1082-989X.12.3.283). Suppose that students are in classrooms, and that the effect of a student's effort on reading differs among classrooms, partly because class sizes differ:
+
+```{r}
+#| label: fig-multilevel
+#| fig-cap: A multilevel model with a random slope and a cross-level interaction
+#| fig-alt: Student effort and age point to reading. Circles for the intercept and the slope of effort sit on their paths, each with a random effect, and class size points to both circles.
+#| fig-width: 9
+#| fig-height: 6.5
+set.seed(20)
+n_classes <- 40
+n_students <- 12
+class <- rep(1:n_classes, each = n_students)
+size <- rnorm(n_classes)[class]
+effort <- rnorm(n_classes * n_students)
+age <- rnorm(n_classes * n_students)
+intercept <- 5 - 0.4 * size + rnorm(n_classes, sd = 0.8)[class]
+slope <- 0.6 - 0.3 * size + rnorm(n_classes, sd = 0.5)[class]
+reading <- intercept + slope * effort + 0.2 * age +
+  rnorm(n_classes * n_students)
+
+fit_multilevel <- lme4::lmer(
+  reading ~ effort * size + age + (effort | class)
+)
+
+ggdiagram(font_family = my_font, font_size = 14) +
+  ob_path_diagram(fit_multilevel, estimates = "symbols")
+```
+
+The level-1 predictors are on the left and the level-2 predictors, which have one value in each classroom, are on top. You do not say which is which: `ob_path_diagram()` finds out from the data. Each coefficient that varies among classrooms is a circle on its path, with its random effect beside it. The interaction `effort:size` is the path from class size to the slope of effort. The slope of age is the same in every classroom, so its path has a label and no circle.
+
+By default, the labels are estimates. The rest of this article applies to these diagrams, too: the coefficients are the diagram's `"latent"` nodes, with names such as `"b_effort"` and `"b_intercept"`, and they stay on their paths when variables move.
+
+```{r}
+#| label: fig-multilevel-styled
+#| fig-cap: The same model with its estimates, restyled
+#| fig-alt: The multilevel diagram with estimates as labels, gold circles for the coefficients, and blue paths from class size.
+#| fig-width: 9
+#| fig-height: 6.5
+ggdiagram(font_family = my_font, font_size = 14) +
+  ob_path_diagram(
+    fit_multilevel,
+    labels = c(size = "Class<br>Size", effort = "Effort", age = "Age", reading = "Reading")
+  ) |>
+  restyle("latent", fill = "gold") |>
+  restyle(paths_from("size"), color = "royalblue") |>
+  nudge(1, 0, id = "size")
+```
+
 ## Models written as syntax
 
 `ob_path_diagram()` also takes lavaan model syntax, so you can draw a model before (or without) fitting it. Without coefficients, the paths are labeled with the names of their parameters, if the syntax names them, and are otherwise unlabeled. If every loading, regression, and covariance has a coefficient from −1 to 1, the coefficients are taken as standardized, and the model is completed with `model_complete()` from the [simstandard](https://wjschne.github.io/simstandard/) package, which adds the residual variances that make them so.
@@ -809,6 +859,6 @@ Changes made with `@` are not kept when parts are redrawn (e.g., by `place()`), 
 
 # Current limits
 
-`ob_path_diagram()` draws models with one group and one level. It stops with a clear message for models with several groups or levels, composites (`<~`), or feedback loops, and it does not draw thresholds or defined parameters. Intercepts are drawn when they are written in the model syntax (or with `intercepts = TRUE`).
+`ob_path_diagram()` draws lavaan models with one group and one level, and lme4 models with one grouping variable and one set of random effects. With three or more random slopes, the covariances of the random effects crowd each other; `omit()` can remove some of them. It stops with a clear message for models with several groups or levels, composites (`<~`), or feedback loops, and it does not draw thresholds or defined parameters. Intercepts are drawn when they are written in the model syntax (or with `intercepts = TRUE`).
 
 In large models, labels of neighboring paths can crowd each other. More room (`node_sep` and `layer_sep`), labels lined up farther along their paths (`align_labels()`), a larger figure, or smaller text can help. Very short paths get smaller arrowheads so that they are still drawn; to change the size of all arrowheads, use `set_default_arrowhead_length()`.

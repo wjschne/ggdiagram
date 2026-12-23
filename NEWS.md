@@ -22,6 +22,7 @@
 * Lines take marks (TikZ's `decorations.markings`): a new `mark` style property of segments, arcs, paths, Bezier curves, functions, and `connect()` draws marks made with the new `mark_ticks()`, `mark_slash()`, `mark_cross()`, `mark_chevron()`, and `mark_dot()`, or named (`mark = "slash"`). For example, `ob_segment(p1, p2, mark = mark_ticks(2))` marks a side of a triangle. Marks are sized in mm and turned to the line as it is drawn, so they also look right on plots of data, and they stay with their line when it is moved, turned, mirrored, or bound with others. The `@hatch()` function of segments and arcs is superseded by `mark`, but it still works as before, without a warning.
 * Lines can be wavy, zigzag, or coiled, as a spring is (TikZ's `decorations.pathmorphing`): the `distort` property of segments, arcs, paths, Bezier curves, functions, and `connect()` takes the new `wave_snake()`, `wave_zigzag()`, and `wave_coil()`, or their names (e.g., `distort = "coil"`). Their `length`, `width`, and `lead`, the straight part at each end, are in mm. The names of ggarrow's distortions (e.g., `"sinewave"`) work as before.
 * New `show_variance()` shows how much of each variable's variance a path diagram's model explains, as pie wedges in circles and stacked bars in other shapes: its R-squared, or (`by = "origin"`) the shares that began in each variable, in the colors of those variables. The parts follow nodes that are moved, resized, or restyled later, and the numbers are in the diagram's `@shares`.
+* `ob_path_diagram()` also draws multilevel models fitted with `lme4::lmer()`, in the style of Curran and Bauer (2007): `ob_path_diagram(lme4::lmer(Reaction ~ Days + (Days | Subject), lme4::sleepstudy))`. Intercepts and slopes that vary among groups are circles on their paths, with their random effects beside them, and level-2 predictors have paths to the intercepts and slopes they explain. The labels are estimates or, with `estimates = "symbols"`, Greek letters. `restyle()`, `place()`, and `omit()` work on these diagrams, and coefficients stay on their paths when variables move. Models with one grouping variable and one set of random effects are supported.
 * The label of a segment, arc, path, Bezier curve, function, or connector has the color of its line, unless the label has a `color` of its own. On a line with a gradient, it is the gradient's color where the label is. Before, labels on arcs, labels made with `ob_label()` for paths and curves, and labels on lines with a gradient could be black. So was the label of a connector that takes its color from the shapes it joins.
 
 ## Bug fixes
@@ -73,6 +74,7 @@
 ## Dependency changes
 
 * ggdiagram now imports polyclip, which draws the rounded corners. ggforce already required it, so nothing new is installed.
+* lme4 is now suggested. It is needed only to draw multilevel models.
 * ragg is now suggested. `check_diagram()` measures text with it when it is installed.
 
 # ggdiagram 0.4.0 _2026-12-21_

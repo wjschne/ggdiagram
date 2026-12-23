@@ -339,6 +339,18 @@ mark_node_part <- function(g) {
   lapply(g, mark_node_part)
 }
 
+#' Mark layers of nodes that paths run through on purpose, which
+#' check_diagram() does not report
+#' @keywords internal
+#' @noRd
+mark_on_path <- function(g) {
+  if (inherits(g, "Layer")) {
+    g$ggdiagram_on_path <- TRUE
+    return(g)
+  }
+  lapply(g, mark_on_path)
+}
+
 #' The parts of circles, as wedges clockwise from the top. All of them are
 #' one object, and those that are shared, which are lined, another.
 #' @keywords internal

@@ -281,6 +281,7 @@ read_panel <- function(built, panel, figure) {
             any(c("shade", "pattern") %in% names(layer$geom_params)),
           opaque = is_opaque(g$fill[1], g$alpha[1]),
           fill = g$fill[1],
+          on_path = isTRUE(layer$ggdiagram_on_path),
           order = k
         )
       }
@@ -680,7 +681,10 @@ diagram_problems <- function(p) {
       ends_here <- any(apply(a[c(1, nrow(a)), ], 1, \(q) {
         within_outline(q, s) || gap_to(s, q) < 1
       }))
-      if (!ends_here && length_within(a, s) > 1) {
+      # a coefficient of a multilevel model sits on its path
+      on_path <- isTRUE(shapes[[j]]$on_path) &&
+        gap_to(a, colMeans(apply(s, 2, range)), closed = FALSE) < 0.5
+      if (!ends_here && !on_path && length_within(a, s) > 1) {
         add(
           "arrow_through_shape", names$arrows[k], names$shapes[j], shapes[[j]]$center,
           paste0(names$arrows[k], " runs through ", names$shapes[j], ".")

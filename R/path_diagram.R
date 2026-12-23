@@ -659,14 +659,18 @@ path_variable_roles <- function(x) {
       )
     )
   )
+  # in a multilevel model
+  role[lay$type == "latent" & role != "factor"] <- "coefficient"
+  role[lay$type == "intercept"] <- "intercept"
   tibble::tibble(id = lay$id, type = lay$type, role = role)
 }
 
 # ob_path_diagram ----
 
-#' Path diagrams from lavaan models
+#' Path diagrams from lavaan and lme4 models
 #'
-#' Makes a path diagram of a lavaan model as ordinary ggdiagram objects:
+#' Makes a path diagram of a lavaan model, or of a multilevel model fitted
+#' with [lme4::lmer()], as ordinary ggdiagram objects:
 #' nodes for the observed and latent variables, paths for loadings and
 #' regressions, and variances and covariances, labeled with the estimates.
 #' Add it to a plot with `ggdiagram() + ob_path_diagram(fit)`. Its parts
@@ -690,11 +694,47 @@ path_variable_roles <- function(x) {
 #' Intercepts (`~1`) are drawn as triangles labeled `1`, each with a path to
 #' its variable, beside the variable's variance (see `intercepts`).
 #'
-#' Models with several groups or levels, composites (`<~`), or feedback
+#' Lavaan models with several groups or levels, composites (`<~`), or feedback
 #' loops are not supported yet. Thresholds (`|`) and defined parameters
 #' (`:=`) are not drawn.
-#' @param model a lavaan fit object, lavaan model syntax, or a lavaan
-#'   parameter table. Estimates are shown only when it has them: a fit, a
+#'
+#' @section Multilevel models:
+#' A model fitted with [lme4::lmer()] is drawn in the style of Curran and
+#' Bauer (2007). The level-1 predictors are on the left, the outcome is on
+#' the right, and the level-2 predictors (those with one value in each group)
+#' are on top. The triangles `1_1` and `1_2` are the intercepts of the two
+#' levels. Each intercept or slope that varies among groups, or depends on a
+#' level-2 predictor, is a circle on its path, with its random effect as an
+#' error node. An interaction of predictors from different levels (e.g.,
+#' `x:w`) is a path from the level-2 predictor to the slope of the other
+#' one (`"b_x ~ w"`).
+#'
+#' For example:
+#'
+#' ```r
+#' fit <- lme4::lmer(Reaction ~ Days + (Days | Subject), lme4::sleepstudy)
+#' ggdiagram() + ob_path_diagram(fit, estimates = "symbols")
+#' ```
+#'
+#' Coefficients have ids such as `"b_x"` and `"b_intercept"`. They are the
+#' `latent` nodes, and stay on their paths when other variables move. One
+#' that is moved itself stays where it is put.
+#'
+#' For these models, `estimates` is `"est"` (the default), `"symbols"`
+#' (Greek letters, such as the \eqn{\gamma_{01}} of a path), or `"none"`,
+#' and `residuals` is `"error"` (the default) or `"none"`. Variances and
+#' covariances are shown, not standard deviations and correlations.
+#' `node_sep` is the distance between the rows of level-1 predictors, and
+#' `layer_sep` the distance from them to the outcome. The diagram always
+#' runs to the right with its intercepts, and has no significance stars.
+#' Models with more than one grouping variable, or more than one set of
+#' random effects (e.g., `(x || group)`), are not supported yet.
+#' @references Curran, P. J., & Bauer, D. J. (2007). Building path diagrams
+#'   for multilevel models. *Psychological Methods*, *12*(3), 283--297.
+#'   \doi{10.1037/1082-989X.12.3.283}
+#' @param model a lavaan fit object, lavaan model syntax, a lavaan
+#'   parameter table, or a multilevel model fitted with [lme4::lmer()] (see
+#'   the section below). Estimates are shown only when it has them: a fit, a
 #'   table with estimate columns, or syntax with coefficients. Syntax whose
 #'   loadings, regressions, and covariances all have coefficients from -1 to
 #'   1 (e.g., `"F =~ .7*x1 + .8*x2"`) is taken as a standardized model and
@@ -816,7 +856,9 @@ path_variable_roles <- function(x) {
 #' @prop data The lavaan parameter table the diagram was made from
 #' @prop variables A tibble with each variable's name (`id`), `type`
 #'   (`"observed"` or `"latent"`), and `role` (`"indicator"`,
-#'   `"factor"`, `"outcome"`, `"predictor"`, or `"other"`)
+#'   `"factor"`, `"outcome"`, `"predictor"`, or `"other"`). A multilevel
+#'   model also has the type and role `"intercept"` and the role
+#'   `"coefficient"`.
 #' @prop shares The shares of each variable's variance, set by
 #'   [show_variance()]; no rows without them
 #' @prop recipes,makers,outward,direction,error_text,error_sep,error_spacing,error_where,alignments,share_fill
@@ -859,7 +901,10 @@ ob_path_diagram <- S7::new_class(
     ),
     errors = S7::class_any,
     error_labels = S7::class_any,
-    intercepts = S7::class_any,
+    intercepts = S7::new_property(
+      S7::class_any,
+      setter = path_node_setter("intercepts")
+    ),
     paths = S7::class_any,
     variances = S7::class_any,
     covariances = S7::class_any,
@@ -909,6 +954,13 @@ ob_path_diagram <- S7::new_class(
     error_spacing = NULL
   ) {
     call <- rlang::current_env()
+    is_multilevel <- inherits(model, "merMod")
+    given_sep <- list(
+      node = if (!missing(node_sep)) node_sep,
+      layer = if (!missing(layer_sep)) layer_sep,
+      error = if (!missing(error_sep)) error_sep
+    )
+    given_spacing <- list(node = node_spacing, layer = layer_spacing, error = error_spacing)
     for (arg in c("node_sep", "layer_sep", "node_spacing", "layer_spacing", "error_sep", "error_spacing")) {
       v <- get(arg)
       if (!is.null(v) && !(is.numeric(v) && length(v) == 1 && is.finite(v) && v >= 0)) {
@@ -945,6 +997,9 @@ ob_path_diagram <- S7::new_class(
       layer_sep <- layer_sep %||% path_default_layer_sep
       layer_spacing <- layer_sep + path_observed_half + path_latent_half
     }
+    if (is_multilevel && missing(residuals)) {
+      residuals <- "error"
+    }
     residuals <- false_to_none(
       residuals,
       "residuals",
@@ -956,8 +1011,76 @@ ob_path_diagram <- S7::new_class(
       c("variance", "error", "none"),
       error_call = call
     )
-    pt <- path_partable(model, call = call)
     path_text <- path_label_function(path_labels, call = call)
+    if (is_multilevel) {
+      unused <- c(
+        direction = !is.null(direction) && !identical(direction, "right"),
+        residuals = residuals == "variance",
+        intercepts = isFALSE(intercepts),
+        signif = isTRUE(signif)
+      )
+      if (any(unused)) {
+        bad <- names(unused)[unused]
+        cli::cli_abort(
+          c(
+            "{.arg {bad}} cannot have {?this value/these values} for a multilevel model.",
+            i = "The diagram runs to the {.val right}, with its intercepts, and its residuals are {.val error} nodes or {.val none}. {.pkg lme4} gives no p-values."
+          ),
+          call = call
+        )
+      }
+      # the default nodes, in the sizes of these diagrams
+      if (missing(latent)) {
+        latent <- redefault(ob_latent, radius = 0.6)
+      }
+      if (missing(error)) {
+        error <- redefault(ob_error, radius = 0.45)
+      }
+      if (missing(intercept)) {
+        intercept <- redefault(intercept, width = 2)
+      }
+      m <- multilevel_diagram(
+        model,
+        estimates = estimates,
+        residuals = residuals,
+        labels = labels,
+        path_text = path_text,
+        observed = observed,
+        latent = latent,
+        error = error,
+        intercept = intercept,
+        row_sep = list(sep = given_sep$node, spacing = given_spacing$node),
+        column_sep = list(sep = given_sep$layer, spacing = given_spacing$layer),
+        error_sep = list(sep = given_sep$error, spacing = given_spacing$error),
+        call = call
+      )
+      x <- S7::new_object(
+        S7::S7_object(),
+        observed = m$observed,
+        latent = m$latent,
+        errors = m$errors,
+        error_labels = NULL,
+        intercepts = m$intercepts,
+        paths = NULL,
+        variances = NULL,
+        covariances = NULL,
+        layout = m$layout,
+        data = m$data,
+        recipes = m$recipes,
+        alignments = list(),
+        makers = list(path = path, variance = variance, covariance = covariance),
+        outward = m$outward,
+        direction = "right",
+        error_text = character(0),
+        error_sep = m$error_sep,
+        error_spacing = m$error_spacing,
+        error_where = m$error_where,
+        shares = data.frame(),
+        share_fill = character(0)
+      )
+      return(multilevel_connect(x))
+    }
+    pt <- path_partable(model, call = call)
     est <- path_text(path_estimate_labels(pt, estimates, signif, call = call))
     if (!is.null(error_spacing) && !missing(error_sep)) {
       cli::cli_abort(
@@ -1241,6 +1364,9 @@ path_node_uncached <- function(x, v) {
     return(path_bare(x@intercepts[v]))
   }
   type <- x@layout$type[match(v, x@layout$id)]
+  if (type == "intercept") {
+    return(path_bare(x@intercepts[v]))
+  }
   path_bare_of(if (type == "latent") x@latent else x@observed, v)
 }
 
@@ -1287,7 +1413,7 @@ path_geometry <- function(x, r, reach = NULL, call = rlang::caller_env()) {
   if (r$role %in% c("loading", "regression")) {
     args$from <- path_node(x, r$vars[1])
     args$to <- path_node(x, r$vars[2])
-    args$arc_bend <- path_skip_bend(lay, r$vars[1], r$vars[2], x@direction) %||%
+    args$arc_bend <- if (!isTRUE(r$straight)) path_skip_bend(lay, r$vars[1], r$vars[2], x@direction) %||%
       path_cross_bend(x, r$vars[1], r$vars[2], reach = reach)
   } else if (r$role == "error") {
     args$from <- path_node(x, paste0("e_", r$vars))
@@ -1297,7 +1423,7 @@ path_geometry <- function(x, r, reach = NULL, call = rlang::caller_env()) {
     args$to <- path_node(x, r$vars)
   } else if (r$role == "variance") {
     v <- r$vars
-    args$x <- path_node(x, v)
+    args$x <- path_node(x, if (isTRUE(r$on_error)) paste0("e_", v) else v)
     # the side given with restyle(), if any, or the outer side
     where <- r$settings$where %||% x@outward[[v]]
     if (!S7::S7_inherits(where, ob_angle)) {
@@ -1305,6 +1431,9 @@ path_geometry <- function(x, r, reach = NULL, call = rlang::caller_env()) {
     }
     args$where <- x@outward[[v]]
     args$label <- path_label(args$label, outward = where@degree)
+  } else if (r$role == "covariance" && isTRUE(r$on_error)) {
+    ends <- multilevel_covariance(x, r)
+    args[names(ends)] <- ends
   } else if (r$role == "covariance") {
     e <- path_cov_ends(x, r)
     args$x <- path_node(x, e$a)
@@ -1379,6 +1508,10 @@ path_anchor_ends <- function(x, r, args, call = rlang::caller_env()) {
     covariance = list(from = r$vars[1], to = r$vars[2]),
     NULL
   )
+  on_error <- r$role == "covariance" && isTRUE(r$on_error)
+  if (on_error) {
+    ends <- lapply(ends, \(v) paste0("e_", v))
+  }
   if (is.null(ends)) {
     return(args)
   }
@@ -1399,7 +1532,11 @@ path_anchor_ends <- function(x, r, args, call = rlang::caller_env()) {
   # a covariance is made from `x` and `y`, in the order it is drawn
   args$from <- NULL
   args$to <- NULL
-  slot <- \(e) if (ends[[e]] == path_cov_ends(x, r)$a) "x" else "y"
+  slot <- if (on_error) {
+    \(e) if (e == "to") "x" else "y"
+  } else {
+    \(e) if (ends[[e]] == path_cov_ends(x, r)$a) "x" else "y"
+  }
   for (e in anchored) {
     args[[slot(e)]] <- points[[e]]
   }
@@ -1657,7 +1794,7 @@ path_rebuild <- function(x, ids, call = rlang::caller_env()) {
   }
   path_node_cache$nodes <- outer_cache
   # rebuilt paths get their labels from their recipes, so line them up again
-  path_realign(x, call = call)
+  path_set_riders(path_realign(x, call = call), ids)
 }
 
 #' The objects of a part of a path diagram, as a list
@@ -2240,6 +2377,7 @@ S7::method(
   list(ob_path_diagram, class_ggplot)
 ) <- function(object, plot, ...) {
   parts <- path_diagram_parts(object)
+  on_paths <- any(vapply(object@recipes, \(r) !is.null(r$rider), logical(1)))
   for (nm in names(parts)) {
     layers <- if (nm %in% c("observed", "latent")) {
       path_node_layers(object, nm)
@@ -2248,6 +2386,9 @@ S7::method(
     }
     for (i in seq_along(layers)) {
       g <- as.geom(layers[[i]])
+      if (nm == "latent" && on_paths) {
+        g <- mark_on_path(g)
+      }
       # what is drawn over a node to show its shares is not another shape
       plot <- plot + if (i > 1) mark_node_part(g) else g
     }
@@ -3256,6 +3397,13 @@ omit <- function(x, id) {
     x@error_labels <- path_error_labels(x)
     chosen <- chosen[!is_error_label]
   }
+  # what is drawn on an error node goes with it
+  gone <- unlist(lapply(x@recipes[chosen], \(r) if (r$role == "error") r$vars))
+  chosen <- union(chosen, names(x@recipes)[vapply(
+    x@recipes,
+    \(r) isTRUE(r$on_error) && any(r$vars %in% gone),
+    logical(1)
+  )])
   removed <- x@recipes[chosen]
   x@recipes <- x@recipes[setdiff(names(x@recipes), chosen)]
   for (part in c("paths", "variances", "covariances")) {
@@ -3520,7 +3668,7 @@ path_selector_mask <- function(x) {
   # node keywords, as restyle() takes them (keywords win over names)
   node_keywords <- list(
     latent = vars[x@layout$type == "latent"],
-    observed = vars[x@layout$type != "latent"],
+    observed = vars[x@layout$type == "observed"],
     "error nodes" = errors,
     nodes = c(vars, errors)
   )
@@ -4127,8 +4275,14 @@ path_whole_node <- function(x, v) {
   if (S7::S7_inherits(x, ob_graph)) {
     return(x@nodes[v])
   }
-  latent <- x@layout$type[match(v, x@layout$id)] == "latent"
-  S7::prop(x, if (latent) "latent" else "observed")[v]
+  S7::prop(x, path_type_part(x@layout$type[match(v, x@layout$id)]))[v]
+}
+
+#' The property that holds the nodes of each type in the layout
+#' @keywords internal
+#' @noRd
+path_type_part <- function(type) {
+  unname(c(latent = "latent", observed = "observed", intercept = "intercepts")[type])
 }
 
 #' Set moved nodes, named by their variables, part by part, so that what is
@@ -4146,7 +4300,7 @@ path_set_nodes <- function(x, moved) {
   }
   lay <- x@layout
   ids <- names(moved)
-  parts <- ifelse(lay$type[match(ids, lay$id)] == "latent", "latent", "observed")
+  parts <- path_type_part(lay$type[match(ids, lay$id)])
   for (part in unique(parts)) {
     nodes <- S7::prop(x, part)
     for (i in which(parts == part)) {
@@ -4195,7 +4349,7 @@ path_select_vars <- function(
   } else {
     vars <- lay$id
     what <- "variables"
-    keywords$observed <- setdiff(vars, latent)
+    keywords$observed <- lay$id[lay$type == "observed"]
   }
   expr <- rlang::quo_get_expr(quo)
   # character vectors, written out or in a variable, can hold keywords,
@@ -4500,11 +4654,11 @@ path_nudge <- function(x, dx, dy, id, with, call) {
 #' @keywords internal
 #' @noRd
 path_after_move <- function(x, ids) {
+  x <- path_free_riders(x, ids)
   lay <- x@layout
   bends_before <- path_bends(x)
   node_of <- \(id) {
-    part <- if (lay$type[lay$id == id] == "latent") "latent" else "observed"
-    S7::prop(x, part)[id]
+    S7::prop(x, path_type_part(lay$type[lay$id == id]))[id]
   }
   moved <- stats::setNames(lapply(ids, node_of), ids)
   k <- match(ids, lay$id)
@@ -4523,7 +4677,9 @@ path_after_move <- function(x, ids) {
         setdiff(r$vars, id)
       }
     })))
-    if (length(linked) > 0) {
+    # (the variance of a random effect stays on its side)
+    on_error <- isTRUE(x@recipes[[paste(id, "~~", id)]]$on_error)
+    if (length(linked) > 0 && !on_error) {
       others <- x@layout[x@layout$id %in% linked, ]
       angle <- atan2(
         moved[[id]]@center@y - mean(others$y),
@@ -4556,7 +4712,8 @@ path_after_move <- function(x, ids) {
     \(n) identical(bends_before[[n]], bends_after[[n]]),
     logical(1)
   )]
-  path_rebuild(x, union(touched, rebent))
+  x <- path_rebuild(x, union(touched, rebent))
+  if (isTRUE(path_riding$on)) x else multilevel_spread_labels(x)
 }
 
 #' The computed `arc_bend` of each loading and regression (`NULL` for a
@@ -4566,7 +4723,7 @@ path_after_move <- function(x, ids) {
 path_bends <- function(x) {
   keep <- vapply(
     x@recipes,
-    \(r) r$role %in% c("loading", "regression"),
+    \(r) r$role %in% c("loading", "regression") && !isTRUE(r$straight),
     logical(1)
   )
   reach <- path_reaches(x)

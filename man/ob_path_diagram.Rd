@@ -2,7 +2,7 @@
 % Please edit documentation in R/path_diagram.R
 \name{ob_path_diagram}
 \alias{ob_path_diagram}
-\title{Path diagrams from lavaan models}
+\title{Path diagrams from lavaan and lme4 models}
 \usage{
 ob_path_diagram(
   model,
@@ -31,8 +31,9 @@ ob_path_diagram(
 )
 }
 \arguments{
-\item{model}{a lavaan fit object, lavaan model syntax, or a lavaan
-parameter table. Estimates are shown only when it has them: a fit, a
+\item{model}{a lavaan fit object, lavaan model syntax, a lavaan
+parameter table, or a multilevel model fitted with \code{\link[lme4:lmer]{lme4::lmer()}} (see
+the section below). Estimates are shown only when it has them: a fit, a
 table with estimate columns, or syntax with coefficients. Syntax whose
 loadings, regressions, and covariances all have coefficients from -1 to
 1 (e.g., \code{"F =~ .7*x1 + .8*x2"}) is taken as a standardized model and
@@ -147,7 +148,8 @@ An \code{ob_path_diagram} object, whose parts are the properties
 below, each \code{NULL} if the model has none.
 }
 \description{
-Makes a path diagram of a lavaan model as ordinary ggdiagram objects:
+Makes a path diagram of a lavaan model, or of a multilevel model fitted
+with \code{\link[lme4:lmer]{lme4::lmer()}}, as ordinary ggdiagram objects:
 nodes for the observed and latent variables, paths for loadings and
 regressions, and variances and covariances, labeled with the estimates.
 Add it to a plot with \code{ggdiagram() + ob_path_diagram(fit)}. Its parts
@@ -171,10 +173,43 @@ load on it most, and each indicator group stays together.
 Intercepts (\code{~1}) are drawn as triangles labeled \code{1}, each with a path to
 its variable, beside the variable's variance (see \code{intercepts}).
 
-Models with several groups or levels, composites (\verb{<~}), or feedback
+Lavaan models with several groups or levels, composites (\verb{<~}), or feedback
 loops are not supported yet. Thresholds (\code{|}) and defined parameters
 (\verb{:=}) are not drawn.
 }
+\section{Multilevel models}{
+
+A model fitted with \code{\link[lme4:lmer]{lme4::lmer()}} is drawn in the style of Curran and
+Bauer (2007). The level-1 predictors are on the left, the outcome is on
+the right, and the level-2 predictors (those with one value in each group)
+are on top. The triangles \verb{1_1} and \verb{1_2} are the intercepts of the two
+levels. Each intercept or slope that varies among groups, or depends on a
+level-2 predictor, is a circle on its path, with its random effect as an
+error node. An interaction of predictors from different levels (e.g.,
+\code{x:w}) is a path from the level-2 predictor to the slope of the other
+one (\code{"b_x ~ w"}).
+
+For example:
+
+\if{html}{\out{<div class="sourceCode r">}}\preformatted{fit <- lme4::lmer(Reaction ~ Days + (Days | Subject), lme4::sleepstudy)
+ggdiagram() + ob_path_diagram(fit, estimates = "symbols")
+}\if{html}{\out{</div>}}
+
+Coefficients have ids such as \code{"b_x"} and \code{"b_intercept"}. They are the
+\code{latent} nodes, and stay on their paths when other variables move. One
+that is moved itself stays where it is put.
+
+For these models, \code{estimates} is \code{"est"} (the default), \code{"symbols"}
+(Greek letters, such as the \eqn{\gamma_{01}} of a path), or \code{"none"},
+and \code{residuals} is \code{"error"} (the default) or \code{"none"}. Variances and
+covariances are shown, not standard deviations and correlations.
+\code{node_sep} is the distance between the rows of level-1 predictors, and
+\code{layer_sep} the distance from them to the outcome. The diagram always
+runs to the right with its intercepts, and has no significance stars.
+Models with more than one grouping variable, or more than one set of
+random effects (e.g., \code{(x || group)}), are not supported yet.
+}
+
 \examples{
 model <- "
 visual  =~ x1 + x2 + x3
@@ -193,6 +228,11 @@ ggdiagram(font_size = 14) + dg
 
 # a model written as standardized syntax
 ob_path_diagram("visual =~ .7*x1 + .8*x2 + .6*x3")
+}
+\references{
+Curran, P. J., & Bauer, D. J. (2007). Building path diagrams
+for multilevel models. \emph{Psychological Methods}, \emph{12}(3), 283--297.
+\doi{10.1037/1082-989X.12.3.283}
 }
 \seealso{
 \code{\link[=restyle]{restyle()}}, \code{\link[=omit]{omit()}}, \code{\link[=align_labels]{align_labels()}}, \code{\link[=show_variance]{show_variance()}},
@@ -234,7 +274,9 @@ intercepts, with \code{id}s in lavaan syntax (e.g., \code{"visual =~ x1"} or
 
 \item{\code{@variables}}{A tibble with each variable's name (\code{id}), \code{type}
 (\code{"observed"} or \code{"latent"}), and \code{role} (\code{"indicator"},
-\code{"factor"}, \code{"outcome"}, \code{"predictor"}, or \code{"other"})}
+\code{"factor"}, \code{"outcome"}, \code{"predictor"}, or \code{"other"}). A multilevel
+model also has the type and role \code{"intercept"} and the role
+\code{"coefficient"}.}
 
 \item{\code{@shares}}{The shares of each variable's variance, set by
 \code{\link[=show_variance]{show_variance()}}; no rows without them}

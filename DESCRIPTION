@@ -54,6 +54,7 @@ Suggests:
     dagitty,
     ggdag,
     knitr,
+    lme4,
     markdown,
     methods,
     quarto,
@@ -115,6 +116,7 @@ Collate:
     'function.R'
     'connect.R'
     'path_diagram.R'
+    'multilevel.R'
     'variance_shares.R'
     'graph.R'
     'equations.R'

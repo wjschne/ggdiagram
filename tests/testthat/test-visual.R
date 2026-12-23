@@ -589,3 +589,14 @@ test_that("boxes divided into parts, and rectangles with different corners", {
       reflect(s, ob_line(xintercept = 2.5)) + tab + connect(s["q"], b["c"], resect = 2)
   )
 })
+
+test_that("a multilevel model is drawn", {
+  skip_if_not_installed("lme4")
+  fit <- lme4::lmer(Reaction ~ Days + (Days | Subject), lme4::sleepstudy)
+  vis("path multilevel", ggdiagram(font_size = 14) + ob_path_diagram(fit))
+  vis(
+    "path multilevel symbols",
+    ggdiagram(font_size = 14) +
+      ob_path_diagram(fit, estimates = "symbols", residuals = "none")
+  )
+})
