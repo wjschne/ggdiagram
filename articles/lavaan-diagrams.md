@@ -735,8 +735,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
     color = .x@color) |>
   restyle_each(
     "covariances", 
-    gradient = c(.from@color, .to@color)) |> 
-  restyle("covariance labels", color = "gray30")
+    gradient = c(.from@color, .to@color))  
 ```
 
 ![The three-factor model in which each factor and its three indicators
@@ -771,7 +770,7 @@ later.
 
 ggdiagram(font_family = my_font, font_size = 16) +
   ob_path_diagram(fit, labels = replace_subscript_text) |>
-  align_labels("loadings", position = 0.65)
+  align_labels("loadings", position = 0.6)
 ```
 
 ![The three-factor model with the loading labels lined up about two

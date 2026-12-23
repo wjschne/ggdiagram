@@ -100,7 +100,7 @@ ggdiagram(font_family = my_font, font_size = 12) +
     direction = "down",
     node = redefault(ob_ellipse, a = 1.7, b = 1, fill = "#2B748E", color = NA),
     edge = redefault(connect, resect = 2, color = "gray30"),
-    node_label = redefault(ob_label, text_width = Inf, color = "white", fill = NA)
+    node_label = redefault(ob_label, text_width = Inf, color = "white", fill = NA, size = 12, lineheight = .95)
   )
 ```
 
@@ -287,15 +287,15 @@ ggdiagram(font_family = my_font, font_size = 14) +
     node = list(
       step = redefault(
         ob_rectangle,
-        width = 3,
-        height = 1.1,
+        width = 3.2,
+        height = 1.2,
         vertex_radius = 0.15,
         fill = "#2B748E",
         color = NA
       ),
       decision = redefault(
         ob_ellipse,
-        a = 1.7,
+        a = 1.6,
         b = 1,
         m1 = 1,
         fill = "#AD7422",

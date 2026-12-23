@@ -749,8 +749,7 @@ Figure 15: Each factor, its label, and its loadings in its own color, with one 
 <span>    color <span class="op">=</span> <span class="va">.x</span><span class="op">@</span><span class="va">color</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/restyle_each.html">restyle_each</a></span><span class="op">(</span></span>
 <span>    <span class="st">"covariances"</span>, </span>
-<span>    gradient <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">.from</span><span class="op">@</span><span class="va">color</span>, <span class="va">.to</span><span class="op">@</span><span class="va">color</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> </span>
-<span>  <span class="fu"><a href="../reference/restyle.html">restyle</a></span><span class="op">(</span><span class="st">"covariance labels"</span>, color <span class="op">=</span> <span class="st">"gray30"</span><span class="op">)</span></span></code></pre></div>
+<span>    gradient <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">.from</span><span class="op">@</span><span class="va">color</span>, <span class="va">.to</span><span class="op">@</span><span class="va">color</span><span class="op">)</span><span class="op">)</span>  </span></code></pre></div>
 <div class="cell-output-display">
 <div id="fig-each-style" class="quarto-float quarto-figure quarto-figure-center" alt="The three-factor model in which each factor and its three indicators share a fill and border color, the labels of each factor's loadings and variances are in that color, and each covariance changes color from one factor's color to the other's.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-each-style-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -769,7 +768,7 @@ Figure 16: Each factor and its indicators styled from a set of named styles, th
 <div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">16</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/ob_path_diagram.html">ob_path_diagram</a></span><span class="op">(</span><span class="va">fit</span>, labels <span class="op">=</span> <span class="va">replace_subscript_text</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/align_labels.html">align_labels</a></span><span class="op">(</span><span class="st">"loadings"</span>, position <span class="op">=</span> <span class="fl">0.65</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu"><a href="../reference/align_labels.html">align_labels</a></span><span class="op">(</span><span class="st">"loadings"</span>, position <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div id="fig-align" class="quarto-float quarto-figure quarto-figure-center" alt="The three-factor model with the loading labels lined up about two thirds of the way down their paths.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-align-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
