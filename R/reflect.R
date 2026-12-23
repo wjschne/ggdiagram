@@ -195,6 +195,7 @@ S7::method(reflect, ob_segment) <- function(
   x <- move_label(x, \(p) reflect(p, m_object(m)))
   # a sloped label lies along the reflected segment, upright
   x <- turn_sloped_labels(x, \(a) reflect_angle(a, m))
+  x <- shade_mirror(x, m)
   reflect_set(x, ...)
 }
 

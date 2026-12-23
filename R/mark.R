@@ -115,9 +115,15 @@ new_mark <- function(
 #' `mark = "slash"` is `mark = mark_slash()`.
 #'
 #' A mark belongs to its line, so it stays with the line when the line is
-#' moved, turned, or joined with others. It is turned to the direction in
+#' moved, turned, mirrored, or joined with others. It is turned to the direction in
 #' which the line is drawn, and its size is in mm, so it looks the same
-#' however the plot is scaled.
+#' however the plot is scaled. `position` is a fraction of the part of the
+#' line that is drawn, so a mark at 0.5 is in the middle of a connector that
+#' stops at the edge of a label. A function that is drawn in pieces (e.g.,
+#' `1 / x`) has the marks on each piece.
+#'
+#' To give each line in an object its own mark, use a list:
+#' `mark = list(mark_ticks(1), mark_ticks(2), NULL)`. `NULL` is no mark.
 #' @param k The number of marks at each position
 #' @param height The length of each tick, in mm, centered on the line
 #' @param size The height of the mark, in mm. For a dot, its diameter.
@@ -236,6 +242,21 @@ as_mark_list <- function(mark, call = rlang::caller_env()) {
   lapply(unname(mark), one)
 }
 
+#' A mark whose slant is mirrored as its line is by `reflect()`
+#'
+#' The slant is measured from the direction of the line, which a mirror
+#' reverses the sense of. A point turns the line half way around, and its
+#' marks with it.
+#' @param m a mirror from `reflect_mirror()`
+#' @keywords internal
+#' @noRd
+mark_reflect <- function(mark, m) {
+  if (m$type == "line") {
+    mark@angle <- 180 - mark@angle
+  }
+  mark
+}
+
 # Drawing marks ----
 
 #' Have an arrow grob draw a mark on each of its lines
@@ -294,11 +315,14 @@ makeContent.ggdiagram_marked <- function(x) {
       # as see-through as the line
       ggplot2::alpha(mark@color, grDevices::col2rgb(fill[i], alpha = TRUE)[4] / 255)
     } else if (!is.null(gradient)) {
-      # the color of the line where the mark is
+      # the color of the line where the mark is. The colors change along the
+      # shaft only, so arrowheads and fins are solid.
+      shaft <- shaft_setbacks(x, i, rows[1], last[i])
       gradient_colours_at(
         gradient$colors,
         gradient$stops,
-        at$position,
+        (at$position * at$total - shaft[["start"]]) /
+          max(at$total - sum(shaft), 1e-6),
         gradient$space %||% getOption("ggdiagram.gradient_space", "oklab")
       )
     } else {
@@ -326,7 +350,8 @@ makeContent.ggdiagram_marked <- function(x) {
 #' @param start,end how much of the line is not drawn at its ends, in mm.
 #'   Positions are fractions of the part that is drawn.
 #' @returns `NULL` if there is no line to mark, or a list with the place
-#'   (`x`, `y`), direction (`theta`, radians), and `position` of each mark
+#'   (`x`, `y`), direction (`theta`, radians), and `position` of each mark,
+#'   and the `total` length of the line
 #' @keywords internal
 #' @noRd
 mark_places <- function(x, y, mark, start = 0, end = 0) {
@@ -360,7 +385,7 @@ mark_places <- function(x, y, mark, start = 0, end = 0) {
   # turned halfway between the lines that meet there
   e <- 0.01
   theta <- atan2(at(y, s + e) - at(y, s - e), at(x, s + e) - at(x, s - e))
-  list(x = at(x, s), y = at(y, s), theta = theta, position = s / total)
+  list(x = at(x, s), y = at(y, s), theta = theta, position = s / total, total = total)
 }
 
 #' Draw marks at places on a line

@@ -348,6 +348,7 @@ so "the names" would be ambiguous.
 | Color gradient that fills a shape | `shade` (made with `shade_linear()`, `shade_radial()`, or `shade_ball()`) | empty (filled with `fill`) |
 | Lines or dots drawn over a shape's fill | `pattern` (made with `pattern_lines()`, `pattern_crosshatch()`, or `pattern_dots()`) | empty (no pattern) |
 | Shadow drawn under a shape | `shadow` (made with `shadow_drop()`; `TRUE` for the defaults) | empty (no shadow) |
+| Marks on a line (ticks, slashes, crosses, chevrons, dots) | `mark` (made with `mark_ticks()` and the other `mark_*()` functions, or the name of one, e.g., `"slash"`), sized in mm | empty (no marks) |
 | Draw the arrowhead on an arrow that is too short | `force_arrow` | empty (`FALSE`) |
 | Control-point distance of a curve | `looseness` | `1` |
 | Bulge of an arc, as a proportion of half the chord | `arc_bend` | `NULL` (no arc) in `connect()` and `ob_covariance()` |
@@ -366,9 +367,9 @@ separates, with `_sep` between edges and `_spacing` between centers (e.g.,
 part chosen in `restyle()` (e.g., an error node's `sep`).
 
 **ARG-3a: Arrows take the same arrow properties.** `ob_segment`, `ob_path`,
-`ob_bezier`, and `ob_arc` take every arrow property ggarrow draws
+`ob_bezier`, and `ob_arc` take every arrow property ggarrow or ggdiagram draws
 (`arrow_head`, `arrow_fins`, `arrowhead_length`, `length_head`,
-`length_fins`, `distort`, `force_arrow`, `gradient`, `resect`,
+`length_fins`, `distort`, `force_arrow`, `gradient`, `mark`, `resect`,
 `resect_head`, `resect_fins`, `linewidth_head`, `linewidth_fins`,
 `stroke_color`, `stroke_width`), and functions that make arrows
 (`connect()`, `ob_variance()`, `ob_covariance()`) pass them on through

@@ -84,9 +84,15 @@ The name of a mark is the same as the mark with its defaults:
 \code{mark = "slash"} is \code{mark = mark_slash()}.
 
 A mark belongs to its line, so it stays with the line when the line is
-moved, turned, or joined with others. It is turned to the direction in
+moved, turned, mirrored, or joined with others. It is turned to the direction in
 which the line is drawn, and its size is in mm, so it looks the same
-however the plot is scaled.
+however the plot is scaled. \code{position} is a fraction of the part of the
+line that is drawn, so a mark at 0.5 is in the middle of a connector that
+stops at the edge of a label. A function that is drawn in pieces (e.g.,
+\code{1 / x}) has the marks on each piece.
+
+To give each line in an object its own mark, use a list:
+\code{mark = list(mark_ticks(1), mark_ticks(2), NULL)}. \code{NULL} is no mark.
 }
 \examples{
 p <- ob_point(c(0, 2, 4), c(0, 3, 0))

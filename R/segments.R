@@ -290,7 +290,7 @@ sg_props <- list(
 #' @prop bounding_box a rectangle that contains all the segments
 #' @prop distance Distance between segment endpoints
 #' @prop geom A function that converts the object to a geom. Any additional parameters are passed to `ggarrow::geom_arrow_segment`.
-#' @prop hatch A function that puts hatch (tally) marks on segments. Often used to indicate which segments have the same length. The `k` parameter controls how many hatch marks to display. The `height` parameter is the length of each hatch mark (default 0.1), centered on the line. The `sep` parameter controls the separation between hatch marks when `k > 2`. Additional parameters sent to `ob_segment`.
+#' @prop hatch A function that puts hatch (tally) marks on segments. Often used to indicate which segments have the same length. The `k` parameter controls how many hatch marks to display. The `height` parameter is the length of each hatch mark (default 0.1), centered on the line. The `sep` parameter controls the separation between hatch marks when `k > 2`. Additional parameters sent to `ob_segment`. Marks made with the `mark` property (see [mark_ticks()]) stay with the line and keep their size and angle however the plot is scaled.
 #' @prop length The number of segments in the segment object
 #' @prop line The line object associated with the segment
 #' @prop midpoint A function that selects 1 or more midpoints of the ob_segment. The `position` argument can be between 0 and 1. Additional arguments are passed to `ob_point`.

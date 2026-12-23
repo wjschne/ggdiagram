@@ -297,12 +297,12 @@ shade_turn <- function(x, theta) {
   x
 }
 
-#' Mirror the shades and patterns of an object as `reflect()` mirrors it
+#' Mirror the shades, patterns, and marks of an object as `reflect()` does
 #' @param m a mirror from `reflect_mirror()`
 #' @keywords internal
 #' @noRd
 shade_mirror <- function(x, m) {
-  for (prop in c("shade", "pattern")) {
+  for (prop in c("shade", "pattern", "mark")) {
     if (!S7::prop_exists(x, prop) || length(S7::prop(x, prop)) == 0) {
       next
     }
@@ -311,6 +311,8 @@ shade_mirror <- function(x, m) {
         shade_reflect(s, m)
       } else if (S7::S7_inherits(s, class_pattern)) {
         pattern_reflect(s, m)
+      } else if (S7::S7_inherits(s, class_mark)) {
+        mark_reflect(s, m)
       } else {
         s
       }

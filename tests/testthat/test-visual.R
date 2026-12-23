@@ -203,6 +203,27 @@ test_that("labels share a size", {
   )
 })
 
+test_that("marks are drawn on lines", {
+  vis(
+    "marks",
+    ggdiagram() +
+      ob_segment(
+        ob_point(0, 4:0),
+        ob_point(4, 4.5:0.5),
+        color = c("black", "firebrick", "black", "black", "black"),
+        mark = list(
+          mark_ticks(2),
+          mark_slash(),
+          mark_cross(color = "navy"),
+          mark_chevron(2, position = c(0.25, 0.75)),
+          mark_dot()
+        )
+      ) +
+      ob_arc(ob_point(6, 1), radius = 1, start = 0, end = 180, mark = "ticks") +
+      ob_bezier(ob_point(c(5, 6, 7), c(3, 5, 3)), mark = "chevron")
+  )
+})
+
 test_that("shadows are drawn under shapes", {
   vis(
     "shadows",

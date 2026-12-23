@@ -86,6 +86,24 @@ test_that("marks take the color of their line, unless they have one", {
   expect_equal(substr(g, 1, 7), c("#FFFFFF", "#000000"))
 })
 
+test_that("slashes are mirrored with their lines", {
+  s <- ob_segment(ob_point(0, 0), ob_point(4, 0), mark = mark_slash(angle = 60))
+  slope <- \(o) {
+    m <- drawn_marks(ggdiagram() + o)[[1]]
+    unname(diff(m$y) / diff(m$x))
+  }
+  expect_equal(slope(s), sqrt(3), tolerance = 1e-6)
+  # across a vertical line, and across a horizontal one
+  expect_equal(slope(reflect(s)), -sqrt(3), tolerance = 1e-6)
+  expect_equal(slope(reflect(s, ob_line(slope = 0, intercept = 1))), -sqrt(3), tolerance = 1e-6)
+  # half a turn leaves it as it was
+  expect_equal(slope(reflect(s, ob_point(0, 0))), sqrt(3), tolerance = 1e-6)
+  a <- ob_arc(radius = 1, start = degree(0), end = degree(90), mark = mark_slash())
+  expect_equal(reflect(a)@mark[[1]]@angle, 120)
+  p <- ob_path(ob_point(0:2, c(0, 1, 0)), mark = mark_slash())
+  expect_equal(reflect(p)@mark[[1]]@angle, 120)
+})
+
 test_that("marks that cannot be drawn are refused", {
   expect_error(mark_ticks(1.5), "whole number")
   expect_error(mark_ticks(height = "a"), "height")
