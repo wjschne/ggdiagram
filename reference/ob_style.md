@@ -95,9 +95,15 @@ ob_style(
 
 - distort:
 
-  a character string associated with a ggarrow distort function (or a
-  custom distort function with a distort prefix). If the custom function
-  is `distort_mydistortion`, then the `distort` slot here should be
+  a wavy, zigzag, or coiled line, made with
+  [`wave_snake()`](https://wjschne.github.io/ggdiagram/reference/wave_snake.md),
+  [`wave_zigzag()`](https://wjschne.github.io/ggdiagram/reference/wave_snake.md),
+  or
+  [`wave_coil()`](https://wjschne.github.io/ggdiagram/reference/wave_snake.md),
+  or named (`"snake"`, `"zigzag"`, or `"coil"`). Also a character string
+  associated with a ggarrow distort function (or a custom distort
+  function with a distort prefix). If the custom function is
+  `distort_mydistortion`, then the `distort` slot here should be
   `"mydistortion"`.
 
 - family:

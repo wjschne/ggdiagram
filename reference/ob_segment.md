@@ -104,9 +104,15 @@ ob_segment(
 
 - distort:
 
-  a character string associated with a ggarrow distort function (or a
-  custom distort function with a distort prefix). If the custom function
-  is `distort_mydistortion`, then the `distort` slot here should be
+  a wavy, zigzag, or coiled line, made with
+  [`wave_snake()`](https://wjschne.github.io/ggdiagram/reference/wave_snake.md),
+  [`wave_zigzag()`](https://wjschne.github.io/ggdiagram/reference/wave_snake.md),
+  or
+  [`wave_coil()`](https://wjschne.github.io/ggdiagram/reference/wave_snake.md),
+  or named (`"snake"`, `"zigzag"`, or `"coil"`). Also a character string
+  associated with a ggarrow distort function (or a custom distort
+  function with a distort prefix). If the custom function is
+  `distort_mydistortion`, then the `distort` slot here should be
   `"mydistortion"`.
 
 - force_arrow:
@@ -266,16 +272,17 @@ from the others and can only be read, except those marked *Settable.*
 
 - `@hatch`:
 
-  A function that puts hatch (tally) marks on segments. Often used to
-  indicate which segments have the same length. The `k` parameter
-  controls how many hatch marks to display. The `height` parameter is
-  the length of each hatch mark (default 0.1), centered on the line. The
-  `sep` parameter controls the separation between hatch marks when
-  `k > 2`. Additional parameters sent to `ob_segment`. Marks made with
-  the `mark` property (see
-  [`mark_ticks()`](https://wjschne.github.io/ggdiagram/reference/mark_ticks.md))
-  stay with the line and keep their size and angle however the plot is
-  scaled.
+  Superseded by the `mark` property (see
+  [`mark_ticks()`](https://wjschne.github.io/ggdiagram/reference/mark_ticks.md)),
+  whose marks stay with the line and keep their size and angle however
+  the plot is scaled. `@hatch()` still works, and is useful for marks
+  that should grow with the diagram, because its sizes are in the units
+  of the plot. A function that puts hatch (tally) marks on segments.
+  Often used to indicate which segments have the same length. The `k`
+  parameter controls how many hatch marks to display. The `height`
+  parameter is the length of each hatch mark (default 0.1), centered on
+  the line. The `sep` parameter controls the separation between hatch
+  marks when `k > 1`. Additional parameters sent to `ob_segment`.
 
 - `@length`:
 

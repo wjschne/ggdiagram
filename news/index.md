@@ -206,8 +206,21 @@
   `ob_segment(p1, p2, mark = mark_ticks(2))` marks a side of a triangle.
   Marks are sized in mm and turned to the line as it is drawn, so they
   also look right on plots of data, and they stay with their line when
-  it is moved, turned, mirrored, or bound with others. `@hatch()` still
-  works as before.
+  it is moved, turned, mirrored, or bound with others. The `@hatch()`
+  function of segments and arcs is superseded by `mark`, but it still
+  works as before, without a warning.
+- Lines can be wavy, zigzag, or coiled, as a spring is (TikZ’s
+  `decorations.pathmorphing`): the `distort` property of segments, arcs,
+  paths, Bezier curves, functions, and
+  [`connect()`](https://wjschne.github.io/ggdiagram/reference/connect.md)
+  takes the new
+  [`wave_snake()`](https://wjschne.github.io/ggdiagram/reference/wave_snake.md),
+  [`wave_zigzag()`](https://wjschne.github.io/ggdiagram/reference/wave_snake.md),
+  and
+  [`wave_coil()`](https://wjschne.github.io/ggdiagram/reference/wave_snake.md),
+  or their names (e.g., `distort = "coil"`). Their `length`, `width`,
+  and `lead`, the straight part at each end, are in mm. The names of
+  ggarrow’s distortions (e.g., `"sinewave"`) work as before.
 - The label of a segment, arc, path, Bezier curve, function, or
   connector has the color of its line, unless the label has a `color` of
   its own. On a line with a gradient, it is the gradient’s color where
@@ -391,6 +404,10 @@
   `x@shadow <- shadow_drop()`. Before, it was lost without a message.
   The short forms that constructors take also work (e.g.,
   `x@shadow <- TRUE`).
+- Lines with and without a `distort` can be in one object (e.g.,
+  `distort = c("sinewave", NA)`, or bound with
+  [`bind()`](https://wjschne.github.io/ggdiagram/reference/bind.md)).
+  Before, the plot failed with “Cannot find function `distort_NA()`”.
 
 ### Documentation and internal changes
 

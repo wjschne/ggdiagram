@@ -387,12 +387,37 @@ Figure 11: Kinds of marks
 </div>
 </div>
 <p>A mark belongs to its line, so it moves and turns with the line. Arcs, paths, Bézier curves, functions, and connectors take marks, too.</p>
-<p><code>@hatch()</code> also makes tick marks on segments and arcs, as separate segments whose <code>height</code> and <code>sep</code> are in the units of the plot. Use it for marks that should grow with the diagram.</p>
+<p>An older way to make tick marks, the <code>@hatch()</code> function of segments and arcs, is superseded by <code>mark</code>. It still works, and it is useful for marks that should grow with the diagram: it returns separate segments whose <code>height</code> and <code>sep</code> are in the units of the plot.</p>
+</section><section class="section level2"><h2 id="waves-and-coils">Waves and coils<a class="anchor" aria-label="anchor" href="#waves-and-coils"></a>
+</h2>
+<p>The <code>distort</code> property makes a line wavy (<code>"snake"</code>), zigzag (<code>"zigzag"</code>), or coiled (<code>"coil"</code>). To set the size, use <code><a href="../reference/wave_snake.html">wave_snake()</a></code>, <code><a href="../reference/wave_snake.html">wave_zigzag()</a></code>, or <code><a href="../reference/wave_snake.html">wave_coil()</a></code>. <code>length</code> is the length of each wave, <code>width</code> its height from side to side, and <code>lead</code> the straight part at each end of the line, all in mm:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">bp</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/ob_segment.html">ob_segment</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="op">-</span><span class="fl">3</span>, <span class="fl">2</span><span class="op">:</span><span class="op">-</span><span class="fl">1</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">2</span><span class="op">:</span><span class="op">-</span><span class="fl">1</span><span class="op">)</span>,</span>
+<span>    arrow_head <span class="op">=</span> <span class="fu"><a href="../reference/arrowhead.html">arrowhead</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>    distort <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"snake"</span>, <span class="st">"zigzag"</span>, <span class="st">"coil"</span>, <span class="fu"><a href="../reference/wave_snake.html">wave_coil</a></span><span class="op">(</span>length <span class="op">=</span> <span class="fl">3</span>, width <span class="op">=</span> <span class="fl">6</span>, lead <span class="op">=</span> <span class="fl">5</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">NA</span>, <span class="cn">NA</span>, <span class="cn">NA</span>, <span class="st">"spring"</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div id="fig-waves" class="quarto-float quarto-figure quarto-figure-center" alt="Four horizontal arrows. The first is a gentle wave, the second a zigzag, and the third a tight coil. The fourth, labeled spring, is a coil with larger loops and longer straight ends.">
+<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-waves-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="segments_files/figure-html/fig-waves-1.png" alt="Four horizontal arrows. The first is a gentle wave, the second a zigzag, and the third a tight coil. The fourth, labeled spring, is a coil with larger loops and longer straight ends." width="576">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-waves-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 12: Wavy, zigzag, and coiled lines
+</figcaption></figure>
+</div>
+</div>
+</div>
+<p>Arcs, paths, Bézier curves, functions, and connectors take waves, too.</p>
 </section><section class="section level2"><h2 id="color-gradients">Color gradients<a class="anchor" aria-label="anchor" href="#color-gradients"></a>
 </h2>
 <p><code>gradient</code> makes a smooth color change from the fins of a segment to its head. It takes 2 or more colors, which are spread evenly along the segment (after resection). It needs a graphics device that supports gradients (e.g., ragg, svg, or pdf).</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">c1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"#2B748E"</span>, color <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span></span>
 <span><span class="va">c2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"#A41E35"</span>, color <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/place.html">place</a></span><span class="op">(</span><span class="va">c1</span>, where <span class="op">=</span> <span class="st">"right"</span>, sep <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
@@ -414,7 +439,7 @@ Figure 11: Kinds of marks
 <img src="segments_files/figure-html/fig-gradient-1.png" alt="A dark blue circle on the left and a dark red circle on the right, joined by a thick arrow that changes from blue to red." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-gradient-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 12: An arrow between two circles that fades from one circle’s color to the other’s
+Figure 13: An arrow between two circles that fades from one circle’s color to the other’s
 </figcaption></figure>
 </div>
 </div>

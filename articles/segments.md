@@ -315,9 +315,42 @@ Figure 11: Kinds of marks
 A mark belongs to its line, so it moves and turns with the line. Arcs,
 paths, Bézier curves, functions, and connectors take marks, too.
 
-`@hatch()` also makes tick marks on segments and arcs, as separate
-segments whose `height` and `sep` are in the units of the plot. Use it
-for marks that should grow with the diagram.
+An older way to make tick marks, the `@hatch()` function of segments and
+arcs, is superseded by `mark`. It still works, and it is useful for
+marks that should grow with the diagram: it returns separate segments
+whose `height` and `sep` are in the units of the plot.
+
+## Waves and coils
+
+The `distort` property makes a line wavy (`"snake"`), zigzag
+(`"zigzag"`), or coiled (`"coil"`). To set the size, use
+[`wave_snake()`](https://wjschne.github.io/ggdiagram/reference/wave_snake.md),
+[`wave_zigzag()`](https://wjschne.github.io/ggdiagram/reference/wave_snake.md),
+or
+[`wave_coil()`](https://wjschne.github.io/ggdiagram/reference/wave_snake.md).
+`length` is the length of each wave, `width` its height from side to
+side, and `lead` the straight part at each end of the line, all in mm:
+
+``` r
+
+bp +
+  ob_segment(
+    ob_point(-3, 2:-1),
+    ob_point(3, 2:-1),
+    arrow_head = arrowhead(),
+    distort = c("snake", "zigzag", "coil", wave_coil(length = 3, width = 6, lead = 5)),
+    label = c(NA, NA, NA, "spring")
+  )
+```
+
+![Four horizontal arrows. The first is a gentle wave, the second a
+zigzag, and the third a tight coil. The fourth, labeled spring, is a
+coil with larger loops and longer straight
+ends.](segments_files/figure-html/fig-waves-1.png)
+
+Figure 12: Wavy, zigzag, and coiled lines
+
+Arcs, paths, Bézier curves, functions, and connectors take waves, too.
 
 ## Color gradients
 
@@ -349,7 +382,7 @@ ggdiagram() +
 joined by a thick arrow that changes from blue to
 red.](segments_files/figure-html/fig-gradient-1.png)
 
-Figure 12: An arrow between two circles that fades from one circle’s
+Figure 13: An arrow between two circles that fades from one circle’s
 color to the other’s
 
 Colors are mixed in the OKLab color space, which looks more even than

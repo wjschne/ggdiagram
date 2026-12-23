@@ -152,7 +152,7 @@
 
 
 <dt id="arg-distort">distort<a class="anchor" aria-label="anchor" href="#arg-distort"></a></dt>
-<dd><p>a character string associated with a ggarrow distort function (or a custom distort function with a distort prefix). If the custom function is <code>distort_mydistortion</code>, then the <code>distort</code> slot here should be <code>"mydistortion"</code>.</p></dd>
+<dd><p>a wavy, zigzag, or coiled line, made with <code><a href="wave_snake.html">wave_snake()</a></code>, <code><a href="wave_snake.html">wave_zigzag()</a></code>, or <code><a href="wave_snake.html">wave_coil()</a></code>, or named (<code>"snake"</code>, <code>"zigzag"</code>, or <code>"coil"</code>). Also a character string associated with a ggarrow distort function (or a custom distort function with a distort prefix). If the custom function is <code>distort_mydistortion</code>, then the <code>distort</code> slot here should be <code>"mydistortion"</code>.</p></dd>
 
 
 <dt id="arg-force-arrow">force_arrow<a class="anchor" aria-label="anchor" href="#arg-force-arrow"></a></dt>
@@ -287,7 +287,7 @@ read, except those marked <em>Settable.</em></p>
 
 
 <dt><code>@hatch</code></dt>
-<dd><p>A function that puts hatch (tally) marks on segments. Often used to indicate which segments have the same length. The <code>k</code> parameter controls how many hatch marks to display. The <code>height</code> parameter is the length of each hatch mark (default 0.1), centered on the line. The <code>sep</code> parameter controls the separation between hatch marks when <code>k &gt; 2</code>. Additional parameters sent to <code>ob_segment</code>. Marks made with the <code>mark</code> property (see <code><a href="mark_ticks.html">mark_ticks()</a></code>) stay with the line and keep their size and angle however the plot is scaled.</p></dd>
+<dd><p>Superseded by the <code>mark</code> property (see <code><a href="mark_ticks.html">mark_ticks()</a></code>), whose marks stay with the line and keep their size and angle however the plot is scaled. <code>@hatch()</code> still works, and is useful for marks that should grow with the diagram, because its sizes are in the units of the plot. A function that puts hatch (tally) marks on segments. Often used to indicate which segments have the same length. The <code>k</code> parameter controls how many hatch marks to display. The <code>height</code> parameter is the length of each hatch mark (default 0.1), centered on the line. The <code>sep</code> parameter controls the separation between hatch marks when <code>k &gt; 1</code>. Additional parameters sent to <code>ob_segment</code>.</p></dd>
 
 
 <dt><code>@length</code></dt>

@@ -308,6 +308,10 @@ marks on lines
   [`mark_chevron()`](https://wjschne.github.io/ggdiagram/reference/mark_ticks.md)
   [`mark_dot()`](https://wjschne.github.io/ggdiagram/reference/mark_ticks.md)
   : Marks on lines
+- [`wave_snake()`](https://wjschne.github.io/ggdiagram/reference/wave_snake.md)
+  [`wave_zigzag()`](https://wjschne.github.io/ggdiagram/reference/wave_snake.md)
+  [`wave_coil()`](https://wjschne.github.io/ggdiagram/reference/wave_snake.md)
+  : Wavy, zigzag, and coiled lines
 
 ## Labels
 
