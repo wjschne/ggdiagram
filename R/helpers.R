@@ -2525,6 +2525,48 @@ connect_default_gradient <- function(s, from, to, color_given, style, dots) {
   s
 }
 
+#' Give a connector's labels the colors of its gradient where they are
+#'
+#' As marks do (see [mark_ticks()]). A label that has a color of its own
+#' keeps it.
+#' @param s a connector
+#' @param label the `label` argument of [connect()]
+#' @keywords internal
+#' @noRd
+connect_label_gradient <- function(s, label) {
+  if (S7::S7_inherits(label, ob_label) && length(label@color) > 0) {
+    return(s)
+  }
+  if (
+    !S7::S7_inherits(s, has_style) ||
+      !S7::prop_exists(s, "gradient") ||
+      !S7::prop_exists(s, "label") ||
+      !S7::S7_inherits(s@label, ob_label)
+  ) {
+    return(s)
+  }
+  n <- s@label@length
+  i <- rep_len(seq_len(s@length), n)
+  gradient <- rep_len(s@gradient, s@length)[i]
+  has_gradient <- lengths(gradient) > 1
+  if (!any(has_gradient)) {
+    return(s)
+  }
+  position <- s@label@position
+  position[is.na(position)] <- 0.5
+  position <- rep_len(if (length(position) == 0) 0.5 else position, n)
+  color <- s@label@color
+  color <- rep_len(if (length(color) == 0) NA_character_ else color, n)
+  space <- getOption("ggdiagram.gradient_space", "oklab")
+  color[has_gradient] <- purrr::map2_chr(
+    gradient[has_gradient],
+    position[has_gradient],
+    \(g, p) gradient_colours_at(g, seq(0, 1, length.out = length(g)), p, space)
+  )
+  s@label@color <- color
+  s
+}
+
 
 # Shapes with rounded corners ----
 
