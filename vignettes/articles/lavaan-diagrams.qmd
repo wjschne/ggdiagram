@@ -262,8 +262,8 @@ ggdiagram(font_family = my_font, font_size = 14) +
     fit_multilevel,
     labels = c(size = "Class<br>Size", effort = "Effort", age = "Age", reading = "Reading")
   ) |>
-  restyle("latent", fill = "gold") |>
-  restyle(paths_from("size"), color = "royalblue") |>
+  restyle("latent", fill = "dodgerblue1") |>
+  restyle(paths_from("size"), color = "orchid4") |>
   nudge(1, 0, id = "size")
 ```
 
