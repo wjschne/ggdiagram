@@ -221,6 +221,14 @@
   or their names (e.g., `distort = "coil"`). Their `length`, `width`,
   and `lead`, the straight part at each end, are in mm. The names of
   ggarrow’s distortions (e.g., `"sinewave"`) work as before.
+- New
+  [`show_variance()`](https://wjschne.github.io/ggdiagram/reference/show_variance.md)
+  shows how much of each variable’s variance a path diagram’s model
+  explains, as pie wedges in circles and stacked bars in other shapes:
+  its R-squared, or (`by = "origin"`) the shares that began in each
+  variable, in the colors of those variables. The parts follow nodes
+  that are moved, resized, or restyled later, and the numbers are in the
+  diagram’s `@shares`.
 - The label of a segment, arc, path, Bezier curve, function, or
   connector has the color of its line, unless the label has a `color` of
   its own. On a line with a gradient, it is the gradient’s color where
@@ -404,6 +412,11 @@
   `x@shadow <- shadow_drop()`. Before, it was lost without a message.
   The short forms that constructors take also work (e.g.,
   `x@shadow <- TRUE`).
+- Labels no longer show the asterisks and tildes of some markdown:
+  italic letters written as entities before a subscript or superscript
+  (e.g., `*&beta;*~0~`), and subscripts and superscripts that begin with
+  punctuation (e.g., `x~*i*~` or `x^-1^`). `<sub>` and `<sup>` are not
+  needed for them.
 - Lines with and without a `distort` can be in one object (e.g.,
   `distort = c("sinewave", NA)`, or bound with
   [`bind()`](https://wjschne.github.io/ggdiagram/reference/bind.md)).

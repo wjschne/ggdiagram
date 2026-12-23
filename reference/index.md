@@ -178,6 +178,8 @@ Functions for drawing and changing path diagrams of lavaan models
   : Choose parts of a path diagram by how they are related in the model
 - [`omit()`](https://wjschne.github.io/ggdiagram/reference/omit.md) :
   Remove parts of a path diagram
+- [`show_variance()`](https://wjschne.github.io/ggdiagram/reference/show_variance.md)
+  : Show how much of each variable's variance is explained
 - [`ob_observed()`](https://wjschne.github.io/ggdiagram/reference/sem_nodes.md)
   [`ob_latent()`](https://wjschne.github.io/ggdiagram/reference/sem_nodes.md)
   [`ob_error()`](https://wjschne.github.io/ggdiagram/reference/sem_nodes.md)

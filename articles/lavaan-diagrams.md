@@ -780,6 +780,70 @@ paths.](lavaan-diagrams_files/figure-html/fig-align-1.png)
 
 Figure 17: Loading labels lined up nearer the indicators
 
+### Showing explained variance
+
+[`show_variance()`](https://wjschne.github.io/ggdiagram/reference/show_variance.md)
+divides each variable into the variance the model explains and does not:
+a pie in a circle, and stacked bars in other shapes. By default, the
+gray part is the variable’s *R*².
+
+``` r
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  ob_path_diagram(fit_g, labels = replace_subscript_text, residuals = "none") |>
+  show_variance()
+```
+
+![The hierarchical model with a gray part in each factor and indicator
+for the variance
+explained.](lavaan-diagrams_files/figure-html/fig-r2-1.png)
+
+Figure 18: Explained variance in the hierarchical model
+
+With `by = "origin"`, the explained variance is traced back to the
+variables where it began, in their colors. Here each indicator has a
+share from *g* and a share from what is unique to its own factor:
+
+``` r
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  {dg_origin <- ob_path_diagram(fit_g, labels = replace_subscript_text, residuals = "none") |>
+    show_variance(
+      by = "origin",
+      fill = c(g = "#D3A9CF", Visual = "#8DB7CF", Textual = "#F2B880", Speed = "#A8CF9A")
+    )}
+```
+
+![The hierarchical model with each factor and indicator divided into
+colored parts for g and for its own
+factor.](lavaan-diagrams_files/figure-html/fig-origin-1.png)
+
+Figure 19: Where the variance of each variable began
+
+When the variables where variance began are correlated, some of the
+explained variance belongs to no one of them. It is drawn as a gray,
+lined part. It can be negative (e.g., with suppression), and then the
+variable is left whole, with a warning. The numbers are in `@shares`:
+
+``` r
+
+dg_origin@shares
+#> # A tibble: 33 × 4
+#>    id    part     source  share
+#>    <chr> <chr>    <chr>   <dbl>
+#>  1 V_1   source   g      0.454 
+#>  2 V_1   source   Visual 0.142 
+#>  3 V_1   residual <NA>   0.404 
+#>  4 V_2   source   g      0.137 
+#>  5 V_2   source   Visual 0.0426
+#>  6 V_2   residual <NA>   0.821 
+#>  7 V_3   source   g      0.257 
+#>  8 V_3   source   Visual 0.0802
+#>  9 V_3   residual <NA>   0.662 
+#> 10 T_1   source   g      0.200 
+#> # ℹ 23 more rows
+```
+
 ### Removing parts
 
 [`omit()`](https://wjschne.github.io/ggdiagram/reference/omit.md)
@@ -798,7 +862,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 variances on the
 indicators.](lavaan-diagrams_files/figure-html/fig-omit-1.png)
 
-Figure 18: The factor model without its covariances and residual
+Figure 20: The factor model without its covariances and residual
 variances
 
 ## Adding other objects
@@ -831,7 +895,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 indicators; a brace under the Speed indicators is labeled Speeded
 tests.](lavaan-diagrams_files/figure-html/fig-combine-1.png)
 
-Figure 19: A path diagram with a brace
+Figure 21: A path diagram with a brace
 
 A rectangle (or ellipse) can be drawn around a group of nodes with
 `fit`. Here a shaded, rounded box frames the indicators of `Textual`.
@@ -860,7 +924,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 Textual indicators, labeled Verbal tests below
 it.](lavaan-diagrams_files/figure-html/fig-fitnodes-1.png)
 
-Figure 20: A path diagram with the indicators of one factor framed
+Figure 22: A path diagram with the indicators of one factor framed
 
 ## A complete example
 
@@ -939,7 +1003,7 @@ Speed, each above its tests with descriptive names; each factor's
 loadings are drawn in its
 color.](lavaan-diagrams_files/figure-html/fig-complete-1.png)
 
-Figure 21: A hierarchical model of cognitive abilities, styled in one
+Figure 23: A hierarchical model of cognitive abilities, styled in one
 chain
 
 ## Under the hood
@@ -991,7 +1055,7 @@ ggdiagram(font_family = my_font, font_size = 16) + dg
 red, and the other loadings in light
 gray.](lavaan-diagrams_files/figure-html/fig-edit-1.png)
 
-Figure 22: One factor highlighted by changing the diagram’s properties
+Figure 24: One factor highlighted by changing the diagram’s properties
 
 Changes made with `@` are not kept when parts are redrawn (e.g., by
 [`place()`](https://wjschne.github.io/ggdiagram/reference/place.md)), so

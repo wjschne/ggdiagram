@@ -244,6 +244,7 @@ loops are not supported yet. Thresholds (`|`) and defined parameters
 [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md),
 [`omit()`](https://wjschne.github.io/ggdiagram/reference/omit.md),
 [`align_labels()`](https://wjschne.github.io/ggdiagram/reference/align_labels.md),
+[`show_variance()`](https://wjschne.github.io/ggdiagram/reference/show_variance.md),
 [place_path_diagram](https://wjschne.github.io/ggdiagram/reference/place_path_diagram.md),
 [`arrange_indicators()`](https://wjschne.github.io/ggdiagram/reference/arrange_indicators.md),
 and
@@ -320,13 +321,20 @@ for the nodes; and
   `"latent"`), and `role` (`"indicator"`, `"factor"`, `"outcome"`,
   `"predictor"`, or `"other"`)
 
-- `@recipes,makers,outward,direction,error_text,error_sep,error_spacing,error_where,alignments`:
+- `@shares`:
+
+  The shares of each variable's variance, set by
+  [`show_variance()`](https://wjschne.github.io/ggdiagram/reference/show_variance.md);
+  no rows without them
+
+- `@recipes,makers,outward,direction,error_text,error_sep,error_spacing,error_where,alignments,share_fill`:
 
   Internal: how each connector is made, where each error node goes, and
   settings from
-  [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
+  [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md),
+  [`align_labels()`](https://wjschne.github.io/ggdiagram/reference/align_labels.md),
   and
-  [`align_labels()`](https://wjschne.github.io/ggdiagram/reference/align_labels.md)
+  [`show_variance()`](https://wjschne.github.io/ggdiagram/reference/show_variance.md)
 
 ## Examples
 

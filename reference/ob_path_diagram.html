@@ -294,8 +294,8 @@ loops are not supported yet. Thresholds (<code>|</code>) and defined parameters
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="restyle.html">restyle()</a></code>, <code><a href="omit.html">omit()</a></code>, <code><a href="align_labels.html">align_labels()</a></code>, <a href="place_path_diagram.html">place_path_diagram</a>,
-<code><a href="arrange_indicators.html">arrange_indicators()</a></code>, and <a href="path_selectors.html">path_selectors</a> to change a diagram;
+    <div class="dont-index"><p><code><a href="restyle.html">restyle()</a></code>, <code><a href="omit.html">omit()</a></code>, <code><a href="align_labels.html">align_labels()</a></code>, <code><a href="show_variance.html">show_variance()</a></code>,
+<a href="place_path_diagram.html">place_path_diagram</a>, <code><a href="arrange_indicators.html">arrange_indicators()</a></code>, and <a href="path_selectors.html">path_selectors</a> to change a diagram;
 <code><a href="sem_nodes.html">ob_observed()</a></code>, <code><a href="sem_nodes.html">ob_latent()</a></code>, <code><a href="sem_nodes.html">ob_error()</a></code>, and <code><a href="ob_intercept.html">ob_intercept()</a></code> for
 the nodes; and <code><a href="get_depth.html">get_depth()</a></code></p></div>
     </div>
@@ -358,9 +358,14 @@ intercepts, with <code>id</code>s in lavaan syntax (e.g., <code>"visual =~ x1"</
 <code>"factor"</code>, <code>"outcome"</code>, <code>"predictor"</code>, or <code>"other"</code>)</p></dd>
 
 
-<dt><code>@recipes,makers,outward,direction,error_text,error_sep,error_spacing,error_where,alignments</code></dt>
+<dt><code>@shares</code></dt>
+<dd><p>The shares of each variable's variance, set by
+<code><a href="show_variance.html">show_variance()</a></code>; no rows without them</p></dd>
+
+
+<dt><code>@recipes,makers,outward,direction,error_text,error_sep,error_spacing,error_where,alignments,share_fill</code></dt>
 <dd><p>Internal: how each connector is made, where each error node goes, and
-settings from <code><a href="restyle.html">restyle()</a></code> and <code><a href="align_labels.html">align_labels()</a></code></p></dd>
+settings from <code><a href="restyle.html">restyle()</a></code>, <code><a href="align_labels.html">align_labels()</a></code>, and <code><a href="show_variance.html">show_variance()</a></code></p></dd>
 
 
 </dl></div>
