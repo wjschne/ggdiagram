@@ -198,6 +198,13 @@ ob_point <- S7::new_class(
       return(rlang::inject(ob_point(!!!get_non_empty_list(x))))
     }
 
+    if (is.character(x) || is.character(y)) {
+      cli::cli_abort(c(
+        "{.arg x} and {.arg y} must be numbers, not text.",
+        i = "For a category on a plot's axis, use {.fn category_at}."
+      ))
+    }
+
     if (inherits(x, "matrix")) {
       if (ncol(x) == 2) {
         y <- x[, 2]

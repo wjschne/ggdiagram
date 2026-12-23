@@ -123,5 +123,6 @@ Collate:
     'stretch.R'
     'group.R'
     'parts.R'
+    'data_plots.R'
     'check_diagram.R'
     'zzz.R'

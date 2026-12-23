@@ -143,6 +143,8 @@ reference:
     contents:
       - ggdiagram
       - check_diagram
+      - label_room
+      - category_at
       - as.geom
       - geom_arrow_gradient
       - geom_arrow_segment_gradient
