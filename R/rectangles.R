@@ -95,7 +95,7 @@ rectangle_edge_columns <- function(self, theta, distance = NULL) {
     fill = self@fill,
     linewidth = self@linewidth,
     linetype = self@linetype,
-    vertex_radius = self@vertex_radius
+    vertex_radius = radius_column(self@vertex_radius)
   ) |>
     get_non_empty_tibble()
   if (ncol(dl) > 0) {
@@ -174,9 +174,13 @@ rc_props <- list(
   extra = list(
     vertex_radius = S7::new_property(
       class = class_numeric_or_unit,
+      setter = function(self, value) {
+        self@vertex_radius <- rectangle_radii(value)
+        self
+      },
       validator = function(value) {
-        if (length(value) > 1) {
-          "The vertex_radius property must be of length 1."
+        if (length(value) > 1 && !has_corner_radii(value)) {
+          "The vertex_radius property must be of length 1. For a radius for each corner, name them (e.g., `c(northwest = 0.2, northeast = 0.2)` or `c(north = 0.2)`)."
         }
       }
     )
@@ -334,7 +338,7 @@ rc_props <- list(
         y = self@center@y,
         width = self@width,
         height = self@height,
-        vertex_radius = self@vertex_radius,
+        vertex_radius = radius_column(self@vertex_radius),
         angle = self@angle@degree,
         alpha = self@alpha,
         color = self@color,
@@ -414,7 +418,7 @@ rc_props <- list(
 #'   box and the rectangle's edges. Defaults to 0.25.
 #' @param x overrides x-coordinate in `center@x`
 #' @param y overrides y-coordinate in `center@x`
-#' @param vertex_radius A numeric or unit vector of length one, specifying the corner radius for rounded corners. A number is in plot units, as for the radius of a circle (it is scaled to the panel width, so it is exact when the axes have the same scale, as with `coord_equal()`); a [grid::unit()] such as `grid::unit(3, "mm")` is used as given. A radius too large for the shape is reduced to the largest that fits, so half the shorter side of a rectangle (or more) gives round ends.
+#' @param vertex_radius A numeric or unit vector of length one, specifying the corner radius for rounded corners. A number is in plot units, as for the radius of a circle (it is scaled to the panel width, so it is exact when the axes have the same scale, as with `coord_equal()`); a [grid::unit()] such as `grid::unit(3, "mm")` is used as given. A radius too large for the shape is reduced to the largest that fits, so half the shorter side of a rectangle (or more) gives round ends. For different corners, name them: `c(northwest = 0.3, southeast = 0.3)`, or use a side for both of its corners (`c(north = 0.3)`). Corners without a name are square, and named radii are numbers in plot units.
 #' @param style a style object
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> properties passed to `style`
 #' @inherit ob_style params
@@ -656,6 +660,9 @@ S7::method(str, ob_rectangle) <- function(
 }
 
 S7::method(get_tibble, ob_rectangle) <- function(x) {
+  if (has_corner_radii(x@vertex_radius)) {
+    return(rectangle_corner_tibble(x))
+  }
   xx <- x
   d <- list(
     p = tibble::tibble(
@@ -687,6 +694,120 @@ S7::method(get_tibble, ob_rectangle) <- function(x) {
     tidyr::unnest(p)
 }
 
+
+# A radius for each corner ----
+
+rectangle_corners <- c("northeast", "northwest", "southwest", "southeast")
+
+#' The corners a named `vertex_radius` sets, as one number for each corner
+#'
+#' Unnamed values (one radius for all corners) are returned unchanged. Later
+#' names win over earlier ones, and corners without a value are square.
+#' @returns a numeric vector named with `rectangle_corners`, or `value`
+#' @keywords internal
+#' @noRd
+rectangle_radii <- function(value) {
+  # a column made by `radius_column()`
+  if (is.list(value) && !inherits(value, "unit") && length(unique(value)) == 1) {
+    value <- value[[1]]
+  }
+  nms <- names(value)
+  if (is.null(nms) || length(value) == 0) {
+    return(value)
+  }
+  if (inherits(value, "unit") || !is.numeric(value) || anyNA(value) || any(value < 0)) {
+    cli::cli_abort(
+      "A {.arg vertex_radius} with names must be non-negative numbers, in plot units.",
+      call = NULL
+    )
+  }
+  bad <- setdiff(nms, c(rectangle_corners, "north", "south", "east", "west"))
+  if (length(bad) > 0) {
+    cli::cli_abort(
+      c(
+        "{.arg vertex_radius} has {cli::qty(bad)}{?a name/names} that {?is/are} not a corner or a side: {.val {bad}}.",
+        i = "Use {.val {rectangle_corners}}, or a side for both of its corners (e.g., {.val north})."
+      ),
+      call = NULL
+    )
+  }
+  out <- stats::setNames(numeric(4), rectangle_corners)
+  for (i in seq_along(value)) {
+    out[grepl(nms[i], rectangle_corners, fixed = TRUE)] <- value[[i]]
+  }
+  out
+}
+
+has_corner_radii <- function(value) {
+  is.numeric(value) && identical(names(value), rectangle_corners)
+}
+
+# corner radii as a column of a tibble with a row for each rectangle
+radius_column <- function(value) {
+  if (has_corner_radii(value)) list(value) else value
+}
+
+#' Corner radii of a rectangle that is mirrored top to bottom
+#'
+#' A mirrored rectangle is drawn turned, with its top side now its bottom.
+#' @keywords internal
+#' @noRd
+rectangle_flip_radii <- function(value) {
+  if (!has_corner_radii(value)) {
+    return(value)
+  }
+  stats::setNames(value[c(4, 3, 2, 1)], rectangle_corners)
+}
+
+#' The outline of one rectangle with its own radius at each corner
+#'
+#' Radii that together are longer than a side are all reduced by the same
+#' share, as in CSS.
+#' @returns an ob_point, counterclockwise from the northeast corner
+#' @keywords internal
+#' @noRd
+rectangle_corner_outline <- function(x) {
+  w <- abs(x@width)
+  h <- abs(x@height)
+  r <- unname(x@vertex_radius)
+  # the radii at the two ends of the north, west, south, and east sides
+  ends <- r + r[c(2, 3, 4, 1)]
+  fits <- (c(w, h, w, h) / ends)[ends > 0]
+  r <- r * min(1, fits)
+  sx <- c(1, -1, -1, 1)
+  sy <- c(1, 1, -1, -1)
+  xy <- lapply(1:4, \(i) {
+    if (r[i] == 0) {
+      return(cbind(sx[i] * w / 2, sy[i] * h / 2))
+    }
+    th <- (seq(0, 90, by = 3) + 90 * (i - 1)) * pi / 180
+    cbind(
+      sx[i] * (w / 2 - r[i]) + r[i] * cos(th),
+      sy[i] * (h / 2 - r[i]) + r[i] * sin(th)
+    )
+  })
+  xy <- do.call(rbind, xy)
+  a <- x@angle@radian
+  ob_point(
+    x@center@x + xy[, 1] * cos(a) - xy[, 2] * sin(a),
+    x@center@y + xy[, 1] * sin(a) + xy[, 2] * cos(a)
+  )
+}
+
+# The rounded outlines as polygons, so that everything drawn from the tibble
+# (shades, patterns, shadows) follows them
+rectangle_corner_tibble <- function(x) {
+  xx <- x
+  xx@vertex_radius <- numeric(0)
+  d <- get_tibble(xx)
+  first <- d[!duplicated(d$group), ]
+  outlines <- lapply(seq_len(x@length), \(i) rectangle_corner_outline(x[i]))
+  n <- vapply(outlines, \(p) p@length, 1)
+  out <- first[rep(seq_len(nrow(first)), n), ]
+  out$x <- unlist(lapply(outlines, \(p) p@x))
+  out$y <- unlist(lapply(outlines, \(p) p@y))
+  out
+}
 
 S7::method(get_tibble_defaults, ob_rectangle) <- function(x) {
   get_tibble_defaults_helper(

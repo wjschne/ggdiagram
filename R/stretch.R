@@ -43,7 +43,8 @@
 #'
 #' When some shapes of an object can keep their class and others cannot, all
 #' of them change, so the result is one object. Rounded corners
-#' (`vertex_radius`) are not stretched.
+#' (`vertex_radius`) are not stretched, except that a rectangle with its own
+#' radius at each corner is slanted as it is drawn.
 #'
 #' The lines of a pattern ([pattern_lines()]) are turned as lines of the
 #' shape would be, and a linear shade ([shade_linear()]) keeps its bands
@@ -493,9 +494,15 @@ S7::method(affine, ob_rectangle) <- function(x, A, o, ...) {
       xx@width <- xx@width * ax$l1
       xx@height <- xx@height * ax$l2
       xx@angle <- degree(ax$angle)
+      if (det(A) < 0) {
+        xx@vertex_radius <- rectangle_flip_radii(xx@vertex_radius)
+      }
       move_label(xx, \(p) affine_point(p, A, o))
     },
     other = \(xx) {
+      if (has_corner_radii(xx@vertex_radius)) {
+        return(affine_polygon(xx, rectangle_corner_outline(xx), A, o))
+      }
       th <- affine_degree(xx@angle)
       ca <- cospi(th / 180)
       sa <- sinpi(th / 180)

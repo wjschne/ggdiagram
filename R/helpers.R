@@ -1340,6 +1340,19 @@ data2shape <- function(data, shape) {
   rlang::inject(shape(!!!l))
 }
 
+#' Do shapes of one class have one `vertex_radius`, as an object must?
+#' @param x a list of shapes
+#' @keywords internal
+#' @noRd
+same_vertex_radius <- function(x) {
+  radii <- lapply(x, \(o) {
+    if (!S7::prop_exists(o, "vertex_radius")) return(NULL)
+    v <- o@vertex_radius
+    if (inherits(v, "unit")) as.character(v) else v
+  })
+  length(unique(radii)) == 1
+}
+
 #' One `vertex_radius` for shapes rebuilt from a tibble
 #'
 #' Polygons hold one `vertex_radius` for all their shapes, which a tibble
@@ -1353,6 +1366,10 @@ collapse_vertex_radius <- function(l) {
   # a list, not a tibble, which would recycle one value to every row
   l <- as.list(l)
   v <- l[["vertex_radius"]]
+  if (is.list(v) && !inherits(v, "unit")) {
+    # radii for each corner of a rectangle; `rectangle_radii()` takes them out
+    return(l)
+  }
   if (length(v) > 1) {
     key <- if (inherits(v, "unit")) as.character(v) else v
     if (length(unique(key)) == 1) {

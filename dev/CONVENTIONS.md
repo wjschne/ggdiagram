@@ -114,6 +114,12 @@ theirs. It is placed and connected by its `@frame`. A new transformation
 needs a method for it. Code that takes apart lists of objects (`bind()`, and
 `[` on an `ob_shape_list`) keeps groups whole. Decided 2026-12-22.
 
+A function that arranges ordinary shapes and returns them in an `ob_group`
+is named `ob_<noun>` like a class (`ob_parts()`), because its result is used
+as a shape is. It needs no class of its own. It makes one object, so its
+style arguments take one value or one for each part, and `label`, which
+defines the parts, comes first. Decided 2026-12-22.
+
 **CLASS-2: Properties are assembled from a `<prefix>_props` list.**
 Each shape file defines a list (e.g., `cr_props` for circles) with these
 parts, in this order, spliced into `properties` with `rlang::list2(!!!...)`:
@@ -335,7 +341,7 @@ so "the names" would be ambiguous.
 | Bulge of an arc, as a proportion of half the chord | `arc_bend` | `NULL` (no arc) in `connect()` and `ob_covariance()` |
 | How a connector runs | `route` | `c("straight", "hv", "vh", "hvh", "vhv")` in `connect()`; `c("direct", "elbow")` in `ob_graph()`, which chooses the bend or the legs of each arrow |
 | Labels a connector starts and ends at, cut back to their boxes when drawn | `from_label`, `to_label` | empty (`list()`) in `ob_segment()`, `ob_path()`, `ob_arc()`, and `ob_bezier()`; set by `connect()` |
-| Corner radius | `vertex_radius` | empty (square corners); a number or `grid::unit()` in polygons, rectangles, and stars, a number in `connect(route = )` |
+| Corner radius | `vertex_radius` | empty (square corners); a number or `grid::unit()` in polygons, rectangles, and stars, a number in `connect(route = )`. Rectangles also take numbers named with corners or sides (`c(north = 0.3)`); unnamed values of length 4 are an error, because they could be meant for four rectangles |
 | Rotation of control points | `bend` | `0` |
 | Identifier of each shape | `id` | `character(0)` |
 | Length of each hatch mark, centered on the line | `height` in `@hatch()` | `0.1` |

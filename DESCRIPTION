@@ -122,5 +122,6 @@ Collate:
     'reflect.R'
     'stretch.R'
     'group.R'
+    'parts.R'
     'check_diagram.R'
     'zzz.R'

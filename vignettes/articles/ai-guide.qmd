@@ -230,6 +230,8 @@ p
 
 To move, connect, or repeat several shapes as one, put them in an `ob_group()`: with `backend <- ob_group(network, server, database)`, `place()`, `rotate()`, and `connect()` treat `backend` as a single shape. Place a group before drawing connectors to it, because connectors drawn from outside the group do not follow it.
 
+For a box with a heading, or a table, use `ob_parts()` instead of stacking rectangles: `ob_parts(c(head = "**Step 1**", text = "Collect<br>the data"))`. Its parts are connected by name, as in `connect(box["head"], other)`.
+
 # Before you finish
 
 * `check_diagram()` finds no problems at the size the figure will be saved, or the ones it lists are intended.

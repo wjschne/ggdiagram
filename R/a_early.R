@@ -656,7 +656,8 @@ S7::method(`[`, ob_shape_list) <- function(x, i) {
     }
     pieces <- if (is_group(objects[[at]])) objects[at] else unbind(objects[[at]])
     pieces[[match(i[k], objects[[at]]@id)]] <- values[[k]]
-    same <- length(unique(vapply(pieces, \(o) S7::S7_class(o)@name, character(1)))) == 1
+    same <- length(unique(vapply(pieces, \(o) S7::S7_class(o)@name, character(1)))) == 1 &&
+      same_vertex_radius(pieces)
     objects <- append(objects[-at], if (same) list(bind(pieces)) else pieces, at - 1)
   }
   ob_shape_list(objects)
@@ -674,7 +675,7 @@ shape_list_simplify <- function(x) {
     return(x[[1]])
   }
   classes <- vapply(x, \(o) S7::S7_class(o)@name, character(1))
-  if (length(unique(classes)) == 1) {
+  if (length(unique(classes)) == 1 && same_vertex_radius(x)) {
     bind(x)
   } else {
     ob_shape_list(x)

@@ -261,6 +261,12 @@ S7::method(bind, S7::class_list) <- function(x, ...) {
   if (length(allsame) > 0) {
     return(bind(ob_shape_list(x)))
   }
+  if (.f == "ob_rectangle" && !same_vertex_radius(x)) {
+    cli::cli_abort(c(
+      "Can't bind rectangles with different values of {.arg vertex_radius} into one object.",
+      i = "Keep them apart in an {.fn ob_shape_list}, or make them one with {.fn ob_group}."
+    ))
+  }
 
   d <- get_non_empty_list(
     bind_rows_units(

@@ -191,6 +191,74 @@ bp +
   set_props(r1@side@north, color = "#A41E35", linewidth = 2)
 ```
 
+# Boxes divided into parts
+
+`ob_parts()` divides a box into rows, each with its own text. The names of the text are the names of the parts:
+
+```{r}
+#| label: fig-parts
+#| fig-cap: A class diagram made of boxes with three parts
+#| fig-alt: A box for the class Animal above a box for the class Dog, with an arrow from Dog up to Animal. Each box has a shaded heading with the name of the class, a part that lists its fields, and a part that lists its methods.
+#| fig-height: 5
+class_box <- redefault(
+  ob_parts,
+  fill = c("#DEEFEC", NA, NA),
+  halign = c("center", "left", "left"),
+  vertex_radius = 0.2
+)
+animal <- class_box(
+  c(name = "**Animal**", fields = "name<br>age", methods = "speak()")
+)
+dog <- class_box(
+  c(name = "**Dog**", fields = "breed", methods = "speak()<br>fetch()")
+) |>
+  place(animal, "below", sep = 1.2)
+
+ggdiagram(font_family = my_font) +
+  animal +
+  dog +
+  connect(dog, animal, resect = 2)
+```
+
+Each row is as tall as its lines of text. Only lines broken with `<br>` are counted, so give the box a `height` when longer text wraps by itself. `ratio` sets the sizes of the parts relative to each other, and `where = "east"` makes columns instead of rows.
+
+The box is a group (see `ob_group()`), so it is placed, turned, and connected as one. A part is an ordinary rectangle, found by its name: `animal["name"]@fill <- "gold"` changes one heading.
+
+A part that is given as a list is divided the other way. Here, the rows of two tables are divided into columns, and an arrow joins one row to another:
+
+```{r}
+#| label: fig-parts-table
+#| fig-cap: Two tables, with an arrow from a row of one to a row of the other
+#| fig-alt: A table named animals, with rows for animal and species, and a table named visits, with rows for visit, animal, and date. Each row gives the name and type of a column. An arrow runs from the animal row of visits to the animal row of animals.
+#| fig-height: 3
+table_box <- redefault(ob_parts, width = 4, halign = "left")
+animals <- table_box(
+  list(
+    title = "**animals**",
+    animal = list("animal", "int"),
+    species = list("species", "chr")
+  ),
+  fill = c("#A41E35", NA, NA),
+  text.color = c("white", NA, NA)
+)
+visits <- table_box(
+  list(
+    title = "**visits**",
+    visit = list("visit", "int"),
+    animal = list("animal", "int"),
+    date = list("date", "date")
+  ),
+  fill = c("#A41E35", NA, NA, NA),
+  text.color = c("white", NA, NA, NA)
+) |>
+  place(animals, "right", sep = 2)
+
+ggdiagram(font_family = my_font) +
+  animals +
+  visits +
+  connect(visits["animal"], animals["animal"], resect = 2)
+```
+
 # Rounded corners and rotation
 
 `vertex_radius` rounds the corners. It can be a `unit()` (e.g., `unit(3, "mm")`) or a number in plot units. Rounding does not move the corner points. `angle` turns a rectangle about its center:
@@ -202,6 +270,20 @@ bp +
 bp +
   ob_rectangle(ob_point(0, 2), width = 5, height = 1.5, vertex_radius = 0.4) +
   ob_rectangle(ob_point(0, -1.5), width = 5, height = 1.5, vertex_radius = 0.4, angle = 30)
+```
+
+To round some corners and not others, name them. A side stands for both of its corners, so `c(north = 0.4)` makes the top of a tab. These radii are numbers in plot units:
+
+```{r}
+#| label: fig-corners
+#| fig-cap: Rectangles with a radius for each corner
+#| fig-alt: Three rectangles in a row. The first is rounded at its two top corners, the second at its upper left and lower right corners, and the third on its whole right side, which is a half circle.
+#| fig-height: 2
+corner_box <- redefault(ob_rectangle, width = 3, height = 1.5, fill = "#DEEFEC")
+ggdiagram(font_family = my_font) +
+  corner_box(x = 0, vertex_radius = c(north = 0.4)) +
+  corner_box(x = 4, vertex_radius = c(northwest = 0.6, southeast = 0.6)) +
+  corner_box(x = 8, vertex_radius = c(east = 0.75))
 ```
 
 Angles can differ from one rectangle to the next. Here 72 thin rectangles, each turned to point away from the center, make a starburst:

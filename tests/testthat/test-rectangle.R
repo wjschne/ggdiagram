@@ -572,3 +572,66 @@ test_that("rounded corners are smooth at any size", {
   expect_lt(gap(20), 0.011)
   expect_lt(gap(200), 0.011)
 })
+
+# a radius for each corner ----
+test_that("vertex_radius takes named corners and sides", {
+  radii <- \(...) unname(ob_rectangle(vertex_radius = c(...))@vertex_radius)
+  expect_equal(radii(north = 0.2), c(0.2, 0.2, 0, 0))
+  expect_equal(radii(west = 0.2, southwest = 0), c(0, 0.2, 0, 0))
+  r <- ob_rectangle()
+  r@vertex_radius <- c(southeast = 0.1)
+  expect_equal(unname(r@vertex_radius), c(0, 0, 0, 0.1))
+  expect_error(radii(top = 0.2), "not a corner or a side")
+  expect_error(radii(north = -1), "non-negative")
+  # four unnamed values could be meant for four rectangles
+  expect_error(radii(0.1, 0.2, 0.3, 0.4), "must be of length 1")
+})
+
+test_that("corners with their own radius are drawn as true arcs", {
+  r <- ob_rectangle(ob_point(1, 2), width = 4, height = 2, vertex_radius = c(northwest = 0.5))
+  d <- get_tibble(r)
+  arc <- d[d$x < -0.5 + 1e-9 & d$y > 2.5 - 1e-9, ]
+  expect_equal(sqrt((arc$x + 0.5)^2 + (arc$y - 2.5)^2), rep(0.5, nrow(arc)))
+  # the other corners are square, and the compass points do not move
+  expect_equal(sum(d$x == 3 & d$y == 3), 1)
+  expect_equal(r@northwest@xy, ob_point(-1, 3)@xy)
+  # radii longer than a side are reduced together
+  d <- get_tibble(ob_rectangle(width = 2, height = 1, vertex_radius = c(north = 5)))
+  expect_equal(max(sqrt(d$x^2 + (d$y + 0.5)^2)), 1)
+  # turned with the rectangle
+  a <- ob_rectangle(width = 2, height = 1, vertex_radius = c(east = 0.3))
+  b <- rotate(a, 30)
+  xy <- rotate(ob_point(get_tibble(a)$x, get_tibble(a)$y), 30)
+  expect_equal(get_tibble(b)$x, xy@x)
+})
+
+test_that("corner radii are kept, and follow mirrors and slants", {
+  r <- ob_rectangle(ob_point(0:2, 0), width = 0.8, vertex_radius = c(northwest = 0.2), id = letters[1:3])
+  expect_equal(r["b"]@vertex_radius, r@vertex_radius)
+  expect_equal(nrow(r@tibble), 3)
+  expect_equal(bind(c(r[1], r[3]))@vertex_radius, r@vertex_radius)
+  expect_equal(ob_array(r[1], k = 3)@vertex_radius, r@vertex_radius)
+  r["b"] <- ob_rectangle(ob_point(9, 9), vertex_radius = c(northwest = 0.2))
+  expect_equal(r@length, 3)
+  expect_error(bind(r[1], ob_rectangle(vertex_radius = 0.1)), "different values")
+
+  one <- ob_rectangle(width = 2, height = 1, vertex_radius = c(northwest = 0.3))
+  has_corner <- \(x, px, py) {
+    d <- get_tibble(x)
+    any(abs(d$x - px) < 1e-9 & abs(d$y - py) < 1e-9)
+  }
+  expect_false(has_corner(one, -1, 0.5))
+  across <- reflect(one)
+  expect_false(has_corner(across, 1, 0.5))
+  expect_true(has_corner(across, -1, 0.5))
+  down <- reflect(one, ob_line(slope = 0, intercept = 0))
+  expect_false(has_corner(down, -1, -0.5))
+  expect_true(has_corner(down, -1, 0.5))
+  expect_equal(get_tibble(stretch(one, 1, -1))$y |> range(), c(-0.5, 0.5))
+  expect_false(has_corner(stretch(one, 1, -1), -1, -0.5))
+  # half a turn, through a point
+  expect_false(has_corner(reflect(one, ob_point(0, 0)), 1, -0.5))
+  s <- slant(one, x_slant = 0.5)
+  expect_true(S7::S7_inherits(s, ob_polygon))
+  expect_gt(s@p[[1]]@length, 4)
+})

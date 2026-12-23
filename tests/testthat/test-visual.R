@@ -516,3 +516,20 @@ test_that("groups", {
     ggdiagram() + g + h + u + connect(g, h, resect = 2) + connect(h, u, resect = 2)
   )
 })
+
+test_that("boxes divided into parts, and rectangles with different corners", {
+  skip_on_cran()
+  b <- ob_parts(
+    list(a = "**A**", b = list(b1 = "x", b2 = list("y", "z")), c = "C<br>D"),
+    fill = c("gold", NA, "gray90"),
+    vertex_radius = 0.2
+  )
+  s <- ob_parts(c(p = "In", q = "Out"), y = -3, where = "east", vertex_radius = 0.35)
+  s["q"]@fill <- "skyblue"
+  tab <- ob_rectangle(ob_point(8, -3), width = 2, vertex_radius = c(north = 0.4, southeast = 0.2))
+  vis(
+    "parts",
+    ggdiagram() + b + rotate(nudge(b, 5, 0), 30, origin = ob_point(5, 0)) + s +
+      reflect(s, ob_line(xintercept = 2.5)) + tab + connect(s["q"], b["c"], resect = 2)
+  )
+})

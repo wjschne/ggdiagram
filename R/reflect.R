@@ -228,6 +228,9 @@ S7::method(reflect, centerpoint) <- function(
     !S7::S7_inherits(x, ob_intercept)) {
     x@angle <- reflect_angle(x@angle, m)
   }
+  if (S7::S7_inherits(x, ob_rectangle) && m$type == "line") {
+    x@vertex_radius <- rectangle_flip_radii(x@vertex_radius)
+  }
   x <- shade_mirror(x, m)
   # an arc runs the other way around its center, from the image of its
   # start to the image of its end, so its arrows stay at the same ends

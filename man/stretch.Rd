@@ -77,7 +77,8 @@ angles, and otherwise becomes an \code{\link[=ob_path]{ob_path()}}.
 
 When some shapes of an object can keep their class and others cannot, all
 of them change, so the result is one object. Rounded corners
-(\code{vertex_radius}) are not stretched.
+(\code{vertex_radius}) are not stretched, except that a rectangle with its own
+radius at each corner is slanted as it is drawn.
 
 The lines of a pattern (\code{\link[=pattern_lines]{pattern_lines()}}) are turned as lines of the
 shape would be, and a linear shade (\code{\link[=shade_linear]{shade_linear()}}) keeps its bands
