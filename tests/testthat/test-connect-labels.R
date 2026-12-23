@@ -21,22 +21,36 @@ drawn_arrow <- function(p, i) {
   find(ggplot2::layer_grob(p, i)[[1]])
 }
 
+# Measures in a panel whose axes have one scale, as ggdiagram() draws it: the
+# way an arrow leaves a label, and a width in plot units, depend on the panel
+in_panel <- function(p, code) {
+  ranges <- ggplot2::ggplot_build(p)$layout$panel_params[[1]]
+  size <- c(diff(ranges$x.range), diff(ranges$y.range))
+  size <- 120 * size / max(size)
+  grid::pushViewport(grid::viewport(
+    width = grid::unit(size[1], "mm"),
+    height = grid::unit(size[2], "mm")
+  ))
+  on.exit(grid::popViewport())
+  force(code)
+}
+
 # How far (mm) a drawn arrow is cut back at its start and its end
 drawn_trims <- function(p, i) {
   a <- drawn_arrow(p, i)
-  list(
+  in_panel(p, list(
     fins = grid::convertWidth(a$resect$fins, "mm", valueOnly = TRUE),
     head = grid::convertWidth(a$resect$head, "mm", valueOnly = TRUE)
-  )
+  ))
 }
 
 # The size (mm) of the box ggtext draws for the label of layer i
 drawn_box <- function(p, i) {
   g <- ggplot2::layer_grob(p, i)[[1]]
-  c(
+  in_panel(p, c(
     w = grid::convertWidth(grid::grobWidth(g), "mm", valueOnly = TRUE),
     h = grid::convertHeight(grid::grobHeight(g), "mm", valueOnly = TRUE)
-  )
+  ))
 }
 
 open_device <- function(env = parent.frame()) {
@@ -223,11 +237,8 @@ test_that("connectors are cut back to the box of a wrapped label", {
   p <- ggdiagram() + a +
     connect(ob_point(0, 4), a) + connect(ob_point(5, 0), a) +
     ggplot2::coord_equal(xlim = c(-1, 5), ylim = c(-1, 5), expand = FALSE)
-  grid::pushViewport(grid::viewport(
-    width = grid::unit(120, "mm"), height = grid::unit(120, "mm")
-  ))
   box <- drawn_box(p, 1)
-  # 20 mm per unit, 4 pt of padding and 1 pt of margin on each side
+  # the panel is 120 mm wide: 20 mm per unit, 4 pt of padding and 1 pt of margin on each side
   expect_equal(box[["w"]], 30 + 10 * 25.4 / 72.27, tolerance = 1e-3)
   expect_equal(drawn_trims(p, 2)$head, box[["h"]] / 2, tolerance = 1e-6)
   expect_equal(drawn_trims(p, 3)$head, box[["w"]] / 2, tolerance = 1e-6)

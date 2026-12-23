@@ -690,10 +690,36 @@ S7::method(as.geom, ob_segment) <- function(x, ...) {
   gs <- label_end_layers(gs, x)
 
   if (S7::S7_inherits(x@label, ob_label)) {
-    gl <- as.geom(x@label)
+    gl <- as.geom(x@label, label_line = segment_label_line(x))
     gs <- list(gs, gl)
   }
   gs
+}
+
+#' The ends of the segments whose labels slope with them
+#'
+#' A label given an angle of its own keeps it.
+#' @returns a data frame with a row for each segment (`NA` for a label that
+#'   does not slope), or `NULL` if none does
+#' @keywords internal
+#' @noRd
+segment_label_line <- function(x) {
+  turned <- x@label@angle
+  if (!all(x@label_sloped) || length(turned) == 0) {
+    return(NULL)
+  }
+  if (!S7::S7_inherits(turned, ob_angle)) {
+    turned <- degree(turned)
+  }
+  off <- (turned@degree - (x@p2 - x@p1)@theta@degree) %% 180
+  # NA for a segment without a label, among others with one
+  slopes <- !is.na(off) & pmin(off, 180 - off) < 1e-6
+  if (!any(slopes)) {
+    return(NULL)
+  }
+  d <- data.frame(x@p1@x, x@p1@y, x@p2@x, x@p2@y)
+  d[!slopes, ] <- NA
+  d
 }
 
 

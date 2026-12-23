@@ -898,9 +898,8 @@ assign_connectors <- function(x, i, value) {
 # end's `resect` the distance from the label's point to the edge of its box,
 # measured on the grob ggtext draws for the label (grid's `grobwidth` and
 # `grobheight` units, which are resolved only then). The distance is taken
-# along the direction in which the connector leaves the label, which is the
-# same on screen as in data units because ggdiagram() draws with
-# coord_equal().
+# along the direction in which the connector leaves the label as it is drawn,
+# which is not its direction in data units where the axes differ in scale.
 
 #' The point a connector to a label runs to: its center, nudged
 #' @keywords internal
@@ -998,11 +997,9 @@ just_number <- function(j) {
 #' What a connector's geom needs to cut its ends back to its labels' boxes
 #'
 #' For each end at a label: the label's drawing data (as ggtext gets it, but
-#' unrotated, to measure the box's own width and height) and parameters, and
-#' the distance from the label's point to the edge of its box along the
-#' connector, as multiples of the box's width (`cw`) and height (`ch`), the
-#' smaller of which reaches the edge (`Inf` for a side the connector runs
-#' along).
+#' unrotated, to measure the box's own width and height) and parameters, its
+#' justification, its angle, and the direction (radians, in data units) in
+#' which the connector leaves it (`theta`).
 #' @returns `NULL` when no end is at a label, else a list with one element
 #'   for each connector, each a list with `fins` and `head` (`NULL` for an end
 #'   not at a label)
@@ -1015,25 +1012,13 @@ label_end_info <- function(x) {
     return(NULL)
   }
   n <- x@length
-  angles <- connector_end_angles(x)
   boxes <- new.env(parent = emptyenv())
   box_of <- function(lab) {
     key <- rlang::hash(lab)
     boxes[[key]] <- boxes[[key]] %||% label_end_box(lab)
   }
-  end_info <- function(lab, theta) {
-    if (is.null(lab)) {
-      return(NULL)
-    }
-    b <- box_of(lab)
-    phi <- theta - b$angle * pi / 180
-    ux <- cos(phi)
-    uy <- sin(phi)
-    reach <- function(u, j) {
-      if (abs(u) < 1e-9) Inf else (if (u > 0) 1 - j else j) / abs(u)
-    }
-    c(b[c("data", "params")], list(cw = reach(ux, b$hjust), ch = reach(uy, b$vjust)))
-  }
+  angles <- connector_end_angles(x)
+  end_info <- function(lab, theta) if (!is.null(lab)) c(box_of(lab), theta = theta)
   purrr::map(seq_len(n), \(i) {
     list(
       fins = if (length(fl) > 0) end_info(fl[[i]], angles$fins[i]),
@@ -1135,28 +1120,92 @@ label_end_resect <- function(grob, label_ends, panel_params, coord) {
     # (e.g., an arrow left out for a missing value): leave the ends as they are
     return(grob)
   }
-  trim <- function(e) {
+  ways <- arrow_end_directions(grob)
+  trim <- function(e, way) {
     if (is.null(e) || is.null(e$data)) {
       return(grid::unit(0, "mm"))
     }
-    g <- do.call(
+    box <- do.call(
       GeomLabelText$draw_panel,
       c(list(data = e$data, panel_params = panel_params, coord = coord), e$params)
     )
-    parts <- list()
-    if (is.finite(e$cw)) {
-      parts <- c(parts, list(e$cw * grid::unit(1, "grobwidth", g)))
-    }
-    if (is.finite(e$ch)) {
-      parts <- c(parts, list(e$ch * grid::unit(1, "grobheight", g)))
-    }
-    if (length(parts) == 1) parts[[1]] else min(parts[[1]], parts[[2]])
+    step <- coord$transform(
+      data.frame(x = c(0, cos(e$theta)), y = c(0, sin(e$theta))),
+      panel_params
+    )
+    grid::unit(1, "grobwidth", grid::grob(
+      box = box,
+      way = way,
+      tangent = list(
+        x = grid::unit(diff(step$x), "npc"),
+        y = grid::unit(diff(step$y), "npc")
+      ),
+      angle = e$angle,
+      hjust = e$hjust,
+      vjust = e$vjust,
+      cl = "ggdiagram_label_reach"
+    ))
   }
-  fins <- do.call(grid::unit.c, purrr::map(label_ends, \(e) trim(e$fins)))
-  head <- do.call(grid::unit.c, purrr::map(label_ends, \(e) trim(e$head)))
-  grob$resect$fins <- rep(grob$resect$fins, length.out = n) + fins
-  grob$resect$head <- rep(grob$resect$head, length.out = n) + head
+  fins <- purrr::map(seq_len(n), \(i) trim(label_ends[[i]]$fins, ways$fins[[i]]))
+  head <- purrr::map(seq_len(n), \(i) trim(label_ends[[i]]$head, ways$head[[i]]))
+  grob$resect$fins <- rep(grob$resect$fins, length.out = n) + do.call(grid::unit.c, fins)
+  grob$resect$head <- rep(grob$resect$head, length.out = n) + do.call(grid::unit.c, head)
   grob
+}
+
+#' The directions in which arrows leave their first and last points
+#' @param grob the arrows, as ggarrow draws them
+#' @returns a list with `fins` and `head`, each a list with a unit of length 2
+#'   for each arrow: across and up to the nearest point that is not the end
+#' @keywords internal
+#' @noRd
+arrow_end_directions <- function(grob) {
+  size <- vctrs::field(grob$id_rle, "length")
+  last <- cumsum(size)
+  x <- as.numeric(grob$x)
+  y <- as.numeric(grob$y)
+  way <- function(from, others) {
+    moved <- others[abs(x[others] - x[from]) + abs(y[others] - y[from]) > 1e-9]
+    to <- if (length(moved) > 0) moved[1] else from
+    list(x = grob$x[to] - grob$x[from], y = grob$y[to] - grob$y[from])
+  }
+  rows <- purrr::map2(last - size + 1, last, seq)
+  list(
+    fins = purrr::map(rows, \(i) way(i[1], i[-1])),
+    head = purrr::map(rows, \(i) way(i[length(i)], rev(i)[-1]))
+  )
+}
+
+#' The distance from a label's point to the edge of its box, in the direction
+#' in which an arrow is drawn
+#' @noRd
+#' @exportS3Method grid::widthDetails
+widthDetails.ggdiagram_label_reach <- function(x) {
+  direction <- function(way) {
+    atan2(
+      grid::convertHeight(way$y, "mm", valueOnly = TRUE),
+      grid::convertWidth(way$x, "mm", valueOnly = TRUE)
+    )
+  }
+  # The first piece of a drawn curve is a little off its tangent. The tangent
+  # is that of the data, so it is not the direction drawn where a scale
+  # changes the data (e.g., a log or reversed axis).
+  theta <- direction(x$way)
+  tangent <- direction(x$tangent)
+  if (cos(tangent - theta) > cos(5 * pi / 180)) {
+    theta <- tangent
+  }
+  theta <- theta - x$angle * pi / 180
+  # to the side of the box that the arrow meets first
+  reach <- function(u, just, size) {
+    if (abs(u) < 1e-9) Inf else (if (u > 0) 1 - just else just) * size / abs(u)
+  }
+  width <- grid::convertWidth(grid::grobWidth(x$box), "mm", valueOnly = TRUE)
+  height <- grid::convertHeight(grid::grobHeight(x$box), "mm", valueOnly = TRUE)
+  grid::unit(
+    min(reach(cos(theta), x$hjust, width), reach(sin(theta), x$vjust, height)),
+    "mm"
+  )
 }
 
 # Presets ----

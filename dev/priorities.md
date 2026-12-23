@@ -144,7 +144,7 @@ From a search on 2026-12-22 of public comments (GitHub issues, Bluesky, blogs) a
 - [ ] **Example of a diagram drawn over a data plot** (added 2026-12-22): a ggplot2 book leaves ggdiagram out as working "outside the ggplot2 paradigm" (<https://github.com/AnttiRask/ggplot2-extended-book>, `geoms.qmd`). Show objects added to an ordinary `ggplot()` with data, if no article does so prominently.
   - Tried 2026-12-22: 29 kinds of object on ordinary plots. Labels, arrows, elbows, rectangles, wrapped text, lines, and functions work, also with log, date, reversed, and flipped axes, and facets.
   - [x] Objects failed on plots with aesthetics of their own (fixed 2026-12-22: `separate_layer()`).
-  - [ ] Angles are worked out in data units, not as drawn, so where the axes differ in scale, sloped labels do not follow their lines, and an arrow at a label is not cut back to the edge of its box (`cw` and `ch` in `label_end_info()`). Work both out when the plot is drawn.
+  - [x] Sloped labels did not follow their lines, and arrows were not cut back to the edges of labels, where the axes differ in scale, because their angles were those in data units. Fixed 2026-12-23: both are worked out when the plot is drawn (`makeContent.ggdiagram_sloped_label()`, `widthDetails.ggdiagram_label_reach()`). On a log axis, a segment's label is still centered at the middle in data units, a little off the drawn line.
   - [ ] Explain in the article, or change: circles, stars, regular polygons, braces, and named corner radii are flattened there (they are drawn in data units), and labels near an edge can be cut off (only `ggdiagram()` makes room). `ob_point("suv", 40)` is an error on a category axis.
 
 ## Ideas / backlog

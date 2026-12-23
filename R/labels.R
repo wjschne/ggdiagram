@@ -407,8 +407,7 @@ GeomLabelText <- ggplot2::ggproto(
     if (!is.null(text_width) && !is.null(x_range)) {
       text_width <- text_width / abs(diff(x_range))
     }
-    grobs <- lapply(seq_len(nrow(data)), \(i) {
-      d <- data[i, , drop = FALSE]
+    draw_label <- function(d) {
       hjust <- if (is.character(d$hjust)) just_number(d$hjust) else d$hjust
       vjust <- if (is.character(d$vjust)) just_number(d$vjust) else d$vjust
       args <- list(
@@ -463,6 +462,24 @@ GeomLabelText <- ggplot2::ggproto(
         class(g) <- c("ggdiagram_label_check", class(g))
       }
       g
+    }
+    grobs <- lapply(seq_len(nrow(data)), \(i) {
+      d <- data[i, , drop = FALSE]
+      if (!is.null(d$xmin) && !is.na(d$xmin)) {
+        # a label that slopes with a line is turned when it is drawn
+        ends <- d[c("xmin", "ymin", "xmax", "ymax")]
+        d[names(ends)] <- NULL
+        return(grid::gTree(
+          ends = ends,
+          angle = d$angle,
+          draw = \(angle) {
+            d$angle <- angle
+            draw_label(d)
+          },
+          cl = "ggdiagram_sloped_label"
+        ))
+      }
+      draw_label(d)
     })
     if (length(grobs) == 1) {
       # as it is, so that connectors can measure it
@@ -473,11 +490,37 @@ GeomLabelText <- ggplot2::ggproto(
   }
 )
 
+#' Turn a label to the line it slopes with, as the line is drawn
+#'
+#' The angle of a line on the page is not its angle in data units where the
+#' axes differ in scale, and is known only when the plot is drawn.
+#' @noRd
+#' @exportS3Method grid::makeContent
+makeContent.ggdiagram_sloped_label <- function(x) {
+  drawn <- atan2(
+    (x$ends$ymax - x$ends$ymin) * grid::convertHeight(grid::unit(1, "npc"), "mm", valueOnly = TRUE),
+    (x$ends$xmax - x$ends$xmin) * grid::convertWidth(grid::unit(1, "npc"), "mm", valueOnly = TRUE)
+  )
+  drawn <- upright_angle(radian(drawn))@degree
+  # the same, but for rounding, in a plot whose axes have one scale
+  angle <- if (abs(drawn - x$angle) < 0.01) x$angle else drawn
+  grid::setChildren(x, grid::gList(x$draw(angle)))
+}
+
 #' `ggtext::geom_richtext()`, with `text_width` and `halign`
 #' @keywords internal
 #' @noRd
 geom_label_text <- function(..., text_width = NULL, halign = NULL, box_width = NULL) {
   layer <- ggtext::geom_richtext(...)
+  if ("label_line_x" %in% names(layer$data)) {
+    # the ends of the lines that labels slope with, as positions, so that
+    # they go through the plot's scales
+    layer$geom <- GeomLabelText
+    layer$mapping$xmin <- quote(label_line_x)
+    layer$mapping$ymin <- quote(label_line_y)
+    layer$mapping$xmax <- quote(label_line_xend)
+    layer$mapping$ymax <- quote(label_line_yend)
+  }
   if (all(purrr::map_lgl(list(text_width, halign, box_width), \(v) is.null(set_or_null(v))))) {
     return(layer)
   }
@@ -1022,8 +1065,9 @@ S7::method(get_tibble_defaults, ob_label) <- function(x) {
 
 
 # `label_shape` is the shape that holds the label, which a label with a
-# `text_width` of `Inf` fills
-S7::method(as.geom, ob_label) <- function(x, ..., label_shape = NULL) {
+# `text_width` of `Inf` fills. `label_line` has the ends of the segments that
+# labels slope with, a data frame with a row for each label.
+S7::method(as.geom, ob_label) <- function(x, ..., label_shape = NULL, label_line = NULL) {
   overides <- get_non_empty_props(quiet_style(...))
   if ("size" %in% names(overides)) {
     overides$size <- overides$size / ggplot2::.pt
@@ -1043,6 +1087,9 @@ S7::method(as.geom, ob_label) <- function(x, ..., label_shape = NULL) {
       d <- label_shape_room(d, label_shape)
     }
     d$text_width[is.infinite(d$text_width)] <- NA
+  }
+  if (!is.null(label_line) && nrow(label_line) == nrow(d)) {
+    d[label_line_columns] <- label_line
   }
   d <- d[!is.na(d$label), , drop = FALSE]
   if (nrow(d) == 0) {
@@ -1584,7 +1631,8 @@ heightDetails.ggdiagram_label_gap <- function(x) {
 # built, and widens the limits until each box fits.
 
 # columns of a label layer's data that carry what its box is measured with
-label_box_columns <- c("label_box_padding", "label_box_margin", "label_box_text_width", "label_box_width", "label_box_outline")
+label_line_columns <- c("label_line_x", "label_line_y", "label_line_xend", "label_line_yend")
+label_box_columns <- c(label_line_columns, "label_box_padding", "label_box_margin", "label_box_text_width", "label_box_width", "label_box_outline")
 
 #' The boxes (mm) of the labels in a plot's layers, measured on the current
 #' device, beside their points
