@@ -36,6 +36,7 @@ ob_style(
   linewidth_head = numeric(0),
   linewidth = numeric(0),
   linetype = numeric(0),
+  mark = list(),
   n = numeric(0),
   nudge_x = numeric(0),
   nudge_y = numeric(0),
@@ -122,6 +123,8 @@ ob_style(
 \item{linewidth}{Width of lines}
 
 \item{linetype}{type of lines}
+
+\item{mark}{Marks drawn on a line, made with \code{\link[=mark_ticks]{mark_ticks()}}, \code{\link[=mark_slash]{mark_slash()}}, \code{\link[=mark_cross]{mark_cross()}}, \code{\link[=mark_chevron]{mark_chevron()}}, or \code{\link[=mark_dot]{mark_dot()}} (or a list of them, one per object). The name of a mark (e.g., \code{"slash"}) makes that mark with its defaults. Used by segments, arcs, paths, Bézier curves, and functions.}
 
 \item{n}{Number of points in a polygon, circle, arc, or ellipse}
 

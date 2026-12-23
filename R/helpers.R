@@ -92,11 +92,12 @@ style_with_defaults <- function(
   for (nm in arg_names) {
     if (eval(call("missing", as.name(nm)), env)) {
       value <- get(nm, envir = env)
-      # a shade, pattern, or shadow is built on an empty list, so it has
+      # a shade, pattern, shadow, or mark is built on an empty list, so it has
       # length 0
       if (length(value) > 0 || S7::S7_inherits(value, class_shade) ||
         S7::S7_inherits(value, class_pattern) ||
-        S7::S7_inherits(value, class_shadow)) {
+        S7::S7_inherits(value, class_shadow) ||
+        S7::S7_inherits(value, class_mark)) {
         defaults[[nm]] <- value
         # empty of the type the style property takes, not the default's
         # type: a ggplot2 margin given as a default (e.g., with
@@ -1731,7 +1732,8 @@ GeomArrowSegmentGradient <- ggplot2::ggproto(
     gradient = NULL,
     stops = NULL,
     space = NULL,
-    label_ends = NULL
+    label_ends = NULL,
+    mark = NULL
   ) {
     grob <- ggplot2::ggproto_parent(ggarrow::GeomArrowSegment, self)$draw_panel(
       data,
@@ -1760,7 +1762,7 @@ GeomArrowSegmentGradient <- ggplot2::ggproto(
       )
     }
     # outermost, so arrowheads are fitted before the gradient is placed
-    check_short_arrows(grob)
+    mark_lines(check_short_arrows(grob), mark)
   }
 )
 
@@ -1769,11 +1771,13 @@ GeomArrowSegmentGradient <- ggplot2::ggproto(
 #' arrowheads (check_short_arrows())
 #' @keywords internal
 #' @noRd
-geom_arrow_segment_maybe_gradient <- function(..., gradient = NULL) {
-  geom_arrow_segment_gradient(
+geom_arrow_segment_maybe_gradient <- function(..., gradient = NULL, mark = NULL) {
+  l <- geom_arrow_segment_gradient(
     ...,
     gradient = if (length(gradient) > 1L) gradient
   )
+  l$geom_params$mark <- mark
+  l
 }
 
 #' Expand a gradient into many stops interpolated in a perceptual color space
@@ -2413,7 +2417,8 @@ GeomArrowGradient <- ggplot2::ggproto(
     gradient = NULL,
     stops = NULL,
     space = NULL,
-    label_ends = NULL
+    label_ends = NULL,
+    mark = NULL
   ) {
     grob <- ggplot2::ggproto_parent(ggarrow::GeomArrow, self)$draw_panel(
       data,
@@ -2442,7 +2447,7 @@ GeomArrowGradient <- ggplot2::ggproto(
       )
     }
     # outermost, so arrowheads are fitted before the gradient is placed
-    check_short_arrows(grob)
+    mark_lines(check_short_arrows(grob), mark)
   }
 )
 
@@ -2451,11 +2456,13 @@ GeomArrowGradient <- ggplot2::ggproto(
 #' for their arrowheads (check_short_arrows())
 #' @keywords internal
 #' @noRd
-geom_arrow_maybe_gradient <- function(..., gradient = NULL) {
-  geom_arrow_gradient(
+geom_arrow_maybe_gradient <- function(..., gradient = NULL, mark = NULL) {
+  l <- geom_arrow_gradient(
     ...,
     gradient = if (length(gradient) > 1L) gradient
   )
+  l$geom_params$mark <- mark
+  l
 }
 
 # Connector colors ----

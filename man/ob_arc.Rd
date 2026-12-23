@@ -36,6 +36,7 @@ ob_arc(
   linewidth_fins = numeric(0),
   linewidth_head = numeric(0),
   linetype = numeric(0),
+  mark = list(),
   resect = numeric(0),
   resect_fins = numeric(0),
   resect_head = numeric(0),
@@ -81,6 +82,7 @@ ob_wedge(
   linewidth_fins = numeric(0),
   linewidth_head = numeric(0),
   linetype = numeric(0),
+  mark = list(),
   resect = numeric(0),
   resect_fins = numeric(0),
   resect_head = numeric(0),
@@ -126,6 +128,7 @@ ob_circular_segment(
   linewidth_fins = numeric(0),
   linewidth_head = numeric(0),
   linetype = numeric(0),
+  mark = list(),
   resect = numeric(0),
   resect_fins = numeric(0),
   resect_head = numeric(0),
@@ -197,6 +200,8 @@ ob_circular_segment(
 \item{linewidth_head}{Line width for arrow fins}
 
 \item{linetype}{type of lines}
+
+\item{mark}{Marks drawn on a line, made with \code{\link[=mark_ticks]{mark_ticks()}}, \code{\link[=mark_slash]{mark_slash()}}, \code{\link[=mark_cross]{mark_cross()}}, \code{\link[=mark_chevron]{mark_chevron()}}, or \code{\link[=mark_dot]{mark_dot()}} (or a list of them, one per object). The name of a mark (e.g., \code{"slash"}) makes that mark with its defaults. Used by segments, arcs, paths, Bézier curves, and functions.}
 
 \item{resect}{A numeric(1) denoting millimeters or \link[grid:unit]{grid::unit} to shorten the arrow head and fins.}
 

@@ -2705,7 +2705,7 @@ path_connector_object <- function(x, i) {
 # gradient is two or more colors), so that only a list gives one value for
 # each of several parts
 path_list_settings <- c(
-  "gradient", "shade", "pattern", "shadow", "label.margin", "label.padding"
+  "gradient", "shade", "pattern", "shadow", "mark", "label.margin", "label.padding"
 )
 
 #' Which settings of restyle() give each of `n` chosen parts its own value

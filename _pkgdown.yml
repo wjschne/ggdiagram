@@ -108,8 +108,8 @@ reference:
     contents:
       - ob_angle
       - intersection_angle
-  - title: "Color, shading, patterns, and shadows"
-    desc: "Functions about colors, and the fills and shadows of shapes"
+  - title: "Color, shading, patterns, shadows, and marks"
+    desc: "Functions about colors, and the fills and shadows of shapes, and the marks on lines"
     contents:
       - class_color
       - latex_color
@@ -117,6 +117,7 @@ reference:
       - shade_linear
       - pattern_lines
       - shadow_drop
+      - mark_ticks
   - title: "Labels"
     desc: "Functions making and altering labels"
     contents:

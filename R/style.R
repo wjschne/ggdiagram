@@ -214,6 +214,7 @@ columns_compatible <- function(l) {
 #' @param linejoin Line join style (round, mitre, bevel).
 #' @param linewidth Width of lines
 #' @param linetype Type of line. Can be specified with either an integer (0-6), a name (0 = blank, 1 = solid, 2 = dashed, 3 = dotted, 4 = dotdash, 5 = longdash, 6 = twodash), a mapping to a discrete variable, or a string of an even number (up to eight) of hexadecimal digits which give the lengths in consecutive positions in the string.
+#' @param mark Marks drawn on a line, made with [mark_ticks()], [mark_slash()], [mark_cross()], [mark_chevron()], or [mark_dot()] (or a list of them, one per object). The name of a mark (e.g., `"slash"`) makes that mark with its defaults. Used by segments, arcs, paths, Bézier curves, and functions.
 #' @param n Number of points in a polygon, circle, arc, or ellipse
 #' @param nudge_x Horizontal adjustment to nudge labels by.
 #' @param nudge_y Vertical adjustment to nudge labels by.
@@ -302,6 +303,14 @@ ob_style <- S7::new_class(
     linewidth_head = S7::class_numeric,
     linewidth = S7::class_numeric,
     linetype = class_numeric_or_character,
+    mark = S7::new_property(
+      S7::class_list,
+      # so that one mark, or its name, can be set after a line is made
+      setter = function(self, value) {
+        self@mark <- as_mark_list(value)
+        self
+      }
+    ),
     n = S7::class_numeric,
     nudge_x = S7::class_numeric,
     nudge_y = S7::class_numeric,
@@ -394,6 +403,7 @@ ob_style <- S7::new_class(
     linewidth_head = numeric(0),
     linewidth = numeric(0),
     linetype = numeric(0),
+    mark = list(),
     n = numeric(0),
     nudge_x = numeric(0),
     nudge_y = numeric(0),
@@ -470,6 +480,7 @@ ob_style <- S7::new_class(
     shade <- as_shade_list(shade)
     shadow <- as_shadow_list(shadow)
     pattern <- as_pattern_list(pattern)
+    mark <- as_mark_list(mark)
 
     if (is.character(angle)) {
       angle <- degree(angle)
@@ -511,6 +522,7 @@ ob_style <- S7::new_class(
       linewidth_head = linewidth_head,
       linewidth = linewidth,
       linetype = linetype,
+      mark = mark,
       n = n,
       nudge_x = nudge_x,
       nudge_y = nudge_y,
@@ -580,6 +592,7 @@ ob_style <- S7::new_class(
       linewidth_head = linewidth_head,
       linewidth = linewidth,
       linetype = linetype,
+      mark = mark,
       n = n,
       nudge_x = nudge_x,
       nudge_y = nudge_y,
