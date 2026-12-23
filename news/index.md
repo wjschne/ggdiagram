@@ -178,6 +178,20 @@
   `connect(a, b, label = ob_label(c("yes", "no"), sloped = c(TRUE, FALSE)))`.
   When it is not set, the line’s `label_sloped` decides, as before.
   `label_sloped` can also have a value for each line.
+- New
+  [`label_room()`](https://wjschne.github.io/ggdiagram/reference/label_room.md)
+  makes room for labels in ordinary ggplot2 plots, where a label near
+  the edge is cut off. Added last (e.g.,
+  `ggplot(mtcars, aes(wt, mpg)) + geom_point() + ob_label("The heaviest car", ob_point(5.424, 12)) + label_room()`),
+  it widens the axes just enough for the labels’ boxes. Plots made with
+  [`ggdiagram()`](https://wjschne.github.io/ggdiagram/reference/ggdiagram.md)
+  do this without it.
+- New
+  [`category_at()`](https://wjschne.github.io/ggdiagram/reference/category_at.md)
+  finds where a category is on a plot’s axis, so that objects can be
+  placed there: `ob_point(category_at(p, "suv"), 28)`.
+  [`ob_point()`](https://wjschne.github.io/ggdiagram/reference/ob_point.md)
+  given text says to use it.
 
 ### Bug fixes
 
@@ -196,6 +210,12 @@
   and arrows could start inside the text. Diagrams made with
   [`ggdiagram()`](https://wjschne.github.io/ggdiagram/reference/ggdiagram.md),
   whose axes have the same scale, look the same.
+- Labels can be drawn by
+  [`ggdiagram()`](https://wjschne.github.io/ggdiagram/reference/ggdiagram.md)
+  on an axis with a log, reversed, or other transformed scale. Before, a
+  plot with a log axis could fail with “‘from’ must be a finite number”,
+  because the room for labels was worked out from values that had not
+  been transformed.
 - [`bind()`](https://wjschne.github.io/ggdiagram/reference/bind.md)
   keeps labels with their objects when several unlabeled objects are
   bound with labeled ones. Before, unlabeled objects made together
@@ -342,6 +362,10 @@
 
 ### Documentation and internal changes
 
+- New article: [Annotating Data
+  Plots](https://wjschne.github.io/ggdiagram/articles/data-plots.html),
+  on adding labels, arrows, regions, brackets, and curves to ordinary
+  ggplot2 plots.
 - New article, [A Guide for AI
   Assistants](https://wjschne.github.io/ggdiagram/articles/ai-guide.html):
   a short page to give an AI assistant that writes ggdiagram code, with

@@ -267,6 +267,10 @@ Functions for plotting
   : ggdiagram function
 - [`check_diagram()`](https://wjschne.github.io/ggdiagram/reference/check_diagram.md)
   : List the problems in a drawn diagram
+- [`label_room()`](https://wjschne.github.io/ggdiagram/reference/label_room.md)
+  : Make room for labels in a plot
+- [`category_at()`](https://wjschne.github.io/ggdiagram/reference/category_at.md)
+  : Where a category is on a plot's axis
 - [`as.geom()`](https://wjschne.github.io/ggdiagram/reference/as.geom.md)
   : as.geom function
 - [`geom_arrow_gradient()`](https://wjschne.github.io/ggdiagram/reference/geom_arrow_gradient.md)

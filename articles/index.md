@@ -21,6 +21,8 @@
 - [Transformations](https://wjschne.github.io/ggdiagram/articles/transformations.md):
 - [Repetition and
   Automation](https://wjschne.github.io/ggdiagram/articles/automation.md):
+- [Annotating Data
+  Plots](https://wjschne.github.io/ggdiagram/articles/data-plots.md):
 - [Causal Diagrams and
   Flowcharts](https://wjschne.github.io/ggdiagram/articles/causal-flowcharts.md):
 - [Diagrams from Edge

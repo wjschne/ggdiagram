@@ -14,6 +14,7 @@
 <url><loc>https://wjschne.github.io/ggdiagram/articles/causalpaths.html</loc></url>
 <url><loc>https://wjschne.github.io/ggdiagram/articles/circles.html</loc></url>
 <url><loc>https://wjschne.github.io/ggdiagram/articles/colors.html</loc></url>
+<url><loc>https://wjschne.github.io/ggdiagram/articles/data-plots.html</loc></url>
 <url><loc>https://wjschne.github.io/ggdiagram/articles/edge-lists.html</loc></url>
 <url><loc>https://wjschne.github.io/ggdiagram/articles/ellipses.html</loc></url>
 <url><loc>https://wjschne.github.io/ggdiagram/articles/equations.html</loc></url>
@@ -38,6 +39,7 @@
 <url><loc>https://wjschne.github.io/ggdiagram/reference/as.geom.html</loc></url>
 <url><loc>https://wjschne.github.io/ggdiagram/reference/bind.html</loc></url>
 <url><loc>https://wjschne.github.io/ggdiagram/reference/c.ggdiagram-ob_angle.html</loc></url>
+<url><loc>https://wjschne.github.io/ggdiagram/reference/category_at.html</loc></url>
 <url><loc>https://wjschne.github.io/ggdiagram/reference/check_diagram.html</loc></url>
 <url><loc>https://wjschne.github.io/ggdiagram/reference/circle_from_3_points.html</loc></url>
 <url><loc>https://wjschne.github.io/ggdiagram/reference/class_aesthetics_list.html</loc></url>
@@ -58,6 +60,7 @@
 <url><loc>https://wjschne.github.io/ggdiagram/reference/intersection.html</loc></url>
 <url><loc>https://wjschne.github.io/ggdiagram/reference/intersection_angle.html</loc></url>
 <url><loc>https://wjschne.github.io/ggdiagram/reference/label_object.html</loc></url>
+<url><loc>https://wjschne.github.io/ggdiagram/reference/label_room.html</loc></url>
 <url><loc>https://wjschne.github.io/ggdiagram/reference/latex_color.html</loc></url>
 <url><loc>https://wjschne.github.io/ggdiagram/reference/lead_cycle.html</loc></url>
 <url><loc>https://wjschne.github.io/ggdiagram/reference/map2_ob.html</loc></url>
