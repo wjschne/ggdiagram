@@ -615,3 +615,14 @@ test_that("residuals are drawn in different styles", {
     p(residuals = residual_style("error", name = "e", value_at = "loop"))
   )
 })
+
+test_that("moderators point at paths", {
+  skip_if_not_installed("lavaan")
+  p <- \(m, ...) ggdiagram(font_size = 13) + ob_path_diagram(m, ...)
+  both <- "m ~ 1*x + 2*w + 3*x:w\ny ~ 4*m + 5*w + 6*m:w + 7*x"
+  vis("path moderators", p(both))
+  vis(
+    "path factor moderator",
+    p("F1 =~ a1 + a2\nF2 =~ b1 + b2\nF3 =~ c1 + c2\nF3 ~ F1 + F2 + F1:F2")
+  )
+})

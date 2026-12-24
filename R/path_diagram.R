@@ -646,7 +646,9 @@ path_variable_roles <- function(x) {
   latents <- unique(pt$lhs[pt$op == "=~"])
   indicators <- unique(pt$rhs[pt$op == "=~"])
   outcomes <- unique(pt$lhs[pt$op == "~"])
-  predictors <- unique(pt$rhs[pt$op == "~"])
+  # (a moderator predicts, even without a path of its own)
+  moderators <- lapply(x@recipes, \(r) if (r$role == "moderation") r$vars[1])
+  predictors <- unique(c(pt$rhs[pt$op == "~"], unlist(moderators)))
   role <- ifelse(
     lay$id %in% latents,
     "factor",
@@ -698,6 +700,32 @@ path_variable_roles <- function(x) {
 #' Lavaan models with several groups or levels, composites (`<~`), or feedback
 #' loops are not supported yet. Thresholds (`|`) and defined parameters
 #' (`:=`) are not drawn.
+#'
+#' @section Moderators:
+#' lavaan has only the product of two variables (e.g., `y ~ x + w + x:w`), but
+#' a diagram of moderation has an arrow from the moderator to the path that
+#' it changes. Such a product is drawn that way: the second variable of the
+#' product (here, `w`) points at the path from the first one (`x`) to the
+#' outcome, and the arrow has the label the product's path would have. To
+#' make `x` the moderator, write `w:x`, or use `moderators = "x"`.
+#'
+#' Moderators that nothing predicts go outside the other paths, on the side
+#' where their arrows cross the fewest. Their variances, covariances, and
+#' intercepts, and those of the products, are left out of the diagram, but
+#' they are still in `@data`. With `moderators = FALSE`, the products are
+#' observed variables, and nothing is left out. (In `@layout`, these
+#' moderators have no `rank` or `order`.)
+#'
+#' The arrow has the id of the product's path (e.g., `"y ~ x:w"`). It
+#' follows its path when variables are moved, and
+#' `restyle(dg, "y ~ x:w", to_position = 0.5)` sets where along the path it
+#' ends. Removing the moderator's own path (e.g., `omit(dg, "y ~ w")`) makes
+#' a conceptual diagram.
+#'
+#' A product stays an ordinary variable if it has three or more variables,
+#' if its first variable does not predict the same outcomes, or if it does
+#' anything else in the model than predict. So does a product computed in the
+#' data (e.g., a column `xw`).
 #'
 #' @section Multilevel models:
 #' A model fitted with [lme4::lmer()] is drawn in the style of Curran and
@@ -816,7 +844,8 @@ path_variable_roles <- function(x) {
 #'   [restyle()].
 #' @param node_sep,layer_sep the distance between the edges of neighboring nodes
 #'   in a layer (`node_sep`, 0.4), and between neighboring layers at their
-#'   tallest nodes (`layer_sep`, 2.55), as in [ob_array()]. Each layer is
+#'   tallest nodes (`layer_sep`, 2.55, or 3.4 in a model with moderators and
+#'   no latent variables), as in [ob_array()]. Each layer is
 #'   spaced by its widest node plus `node_sep`, so larger shapes from `observed`
 #'   or `latent` keep the same gaps. A middle layer with three or more
 #'   variables gets more room (1.75 with variances, 2.25 with error nodes),
@@ -837,6 +866,12 @@ path_variable_roles <- function(x) {
 #'   between their centers (`error_spacing`). One
 #'   error node's side and distance are set with [restyle()] (e.g.,
 #'   `restyle(dg, "e_x1", where = "left", sep = 1)`).
+#' @param moderators whether products of two variables (e.g., `x:w` in
+#'   `y ~ x + w + x:w`) are drawn as arrows from a moderator to a path:
+#'   `TRUE` (the default; the second variable of each product is its
+#'   moderator), `FALSE` (each product is an observed variable), or the
+#'   names of variables that are moderators wherever they are in a product
+#'   (e.g., `"x"`). See the section Moderators.
 #' @returns An `ob_path_diagram` object, whose parts are the properties
 #'   below, each `NULL` if the model has none.
 #' @prop observed An [`ob_ellipse`] of the observed variables, with their
@@ -853,8 +888,8 @@ path_variable_roles <- function(x) {
 #'   variables as `id`, or `NULL`
 #' @prop intercepts An [`ob_intercept`] of the triangles of intercepts, with
 #'   `id`s such as `"1_x1"`, or `NULL`
-#' @prop paths Loadings, regressions, and paths from error nodes and
-#'   intercepts, with `id`s in lavaan syntax (e.g., `"visual =~ x1"` or
+#' @prop paths Loadings, regressions, and paths from moderators, error
+#'   nodes, and intercepts, with `id`s in lavaan syntax (e.g., `"visual =~ x1"` or
 #'   `"x1 ~1"`); an [`ob_shape_list`] if some are arcs
 #' @prop variances Variances and residual variances, with `id`s such as
 #'   `"x1 ~~ x1"`
@@ -894,6 +929,10 @@ path_variable_roles <- function(x) {
 #' dg@paths@color <- "gray40"
 #' dg@latent["visual"]@fill <- "gray90"
 #' ggdiagram(font_size = 14) + dg
+#'
+#' # moderated mediation: w points at the path from x to m
+#' ggdiagram(font_size = 14) +
+#'   ob_path_diagram("m ~ x + w + x:w\ny ~ m", residuals = "none")
 #'
 #' # a model written as standardized syntax
 #' ob_path_diagram("visual =~ .7*x1 + .8*x2 + .6*x3")
@@ -964,7 +1003,8 @@ ob_path_diagram <- S7::new_class(
     node_spacing = NULL,
     layer_spacing = NULL,
     error_sep = 0.75,
-    error_spacing = NULL
+    error_spacing = NULL,
+    moderators = TRUE
   ) {
     call <- rlang::current_env()
     is_multilevel <- inherits(model, "merMod")
@@ -1022,14 +1062,15 @@ ob_path_diagram <- S7::new_class(
         direction = !is.null(direction) && !identical(direction, "right"),
         residuals = !(identical(style, residual_style("error")) || identical(style, residual_style("none"))),
         intercepts = isFALSE(intercepts),
-        signif = isTRUE(signif)
+        signif = isTRUE(signif),
+        moderators = !isTRUE(moderators)
       )
       if (any(unused)) {
         bad <- names(unused)[unused]
         cli::cli_abort(
           c(
             "{.arg {bad}} cannot have {?this value/these values} for a multilevel model.",
-            i = "The diagram runs to the {.val right}, with its intercepts, and its residuals are {.val error} nodes or {.val none}. {.pkg lme4} gives no p-values."
+            i = "The diagram runs to the {.val right}, with its intercepts, and its residuals are {.val error} nodes or {.val none}. {.pkg lme4} gives no p-values. Level-2 variables moderate the slopes of level-1 variables."
           ),
           call = call
         )
@@ -1089,6 +1130,35 @@ ob_path_diagram <- S7::new_class(
     }
     pt <- path_partable(model, call = call)
     est <- path_text(path_estimate_labels(pt, estimates, signif, call = call))
+    # Products drawn as moderator arrows are not variables of the diagram.
+    # Moderators with no other place in the model go outside the paths, so
+    # they are left out of the layout, and their variances and covariances
+    # out of the diagram.
+    mods <- path_moderations(pt, moderators, call = call)
+    outside <- path_outside_moderators(pt, mods)
+    mods$label <- est[mods$row]
+    full <- pt
+    gone <- pt$lhs %in% mods$product | pt$rhs %in% mods$product |
+      (pt$op == "~~" & (pt$lhs %in% outside | pt$rhs %in% outside))
+    if (any(gone)) {
+      pt <- pt[!gone, , drop = FALSE]
+      est <- est[!gone]
+    }
+    # the paths of the moderators outside the layout
+    is_main <- pt$op == "~" & pt$rhs %in% outside
+    main <- pt[is_main, , drop = FALSE]
+    main$label_text <- est[is_main]
+    if (any(is_main)) {
+      pt <- pt[!is_main, , drop = FALSE]
+      est <- est[!is_main]
+    }
+    for (a in c("intercepts", "fixed_coefficients")) {
+      attr(pt, a) <- attr(full, a)
+    }
+    if (nrow(mods) > 0 && is.null(given_sep$layer) && is.null(given_spacing$layer) && !any(pt$op == "=~")) {
+      layer_sep <- path_moderator_layer_sep
+      layer_spacing <- layer_sep + path_observed_half + path_latent_half
+    }
     style <- path_settle_style(style, path_estimate_kind(pt, estimates))
     shows <- \(at) style@value != "none" && style@value_at %in% at
     if (missing(error) && style@draw == "arrow") {
@@ -1122,7 +1192,11 @@ ob_path_diagram <- S7::new_class(
     ints <- path_chosen_intercepts(pt, path_variables(pt), intercepts, call = call)
     roomy <- if (residuals == "none") character(0) else ints$lhs
     roomy_spacing <- node_spacing + 1
-    labels <- path_node_labels(labels, path_variables(pt), call = call)
+    labels <- path_node_labels(
+      labels,
+      union(setdiff(path_variables(full), mods$product), outside),
+      call = call
+    )
     node_label <- function(ids) {
       out <- ids
       hit <- ids %in% names(labels)
@@ -1182,14 +1256,18 @@ ob_path_diagram <- S7::new_class(
     direction <- path_direction(lay)
 
     make_nodes <- function(fn, type) {
+      # (moderators outside the layout are placed later)
+      extra <- if (type == "observed") outside
       d <- lay[lay$type == type, ]
-      if (nrow(d) == 0) {
+      if (nrow(d) + length(extra) == 0) {
         return(NULL)
       }
+      ids <- c(d$id, extra)
+      none <- rep(0, length(extra))
       fn(
-        center = ob_point(d$x, d$y),
-        label = node_label(d$id),
-        id = d$id
+        center = ob_point(c(d$x, none), c(d$y, none)),
+        label = node_label(ids),
+        id = ids
       )
     }
     obs_nodes <- make_nodes(observed, "observed")
@@ -1265,7 +1343,7 @@ ob_path_diagram <- S7::new_class(
       variances = NULL,
       covariances = NULL,
       layout = lay,
-      data = pt,
+      data = full,
       recipes = list(),
       alignments = list(),
       makers = list(path = path, variance = variance, covariance = covariance),
@@ -1332,6 +1410,13 @@ ob_path_diagram <- S7::new_class(
         pid
       )
     }
+    # the label of a moderated path is out of the way of the arrow
+    for (pid in unique(paste(mods$y, "~", mods$x))) {
+      if (S7::S7_inherits(recipes[[pid]]$args$label, ob_label)) {
+        ends <- mods$at[paste(mods$y, "~", mods$x) == pid]
+        recipes[[pid]]$args$label@position <- max(0.15, min(0.3, min(ends) - 0.25))
+      }
+    }
     for (v in self$lhs[has_error]) {
       pid <- paste0("e_", v, " -> ", v)
       on_path <- if (style@show_ones) {
@@ -1387,6 +1472,37 @@ ob_path_diagram <- S7::new_class(
     if (residuals != "none") {
       x <- path_clear_sides(x)
     }
+    x <- path_place_moderators(x, mods, outside, split(main$lhs, main$rhs))
+    recipes <- x@recipes
+    for (i in seq_len(nrow(main))) {
+      pid <- paste(main$lhs[i], "~", main$rhs[i])
+      recipes[[pid]] <- recipe(
+        "path",
+        "regression",
+        c(main$rhs[i], main$lhs[i]),
+        path_label(main$label_text[i]),
+        pid
+      )
+    }
+    for (i in seq_len(nrow(mods))) {
+      pid <- paste(mods$y[i], "~", mods$product[i])
+      recipes[[pid]] <- recipe(
+        "path",
+        "moderation",
+        c(mods$w[i], mods$y[i]),
+        path_label(mods$label[i]),
+        pid
+      )
+      recipes[[pid]]$on_path <- paste(mods$y[i], "~", mods$x[i])
+      recipes[[pid]]$at <- mods$at[i]
+      if (missing(path)) {
+        # near the path it ends on
+        recipes[[pid]]$args$resect <- 1
+      }
+    }
+    x@recipes <- recipes
+    x <- path_spread_moderator_labels(x, rebuild = FALSE)
+    recipes <- x@recipes
     if (any(has_error)) {
       for (v in self$lhs[has_error]) {
         x@errors[paste0("e_", v)] <- path_place_error(x, v)
@@ -1499,7 +1615,12 @@ path_geometry <- function(x, r, reach = NULL, call = rlang::caller_env()) {
     args$from <- path_node(x, r$vars[1])
     args$to <- path_node(x, r$vars[2])
     args$arc_bend <- if (!isTRUE(r$straight)) path_skip_bend(lay, r$vars[1], r$vars[2], x@direction) %||%
-      path_cross_bend(x, r$vars[1], r$vars[2], reach = reach)
+      path_cross_bend(x, r$vars[1], r$vars[2], reach = reach, around = isTRUE(r$around))
+  } else if (r$role == "moderation") {
+    ends <- path_moderation_ends(x, r, reach = reach)
+    args[names(ends)] <- ends
+    # (where on the path it ends, which its maker is given as a point)
+    r$settings$to_position <- NULL
   } else if (r$role == "error") {
     args$from <- path_node(x, paste0("e_", r$vars))
     args$to <- path_node(x, r$vars)
@@ -1591,6 +1712,7 @@ path_anchor_ends <- function(x, r, args, call = rlang::caller_env()) {
     r$role,
     loading = ,
     regression = list(from = r$vars[1], to = r$vars[2]),
+    moderation = list(from = r$vars[1]),
     error = list(from = paste0("e_", r$vars), to = r$vars),
     intercept = list(from = paste0("1_", r$vars), to = r$vars),
     covariance = list(from = r$vars[1], to = r$vars[2]),
@@ -1606,7 +1728,7 @@ path_anchor_ends <- function(x, r, args, call = rlang::caller_env()) {
   is_anchor <- \(a) {
     is.character(a) || is.numeric(a) || S7::S7_inherits(a, ob_angle)
   }
-  anchored <- Filter(\(e) is_anchor(r$settings[[e]]), c("from", "to"))
+  anchored <- Filter(\(e) is_anchor(r$settings[[e]]), intersect(c("from", "to"), names(ends)))
   if (length(anchored) == 0) {
     return(args)
   }
@@ -1840,15 +1962,22 @@ path_rebuild <- function(x, ids, call = rlang::caller_env()) {
   )]
   x <- path_place_intercepts(x, vapply(x@recipes[int_ids], \(r) r$vars, character(1)))
   ids <- union(ids, int_ids)
+  # moderators' arrows end on paths, so they follow them
+  ids <- union(ids, path_moderating(x, ids))
   # the nodes stay put while the connectors are made (path_node()); the
   # cache is dropped when they are done, and restored for an outer rebuild
   outer_cache <- path_node_cache$nodes
   path_node_cache$nodes <- list()
   on.exit(path_node_cache$nodes <- outer_cache, add = TRUE)
-  for (part in c("paths", "variances", "covariances")) {
+  for (step in c("paths", "moderations", "variances", "covariances")) {
+    # (moderators' arrows come after the paths that they end on)
+    part <- if (step == "moderations") "paths" else step
     in_part <- ids[vapply(
       ids,
-      \(pid) path_part(x@recipes[[pid]]$maker) == part,
+      \(pid) {
+        path_part(x@recipes[[pid]]$maker) == part &&
+          (part != "paths" || (x@recipes[[pid]]$role == "moderation") == (step == "moderations"))
+      },
       logical(1)
     )]
     if (length(in_part) == 0) {
@@ -2104,9 +2233,11 @@ path_skip_bend <- function(lay, f, t, direction) {
 #' if it passes between nodes on both sides (a lane between them). It
 #' bulges away from the nodes it crosses (from a node it crosses through
 #' the middle, away from that node's variance), far enough to clear them.
+#' @param around bulge toward the variance of a node crossed through the
+#'   middle instead, and clear it, too
 #' @keywords internal
 #' @noRd
-path_cross_bend <- function(x, f, t, reach = NULL) {
+path_cross_bend <- function(x, f, t, reach = NULL, around = FALSE) {
   reach <- reach %||% path_reaches(x)
   lay <- x@layout
   pf <- unlist(lay[lay$id == f, c("x", "y")])
@@ -2148,7 +2279,13 @@ path_cross_bend <- function(x, f, t, reach = NULL) {
   } else {
     # through the middle: away from the first crossed node's variance
     o <- x@outward[[hits$id[1]]] * pi / 180
-    if (sum(c(cos(o), sin(o)) * right) > 0) -1 else 1
+    away <- if (sum(c(cos(o), sin(o)) * right) > 0) -1 else 1
+    if (around) {
+      hits$reach <- hits$reach + if (is.null(x@errors)) 2.2 else 2.8
+      -away
+    } else {
+      away
+    }
   }
   # a circular arc's distance from its chord at position p is about
   # 4 * p * (1 - p) times its sagitta
@@ -2611,7 +2748,8 @@ S7::method(print, ob_path_diagram) <- function(x, ...) {
 #'   * the names of variables (e.g., `"visual"`, `"x1"`, `"e_x1"` for an
 #'     error node, or `"1_x1"` for an intercept triangle);
 #'   * one or more of these keywords: `"paths"` (all loadings, regressions,
-#'     and paths from error nodes), `"loadings"`, `"regressions"`, `"error
+#'     and paths from error nodes and moderators), `"loadings"`,
+#'     `"regressions"`, `"moderations"` (the arrows of moderators), `"error
 #'     paths"`, `"intercepts"` (the paths from intercept triangles),
 #'     `"variances"`, `"latent variances"`, `"observed variances"`,
 #'     `"covariances"`; for variables, `"latent"`, `"observed"`, `"error
@@ -3512,6 +3650,8 @@ omit <- function(x, id) {
     \(r) isTRUE(r$on_error) && any(r$vars %in% gone),
     logical(1)
   )])
+  # and an arrow that ends on a path goes with it
+  chosen <- union(chosen, path_moderating(x, chosen))
   removed <- x@recipes[chosen]
   x@recipes <- x@recipes[setdiff(names(x@recipes), chosen)]
   for (part in c("paths", "variances", "covariances")) {
@@ -3599,7 +3739,8 @@ path_eval_names <- function(quo, x = NULL) {
 #'   indicators `x`. `paths_to()` chooses the loadings onto a latent
 #'   variable.
 #' * `paths_to(x)`, `paths_from(x)`: the loadings, regressions, and paths
-#'   from error nodes that point to or start at `x`.
+#'   from error nodes that point to or start at `x`. The arrows of a
+#'   moderator `x` start at it, but point to a path, not to a variable.
 #' * `covariances_of(x)`: the covariances of `x` (not their variances).
 #' * `variances_of(x)`: the variances of `x`. `residual = TRUE` chooses
 #'   residual variances only (of variables with predictors: indicators and
@@ -3876,7 +4017,7 @@ path_selector_mask <- function(x) {
     },
     paths_from = function(x = NULL) {
       x <- check(x, "paths_from")
-      directed <- role %in% c("loading", "regression")
+      directed <- role %in% c("loading", "regression", "moderation")
       # the path from an error node goes to its variable
       names(recipes)[
         (directed & from %in% x) | (role == "error" & to %in% of_errors(x))
@@ -4025,9 +4166,10 @@ path_connector_keywords <- function(x) {
   first_var <- vapply(recipes, \(r) r$vars[1], character(1))
   latent <- x@layout$id[x@layout$type == "latent"]
   list(
-    paths = names(recipes)[roles %in% c("loading", "regression", "error")],
+    paths = names(recipes)[roles %in% c("loading", "regression", "moderation", "error")],
     loadings = names(recipes)[roles == "loading"],
     regressions = names(recipes)[roles == "regression"],
+    moderations = names(recipes)[roles == "moderation"],
     "error paths" = names(recipes)[roles == "error"],
     intercepts = names(recipes)[roles == "intercept"],
     variances = names(recipes)[roles == "variance"],
@@ -4069,6 +4211,7 @@ path_restyle_ids <- function(
       "path labels" = lab(keywords$paths),
       "loading labels" = lab(keywords$loadings),
       "regression labels" = lab(keywords$regressions),
+      "moderation labels" = lab(keywords$moderations),
       "intercept labels" = lab(keywords$intercepts),
       "variance labels" = lab(keywords$variances),
       "covariance labels" = lab(keywords$covariances),
@@ -4809,7 +4952,7 @@ path_after_move <- function(x, ids) {
 
   touched <- names(x@recipes)[vapply(
     x@recipes,
-    \(r) any(ids %in% r$vars),
+    \(r) any(ids %in% r$vars) || r$role == "moderation",
     logical(1)
   )]
   # paths elsewhere that bent around the node where it was, or now would
@@ -4821,7 +4964,10 @@ path_after_move <- function(x, ids) {
     logical(1)
   )]
   x <- path_rebuild(x, union(touched, rebent))
-  if (isTRUE(path_riding$on)) x else multilevel_spread_labels(x)
+  if (isTRUE(path_riding$on)) {
+    return(x)
+  }
+  path_spread_moderator_labels(multilevel_spread_labels(x))
 }
 
 #' The computed `arc_bend` of each loading and regression (`NULL` for a
@@ -4837,7 +4983,7 @@ path_bends <- function(x) {
   reach <- path_reaches(x)
   lapply(x@recipes[keep], \(r) {
     path_skip_bend(x@layout, r$vars[1], r$vars[2], x@direction) %||%
-      path_cross_bend(x, r$vars[1], r$vars[2], reach = reach)
+      path_cross_bend(x, r$vars[1], r$vars[2], reach = reach, around = isTRUE(r$around))
   })
 }
 
@@ -4845,11 +4991,12 @@ path_bends <- function(x) {
 #' of its extents to the right (0 degrees) and up (90 degrees). Measured for
 #' all the variables at once, because making each node again (path_node())
 #' for each path that might cross it is slow.
+#' @param extra ids of nodes that are not in the layout yet
 #' @keywords internal
 #' @noRd
-path_reaches <- function(x) {
-  lay <- x@layout
-  out <- stats::setNames(rep(NA_real_, nrow(lay)), lay$id)
+path_reaches <- function(x, extra = character(0)) {
+  ids <- c(x@layout$id, extra)
+  out <- stats::setNames(rep(NA_real_, length(ids)), ids)
   for (part in c("latent", "observed")) {
     nodes <- S7::prop(x, part)
     if (is.null(nodes) || length(nodes@id) == 0) {
@@ -4946,12 +5093,18 @@ align_labels <- function(x, id = "paths", position = 0.5, value = NULL) {
   id_quo <- if (missing(id)) rlang::quo("paths") else rlang::enquo(id)
   chosen <- path_select(x, id_quo, call = rlang::current_env())
   roles <- vapply(x@recipes[chosen], \(r) r$role, character(1))
+  # moderators' arrows end on paths, not in a layer, so keywords such as
+  # "paths" leave them out
+  if (any(roles != "moderation")) {
+    chosen <- chosen[roles != "moderation"]
+    roles <- roles[roles != "moderation"]
+  }
   not_path <- chosen[!(roles %in% c("loading", "regression", "error"))]
   if (length(not_path) > 0) {
     cli::cli_abort(
       c(
         "{.arg id} must choose paths, not {.val {not_path}}.",
-        i = "Labels of variances and covariances cannot be aligned."
+        i = "Labels of variances, covariances, and moderators' arrows cannot be aligned."
       )
     )
   }

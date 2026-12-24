@@ -116,6 +116,7 @@ Collate:
     'function.R'
     'connect.R'
     'residual_style.R'
+    'moderators.R'
     'path_diagram.R'
     'multilevel.R'
     'variance_shares.R'

@@ -14,6 +14,8 @@ connect(
   arc_bend = NULL,
   from_offset = NULL,
   to_offset = NULL,
+  from_position = NULL,
+  to_position = NULL,
   route = c("straight", "hv", "vh", "hvh", "vhv"),
   vertex_radius = numeric(0),
   alpha = numeric(0),
@@ -47,6 +49,8 @@ connect_elbow(
   arc_bend = NULL,
   from_offset = NULL,
   to_offset = NULL,
+  from_position = NULL,
+  to_position = NULL,
   route = "hv",
   vertex_radius = numeric(0),
   alpha = numeric(0),
@@ -85,6 +89,14 @@ connect_elbow(
 \item{from_offset}{If specified, arrow will be a bezier curve. The \code{from_offset} is a point (ob_point or ob_polar) that is added to \code{from} to act as a control point in the bezier curve.}
 
 \item{to_offset}{If specified, arrow will be a bezier curve. The \code{to_offset} is a point (ob_point or ob_polar) that is added to \code{to} to act as a control point in the bezier curve.}
+
+\item{from_position, to_position}{Where the connector meets \code{from} or \code{to}
+when it is a segment, path, Bézier curve, or arc (e.g., another
+connector): a number from 0 (its start) to 1 (its end), or one for each.
+The default is the middle (0.5), except that an arc, which has a center,
+is met at the edge of its circle unless a position is given. An arrow to
+another arrow shows moderation, for example. The connector does not follow
+the line if it is moved later.}
 
 \item{route}{How the connector runs: \code{"straight"} (the default), or in
 horizontal (h) and vertical (v) legs, as with TikZ's \verb{-|} and \verb{|-}:
@@ -159,8 +171,8 @@ By default, will create an \code{\link{ob_segment}} with an arrowhead on the end
 \section{Methods}{
 \code{connect()} is an S7 generic with methods available for the following classes:
 \itemize{
-\item \code{from}: \code{\link{ob_arc}}, \code{\link{ob_block_arrow}}, \code{\link{ob_brace}}, \code{\link{ob_callout}}, \code{\link{ob_circle}}, \code{\link{ob_cloud}}, \code{\link{ob_cylinder}}, \code{\link{ob_ellipse}}, \code{\link{ob_function}}, \code{\link{ob_group}}, \code{\link{ob_intercept}}, \code{\link{ob_label}}, \code{\link{ob_line}}, \code{\link{ob_ngon}}, \code{\link{ob_point}}, \code{\link{ob_polar}}, \code{\link{ob_polygon}}, \code{\link{ob_rectangle}}, \code{\link{ob_reuleaux}}, \code{\link{ob_shape_list}}, \code{\link{ob_star}}, \code{\link{ob_trapezoid}}
-\item \code{to}: \code{\link{ob_arc}}, \code{\link{ob_block_arrow}}, \code{\link{ob_brace}}, \code{\link{ob_callout}}, \code{\link{ob_circle}}, \code{\link{ob_cloud}}, \code{\link{ob_cylinder}}, \code{\link{ob_ellipse}}, \code{\link{ob_function}}, \code{\link{ob_group}}, \code{\link{ob_intercept}}, \code{\link{ob_label}}, \code{\link{ob_line}}, \code{\link{ob_ngon}}, \code{\link{ob_point}}, \code{\link{ob_polar}}, \code{\link{ob_polygon}}, \code{\link{ob_rectangle}}, \code{\link{ob_reuleaux}}, \code{\link{ob_star}}, \code{\link{ob_trapezoid}}
+\item \code{from}: \code{\link{ob_arc}}, \code{\link{ob_bezier}}, \code{\link{ob_block_arrow}}, \code{\link{ob_brace}}, \code{\link{ob_callout}}, \code{\link{ob_circle}}, \code{\link{ob_cloud}}, \code{\link{ob_cylinder}}, \code{\link{ob_ellipse}}, \code{\link{ob_function}}, \code{\link{ob_group}}, \code{\link{ob_intercept}}, \code{\link{ob_label}}, \code{\link{ob_line}}, \code{\link{ob_ngon}}, \code{\link{ob_path}}, \code{\link{ob_point}}, \code{\link{ob_polar}}, \code{\link{ob_polygon}}, \code{\link{ob_rectangle}}, \code{\link{ob_reuleaux}}, \code{\link{ob_segment}}, \code{\link{ob_shape_list}}, \code{\link{ob_star}}, \code{\link{ob_trapezoid}}
+\item \code{to}: \code{\link{ob_arc}}, \code{\link{ob_bezier}}, \code{\link{ob_block_arrow}}, \code{\link{ob_brace}}, \code{\link{ob_callout}}, \code{\link{ob_circle}}, \code{\link{ob_cloud}}, \code{\link{ob_cylinder}}, \code{\link{ob_ellipse}}, \code{\link{ob_function}}, \code{\link{ob_group}}, \code{\link{ob_intercept}}, \code{\link{ob_label}}, \code{\link{ob_line}}, \code{\link{ob_ngon}}, \code{\link{ob_path}}, \code{\link{ob_point}}, \code{\link{ob_polar}}, \code{\link{ob_polygon}}, \code{\link{ob_rectangle}}, \code{\link{ob_reuleaux}}, \code{\link{ob_segment}}, \code{\link{ob_star}}, \code{\link{ob_trapezoid}}
 }
 
 If \code{color} and \code{gradient} are not specified, the connector is drawn with a color gradient from the color of the \code{from} object to the color of the \code{to} object. The color of an object is its \code{color}, or its \code{fill} if \code{color} is \code{NA}, or black if both are \code{NA}. The color of a label is the line around its box (\code{label.color}), or black: its \code{color} is its text, and its \code{fill} a background. If the two colors are identical, no gradient is used and the connector has that color. The text of a label has the connector's color (that of the gradient at the label's \code{position}), unless the label has a \code{color} of its own.
@@ -197,4 +209,10 @@ ggdiagram() +
   connect(start, step) +
   connect_elbow(step, done) +
   connect(done, end, route = "vhv", vertex_radius = 0.2)
+# An arrow that ends on another arrow
+effect <- connect(c1, c2)
+moderator <- ob_circle(ob_point(2, 3), label = "M")
+ggdiagram() +
+  c1 + c2 + moderator + effect +
+  connect(moderator, effect, to_position = 0.5, resect = 1)
 }

@@ -79,7 +79,8 @@ not those of a higher-order factor onto them) and the loadings onto
 indicators \code{x}. \code{paths_to()} chooses the loadings onto a latent
 variable.
 \item \code{paths_to(x)}, \code{paths_from(x)}: the loadings, regressions, and paths
-from error nodes that point to or start at \code{x}.
+from error nodes that point to or start at \code{x}. The arrows of a
+moderator \code{x} start at it, but point to a path, not to a variable.
 \item \code{covariances_of(x)}: the covariances of \code{x} (not their variances).
 \item \code{variances_of(x)}: the variances of \code{x}. \code{residual = TRUE} chooses
 residual variances only (of variables with predictors: indicators and

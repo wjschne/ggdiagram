@@ -508,6 +508,8 @@ path_error_covariance <- function(x, r) {
 #' @noRd
 path_clear_sides <- function(x) {
   lay <- x@layout
+  # (moderators are in no layer)
+  lay <- lay[!is.na(lay$rank), ]
   alone <- lay$id[stats::ave(lay$order, lay$rank, FUN = length) == 1]
   # not those at the ends, whose residuals point away from the diagram
   alone <- alone[lay$rank[match(alone, lay$id)] %in% setdiff(lay$rank, range(lay$rank))]

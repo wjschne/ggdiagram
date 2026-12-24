@@ -103,6 +103,19 @@ new selector is added to both, and to the `path_selectors` help page.
 nodes are not rebuilt, so `restyle()` sets their properties as `@` would,
 and a keyword for nodes must not be read as one for connectors.
 
+A product of two variables in a model (`x:w`) is drawn as an arrow from its
+second variable to the path of its first, by default (`moderators`), because
+lavaan keeps the order in which a product is written. The arrow is a
+connector with the id of the product's path (`"y ~ x:w"`) and the role
+`"moderation"`. It is made after the path that it ends on, and again
+whenever that path is (`path_moderating()`). `@data` keeps every parameter,
+also those that are not drawn. Decided 2026-12-24.
+
+A connector meets a line at a fraction of its length, given by
+`from_position` or `to_position` in `connect()` (as `position` does for
+labels, CLASS-5). It is not tied to the line, which can be moved without it.
+Decided 2026-12-24.
+
 How `ob_path_diagram()` draws residuals is a style object
 (`residual_style()`), given to its `residuals` argument as an object or by
 the name of a style as it is, as marks are for lines. New choices about

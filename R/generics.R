@@ -1066,6 +1066,13 @@ label_object <- S7::new_generic("label_object", "object")
 #' @param arc_bend If specified, the arrow will be an arc with a sagitta sized in proportion to the distance between points. The sagitta is the largest distance from the arc's chord to the arc itself. Negative values bend left. Positive values bend right. 1 and -1 create semi-circles. 0 is not allowed; leave it out for a straight connector. If specified, will override `from_offset` and `to_offset`.
 #' @param from_offset If specified, arrow will be a bezier curve. The `from_offset` is a point (ob_point or ob_polar) that is added to `from` to act as a control point in the bezier curve.
 #' @param to_offset If specified, arrow will be a bezier curve. The `to_offset` is a point (ob_point or ob_polar) that is added to `to` to act as a control point in the bezier curve.
+#' @param from_position,to_position Where the connector meets `from` or `to`
+#'   when it is a segment, path, Bézier curve, or arc (e.g., another
+#'   connector): a number from 0 (its start) to 1 (its end), or one for each.
+#'   The default is the middle (0.5), except that an arc, which has a center,
+#'   is met at the edge of its circle unless a position is given. An arrow to
+#'   another arrow shows moderation, for example. The connector does not follow
+#'   the line if it is moved later.
 #' @param route How the connector runs: `"straight"` (the default), or in
 #'   horizontal (h) and vertical (v) legs, as with TikZ's `-|` and `|-`:
 #'   `"hv"` runs horizontally and then vertically, with one corner, `"vh"`
@@ -1122,6 +1129,12 @@ label_object <- S7::new_generic("label_object", "object")
 #'   connect(start, step) +
 #'   connect_elbow(step, done) +
 #'   connect(done, end, route = "vhv", vertex_radius = 0.2)
+#' # An arrow that ends on another arrow
+#' effect <- connect(c1, c2)
+#' moderator <- ob_circle(ob_point(2, 3), label = "M")
+#' ggdiagram() +
+#'   c1 + c2 + moderator + effect +
+#'   connect(moderator, effect, to_position = 0.5, resect = 1)
 connect <- S7::new_generic(
   "connect",
   c("from", "to"),
@@ -1134,6 +1147,8 @@ connect <- S7::new_generic(
     arc_bend = NULL,
     from_offset = NULL,
     to_offset = NULL,
+    from_position = NULL,
+    to_position = NULL,
     route = c("straight", "hv", "vh", "hvh", "vhv"),
     vertex_radius = numeric(0),
     alpha = numeric(0),

@@ -17,7 +17,8 @@
 #' share has the `fill` of the variable it came from, and what is left keeps
 #' the variable's own `fill`. The colors follow the variables: a later
 #' `restyle(dg, "visual", fill = "gold")` changes the shares of `visual`
-#' everywhere.
+#' everywhere. A product drawn as a moderator's arrow has no node, so its
+#' share is dark gray.
 #'
 #' When variables with no predictors (or residuals) are correlated, part of
 #' the explained variance belongs to no one source. It is drawn as one gray,
@@ -131,7 +132,8 @@ path_standardized <- function(x, call = rlang::caller_env()) {
       call = call
     )
   }
-  v <- x@variables$id
+  # products drawn as moderators' arrows are in the model, but not nodes
+  v <- union(x@variables$id, path_variables(pt))
   A <- S <- matrix(0, length(v), length(v), dimnames = list(v, v))
   l <- pt[pt$op == "=~", ]
   A[cbind(l$rhs, l$lhs)] <- l$std.all
@@ -212,7 +214,7 @@ path_undrawn_shares <- function(shares) {
 #' @noRd
 path_fill_sources <- function(x, m, fill, call = rlang::caller_env()) {
   v <- rownames(m$A)
-  sources <- v[colSums(m$A != 0) > 0]
+  sources <- v[colSums(m$A != 0) > 0 & v %in% x@layout$id]
   if (is.null(fill)) {
     fills <- unlist(lapply(sources, \(s) path_node_fill(path_whole_node(x, s))))
     plain <- is.na(fills) | tolower(fills) %in% c("white", "#ffffff", "transparent")
@@ -248,6 +250,9 @@ path_fill_sources <- function(x, m, fill, call = rlang::caller_env()) {
   path_restyle_nodes(x, sources, list(fill = unname(fill)), call = call)
 }
 
+# The fill of the share of a product that is drawn as a moderator's arrow
+path_product_fill <- "gray65"
+
 #' The fill of one node, `NA` if it has none
 #' @keywords internal
 #' @noRd
@@ -281,7 +286,7 @@ path_node_layers <- function(x, part) {
   from <- unique(shares$source[shares$part == "source"])
   fills <- vapply(
     stats::setNames(from, from),
-    \(v) path_node_fill(path_whole_node(x, v)),
+    \(v) if (v %in% x@layout$id) path_node_fill(path_whole_node(x, v)) else path_product_fill,
     character(1)
   )
   shares$fill <- unname(ifelse(

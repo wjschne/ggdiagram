@@ -17,7 +17,8 @@ path from an error node), as a character vector;
 \item the names of variables (e.g., \code{"visual"}, \code{"x1"}, \code{"e_x1"} for an
 error node, or \code{"1_x1"} for an intercept triangle);
 \item one or more of these keywords: \code{"paths"} (all loadings, regressions,
-and paths from error nodes), \code{"loadings"}, \code{"regressions"}, \code{"error paths"}, \code{"intercepts"} (the paths from intercept triangles),
+and paths from error nodes and moderators), \code{"loadings"},
+\code{"regressions"}, \code{"moderations"} (the arrows of moderators), \code{"error paths"}, \code{"intercepts"} (the paths from intercept triangles),
 \code{"variances"}, \code{"latent variances"}, \code{"observed variances"},
 \code{"covariances"}; for variables, \code{"latent"}, \code{"observed"}, \code{"error nodes"}, \code{"intercept nodes"}, and \code{"nodes"} (all of them); and for
 labels, the label keywords below, or the label of one part, its \code{id}

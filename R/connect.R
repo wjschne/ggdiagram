@@ -26,6 +26,9 @@ connect_method <- function(fn) {
   method <- function(from, to) {
     args <- connect_args()
     call <- rlang::caller_env()
+    if (meets_line(from, args$from_position) || meets_line(to, args$to_position)) {
+      return(connect_lines(from, to, args, call))
+    }
     if (routes_elbow(args) && route_anchors(from) && route_anchors(to)) {
       return(connect_route(from, to, args, call))
     }
@@ -65,6 +68,8 @@ S7::method(connect, list(ob_point, ob_point)) <- function(
   arc_bend = NULL,
   from_offset = NULL,
   to_offset = NULL,
+  from_position = NULL,
+  to_position = NULL,
   route = c("straight", "hv", "vh", "hvh", "vhv"),
   vertex_radius = numeric(0),
   alpha = numeric(0),
@@ -90,6 +95,9 @@ S7::method(connect, list(ob_point, ob_point)) <- function(
   ...
 ) {
   route <- rlang::arg_match(route, connect_routes)
+  if (!is.null(from_position) || !is.null(to_position)) {
+    connect_not_line(if (is.null(from_position)) "to" else "from", rlang::caller_env())
+  }
   if (route != "straight") {
     s <- ob_path(
       p = round_route_corners(route_vertices(from, to, route), vertex_radius),
@@ -403,6 +411,79 @@ S7::method(connect, list(ob_line, centerpoint)) <- connect_method(
     connect_points(projection(to@center, from), to, args)
   }
 )
+
+# Connectors from and to segments, paths, curves, and arcs ----
+
+# The connector meets the line at a position along it. Arcs have a center, and
+# are met as other shapes with a center are, unless a position is given.
+
+#' Does a connector meet the object at a position along it?
+#' @keywords internal
+#' @noRd
+meets_line <- function(o, position) {
+  !is.null(position) ||
+    S7::S7_inherits(o, ob_segment) ||
+    S7::S7_inherits(o, ob_path) ||
+    S7::S7_inherits(o, ob_bezier)
+}
+
+#' Stop because a position was given for an object that is not a line
+#' @keywords internal
+#' @noRd
+connect_not_line <- function(end, call) {
+  arg <- paste0(end, "_position")
+  cli::cli_abort(
+    "{.arg {arg}} is a place along a line, so it needs a segment, path, B\u00e9zier curve, or arc in {.arg {end}}.",
+    call = call
+  )
+}
+
+#' Connect objects of which at least one is a line met at a position
+#' @keywords internal
+#' @noRd
+connect_lines <- function(from, to, args, call) {
+  end_point <- function(o, end) {
+    arg <- paste0(end, "_position")
+    position <- args[[arg]]
+    if (!meets_line(o, position)) {
+      return(o)
+    }
+    if (!meets_line(o, NULL) && !S7::S7_inherits(o, ob_arc)) {
+      connect_not_line(end, call)
+    }
+    position <- position %||% 0.5
+    if (!is.numeric(position) || length(position) == 0 || anyNA(position) || any(position < 0 | position > 1)) {
+      cli::cli_abort(
+        "{.arg {arg}} must be numbers from 0 (the start of the line) to 1 (its end), not {.val {position}}.",
+        call = call
+      )
+    }
+    if (o@length > 1 && !(length(position) %in% c(1, o@length))) {
+      cli::cli_abort(
+        "{.arg {arg}} must have one value, or one for each of the {o@length} lines, not {length(position)}.",
+        call = call
+      )
+    }
+    lines <- if (o@length > 1) unbind(o) else rep(list(o), length(position))
+    p <- purrr::map2(lines, rep_len(position, length(lines)), \(l, at) l@midpoint(at))
+    # without the style of the line's label or ends
+    ob_point(
+      vapply(p, \(q) q@x, numeric(1)),
+      vapply(p, \(q) q@y, numeric(1))
+    )
+  }
+  from <- end_point(from, "from")
+  to <- end_point(to, "to")
+  args["from_position"] <- list(NULL)
+  args["to_position"] <- list(NULL)
+  connect_points(from, to, args)
+}
+
+for (line in list(ob_segment, ob_path, ob_bezier)) {
+  S7::method(connect, list(line, S7::class_any)) <- connect_method(connect_lines)
+  S7::method(connect, list(S7::class_any, line)) <- connect_method(connect_lines)
+}
+rm(line)
 
 # Connectors from lists of shapes ----
 

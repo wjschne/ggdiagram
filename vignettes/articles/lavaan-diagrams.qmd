@@ -178,6 +178,54 @@ ggdiagram(font_family = my_font, font_size = 16) +
 
 The `direction` argument (`"up"`, `"right"`, `"down"`, or `"left"`) sets the direction from the first layer to the last for any model.
 
+## Moderators
+
+In lavaan, moderation is a product of two predictors, such as `x:w`. In the diagram, the second variable of the product is an arrow to the path that it moderates. Here `support` moderates both paths of a mediation:
+
+```{r}
+#| label: fig-moderated
+#| fig-cap: Moderated mediation
+#| fig-alt: Stress points to burnout, which points to turnover, and stress points to turnover on a curve below. Support, above, points to burnout, to turnover, and to the middle of the paths into and out of burnout.
+#| fig-height: 5
+set.seed(4)
+n <- 500
+d_moderated <- data.frame(stress = rnorm(n), support = rnorm(n))
+d_moderated$burnout <- with(
+  d_moderated,
+  0.5 * stress - 0.3 * support - 0.3 * stress * support + rnorm(n)
+)
+d_moderated$turnover <- with(
+  d_moderated,
+  0.4 * burnout + 0.2 * stress - 0.1 * support - 0.2 * burnout * support + rnorm(n)
+)
+
+fit_moderated <- sem(
+  "
+  burnout  ~ stress + support + stress:support
+  turnover ~ burnout + support + burnout:support + stress
+  ",
+  data = d_moderated
+)
+
+dg_moderated <- ob_path_diagram(fit_moderated)
+ggdiagram(font_family = my_font, font_size = 14) + dg_moderated
+```
+
+The number on each arrow to a path is the estimate of the product. A conceptual diagram leaves out the moderator's own paths and the numbers:
+
+```{r}
+#| label: fig-conceptual
+#| fig-cap: A conceptual diagram of the same model
+#| fig-alt: Stress, burnout, and turnover in a row, with dashed arrows from support, below, to the paths into and out of burnout.
+#| fig-height: 5
+ggdiagram(font_family = my_font, font_size = 14) +
+  (ob_path_diagram(fit_moderated, estimates = "none", residuals = "none") |>
+    omit(c("burnout ~ support", "turnover ~ support")) |>
+    restyle("moderations", linetype = "dashed"))
+```
+
+If the moderator is the first variable of a product, name it: `moderators = "stress"`. The variances and covariances of the products, and of moderators that nothing predicts, are left out. With `moderators = FALSE`, each product is an observed variable with a path of its own, and every parameter of the model is drawn.
+
 ## Growth models
 
 A latent growth model describes how scores change over time. Each person's scores are fitted with a line, whose intercept (the level at the first occasion) and slope (the change from one occasion to the next) are latent variables. The loadings are fixed: 1 on every occasion for the intercept, and the time since the first occasion for the slope. The means of the intercept and slope, the average starting level and the average change, are often what the model is for, so they are written in the syntax (`i ~ 1` and `s ~ 1`), and `ob_path_diagram()` draws each as a triangle labeled `1` with a path to its variable, labeled with the mean.

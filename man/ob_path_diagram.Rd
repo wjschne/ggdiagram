@@ -27,7 +27,8 @@ ob_path_diagram(
   node_spacing = NULL,
   layer_spacing = NULL,
   error_sep = 0.75,
-  error_spacing = NULL
+  error_spacing = NULL,
+  moderators = TRUE
 )
 }
 \arguments{
@@ -124,7 +125,8 @@ it looser or tighter in proportion. To set one covariance exactly, use
 
 \item{node_sep, layer_sep}{the distance between the edges of neighboring nodes
 in a layer (\code{node_sep}, 0.4), and between neighboring layers at their
-tallest nodes (\code{layer_sep}, 2.55), as in \code{\link[=ob_array]{ob_array()}}. Each layer is
+tallest nodes (\code{layer_sep}, 2.55, or 3.4 in a model with moderators and
+no latent variables), as in \code{\link[=ob_array]{ob_array()}}. Each layer is
 spaced by its widest node plus \code{node_sep}, so larger shapes from \code{observed}
 or \code{latent} keep the same gaps. A middle layer with three or more
 variables gets more room (1.75 with variances, 2.25 with error nodes),
@@ -146,6 +148,13 @@ distance between the edges of each error node and its variable
 between their centers (\code{error_spacing}). One
 error node's side and distance are set with \code{\link[=restyle]{restyle()}} (e.g.,
 \code{restyle(dg, "e_x1", where = "left", sep = 1)}).}
+
+\item{moderators}{whether products of two variables (e.g., \code{x:w} in
+\code{y ~ x + w + x:w}) are drawn as arrows from a moderator to a path:
+\code{TRUE} (the default; the second variable of each product is its
+moderator), \code{FALSE} (each product is an observed variable), or the
+names of variables that are moderators wherever they are in a product
+(e.g., \code{"x"}). See the section Moderators.}
 }
 \value{
 An \code{ob_path_diagram} object, whose parts are the properties
@@ -181,6 +190,34 @@ Lavaan models with several groups or levels, composites (\verb{<~}), or feedback
 loops are not supported yet. Thresholds (\code{|}) and defined parameters
 (\verb{:=}) are not drawn.
 }
+\section{Moderators}{
+
+lavaan has only the product of two variables (e.g., \code{y ~ x + w + x:w}), but
+a diagram of moderation has an arrow from the moderator to the path that
+it changes. Such a product is drawn that way: the second variable of the
+product (here, \code{w}) points at the path from the first one (\code{x}) to the
+outcome, and the arrow has the label the product's path would have. To
+make \code{x} the moderator, write \code{w:x}, or use \code{moderators = "x"}.
+
+Moderators that nothing predicts go outside the other paths, on the side
+where their arrows cross the fewest. Their variances, covariances, and
+intercepts, and those of the products, are left out of the diagram, but
+they are still in \verb{@data}. With \code{moderators = FALSE}, the products are
+observed variables, and nothing is left out. (In \verb{@layout}, these
+moderators have no \code{rank} or \code{order}.)
+
+The arrow has the id of the product's path (e.g., \code{"y ~ x:w"}). It
+follows its path when variables are moved, and
+\code{restyle(dg, "y ~ x:w", to_position = 0.5)} sets where along the path it
+ends. Removing the moderator's own path (e.g., \code{omit(dg, "y ~ w")}) makes
+a conceptual diagram.
+
+A product stays an ordinary variable if it has three or more variables,
+if its first variable does not predict the same outcomes, or if it does
+anything else in the model than predict. So does a product computed in the
+data (e.g., a column \code{xw}).
+}
+
 \section{Multilevel models}{
 
 A model fitted with \code{\link[lme4:lmer]{lme4::lmer()}} is drawn in the style of Curran and
@@ -230,6 +267,10 @@ dg@paths@color <- "gray40"
 dg@latent["visual"]@fill <- "gray90"
 ggdiagram(font_size = 14) + dg
 
+# moderated mediation: w points at the path from x to m
+ggdiagram(font_size = 14) +
+  ob_path_diagram("m ~ x + w + x:w\ny ~ m", residuals = "none")
+
 # a model written as standardized syntax
 ob_path_diagram("visual =~ .7*x1 + .8*x2 + .6*x3")
 }
@@ -268,8 +309,8 @@ variables as \code{id}, or \code{NULL}}
 \item{\code{@intercepts}}{An \code{\link{ob_intercept}} of the triangles of intercepts, with
 \code{id}s such as \code{"1_x1"}, or \code{NULL}}
 
-\item{\code{@paths}}{Loadings, regressions, and paths from error nodes and
-intercepts, with \code{id}s in lavaan syntax (e.g., \code{"visual =~ x1"} or
+\item{\code{@paths}}{Loadings, regressions, and paths from moderators, error
+nodes, and intercepts, with \code{id}s in lavaan syntax (e.g., \code{"visual =~ x1"} or
 \code{"x1 ~1"}); an \code{\link{ob_shape_list}} if some are arcs}
 
 \item{\code{@variances}}{Variances and residual variances, with \code{id}s such as
