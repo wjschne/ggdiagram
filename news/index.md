@@ -41,6 +41,12 @@
   where along it, from 0 to 1 (the middle by default). For example,
   `connect(moderator, connect(x, y), to_position = 0.6)`.
 - [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
+  draws models with feedback loops (nonrecursive models), such as
+  `y1 ~ x1 + y2` with `y2 ~ x2 + y1`. Before, they were an error. The
+  variables of a loop share a layer, two paths between the same two
+  variables run side by side, and the last path of a longer loop curves
+  over the variables in between.
+- [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
   draws residuals in more ways. `residuals = "arrow"` draws a short
   arrow from each residual variance, and `"ram"`, `"lisrel"`, and
   `"amos"` follow those notations (e.g.,
@@ -537,6 +543,12 @@
   polygon’s edge, and failed if the polygon’s center was outside of it.
   `@point_at()` of such a polygon also failed or found an inner edge; it
   now finds the last edge in that direction.
+- In
+  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
+  with `residuals = "error"`, a path that curves over a variable (e.g.,
+  the direct effect in a mediation model of latent variables) rises
+  above that variable’s error node and its label. Before, the path’s
+  label could cover the residual variance.
 - [`intersection()`](https://wjschne.github.io/ggdiagram/reference/intersection.md)
   with a path or polygon that has the same vertex twice in a row (e.g.,
   a path that ends where it starts, made into a polygon) finds only real

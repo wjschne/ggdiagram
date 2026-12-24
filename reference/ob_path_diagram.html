@@ -312,11 +312,13 @@ their row curves over the ones in between. In a model without latent
 variables, the layers run from the variables with no predictors to the
 last outcome. Each latent variable is centered over the indicators that
 load on it most, and each indicator group stays together.</p>
+<p>In a model with feedback loops (a nonrecursive model, such as <code>y1 ~ y2</code>
+with <code>y2 ~ y1</code>), the variables of a loop share a layer. Two paths between
+the same two variables are drawn side by side.</p>
 <p>Intercepts (<code>~1</code>) are drawn as triangles labeled <code>1</code>, each with a path to
 its variable, beside the variable's variance (see <code>intercepts</code>).</p>
-<p>Lavaan models with several levels, composites (<code>&lt;~</code>), or feedback
-loops are not supported yet. Thresholds (<code>|</code>) and defined parameters
-(<code>:=</code>) are not drawn.</p>
+<p>Lavaan models with several levels or composites (<code>&lt;~</code>) are not supported
+yet. Thresholds (<code>|</code>) and defined parameters (<code>:=</code>) are not drawn.</p>
     </div>
     <div class="section level2">
     <h2 id="moderators">Moderators<a class="anchor" aria-label="anchor" href="#moderators"></a></h2>

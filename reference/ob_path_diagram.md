@@ -259,12 +259,15 @@ predictors to the last outcome. Each latent variable is centered over
 the indicators that load on it most, and each indicator group stays
 together.
 
+In a model with feedback loops (a nonrecursive model, such as `y1 ~ y2`
+with `y2 ~ y1`), the variables of a loop share a layer. Two paths
+between the same two variables are drawn side by side.
+
 Intercepts (`~1`) are drawn as triangles labeled `1`, each with a path
 to its variable, beside the variable's variance (see `intercepts`).
 
-Lavaan models with several levels, composites (`<~`), or feedback loops
-are not supported yet. Thresholds (`|`) and defined parameters (`:=`)
-are not drawn.
+Lavaan models with several levels or composites (`<~`) are not supported
+yet. Thresholds (`|`) and defined parameters (`:=`) are not drawn.
 
 ## Moderators
 

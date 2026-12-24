@@ -64,6 +64,10 @@ gray, lined part. It can be negative, usually because of suppression
 cannot show a negative share, so such a variable is left whole, with a
 warning.
 
+In a model with a feedback loop, the part of a variable that is its own
+includes what comes back to it through the loop, so with `by = "origin"`
+it differs from the variable's standardized residual variance.
+
 Corners rounded by a [`grid::unit()`](https://rdrr.io/r/grid/unit.html)
 (e.g., `grid::unit(2, "mm")`) are not cut from the parts, so keep such
 corners small, or give a rectangle's `vertex_radius` as a number.
