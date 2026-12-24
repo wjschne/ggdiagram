@@ -821,6 +821,32 @@ When the variables where variance began are correlated, some of the explained va
 dg_origin@shares
 ```
 
+## Outlining parts
+
+`ob_outline()` draws a region around variables, named after the diagram as in `restyle()`. Add it before the diagram, so that it is behind the variables:
+
+```{r}
+#| label: fig-outline
+#| fig-cap: Each factor and its indicators in a region of its own
+#| fig-alt: The three-factor model with a pale region behind each factor and its three indicators.
+#| fig-width: 10
+#| fig-height: 5
+dg_regions <- ob_path_diagram(fit, labels = replace_subscript_text)
+
+region <- function(factor, fill) {
+  ob_outline(
+    dg_regions, factor, indicators_of(factor),
+    type = "contour", fit_sep = 0.15, fill = fill
+  )
+}
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  region("Visual", "#DEEFEC") +
+  region("Textual", "#FFF2E8") +
+  region("Speed", "gray92") +
+  dg_regions
+```
+
 ## Removing parts
 
 `omit()` removes paths, variances, or covariances, chosen as in `restyle()`. The rest of the diagram stays where it is.

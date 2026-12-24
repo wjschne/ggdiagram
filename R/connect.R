@@ -509,29 +509,66 @@ S7::method(connect, list(S7::class_list, centerpoint)) <- connect_method(
 # methods serve ob_polygon and ob_ngon. Regular polygons connected to other
 # shapes with a center (and not from them) use the centerpoint methods above.
 
+#' Where segments between centers (or points) cross the edges of polygons
+#'
+#' A polygon that is not convex can be crossed several times by one segment.
+#' The connector meets it where it comes to it first from the other end. If
+#' the segment misses the polygon (its center can be outside of it), the
+#' connector meets the vertex nearest to its center.
+#' @param o an `ob_polygon` or `ob_ngon`
+#' @param s the segments
+#' @param other the ends of the segments away from the polygon
+#' @keywords internal
+#' @noRd
+connect_polygon_edge <- function(o, s, other) {
+  n <- max(o@length, s@length)
+  if (S7::S7_inherits(o, ob_ngon)) {
+    return(intersection(o, s))
+  }
+  pick <- \(v, i) if (v@length == 1) v else v[(i - 1) %% v@length + 1]
+  found <- lapply(seq_len(n), \(i) {
+    p <- pick(o, i)
+    away <- pick(other, i)
+    x <- intersection(p, pick(s, i))
+    if (is.null(x) || x@length == 0) {
+      x <- p@p[[1]]
+      away <- p@center
+    }
+    if (x@length == 1) {
+      return(x)
+    }
+    x[which.min((x@x - away@x)^2 + (x@y - away@y)^2)]
+  })
+  if (n == 1) found[[1]] else bind(found)
+}
+
 connect_polygon_polygon <- \(from, to, args, call) {
   s <- ob_segment(from@center, to@center)
-  connect_points(intersection(from, s), intersection(to, s), args)
+  connect_points(
+    connect_polygon_edge(from, s, s@p2),
+    connect_polygon_edge(to, s, s@p1),
+    args
+  )
 }
 
 connect_polygon_point <- \(from, to, args, call) {
   s <- ob_segment(from@center, to)
-  connect_points(intersection(from, s), to, args)
+  connect_points(connect_polygon_edge(from, s, s@p2), to, args)
 }
 
 connect_point_polygon <- \(from, to, args, call) {
   s <- ob_segment(from, to@center)
-  connect_points(from, intersection(to, s), args)
+  connect_points(from, connect_polygon_edge(to, s, s@p1), args)
 }
 
 connect_centerpoint_polygon <- \(from, to, args, call) {
   s <- ob_segment(from@center, to@center)
-  connect_points(from, intersection(to, s), args)
+  connect_points(from, connect_polygon_edge(to, s, s@p1), args)
 }
 
 connect_polygon_centerpoint <- \(from, to, args, call) {
   s <- ob_segment(from@center, to@center)
-  connect_points(intersection(from, s), to, args)
+  connect_points(connect_polygon_edge(from, s, s@p2), to, args)
 }
 
 S7::method(connect, list(ob_polygon, ob_polygon)) <-

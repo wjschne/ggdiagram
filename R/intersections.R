@@ -516,19 +516,20 @@ S7::method(intersection, list(ob_segment, ob_segment)) <- function(x, y, ...) {
     dplyr::filter(abs(collinear) < tol) |>
     dplyr::mutate(r2 = s1_x^2 + s1_y^2)
 
-  # What if x is a degenerate segment where p1 == p2?
+  # What if x is a degenerate segment where p1 == p2? It meets y only if it
+  # is on y's line, between y's ends.
 
-  d_degenerate <- dplyr::filter(d_collinear, r2 < tol)
+  d_degenerate <- dplyr::filter(d_collinear, r2 < tol) |>
+    dplyr::filter(
+      abs(s2_x * s12_y - s2_y * s12_x) < tol,
+      p0_x >= pmin(p2_x, p3_x) - tol,
+      p0_x <= pmax(p2_x, p3_x) + tol,
+      p0_y >= pmin(p2_y, p3_y) - tol,
+      p0_y <= pmax(p2_y, p3_y) + tol
+    )
 
-  if (nrow(d_degenerate)) {
+  if (nrow(d_degenerate) > 0) {
     p_degenerate <- d_degenerate |>
-      dplyr::mutate(
-        within_x = p0_x >= min(p2_x, p3_x) - tol &&
-          p0_x <= max(p2_x, p3_x) + tol,
-        within_y = p0_y >= min(p2_y, p3_y) - tol &&
-          p0_y <= max(p2_y, p3_y) + tol
-      ) |>
-      dplyr::filter(within_x & within_y) |>
       dplyr::select(x = p0_x, y = p0_y) |>
       ob_point()
     p <- bind(c(p, p_degenerate))
@@ -547,8 +548,8 @@ S7::method(intersection, list(ob_segment, ob_segment)) <- function(x, y, ...) {
         s30_y = p3_y - p0_y,
         t0 = (s20_x * s1_x + s20_y * s1_y) / r2,
         t1 = (s30_x * s1_x + s30_y * s1_y) / r2,
-        t_start = max(0, min(t0, t1)),
-        t_end = min(1, max(t0, t1)),
+        t_start = pmax(0, pmin(t0, t1)),
+        t_end = pmin(1, pmax(t0, t1)),
         p_start_x = p0_x + t_start * s1_x,
         p_start_y = p0_y + t_start * s1_y,
         p_end_x = p0_x + t_end * s1_x,
@@ -1337,6 +1338,30 @@ S7::method(intersection, list(has_inside, ob_function)) <- function(x, y, ...) {
 
 ## segmented by x ----
 
+#' The sides of one shape that could meet a line or segment
+#'
+#' Sides that are wholly to one side of the line cannot, and leaving them out
+#' is much faster for a shape with many sides. If none could, the first side
+#' is returned, so that there is something to intersect.
+#' @param x a shape with straight sides, of length 1
+#' @param y a line or segment, of length 1
+#' @keywords internal
+#' @noRd
+sides_near <- function(x, y) {
+  s <- x@segment
+  l <- if (S7::S7_inherits(y, ob_segment)) y@line else y
+  p1 <- s@p1
+  p2 <- s@p2
+  d1 <- l@a * p1@x + l@b * p1@y + l@c
+  d2 <- l@a * p2@x + l@b * p2@y + l@c
+  tol <- 1e-6 * max(1, abs(d1), abs(d2))
+  if (length(d1) < 2 || length(d2) != length(d1) || !is.finite(tol)) {
+    return(s)
+  }
+  near <- which(pmin(d1, d2) <= tol & pmax(d1, d2) >= -tol)
+  if (length(near) == length(d1)) s else s[if (length(near) > 0) near else 1]
+}
+
 S7::method(intersection, list(segmented, ob_point)) <- function(x, y, ...) {
   intersection(y, x, ...)
 }
@@ -1347,7 +1372,7 @@ S7::method(intersection, list(segmented, ob_line)) <- function(
   ...
 ) {
   p <- map2_ob(x, y, \(xx, yy) {
-    map_ob(xx@segment, \(s) {
+    map_ob(sides_near(xx, yy), \(s) {
       intersection(s, yy)
     }) |>
       bind()
@@ -1358,7 +1383,7 @@ S7::method(intersection, list(segmented, ob_line)) <- function(
 
 S7::method(intersection, list(segmented, ob_segment)) <- function(x, y, ...) {
   p <- map2_ob(x, y, \(xx, yy) {
-    map_ob(xx@segment, \(s) {
+    map_ob(sides_near(xx, yy), \(s) {
       intersection(s, yy)
     }) |>
       bind()

@@ -1051,3 +1051,19 @@ test_that("points on large circles are found despite rounding", {
   expect_equal(intersection(cc, p)@length, 1)
   expect_equal(intersection(cc, ob_point(p@x + 1e-3, p@y))@length, 0)
 })
+
+test_that("repeated vertices make no crossings of their own", {
+  v <- ob_point(c(0, 4, 4, 4, 0), c(0, 0, 3, 3, 0))
+  s <- ob_segment(ob_point(-1, 2), ob_point(6, 2))
+  for (o in list(ob_polygon(v), ob_path(v))) {
+    p <- intersection(o, s)
+    expect_equal(sort(p@x), c(8 / 3, 4))
+    expect_equal(p@y, c(2, 2))
+    # before, a point at (0, 0) was found
+    expect_length(intersection(o, ob_segment(ob_point(-1, 5), ob_point(6, 5))), 0)
+  }
+  # a point on the segment still counts
+  dot <- ob_segment(ob_point(1, 2), ob_point(1, 2))
+  expect_equal(c(intersection(dot, s)@xy), c(1, 2))
+  expect_length(intersection(dot, ob_segment(ob_point(0, 0), ob_point(2, 3))), 0)
+})

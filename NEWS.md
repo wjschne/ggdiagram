@@ -33,6 +33,8 @@
 * `ob_path_diagram()` also draws multilevel models fitted with `lme4::lmer()`, in the style of Curran and Bauer (2007): `ob_path_diagram(lme4::lmer(Reaction ~ Days + (Days | Subject), lme4::sleepstudy))`. Intercepts and slopes that vary among groups are circles on their paths, with their random effects beside them, and level-2 predictors have paths to the intercepts and slopes they explain. The labels are estimates or, with `estimates = "symbols"`, Greek letters. `restyle()`, `place()`, and `omit()` work on these diagrams, and coefficients stay on their paths when variables move. Models with one grouping variable and one set of random effects are supported.
 * `ob_label()` and `ob_style()` gain `center_letters`. With `center_letters = TRUE`, a label's text is centered on the letters it has, subscripts included, rather than on the height of its font. It suits numbers and symbols in small shapes (e.g., `ob_circle(label = ob_label("*u*~1~", center_letters = TRUE))`). The label's box does not move.
 * The label of a segment, arc, path, Bezier curve, function, or connector has the color of its line, unless the label has a `color` of its own. On a line with a gradient, it is the gradient's color where the label is. Before, labels on arcs, labels made with `ob_label()` for paths and curves, and labels on lines with a gradient could be black. So was the label of a connector that takes its color from the shapes it joins.
+* New `ob_outline()` draws an outline that follows a set of objects, for a region behind them, such as a cluster in a graph or a factor and its indicators: `ob_outline(a, b, c, fill = "gray90")`. `type = "hull"` is like a rubber band around the objects, and `"contour"` follows the gaps between them. The outline is `fit_sep` from the edges of everything enclosed, and bends around the objects in `avoid`. After a diagram made by `ob_path_diagram()` or `ob_graph()`, names choose its parts, as in `restyle()`: `ob_outline(dg, "visual", indicators_of("visual"))`. The result is an `ob_polygon()`.
+* `place()` places polygons beside points, shapes, and other polygons, and points, shapes, and equations beside polygons. Before, only labels could be placed beside a polygon.
 
 ## Bug fixes
 
@@ -74,6 +76,8 @@
 * A shade, shadow, or pattern can be set after a shape is made: `x@shadow <- shadow_drop()`. Before, it was lost without a message. The short forms that constructors take also work (e.g., `x@shadow <- TRUE`).
 * Labels no longer show the asterisks and tildes of some markdown: italic letters written as entities before a subscript or superscript (e.g., `*&beta;*~0~`), and subscripts and superscripts that begin with punctuation (e.g., `x~*i*~` or `x^-1^`). `<sub>` and `<sup>` are not needed for them.
 * Lines with and without a `distort` can be in one object (e.g., `distort = c("sinewave", NA)`, or bound with `bind()`). Before, the plot failed with "Cannot find function `distort_NA()`".
+* `connect()` draws one connector to a polygon that is not convex, to the edge it comes to first. Before, it drew one for each time it would cross the polygon's edge, and failed if the polygon's center was outside of it. `@point_at()` of such a polygon also failed or found an inner edge; it now finds the last edge in that direction.
+* `intersection()` with a path or polygon that has the same vertex twice in a row (e.g., a path that ends where it starts, made into a polygon) finds only real crossings. Before, it could also return the repeated vertex or the point (0, 0).
 
 ## Documentation and internal changes
 
@@ -85,6 +89,7 @@
 * In `ob_path_diagram()`, the variance or error node of a variable alone in its layer goes to its other side when a path between other variables passes on the usual one. Before, the path was drawn over it.
 * `restyle_each()`, and `restyle()` with a `style`, work on the paths of a diagram in which some are curved. Before, they stopped with "Property not found."
 * The first drawing in a session is faster: the first arc made by `connect()` takes about 0.3 s instead of 3 s, and the first plot of two circles about 0.4 s instead of 0.9 s. S7 methods no longer store full copies of the classes in their signatures, which R had to load, and the installed package is smaller.
+* `intersection()` of a line or segment with a polygon, path, or star, and `connect()` to a polygon, are many times faster for shapes with many vertices.
 
 ## Dependency changes
 

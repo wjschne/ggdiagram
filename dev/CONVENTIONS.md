@@ -155,6 +155,13 @@ as a shape is. It needs no class of its own. It makes one object, so its
 style arguments take one value or one for each part, and `label`, which
 defines the parts, comes first. Decided 2026-12-22.
 
+In the same way, a function that works out the shape of an ordinary object
+from other objects (`ob_outline()`) returns that object (an `ob_polygon`), and
+needs no class. It takes the objects in `...`, first, so it has no
+arguments for each style property: named arguments in `...` are styles. A
+diagram followed by names stands for its parts, chosen as `restyle()` chooses
+them. Decided 2026-12-24.
+
 **CLASS-2: Properties are assembled from a `<prefix>_props` list.**
 Each shape file defines a list (e.g., `cr_props` for circles) with these
 parts, in this order, spliced into `properties` with `rlang::list2(!!!...)`:
@@ -372,7 +379,8 @@ so "the names" would be ambiguous.
 |---|---|---|
 | Direction from an object | `where` | depends on the function (`"right"` in `place()`, `"east"` in `ob_array()`, `"north"` in `ob_variance()`) |
 | Distance between objects | `sep` | `1` (`node_sep = 0.75` and `layer_sep = 1.5` in `ob_graph()`; `node_sep = 0.4` in `ob_path_diagram()`, with `layer_sep = 2.55` for the distance between layers; there `node_spacing` and `layer_spacing`, distances between centers, replace them when given; `error_sep = 0.75` and `error_spacing` for error nodes; in `arrange_indicators()`, `layer_sep = 2` from the latent variable to the row of its indicators and `node_sep = 0.25` between them) |
-| Objects a shape is drawn around, and the padding | `fit`, `fit_sep` | `NULL`, `0.25` (in `ob_rectangle()`, `ob_ellipse()`, and `ob_circle()`) |
+| Objects a shape is drawn around, and the padding | `fit`, `fit_sep` | `NULL`, `0.25` (in `ob_rectangle()`, `ob_ellipse()`, and `ob_circle()`; `ob_outline()` takes the objects in `...`) |
+| Objects a shape stays clear of, and the padding | `avoid`, `avoid_sep` | `NULL`, `fit_sep` (in `ob_outline()`) |
 | Number of copies | `k` | `2` |
 | Anchor point of a bounding box | `anchor` | `"center"` |
 | Number of points used to draw a curve | `n` | per shape (360 for circles and ellipses, 101 for Béziers) |

@@ -1170,3 +1170,34 @@ test_that("ob_reuleaux point_at is on the arcs of its sides", {
   expect_equal(is.na(r[1]@point_at(c(0, NA))@x), c(FALSE, TRUE))
   expect_equal(r[1]@point_at(0, color = "red")@color, "red")
 })
+
+test_that("polygons are placed beside shapes, points, and polygons", {
+  p <- ob_polygon(ob_point(c(0, 4, 4, 0), c(0, 0, 2, 2)), label = "P")
+  cr <- ob_circle(ob_point(10, 1), radius = 1)
+  # the gap is between the edges
+  q <- place(p, cr, "right", sep = 1)
+  expect_equal(range(q@p[[1]]@x), c(12, 16))
+  expect_equal(c(q@label@center@xy), c(14, 1))
+  expect_equal(range(place(p, ob_point(0, 0), "above", sep = 1)@p[[1]]@y), c(1, 3))
+  expect_equal(range(place(p, p, "below", sep = 1)@p[[1]]@y), c(-3, -1))
+  expect_equal(c(place(cr, p, "left", sep = 1)@center@xy), c(-2, 1))
+  expect_equal(c(place(ob_point(0, 0), p, "right", sep = 1)@xy), c(5, 1))
+  expect_equal(place(ob_latex("x", width = 1, height = 1), p, "right", sep = 1)@rectangle@center@x, 5.5)
+  # one for each direction
+  two <- place(p, cr, c("left", "right"), sep = 1)
+  expect_identical(two@length, 2L)
+  expect_equal(two@center@x, c(6, 14))
+})
+
+test_that("connectors to polygons that are not convex are single", {
+  u <- ob_polygon(ob_point(c(0, 6, 6, 5, 5, 1, 1, 0), c(0, 0, 4, 4, 1, 1, 4, 4)))
+  # the center is in the opening
+  s <- connect(ob_point(10, u@center@y), u)
+  expect_identical(s@length, 1L)
+  expect_equal(s@p2@x, 6)
+  expect_equal(connect(u, ob_point(10, u@center@y))@p1@x, 6)
+  expect_equal(connect(ob_circle(ob_point(3, 9)), u)@length, 1L)
+  expect_equal(u@point_at(degree(0))@x, 6)
+  # from above, nothing is between the point and the center
+  expect_equal(connect(ob_point(3, 9), u)@length, 1L)
+})

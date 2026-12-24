@@ -222,6 +222,46 @@ ggdiagram(font_family = my_font, font_size = 11) +
   small
 ```
 
+# Outlining shapes that belong together
+
+`ob_outline()` draws a region around shapes without making them act as one. It stays `fit_sep` (0.25 by default) from the edges of everything it encloses. With `type = "hull"`, the default, it is like a rubber band around them. With `type = "contour"`, it follows the gaps between them. Either bends around the objects in `avoid`:
+
+```{r}
+#| label: fig-outline
+#| fig-cap: A hull (left) and a contour (right) around three shapes, avoiding a fourth
+#| fig-alt: Two copies of a circle, a rectangle, and an ellipse at the corners of a triangle, with a small gold circle in the middle. On the left, a pale region with straight sides encloses the three shapes. On the right, the region narrows between them. Both open at the bottom so that the gold circle is left out.
+#| fig-height: 4
+a <- ob_circle(ob_point(0, 0), radius = 0.6)
+b <- ob_rectangle(ob_point(4, 1), width = 1.6, height = 1)
+d <- ob_ellipse(ob_point(2, 3.5), a = 1, b = 0.5)
+other <- ob_circle(ob_point(2, 1.4), radius = 0.4, fill = "#AD7422")
+
+hull <- ob_outline(a, b, d, avoid = other, fill = "#DEEFEC")
+contour <- ob_outline(a, b, d, avoid = other, fill = "#DEEFEC", type = "contour")
+
+ggdiagram(font_family = my_font, font_size = 14) +
+  ob_group(hull, a, b, d, other) +
+  nudge(ob_group(contour, a, b, d, other), 7)
+```
+
+The outline is an ordinary polygon, so it can be placed, connected to, and labeled as one. Add it to the plot before the shapes, so that it is behind them, and make it after they are in place, because it does not follow shapes that are moved later.
+
+In a graph or a path diagram, nodes are chosen by name:
+
+```{r}
+#| label: fig-outline-graph
+#| fig-cap: An outline around two nodes of a graph
+#| fig-alt: A graph in which a points to b and c, which both point to d. A pale region labeled Mediators encloses b and c.
+#| fig-height: 3
+dg <- ob_graph(data.frame(from = c("a", "a", "b", "c"), to = c("b", "c", "d", "d")))
+mediators <- ob_outline(dg, "b", "c", fill = "#FFF2E8")
+
+ggdiagram(font_family = my_font, font_size = 14) +
+  mediators +
+  dg +
+  place(ob_label("Mediators"), mediators, "above", sep = 0.1)
+```
+
 # Looping over shapes
 
 Most repetition needs nothing more than vectors and subsetting. A loop is needed when each shape gets something built from it: a cluster of points around each point, or connectors from each shape to every other. `map_ob()` does this: it unbinds an object, runs a function on each shape, and binds the results.

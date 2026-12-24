@@ -442,6 +442,16 @@ S7::method(place, list(ob_latex, centerpoint)) <- function(
   x
 }
 
+S7::method(place, list(ob_latex, ob_polygon)) <- function(
+  x,
+  from,
+  where = "right",
+  sep = 1
+) {
+  x@rectangle <- place(x@rectangle, from, where, sep)
+  x
+}
+
 S7::method(place, list(ob_latex, ob_point)) <- function(
   x,
   from,

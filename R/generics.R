@@ -1244,7 +1244,7 @@ connect <- S7::new_generic(
 #' left or right, and with a corner toward the object on the diagonals.
 #'
 #' Not every pair of classes under Methods has a method: only a label can be
-#' placed beside a label or an [`ob_polygon`], and an [`ob_line`] only beside
+#' placed beside a label, and an [`ob_line`] only beside
 #' an [`ob_circle`] or an [`ob_ellipse`].
 #' @export
 #' @returns object of same class as `x`

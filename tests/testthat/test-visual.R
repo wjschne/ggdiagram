@@ -642,3 +642,20 @@ test_that("moderators point at paths", {
     p("F1 =~ a1 + a2\nF2 =~ b1 + b2\nF3 =~ c1 + c2\nF3 ~ F1 + F2 + F1:F2")
   )
 })
+
+test_that("outlines follow objects", {
+  a <- ob_circle(ob_point(0, 0), radius = 0.6)
+  b <- ob_rectangle(ob_point(4, 1), width = 1.6, height = 1)
+  e <- ob_ellipse(ob_point(2, 3.5), a = 1, b = 0.5)
+  x <- ob_circle(ob_point(2, 1.4), radius = 0.4, fill = "gold")
+  one <- \(type, dx, ...) {
+    lapply(
+      list(ob_outline(a, b, e, type = type, avoid = x, ...), a, b, e, x),
+      \(o) nudge(o, dx, 0)
+    )
+  }
+  vis(
+    "outline",
+    ggdiagram() + one("hull", 0) + one("contour", 7, fill = "gray90", color = "gray50")
+  )
+})

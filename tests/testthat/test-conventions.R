@@ -272,6 +272,6 @@ test_that("DOC-6: generic_classes() lists the classes a generic takes", {
   expect_true(all(c("ob_line", "ob_circle", "ob_cloud", "ob_star") %in% x))
   expect_false(any(c("centerpoint", "ob_latent", "ob_graph") %in% x))
   # the second argument
-  expect_true("ob_polygon" %in% classes("place", 2))
-  expect_false("ob_polygon" %in% classes("place"))
+  expect_true("ob_line" %in% classes("place"))
+  expect_false("ob_line" %in% classes("place", 2))
 })

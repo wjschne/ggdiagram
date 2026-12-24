@@ -175,13 +175,7 @@ ob_polygon_props <- list(
         if (!S7::S7_inherits(theta, ob_angle)) {
           theta <- degree(theta)
         }
-        map2_ob(self, theta, \(s, th) {
-          r <- max(distance(s@center, s@p[[1]])) + 1
-          sg <- ob_segment(s@center, s@center + ob_polar(r = r, theta = th))
-          map_ob(s@segment, \(ss) {
-            intersection(ss, sg)
-          })[1]
-        }) |>
+        map2_ob(self, theta, polygon_point_at) |>
           # styles given here (e.g., color = "red") are applied
           (\(p) rlang::inject(set_props(p, !!!rlang::list2(...))))()
       }
@@ -409,6 +403,84 @@ S7::method(`[`, ob_polygon) <- function(x, i, j) {
 }
 
 
+#' Where a ray from the center of one polygon leaves it for the last time
+#'
+#' The center of a polygon that is not convex can be outside of it, where a
+#' ray can miss it. Then the point is the vertex furthest in that direction.
+#' @keywords internal
+#' @noRd
+polygon_point_at <- function(s, theta) {
+  p <- s@p[[1]]
+  o <- s@center
+  th <- c(theta) * 360
+  ux <- cospi(th / 180)
+  uy <- sinpi(th / 180)
+  ax <- p@x - o@x
+  ay <- p@y - o@y
+  ex <- c(ax[-1], ax[1]) - ax
+  ey <- c(ay[-1], ay[1]) - ay
+  denom <- ux * ey - uy * ex
+  t <- (ax * ey - ay * ex) / denom
+  along <- (ax * uy - ay * ux) / denom
+  ok <- abs(denom) > 1e-12 & t > 0 & along > -1e-9 & along < 1 + 1e-9
+  if (!any(ok)) {
+    k <- which.max(ax * ux + ay * uy)
+    return(ob_point(p@x[k], p@y[k]))
+  }
+  r <- max(t[ok])
+  ob_point(o@x + r * ux, o@y + r * uy)
+}
+
+# Placing polygons ----
+
+# A polygon is placed by the point of its edge that faces `from`, as shapes
+# with a center are. Its center is the mean of its vertices.
+
+#' Place one or more copies of a polygon with `target`, a function that gives
+#' the new center from the polygon and one direction, distance, and `from`
+#' @keywords internal
+#' @noRd
+place_polygon <- function(x, from, where, sep) {
+  where <- degree(where)@degree
+  n <- max(x@length, from@length, length(where), length(sep))
+  pick <- \(v, i) v[(i - 1) %% length(v) + 1]
+  one <- \(o, i) if (o@length == 1) o else o[(i - 1) %% o@length + 1]
+  bind(lapply(seq_len(n), \(i) {
+    p <- one(x, i)
+    f <- one(from, i)
+    th <- degree(pick(where, i))
+    edge <- if (S7::S7_inherits(f, ob_point)) f else f@point_at(th)
+    to <- edge + ob_polar(th, pick(sep, i)) - p@point_at(th + degree(180))
+    nudge(p, to@x, to@y)
+  }))
+}
+
+S7::method(place, list(ob_polygon, ob_point)) <- function(x, from, where = "right", sep = 1) {
+  place_polygon(x, from, where, sep)
+}
+
+S7::method(place, list(ob_polygon, centerpoint)) <- function(x, from, where = "right", sep = 1) {
+  place_polygon(x, from, where, sep)
+}
+
+S7::method(place, list(ob_polygon, ob_polygon)) <- function(x, from, where = "right", sep = 1) {
+  place_polygon(x, from, where, sep)
+}
+
+# beside a polygon, as beside the point of its edge in that direction
+S7::method(place, list(ob_point, ob_polygon)) <- function(x, from, where = "right", sep = 1) {
+  where <- degree(where)
+  p <- from@point_at(where) + ob_polar(where, sep)
+  x@x <- p@x
+  x@y <- p@y
+  x
+}
+
+S7::method(place, list(centerpoint, ob_polygon)) <- function(x, from, where = "right", sep = 1) {
+  where <- degree(where)
+  place(x, from@point_at(where), where = where, sep = sep)
+}
+
 # A label beside a polygon starts `sep` beyond the point of its edge in the
 # direction `where` from its center (see place_label_just() in labels.R).
 
@@ -438,8 +510,8 @@ S7::method(ob_array, ob_polygon) <- function(
       call = rlang::caller_env()
     )
   }
-  # A polygon has no place() method, so its bounding box is spaced instead,
-  # and the vertices (and label) are moved by the same offsets.
+  # The polygon's bounding box is spaced, and the vertices (and label) are
+  # moved by the same offsets.
   bb <- x@bounding_box
   sa <- ob_array_helper(
     x = bb,

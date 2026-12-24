@@ -91,6 +91,7 @@ ggdiagram(font_size = 16) +
 | A row, column, or grid of shapes | one object with vectors for `x` and `y`, or `ob_array()` |
 | A database, cloud, or note | `ob_cylinder()`, `ob_cloud()`, or `ob_callout()` |
 | A box around a group of shapes | `ob_rectangle(fit = list(a, b), fit_sep = 0.5)`, added before them |
+| A region that follows some shapes or nodes | `ob_outline(a, b, fill = "gray90")` or `ob_outline(dg, "x", "y")`, added before them |
 | Boxes as wide as their text | `ob_label()` with a `fill`, and `same_width = TRUE` for equal widths |
 
 # Mistakes that are easy to make
