@@ -96,7 +96,7 @@ they can use a side freed by a removed variance.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">omit</span><span class="op">(</span><span class="va">x</span>, <span class="va">id</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">omit</span><span class="op">(</span><span class="va">x</span>, <span class="va">id</span>, group <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -114,6 +114,11 @@ removing a node removes its arrows, too)</p></dd>
 <code>"observed variances"</code>, <code>"covariances"</code>, or <code>"error labels"</code>,
 <a href="path_selectors.html">path_selectors</a> (e.g., <code>covariances_of("visual")</code>), or a
 &lt;<code><a href="https://dplyr.tidyverse.org/reference/dplyr_tidy_select.html" class="external-link">tidy-select</a></code>&gt; selection of the <code>id</code>s</p></dd>
+
+
+<dt id="arg-group">group<a class="anchor" aria-label="anchor" href="#arg-group"></a></dt>
+<dd><p>in a diagram with several groups, the names of the groups to
+change; <code>NULL</code> for all of them</p></dd>
 
 </dl></div>
     <div class="section level2">

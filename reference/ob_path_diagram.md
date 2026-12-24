@@ -44,7 +44,8 @@ ob_path_diagram(
   layer_spacing = NULL,
   error_sep = 0.75,
   error_spacing = NULL,
-  moderators = TRUE
+  moderators = TRUE,
+  groups = c("separate", "combined")
 )
 ```
 
@@ -234,6 +235,12 @@ ob_path_diagram(
   moderators wherever they are in a product (e.g., `"x"`). See the
   section Moderators.
 
+- groups:
+
+  for a model with several groups: `"separate"` (the default) for a
+  diagram of each group, in facets, or `"combined"` for one diagram with
+  the estimates of every group. See the section Several groups.
+
 ## Value
 
 An `ob_path_diagram` object, whose parts are the properties below, each
@@ -255,9 +262,9 @@ together.
 Intercepts (`~1`) are drawn as triangles labeled `1`, each with a path
 to its variable, beside the variable's variance (see `intercepts`).
 
-Lavaan models with several groups or levels, composites (`<~`), or
-feedback loops are not supported yet. Thresholds (`|`) and defined
-parameters (`:=`) are not drawn.
+Lavaan models with several levels, composites (`<~`), or feedback loops
+are not supported yet. Thresholds (`|`) and defined parameters (`:=`)
+are not drawn.
 
 ## Moderators
 
@@ -285,6 +292,36 @@ A product stays an ordinary variable if it has three or more variables,
 if its first variable does not predict the same outcomes, or if it does
 anything else in the model than predict. So does a product computed in
 the data (e.g., a column `xw`).
+
+## Several groups
+
+A model fitted to several groups (e.g.,
+`lavaan::cfa(model, data, group = "school")`) has a diagram for each
+group, all with the same layout, in facets. The variable of the facets
+is `.group`, so `+ ggplot2::facet_wrap(~.group, nrow = 1)` arranges them
+otherwise. With `groups = "combined"`, one diagram has the estimates of
+all the groups on each path (e.g., `.45 / .62`), or one number where
+they are the same. A dash stands for a group without the parameter.
+
+[`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md),
+[`omit()`](https://wjschne.github.io/ggdiagram/reference/omit.md),
+[`place()`](https://wjschne.github.io/ggdiagram/reference/place.md), and
+the other functions that change a diagram change it in every group.
+[`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md),
+[`restyle_each()`](https://wjschne.github.io/ggdiagram/reference/restyle_each.md),
+and [`omit()`](https://wjschne.github.io/ggdiagram/reference/omit.md)
+take the names of groups in `group` to change only those (e.g.,
+`restyle(dg, "x4", fill = "gold", group = "Pasteur")`). The diagram of
+one group is `dg@groups[["Pasteur"]]`. The other properties of the
+diagram, such as `@paths`, show the first group, and a style set in them
+with `@` is set in every group.
+
+The keyword `"equal"` chooses the parameters held equal across the
+groups, `"fixed"` those fixed to the same value in all of them, and
+`"free"` the others (e.g., `restyle(dg, "free", color = "firebrick")`).
+`"equal labels"`, `"fixed labels"`, and `"free labels"` choose their
+labels. Parameters held equal are equal only before they are
+standardized, so use `estimates = "est"` to show that they are.
 
 ## Multilevel models
 
@@ -411,6 +448,11 @@ for the nodes; and
 - `@data`:
 
   The lavaan parameter table the diagram was made from
+
+- `@groups`:
+
+  A list of the diagrams of the groups, by name, for a model with
+  several groups; otherwise an empty list
 
 - `@variables`:
 

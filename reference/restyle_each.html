@@ -81,7 +81,7 @@ factor's loadings in the factor's color).</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">restyle_each</span><span class="op">(</span><span class="va">x</span>, <span class="va">.over</span>, <span class="va">id</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">restyle_each</span><span class="op">(</span><span class="va">x</span>, <span class="va">.over</span>, <span class="va">id</span>, <span class="va">...</span>, group <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -105,6 +105,12 @@ and using <code>.x</code>, <code>.y</code>, <code>.from</code>, and <code>.to</c
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>&lt;<code><a href="https://rlang.r-lib.org/reference/dyn-dots.html" class="external-link">dynamic-dots</a></code>&gt; settings, as in
 <code><a href="restyle.html">restyle()</a></code>, using <code>.x</code>, <code>.y</code>, <code>.from</code>, and <code>.to</code> (e.g., <code>color = .x@fill</code>)</p></dd>
+
+
+<dt id="arg-group">group<a class="anchor" aria-label="anchor" href="#arg-group"></a></dt>
+<dd><p>in a diagram with several groups, the names of the groups to
+change; <code>NULL</code> for all of them. In each group, <code>.x</code>, <code>.from</code>, and <code>.to</code>
+are the parts of its own diagram.</p></dd>
 
 </dl></div>
     <div class="section level2">

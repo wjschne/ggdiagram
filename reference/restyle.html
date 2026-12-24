@@ -78,7 +78,7 @@ page describes.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">restyle</span><span class="op">(</span><span class="va">x</span>, <span class="va">id</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">restyle</span><span class="op">(</span><span class="va">x</span>, <span class="va">id</span>, <span class="va">...</span>, group <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -120,6 +120,13 @@ alone or with names, ids, and keywords in <code><a href="https://rdrr.io/r/base/
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>&lt;<code><a href="https://rlang.r-lib.org/reference/dyn-dots.html" class="external-link">dynamic-dots</a></code>&gt; new settings, passed to
 the function that makes each part, or set on the chosen variables</p></dd>
+
+
+<dt id="arg-group">group<a class="anchor" aria-label="anchor" href="#arg-group"></a></dt>
+<dd><p>in a path diagram with several groups, the names of the groups
+to change; <code>NULL</code> for all of them. There, the keywords <code>"equal"</code>,
+<code>"fixed"</code>, and <code>"free"</code> (and <code>"equal labels"</code>, and so on) choose
+parameters by how they differ across groups (see <code><a href="ob_path_diagram.html">ob_path_diagram()</a></code>).</p></dd>
 
 </dl></div>
     <div class="section level2">

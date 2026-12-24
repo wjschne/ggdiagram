@@ -17,7 +17,7 @@ freed by a removed variance.
 ## Usage
 
 ``` r
-omit(x, id)
+omit(x, id, group = NULL)
 ```
 
 ## Arguments
@@ -40,6 +40,11 @@ omit(x, id)
   (e.g., `covariances_of("visual")`), or a
   \<[`tidy-select`](https://dplyr.tidyverse.org/reference/dplyr_tidy_select.html)\>
   selection of the `id`s
+
+- group:
+
+  in a diagram with several groups, the names of the groups to change;
+  `NULL` for all of them
 
 ## Value
 

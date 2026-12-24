@@ -10,7 +10,7 @@ the factor's color).
 ## Usage
 
 ``` r
-restyle_each(x, .over, id, ...)
+restyle_each(x, .over, id, ..., group = NULL)
 ```
 
 ## Arguments
@@ -37,6 +37,12 @@ restyle_each(x, .over, id, ...)
   settings, as in
   [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md),
   using `.x`, `.y`, `.from`, and `.to` (e.g., `color = .x@fill`)
+
+- group:
+
+  in a diagram with several groups, the names of the groups to change;
+  `NULL` for all of them. In each group, `.x`, `.from`, and `.to` are
+  the parts of its own diagram.
 
 ## Value
 

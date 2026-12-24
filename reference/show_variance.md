@@ -40,7 +40,8 @@ show_variance(x, by = c("r2", "origin", "none"), fill = NULL)
 the diagram, with its shares in `@shares`: a tibble with a row for each
 share, and columns `id` (the variable), `part` (`"explained"`,
 `"source"`, `"shared"`, or `"residual"`), `source` (where a `"source"`
-part came from), and `share`. The shares of a variable sum to 1.
+part came from), and `share`. The shares of a variable sum to 1. A
+diagram with several groups also has a column `group`.
 
 ## Details
 

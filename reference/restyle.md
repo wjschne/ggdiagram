@@ -9,7 +9,7 @@ whose parts are chosen as its help page describes.
 ## Usage
 
 ``` r
-restyle(x, id, ...)
+restyle(x, id, ..., group = NULL)
 ```
 
 ## Arguments
@@ -70,6 +70,14 @@ restyle(x, id, ...)
   \<[`dynamic-dots`](https://rlang.r-lib.org/reference/dyn-dots.html)\>
   new settings, passed to the function that makes each part, or set on
   the chosen variables
+
+- group:
+
+  in a path diagram with several groups, the names of the groups to
+  change; `NULL` for all of them. There, the keywords `"equal"`,
+  `"fixed"`, and `"free"` (and `"equal labels"`, and so on) choose
+  parameters by how they differ across groups (see
+  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)).
 
 ## Value
 

@@ -23,6 +23,18 @@
   changes them by id (`"y ~ x:w"`) or with the keywords `"moderations"`
   and `"moderation labels"`, and omitting a moderator’s own path
   (`omit(dg, "y ~ w")`) makes a conceptual diagram.
+- [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
+  draws lavaan models with several groups: a diagram for each group,
+  with the same layout, in facets, or (`groups = "combined"`) one
+  diagram with the estimates of every group on each path (e.g.,
+  `.45 / .62`). Functions that change a diagram change every group, and
+  [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md),
+  [`restyle_each()`](https://wjschne.github.io/ggdiagram/reference/restyle_each.md),
+  and [`omit()`](https://wjschne.github.io/ggdiagram/reference/omit.md)
+  gain `group` to change only some. The keywords `"equal"`, `"fixed"`,
+  and `"free"` choose parameters by how they differ across groups, as in
+  `restyle(dg, "free", color = "firebrick")` for a figure of measurement
+  invariance. The diagram of one group is in the new `@groups`.
 - [`connect()`](https://wjschne.github.io/ggdiagram/reference/connect.md)
   can start or end on a line: a segment, path, Bézier curve, or arc,
   such as another connector. New `from_position` and `to_position` set

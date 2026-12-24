@@ -123,7 +123,8 @@ use <code><a href="restyle.html">restyle()</a></code>, <code><a href="omit.html"
 <span>  layer_spacing <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  error_sep <span class="op">=</span> <span class="fl">0.75</span>,</span>
 <span>  error_spacing <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  moderators <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  moderators <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  groups <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"separate"</span>, <span class="st">"combined"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -288,6 +289,12 @@ moderator), <code>FALSE</code> (each product is an observed variable), or the
 names of variables that are moderators wherever they are in a product
 (e.g., <code>"x"</code>). See the section Moderators.</p></dd>
 
+
+<dt id="arg-groups">groups<a class="anchor" aria-label="anchor" href="#arg-groups"></a></dt>
+<dd><p>for a model with several groups: <code>"separate"</code> (the default)
+for a diagram of each group, in facets, or <code>"combined"</code> for one diagram
+with the estimates of every group. See the section Several groups.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -307,7 +314,7 @@ last outcome. Each latent variable is centered over the indicators that
 load on it most, and each indicator group stays together.</p>
 <p>Intercepts (<code>~1</code>) are drawn as triangles labeled <code>1</code>, each with a path to
 its variable, beside the variable's variance (see <code>intercepts</code>).</p>
-<p>Lavaan models with several groups or levels, composites (<code>&lt;~</code>), or feedback
+<p>Lavaan models with several levels, composites (<code>&lt;~</code>), or feedback
 loops are not supported yet. Thresholds (<code>|</code>) and defined parameters
 (<code>:=</code>) are not drawn.</p>
     </div>
@@ -336,6 +343,29 @@ a conceptual diagram.</p>
 if its first variable does not predict the same outcomes, or if it does
 anything else in the model than predict. So does a product computed in the
 data (e.g., a column <code>xw</code>).</p>
+    </div>
+    <div class="section level2">
+    <h2 id="several-groups">Several groups<a class="anchor" aria-label="anchor" href="#several-groups"></a></h2>
+
+
+<p>A model fitted to several groups (e.g., <code>lavaan::cfa(model, data, group = "school")</code>) has a diagram for each group, all with the same layout, in
+facets. The variable of the facets is <code>.group</code>, so
+<code>+ ggplot2::facet_wrap(~.group, nrow = 1)</code> arranges them otherwise.
+With <code>groups = "combined"</code>, one diagram has the estimates of all the
+groups on each path (e.g., <code>.45 / .62</code>), or one number where they are the
+same. A dash stands for a group without the parameter.</p>
+<p><code><a href="restyle.html">restyle()</a></code>, <code><a href="omit.html">omit()</a></code>, <code><a href="place.html">place()</a></code>, and the other functions that change a
+diagram change it in every group. <code><a href="restyle.html">restyle()</a></code>, <code><a href="restyle_each.html">restyle_each()</a></code>, and
+<code><a href="omit.html">omit()</a></code> take the names of groups in <code>group</code> to change only those (e.g.,
+<code>restyle(dg, "x4", fill = "gold", group = "Pasteur")</code>). The diagram of one
+group is <code>dg@groups[["Pasteur"]]</code>. The other properties of the diagram,
+such as <code>@paths</code>, show the first group, and a style set in them with <code>@</code>
+is set in every group.</p>
+<p>The keyword <code>"equal"</code> chooses the parameters held equal across the groups,
+<code>"fixed"</code> those fixed to the same value in all of them, and <code>"free"</code> the
+others (e.g., <code>restyle(dg, "free", color = "firebrick")</code>). <code>"equal labels"</code>, <code>"fixed labels"</code>, and <code>"free labels"</code> choose their labels.
+Parameters held equal are equal only before they are standardized, so use
+<code>estimates = "est"</code> to show that they are.</p>
     </div>
     <div class="section level2">
     <h2 id="multilevel-models">Multilevel models<a class="anchor" aria-label="anchor" href="#multilevel-models"></a></h2>
@@ -439,6 +469,11 @@ nodes, and intercepts, with <code>id</code>s in lavaan syntax (e.g., <code>"visu
 
 <dt><code>@data</code></dt>
 <dd><p>The lavaan parameter table the diagram was made from</p></dd>
+
+
+<dt><code>@groups</code></dt>
+<dd><p>A list of the diagrams of the groups, by name, for a model
+with several groups; otherwise an empty list</p></dd>
 
 
 <dt><code>@variables</code></dt>
