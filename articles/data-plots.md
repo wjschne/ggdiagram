@@ -45,7 +45,7 @@ Arrows can bend. `arc_bend` sets how much:
 
 ``` r
 
-cars + note + connect(note, target, resect = 2, arc_bend = 0.2)
+cars + note + connect(note, target, resect = 2, arc_bend = 0.2) 
 ```
 
 ![The same scatterplot, with a curved arrow from the label to the

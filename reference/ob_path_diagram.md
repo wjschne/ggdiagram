@@ -24,7 +24,7 @@ ob_path_diagram(
   model,
   direction = NULL,
   estimates = NULL,
-  residuals = c("variance", "error", "none"),
+  residuals = c("variance", "error", "arrow", "none", "ram", "lisrel", "amos"),
   intercepts = NULL,
   signif = FALSE,
   labels = NULL,
@@ -87,8 +87,12 @@ ob_path_diagram(
   how residual variances are drawn: `"variance"` (a double-headed arrow
   on the variable), `"error"` (an error node with a path to each
   variable that has predictors or is an indicator, labeled with the
-  residual variance just beyond it), or `"none"` (or `FALSE`). Variables
-  with no predictors get variance arrows unless `residuals = "none"`.
+  residual variance just beyond it), `"arrow"` (a short arrow from the
+  residual variance), or `"none"` (or `FALSE`). With these, variables
+  with no predictors get variance arrows unless `residuals = "none"`. Or
+  a notation: `"ram"`, `"lisrel"`, or `"amos"`. The names, numbers, and
+  other details of a style are set with
+  [`residual_style()`](https://wjschne.github.io/ggdiagram/reference/residual_style.md).
 
 - intercepts:
 
@@ -211,10 +215,11 @@ ob_path_diagram(
 
 - error_sep, error_spacing:
 
-  with `residuals = "error"`, the distance between the edges of each
-  error node and its variable (`error_sep`, 0.75), or, given instead,
-  between their centers (`error_spacing`). One error node's side and
-  distance are set with
+  with error nodes or short arrows, the distance between the edges of
+  each error node and its variable (`error_sep`: 0.75 with
+  `residuals = "error"`, and in the other styles 1.1, or 1.6 with a
+  number on the error's path), or, given instead, between their centers
+  (`error_spacing`). One error node's side and distance are set with
   [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
   (e.g., `restyle(dg, "e_x1", where = "left", sep = 1)`).
 
@@ -283,6 +288,8 @@ multilevel models. *Psychological Methods*, *12*(3), 283–297.
 
 ## See also
 
+[`residual_style()`](https://wjschne.github.io/ggdiagram/reference/residual_style.md)
+for the ways to draw residuals;
 [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md),
 [`omit()`](https://wjschne.github.io/ggdiagram/reference/omit.md),
 [`align_labels()`](https://wjschne.github.io/ggdiagram/reference/align_labels.md),
@@ -318,14 +325,23 @@ for the nodes; and
 
   An
   [`ob_circle`](https://wjschne.github.io/ggdiagram/reference/ob_circle.md)
-  of error nodes (with `residuals = "error"`), with `id`s such as
-  `"e_x1"`, or `NULL`
+  of error nodes, with `id`s such as `"e_x1"`, or `NULL`. A short arrow
+  (`residuals = "arrow"`) comes from an error node without a border,
+  whose label is at the start of the arrow.
 
 - `@error_labels`:
 
   An
   [`ob_label`](https://wjschne.github.io/ggdiagram/reference/ob_label.md)
   of the residual variances, beside the error nodes, or `NULL`
+
+- `@corner_labels`:
+
+  An
+  [`ob_label`](https://wjschne.github.io/ggdiagram/reference/ob_label.md)
+  of the numbers at the upper right corners of variables (see
+  [`residual_style()`](https://wjschne.github.io/ggdiagram/reference/residual_style.md)),
+  with the names of the variables as `id`, or `NULL`
 
 - `@intercepts`:
 
@@ -370,7 +386,7 @@ for the nodes; and
   [`show_variance()`](https://wjschne.github.io/ggdiagram/reference/show_variance.md);
   no rows without them
 
-- `@recipes,makers,outward,direction,error_text,error_sep,error_spacing,error_where,alignments,share_fill`:
+- `@recipes,makers,outward,direction,error_text,error_sep,error_spacing,error_where,alignments,share_fill,corner_text,residual_covariances`:
 
   Internal: how each connector is made, where each error node goes, and
   settings from

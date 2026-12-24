@@ -4,6 +4,17 @@
 
 ### New features
 
+- [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
+  draws residuals in more ways. `residuals = "arrow"` draws a short
+  arrow from each residual variance, and `"ram"`, `"lisrel"`, and
+  `"amos"` follow those notations (e.g.,
+  `ob_path_diagram(fit, residuals = "lisrel")` has short arrows from δ,
+  ε, and ζ). New
+  [`residual_style()`](https://wjschne.github.io/ggdiagram/reference/residual_style.md)
+  starts from one of these styles and changes the names of the
+  residuals, their numbers (variances, path coefficients, or R-squared),
+  where the numbers go, and which variables have them. Numbers at the
+  corners of variables are the diagram’s `@corner_labels`.
 - New
   [`ob_trapezoid()`](https://wjschne.github.io/ggdiagram/reference/ob_trapezoid.md)
   draws trapezoids, the flowchart shape for a manual operation, from a
@@ -494,6 +505,21 @@
   now gives a missing point, as for
   [`ob_ngon()`](https://wjschne.github.io/ggdiagram/reference/ob_ngon.md),
   rather than an error.
+- In
+  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
+  with `residuals = "error"`, covariances of residuals join the error
+  nodes. Before, they joined the variables. For the earlier drawing, use
+  `residuals = residual_style("error", covariances = "variables")`.
+- In
+  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
+  the variance or error node of a variable alone in its layer goes to
+  its other side when a path between other variables passes on the usual
+  one. Before, the path was drawn over it.
+- [`restyle_each()`](https://wjschne.github.io/ggdiagram/reference/restyle_each.md),
+  and
+  [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
+  with a `style`, work on the paths of a diagram in which some are
+  curved. Before, they stopped with “Property not found.”
 - The first drawing in a session is faster: the first arc made by
   [`connect()`](https://wjschne.github.io/ggdiagram/reference/connect.md)
   takes about 0.3 s instead of 3 s, and the first plot of two circles

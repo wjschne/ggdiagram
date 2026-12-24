@@ -103,7 +103,7 @@ use <code><a href="restyle.html">restyle()</a></code>, <code><a href="omit.html"
 <span>  <span class="va">model</span>,</span>
 <span>  direction <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  estimates <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  residuals <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"variance"</span>, <span class="st">"error"</span>, <span class="st">"none"</span><span class="op">)</span>,</span>
+<span>  residuals <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"variance"</span>, <span class="st">"error"</span>, <span class="st">"arrow"</span>, <span class="st">"none"</span>, <span class="st">"ram"</span>, <span class="st">"lisrel"</span>, <span class="st">"amos"</span><span class="op">)</span>,</span>
 <span>  intercepts <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  signif <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  labels <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -166,8 +166,10 @@ growth model, or a marker loading fixed at 1).</p></dd>
 <dd><p>how residual variances are drawn: <code>"variance"</code> (a
 double-headed arrow on the variable), <code>"error"</code> (an error node with a
 path to each variable that has predictors or is an indicator, labeled
-with the residual variance just beyond it), or <code>"none"</code> (or <code>FALSE</code>).
-Variables with no predictors get variance arrows unless <code>residuals = "none"</code>.</p></dd>
+with the residual variance just beyond it), <code>"arrow"</code> (a short arrow
+from the residual variance), or <code>"none"</code> (or <code>FALSE</code>). With these,
+variables with no predictors get variance arrows unless <code>residuals = "none"</code>. Or a notation: <code>"ram"</code>, <code>"lisrel"</code>, or <code>"amos"</code>. The names,
+numbers, and other details of a style are set with <code><a href="residual_style.html">residual_style()</a></code>.</p></dd>
 
 
 <dt id="arg-intercepts">intercepts<a class="anchor" aria-label="anchor" href="#arg-intercepts"></a></dt>
@@ -267,9 +269,11 @@ model.</p></dd>
 
 
 <dt id="arg-error-sep-error-spacing">error_sep, error_spacing<a class="anchor" aria-label="anchor" href="#arg-error-sep-error-spacing"></a></dt>
-<dd><p>with <code>residuals = "error"</code>, the distance
-between the edges of each error node and its variable (<code>error_sep</code>,
-0.75), or, given instead, between their centers (<code>error_spacing</code>). One
+<dd><p>with error nodes or short arrows, the
+distance between the edges of each error node and its variable
+(<code>error_sep</code>: 0.75 with <code>residuals = "error"</code>, and in the other styles
+1.1, or 1.6 with a number on the error's path), or, given instead,
+between their centers (<code>error_spacing</code>). One
 error node's side and distance are set with <code><a href="restyle.html">restyle()</a></code> (e.g.,
 <code>restyle(dg, "e_x1", where = "left", sep = 1)</code>).</p></dd>
 
@@ -333,7 +337,8 @@ for multilevel models. <em>Psychological Methods</em>, <em>12</em>(3), 283–297
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="restyle.html">restyle()</a></code>, <code><a href="omit.html">omit()</a></code>, <code><a href="align_labels.html">align_labels()</a></code>, <code><a href="show_variance.html">show_variance()</a></code>,
+    <div class="dont-index"><p><code><a href="residual_style.html">residual_style()</a></code> for the ways to draw residuals; <code><a href="restyle.html">restyle()</a></code>,
+<code><a href="omit.html">omit()</a></code>, <code><a href="align_labels.html">align_labels()</a></code>, <code><a href="show_variance.html">show_variance()</a></code>,
 <a href="place_path_diagram.html">place_path_diagram</a>, <code><a href="arrange_indicators.html">arrange_indicators()</a></code>, and <a href="path_selectors.html">path_selectors</a> to change a diagram;
 <code><a href="sem_nodes.html">ob_observed()</a></code>, <code><a href="sem_nodes.html">ob_latent()</a></code>, <code><a href="sem_nodes.html">ob_error()</a></code>, and <code><a href="ob_intercept.html">ob_intercept()</a></code> for
 the nodes; and <code><a href="get_depth.html">get_depth()</a></code></p></div>
@@ -353,12 +358,20 @@ as <code>id</code>, or <code>NULL</code></p></dd>
 
 
 <dt><code>@errors</code></dt>
-<dd><p>An <code><a href="ob_circle.html">ob_circle</a></code> of error nodes (with <code>residuals = "error"</code>), with <code>id</code>s such as <code>"e_x1"</code>, or <code>NULL</code></p></dd>
+<dd><p>An <code><a href="ob_circle.html">ob_circle</a></code> of error nodes, with <code>id</code>s such as
+<code>"e_x1"</code>, or <code>NULL</code>. A short arrow (<code>residuals = "arrow"</code>) comes from an
+error node without a border, whose label is at the start of the arrow.</p></dd>
 
 
 <dt><code>@error_labels</code></dt>
 <dd><p>An <code><a href="ob_label.html">ob_label</a></code> of the residual variances, beside the
 error nodes, or <code>NULL</code></p></dd>
+
+
+<dt><code>@corner_labels</code></dt>
+<dd><p>An <code><a href="ob_label.html">ob_label</a></code> of the numbers at the upper right
+corners of variables (see <code><a href="residual_style.html">residual_style()</a></code>), with the names of the
+variables as <code>id</code>, or <code>NULL</code></p></dd>
 
 
 <dt><code>@intercepts</code></dt>
@@ -404,7 +417,7 @@ model also has the type and role <code>"intercept"</code> and the role
 <code><a href="show_variance.html">show_variance()</a></code>; no rows without them</p></dd>
 
 
-<dt><code>@recipes,makers,outward,direction,error_text,error_sep,error_spacing,error_where,alignments,share_fill</code></dt>
+<dt><code>@recipes,makers,outward,direction,error_text,error_sep,error_spacing,error_where,alignments,share_fill,corner_text,residual_covariances</code></dt>
 <dd><p>Internal: how each connector is made, where each error node goes, and
 settings from <code><a href="restyle.html">restyle()</a></code>, <code><a href="align_labels.html">align_labels()</a></code>, and <code><a href="show_variance.html">show_variance()</a></code></p></dd>
 
