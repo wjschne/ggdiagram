@@ -70,7 +70,7 @@ The layout has two parts: which layer each variable goes in (rank), and its orde
 **Rank.**
 - `get_depth()` follows loadings only. A layout also needs regressions (`~`), so that predictors come before outcomes.
 - Proposal: indicators of latents form the outer layer. Each latent sits one layer beyond its indicators, as `get_depth()` already does. Structural regressions then put each outcome one layer past its latest predictor (the longest path).
-- Nonrecursive models (feedback loops) stop with a clear error in the first version.
+- Nonrecursive models (feedback loops) stopped with an error in the first version. Since 2026-12-24, the variables of a loop share a layer (`R/path_loops.R`).
 
 **Direction.**
 - Measurement models read best with indicators at the bottom and latents above them, as in `fig-lavaan`.

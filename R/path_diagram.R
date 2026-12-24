@@ -80,15 +80,6 @@ path_layout <- function(
   vars <- path_variables(pt)
   type <- ifelse(vars %in% latents, "latent", "observed")
 
-  if (is.null(direction)) {
-    direction <- if (length(latents) > 0) "up" else "right"
-  }
-  direction <- rlang::arg_match(
-    direction,
-    c("up", "right", "down", "left"),
-    error_call = call
-  )
-
   loadings <- data.frame(
     from = pt$rhs[pt$op == "=~"],
     to = pt$lhs[pt$op == "=~"]
@@ -98,18 +89,36 @@ path_layout <- function(
     to = pt$lhs[pt$op == "~"]
   )
   edges <- rbind(loadings, regressions)
-  # structural order: predictors before outcomes (this also stops for
-  # feedback loops)
+  # structural order: predictors before outcomes. The variables of a
+  # feedback loop are together (see path_loops.R).
   sr <- path_ranks(vars, regressions, call = call)
+  loop <- path_loops(vars, regressions)
   if (length(latents) > 0) {
-    rnk <- path_ranks(vars, loadings, call = call)
+    rnk <- path_ranks(vars, loadings, loops = FALSE, call = call)
     indicators <- unique(loadings$from)
     rnk[!(vars %in% c(latents, indicators))] <- 2L
   } else {
     rnk <- sr
   }
-  # place in reading order: structural order, then the syntax
-  reading <- stats::setNames(order(order(sr, seq_along(vars))), vars)
+  # a feedback loop with nothing before or after it is the only layer: a row
+  # by default
+  one_loop <- max(rnk) == 1 && nrow(regressions) > 0
+  if (is.null(direction)) {
+    direction <- if (length(latents) > 0 || one_loop) "up" else "right"
+  }
+  direction <- rlang::arg_match(
+    direction,
+    c("up", "right", "down", "left"),
+    error_call = call
+  )
+  # place in reading order: structural order, then the syntax, with the
+  # variables of a loop together
+  in_order <- vars[order(sr, loop, seq_along(vars))]
+  for (l in unique(loop[duplicated(loop)])) {
+    k <- loop[in_order] == l
+    in_order[k] <- path_loop_order(in_order[k], regressions)
+  }
+  reading <- stats::setNames(match(vars, in_order), vars)
 
   # the extents of the nodes along their layer and across it (toward the
   # next layer): width and height if the layers are rows, the reverse if
@@ -131,6 +140,21 @@ path_layout <- function(
       return(s)
     }
     if (is.null(node_sep)) max(s, widest + path_min_sep) else widest + node_sep
+  }
+  # neighbors joined by a path of a feedback loop are as far apart as layers
+  # are, so that there is room for the path and its label
+  loop_gap <- function(layer, gaps) {
+    for (i in seq_along(gaps)) {
+      pair <- layer[i + 0:1]
+      if (loop[[pair[1]]] == loop[[pair[2]]] &&
+        any(regressions$from %in% pair & regressions$to %in% pair)) {
+        half <- along[pair] / 2
+        missing <- is.na(half)
+        half[missing] <- (default_half[match(pair, vars)])[missing]
+        gaps[i] <- max(gaps[i], sum(half) + (layer_sep %||% path_default_layer_sep))
+      }
+    }
+    gaps
   }
   # where each layer is, from the first: `layer_spacing` apart, or farther
   # if the nodes of neighboring layers would come closer than the least
@@ -233,7 +257,7 @@ path_layout <- function(
     }
     if (is.null(node_sep)) max(fitted, roomy_spacing) else fitted + (roomy_spacing - node_spacing)
   }
-  u[first] <- cumsum(c(0, label_gap(first, base_spacing(first, node_spacing))))
+  u[first] <- cumsum(c(0, loop_gap(first, label_gap(first, base_spacing(first, node_spacing)))))
   last_rank <- max(rnk)
   for (r in sort(unique(rnk[rnk > 1]))) {
     layer <- vars[rnk == r]
@@ -268,8 +292,15 @@ path_layout <- function(
       extra <- side_room +
         if (any(layer %in% latents) && is.null(node_sep)) 0.5 else 0
     }
+    # the variables of a loop trade places, so that neighbors in the loop
+    # are side by side
+    for (l in unique(loop[layer][duplicated(loop[layer])])) {
+      k <- which(loop[layer] == l)
+      best <- path_loop_order(layer[k][order(wanted[k])], regressions)
+      wanted[match(best, layer)] <- sort(wanted[k])
+    }
     o <- order(wanted)
-    gaps <- label_gap(layer[o], base_spacing(layer, node_spacing, extra))
+    gaps <- loop_gap(layer[o], label_gap(layer[o], base_spacing(layer, node_spacing, extra)))
     u[layer] <- path_spread(wanted, gaps)
   }
 
@@ -285,7 +316,7 @@ path_layout <- function(
     left = list(x = -v, y = -u)
   )
 
-  tibble::tibble(
+  lay <- tibble::tibble(
     id = vars,
     type = type,
     rank = as.integer(rnk),
@@ -295,6 +326,14 @@ path_layout <- function(
   ) |>
     dplyr::arrange(.data$rank, .data$order) |>
     structure(widened = widened)
+  if (one_loop) {
+    # (it cannot be read back from one layer)
+    attr(lay, "direction") <- direction
+  }
+  if (length(latents) == 0) {
+    attr(lay, "arced") <- path_arced(lay, regressions)
+  }
+  lay
 }
 
 #' The parameter table a path diagram is drawn from
@@ -453,35 +492,37 @@ path_variables <- function(pt) {
 }
 
 #' Layer of each variable: 1 for variables with no incoming edges,
-#' otherwise one more than the highest layer among them (the longest path)
+#' otherwise one more than the highest layer among them (the longest path).
+#' The variables of a feedback loop share a layer, one past whatever outside
+#' the loop comes before any of them.
+#' @param loops whether loops are allowed, or an error
 #' @keywords internal
 #' @noRd
-path_ranks <- function(vars, edges, call = rlang::caller_env()) {
-  rank <- stats::setNames(rep(NA_integer_, length(vars)), vars)
-  visiting <- character(0)
-  visit <- function(v) {
-    if (!is.na(rank[[v]])) {
-      return(rank[[v]])
-    }
-    if (v %in% visiting) {
-      loop <- c(visiting[seq(match(v, visiting), length(visiting))], v)
-      cli::cli_abort(
-        c(
-          "Path diagrams of nonrecursive models (with feedback loops) are not supported yet.",
-          x = "The loop is {.val {paste(rev(loop), collapse = ' -> ')}}."
-        ),
-        call = call
-      )
-    }
-    visiting <<- c(visiting, v)
-    from <- unique(edges$from[edges$to == v])
-    r <- if (length(from) == 0) 1L else 1L + max(vapply(from, visit, integer(1)))
-    visiting <<- setdiff(visiting, v)
-    rank[[v]] <<- r
-    r
+path_ranks <- function(vars, edges, loops = TRUE, call = rlang::caller_env()) {
+  loop <- path_loops(vars, edges)
+  own <- edges$from[edges$from == edges$to]
+  if (length(own) > 0 || (!loops && anyDuplicated(loop) > 0)) {
+    looped <- if (length(own) > 0) own[1] else vars[loop == loop[duplicated(loop)][1]]
+    cli::cli_abort(
+      if (length(own) > 0) {
+        "{.val {looped}} cannot predict itself."
+      } else {
+        "Loadings cannot form a loop: {.val {looped}} load on one another."
+      },
+      call = call
+    )
   }
-  for (v in vars) visit(v)
-  rank
+  # a layer for each loop, by its number
+  rank <- integer(0)
+  visit <- function(l) {
+    key <- as.character(l)
+    if (is.na(rank[key])) {
+      from <- setdiff(loop[edges$from[loop[edges$to] == l]], l)
+      rank[key] <<- if (length(from) == 0) 1L else 1L + max(vapply(from, visit, integer(1)))
+    }
+    rank[[key]]
+  }
+  stats::setNames(vapply(loop, visit, integer(1)), vars)
 }
 
 #' The latent variable each indicator loads on most
@@ -719,12 +760,15 @@ path_variable_roles <- function(x) {
 #' last outcome. Each latent variable is centered over the indicators that
 #' load on it most, and each indicator group stays together.
 #'
+#' In a model with feedback loops (a nonrecursive model, such as `y1 ~ y2`
+#' with `y2 ~ y1`), the variables of a loop share a layer. Two paths between
+#' the same two variables are drawn side by side.
+#'
 #' Intercepts (`~1`) are drawn as triangles labeled `1`, each with a path to
 #' its variable, beside the variable's variance (see `intercepts`).
 #'
-#' Lavaan models with several levels, composites (`<~`), or feedback
-#' loops are not supported yet. Thresholds (`|`) and defined parameters
-#' (`:=`) are not drawn.
+#' Lavaan models with several levels or composites (`<~`) are not supported
+#' yet. Thresholds (`|`) and defined parameters (`:=`) are not drawn.
 #'
 #' @section Moderators:
 #' lavaan has only the product of two variables (e.g., `y ~ x + w + x:w`), but
@@ -1332,8 +1376,11 @@ ob_path_diagram <- S7::new_class(
       }
       loading_position <- round(loading_position + 0.05, 2)
     }
-    attr(lay, "widened") <- NULL
     direction <- path_direction(lay)
+    outward <- path_outward(lay, direction)
+    for (a in c("widened", "direction", "arced")) {
+      attr(lay, a) <- NULL
+    }
 
     make_nodes <- function(fn, type) {
       # (moderators outside the layout are placed later)
@@ -1359,8 +1406,6 @@ ob_path_diagram <- S7::new_class(
         if (lay$type[match(v, lay$id)] == "latent") lat_nodes[v] else obs_nodes[v]
       )
     }
-
-    outward <- path_outward(lay, direction)
 
     # residual variances: on the variable, or on an error node
     is_self <- pt$op == "~~" & pt$lhs == pt$rhs
@@ -1695,8 +1740,12 @@ path_geometry <- function(x, r, reach = NULL, call = rlang::caller_env()) {
   if (r$role %in% c("loading", "regression")) {
     args$from <- path_node(x, r$vars[1])
     args$to <- path_node(x, r$vars[2])
-    args$arc_bend <- if (!isTRUE(r$straight)) path_skip_bend(lay, r$vars[1], r$vars[2], x@direction) %||%
-      path_cross_bend(x, r$vars[1], r$vars[2], reach = reach, around = isTRUE(r$around))
+    args$arc_bend <- path_bend(x, r, reach = reach)
+    back <- path_way_back(x, r)
+    if (!is.null(back) && is.null(args$arc_bend) && !any(c("from", "to", "arc_bend") %in% names(r$settings))) {
+      beside <- path_beside(x, r, back, args$label)
+      args[names(beside)] <- beside
+    }
   } else if (r$role == "moderation") {
     ends <- path_moderation_ends(x, r, reach = reach)
     args[names(ends)] <- ends
@@ -2288,12 +2337,13 @@ path_skipped <- function(lay, a, b) {
 #' direction.
 #' @keywords internal
 #' @noRd
-path_skip_bend <- function(lay, f, t, direction) {
+path_skip_bend <- function(x, f, t) {
+  lay <- x@layout
   if (path_skipped(lay, f, t) == 0) {
     return(NULL)
   }
   forward <- switch(
-    direction,
+    x@direction,
     up = c(0, 1),
     down = c(0, -1),
     right = c(1, 0),
@@ -2304,7 +2354,7 @@ path_skip_bend <- function(lay, f, t, direction) {
   v <- pt - pf
   span <- sqrt(sum(v^2))
   # the bulge (sagitta) is about arc_bend * span / 2
-  size <- min(max(2 * path_clearance / span, 0.2), 0.9)
+  size <- min(max(2 * path_arc_height(x, f, t, forward) / span, 0.2), 0.9)
   left <- c(-v[[2]], v[[1]])
   if (sum(left * forward) > 0) -size else size
 }
@@ -2401,6 +2451,9 @@ path_bare <- function(o) {
 #' @keywords internal
 #' @noRd
 path_direction <- function(lay) {
+  if (!is.null(attr(lay, "direction"))) {
+    return(attr(lay, "direction"))
+  }
   if (max(lay$rank) == 1) {
     return("up")
   }
@@ -2418,7 +2471,8 @@ path_direction <- function(lay) {
 #' Where each variable's variance (or error node) goes: back for the first
 #' layer, forward for the last, and to the side in between. In a middle
 #' layer, the variables at its ends point away from it (`start` for the
-#' first, `side` for the last), and those between them to the side.
+#' first, `side` for the last), and those between them to the side. So do
+#' the first and last variables of a layer in which a path arcs over others.
 #' @keywords internal
 #' @noRd
 path_outward <- function(lay, direction) {
@@ -2440,7 +2494,11 @@ path_outward <- function(lay, direction) {
       ifelse(n_in_rank > 1 & lay$order == 1, angles[["start"]], angles[["side"]])
     )
   )
-  stats::setNames(as.list(a), lay$id)
+  out <- stats::setNames(as.list(a), lay$id)
+  arced <- attr(lay, "arced")
+  out[arced$first] <- angles[["start"]]
+  out[arced$last] <- angles[["side"]]
+  out
 }
 
 #' The estimates shown, when `estimates` is not given
@@ -2640,8 +2698,7 @@ path_label_sizes <- function(pt, est, lay) {
     from = ifelse(pt$op == "=~", pt$lhs, pt$rhs)[is_edge],
     to = ifelse(pt$op == "=~", pt$rhs, pt$lhs)[is_edge]
   )
-  em <- max(path_label_em, path_layout_side(lay) * path_label_share)
-  cbind(d, path_text_size(est[is_edge], em = em))
+  cbind(d, path_text_size(est[is_edge], em = path_em(lay)))
 }
 
 #' Where a parameter has no number to show, its label in the model syntax
@@ -3770,6 +3827,8 @@ path_omit <- function(x, chosen) {
   # and an arrow that ends on a path goes with it
   chosen <- union(chosen, path_moderating(x, chosen))
   removed <- x@recipes[chosen]
+  # a path beside one that is removed goes back to the middle
+  alone <- setdiff(unlist(lapply(removed, \(r) path_way_back(x, r))), chosen)
   x@recipes <- x@recipes[setdiff(names(x@recipes), chosen)]
   for (part in c("paths", "variances", "covariances")) {
     objects <- path_objects(S7::prop(x, part))
@@ -3800,8 +3859,8 @@ path_omit <- function(x, chosen) {
     \(r) r$role == "covariance",
     logical(1)
   )]
-  if (length(covariances) > 0) {
-    path_rebuild(x, covariances)
+  if (length(c(covariances, alone)) > 0) {
+    path_rebuild(x, c(covariances, alone))
   } else {
     path_realign(x)
   }
@@ -5152,10 +5211,7 @@ path_bends <- function(x) {
     logical(1)
   )
   reach <- path_reaches(x)
-  lapply(x@recipes[keep], \(r) {
-    path_skip_bend(x@layout, r$vars[1], r$vars[2], x@direction) %||%
-      path_cross_bend(x, r$vars[1], r$vars[2], reach = reach, around = isTRUE(r$around))
-  })
+  lapply(x@recipes[keep], \(r) path_bend(x, r, reach = reach))
 }
 
 #' How far each variable of the layout reaches from its center: the larger

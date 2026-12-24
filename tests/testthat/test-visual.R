@@ -659,3 +659,14 @@ test_that("outlines follow objects", {
     ggdiagram() + one("hull", 0) + one("contour", 7, fill = "gray90", color = "gray50")
   )
 })
+
+test_that("path diagrams with feedback loops", {
+  skip_if_not_installed("lavaan")
+  p <- \(m, ...) ggdiagram(font_size = 13) + ob_path_diagram(m, ...)
+  vis(
+    "path-loop-reciprocal",
+    p("y1 ~ .4*x1 + .3*y2\ny2 ~ .5*x2 + .2*y1\nx1 ~~ .3*x2\ny1 ~~ .2*y2")
+  )
+  vis("path-loop-three", p("y1 ~ x1 + y3\ny2 ~ x2 + y1\ny3 ~ x3 + y2", residuals = "error"))
+  vis("path-loop-every-pair", p("a ~ b + c\nb ~ a + c\nc ~ a + b"))
+})

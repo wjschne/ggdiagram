@@ -121,8 +121,6 @@ test_that("a fit, syntax, and a parameter table give the same layout", {
 
 test_that("unsupported models stop with clear errors", {
   expect_error(lay(data.frame(a = 1)), "must be a lavaan fit object")
-  expect_error(lay("y1 ~ y2\ny2 ~ y1"), "nonrecursive")
-  expect_error(lay("y1 ~ y2\ny2 ~ y1"), "y1 -> y2 -> y1|y2 -> y1 -> y2")
   expect_error(lay("C <~ a + b"), "composites")
   pt <- lavaan::lavaanify("F =~ a + b", ngroups = 2)
   expect_error(lay(pt), "several groups")

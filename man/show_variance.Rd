@@ -53,6 +53,10 @@ lined part. It can be negative, usually because of suppression (e.g.,
 correlated predictors whose effects have opposite signs). Areas cannot
 show a negative share, so such a variable is left whole, with a warning.
 
+In a model with a feedback loop, the part of a variable that is its own
+includes what comes back to it through the loop, so with \code{by = "origin"}
+it differs from the variable's standardized residual variance.
+
 Corners rounded by a \code{\link[grid:unit]{grid::unit()}} (e.g., \code{grid::unit(2, "mm")}) are not
 cut from the parts, so keep such corners small, or give a rectangle's
 \code{vertex_radius} as a number.

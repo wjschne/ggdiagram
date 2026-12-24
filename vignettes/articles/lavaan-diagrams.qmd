@@ -178,6 +178,42 @@ ggdiagram(font_family = my_font, font_size = 16) +
 
 The `direction` argument (`"up"`, `"right"`, `"down"`, or `"left"`) sets the direction from the first layer to the last for any model.
 
+## Feedback loops
+
+In a nonrecursive model, variables can affect one another. Here two friends influence each other's ambitions, and each is influenced by their own family:
+
+```{r}
+#| label: fig-feedback
+#| fig-cap: Friends who influence each other
+#| fig-alt: Family 1 points to ambition 1, above, and family 2 to ambition 2, below. Two arrows side by side run between the ambitions, one each way, and a curve on the right joins their residual variances.
+#| fig-height: 5
+set.seed(6)
+n <- 800
+d_friends <- data.frame(family_1 = rnorm(n), family_2 = rnorm(n))
+e_1 <- rnorm(n)
+e_2 <- 0.3 * e_1 + rnorm(n)
+# ambitions that agree with both equations: a1 = .5 f1 + .4 a2 + e1, and
+# a2 = .5 f2 + .3 a1 + e2
+u_1 <- 0.5 * d_friends$family_1 + e_1
+u_2 <- 0.5 * d_friends$family_2 + e_2
+d_friends$ambition_1 <- (u_1 + 0.4 * u_2) / (1 - 0.4 * 0.3)
+d_friends$ambition_2 <- (u_2 + 0.3 * u_1) / (1 - 0.4 * 0.3)
+
+fit_friends <- sem(
+  "
+  ambition_1 ~ family_1 + ambition_2
+  ambition_2 ~ family_2 + ambition_1
+  ambition_1 ~~ ambition_2
+  ",
+  data = d_friends
+)
+
+ggdiagram(font_family = my_font, font_size = 14) +
+  ob_path_diagram(fit_friends, labels = \(x) gsub("_", "<br>", x))
+```
+
+The variables of a loop share a layer. Two paths between the same two variables run side by side, with each label nearer the start of its path. In a longer loop (e.g., `a` to `b` to `c` and back to `a`), the last path curves over the variables in between.
+
 ## Moderators
 
 In lavaan, moderation is a product of two predictors, such as `x:w`. In the diagram, the second variable of the product is an arrow to the path that it moderates. Here `support` moderates both paths of a mediation:
@@ -1029,6 +1065,6 @@ Changes made with `@` are not kept when parts are redrawn (e.g., by `place()`), 
 
 # Current limits
 
-`ob_path_diagram()` draws lavaan models with one level, and lme4 models with one grouping variable and one set of random effects. With three or more random slopes, the covariances of the random effects crowd each other; `omit()` can remove some of them. It stops with a clear message for lavaan models with several levels, composites (`<~`), or feedback loops, and it does not draw thresholds or defined parameters. Intercepts are drawn when they are written in the model syntax (or with `intercepts = TRUE`).
+`ob_path_diagram()` draws lavaan models with one level, and lme4 models with one grouping variable and one set of random effects. With three or more random slopes, the covariances of the random effects crowd each other; `omit()` can remove some of them. It stops with a clear message for lavaan models with several levels or composites (`<~`), and it does not draw thresholds or defined parameters. Intercepts are drawn when they are written in the model syntax (or with `intercepts = TRUE`).
 
 In large models, labels of neighboring paths can crowd each other. More room (`node_sep` and `layer_sep`), labels lined up farther along their paths (`align_labels()`), a larger figure, or smaller text can help. Very short paths get smaller arrowheads so that they are still drawn; to change the size of all arrowheads, use `set_default_arrowhead_length()`.
