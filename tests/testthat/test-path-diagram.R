@@ -147,11 +147,13 @@ test_that("ob_path_diagram() makes the parts of a CFA diagram", {
   expect_equal(
     S7::prop_names(dg),
     c(
-      "observed", "latent", "errors", "error_labels", "intercepts", "paths",
+      "observed", "latent", "errors", "error_labels",
+      "corner_labels", "intercepts", "paths",
       "variances",
       "covariances", "layout", "data", "variables", "recipes", "makers",
       "outward", "direction", "error_text", "error_sep", "error_spacing",
-      "error_where", "alignments", "shares", "share_fill"
+      "error_where", "alignments", "shares", "share_fill", "corner_text",
+      "residual_covariances"
     )
   )
   expect_true(S7::S7_inherits(dg@observed, ob_ellipse))
@@ -471,7 +473,7 @@ test_that("place() moves a variable with a covariance out of its layer", {
     "F =~ x1 + x2 + x3\nG =~ x4 + x5\nx1 ~~ x2\nG ~ F",
     data = hs
   ))
-  dg <- ob_path_diagram(m, residuals = "error")
+  dg <- ob_path_diagram(m, residuals = residual_style("error", covariances = "variables"))
   moved <- place(dg, "x1", from = "x2", where = "below", sep = 3)
   x1 <- moved@observed["x1"]
   x2 <- moved@observed["x2"]
@@ -502,7 +504,7 @@ test_that("a covariance between neighbors with residuals on its side clears them
     "F =~ x1 + x2 + x3\nG =~ x4 + x5\nG ~ F\nx1 ~~ x2",
     data = hs
   ))
-  for (res in c("error", "variance")) {
+  for (res in list(residual_style("error", covariances = "variables"), "variance")) {
     dg <- ob_path_diagram(m, residuals = res)
     x1 <- dg@observed["x1"]
     x2 <- dg@observed["x2"]
@@ -2410,4 +2412,16 @@ test_that("unstandardized estimates have a true minus sign", {
     unname(path_estimate_labels(pt, "est", signif = FALSE)),
     c("\u22121.00", "\u22120.5", "0.25")
   )
+})
+
+test_that("restyle_each() and styles work when some paths are arcs", {
+  skip_on_cran()
+  dg <- ob_path_diagram("x4 ~ .4*x1 + .1*x2\nx7 ~ .2*x4 + -.1*x2")
+  expect_s7_class(dg@paths, ob_shape_list)
+  each <- restyle_each(dg, "paths", color = "red")
+  styled <- restyle(dg, "paths", style = ob_style(color = "red"))
+  for (d in list(each, styled)) {
+    colors <- unlist(lapply(path_objects(d@paths), \(o) o@color))
+    expect_true(all(colors == "red"))
+  }
 })

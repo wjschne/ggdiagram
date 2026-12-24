@@ -90,6 +90,7 @@ reference:
     desc: "Functions for drawing and changing path diagrams of lavaan models"
     contents:
       - ob_path_diagram
+      - residual_style
       - place_path_diagram
       - arrange_indicators
       - align_labels

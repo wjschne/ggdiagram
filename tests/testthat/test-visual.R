@@ -600,3 +600,18 @@ test_that("a multilevel model is drawn", {
       ob_path_diagram(fit, estimates = "symbols", residuals = "none")
   )
 })
+
+test_that("residuals are drawn in different styles", {
+  skip_if_not_installed("lavaan")
+  fit <- lavaan::sem(
+    "visual =~ x1 + x2 + x3\nspeed =~ x7 + x8 + x9\nspeed ~ visual\nx2 ~~ x3",
+    data = hs
+  )
+  p <- \(...) ggdiagram(font_size = 14) + ob_path_diagram(fit, ...)
+  vis("path residuals lisrel", p(residuals = "lisrel"))
+  vis("path residuals amos", p(residuals = "amos", estimates = "est"))
+  vis(
+    "path residuals loops",
+    p(residuals = residual_style("error", name = "e", value_at = "loop"))
+  )
+})

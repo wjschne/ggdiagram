@@ -103,6 +103,11 @@ new selector is added to both, and to the `path_selectors` help page.
 nodes are not rebuilt, so `restyle()` sets their properties as `@` would,
 and a keyword for nodes must not be read as one for connectors.
 
+How `ob_path_diagram()` draws residuals is a style object
+(`residual_style()`), given to its `residuals` argument as an object or by
+the name of a style as it is, as marks are for lines. New choices about
+residuals are arguments of `residual_style()`, not of `ob_path_diagram()`.
+
 What a function shows inside the nodes of a diagram (`show_variance()`) is
 kept as data (`@shares`) and drawn from the nodes as they are when the
 diagram is added to a plot (`path_node_layers()`), so that it follows later

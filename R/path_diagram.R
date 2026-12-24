@@ -606,7 +606,8 @@ path_diagram_part_names <- c(
   "intercepts",
   "observed",
   "latent",
-  "error_labels"
+  "error_labels",
+  "corner_labels"
 )
 
 # Setting the observed or latent nodes (e.g., with `place()`, or
@@ -758,9 +759,11 @@ path_variable_roles <- function(x) {
 #' @param residuals how residual variances are drawn: `"variance"` (a
 #'   double-headed arrow on the variable), `"error"` (an error node with a
 #'   path to each variable that has predictors or is an indicator, labeled
-#'   with the residual variance just beyond it), or `"none"` (or `FALSE`).
-#'   Variables with no predictors get variance arrows unless `residuals =
-#'   "none"`.
+#'   with the residual variance just beyond it), `"arrow"` (a short arrow
+#'   from the residual variance), or `"none"` (or `FALSE`). With these,
+#'   variables with no predictors get variance arrows unless `residuals =
+#'   "none"`. Or a notation: `"ram"`, `"lisrel"`, or `"amos"`. The names,
+#'   numbers, and other details of a style are set with [residual_style()].
 #' @param intercepts which intercepts (`~1`) are drawn: `NULL` (the default)
 #'   draws those written in the model syntax (e.g., `i ~ 1` in a growth
 #'   model), not those lavaan adds (e.g., with `meanstructure = TRUE`);
@@ -827,9 +830,11 @@ path_variable_roles <- function(x) {
 #'   so that they are at least 0.2 apart. With the default nodes, `node_spacing
 #'   = 2.4` and `layer_spacing = 5` give the default layout of a factor
 #'   model.
-#' @param error_sep,error_spacing with `residuals = "error"`, the distance
-#'   between the edges of each error node and its variable (`error_sep`,
-#'   0.75), or, given instead, between their centers (`error_spacing`). One
+#' @param error_sep,error_spacing with error nodes or short arrows, the
+#'   distance between the edges of each error node and its variable
+#'   (`error_sep`: 0.75 with `residuals = "error"`, and in the other styles
+#'   1.1, or 1.6 with a number on the error's path), or, given instead,
+#'   between their centers (`error_spacing`). One
 #'   error node's side and distance are set with [restyle()] (e.g.,
 #'   `restyle(dg, "e_x1", where = "left", sep = 1)`).
 #' @returns An `ob_path_diagram` object, whose parts are the properties
@@ -838,10 +843,14 @@ path_variable_roles <- function(x) {
 #'   names as `id`, or `NULL`
 #' @prop latent An [`ob_circle`] of the latent variables, with their names
 #'   as `id`, or `NULL`
-#' @prop errors An [`ob_circle`] of error nodes (with `residuals =
-#'   "error"`), with `id`s such as `"e_x1"`, or `NULL`
+#' @prop errors An [`ob_circle`] of error nodes, with `id`s such as
+#'   `"e_x1"`, or `NULL`. A short arrow (`residuals = "arrow"`) comes from an
+#'   error node without a border, whose label is at the start of the arrow.
 #' @prop error_labels An [`ob_label`] of the residual variances, beside the
 #'   error nodes, or `NULL`
+#' @prop corner_labels An [`ob_label`] of the numbers at the upper right
+#'   corners of variables (see [residual_style()]), with the names of the
+#'   variables as `id`, or `NULL`
 #' @prop intercepts An [`ob_intercept`] of the triangles of intercepts, with
 #'   `id`s such as `"1_x1"`, or `NULL`
 #' @prop paths Loadings, regressions, and paths from error nodes and
@@ -861,10 +870,11 @@ path_variable_roles <- function(x) {
 #'   `"coefficient"`.
 #' @prop shares The shares of each variable's variance, set by
 #'   [show_variance()]; no rows without them
-#' @prop recipes,makers,outward,direction,error_text,error_sep,error_spacing,error_where,alignments,share_fill
+#' @prop recipes,makers,outward,direction,error_text,error_sep,error_spacing,error_where,alignments,share_fill,corner_text,residual_covariances
 #'   Internal: how each connector is made, where each error node goes, and
 #'   settings from [restyle()], [align_labels()], and [show_variance()]
-#' @seealso [restyle()], [omit()], [align_labels()], [show_variance()],
+#' @seealso [residual_style()] for the ways to draw residuals; [restyle()],
+#'   [omit()], [align_labels()], [show_variance()],
 #'   [place_path_diagram], [arrange_indicators()], and [path_selectors] to change a diagram;
 #'   [ob_observed()], [ob_latent()], [ob_error()], and [ob_intercept()] for
 #'   the nodes; and [get_depth()]
@@ -901,6 +911,7 @@ ob_path_diagram <- S7::new_class(
     ),
     errors = S7::class_any,
     error_labels = S7::class_any,
+    corner_labels = S7::class_any,
     intercepts = S7::new_property(
       S7::class_any,
       setter = path_node_setter("intercepts")
@@ -923,13 +934,15 @@ ob_path_diagram <- S7::new_class(
     error_where = S7::class_list,
     alignments = S7::class_list,
     shares = S7::class_data.frame,
-    share_fill = S7::class_character
+    share_fill = S7::class_character,
+    corner_text = S7::class_character,
+    residual_covariances = S7::class_character
   ),
   constructor = function(
     model,
     direction = NULL,
     estimates = NULL,
-    residuals = c("variance", "error", "none"),
+    residuals = c("variance", "error", "arrow", "none", "ram", "lisrel", "amos"),
     intercepts = NULL,
     signif = FALSE,
     labels = NULL,
@@ -1000,22 +1013,14 @@ ob_path_diagram <- S7::new_class(
     if (is_multilevel && missing(residuals)) {
       residuals <- "error"
     }
-    residuals <- false_to_none(
-      residuals,
-      "residuals",
-      c("variance", "error", "none"),
-      call = call
-    )
-    residuals <- rlang::arg_match(
-      residuals,
-      c("variance", "error", "none"),
-      error_call = call
-    )
+    style <- path_residual_style(residuals, call = call)
+    # a short arrow is the path of an error node that is not drawn
+    residuals <- if (style@draw == "arrow") "error" else style@draw
     path_text <- path_label_function(path_labels, call = call)
     if (is_multilevel) {
       unused <- c(
         direction = !is.null(direction) && !identical(direction, "right"),
-        residuals = residuals == "variance",
+        residuals = !(identical(style, residual_style("error")) || identical(style, residual_style("none"))),
         intercepts = isFALSE(intercepts),
         signif = isTRUE(signif)
       )
@@ -1076,12 +1081,27 @@ ob_path_diagram <- S7::new_class(
         error_spacing = m$error_spacing,
         error_where = m$error_where,
         shares = data.frame(),
-        share_fill = character(0)
+        share_fill = character(0),
+        corner_text = character(0),
+        residual_covariances = "errors"
       )
       return(multilevel_connect(x))
     }
     pt <- path_partable(model, call = call)
     est <- path_text(path_estimate_labels(pt, estimates, signif, call = call))
+    style <- path_settle_style(style, path_estimate_kind(pt, estimates))
+    shows <- \(at) style@value != "none" && style@value_at %in% at
+    if (missing(error) && style@draw == "arrow") {
+      error <- redefault(ob_error, radius = 0.3, color = NA, fill = NA)
+    }
+    if (missing(error_sep) && is.null(error_spacing)) {
+      # room for a short arrow, and for a label on it
+      error_sep <- if (style@show_ones || shows("path")) {
+        1.6
+      } else if (style@draw == "arrow" || !identical(style@name, "none") || shows(c("inside", "loop"))) {
+        1.1
+      }
+    }
     if (!is.null(error_spacing) && !missing(error_sep)) {
       cli::cli_abort(
         "Give {.arg error_sep} (between edges) or {.arg error_spacing} (between centers), not both.",
@@ -1096,7 +1116,7 @@ ob_path_diagram <- S7::new_class(
     } else {
       error_spacing - path_error_radius - path_observed_half
     }
-    side_room <- switch(residuals, variance = 1.75, error = error_room + 1.5, none = 0)
+    side_room <- switch(residuals, variance = 1.75, error = error_room + if (shows("loop")) 2.5 else 1.5, none = 0)
     # variables whose intercepts go beside their variances (or error nodes),
     # diagonally, need room for them between their neighbors
     ints <- path_chosen_intercepts(pt, path_variables(pt), intercepts, call = call)
@@ -1191,15 +1211,42 @@ ob_path_diagram <- S7::new_class(
     is_edge <- pt$op %in% c("=~", "~")
     edges <- pt[is_edge, , drop = FALSE]
     edge_to <- ifelse(edges$op == "=~", edges$rhs, edges$lhs)
-    has_error <- rep(FALSE, nrow(self))
-    err_nodes <- NULL
-    if (residuals == "error") {
-      has_error <- self$lhs %in% edge_to
+    endogenous <- self$lhs %in% edge_to
+    has_residual <- residuals != "none" & endogenous &
+      (!style@outcomes_only | self$lhs %in% pt$lhs[pt$op == "~"])
+    has_error <- residuals == "error" & has_residual
+    # the names and numbers of the residuals
+    value <- path_residual_values(self, self_est, style@value, path_text, call = call)
+    value[!endogenous] <- ""
+    if (residuals != "none") {
+      value[!has_residual] <- ""
     }
+    corner_text <- rep("", nrow(self))
+    if (shows("corner")) {
+      corner_text <- value
+    }
+    if (style@exogenous == "corner") {
+      corner_text[!endogenous] <- self_est[!endogenous]
+    }
+    corner_text <- stats::setNames(corner_text, self$lhs)
+    err_nodes <- NULL
     if (any(has_error)) {
+      # numbered in the order of the diagram
+      with_error <- lay$id[lay$id %in% self$lhs[has_error]]
+      inside <- if (shows("inside")) {
+        value[match(with_error, self$lhs)]
+      } else {
+        path_residual_names(with_error, pt, style@name, call = call)
+      }
+      names(inside) <- with_error
       err_nodes <- path_bind(purrr::map(self$lhs[has_error], \(v) {
+        text <- inside[[v]]
         path_put_error(
-          error(id = paste0("e_", v)),
+          if (nzchar(text)) {
+            error(id = paste0("e_", v), label = text)
+          } else {
+            error(id = paste0("e_", v))
+          },
           from = node(v),
           where = outward[[v]],
           sep = error_sep,
@@ -1224,7 +1271,10 @@ ob_path_diagram <- S7::new_class(
       makers = list(path = path, variance = variance, covariance = covariance),
       outward = outward,
       direction = direction,
-      error_text = stats::setNames(self_est[has_error], self$lhs[has_error]),
+      error_text = stats::setNames(
+        if (shows("beside")) value[has_error] else rep("", sum(has_error)),
+        self$lhs[has_error]
+      ),
       error_sep = stats::setNames(rep(error_sep, sum(has_error)), self$lhs[has_error]),
       error_spacing = stats::setNames(
         rep(error_spacing %||% NA_real_, sum(has_error)),
@@ -1232,7 +1282,9 @@ ob_path_diagram <- S7::new_class(
       ),
       error_where = list(),
       shares = data.frame(),
-      share_fill = character(0)
+      share_fill = character(0),
+      corner_text = corner_text,
+      residual_covariances = style@covariances
     )
     x@error_labels <- path_error_labels(x)
 
@@ -1282,17 +1334,41 @@ ob_path_diagram <- S7::new_class(
     }
     for (v in self$lhs[has_error]) {
       pid <- paste0("e_", v, " -> ", v)
-      recipes[[pid]] <- recipe("path", "error", v, character(0), pid)
+      on_path <- if (style@show_ones) {
+        "1"
+      } else if (shows("path")) {
+        value[match(v, self$lhs)]
+      } else {
+        ""
+      }
+      recipes[[pid]] <- recipe("path", "error", v, path_label(on_path), pid)
+      if (missing(path) && !identical(style, residual_style("error"))) {
+        # these are short
+        recipes[[pid]]$args$resect <- 1
+      }
     }
     for (i in seq_len(nrow(ints))) {
       v <- ints$lhs[i]
       pid <- paste(v, "~1")
       recipes[[pid]] <- recipe("path", "intercept", v, path_label(int_est[i]), pid)
     }
-    for (i in which(residuals != "none" & !has_error)) {
+    if (residuals == "error" && shows("loop")) {
+      for (i in which(has_error)) {
+        v <- self$lhs[i]
+        pid <- paste(v, "~~", v)
+        recipes[[pid]] <- recipe("variance", "variance", v, value[i], pid)
+        recipes[[pid]]$on_error <- TRUE
+        # large enough for its arrowheads on a small node
+        recipes[[pid]]$args$looseness <- 3
+      }
+    }
+    loops <- (residuals == "variance" & has_residual) |
+      (residuals != "none" & !endogenous & style@exogenous == "variance")
+    for (i in which(loops)) {
       v <- self$lhs[i]
       pid <- paste(v, "~~", v)
-      recipes[[pid]] <- recipe("variance", "variance", v, self_est[i], pid)
+      text <- if (!endogenous[i]) self_est[i] else if (shows("beside")) value[i] else ""
+      recipes[[pid]] <- recipe("variance", "variance", v, text, pid)
     }
     is_pair <- pt$op == "~~" & pt$lhs != pt$rhs
     pairs <- pt[is_pair, , drop = FALSE]
@@ -1308,6 +1384,15 @@ ob_path_diagram <- S7::new_class(
       )
     }
     x@recipes <- recipes
+    if (residuals != "none") {
+      x <- path_clear_sides(x)
+    }
+    if (any(has_error)) {
+      for (v in self$lhs[has_error]) {
+        x@errors[paste0("e_", v)] <- path_place_error(x, v)
+      }
+      x@error_labels <- path_error_labels(x)
+    }
     x <- path_rebuild(x, names(recipes))
     if (!rlang::is_bool(align_loadings)) {
       cli::cli_abort(
@@ -1434,6 +1519,9 @@ path_geometry <- function(x, r, reach = NULL, call = rlang::caller_env()) {
   } else if (r$role == "covariance" && isTRUE(r$on_error)) {
     ends <- multilevel_covariance(x, r)
     args[names(ends)] <- ends
+  } else if (r$role == "covariance" && path_joins_errors(x, r)) {
+    ends <- path_error_covariance(x, r)
+    args[names(ends)] <- ends
   } else if (r$role == "covariance") {
     e <- path_cov_ends(x, r)
     args$x <- path_node(x, e$a)
@@ -1508,7 +1596,7 @@ path_anchor_ends <- function(x, r, args, call = rlang::caller_env()) {
     covariance = list(from = r$vars[1], to = r$vars[2]),
     NULL
   )
-  on_error <- r$role == "covariance" && isTRUE(r$on_error)
+  on_error <- path_joins_errors(x, r)
   if (on_error) {
     ends <- lapply(ends, \(v) paste0("e_", v))
   }
@@ -1532,10 +1620,11 @@ path_anchor_ends <- function(x, r, args, call = rlang::caller_env()) {
   # a covariance is made from `x` and `y`, in the order it is drawn
   args$from <- NULL
   args$to <- NULL
-  slot <- if (on_error) {
+  slot <- if (isTRUE(r$on_error)) {
     \(e) if (e == "to") "x" else "y"
   } else {
-    \(e) if (ends[[e]] == path_cov_ends(x, r)$a) "x" else "y"
+    first <- if (on_error) path_error_cov_ends(x, r)$a else path_cov_ends(x, r)$a
+    \(e) if (r$vars[if (e == "from") 1 else 2] == first) "x" else "y"
   }
   for (e in anchored) {
     args[[slot(e)]] <- points[[e]]
@@ -1792,6 +1881,9 @@ path_rebuild <- function(x, ids, call = rlang::caller_env()) {
     }
     S7::prop(x, part) <- path_bind(objects)
   }
+  if (length(x@corner_text) > 0) {
+    x@corner_labels <- path_corner_labels(x)
+  }
   path_node_cache$nodes <- outer_cache
   # rebuilt paths get their labels from their recipes, so line them up again
   path_set_riders(path_realign(x, call = call), ids)
@@ -1826,6 +1918,10 @@ path_error_labels <- function(x) {
     id <- paste0("e_", v)
     side <- degree(path_error_where(x, v))
     center <- x@errors[id]@point_at(side)
+    if (anyNA(center@color)) {
+      # the node is not drawn, but its label is
+      center <- ob_point(center@x, center@y)
+    }
     polar_just <- ob_polar(side, r = 1.2)
     if (!is.null(old) && id %in% old@id) {
       kept <- old[id]
@@ -2129,6 +2225,24 @@ path_outward <- function(lay, direction) {
   stats::setNames(as.list(a), lay$id)
 }
 
+#' The estimates shown, when `estimates` is not given
+#' @keywords internal
+#' @noRd
+path_estimate_kind <- function(pt, estimates) {
+  if (isFALSE(estimates)) {
+    "none"
+  } else if (!is.null(estimates)) {
+    estimates
+  } else if ("std.all" %in% names(pt)) {
+    "std.all"
+  } else if (isTRUE(attr(pt, "fixed_coefficients"))) {
+    # coefficients written in the model syntax, not standardized
+    "est"
+  } else {
+    "none"
+  }
+}
+
 #' Estimate labels, one per row of the parameter table ("" if none)
 #' @keywords internal
 #' @noRd
@@ -2140,16 +2254,7 @@ path_estimate_labels <- function(
 ) {
   choices <- c("std.all", "est", "std.lv", "none")
   estimates <- false_to_none(estimates, "estimates", choices, call = call)
-  if (is.null(estimates)) {
-    estimates <- if ("std.all" %in% names(pt)) {
-      "std.all"
-    } else if (isTRUE(attr(pt, "fixed_coefficients"))) {
-      # coefficients written in the model syntax, not standardized
-      "est"
-    } else {
-      "none"
-    }
-  }
+  estimates <- path_estimate_kind(pt, estimates)
   estimates <- rlang::arg_match(estimates, choices, error_call = call)
   if (estimates == "none") {
     return(path_name_labels(pt, rep("", nrow(pt))))
@@ -2412,6 +2517,7 @@ S7::method(print, ob_path_diagram) <- function(x, ...) {
     latent = count(x@latent),
     errors = count(x@errors),
     "error labels" = count(x@error_labels),
+    "corner labels" = if (length(x@corner_labels) > 0) count(x@corner_labels),
     intercepts = count(x@intercepts),
     paths = count(x@paths),
     variances = count(x@variances),
@@ -2850,9 +2956,11 @@ path_connector_ends <- function(x, id) {
 #' @noRd
 path_connector_object <- function(x, i) {
   for (part in c("paths", "variances", "covariances")) {
-    o <- S7::prop(x, part)
-    if (!is.null(o) && i %in% o@id) {
-      return(o[i])
+    # (a list of shapes, when some of them are arcs)
+    for (o in path_objects(S7::prop(x, part))) {
+      if (i %in% o@id) {
+        return(o[i])
+      }
     }
   }
   NULL

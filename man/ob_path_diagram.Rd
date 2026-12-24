@@ -8,7 +8,7 @@ ob_path_diagram(
   model,
   direction = NULL,
   estimates = NULL,
-  residuals = c("variance", "error", "none"),
+  residuals = c("variance", "error", "arrow", "none", "ram", "lisrel", "amos"),
   intercepts = NULL,
   signif = FALSE,
   labels = NULL,
@@ -60,8 +60,10 @@ growth model, or a marker loading fixed at 1).}
 \item{residuals}{how residual variances are drawn: \code{"variance"} (a
 double-headed arrow on the variable), \code{"error"} (an error node with a
 path to each variable that has predictors or is an indicator, labeled
-with the residual variance just beyond it), or \code{"none"} (or \code{FALSE}).
-Variables with no predictors get variance arrows unless \code{residuals = "none"}.}
+with the residual variance just beyond it), \code{"arrow"} (a short arrow
+from the residual variance), or \code{"none"} (or \code{FALSE}). With these,
+variables with no predictors get variance arrows unless \code{residuals = "none"}. Or a notation: \code{"ram"}, \code{"lisrel"}, or \code{"amos"}. The names,
+numbers, and other details of a style are set with \code{\link[=residual_style]{residual_style()}}.}
 
 \item{intercepts}{which intercepts (\code{~1}) are drawn: \code{NULL} (the default)
 draws those written in the model syntax (e.g., \code{i ~ 1} in a growth
@@ -137,9 +139,11 @@ which cannot be given with them; nodes too large for them are spread
 so that they are at least 0.2 apart. With the default nodes, \code{node_spacing = 2.4} and \code{layer_spacing = 5} give the default layout of a factor
 model.}
 
-\item{error_sep, error_spacing}{with \code{residuals = "error"}, the distance
-between the edges of each error node and its variable (\code{error_sep},
-0.75), or, given instead, between their centers (\code{error_spacing}). One
+\item{error_sep, error_spacing}{with error nodes or short arrows, the
+distance between the edges of each error node and its variable
+(\code{error_sep}: 0.75 with \code{residuals = "error"}, and in the other styles
+1.1, or 1.6 with a number on the error's path), or, given instead,
+between their centers (\code{error_spacing}). One
 error node's side and distance are set with \code{\link[=restyle]{restyle()}} (e.g.,
 \code{restyle(dg, "e_x1", where = "left", sep = 1)}).}
 }
@@ -235,7 +239,8 @@ for multilevel models. \emph{Psychological Methods}, \emph{12}(3), 283--297.
 \doi{10.1037/1082-989X.12.3.283}
 }
 \seealso{
-\code{\link[=restyle]{restyle()}}, \code{\link[=omit]{omit()}}, \code{\link[=align_labels]{align_labels()}}, \code{\link[=show_variance]{show_variance()}},
+\code{\link[=residual_style]{residual_style()}} for the ways to draw residuals; \code{\link[=restyle]{restyle()}},
+\code{\link[=omit]{omit()}}, \code{\link[=align_labels]{align_labels()}}, \code{\link[=show_variance]{show_variance()}},
 \link{place_path_diagram}, \code{\link[=arrange_indicators]{arrange_indicators()}}, and \link{path_selectors} to change a diagram;
 \code{\link[=ob_observed]{ob_observed()}}, \code{\link[=ob_latent]{ob_latent()}}, \code{\link[=ob_error]{ob_error()}}, and \code{\link[=ob_intercept]{ob_intercept()}} for
 the nodes; and \code{\link[=get_depth]{get_depth()}}
@@ -249,10 +254,16 @@ names as \code{id}, or \code{NULL}}
 \item{\code{@latent}}{An \code{\link{ob_circle}} of the latent variables, with their names
 as \code{id}, or \code{NULL}}
 
-\item{\code{@errors}}{An \code{\link{ob_circle}} of error nodes (with \code{residuals = "error"}), with \code{id}s such as \code{"e_x1"}, or \code{NULL}}
+\item{\code{@errors}}{An \code{\link{ob_circle}} of error nodes, with \code{id}s such as
+\code{"e_x1"}, or \code{NULL}. A short arrow (\code{residuals = "arrow"}) comes from an
+error node without a border, whose label is at the start of the arrow.}
 
 \item{\code{@error_labels}}{An \code{\link{ob_label}} of the residual variances, beside the
 error nodes, or \code{NULL}}
+
+\item{\code{@corner_labels}}{An \code{\link{ob_label}} of the numbers at the upper right
+corners of variables (see \code{\link[=residual_style]{residual_style()}}), with the names of the
+variables as \code{id}, or \code{NULL}}
 
 \item{\code{@intercepts}}{An \code{\link{ob_intercept}} of the triangles of intercepts, with
 \code{id}s such as \code{"1_x1"}, or \code{NULL}}
@@ -281,7 +292,7 @@ model also has the type and role \code{"intercept"} and the role
 \item{\code{@shares}}{The shares of each variable's variance, set by
 \code{\link[=show_variance]{show_variance()}}; no rows without them}
 
-\item{\code{@recipes,makers,outward,direction,error_text,error_sep,error_spacing,error_where,alignments,share_fill}}{Internal: how each connector is made, where each error node goes, and
+\item{\code{@recipes,makers,outward,direction,error_text,error_sep,error_spacing,error_where,alignments,share_fill,corner_text,residual_covariances}}{Internal: how each connector is made, where each error node goes, and
 settings from \code{\link[=restyle]{restyle()}}, \code{\link[=align_labels]{align_labels()}}, and \code{\link[=show_variance]{show_variance()}}}
 }}
 

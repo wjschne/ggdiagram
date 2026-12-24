@@ -301,7 +301,7 @@ By default, the labels are standardized estimates (`estimates = "std.all"`). Use
 
 ## Residuals
 
-Residual variances are drawn as double-headed arrows by default. With `residuals = "error"`, each variable with a residual gets an error node instead, labeled with the residual variance. With `residuals = "none"`, residuals are left out.
+Residual variances are drawn as double-headed arrows by default. With `residuals = "error"`, each variable with a residual gets an error node instead, labeled with the residual variance. With `residuals = "none"`, residuals are left out. More ways to draw them are in the next section.
 
 ```{r}
 #| label: fig-errors
@@ -325,6 +325,60 @@ ggdiagram(font_family = my_font, font_size = 16) +
     labels = replace_subscript_text
   )
 ```
+
+## Residual styles
+
+Books, articles, and programs draw residuals in different ways. Three common notations have names: `residuals = "ram"` (the default, with a double-headed arrow on each variable), `"lisrel"` (@fig-lisrel), and `"amos"` (@fig-amos). A short arrow from each residual variance is `residuals = "arrow"`.
+
+```{r}
+#| label: fig-lisrel
+#| fig-cap: Residuals in LISREL's notation
+#| fig-alt: A latent variable predicts another, each with three indicators. A short arrow points to each indicator and to the outcome from a Greek letter, with no numbers.
+#| fig-width: 8
+#| fig-height: 5.5
+model <- "
+Visual =~ V_1 + V_2 + V_3
+Speed  =~ S_1 + S_2 + S_3
+Speed  ~ Visual
+"
+fit3 <- sem(model, data = d)
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  ob_path_diagram(fit3, residuals = "lisrel", labels = replace_subscript_text)
+```
+
+```{r}
+#| label: fig-amos
+#| fig-cap: Unstandardized estimates in AMOS's notation
+#| fig-alt: The same model, with a numbered error in a circle for each indicator and for the outcome. The path of each error shows a 1, and the variance of each error is beside it. The variance of the first latent variable is at its upper right corner.
+#| fig-width: 8
+#| fig-height: 6
+ggdiagram(font_family = my_font, font_size = 16) +
+  ob_path_diagram(
+    fit3,
+    estimates = "est",
+    residuals = "amos",
+    labels = replace_subscript_text
+  )
+```
+
+A style is a set of choices: how a residual is drawn, its name, the number that goes with it, where the number goes, and which variables have one. `residual_style()` starts from a style and changes some of them. For example, @fig-coefficients names the residuals E1, E2, and D1, and puts on each arrow the path coefficient of a residual whose variance is 1, as in older path diagrams:
+
+```{r}
+#| label: fig-coefficients
+#| fig-cap: Residuals with path coefficients
+#| fig-alt: The same model, with short arrows from E1 to E6 to the indicators and from D1 to the outcome. Each arrow has a number on it.
+#| fig-width: 8
+#| fig-height: 6
+ggdiagram(font_family = my_font, font_size = 16) +
+  ob_path_diagram(
+    fit3,
+    residuals = residual_style("arrow", name = "ed", value = "coefficient"),
+    labels = replace_subscript_text
+  )
+```
+
+Covariances of residuals join the errors, unless the residuals are drawn as double-headed arrows. The parts are chosen as in any other diagram: `restyle(dg, "error paths", color = "gray50")` works on short arrows, too.
 
 ## Spacing
 
@@ -828,7 +882,8 @@ The diagram is an `ob_path_diagram` object. Its parts are properties, which you 
 | `paths` | loadings and regressions |
 | `variances` | variances and residual variances |
 | `covariances` | covariances |
-| `errors`, `error_labels` | error nodes and their labels (with `residuals = "error"`) |
+| `errors`, `error_labels` | error nodes and their labels (with `residuals = "error"`, or another style with errors) |
+| `corner_labels` | numbers at the corners of variables (e.g., with `residuals = "amos"`) |
 | `intercepts` | intercept triangles and their paths |
 | `layout` | the position of each variable |
 | `variables` | each variable's name, type, and role (indicator, factor, outcome, or predictor) |
