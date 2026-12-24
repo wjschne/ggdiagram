@@ -1066,11 +1066,41 @@ Figure 28: Where the variance of each variable began
 <span><span class="co">#&gt; 10 T_1   source   g      0.200 </span></span>
 <span><span class="co">#&gt; # ℹ 23 more rows</span></span></code></pre></div>
 </div>
+</section><section class="level2"><h3 id="outlining-parts">Outlining parts<a class="anchor" aria-label="anchor" href="#outlining-parts"></a>
+</h3>
+<p><code><a href="../reference/ob_outline.html">ob_outline()</a></code> draws a region around variables, named after the diagram as in <code><a href="../reference/restyle.html">restyle()</a></code>. Add it before the diagram, so that it is behind the variables:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb32"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">dg_regions</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_path_diagram.html">ob_path_diagram</a></span><span class="op">(</span><span class="va">fit</span>, labels <span class="op">=</span> <span class="va">replace_subscript_text</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">region</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">factor</span>, <span class="va">fill</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="../reference/ob_outline.html">ob_outline</a></span><span class="op">(</span></span>
+<span>    <span class="va">dg_regions</span>, <span class="va">factor</span>, <span class="fu"><a href="../reference/path_selectors.html">indicators_of</a></span><span class="op">(</span><span class="va">factor</span><span class="op">)</span>,</span>
+<span>    type <span class="op">=</span> <span class="st">"contour"</span>, fit_sep <span class="op">=</span> <span class="fl">0.15</span>, fill <span class="op">=</span> <span class="va">fill</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">16</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">region</span><span class="op">(</span><span class="st">"Visual"</span>, <span class="st">"#DEEFEC"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">region</span><span class="op">(</span><span class="st">"Textual"</span>, <span class="st">"#FFF2E8"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">region</span><span class="op">(</span><span class="st">"Speed"</span>, <span class="st">"gray92"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="va">dg_regions</span></span></code></pre></div>
+<div class="cell-output-display">
+<div id="fig-outline" class="quarto-float quarto-figure quarto-figure-center" alt="The three-factor model with a pale region behind each factor and its three indicators.">
+<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-outline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="lavaan-diagrams_files/figure-html/fig-outline-1.png" alt="The three-factor model with a pale region behind each factor and its three indicators." width="960">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-outline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 29: Each factor and its indicators in a region of its own
+</figcaption></figure>
+</div>
+</div>
+</div>
 </section><section class="level2"><h3 id="removing-parts">Removing parts<a class="anchor" aria-label="anchor" href="#removing-parts"></a>
 </h3>
 <p><code><a href="../reference/omit.html">omit()</a></code> removes paths, variances, or covariances, chosen as in <code><a href="../reference/restyle.html">restyle()</a></code>. The rest of the diagram stays where it is.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb32"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">16</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/ob_path_diagram.html">ob_path_diagram</a></span><span class="op">(</span><span class="va">fit</span>, labels <span class="op">=</span> <span class="va">replace_subscript_text</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/omit.html">omit</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"covariances"</span>, <span class="st">"observed variances"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -1080,7 +1110,7 @@ Figure 28: Where the variance of each variable began
 <img src="lavaan-diagrams_files/figure-html/fig-omit-1.png" alt="The three-factor model with no covariances between the factors and no variances on the indicators." width="960">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-omit-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 29: The factor model without its covariances and residual variances
+Figure 30: The factor model without its covariances and residual variances
 </figcaption></figure>
 </div>
 </div>
@@ -1089,7 +1119,7 @@ Figure 29: The factor model without its covariances and residual variances
 </h2>
 <p>The parts of a diagram are ordinary shapes, so other objects can be placed beside them. To refer to the diagram later in the same chain, assign it inside curly braces as it is added. Here a brace groups the speeded tests, and its label explains them:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb33"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">16</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="op">{</span></span>
 <span>    <span class="va">dg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_path_diagram.html">ob_path_diagram</a></span><span class="op">(</span></span>
@@ -1111,14 +1141,14 @@ Figure 29: The factor model without its covariances and residual variances
 <img src="lavaan-diagrams_files/figure-html/fig-combine-1.png" alt="The three-factor model with ellipses for factors and rectangles for indicators; a brace under the Speed indicators is labeled Speeded tests." width="960">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-combine-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 30: A path diagram with a brace
+Figure 31: A path diagram with a brace
 </figcaption></figure>
 </div>
 </div>
 </div>
 <p>A rectangle (or ellipse) can be drawn around a group of nodes with <code>fit</code>. Here a shaded, rounded box frames the indicators of <code>Textual</code>. Added before the diagram, it is drawn behind it.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb34"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_path_diagram.html">ob_path_diagram</a></span><span class="op">(</span><span class="va">fit</span>, residuals <span class="op">=</span> <span class="st">"none"</span>, labels <span class="op">=</span> <span class="va">replace_subscript_text</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">verbal</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_rectangle.html">ob_rectangle</a></span><span class="op">(</span></span>
@@ -1140,7 +1170,7 @@ Figure 30: A path diagram with a brace
 <img src="lavaan-diagrams_files/figure-html/fig-fitnodes-1.png" alt="The three-factor model with a light gray rounded box behind the three Textual indicators, labeled Verbal tests below it." width="960">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fitnodes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 31: A path diagram with the indicators of one factor framed
+Figure 32: A path diagram with the indicators of one factor framed
 </figcaption></figure>
 </div>
 </div>
@@ -1149,7 +1179,7 @@ Figure 31: A path diagram with the indicators of one factor framed
 </h2>
 <p>Putting the steps together, this chain draws the hierarchical model with descriptive names, one color for each factor, and each factor’s loadings in its color. The variances of the wide boxes are widened with <code>theta</code>, an argument of <code><a href="../reference/ob_variance.html">ob_variance()</a></code>.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb35"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">test_names</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  V_1 <span class="op">=</span> <span class="st">"Visual&lt;br&gt;Perception"</span>,</span>
 <span>  V_2 <span class="op">=</span> <span class="st">"Cubes"</span>,</span>
@@ -1216,7 +1246,7 @@ Figure 31: A path diagram with the indicators of one factor framed
 <img src="lavaan-diagrams_files/figure-html/fig-complete-1.png" alt="A general factor above three colored factors, Spatial, Verbal, and Speed, each above its tests with descriptive names; each factor's loadings are drawn in its color." width="864">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-complete-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 32: A hierarchical model of cognitive abilities, styled in one chain
+Figure 33: A hierarchical model of cognitive abilities, styled in one chain
 </figcaption></figure>
 </div>
 </div>
@@ -1284,7 +1314,7 @@ Figure 32: A hierarchical model of cognitive abilities, styled in one chain
 </table>
 <p>Every node has its variable’s name as its <code>id</code>, and every path, variance, and covariance has its id in lavaan syntax, so any part can be read or changed directly:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb36"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb37"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_path_diagram.html">ob_path_diagram</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
 <span><span class="va">dg</span><span class="op">@</span><span class="va">latent</span><span class="op">[</span><span class="st">"Speed"</span><span class="op">]</span><span class="op">@</span><span class="va">center</span></span>
 <span><span class="co">#&gt; ── &lt;ob_point&gt; </span></span>
@@ -1298,7 +1328,7 @@ Figure 32: A hierarchical model of cognitive abilities, styled in one chain
 <span><span class="co">#&gt; [9] "Speed =~ S_3"</span></span></code></pre></div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb37"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dg</span><span class="op">@</span><span class="va">latent</span><span class="op">[</span><span class="st">"Speed"</span><span class="op">]</span><span class="op">@</span><span class="va">fill</span> <span class="op">&lt;-</span> <span class="st">"gray90"</span></span>
 <span><span class="va">dg</span><span class="op">@</span><span class="va">paths</span><span class="op">@</span><span class="va">color</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/startsWith.html" class="external-link">startsWith</a></span><span class="op">(</span><span class="va">dg</span><span class="op">@</span><span class="va">paths</span><span class="op">@</span><span class="va">id</span>, <span class="st">"Speed =~"</span><span class="op">)</span>, <span class="st">"#A41E35"</span>, <span class="st">"gray75"</span><span class="op">)</span></span>
 <span></span>
@@ -1309,7 +1339,7 @@ Figure 32: A hierarchical model of cognitive abilities, styled in one chain
 <img src="lavaan-diagrams_files/figure-html/fig-edit-1.png" alt="The three-factor model with the Speed node shaded and its loadings in red, and the other loadings in light gray." width="960">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-edit-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 33: One factor highlighted by changing the diagram’s properties
+Figure 34: One factor highlighted by changing the diagram’s properties
 </figcaption></figure>
 </div>
 </div>

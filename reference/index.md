@@ -129,6 +129,8 @@ Functions for working with many shapes
   : Object Arrays
 - [`ob_group()`](https://wjschne.github.io/ggdiagram/reference/ob_group.md)
   : ob_group class
+- [`ob_outline()`](https://wjschne.github.io/ggdiagram/reference/ob_outline.md)
+  : An outline around objects
 - [`ob_parts()`](https://wjschne.github.io/ggdiagram/reference/ob_parts.md)
   : A box divided into parts
 - [`ob_shape_list()`](https://wjschne.github.io/ggdiagram/reference/ob_shape_list.md)

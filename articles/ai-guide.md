@@ -114,6 +114,7 @@ Figure 2: Five circles and four arrows from two objects
 | A row, column, or grid of shapes | one object with vectors for `x` and `y`, or [`ob_array()`](https://wjschne.github.io/ggdiagram/reference/ob_array.md) |
 | A database, cloud, or note | [`ob_cylinder()`](https://wjschne.github.io/ggdiagram/reference/ob_cylinder.md), [`ob_cloud()`](https://wjschne.github.io/ggdiagram/reference/ob_cloud.md), or [`ob_callout()`](https://wjschne.github.io/ggdiagram/reference/ob_callout.md) |
 | A box around a group of shapes | `ob_rectangle(fit = list(a, b), fit_sep = 0.5)`, added before them |
+| A region that follows some shapes or nodes | `ob_outline(a, b, fill = "gray90")` or `ob_outline(dg, "x", "y")`, added before them |
 | Boxes as wide as their text | [`ob_label()`](https://wjschne.github.io/ggdiagram/reference/ob_label.md) with a `fill`, and `same_width = TRUE` for equal widths |
 
 ## Mistakes that are easy to make

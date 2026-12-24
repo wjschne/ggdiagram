@@ -1117,6 +1117,36 @@ dg_origin@shares
 #> # ℹ 23 more rows
 ```
 
+### Outlining parts
+
+[`ob_outline()`](https://wjschne.github.io/ggdiagram/reference/ob_outline.md)
+draws a region around variables, named after the diagram as in
+[`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md).
+Add it before the diagram, so that it is behind the variables:
+
+``` r
+
+dg_regions <- ob_path_diagram(fit, labels = replace_subscript_text)
+
+region <- function(factor, fill) {
+  ob_outline(
+    dg_regions, factor, indicators_of(factor),
+    type = "contour", fit_sep = 0.15, fill = fill
+  )
+}
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  region("Visual", "#DEEFEC") +
+  region("Textual", "#FFF2E8") +
+  region("Speed", "gray92") +
+  dg_regions
+```
+
+![The three-factor model with a pale region behind each factor and its
+three indicators.](lavaan-diagrams_files/figure-html/fig-outline-1.png)
+
+Figure 29: Each factor and its indicators in a region of its own
+
 ### Removing parts
 
 [`omit()`](https://wjschne.github.io/ggdiagram/reference/omit.md)
@@ -1135,7 +1165,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 variances on the
 indicators.](lavaan-diagrams_files/figure-html/fig-omit-1.png)
 
-Figure 29: The factor model without its covariances and residual
+Figure 30: The factor model without its covariances and residual
 variances
 
 ## Adding other objects
@@ -1168,7 +1198,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 indicators; a brace under the Speed indicators is labeled Speeded
 tests.](lavaan-diagrams_files/figure-html/fig-combine-1.png)
 
-Figure 30: A path diagram with a brace
+Figure 31: A path diagram with a brace
 
 A rectangle (or ellipse) can be drawn around a group of nodes with
 `fit`. Here a shaded, rounded box frames the indicators of `Textual`.
@@ -1197,7 +1227,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 Textual indicators, labeled Verbal tests below
 it.](lavaan-diagrams_files/figure-html/fig-fitnodes-1.png)
 
-Figure 31: A path diagram with the indicators of one factor framed
+Figure 32: A path diagram with the indicators of one factor framed
 
 ## A complete example
 
@@ -1276,7 +1306,7 @@ Speed, each above its tests with descriptive names; each factor's
 loadings are drawn in its
 color.](lavaan-diagrams_files/figure-html/fig-complete-1.png)
 
-Figure 32: A hierarchical model of cognitive abilities, styled in one
+Figure 33: A hierarchical model of cognitive abilities, styled in one
 chain
 
 ## Under the hood
@@ -1329,7 +1359,7 @@ ggdiagram(font_family = my_font, font_size = 16) + dg
 red, and the other loadings in light
 gray.](lavaan-diagrams_files/figure-html/fig-edit-1.png)
 
-Figure 33: One factor highlighted by changing the diagram’s properties
+Figure 34: One factor highlighted by changing the diagram’s properties
 
 Changes made with `@` are not kept when parts are redrawn (e.g., by
 [`place()`](https://wjschne.github.io/ggdiagram/reference/place.md)), so

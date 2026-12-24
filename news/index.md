@@ -308,6 +308,26 @@
   for paths and curves, and labels on lines with a gradient could be
   black. So was the label of a connector that takes its color from the
   shapes it joins.
+- New
+  [`ob_outline()`](https://wjschne.github.io/ggdiagram/reference/ob_outline.md)
+  draws an outline that follows a set of objects, for a region behind
+  them, such as a cluster in a graph or a factor and its indicators:
+  `ob_outline(a, b, c, fill = "gray90")`. `type = "hull"` is like a
+  rubber band around the objects, and `"contour"` follows the gaps
+  between them. The outline is `fit_sep` from the edges of everything
+  enclosed, and bends around the objects in `avoid`. After a diagram
+  made by
+  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
+  or
+  [`ob_graph()`](https://wjschne.github.io/ggdiagram/reference/ob_graph.md),
+  names choose its parts, as in
+  [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md):
+  `ob_outline(dg, "visual", indicators_of("visual"))`. The result is an
+  [`ob_polygon()`](https://wjschne.github.io/ggdiagram/reference/ob_polygon.md).
+- [`place()`](https://wjschne.github.io/ggdiagram/reference/place.md)
+  places polygons beside points, shapes, and other polygons, and points,
+  shapes, and equations beside polygons. Before, only labels could be
+  placed beside a polygon.
 
 ### Bug fixes
 
@@ -511,6 +531,17 @@
   `distort = c("sinewave", NA)`, or bound with
   [`bind()`](https://wjschne.github.io/ggdiagram/reference/bind.md)).
   Before, the plot failed with “Cannot find function `distort_NA()`”.
+- [`connect()`](https://wjschne.github.io/ggdiagram/reference/connect.md)
+  draws one connector to a polygon that is not convex, to the edge it
+  comes to first. Before, it drew one for each time it would cross the
+  polygon’s edge, and failed if the polygon’s center was outside of it.
+  `@point_at()` of such a polygon also failed or found an inner edge; it
+  now finds the last edge in that direction.
+- [`intersection()`](https://wjschne.github.io/ggdiagram/reference/intersection.md)
+  with a path or polygon that has the same vertex twice in a row (e.g.,
+  a path that ends where it starts, made into a polygon) finds only real
+  crossings. Before, it could also return the repeated vertex or the
+  point (0, 0).
 
 ### Documentation and internal changes
 
@@ -562,6 +593,10 @@
   about 0.4 s instead of 0.9 s. S7 methods no longer store full copies
   of the classes in their signatures, which R had to load, and the
   installed package is smaller.
+- [`intersection()`](https://wjschne.github.io/ggdiagram/reference/intersection.md)
+  of a line or segment with a polygon, path, or star, and
+  [`connect()`](https://wjschne.github.io/ggdiagram/reference/connect.md)
+  to a polygon, are many times faster for shapes with many vertices.
 
 ### Dependency changes
 

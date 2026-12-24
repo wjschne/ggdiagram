@@ -365,12 +365,61 @@ Figure 7: A group, the group turned, and the group at half its size
 </div>
 </div>
 </div>
+</section><section class="section level2"><h2 id="outlining-shapes-that-belong-together">Outlining shapes that belong together<a class="anchor" aria-label="anchor" href="#outlining-shapes-that-belong-together"></a>
+</h2>
+<p><code><a href="../reference/ob_outline.html">ob_outline()</a></code> draws a region around shapes without making them act as one. It stays <code>fit_sep</code> (0.25 by default) from the edges of everything it encloses. With <code>type = "hull"</code>, the default, it is like a rubber band around them. With <code>type = "contour"</code>, it follows the gaps between them. Either bends around the objects in <code>avoid</code>:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>, radius <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span></span>
+<span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_rectangle.html">ob_rectangle</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">1</span><span class="op">)</span>, width <span class="op">=</span> <span class="fl">1.6</span>, height <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_ellipse.html">ob_ellipse</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">3.5</span><span class="op">)</span>, a <span class="op">=</span> <span class="fl">1</span>, b <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
+<span><span class="va">other</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">1.4</span><span class="op">)</span>, radius <span class="op">=</span> <span class="fl">0.4</span>, fill <span class="op">=</span> <span class="st">"#AD7422"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">hull</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_outline.html">ob_outline</a></span><span class="op">(</span><span class="va">a</span>, <span class="va">b</span>, <span class="va">d</span>, avoid <span class="op">=</span> <span class="va">other</span>, fill <span class="op">=</span> <span class="st">"#DEEFEC"</span><span class="op">)</span></span>
+<span><span class="va">contour</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_outline.html">ob_outline</a></span><span class="op">(</span><span class="va">a</span>, <span class="va">b</span>, <span class="va">d</span>, avoid <span class="op">=</span> <span class="va">other</span>, fill <span class="op">=</span> <span class="st">"#DEEFEC"</span>, type <span class="op">=</span> <span class="st">"contour"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">14</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/ob_group.html">ob_group</a></span><span class="op">(</span><span class="va">hull</span>, <span class="va">a</span>, <span class="va">b</span>, <span class="va">d</span>, <span class="va">other</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/nudge.html">nudge</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_group.html">ob_group</a></span><span class="op">(</span><span class="va">contour</span>, <span class="va">a</span>, <span class="va">b</span>, <span class="va">d</span>, <span class="va">other</span><span class="op">)</span>, <span class="fl">7</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div id="fig-outline" class="quarto-float quarto-figure quarto-figure-center" alt="Two copies of a circle, a rectangle, and an ellipse at the corners of a triangle, with a small gold circle in the middle. On the left, a pale region with straight sides encloses the three shapes. On the right, the region narrows between them. Both open at the bottom so that the gold circle is left out.">
+<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-outline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="automation_files/figure-html/fig-outline-1.png" alt="Two copies of a circle, a rectangle, and an ellipse at the corners of a triangle, with a small gold circle in the middle. On the left, a pale region with straight sides encloses the three shapes. On the right, the region narrows between them. Both open at the bottom so that the gold circle is left out." width="576">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-outline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 8: A hull (left) and a contour (right) around three shapes, avoiding a fourth
+</figcaption></figure>
+</div>
+</div>
+</div>
+<p>The outline is an ordinary polygon, so it can be placed, connected to, and labeled as one. Add it to the plot before the shapes, so that it is behind them, and make it after they are in place, because it does not follow shapes that are moved later.</p>
+<p>In a graph or a path diagram, nodes are chosen by name:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">dg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_graph.html">ob_graph</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>from <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span><span class="op">)</span>, to <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"b"</span>, <span class="st">"c"</span>, <span class="st">"d"</span>, <span class="st">"d"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">mediators</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_outline.html">ob_outline</a></span><span class="op">(</span><span class="va">dg</span>, <span class="st">"b"</span>, <span class="st">"c"</span>, fill <span class="op">=</span> <span class="st">"#FFF2E8"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">14</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="va">mediators</span> <span class="op">+</span></span>
+<span>  <span class="va">dg</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/place.html">place</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_label.html">ob_label</a></span><span class="op">(</span><span class="st">"Mediators"</span><span class="op">)</span>, <span class="va">mediators</span>, <span class="st">"above"</span>, sep <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div id="fig-outline-graph" class="quarto-float quarto-figure quarto-figure-center" alt="A graph in which a points to b and c, which both point to d. A pale region labeled Mediators encloses b and c.">
+<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-outline-graph-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="automation_files/figure-html/fig-outline-graph-1.png" alt="A graph in which a points to b and c, which both point to d. A pale region labeled Mediators encloses b and c." width="576">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-outline-graph-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 9: An outline around two nodes of a graph
+</figcaption></figure>
+</div>
+</div>
+</div>
 </section><section class="section level2"><h2 id="looping-over-shapes">Looping over shapes<a class="anchor" aria-label="anchor" href="#looping-over-shapes"></a>
 </h2>
 <p>Most repetition needs nothing more than vectors and subsetting. A loop is needed when each shape gets something built from it: a cluster of points around each point, or connectors from each shape to every other. <code><a href="../reference/map_ob.html">map_ob()</a></code> does this: it unbinds an object, runs a function on each shape, and binds the results.</p>
-<p>In <a href="#fig-obmap" class="quarto-xref">Figure 8</a>, each of four points gets four points of its own, connected to it.</p>
+<p>In <a href="#fig-obmap" class="quarto-xref">Figure 10</a>, each of four points gets four points of its own, connected to it.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">o</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_point.html">ob_polar</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">90</span>, <span class="fl">180</span>, <span class="fl">270</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
@@ -392,15 +441,15 @@ Figure 7: A group, the group turned, and the group at half its size
 <img src="automation_files/figure-html/fig-obmap-1.png" alt="A point at the center connected to four points around it; each of those is connected to four cherry-red points arranged diagonally around it." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-obmap-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 8: Each of four points gets four points of its own with map_ob()
+Figure 10: Each of four points gets four points of its own with map_ob()
 </figcaption></figure>
 </div>
 </div>
 </div>
 <p>The function may return a list of objects of different types, as above, and <code><a href="../reference/map_ob.html">map_ob()</a></code> binds each type separately.</p>
-<p>In <a href="#fig-bindt1t2" class="quarto-xref">Figure 9</a>, every circle on the left is connected to every circle on the right, each set of connectors in the color of the circle it starts from.</p>
+<p>In <a href="#fig-bindt1t2" class="quarto-xref">Figure 11</a>, every circle on the left is connected to every circle on the right, each set of connectors in the color of the circle it starts from.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">k</span> <span class="op">&lt;-</span> <span class="fl">5</span></span>
 <span><span class="va">clr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/grDevices/colorRamp.html" class="external-link">colorRampPalette</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#2B748E"</span>, <span class="st">"#AD7422"</span>, <span class="st">"#A41E35"</span><span class="op">)</span><span class="op">)</span><span class="op">(</span><span class="va">k</span><span class="op">)</span></span>
 <span></span>
@@ -417,7 +466,7 @@ Figure 8: Each of four points gets four points of its own with map_ob()
 <img src="automation_files/figure-html/fig-bindt1t2-1.png" alt="Two columns of five circles, shading from cherry red at the top to teal at the bottom; arrows run from each circle on the left to all five on the right, in the color of their starting circle." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-bindt1t2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 9: Each circle on the left connected to every circle on the right
+Figure 11: Each circle on the left connected to every circle on the right
 </figcaption></figure>
 </div>
 </div>
@@ -431,7 +480,7 @@ Figure 9: Each circle on the left connected to every circle on the right
 </h3>
 <p>Studies often report how many participants were enrolled, excluded, assigned, and retained, in a flow diagram like those that the CONSORT guidelines recommend. The counts in each box should come from the data, so that they add up and change when the data do. Here the data are simulated: one row per participant, with their eligibility, their group, and whether they completed the study. Each box is one row of <code>boxes</code>, computed with dplyr, and the connections are a second table of <code>id</code>s.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2026</span><span class="op">)</span></span>
 <span><span class="va">participants</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  id <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">300</span>,</span>
@@ -518,7 +567,7 @@ Figure 9: Each circle on the left connected to every circle on the right
 <img src="automation_files/figure-html/fig-flow-1.png" alt="Boxes from top to bottom; Enrolled leads to Randomly assigned, with a branch to an Excluded box that lists the reasons; Randomly assigned splits into two groups, Tutoring and Comparison, each leading to a Completed box. Each box shows its count." width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-flow-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 10: A participant flow diagram whose counts are computed from (simulated) data
+Figure 12: A participant flow diagram whose counts are computed from (simulated) data
 </figcaption></figure>
 </div>
 </div>
@@ -528,7 +577,7 @@ Figure 10: A participant flow diagram whose counts are computed from (simulated
 </h3>
 <p>A correlation can be drawn as an ellipse that narrows as the correlation grows, tilted up for positive correlations and down for negative ones. Every property of the ellipses (position, width, tilt, and color) is computed from the correlation matrix, after it is reshaped into one row per pair of variables.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tests</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  x1 <span class="op">=</span> <span class="st">"Visual"</span>,</span>
 <span>  x2 <span class="op">=</span> <span class="st">"Cubes"</span>,</span>
@@ -579,7 +628,7 @@ Figure 10: A participant flow diagram whose counts are computed from (simulated
 <img src="automation_files/figure-html/fig-corellipse-1.png" alt="A lower-triangular matrix of ellipses below the names of six tests; ellipses for the three verbal tests, which correlate about .7, are narrow and dark red, and the others are rounder and paler." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-corellipse-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 11: Correlations among six cognitive tests, as ellipses that narrow as the correlations grow
+Figure 13: Correlations among six cognitive tests, as ellipses that narrow as the correlations grow
 </figcaption></figure>
 </div>
 </div>
@@ -589,7 +638,7 @@ Figure 11: Correlations among six cognitive tests, as ellipses that narrow as t
 </h3>
 <p>In a timeline, each phase’s bar starts at its start date and is as long as the phase lasts, so the positions and widths are date arithmetic, which is easy in a data frame. Which phase must wait for which is a second table, and its rows become elbow connectors from the end of one bar to the start of the next.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">phases</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">id</span>,               <span class="op">~</span><span class="va">team</span>,        <span class="op">~</span><span class="va">start</span>,       <span class="op">~</span><span class="va">end</span>,</span>
 <span>  <span class="st">"Recruit schools"</span>, <span class="st">"Outreach"</span>,   <span class="st">"2027-01-11"</span>, <span class="st">"2027-03-05"</span>,</span>
@@ -648,7 +697,7 @@ Figure 11: Correlations among six cognitive tests, as ellipses that narrow as t
 <img src="automation_files/figure-html/fig-timeline-1.png" alt="Six horizontal bars, one per row, for Recruit schools, Train tutors, Pretest, Tutoring, Posttest, and Analysis, each labeled on the left with its dates and colored by team; arrows run from the end of each phase to the start of the phases that wait for it." width="960">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-timeline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 12: A project timeline, with each phase’s bar placed and sized by its dates
+Figure 14: A project timeline, with each phase’s bar placed and sized by its dates
 </figcaption></figure>
 </div>
 </div>
@@ -658,7 +707,7 @@ Figure 12: A project timeline, with each phase’s bar placed and sized by its 
 </h2>
 <p>A diagram made by a loop or from data is easy to get wrong in ways that show only when it is drawn. <code><a href="../reference/check_diagram.html">check_diagram()</a></code> lays a plot out for a figure of a given size and lists its problems in words:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">box</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/redefault.html">redefault</a></span><span class="op">(</span><span class="va">ob_rectangle</span>, width <span class="op">=</span> <span class="fl">2</span>, height <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/box.html" class="external-link">box</a></span><span class="op">(</span>label <span class="op">=</span> <span class="st">"Start"</span><span class="op">)</span></span>
 <span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/box.html" class="external-link">box</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fl">3</span>, label <span class="op">=</span> <span class="st">"Review by the committee"</span><span class="op">)</span></span>
@@ -674,7 +723,7 @@ Figure 12: A project timeline, with each phase’s bar placed and sized by its 
 </div>
 <p>Here, the text needs to wrap (with <code>text_width</code>), and the arrows should go through the middle step rather than past it:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/box.html" class="external-link">box</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fl">3</span>, label <span class="op">=</span> <span class="fu"><a href="../reference/ob_label.html">ob_label</a></span><span class="op">(</span><span class="st">"Review by the committee"</span>, text_width <span class="op">=</span> <span class="cn">Inf</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">14</span><span class="op">)</span> <span class="op">+</span></span>
@@ -690,7 +739,7 @@ Figure 12: A project timeline, with each phase’s bar placed and sized by its 
 <img src="automation_files/figure-html/fig-checked-1.png" alt="Three boxes in a row, labeled Start, Review by the committee (on two lines), and Done, with an arrow from each to the next." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-checked-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 13: The same diagram without its problems
+Figure 15: The same diagram without its problems
 </figcaption></figure>
 </div>
 </div>

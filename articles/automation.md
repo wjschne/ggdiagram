@@ -309,6 +309,63 @@ size.](automation_files/figure-html/fig-group-turn-1.png)
 
 Figure 7: A group, the group turned, and the group at half its size
 
+## Outlining shapes that belong together
+
+[`ob_outline()`](https://wjschne.github.io/ggdiagram/reference/ob_outline.md)
+draws a region around shapes without making them act as one. It stays
+`fit_sep` (0.25 by default) from the edges of everything it encloses.
+With `type = "hull"`, the default, it is like a rubber band around them.
+With `type = "contour"`, it follows the gaps between them. Either bends
+around the objects in `avoid`:
+
+``` r
+
+a <- ob_circle(ob_point(0, 0), radius = 0.6)
+b <- ob_rectangle(ob_point(4, 1), width = 1.6, height = 1)
+d <- ob_ellipse(ob_point(2, 3.5), a = 1, b = 0.5)
+other <- ob_circle(ob_point(2, 1.4), radius = 0.4, fill = "#AD7422")
+
+hull <- ob_outline(a, b, d, avoid = other, fill = "#DEEFEC")
+contour <- ob_outline(a, b, d, avoid = other, fill = "#DEEFEC", type = "contour")
+
+ggdiagram(font_family = my_font, font_size = 14) +
+  ob_group(hull, a, b, d, other) +
+  nudge(ob_group(contour, a, b, d, other), 7)
+```
+
+![Two copies of a circle, a rectangle, and an ellipse at the corners of
+a triangle, with a small gold circle in the middle. On the left, a pale
+region with straight sides encloses the three shapes. On the right, the
+region narrows between them. Both open at the bottom so that the gold
+circle is left out.](automation_files/figure-html/fig-outline-1.png)
+
+Figure 8: A hull (left) and a contour (right) around three shapes,
+avoiding a fourth
+
+The outline is an ordinary polygon, so it can be placed, connected to,
+and labeled as one. Add it to the plot before the shapes, so that it is
+behind them, and make it after they are in place, because it does not
+follow shapes that are moved later.
+
+In a graph or a path diagram, nodes are chosen by name:
+
+``` r
+
+dg <- ob_graph(data.frame(from = c("a", "a", "b", "c"), to = c("b", "c", "d", "d")))
+mediators <- ob_outline(dg, "b", "c", fill = "#FFF2E8")
+
+ggdiagram(font_family = my_font, font_size = 14) +
+  mediators +
+  dg +
+  place(ob_label("Mediators"), mediators, "above", sep = 0.1)
+```
+
+![A graph in which a points to b and c, which both point to d. A pale
+region labeled Mediators encloses b and
+c.](automation_files/figure-html/fig-outline-graph-1.png)
+
+Figure 9: An outline around two nodes of a graph
+
 ## Looping over shapes
 
 Most repetition needs nothing more than vectors and subsetting. A loop
@@ -318,7 +375,7 @@ points around each point, or connectors from each shape to every other.
 does this: it unbinds an object, runs a function on each shape, and
 binds the results.
 
-In [Figure 8](#fig-obmap), each of four points gets four points of its
+In [Figure 10](#fig-obmap), each of four points gets four points of its
 own, connected to it.
 
 ``` r
@@ -344,14 +401,14 @@ ggdiagram(font_family = my_font) +
 those is connected to four cherry-red points arranged diagonally around
 it.](automation_files/figure-html/fig-obmap-1.png)
 
-Figure 8: Each of four points gets four points of its own with map_ob()
+Figure 10: Each of four points gets four points of its own with map_ob()
 
 The function may return a list of objects of different types, as above,
 and
 [`map_ob()`](https://wjschne.github.io/ggdiagram/reference/map_ob.md)
 binds each type separately.
 
-In [Figure 9](#fig-bindt1t2), every circle on the left is connected to
+In [Figure 11](#fig-bindt1t2), every circle on the left is connected to
 every circle on the right, each set of connectors in the color of the
 circle it starts from.
 
@@ -374,7 +431,8 @@ teal at the bottom; arrows run from each circle on the left to all five
 on the right, in the color of their starting
 circle.](automation_files/figure-html/fig-bindt1t2-1.png)
 
-Figure 9: Each circle on the left connected to every circle on the right
+Figure 11: Each circle on the left connected to every circle on the
+right
 
 If you would rather use [`lapply()`](https://rdrr.io/r/base/lapply.html)
 or [`purrr::map()`](https://purrr.tidyverse.org/reference/map.html),
@@ -503,7 +561,7 @@ splits into two groups, Tutoring and Comparison, each leading to a
 Completed box. Each box shows its
 count.](automation_files/figure-html/fig-flow-1.png)
 
-Figure 10: A participant flow diagram whose counts are computed from
+Figure 12: A participant flow diagram whose counts are computed from
 (simulated) data
 
 Because `boxes` has an `id` for each box, `boxes[edges$from]` and
@@ -571,7 +629,7 @@ ellipses for the three verbal tests, which correlate about .7, are
 narrow and dark red, and the others are rounder and
 paler.](automation_files/figure-html/fig-corellipse-1.png)
 
-Figure 11: Correlations among six cognitive tests, as ellipses that
+Figure 13: Correlations among six cognitive tests, as ellipses that
 narrow as the correlations grow
 
 The labels are placed at `ellipses@center` rather than made with the
@@ -647,7 +705,7 @@ its dates and colored by team; arrows run from the end of each phase to
 the start of the phases that wait for
 it.](automation_files/figure-html/fig-timeline-1.png)
 
-Figure 12: A project timeline, with each phase’s bar placed and sized by
+Figure 14: A project timeline, with each phase’s bar placed and sized by
 its dates
 
 Points on a shape, such as `bars@east`, carry the shape’s style, so the
@@ -698,7 +756,7 @@ p
 lines), and Done, with an arrow from each to the
 next.](automation_files/figure-html/fig-checked-1.png)
 
-Figure 13: The same diagram without its problems
+Figure 15: The same diagram without its problems
 
 This is also a way for an AI assistant, which often cannot see the
 figure it writes code for, to find and fix its own mistakes. When an

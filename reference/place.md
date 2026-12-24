@@ -49,9 +49,7 @@ lies on the far side: centered above or below, beside on the left or
 right, and with a corner toward the object on the diagonals.
 
 Not every pair of classes under Methods has a method: only a label can
-be placed beside a label or an
-[`ob_polygon`](https://wjschne.github.io/ggdiagram/reference/ob_polygon.md),
-and an
+be placed beside a label, and an
 [`ob_line`](https://wjschne.github.io/ggdiagram/reference/ob_line.md)
 only beside an
 [`ob_circle`](https://wjschne.github.io/ggdiagram/reference/ob_circle.md)
@@ -81,6 +79,7 @@ classes:
   [`ob_path_diagram`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
   [`ob_point`](https://wjschne.github.io/ggdiagram/reference/ob_point.md),
   [`ob_polar`](https://wjschne.github.io/ggdiagram/reference/ob_point.md),
+  [`ob_polygon`](https://wjschne.github.io/ggdiagram/reference/ob_polygon.md),
   [`ob_rectangle`](https://wjschne.github.io/ggdiagram/reference/ob_rectangle.md),
   [`ob_reuleaux`](https://wjschne.github.io/ggdiagram/reference/ob_reuleaux.md),
   [`ob_star`](https://wjschne.github.io/ggdiagram/reference/ob_star.md),
