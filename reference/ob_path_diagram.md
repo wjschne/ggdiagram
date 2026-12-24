@@ -43,7 +43,8 @@ ob_path_diagram(
   node_spacing = NULL,
   layer_spacing = NULL,
   error_sep = 0.75,
-  error_spacing = NULL
+  error_spacing = NULL,
+  moderators = TRUE
 )
 ```
 
@@ -193,7 +194,8 @@ ob_path_diagram(
 
   the distance between the edges of neighboring nodes in a layer
   (`node_sep`, 0.4), and between neighboring layers at their tallest
-  nodes (`layer_sep`, 2.55), as in
+  nodes (`layer_sep`, 2.55, or 3.4 in a model with moderators and no
+  latent variables), as in
   [`ob_array()`](https://wjschne.github.io/ggdiagram/reference/ob_array.md).
   Each layer is spaced by its widest node plus `node_sep`, so larger
   shapes from `observed` or `latent` keep the same gaps. A middle layer
@@ -223,6 +225,15 @@ ob_path_diagram(
   [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
   (e.g., `restyle(dg, "e_x1", where = "left", sep = 1)`).
 
+- moderators:
+
+  whether products of two variables (e.g., `x:w` in `y ~ x + w + x:w`)
+  are drawn as arrows from a moderator to a path: `TRUE` (the default;
+  the second variable of each product is its moderator), `FALSE` (each
+  product is an observed variable), or the names of variables that are
+  moderators wherever they are in a product (e.g., `"x"`). See the
+  section Moderators.
+
 ## Value
 
 An `ob_path_diagram` object, whose parts are the properties below, each
@@ -247,6 +258,33 @@ to its variable, beside the variable's variance (see `intercepts`).
 Lavaan models with several groups or levels, composites (`<~`), or
 feedback loops are not supported yet. Thresholds (`|`) and defined
 parameters (`:=`) are not drawn.
+
+## Moderators
+
+lavaan has only the product of two variables (e.g., `y ~ x + w + x:w`),
+but a diagram of moderation has an arrow from the moderator to the path
+that it changes. Such a product is drawn that way: the second variable
+of the product (here, `w`) points at the path from the first one (`x`)
+to the outcome, and the arrow has the label the product's path would
+have. To make `x` the moderator, write `w:x`, or use `moderators = "x"`.
+
+Moderators that nothing predicts go outside the other paths, on the side
+where their arrows cross the fewest. Their variances, covariances, and
+intercepts, and those of the products, are left out of the diagram, but
+they are still in `@data`. With `moderators = FALSE`, the products are
+observed variables, and nothing is left out. (In `@layout`, these
+moderators have no `rank` or `order`.)
+
+The arrow has the id of the product's path (e.g., `"y ~ x:w"`). It
+follows its path when variables are moved, and
+`restyle(dg, "y ~ x:w", to_position = 0.5)` sets where along the path it
+ends. Removing the moderator's own path (e.g., `omit(dg, "y ~ w")`)
+makes a conceptual diagram.
+
+A product stays an ordinary variable if it has three or more variables,
+if its first variable does not predict the same outcomes, or if it does
+anything else in the model than predict. So does a product computed in
+the data (e.g., a column `xw`).
 
 ## Multilevel models
 
@@ -351,8 +389,9 @@ for the nodes; and
 
 - `@paths`:
 
-  Loadings, regressions, and paths from error nodes and intercepts, with
-  `id`s in lavaan syntax (e.g., `"visual =~ x1"` or `"x1 ~1"`); an
+  Loadings, regressions, and paths from moderators, error nodes, and
+  intercepts, with `id`s in lavaan syntax (e.g., `"visual =~ x1"` or
+  `"x1 ~1"`); an
   [`ob_shape_list`](https://wjschne.github.io/ggdiagram/reference/ob_shape_list.md)
   if some are arcs
 
@@ -441,16 +480,17 @@ dg@latent["visual"]@fill <- "gray90"
 ggdiagram(font_size = 14) + dg
 
 
-# a model written as standardized syntax
-ob_path_diagram("visual =~ .7*x1 + .8*x2 + .6*x3")
+# a model written as standardized syntax, in which w moderates the path
+# from x to y
+ob_path_diagram("y ~ .4*x + .3*w + .2*x:w")
 #> <ob_path_diagram>
 #> * observed: 3
-#> * latent: 1
+#> * latent: 0
 #> * errors: 0
 #> * error labels: 0
 #> * intercepts: 0
 #> * paths: 3
-#> * variances: 4
+#> * variances: 2
 #> * covariances: 0
 #> Add it to a plot with `ggdiagram() + x`.
 ```

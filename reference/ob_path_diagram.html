@@ -122,7 +122,8 @@ use <code><a href="restyle.html">restyle()</a></code>, <code><a href="omit.html"
 <span>  node_spacing <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  layer_spacing <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  error_sep <span class="op">=</span> <span class="fl">0.75</span>,</span>
-<span>  error_spacing <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  error_spacing <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  moderators <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -250,7 +251,8 @@ it looser or tighter in proportion. To set one covariance exactly, use
 <dt id="arg-node-sep-layer-sep">node_sep, layer_sep<a class="anchor" aria-label="anchor" href="#arg-node-sep-layer-sep"></a></dt>
 <dd><p>the distance between the edges of neighboring nodes
 in a layer (<code>node_sep</code>, 0.4), and between neighboring layers at their
-tallest nodes (<code>layer_sep</code>, 2.55), as in <code><a href="ob_array.html">ob_array()</a></code>. Each layer is
+tallest nodes (<code>layer_sep</code>, 2.55, or 3.4 in a model with moderators and
+no latent variables), as in <code><a href="ob_array.html">ob_array()</a></code>. Each layer is
 spaced by its widest node plus <code>node_sep</code>, so larger shapes from <code>observed</code>
 or <code>latent</code> keep the same gaps. A middle layer with three or more
 variables gets more room (1.75 with variances, 2.25 with error nodes),
@@ -277,6 +279,15 @@ between their centers (<code>error_spacing</code>). One
 error node's side and distance are set with <code><a href="restyle.html">restyle()</a></code> (e.g.,
 <code>restyle(dg, "e_x1", where = "left", sep = 1)</code>).</p></dd>
 
+
+<dt id="arg-moderators">moderators<a class="anchor" aria-label="anchor" href="#arg-moderators"></a></dt>
+<dd><p>whether products of two variables (e.g., <code>x:w</code> in
+<code>y ~ x + w + x:w</code>) are drawn as arrows from a moderator to a path:
+<code>TRUE</code> (the default; the second variable of each product is its
+moderator), <code>FALSE</code> (each product is an observed variable), or the
+names of variables that are moderators wherever they are in a product
+(e.g., <code>"x"</code>). See the section Moderators.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -299,6 +310,32 @@ its variable, beside the variable's variance (see <code>intercepts</code>).</p>
 <p>Lavaan models with several groups or levels, composites (<code>&lt;~</code>), or feedback
 loops are not supported yet. Thresholds (<code>|</code>) and defined parameters
 (<code>:=</code>) are not drawn.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="moderators">Moderators<a class="anchor" aria-label="anchor" href="#moderators"></a></h2>
+
+
+<p>lavaan has only the product of two variables (e.g., <code>y ~ x + w + x:w</code>), but
+a diagram of moderation has an arrow from the moderator to the path that
+it changes. Such a product is drawn that way: the second variable of the
+product (here, <code>w</code>) points at the path from the first one (<code>x</code>) to the
+outcome, and the arrow has the label the product's path would have. To
+make <code>x</code> the moderator, write <code>w:x</code>, or use <code>moderators = "x"</code>.</p>
+<p>Moderators that nothing predicts go outside the other paths, on the side
+where their arrows cross the fewest. Their variances, covariances, and
+intercepts, and those of the products, are left out of the diagram, but
+they are still in <code>@data</code>. With <code>moderators = FALSE</code>, the products are
+observed variables, and nothing is left out. (In <code>@layout</code>, these
+moderators have no <code>rank</code> or <code>order</code>.)</p>
+<p>The arrow has the id of the product's path (e.g., <code>"y ~ x:w"</code>). It
+follows its path when variables are moved, and
+<code>restyle(dg, "y ~ x:w", to_position = 0.5)</code> sets where along the path it
+ends. Removing the moderator's own path (e.g., <code>omit(dg, "y ~ w")</code>) makes
+a conceptual diagram.</p>
+<p>A product stays an ordinary variable if it has three or more variables,
+if its first variable does not predict the same outcomes, or if it does
+anything else in the model than predict. So does a product computed in the
+data (e.g., a column <code>xw</code>).</p>
     </div>
     <div class="section level2">
     <h2 id="multilevel-models">Multilevel models<a class="anchor" aria-label="anchor" href="#multilevel-models"></a></h2>
@@ -380,8 +417,8 @@ variables as <code>id</code>, or <code>NULL</code></p></dd>
 
 
 <dt><code>@paths</code></dt>
-<dd><p>Loadings, regressions, and paths from error nodes and
-intercepts, with <code>id</code>s in lavaan syntax (e.g., <code>"visual =~ x1"</code> or
+<dd><p>Loadings, regressions, and paths from moderators, error
+nodes, and intercepts, with <code>id</code>s in lavaan syntax (e.g., <code>"visual =~ x1"</code> or
 <code>"x1 ~1"</code>); an <code><a href="ob_shape_list.html">ob_shape_list</a></code> if some are arcs</p></dd>
 
 
@@ -469,16 +506,17 @@ settings from <code><a href="restyle.html">restyle()</a></code>, <code><a href="
 <span class="r-in"><span><span class="fu"><a href="ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_size <span class="op">=</span> <span class="fl">14</span><span class="op">)</span> <span class="op">+</span> <span class="va">dg</span></span></span>
 <span class="r-plt img"><img src="ob_path_diagram-1.svg" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># a model written as standardized syntax</span></span></span>
-<span class="r-in"><span><span class="fu">ob_path_diagram</span><span class="op">(</span><span class="st">"visual =~ .7*x1 + .8*x2 + .6*x3"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># a model written as standardized syntax, in which w moderates the path</span></span></span>
+<span class="r-in"><span><span class="co"># from x to y</span></span></span>
+<span class="r-in"><span><span class="fu">ob_path_diagram</span><span class="op">(</span><span class="st">"y ~ .4*x + .3*w + .2*x:w"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;ob_path_diagram&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> * observed: 3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> * latent: 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> * latent: 0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> * errors: 0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> * error labels: 0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> * intercepts: 0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> * paths: 3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> * variances: 4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> * variances: 2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> * covariances: 0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Add it to a plot with `ggdiagram() + x`.</span>
 </code></pre></div>

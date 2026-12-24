@@ -33,7 +33,8 @@ restyle(x, id, ...)
     error node, or `"1_x1"` for an intercept triangle);
 
   - one or more of these keywords: `"paths"` (all loadings, regressions,
-    and paths from error nodes), `"loadings"`, `"regressions"`,
+    and paths from error nodes and moderators), `"loadings"`,
+    `"regressions"`, `"moderations"` (the arrows of moderators),
     `"error paths"`, `"intercepts"` (the paths from intercept
     triangles), `"variances"`, `"latent variances"`,
     `"observed variances"`, `"covariances"`; for variables, `"latent"`,

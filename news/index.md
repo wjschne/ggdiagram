@@ -2,8 +2,32 @@
 
 ## ggdiagram (development version)
 
+### Breaking changes
+
+- [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
+  draws a product of two variables, such as `x:w` in `y ~ x + w + x:w`,
+  as an arrow from the moderator `w` to the path from `x` to `y`,
+  instead of as a variable named `x:w`. The variance, covariances, and
+  intercept of the product and of a moderator that nothing predicts are
+  not drawn. Use `moderators = FALSE` for the old drawing. Models
+  without such products are drawn as before.
+
 ### New features
 
+- [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
+  draws moderators (see Breaking changes). The second variable of a
+  product is its moderator, and `moderators = "x"` names another.
+  Moderators go where their arrows cross the fewest paths. The arrows
+  follow their paths when variables are moved,
+  [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
+  changes them by id (`"y ~ x:w"`) or with the keywords `"moderations"`
+  and `"moderation labels"`, and omitting a moderator’s own path
+  (`omit(dg, "y ~ w")`) makes a conceptual diagram.
+- [`connect()`](https://wjschne.github.io/ggdiagram/reference/connect.md)
+  can start or end on a line: a segment, path, Bézier curve, or arc,
+  such as another connector. New `from_position` and `to_position` set
+  where along it, from 0 to 1 (the middle by default). For example,
+  `connect(moderator, connect(x, y), to_position = 0.6)`.
 - [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
   draws residuals in more ways. `residuals = "arrow"` draws a short
   arrow from each residual variance, and `"ram"`, `"lisrel"`, and

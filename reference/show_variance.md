@@ -53,7 +53,8 @@ the general factor and a share from what is unique to its own factor.
 Each share has the `fill` of the variable it came from, and what is left
 keeps the variable's own `fill`. The colors follow the variables: a
 later `restyle(dg, "visual", fill = "gold")` changes the shares of
-`visual` everywhere.
+`visual` everywhere. A product drawn as a moderator's arrow has no node,
+so its share is dark gray.
 
 When variables with no predictors (or residuals) are correlated, part of
 the explained variance belongs to no one source. It is drawn as one

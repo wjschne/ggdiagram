@@ -25,6 +25,8 @@ connect(
   arc_bend = NULL,
   from_offset = NULL,
   to_offset = NULL,
+  from_position = NULL,
+  to_position = NULL,
   route = c("straight", "hv", "vh", "hvh", "vhv"),
   vertex_radius = numeric(0),
   alpha = numeric(0),
@@ -58,6 +60,8 @@ connect_elbow(
   arc_bend = NULL,
   from_offset = NULL,
   to_offset = NULL,
+  from_position = NULL,
+  to_position = NULL,
   route = "hv",
   vertex_radius = numeric(0),
   alpha = numeric(0),
@@ -126,6 +130,16 @@ connect_elbow(
   If specified, arrow will be a bezier curve. The `to_offset` is a point
   (ob_point or ob_polar) that is added to `to` to act as a control point
   in the bezier curve.
+
+- from_position, to_position:
+
+  Where the connector meets `from` or `to` when it is a segment, path,
+  Bézier curve, or arc (e.g., another connector): a number from 0 (its
+  start) to 1 (its end), or one for each. The default is the middle
+  (0.5), except that an arc, which has a center, is met at the edge of
+  its circle unless a position is given. An arrow to another arrow shows
+  moderation, for example. The connector does not follow the line if it
+  is moved later.
 
 - route:
 
@@ -275,6 +289,7 @@ classes:
 
 - `from`:
   [`ob_arc`](https://wjschne.github.io/ggdiagram/reference/ob_arc.md),
+  [`ob_bezier`](https://wjschne.github.io/ggdiagram/reference/ob_bezier.md),
   [`ob_block_arrow`](https://wjschne.github.io/ggdiagram/reference/ob_block_arrow.md),
   [`ob_brace`](https://wjschne.github.io/ggdiagram/reference/ob_brace.md),
   [`ob_callout`](https://wjschne.github.io/ggdiagram/reference/ob_callout.md),
@@ -288,17 +303,20 @@ classes:
   [`ob_label`](https://wjschne.github.io/ggdiagram/reference/ob_label.md),
   [`ob_line`](https://wjschne.github.io/ggdiagram/reference/ob_line.md),
   [`ob_ngon`](https://wjschne.github.io/ggdiagram/reference/ob_ngon.md),
+  [`ob_path`](https://wjschne.github.io/ggdiagram/reference/ob_path.md),
   [`ob_point`](https://wjschne.github.io/ggdiagram/reference/ob_point.md),
   [`ob_polar`](https://wjschne.github.io/ggdiagram/reference/ob_point.md),
   [`ob_polygon`](https://wjschne.github.io/ggdiagram/reference/ob_polygon.md),
   [`ob_rectangle`](https://wjschne.github.io/ggdiagram/reference/ob_rectangle.md),
   [`ob_reuleaux`](https://wjschne.github.io/ggdiagram/reference/ob_reuleaux.md),
+  [`ob_segment`](https://wjschne.github.io/ggdiagram/reference/ob_segment.md),
   [`ob_shape_list`](https://wjschne.github.io/ggdiagram/reference/ob_shape_list.md),
   [`ob_star`](https://wjschne.github.io/ggdiagram/reference/ob_star.md),
   [`ob_trapezoid`](https://wjschne.github.io/ggdiagram/reference/ob_trapezoid.md)
 
 - `to`:
   [`ob_arc`](https://wjschne.github.io/ggdiagram/reference/ob_arc.md),
+  [`ob_bezier`](https://wjschne.github.io/ggdiagram/reference/ob_bezier.md),
   [`ob_block_arrow`](https://wjschne.github.io/ggdiagram/reference/ob_block_arrow.md),
   [`ob_brace`](https://wjschne.github.io/ggdiagram/reference/ob_brace.md),
   [`ob_callout`](https://wjschne.github.io/ggdiagram/reference/ob_callout.md),
@@ -312,11 +330,13 @@ classes:
   [`ob_label`](https://wjschne.github.io/ggdiagram/reference/ob_label.md),
   [`ob_line`](https://wjschne.github.io/ggdiagram/reference/ob_line.md),
   [`ob_ngon`](https://wjschne.github.io/ggdiagram/reference/ob_ngon.md),
+  [`ob_path`](https://wjschne.github.io/ggdiagram/reference/ob_path.md),
   [`ob_point`](https://wjschne.github.io/ggdiagram/reference/ob_point.md),
   [`ob_polar`](https://wjschne.github.io/ggdiagram/reference/ob_point.md),
   [`ob_polygon`](https://wjschne.github.io/ggdiagram/reference/ob_polygon.md),
   [`ob_rectangle`](https://wjschne.github.io/ggdiagram/reference/ob_rectangle.md),
   [`ob_reuleaux`](https://wjschne.github.io/ggdiagram/reference/ob_reuleaux.md),
+  [`ob_segment`](https://wjschne.github.io/ggdiagram/reference/ob_segment.md),
   [`ob_star`](https://wjschne.github.io/ggdiagram/reference/ob_star.md),
   [`ob_trapezoid`](https://wjschne.github.io/ggdiagram/reference/ob_trapezoid.md)
 
@@ -378,4 +398,11 @@ ggdiagram() +
   connect(start, step) +
   connect_elbow(step, done) +
   connect(done, end, route = "vhv", vertex_radius = 0.2)
+
+# An arrow that ends on another arrow
+effect <- connect(c1, c2)
+moderator <- ob_circle(ob_point(2, 3), label = "M")
+ggdiagram() +
+  c1 + c2 + moderator + effect +
+  connect(moderator, effect, to_position = 0.5, resect = 1)
 ```

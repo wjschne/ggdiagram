@@ -32,7 +32,8 @@ Connectors:
   variable.
 
 - `paths_to(x)`, `paths_from(x)`: the loadings, regressions, and paths
-  from error nodes that point to or start at `x`.
+  from error nodes that point to or start at `x`. The arrows of a
+  moderator `x` start at it, but point to a path, not to a variable.
 
 - `covariances_of(x)`: the covariances of `x` (not their variances).
 
