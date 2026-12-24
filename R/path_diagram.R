@@ -930,12 +930,9 @@ path_variable_roles <- function(x) {
 #' dg@latent["visual"]@fill <- "gray90"
 #' ggdiagram(font_size = 14) + dg
 #'
-#' # moderated mediation: w points at the path from x to m
-#' ggdiagram(font_size = 14) +
-#'   ob_path_diagram("m ~ x + w + x:w\ny ~ m", residuals = "none")
-#'
-#' # a model written as standardized syntax
-#' ob_path_diagram("visual =~ .7*x1 + .8*x2 + .6*x3")
+#' # a model written as standardized syntax, in which w moderates the path
+#' # from x to y
+#' ob_path_diagram("y ~ .4*x + .3*w + .2*x:w")
 ob_path_diagram <- S7::new_class(
   name = "ob_path_diagram",
   package = "ggdiagram",
