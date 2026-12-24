@@ -24,7 +24,8 @@ colors.}
 the diagram, with its shares in \verb{@shares}: a tibble with a row
 for each share, and columns \code{id} (the variable), \code{part} (\code{"explained"},
 \code{"source"}, \code{"shared"}, or \code{"residual"}), \code{source} (where a \code{"source"}
-part came from), and \code{share}. The shares of a variable sum to 1.
+part came from), and \code{share}. The shares of a variable sum to 1. A
+diagram with several groups also has a column \code{group}.
 }
 \description{
 Divides the variables of a path diagram made by \code{\link[=ob_path_diagram]{ob_path_diagram()}} into

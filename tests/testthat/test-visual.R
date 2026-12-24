@@ -616,6 +616,22 @@ test_that("residuals are drawn in different styles", {
   )
 })
 
+test_that("groups have diagrams of their own", {
+  skip_if_not_installed("lavaan")
+  # a table with estimates, so that nothing is fitted
+  pt <- data.frame(
+    lhs = c("F", "F", "F", "a", "b", "c"),
+    op = rep(c("=~", "~~"), each = 3),
+    rhs = c("a", "b", "c", "a", "b", "c"),
+    group = rep(c("one", "two"), each = 6),
+    label = rep(c("p", "", "", "", "", ""), 2),
+    est = c(.8, .7, .6, .36, .51, .64, .8, .5, .4, .36, .75, .84)
+  )
+  p <- \(...) ggdiagram(font_size = 12) + restyle(ob_path_diagram(pt, estimates = "est", ...), "equal", color = "red")
+  vis("path groups", p())
+  vis("path groups combined", p(groups = "combined"))
+})
+
 test_that("moderators point at paths", {
   skip_if_not_installed("lavaan")
   p <- \(m, ...) ggdiagram(font_size = 13) + ob_path_diagram(m, ...)

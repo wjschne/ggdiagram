@@ -47,7 +47,8 @@
 #' @returns the diagram, with its shares in `@shares`: a tibble with a row
 #'   for each share, and columns `id` (the variable), `part` (`"explained"`,
 #'   `"source"`, `"shared"`, or `"residual"`), `source` (where a `"source"`
-#'   part came from), and `share`. The shares of a variable sum to 1.
+#'   part came from), and `share`. The shares of a variable sum to 1. A
+#'   diagram with several groups also has a column `group`.
 #' @seealso [ob_path_diagram()], [restyle()]
 #' @export
 #' @examples
@@ -82,6 +83,15 @@ show_variance <- function(x, by = c("r2", "origin", "none"), fill = NULL) {
   }
   if (!is.null(fill) && !is.character(fill)) {
     cli::cli_abort("{.arg fill} must be a vector of colors, not {.obj_type_friendly {fill}}.")
+  }
+  if (length(x@groups) > 0) {
+    x@groups <- lapply(x@groups, show_variance, by = by, fill = fill)
+    x@shares <- if (by == "none") {
+      data.frame()
+    } else {
+      purrr::list_rbind(lapply(x@groups, \(d) d@shares), names_to = "group")
+    }
+    return(x)
   }
   if (by == "none") {
     x@shares <- data.frame()
@@ -127,6 +137,7 @@ path_standardized <- function(x, call = rlang::caller_env()) {
     cli::cli_abort(
       c(
         "The model of {.arg x} has no standardized estimates.",
+        i = if ("across" %in% names(pt)) "A diagram that combines several groups has no one number for each variable. Use {.code groups = \"separate\"}.",
         i = "Make the diagram from a fitted model, or from syntax with standardized coefficients (e.g., {.code \"visual =~ .7*x1 + .8*x2\"})."
       ),
       call = call

@@ -116,6 +116,17 @@ A connector meets a line at a fraction of its length, given by
 labels, CLASS-5). It is not tied to the line, which can be moved without it.
 Decided 2026-12-24.
 
+A path diagram of a model with several groups holds a whole diagram for each
+group in `@groups`; its own parts are those of the first group, with every
+parameter that any group has. A function that changes a diagram works in each
+group through `path_in_groups()`: parts are chosen from the diagram's own
+(`path_select()`), and those that a group does not have are skipped there.
+Functions that change the look of parts, or remove them, take `group`;
+functions that move variables do not, because the groups share one layout.
+The facets' variable is always `.group`, which no layer's data has otherwise.
+*Why:* each group's numbers come from its own table, so none is copied from
+another group. Decided 2026-12-24.
+
 How `ob_path_diagram()` draws residuals is a style object
 (`residual_style()`), given to its `residuals` argument as an object or by
 the name of a style as it is, as marks are for lines. New choices about

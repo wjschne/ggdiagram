@@ -321,6 +321,7 @@ path_partable <- function(model, call = rlang::caller_env()) {
       }
     }
   }
+  # (ob_path_diagram() makes a diagram for each group)
   if ("group" %in% names(pt) && length(setdiff(unique(pt$group), 0)) > 1) {
     cli::cli_abort(
       c(
@@ -346,6 +347,7 @@ path_partable <- function(model, call = rlang::caller_env()) {
   pt <- pt[pt$op %in% c("=~", "~", "~~"), , drop = FALSE]
   # intercepts are kept apart, so that they do not enter the layout
   attr(pt, "intercepts") <- intercepts
+  attr(pt, "shared") <- NULL
   if (nrow(pt) == 0) {
     cli::cli_abort(
       "{.arg model} has no loadings ({.code =~}), regressions ({.code ~}), or covariances ({.code ~~}) to draw.",
@@ -491,7 +493,10 @@ path_ranks <- function(vars, edges, call = rlang::caller_env()) {
 #' @noRd
 path_primary_parents <- function(pt, vars) {
   ld <- pt[pt$op == "=~", , drop = FALSE]
-  size <- if ("std.all" %in% names(ld)) {
+  size <- if ("loading_size" %in% names(ld)) {
+    # (a model with several groups)
+    ld$loading_size
+  } else if ("std.all" %in% names(ld)) {
     abs(ld$std.all)
   } else if ("est" %in% names(ld)) {
     abs(ld$est)
@@ -618,8 +623,14 @@ path_node_setter <- function(part) {
   function(self, value) {
     old <- S7::prop(self, part)
     S7::prop(self, part) <- value
+    if (is.null(old) || is.null(value)) {
+      return(self)
+    }
+    if (length(S7::prop(self, "groups")) > 0) {
+      self <- path_pass_on(self, part, old, value)
+    }
     lay <- S7::prop(self, "layout")
-    if (is.null(old) || is.null(value) || nrow(lay) == 0) {
+    if (nrow(lay) == 0) {
       return(self)
     }
     k <- match(value@id, lay$id)
@@ -636,6 +647,20 @@ path_node_setter <- function(part) {
   }
 }
 
+
+# Setting any other part (e.g., `dg@paths@color <- "gray40"`) in a diagram
+# with several groups changes it in each group
+path_part_setter <- function(part) {
+  force(part)
+  function(self, value) {
+    old <- S7::prop(self, part)
+    S7::prop(self, part) <- value
+    if (!is.null(old) && !is.null(value) && length(S7::prop(self, "groups")) > 0) {
+      self <- path_pass_on(self, part, old, value)
+    }
+    self
+  }
+}
 
 #' Each variable's name, type, and role in the model
 #' @keywords internal
@@ -697,7 +722,7 @@ path_variable_roles <- function(x) {
 #' Intercepts (`~1`) are drawn as triangles labeled `1`, each with a path to
 #' its variable, beside the variable's variance (see `intercepts`).
 #'
-#' Lavaan models with several groups or levels, composites (`<~`), or feedback
+#' Lavaan models with several levels, composites (`<~`), or feedback
 #' loops are not supported yet. Thresholds (`|`) and defined parameters
 #' (`:=`) are not drawn.
 #'
@@ -726,6 +751,30 @@ path_variable_roles <- function(x) {
 #' if its first variable does not predict the same outcomes, or if it does
 #' anything else in the model than predict. So does a product computed in the
 #' data (e.g., a column `xw`).
+#'
+#' @section Several groups:
+#' A model fitted to several groups (e.g., `lavaan::cfa(model, data, group =
+#' "school")`) has a diagram for each group, all with the same layout, in
+#' facets. The variable of the facets is `.group`, so
+#' `+ ggplot2::facet_wrap(~.group, nrow = 1)` arranges them otherwise.
+#' With `groups = "combined"`, one diagram has the estimates of all the
+#' groups on each path (e.g., `.45 / .62`), or one number where they are the
+#' same. A dash stands for a group without the parameter.
+#'
+#' [restyle()], [omit()], [place()], and the other functions that change a
+#' diagram change it in every group. `restyle()`, [restyle_each()], and
+#' `omit()` take the names of groups in `group` to change only those (e.g.,
+#' `restyle(dg, "x4", fill = "gold", group = "Pasteur")`). The diagram of one
+#' group is `dg@groups[["Pasteur"]]`. The other properties of the diagram,
+#' such as `@paths`, show the first group, and a style set in them with `@`
+#' is set in every group.
+#'
+#' The keyword `"equal"` chooses the parameters held equal across the groups,
+#' `"fixed"` those fixed to the same value in all of them, and `"free"` the
+#' others (e.g., `restyle(dg, "free", color = "firebrick")`). `"equal
+#' labels"`, `"fixed labels"`, and `"free labels"` choose their labels.
+#' Parameters held equal are equal only before they are standardized, so use
+#' `estimates = "est"` to show that they are.
 #'
 #' @section Multilevel models:
 #' A model fitted with [lme4::lmer()] is drawn in the style of Curran and
@@ -872,6 +921,9 @@ path_variable_roles <- function(x) {
 #'   moderator), `FALSE` (each product is an observed variable), or the
 #'   names of variables that are moderators wherever they are in a product
 #'   (e.g., `"x"`). See the section Moderators.
+#' @param groups for a model with several groups: `"separate"` (the default)
+#'   for a diagram of each group, in facets, or `"combined"` for one diagram
+#'   with the estimates of every group. See the section Several groups.
 #' @returns An `ob_path_diagram` object, whose parts are the properties
 #'   below, each `NULL` if the model has none.
 #' @prop observed An [`ob_ellipse`] of the observed variables, with their
@@ -898,6 +950,8 @@ path_variable_roles <- function(x) {
 #'   `rank`, `order`, `x`, and `y`). Moved variables have no `rank` or
 #'   `order`.
 #' @prop data The lavaan parameter table the diagram was made from
+#' @prop groups A list of the diagrams of the groups, by name, for a model
+#'   with several groups; otherwise an empty list
 #' @prop variables A tibble with each variable's name (`id`), `type`
 #'   (`"observed"` or `"latent"`), and `role` (`"indicator"`,
 #'   `"factor"`, `"outcome"`, `"predictor"`, or `"other"`). A multilevel
@@ -945,16 +999,17 @@ ob_path_diagram <- S7::new_class(
       S7::class_any,
       setter = path_node_setter("latent")
     ),
-    errors = S7::class_any,
-    error_labels = S7::class_any,
-    corner_labels = S7::class_any,
+    errors = S7::new_property(S7::class_any, setter = path_part_setter("errors")),
+    error_labels = S7::new_property(S7::class_any, setter = path_part_setter("error_labels")),
+    corner_labels = S7::new_property(S7::class_any, setter = path_part_setter("corner_labels")),
     intercepts = S7::new_property(
       S7::class_any,
       setter = path_node_setter("intercepts")
     ),
-    paths = S7::class_any,
-    variances = S7::class_any,
-    covariances = S7::class_any,
+    paths = S7::new_property(S7::class_any, setter = path_part_setter("paths")),
+    variances = S7::new_property(S7::class_any, setter = path_part_setter("variances")),
+    covariances = S7::new_property(S7::class_any, setter = path_part_setter("covariances")),
+    groups = S7::class_list,
     layout = S7::class_data.frame,
     data = S7::class_data.frame,
     variables = S7::new_property(getter = function(self) {
@@ -1001,9 +1056,21 @@ ob_path_diagram <- S7::new_class(
     layer_spacing = NULL,
     error_sep = 0.75,
     error_spacing = NULL,
-    moderators = TRUE
+    moderators = TRUE,
+    groups = c("separate", "combined")
   ) {
     call <- rlang::current_env()
+    groups <- rlang::arg_match(groups, error_call = call)
+    # what the diagrams of a model's groups have in common, while each is made
+    shared <- attr(model, "shared")
+    if (is.null(shared)) {
+      tables <- path_group_tables(model, call = call)
+      if (!is.null(tables)) {
+        given <- setdiff(names(formals()), c("model", "groups"))
+        is_given <- vapply(given, \(a) !eval(call("missing", as.name(a)), call), logical(1))
+        return(path_grouped_diagram(tables, mget(given[is_given], call), groups))
+      }
+    }
     is_multilevel <- inherits(model, "merMod")
     given_sep <- list(
       node = if (!missing(node_sep)) node_sep,
@@ -1115,6 +1182,7 @@ ob_path_diagram <- S7::new_class(
         outward = m$outward,
         direction = "right",
         error_text = character(0),
+        groups = list(),
         error_sep = m$error_sep,
         error_spacing = m$error_spacing,
         error_where = m$error_where,
@@ -1127,6 +1195,12 @@ ob_path_diagram <- S7::new_class(
     }
     pt <- path_partable(model, call = call)
     est <- path_text(path_estimate_labels(pt, estimates, signif, call = call))
+    # the text that the layout has room for
+    room <- if (is.null(shared)) {
+      est
+    } else {
+      path_shared_text(shared, \(d) path_text(path_estimate_labels(path_partable(d), estimates, signif, call = call)))
+    }
     # Products drawn as moderator arrows are not variables of the diagram.
     # Moderators with no other place in the model go outside the paths, so
     # they are left out of the layout, and their variances and covariances
@@ -1140,6 +1214,7 @@ ob_path_diagram <- S7::new_class(
     if (any(gone)) {
       pt <- pt[!gone, , drop = FALSE]
       est <- est[!gone]
+      room <- room[!gone]
     }
     # the paths of the moderators outside the layout
     is_main <- pt$op == "~" & pt$rhs %in% outside
@@ -1148,6 +1223,7 @@ ob_path_diagram <- S7::new_class(
     if (any(is_main)) {
       pt <- pt[!is_main, , drop = FALSE]
       est <- est[!is_main]
+      room <- room[!is_main]
     }
     for (a in c("intercepts", "fixed_coefficients")) {
       attr(pt, a) <- attr(full, a)
@@ -1155,6 +1231,13 @@ ob_path_diagram <- S7::new_class(
     if (nrow(mods) > 0 && is.null(given_sep$layer) && is.null(given_spacing$layer) && !any(pt$op == "=~")) {
       layer_sep <- path_moderator_layer_sep
       layer_spacing <- layer_sep + path_observed_half + path_latent_half
+    }
+    if (isTRUE(shared$combined) && is.null(given_sep$layer) && is.null(given_spacing$layer) && !any(pt$op == "=~")) {
+      # paths that run along the text of their labels are longer by as much
+      # as the numbers of several groups are wider than one
+      wider <- max(0, path_text_size(room[pt$op == "~"])$width) - path_text_size(".00")$width
+      layer_sep <- layer_sep + max(0, wider)
+      layer_spacing <- layer_spacing + max(0, wider)
     }
     style <- path_settle_style(style, path_estimate_kind(pt, estimates))
     shows <- \(at) style@value != "none" && style@value_at %in% at
@@ -1226,7 +1309,7 @@ ob_path_diagram <- S7::new_class(
     # the largest models need a larger figure or smaller text.
     is_loading <- pt$op[pt$op %in% c("=~", "~")] == "=~"
     movable <- isTRUE(align_loadings) && any(is_loading)
-    sizes <- path_label_sizes(pt, est, plain)
+    sizes <- path_label_sizes(pt, room, plain)
     loading_position <- 0.5
     repeat {
       sizes$position <- ifelse(is_loading, loading_position, 0.5)
@@ -1342,6 +1425,7 @@ ob_path_diagram <- S7::new_class(
       layout = lay,
       data = full,
       recipes = list(),
+      groups = list(),
       alignments = list(),
       makers = list(path = path, variance = variance, covariance = covariance),
       outward = outward,
@@ -2615,6 +2699,9 @@ S7::method(
   update_ggplot,
   list(ob_path_diagram, class_ggplot)
 ) <- function(object, plot, ...) {
+  if (length(object@groups) > 0) {
+    return(path_add_groups(object, plot))
+  }
   parts <- path_diagram_parts(object)
   on_paths <- any(vapply(object@recipes, \(r) !is.null(r$rider), logical(1)))
   for (nm in names(parts)) {
@@ -2658,6 +2745,9 @@ S7::method(print, ob_path_diagram) <- function(x, ...) {
     covariances = count(x@covariances)
   )
   cat(paste0("* ", names(parts), ": ", parts, "\n"), sep = "")
+  if (length(x@groups) > 0) {
+    cat("* groups: ", paste(names(x@groups), collapse = ", "), "\n", sep = "")
+  }
   cat("Add it to a plot with `ggdiagram() + x`.\n")
   invisible(x)
 }
@@ -2769,6 +2859,10 @@ S7::method(print, ob_path_diagram) <- function(x, ...) {
 #'     alone or with names, ids, and keywords in `c()`.
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> new settings, passed to
 #'   the function that makes each part, or set on the chosen variables
+#' @param group in a path diagram with several groups, the names of the groups
+#'   to change; `NULL` for all of them. There, the keywords `"equal"`,
+#'   `"fixed"`, and `"free"` (and `"equal labels"`, and so on) choose
+#'   parameters by how they differ across groups (see [ob_path_diagram()]).
 #' @returns the diagram, with the chosen parts rebuilt
 #' @seealso [ob_path_diagram()]
 #' @export
@@ -2801,7 +2895,7 @@ S7::method(print, ob_path_diagram) <- function(x, ...) {
 #' # labels: bold names
 #' dg <- restyle(dg, "latent labels", fontface = "bold")
 #' ggdiagram(font_size = 14) + dg
-restyle <- function(x, id, ...) {
+restyle <- function(x, id, ..., group = NULL) {
   is_graph <- S7::S7_inherits(x, ob_graph)
   if (!is_graph && !S7::S7_inherits(x, ob_path_diagram)) {
     cli::cli_abort(
@@ -2817,11 +2911,18 @@ restyle <- function(x, id, ...) {
   settings <- lapply(settings, \(v) {
     if (S7::S7_inherits(v, class_color)) c(v@color) else v
   })
+  call <- rlang::current_env()
+  id <- rlang::enquo(id)
   if (is_graph) {
-    return(graph_restyle(x, rlang::enquo(id), settings, call = rlang::current_env()))
+    if (!is.null(group)) {
+      cli::cli_abort("{.arg group} is only for diagrams made by {.fn ob_path_diagram}.")
+    }
+    return(graph_restyle(x, id, settings, call = call))
   }
-  chosen <- path_select(x, rlang::enquo(id), nodes = TRUE)
-  path_deferred(x, \(x) path_restyle_chosen(x, chosen, settings))
+  path_in_groups(x, group = group, call = call, f = \(x) {
+    chosen <- path_select(x, id, nodes = TRUE, call = call)
+    path_deferred(x, \(x) path_restyle_chosen(x, chosen, settings, call = call), call = call)
+  })
 }
 
 #' Restyle parts already chosen (ids as path_select() gives them).
@@ -2831,6 +2932,7 @@ restyle <- function(x, id, ...) {
 #' @keywords internal
 #' @noRd
 path_restyle_chosen <- function(x, chosen, settings, style = list(), call = rlang::caller_env()) {
+  settings <- path_present_settings(settings, chosen)
   style <- style[setdiff(names(style), names(settings))]
   with_style <- function(takes) c(style[intersect(names(style), takes)], settings)
   is_label <- startsWith(chosen, path_label_mark) |
@@ -2929,6 +3031,9 @@ path_restyle_chosen <- function(x, chosen, settings, style = list(), call = rlan
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> settings, as in
 #'   [restyle()], using `.x`, `.y`, `.from`, and `.to` (e.g., `color =
 #'   .x@fill`)
+#' @param group in a diagram with several groups, the names of the groups to
+#'   change; `NULL` for all of them. In each group, `.x`, `.from`, and `.to`
+#'   are the parts of its own diagram.
 #' @returns the diagram, with the chosen parts rebuilt
 #' @seealso [restyle()], [path_selectors], and the
 #'   [Path Diagrams from lavaan Models](https://wjschne.github.io/ggdiagram/articles/lavaan-diagrams.html)
@@ -2949,7 +3054,7 @@ path_restyle_chosen <- function(x, chosen, settings, style = list(), call = rlan
 #'   restyle_each(factor_colors, c(.y, loadings_of(.y)), color = .x) |>
 #'   restyle_each("covariances", gradient = c(.from@color, .to@color))
 #' ggdiagram(font_size = 14) + dg
-restyle_each <- function(x, .over, id, ...) {
+restyle_each <- function(x, .over, id, ..., group = NULL) {
   call <- rlang::current_env()
   if (!S7::S7_inherits(x, ob_path_diagram)) {
     cli::cli_abort(
@@ -2963,9 +3068,9 @@ restyle_each <- function(x, .over, id, ...) {
   if (length(dots) > 0 && (is.null(names(dots)) || any(!nzchar(names(dots))))) {
     cli::cli_abort("Every setting in {.arg ...} must be named (e.g., {.code color = .x}).", call = call)
   }
-  items <- path_each_items(x, over_quo, call = call)
   # connectors are rebuilt once, after every item (path_deferred())
-  path_deferred(x, \(x) {
+  path_in_groups(x, group = group, call = call, f = \(x) path_deferred(x, \(x) {
+    items <- path_each_items(x, over_quo, call = call)
     for (i in seq_along(items$x)) {
       item <- items$x[[i]]
       y <- items$y[[i]]
@@ -2984,7 +3089,7 @@ restyle_each <- function(x, .over, id, ...) {
         }
         y
       } else {
-        mask <- c(pronouns, list(all_of = function(x) x), path_selector_mask(x))
+        mask <- c(pronouns, list(all_of = function(x) x), path_selector_mask(path_known$base %||% x))
         v <- tryCatch(rlang::eval_tidy(id_quo, data = mask), error = function(e) e)
         if (inherits(v, "error")) {
           cli::cli_abort(
@@ -3009,7 +3114,7 @@ restyle_each <- function(x, .over, id, ...) {
       x <- path_restyle_chosen(x, chosen, settings, style = style, call = call)
     }
     x
-  }, call = call)
+  }, call = call))
 }
 
 #' The items of restyle_each()'s `.over`, as a list of `x` (the items) and
@@ -3017,7 +3122,7 @@ restyle_each <- function(x, .over, id, ...) {
 #' @keywords internal
 #' @noRd
 path_each_items <- function(x, quo, call) {
-  value <- path_eval_names(quo, x)
+  value <- path_eval_names(quo, path_known$base %||% x)
   if (is.null(value) || (is.character(value) && is.null(names(value)) && !S7::S7_inherits(value))) {
     chosen <- path_select(x, quo, nodes = TRUE, call = call)
     is_label <- startsWith(chosen, path_label_mark) |
@@ -3605,6 +3710,8 @@ path_restyle_nodes <- function(x, ids, settings, call = rlang::caller_env()) {
 #'   `"observed variances"`, `"covariances"`, or `"error labels"`,
 #'   [path_selectors] (e.g., `covariances_of("visual")`), or a
 #'   <[`tidy-select`][dplyr::dplyr_tidy_select]> selection of the `id`s
+#' @param group in a diagram with several groups, the names of the groups to
+#'   change; `NULL` for all of them
 #' @returns the diagram, without the chosen parts
 #' @seealso [restyle()] to change parts instead
 #' @export
@@ -3622,8 +3729,11 @@ path_restyle_nodes <- function(x, ids, settings, call = rlang::caller_env()) {
 #' # all variances of the latent variables
 #' dg <- omit(dg, "latent variances")
 #' ggdiagram(font_size = 14) + dg
-omit <- function(x, id) {
+omit <- function(x, id, group = NULL) {
   if (S7::S7_inherits(x, ob_graph)) {
+    if (!is.null(group)) {
+      cli::cli_abort("{.arg group} is only for diagrams made by {.fn ob_path_diagram}.")
+    }
     return(graph_omit(x, rlang::enquo(id), call = rlang::current_env()))
   }
   if (!S7::S7_inherits(x, ob_path_diagram)) {
@@ -3631,7 +3741,17 @@ omit <- function(x, id) {
       "{.arg x} must be a diagram made by {.fn ob_path_diagram} or {.fn ob_graph}, not {.obj_type_friendly {x}}."
     )
   }
-  chosen <- path_select(x, rlang::enquo(id), omitting = TRUE)
+  call <- rlang::current_env()
+  id <- rlang::enquo(id)
+  path_in_groups(x, group = group, removes = TRUE, call = call, f = \(x) {
+    path_omit(x, path_select(x, id, omitting = TRUE, call = call))
+  })
+}
+
+#' Remove parts already chosen (ids as path_select() gives them)
+#' @keywords internal
+#' @noRd
+path_omit <- function(x, chosen) {
   # residual variances beside error nodes: the labels go, the nodes stay
   is_error_label <- startsWith(chosen, path_error_label_mark)
   if (any(is_error_label)) {
@@ -4095,6 +4215,21 @@ path_select <- function(
   omitting = FALSE,
   call = rlang::caller_env()
 ) {
+  # in one of several groups, parts are chosen from those of all the groups
+  # (path_in_groups()), and those that the group does not have are left out
+  base <- path_known$base
+  if (is.null(base)) {
+    return(path_select_parts(x, quo, nodes, omitting, call))
+  }
+  all <- path_select_parts(base, quo, nodes, omitting, call)
+  chosen <- all[all %in% path_present(x)]
+  if (length(chosen) < length(all)) {
+    attr(chosen, "all") <- all
+  }
+  chosen
+}
+
+path_select_parts <- function(x, quo, nodes, omitting, call) {
   ids <- names(x@recipes)
   expr <- rlang::quo_get_expr(quo)
   if (rlang::quo_is_missing(quo)) {
@@ -4173,7 +4308,24 @@ path_connector_keywords <- function(x) {
     "latent variances" = names(recipes)[roles == "variance" & first_var %in% latent],
     "observed variances" = names(recipes)[roles == "variance" & !(first_var %in% latent)],
     covariances = names(recipes)[roles == "covariance"]
-  )
+  ) |>
+    c(path_across_keywords(x))
+}
+
+#' The connectors of parameters held `"equal"` across groups, `"fixed"` in
+#' all of them, or `"free"`, in a model with several groups
+#' @keywords internal
+#' @noRd
+path_across_keywords <- function(x) {
+  pt <- x@data
+  if (is.null(pt$across)) {
+    return(list())
+  }
+  ints <- attr(pt, "intercepts")
+  id <- c(paste(pt$lhs, pt$op, pt$rhs), paste(ints$lhs, "~1", recycle0 = TRUE))
+  across <- c(pt$across, ints$across)
+  keys <- c("equal", "fixed", "free")
+  lapply(stats::setNames(keys, keys), \(k) intersect(names(x@recipes), id[across == k]))
 }
 
 #' The ids that restyle() changes: ids as given, or the ids that keywords
@@ -4214,6 +4366,15 @@ path_restyle_ids <- function(
       "covariance labels" = lab(keywords$covariances),
       "error labels" = paste0(path_error_label_mark, error_lab, recycle0 = TRUE)
     )
+    for (k in intersect(c("equal", "fixed", "free"), names(keywords))) {
+      # (with the residual variances beside error nodes)
+      v <- substring(error_lab, 3)
+      own <- x@data$across[match(paste(v, "~~", v), paste(x@data$lhs, x@data$op, x@data$rhs))]
+      label_keywords[[paste(k, "labels")]] <- c(
+        lab(keywords[[k]]),
+        paste0(path_error_label_mark, error_lab[own %in% k], recycle0 = TRUE)
+      )
+    }
     label_ids <- unique(unlist(label_keywords, use.names = FALSE))
     keywords <- c(keywords, list(
       latent = node_ids$latent,
@@ -4544,6 +4705,19 @@ path_set_nodes <- function(x, moved) {
       nodes[v] <- moved[[v]]
     }
     x@nodes <- nodes
+    return(x)
+  }
+  if (length(x@groups) > 0) {
+    # each group's own nodes move as far as those of the whole diagram
+    groups <- lapply(x@groups, \(d) {
+      here <- intersect(names(moved), d@layout$id)
+      path_set_nodes(d, lapply(stats::setNames(here, here), \(v) {
+        nudge(path_whole_node(d, v), moved[[v]]@center - path_whole_node(x, v)@center)
+      }))
+    })
+    x@groups <- list()
+    x <- path_set_nodes(x, moved)
+    x@groups <- groups
     return(x)
   }
   lay <- x@layout
@@ -5088,7 +5262,16 @@ align_labels <- function(x, id = "paths", position = 0.5, value = NULL) {
   # the default ("paths") is used explicitly, because capturing a missing
   # argument does not give its default
   id_quo <- if (missing(id)) rlang::quo("paths") else rlang::enquo(id)
-  chosen <- path_select(x, id_quo, call = rlang::current_env())
+  call <- rlang::current_env()
+  path_in_groups(x, call = call, f = \(x) {
+    path_align_chosen(x, path_select(x, id_quo, call = call), position, value, remove, call)
+  })
+}
+
+path_align_chosen <- function(x, chosen, position, value, remove, call) {
+  if (length(chosen) == 0) {
+    return(x)
+  }
   roles <- vapply(x@recipes[chosen], \(r) r$role, character(1))
   # moderators' arrows end on paths, not in a layer, so keywords such as
   # "paths" leave them out
@@ -5102,7 +5285,8 @@ align_labels <- function(x, id = "paths", position = 0.5, value = NULL) {
       c(
         "{.arg id} must choose paths, not {.val {not_path}}.",
         i = "Labels of variances, covariances, and moderators' arrows cannot be aligned."
-      )
+      ),
+      call = call
     )
   }
   # a path aligned again keeps only its latest alignment
@@ -5115,13 +5299,13 @@ align_labels <- function(x, id = "paths", position = 0.5, value = NULL) {
     # redraw the paths, which puts their labels back where ob_path_diagram()
     # puts them, and keep the other alignments
     x@alignments <- kept
-    return(path_rebuild(x, chosen, call = rlang::current_env()))
+    return(path_rebuild(x, chosen, call = call))
   }
   x@alignments <- c(
     kept,
     list(list(ids = chosen, position = position %||% 0.5, value = value))
   )
-  path_realign(x, warn_last = TRUE, call = rlang::current_env())
+  path_realign(x, warn_last = TRUE, call = call)
 }
 
 #' Apply the diagram's label alignments, in the order they were given
@@ -5352,5 +5536,8 @@ S7::method(str, ob_path_diagram) <- function(object, ...) {
   }
   cat(" @ layout      : ", nrow(object@layout), " variables\n", sep = "")
   cat(" @ data        : ", nrow(object@data), " parameters\n", sep = "")
+  if (length(object@groups) > 0) {
+    cat(" @ groups      : ", paste(names(object@groups), collapse = ", "), "\n", sep = "")
+  }
   invisible(object)
 }

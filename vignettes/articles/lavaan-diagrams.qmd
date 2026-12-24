@@ -315,6 +315,47 @@ ggdiagram(font_family = my_font, font_size = 14) +
   nudge(1, 0, id = "size")
 ```
 
+## Models with several groups
+
+A model fitted to several groups has a diagram for each group, all with the same layout. Here the loadings are held equal across two schools (metric invariance), and the keyword `"free"` colors everything that can differ between them:
+
+```{r}
+#| label: fig-groups
+#| fig-cap: A model with equal loadings in two schools, with free parameters in color
+#| fig-alt: Side-by-side diagrams for the Pasteur and Grant-White schools, each with two correlated factors and three indicators apiece. The loadings are black and the same in both schools. The variances and the covariance are red and differ.
+#| fig-width: 10
+#| fig-height: 4.5
+fit_schools <- cfa(
+  "
+  visual =~ x1 + x2 + x3
+  speed  =~ x7 + x8 + x9
+  ",
+  data = HolzingerSwineford1939,
+  group = "school",
+  group.equal = "loadings"
+)
+
+ggdiagram(font_family = my_font, font_size = 13) +
+  (ob_path_diagram(fit_schools, estimates = "est") |>
+    restyle("free", color = "#A41E35"))
+```
+
+The estimates are unstandardized, because loadings held equal are no longer equal once they are standardized. The keyword `"equal"` chooses parameters held equal, and `"fixed"` those fixed to the same value in every group.
+
+With `groups = "combined"`, one diagram has the estimates of both schools, in the order of the groups, or one number where they are the same:
+
+```{r}
+#| label: fig-groups-combined
+#| fig-cap: The estimates of two schools in one diagram
+#| fig-alt: Two correlated factors with three indicators apiece. Each loading has one number. The variances and the covariance have two, divided by a slash.
+#| fig-height: 5
+ggdiagram(font_family = my_font, font_size = 13) +
+  (ob_path_diagram(fit_schools, estimates = "est", groups = "combined") |>
+    restyle("free", color = "#A41E35"))
+```
+
+`restyle()`, `place()`, `omit()`, and the other functions below change every group. To restyle or omit parts in some groups only, name them, as in `restyle(dg, "x1", fill = "gray90", group = "Pasteur")`. The diagram of one group is `dg@groups[["Pasteur"]]`, and `facet_wrap(~.group, nrow = 2)` arranges the groups in another way.
+
 ## Models written as syntax
 
 `ob_path_diagram()` also takes lavaan model syntax, so you can draw a model before (or without) fitting it. Without coefficients, the paths are labeled with the names of their parameters, if the syntax names them, and are otherwise unlabeled. If every loading, regression, and covariance has a coefficient from −1 to 1, the coefficients are taken as standardized, and the model is completed with `model_complete()` from the [simstandard](https://wjschne.github.io/simstandard/) package, which adds the residual variances that make them so.
@@ -962,6 +1003,6 @@ Changes made with `@` are not kept when parts are redrawn (e.g., by `place()`), 
 
 # Current limits
 
-`ob_path_diagram()` draws lavaan models with one group and one level, and lme4 models with one grouping variable and one set of random effects. With three or more random slopes, the covariances of the random effects crowd each other; `omit()` can remove some of them. It stops with a clear message for models with several groups or levels, composites (`<~`), or feedback loops, and it does not draw thresholds or defined parameters. Intercepts are drawn when they are written in the model syntax (or with `intercepts = TRUE`).
+`ob_path_diagram()` draws lavaan models with one level, and lme4 models with one grouping variable and one set of random effects. With three or more random slopes, the covariances of the random effects crowd each other; `omit()` can remove some of them. It stops with a clear message for lavaan models with several levels, composites (`<~`), or feedback loops, and it does not draw thresholds or defined parameters. Intercepts are drawn when they are written in the model syntax (or with `intercepts = TRUE`).
 
 In large models, labels of neighboring paths can crowd each other. More room (`node_sep` and `layer_sep`), labels lined up farther along their paths (`align_labels()`), a larger figure, or smaller text can help. Very short paths get smaller arrowheads so that they are still drawn; to change the size of all arrowheads, use `set_default_arrowhead_length()`.

@@ -28,7 +28,8 @@ ob_path_diagram(
   layer_spacing = NULL,
   error_sep = 0.75,
   error_spacing = NULL,
-  moderators = TRUE
+  moderators = TRUE,
+  groups = c("separate", "combined")
 )
 }
 \arguments{
@@ -155,6 +156,10 @@ error node's side and distance are set with \code{\link[=restyle]{restyle()}} (e
 moderator), \code{FALSE} (each product is an observed variable), or the
 names of variables that are moderators wherever they are in a product
 (e.g., \code{"x"}). See the section Moderators.}
+
+\item{groups}{for a model with several groups: \code{"separate"} (the default)
+for a diagram of each group, in facets, or \code{"combined"} for one diagram
+with the estimates of every group. See the section Several groups.}
 }
 \value{
 An \code{ob_path_diagram} object, whose parts are the properties
@@ -186,7 +191,7 @@ load on it most, and each indicator group stays together.
 Intercepts (\code{~1}) are drawn as triangles labeled \code{1}, each with a path to
 its variable, beside the variable's variance (see \code{intercepts}).
 
-Lavaan models with several groups or levels, composites (\verb{<~}), or feedback
+Lavaan models with several levels, composites (\verb{<~}), or feedback
 loops are not supported yet. Thresholds (\code{|}) and defined parameters
 (\verb{:=}) are not drawn.
 }
@@ -216,6 +221,30 @@ A product stays an ordinary variable if it has three or more variables,
 if its first variable does not predict the same outcomes, or if it does
 anything else in the model than predict. So does a product computed in the
 data (e.g., a column \code{xw}).
+}
+
+\section{Several groups}{
+
+A model fitted to several groups (e.g., \code{lavaan::cfa(model, data, group = "school")}) has a diagram for each group, all with the same layout, in
+facets. The variable of the facets is \code{.group}, so
+\code{+ ggplot2::facet_wrap(~.group, nrow = 1)} arranges them otherwise.
+With \code{groups = "combined"}, one diagram has the estimates of all the
+groups on each path (e.g., \code{.45 / .62}), or one number where they are the
+same. A dash stands for a group without the parameter.
+
+\code{\link[=restyle]{restyle()}}, \code{\link[=omit]{omit()}}, \code{\link[=place]{place()}}, and the other functions that change a
+diagram change it in every group. \code{restyle()}, \code{\link[=restyle_each]{restyle_each()}}, and
+\code{omit()} take the names of groups in \code{group} to change only those (e.g.,
+\code{restyle(dg, "x4", fill = "gold", group = "Pasteur")}). The diagram of one
+group is \code{dg@groups[["Pasteur"]]}. The other properties of the diagram,
+such as \verb{@paths}, show the first group, and a style set in them with \code{@}
+is set in every group.
+
+The keyword \code{"equal"} chooses the parameters held equal across the groups,
+\code{"fixed"} those fixed to the same value in all of them, and \code{"free"} the
+others (e.g., \code{restyle(dg, "free", color = "firebrick")}). \code{"equal labels"}, \code{"fixed labels"}, and \code{"free labels"} choose their labels.
+Parameters held equal are equal only before they are standardized, so use
+\code{estimates = "est"} to show that they are.
 }
 
 \section{Multilevel models}{
@@ -320,6 +349,9 @@ nodes, and intercepts, with \code{id}s in lavaan syntax (e.g., \code{"visual =~ 
 \code{order}.}
 
 \item{\code{@data}}{The lavaan parameter table the diagram was made from}
+
+\item{\code{@groups}}{A list of the diagrams of the groups, by name, for a model
+with several groups; otherwise an empty list}
 
 \item{\code{@variables}}{A tibble with each variable's name (\code{id}), \code{type}
 (\code{"observed"} or \code{"latent"}), and \code{role} (\code{"indicator"},

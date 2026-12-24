@@ -4,7 +4,7 @@
 \alias{omit}
 \title{Remove parts of a path diagram}
 \usage{
-omit(x, id)
+omit(x, id, group = NULL)
 }
 \arguments{
 \item{x}{a diagram made by \code{\link[=ob_path_diagram]{ob_path_diagram()}} or \code{\link[=ob_graph]{ob_graph()}} (where
@@ -15,6 +15,9 @@ removing a node removes its arrows, too)}
 \code{"observed variances"}, \code{"covariances"}, or \code{"error labels"},
 \link{path_selectors} (e.g., \code{covariances_of("visual")}), or a
 <\code{\link[dplyr:dplyr_tidy_select]{tidy-select}}> selection of the \code{id}s}
+
+\item{group}{in a diagram with several groups, the names of the groups to
+change; \code{NULL} for all of them}
 }
 \value{
 the diagram, without the chosen parts

@@ -4,7 +4,7 @@
 \alias{restyle_each}
 \title{Restyle a path diagram once for each item}
 \usage{
-restyle_each(x, .over, id, ...)
+restyle_each(x, .over, id, ..., group = NULL)
 }
 \arguments{
 \item{x}{a diagram made by \code{\link[=ob_path_diagram]{ob_path_diagram()}}}
@@ -17,6 +17,10 @@ and using \code{.x}, \code{.y}, \code{.from}, and \code{.to} (e.g., \code{loadin
 
 \item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> settings, as in
 \code{\link[=restyle]{restyle()}}, using \code{.x}, \code{.y}, \code{.from}, and \code{.to} (e.g., \code{color = .x@fill})}
+
+\item{group}{in a diagram with several groups, the names of the groups to
+change; \code{NULL} for all of them. In each group, \code{.x}, \code{.from}, and \code{.to}
+are the parts of its own diagram.}
 }
 \value{
 the diagram, with the chosen parts rebuilt

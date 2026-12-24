@@ -4,7 +4,7 @@
 \alias{restyle}
 \title{Change parts of a path diagram}
 \usage{
-restyle(x, id, ...)
+restyle(x, id, ..., group = NULL)
 }
 \arguments{
 \item{x}{a diagram made by \code{\link[=ob_path_diagram]{ob_path_diagram()}} or \code{\link[=ob_graph]{ob_graph()}}}
@@ -39,6 +39,11 @@ alone or with names, ids, and keywords in \code{c()}.
 
 \item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> new settings, passed to
 the function that makes each part, or set on the chosen variables}
+
+\item{group}{in a path diagram with several groups, the names of the groups
+to change; \code{NULL} for all of them. There, the keywords \code{"equal"},
+\code{"fixed"}, and \code{"free"} (and \code{"equal labels"}, and so on) choose
+parameters by how they differ across groups (see \code{\link[=ob_path_diagram]{ob_path_diagram()}}).}
 }
 \value{
 the diagram, with the chosen parts rebuilt
