@@ -80,8 +80,8 @@ has_style                      id; abstract; print()
          ├─ ob_circle, ob_ellipse, ob_rectangle, ob_arc
          ├─ ob_ngon ──► ob_intercept;  ob_reuleaux
          └─ ob_star, ob_trapezoid, ob_block_arrow, ob_cylinder, ob_cloud, ob_callout
-   ├─ ob_line, ob_segment, ob_brace, ob_function     (shape, not xy)
-has_style directly:  ob_label, ob_polygon, ob_path, ob_bezier
+   └─ ob_line, ob_segment, ob_brace, ob_function, ob_polygon, ob_path,
+      ob_bezier, ob_label                              (shape, not xy)
 Not has_style:       ob_group, ob_shape_list (a list), ob_path_diagram, ob_graph,
                      ob_latex, ob_style, the angles, and the class_* helpers
 ```
@@ -89,12 +89,14 @@ Not has_style:       ob_group, ob_shape_list (a list), ob_path_diagram, ob_graph
 - **`has_style`** is what makes something addable to a plot. Its
   `as.geom()` method (`style.R`) is the default; most shapes call it with
   `S7::super(x, has_style)` and add a label layer.
-- **`shape`** gives `[` by position or `id`, `unique()`, and `length()`.
+- **`shape`** gives `[` by position or `id`, `unique()`, and `length()`. Its
+  `[` and `unique()` rebuild an object from `@tibble` with `data2shape()`.
+  Classes that cannot be rebuilt that way (a polygon's points, a label's
+  text and center) define their own `[` and `unique()`; `unique_shapes()`
+  (`a_early.R`) is the shared `unique()` for them.
 - **`centerpoint`** is what lets a new shape with a center get `connect()`,
   `place()`, and `ob_variance()` with no methods of its own (CLASS-1). It
   stores `@center` and `@label`.
-- `ob_polygon`, `ob_path`, `ob_bezier`, and `ob_label` do not inherit from
-  `shape`, so each defines its own `[`.
 - `ob_shape_list` holds a mixed set of objects and subsets like one object
   (CLASS-5); `ob_group` is a different thing (see [Assemblies](#assemblies)).
 - Presets are not classes: `ob_wedge`, `ob_observed`, `ob_latent`,
@@ -428,9 +430,12 @@ upgrade. `ggdiagram` states minimums in `DESCRIPTION`.
 Recorded so a change does not make it worse; roughly in order of payoff.
 Items about rules go in CONVENTIONS' open-inconsistencies table instead.
 
-1. **Two shapes of hierarchy.** `ob_polygon`, `ob_path`, `ob_bezier`, and
-   `ob_label` inherit `has_style` directly, not `shape`, so each repeats `[`
-   and its support (`slice_styles()`, `data2shape()`).
+1. **`shape`'s `[` and `unique()` are written for shapes that a table can
+   rebuild.** `ob_polygon`, `ob_path`, `ob_bezier`, and `ob_label` inherit
+   `shape` (since 2026-12, for `length()` and `names<-`) but override both
+   methods, so a method added to `shape` that rebuilds from `@tibble` would
+   misbehave for them. Add such a method to the four classes too, or make
+   `data2shape()` handle them.
 2. **`helpers.R` (2,800 lines) and `path_diagram.R` (5,600 lines) are one
    file each.** `helpers.R` mixes argument handling, geom helpers, fast
    tibbles, and shape-specific code; `path_diagram.R` holds layout, the
@@ -447,9 +452,6 @@ Items about rules go in CONVENTIONS' open-inconsistencies table instead.
 5. **Draw-time grob surgery** (marks, waves, shades, label boxes) depends on
    the shape of ggarrow's and geomtextpath's grobs (see the dependency list).
    Each has a test by value; none is visible to a type checker.
-6. **A stray debug line.** `names<-.ggdiagram::has_style` (`a_early.R`)
-   begins with `print("hello")`, so assigning names prints "hello". Found
-   while writing this file; not fixed here.
 
 ## Testing
 

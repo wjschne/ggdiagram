@@ -227,7 +227,7 @@ ob_polygon_props <- list(
 #' @template properties
 ob_polygon <- S7::new_class(
   name = "ob_polygon",
-  parent = has_style,
+  parent = shape,
   package = "ggdiagram",
   properties = rlang::list2(
     !!!ob_polygon_props$primary,
@@ -385,6 +385,10 @@ S7::method(get_tibble, ob_polygon) <- function(x) {
     d <- dplyr::rename(d, radius = vertex_radius)
   }
   d
+}
+
+S7::method(unique, ob_polygon) <- function(x, incomparables = FALSE, ...) {
+  unique_shapes(x)
 }
 
 S7::method(`[`, ob_polygon) <- function(x, i, j) {

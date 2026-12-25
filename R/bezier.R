@@ -328,7 +328,7 @@ bz_props <- list(
 #' @template properties
 ob_bezier <- S7::new_class(
   name = "ob_bezier",
-  parent = has_style,
+  parent = shape,
   package = "ggdiagram",
   properties = rlang::list2(
     !!!bz_props$primary,
@@ -646,6 +646,10 @@ S7::method(as.geom, ob_bezier) <- function(x, ...) {
     gc <- list(gc, gl)
   }
   gc
+}
+
+S7::method(unique, ob_bezier) <- function(x, incomparables = FALSE, ...) {
+  unique_shapes(x)
 }
 
 S7::method(`[`, ob_bezier) <- function(x, i) {

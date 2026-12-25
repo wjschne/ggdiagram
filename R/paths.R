@@ -246,7 +246,7 @@ path_props <- list(
 #' @template properties
 ob_path <- S7::new_class(
   name = "ob_path",
-  parent = has_style,
+  parent = shape,
   package = "ggdiagram",
   properties = rlang::list2(
     !!!path_props$primary,
@@ -543,6 +543,10 @@ path_label_level <- function(x) {
   )
 }
 
+
+S7::method(unique, ob_path) <- function(x, incomparables = FALSE, ...) {
+  unique_shapes(x)
+}
 
 S7::method(`[`, ob_path) <- function(x, i) {
   i <- character_index(i, x@id)

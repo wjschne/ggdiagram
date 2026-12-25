@@ -990,3 +990,65 @@ test_that("shapes given only a fill have a black outline", {
     expect_true(all(is.na(d$colour)))
   }
 })
+
+# names<- ----
+test_that("names<- sets the ids and prints nothing", {
+  # a stray print("hello") ran on every assignment until 2026-12
+  c3 <- ob_circle(x = 1:3)
+  expect_silent(names(c3) <- c("a", "b", "c"))
+  expect_equal(c3@id, c("a", "b", "c"))
+  expect_equal(names(c3), c("a", "b", "c"))
+  expect_error(
+    names(c3) <- c("a", "b"),
+    "Can't assign a vector of names with length 2 to a shape with length 3"
+  )
+})
+
+# Polygons, paths, Bezier curves, and labels are shapes ----
+# They inherited has_style only until 2026-12, so length() was 1 for any
+# number of shapes, names<- failed for more than one, and unique() failed.
+tri <- ob_point(c(0, 1, 0), c(0, 0, 1))
+two_shapes <- list(
+  polygon = ob_polygon(list(tri, tri + ob_point(3, 0))),
+  path = ob_path(list(tri, tri + ob_point(3, 0))),
+  bezier = ob_bezier(list(tri, tri + ob_point(3, 0))),
+  label = ob_label(c("a", "b"))
+)
+
+test_that("polygons, paths, Bezier curves, and labels are shapes", {
+  for (nm in names(two_shapes)) {
+    o <- two_shapes[[nm]]
+    expect_true(S7::S7_inherits(o, shape), info = nm)
+    # length() counts shapes, not the object
+    expect_equal(length(o), 2L, info = nm)
+    expect_equal(length(o), o@length, info = nm)
+    names(o) <- c("first", "second")
+    expect_equal(o@id, c("first", "second"), info = nm)
+    expect_equal(o["second"]@id, "second", info = nm)
+  }
+})
+
+test_that("unique() drops repeated shapes and keeps different ones", {
+  # polygons, paths, and curves: a repeat is dropped, styles tell shapes apart
+  same <- list(tri, tri)
+  expect_equal(unique(ob_polygon(same))@length, 1)
+  expect_equal(unique(ob_path(same))@length, 1)
+  expect_equal(unique(ob_bezier(same))@length, 1)
+  p <- unique(ob_polygon(list(tri, tri, tri), color = c("red", "red", "blue")))
+  expect_equal(p@length, 2)
+  expect_equal(p@color, c("red", "blue"))
+  # the first of the repeats is kept, with its place in the order
+  p2 <- ob_polygon(list(tri, tri + ob_point(3, 0), tri))
+  expect_equal(unique(p2)@p[[2]]@x, tri@x + 3)
+  # polygons keep their labels
+  pl <- unique(ob_polygon(list(tri, tri, tri + ob_point(3, 0)), label = c("A", "A", "B")))
+  expect_equal(pl@label@label, c("A", "B"))
+  # labels keep their text (shapes' unique() once replaced it with the center)
+  expect_equal(unique(ob_label(c("a", "b", "a")))@label, c("a", "b"))
+  # the same text in two places is two labels
+  l <- unique(ob_label(c("a", "a"), center = ob_point(c(0, 1), c(0, 0))))
+  expect_equal(l@length, 2)
+  expect_equal(l@center@x, c(0, 1))
+  # one shape is returned as it is
+  expect_equal(unique(ob_label("a"))@label, "a")
+})

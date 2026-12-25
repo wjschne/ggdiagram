@@ -9,7 +9,6 @@ Last reviewed: 2026-12-03
 - [ ] Set the version by NEWS-4 in `dev/CONVENTIONS.md`, and change NEWS.md's heading to the version and date (NEWS-3).
 - [ ] Review `dev/CONVENTIONS.md` against the code, and decide or fix its open inconsistencies (every release).
 - [ ] Review `dev/ARCHITECTURE.md` against the code (every release): the layer and draw-time tables, the class hierarchy (check it against the loaded package), and the structural-debt list.
-- [ ] Remove the stray `print("hello")` in `names<-.ggdiagram::has_style` (`R/a_early.R`), found while writing `dev/ARCHITECTURE.md`, and add a test that assigning names prints nothing.
 - [ ] Run `R CMD check --as-cran` with the PDF manual (no `--no-manual`) and with `NOT_CRAN` unset, and the reverse-dependency checks in `revdep/`.
 - [ ] Keep CRAN's whole check under 10 minutes (TEST-4): tests over 0.5 s skip on CRAN, and no example takes over 5 s with `\donttest{}` run. win-builder's check time is the closest to CRAN's.
 - [ ] Run win-builder (R-devel), R-hub (`rhub.yaml`: Linux, Windows, macOS arm64), and the full GitHub check ("Run workflow" on `R-CMD-check.yaml`).
@@ -226,6 +225,8 @@ The articles rebuild the same structural equation model shapes with `redefault()
 - [x] `ob_star()`: an n-pointed star with outer and inner radius, built on the `ob_ngon` design (`centerpoint` parent, `n`, `radius`, `angle`, `vertex_radius`). Done 2026-12-09 in `R/star.R`: `inner_radius` (default the classic star, `radius * cos(360 / n) / cos(180 / n)`, or `radius / 3` for `n` of 4 or fewer), `angle = 90` so stars point up, `@tips` and `@vertices`, edges found exactly from the vertices (`point_at`, `normal_at`, `tangent_at`, `inside()`, `intersection()`), and `connect()`, `place()`, `ob_array()`, `nudge()`, `rotate()`, and `rescale()`; shown in `polygons.qmd`.
 
 #### 3. Consistency of existing objects
+
+- [x] (Done 2026-12-24, with tests.) Made `ob_polygon`, `ob_path`, `ob_bezier`, and `ob_label` inherit `shape` (they inherited `has_style` only), so `length()` counts their shapes and `names<-` works for more than one; gave each a `unique()` that compares whole rows (`unique_shapes()`), because `shape`'s would have dropped a label's text and left repeats. Also removed a stray `print("hello")` from `names<-`.
 
 - [x] Give `ob_array()` methods for `ob_ngon`, `ob_reuleaux`, `ob_polygon`, and `ob_label` (it has methods only for points, circles, ellipses, and rectangles). Done 2026-12-03; also gave `ob_reuleaux()` `x` and `y`, so that `bind()` keeps positions.
 - [x] Give `ob_ngon`, `ob_reuleaux`, `ob_polygon`, and `ob_path` their own `get_tibble_defaults()` methods (they fall back to the `class_any` method). Done 2026-12-03: bound shapes without a style now get the geom's defaults instead of `NA`.

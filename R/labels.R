@@ -976,7 +976,7 @@ lb_props <- list(
 #' @template properties
 ob_label <- S7::new_class(
   name = "ob_label",
-  parent = has_style,
+  parent = shape,
   package = "ggdiagram",
   properties = rlang::list2(
     !!!lb_props$primary,
@@ -1441,6 +1441,10 @@ S7::method(label_object, ob_label) <- function(object, accuracy = 0.1) {
   label_object(object@center, accuracy = accuracy)
 }
 
+
+S7::method(unique, ob_label) <- function(x, incomparables = FALSE, ...) {
+  unique_shapes(x)
+}
 
 S7::method(`[`, ob_label) <- function(x, i, j) {
   if (nargs() > 2) {

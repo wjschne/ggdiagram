@@ -461,7 +461,6 @@ S7::method(print, has_style) <- function(x, ...) {
 #' @keywords internal
 #' @export
 `names<-.ggdiagram::has_style` <- function(x, value) {
-  print("hello")
   if (length(x) == length(value)) {
     x@id <- value
     x
@@ -581,6 +580,27 @@ S7::method(unique, shape) <- function(x, incomparables = FALSE, ...) {
   }
 
   u
+}
+
+#' The shapes of an object with the duplicates of earlier ones left out
+#'
+#' Rows of `@tibble` are compared whole, by hash, so that list columns holding
+#' S7 objects (a polygon's points, a label's center) are compared by value and
+#' shapes that differ in any property are kept. Used by the `unique()`
+#' methods of the classes that
+#' have their own `[` (not `shape`'s, which rebuilds the object from a table
+#' without its label text and points).
+#' @param x a shape
+#' @keywords internal
+#' @noRd
+unique_shapes <- function(x) {
+  if (x@length <= 1) {
+    return(x)
+  }
+  # `group` only counts the rows
+  d <- x@tibble[setdiff(colnames(x@tibble), "group")]
+  key <- vapply(seq_len(nrow(d)), \(i) rlang::hash(d[i, ]), character(1))
+  x[which(!duplicated(key))]
 }
 
 # length shape
