@@ -57,15 +57,15 @@ by role, bottom to top.
 | Foundations | `a_early.R`, `helpers.R`, `generics.R`, `style.R`, `colors.R`, `angles.R`, `str.R` | Abstract classes, `the`, `ggdiagram()`, `ob_style`, angles, colors, the generics, `make_geom_helper()`, fast tibble helpers |
 | Helpers | `gradients.R`, `format.R`, `shape_helpers.R`, `lavaan.R` (all loaded right after `helpers.R`) | Arrow gradients and connector colors; formatting text and numbers; arrays, fitting, and making shapes from data; reading a lavaan model's parameters and depths |
 | Decorations | `shade.R`, `pattern.R`, `shadow.R`, `mark.R`, `wave.R` | Style values that need draw-time work (`class_shade`, `class_pattern`, `class_shadow`, `class_mark`, waves) |
-| Points, lines, labels | `points.R`, `lines.R`, `labels.R`, `centerpoint.R`, `segments.R`, `paths.R`, `bezier.R`, `arcs.R`, `brace.R`, `function.R` | Things without an interior, and `ob_label`, which every shape can carry |
+| Points, lines, labels | `points.R`, `lines.R`, `labels.R` (with `label_text.R`, `label_fit.R`, `label_draw.R`, `label_sizes.R`, `label_coord.R`), `centerpoint.R`, `segments.R`, `paths.R`, `bezier.R`, `arcs.R`, `brace.R`, `function.R` | Things without an interior, and `ob_label`, which every shape can carry |
 | Closed shapes | `circles.R`, `ellipses.R`, `rectangles.R`, `polygons.R` (also `ob_ngon`, `ob_reuleaux`, `ob_intercept`), `star.R`, `trapezoid.R`, `block_arrow.R`, `cylinder.R`, `cloud.R`, `callout.R`, `sem.R` | Shapes with an area; `sem.R` is three `redefault()` presets |
 | Verbs | `connect.R`, `intersections.R`, `inside.R`, `distances.R`, `rotate.R`, `rescale.R`, `reflect.R`, `stretch.R`, `equations.R` | Functions of shapes that return other objects or numbers |
 | Assemblies | `group.R`, `parts.R`, `outline.R` | Several objects that behave as one |
 | Diagram builders | `path_diagram.R` (the class and constructor) with `path_layout.R`, `path_build.R`, `path_restyle.R`, `path_select.R`, `path_place.R`, `path_align.R`, and its satellites (`residual_style.R`, `moderators.R`, `path_groups.R`, `path_loops.R`, `multilevel.R`, `variance_shares.R`); `graph.R` (the class) with `graph_layout.R`, `graph_dag.R`, `graph_routes.R`, `graph_self_loops.R`, `graph_build.R`, and `graph_restyle.R`; `diagram_helpers.R` (what both share) | Whole diagrams built from a lavaan model or an edge list |
 | Tools | `check_diagram.R`, `data_plots.R`, `zzz.R` | Checking a drawn plot, objects on data plots, install-time slimming |
 
-`R/labels.R` (about 2,400 lines) is the large file; see
-[Structural debt](#structural-debt). `R/helpers.R` (about 800 lines) holds
+The largest files are `connect.R` and `polygons.R` (about 1,800 and 1,700
+lines). `R/helpers.R` (about 800 lines) holds
 what every file uses: named positions, argument and style
 handling, geom defaults, fast tibbles, and the `NA` rules of styles.
 
@@ -392,8 +392,8 @@ method or a coord finish it once the device is known. When something
 
 | What | Where | How |
 |---|---|---|
-| Room for label boxes | `CoordDiagram` (`labels.R`); `label_room()` (`data_plots.R`) | Measure boxes, widen limits |
-| Overflow warnings and `check_diagram()` | `label_overflow_grob()` (`labels.R`), `check_diagram.R` | `CoordDiagram$draw_panel` adds marker grobs around layers that ask to be checked; `check_diagram()` draws the plot and reads the result back *(skimmed)* |
+| Room for label boxes | `CoordDiagram` (`label_coord.R`); `label_room()` (`data_plots.R`) | Measure boxes, widen limits |
+| Overflow warnings and `check_diagram()` | `label_overflow_grob()` (`label_fit.R`), `check_diagram.R` | `CoordDiagram$draw_panel` adds marker grobs around layers that ask to be checked; `check_diagram()` draws the plot and reads the result back *(skimmed)* |
 | Gradients (`shade`), patterns, shadows | `shade_layer()` (`shade.R`, `pattern.R`, `shadow.R`) | Wraps `draw_layer`; grobs are marked and filled when drawn. Needs a device with gradient support (R 4.1+), and vdiffr's SVG engine draws none, so these are tested by value (TEST-5) |
 | Marks on lines | `mark_lines()`, `makeContent.ggdiagram_marked` (`mark.R`) | Reads the line's mm geometry from ggarrow's grob |
 | Wavy lines | `wave_lines()`, `makeContent.ggdiagram_wave` (`wave.R`) | Same |
@@ -417,7 +417,7 @@ method or a coord finish it once the device is known. When something
   | `path_riding` | `multilevel.R` | Whether nodes are being moved by the package rather than by hand |
   | `the$page_view`, `the$page_view_building` | `page_view()` (`connect.R`) | The last plot asked about and its view (kept after the call) |
   | `the$short_arrows`, `label_overflow` | drawing; read by `check_diagram()` | Arrows and label text that did not fit |
-  | `label_sizes_kept` | `labels.R` | The latest measured label sizes (kept after the call) |
+  | `label_sizes_kept` | `label_sizes.R` | The latest measured label sizes (kept after the call) |
 - **`zzz.R`** does three things at install or load time, all to keep objects
   small and fast, none changing behavior: `strip_class_srcrefs()` and
   `force_srcfile_bindings()` stop saved objects from carrying the package
@@ -435,7 +435,7 @@ method or a coord finish it once the device is known. When something
 R runs top-level code in file order at build time, so `Collate` in
 `DESCRIPTION` is order-sensitive and a class must come after the classes it
 uses (CODE-4). The order follows the layers above: foundations (with the
-four helper files straight after `helpers.R`), decorations, `style.R`, points, labels, `centerpoint.R`, lines and curves,
+four helper files straight after `helpers.R`), decorations, `style.R`, points, labels (what draws them before the class), `centerpoint.R`, lines and curves,
 closed shapes, `connect.R`, the diagram builders, the other verbs, assemblies,
 `check_diagram.R`, `zzz.R`. `sem.R` comes after `ellipses.R` because it calls
 `redefault(ob_ellipse, ...)` at build time. New files go in `Collate`.
@@ -506,9 +506,6 @@ Items about rules go in CONVENTIONS' open-inconsistencies table instead.
    the shape of other packages' grobs (see the dependency list). What it
    relies on has canary tests (TEST-6), so a change is noticed, but it would
    still have to be followed.
-4. **`labels.R` (about 2,400 lines) is one file.** It has section headings
-   to split along (CODE-4), as `helpers.R`, `path_diagram.R`, and `graph.R`
-   were on 2026-12-25.
 
 ## Testing
 
