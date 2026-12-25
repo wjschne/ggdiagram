@@ -1115,7 +1115,8 @@ label_object <- S7::new_generic("label_object", "object")
 #' @export
 #' @returns An [`ob_segment`], or an [`ob_arc`], [`ob_bezier`] (or, between
 #'   shapes, the [`ob_path`] left when it is cut at their edges), or
-#'   [`ob_path`], as described above
+#'   [`ob_path`], as described above. It holds no connectors if `from` or `to`
+#'   holds no shapes.
 #' @examples
 #' c1 <- ob_circle(x = 0, label = "A")
 #' c2 <- ob_circle(x = 4, label = "B")
@@ -1219,6 +1220,9 @@ connect <- S7::new_generic(
     if (route != "straight" && missing(label_sloped)) {
       label_sloped <- FALSE
     }
+    if (holds_nothing(from) || holds_nothing(to)) {
+      return(empty_connector(route, arc_bend, from_offset, to_offset))
+    }
     s <- S7::S7_dispatch()
     s <- connect_default_gradient(
       s,
@@ -1261,7 +1265,8 @@ connect <- S7::new_generic(
 #' placed beside a label, and an [`ob_line`] only beside
 #' an [`ob_circle`] or an [`ob_ellipse`].
 #' @export
-#' @returns object of same class as `x`
+#' @returns object of same class as `x`. It holds no shapes if `x` or `from`
+#'   holds none.
 #' @examples
 #' a <- ob_circle(radius = 1, label = "A")
 #' b <- place(ob_circle(radius = 0.5, label = "B"), a, where = "east", sep = 1)
@@ -1278,6 +1283,16 @@ place <- S7::new_generic(
   name = "place",
   c("x", "from"),
   fun = function(x, from, where = "right", sep = 1, ...) {
+    if (is_empty_shape(x)) {
+      return(x)
+    }
+    # nothing is placed beside an object with no shapes
+    if (is_empty_shape(from)) {
+      if (S7::S7_inherits(x, shape)) {
+        return(empty_shape(x))
+      }
+      cli::cli_abort("{.arg from} holds no shapes to place {.arg x} beside.")
+    }
     S7::S7_dispatch()
   }
 )

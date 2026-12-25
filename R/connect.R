@@ -58,6 +58,33 @@ connect_points <- function(from, to, args) {
   rlang::inject(connect(from, to, !!!args))
 }
 
+# Connectors from or to nothing ----
+
+#' Is `x` an object with no shapes, or an empty list?
+#' @keywords internal
+#' @noRd
+holds_nothing <- function(x) {
+  is_empty_shape(x) || (is.list(x) && length(x) == 0)
+}
+
+#' The connector, holding none, that connect() makes when there is nothing to
+#' connect: of the class that it makes between points with these arguments
+#' @keywords internal
+#' @noRd
+empty_connector <- function(route, arc_bend, from_offset, to_offset) {
+  p <- ob_point(c(0, 1), 0)
+  s <- if (route != "straight") {
+    ob_path(p)
+  } else if (!is.null(arc_bend) && !all(arc_bend == 0)) {
+    ob_arc(bend_on_page = TRUE)
+  } else if (!is.null(from_offset) || !is.null(to_offset)) {
+    ob_bezier(p)
+  } else {
+    ob_segment(p[1], p[2])
+  }
+  empty_shape(s)
+}
+
 # Connectors between points ----
 
 S7::method(connect, list(ob_point, ob_point)) <- function(

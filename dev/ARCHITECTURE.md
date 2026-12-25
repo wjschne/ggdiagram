@@ -102,8 +102,8 @@ Not has_style:       ob_group, ob_shape_list (a list), ob_path_diagram, ob_graph
 - **An object can hold no shapes** (e.g., `x[x@width > 99]`). Many
   constructors cannot make one, so `[` makes it from the object
   (`selects_none()`, `empty_shape()` in `a_early.R`). `bind()` leaves such
-  objects out, and `as.geom()`, `rotate()`, and `affine()` return before they
-  dispatch. `shape_tibble()`, which every `@tibble` getter ends with, gives
+  objects out, and `as.geom()`, `rotate()`, `affine()`, `connect()`,
+  `intersection()`, and `place()` return before they dispatch. `shape_tibble()`, which every `@tibble` getter ends with, gives
   them no rows even if a style is set.
 - **A position past the last shape** is an error, raised by `slice_styles()`
   (`check_positions()`). A shape can have fewer labels than shapes, so its

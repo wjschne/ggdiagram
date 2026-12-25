@@ -160,7 +160,8 @@ per connector.}
 \value{
 An \code{\link{ob_segment}}, or an \code{\link{ob_arc}}, \code{\link{ob_bezier}} (or, between
 shapes, the \code{\link{ob_path}} left when it is cut at their edges), or
-\code{\link{ob_path}}, as described above
+\code{\link{ob_path}}, as described above. It holds no connectors if \code{from} or \code{to}
+holds no shapes.
 }
 \description{
 By default, will create an \code{\link{ob_segment}} with an arrowhead on the end. If \code{arc_bend} is specified, an \code{\link{ob_arc}} with an arrowhead will be created instead. If \code{from_offset} or \code{to_offset} are specified, an \code{\link{ob_bezier}} with an arrowhead will be created. If \code{route} is \code{"hv"}, \code{"vh"}, \code{"hvh"}, or \code{"vhv"}, an \code{\link{ob_path}} made of horizontal and vertical legs (an elbow connector) will be created.

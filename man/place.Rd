@@ -18,7 +18,8 @@ place(x, from, where = "right", sep = 1, ...)
 \item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> Arguments passed to \link{ob_style}}
 }
 \value{
-object of same class as \code{x}
+object of same class as \code{x}. It holds no shapes if \code{x} or \code{from}
+holds none.
 }
 \description{
 Moves \code{x} so that it is \code{sep} from \code{from}, in the direction \code{where}.

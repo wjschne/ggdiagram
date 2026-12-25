@@ -1194,6 +1194,69 @@ test_that("an object with no shapes stays that way, and adds nothing", {
   }
 })
 
+test_that("connect() and intersection() find nothing for an object with no shapes", {
+  shapes <- two_of_each()
+  target <- ob_circle(ob_point(9, 9))
+  for (nm in names(shapes)) {
+    none <- shapes[[nm]][integer(0)]
+    for (s in list(connect(none, target), connect(target, none), connect(none, shapes[[nm]]))) {
+      expect_true(S7::S7_inherits(s, ob_segment), label = nm)
+      expect_equal(s@length, 0, label = nm)
+    }
+    for (p in list(intersection(none, target), intersection(target, none), intersection(none, none))) {
+      expect_true(S7::S7_inherits(p, ob_point), label = nm)
+      expect_equal(p@length, 0, label = nm)
+    }
+  }
+})
+
+test_that("connect() from nothing gives the class of connector asked for", {
+  none <- ob_circle()[integer(0)]
+  target <- ob_circle(ob_point(9, 9))
+  expect_none <- function(s, class) {
+    expect_true(S7::S7_inherits(s, class))
+    expect_equal(s@length, 0)
+    expect_length(as.geom(s), 0)
+  }
+  expect_none(connect(none, target, label = "a", color = "red"), ob_segment)
+  expect_none(connect(none, target, arc_bend = 0), ob_segment)
+  expect_none(connect(none, target, arc_bend = 0.5), ob_arc)
+  expect_none(connect(none, target, from_offset = ob_polar(90, 1)), ob_bezier)
+  expect_none(connect(none, target, route = "hv", vertex_radius = 0.1), ob_path)
+  expect_none(connect_elbow(none, target), ob_path)
+  # lists: empty, of empty objects, and with one of them
+  expect_none(connect(list(), target), ob_segment)
+  expect_none(connect(list(none, none), target), ob_segment)
+  expect_equal(connect(list(none, ob_circle()), target)@length, 1)
+  # connectors that hold none can be bound with others
+  one <- connect(ob_circle(), target)
+  expect_equal(bind(c(connect(none, target), one))@length, 1)
+  # the arguments are still checked
+  expect_error(connect(none, target, route = "zz"), "route")
+})
+
+test_that("place() of or beside an object with no shapes gives none", {
+  shapes <- two_of_each()
+  one <- ob_circle(ob_point(9, 9))
+  for (nm in names(shapes)) {
+    x <- shapes[[nm]]
+    none <- x[integer(0)]
+    placed <- list(
+      place(none, one),
+      place(none, ob_point(1, 1), "above"),
+      place(none, one, where = c("left", "right")),
+      place(x, one[integer(0)])
+    )
+    for (p in placed) {
+      expect_identical(S7::S7_class(p), S7::S7_class(x), label = nm)
+      expect_equal(p@length, 0, label = nm)
+    }
+    expect_equal(place(one, none)@length, 0, label = nm)
+  }
+  # a group always has members, so it cannot be placed beside nothing
+  expect_error(place(ob_group(one, ob_circle()), one[integer(0)]), "holds no shapes")
+})
+
 # Positions past the end ----
 
 test_that("a position past the last of an object's shapes is an error", {

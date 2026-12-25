@@ -267,7 +267,13 @@ find_theta_on_object <- function(x, y, theta1, theta2, i1, i2, iteration = 1) {
 #' p <- intersection(l1, c1)
 #' p
 #' ggdiagram() + c1 + l1 + p
-intersection <- S7::new_generic("intersection", c("x", "y"))
+intersection <- S7::new_generic("intersection", c("x", "y"), function(x, y, ...) {
+  # an object with no shapes meets nothing
+  if (is_empty_shape(x) || is_empty_shape(y)) {
+    return(ob_point(double(0), double(0)))
+  }
+  S7::S7_dispatch()
+})
 
 ## point by x ----
 
