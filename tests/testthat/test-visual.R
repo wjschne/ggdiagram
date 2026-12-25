@@ -250,12 +250,14 @@ test_that("shares of variance are drawn in path diagrams", {
     ",
     residuals = "none"
   )
-  vis("variance-r2", ggdiagram() + show_variance(d))
+  # labels on curved paths have boxes, which are sized to their text
+  vis("variance-r2", ggdiagram() + show_variance(d), text_sized = TRUE)
   # the snapshot device does not draw the lines of the shared part, and warns
   # so once
   suppressWarnings(vis(
     "variance-origin",
-    ggdiagram() + show_variance(d, "origin", fill = c("#8DB7CF", "#F2B880", "#A8CF9A"))
+    ggdiagram() + show_variance(d, "origin", fill = c("#8DB7CF", "#F2B880", "#A8CF9A")),
+    text_sized = TRUE
   ))
 })
 
@@ -636,11 +638,12 @@ test_that("moderators point at paths", {
   skip_if_not_installed("lavaan")
   p <- \(m, ...) ggdiagram(font_size = 13) + ob_path_diagram(m, ...)
   both <- "m ~ 1*x + 2*w + 3*x:w\ny ~ 4*m + 5*w + 6*m:w + 7*x"
-  vis("path moderators", p(both))
   vis(
     "path factor moderator",
     p("F1 =~ a1 + a2\nF2 =~ b1 + b2\nF3 =~ c1 + c2\nF3 ~ F1 + F2 + F1:F2")
   )
+  # last, because it is skipped where text has other sizes
+  vis("path moderators", p(both), text_sized = TRUE)
 })
 
 test_that("outlines follow objects", {

@@ -580,6 +580,12 @@ next. A changed snapshot is accepted only after the change is seen to
 be the one intended (TEST-5). The full local `R CMD check --as-cran`,
 win-builder, and R-hub (`rhub.yaml`) run before a CRAN submission.
 
+`R CMD check` runs the tests in the installed package's namespace, on a
+`pdf()` device, and perhaps without LaTeX. A test that makes a class gives
+its `package` if that matters, one that measures Greek letters opens a
+`ragg` device, and one that calls `ob_latex()` checks `latex_available`
+(`helper-latex.R`).
+
 CRAN allows 10 minutes for the whole check, so its tests and examples are
 kept short (0.4.0 was rejected at 17 minutes, 10 of them tests). A test that
 takes more than 0.5 s (timed with `NOT_CRAN` unset) starts with
@@ -597,9 +603,10 @@ looked at (`testthat::snapshot_review()`) before they are accepted; a
 snapshot that changes without such a change is a bug. The file skips on
 CRAN (TEST-4), where vdiffr would compare nothing, and its SVG engine does not draw gradients or patterns (which
 need clipping paths), so they are checked by value (TEST-1). Snapshots are made on Windows. A plot with
-label boxes sized to their text depends on the system's fonts, so it is
-drawn with `vis(..., text_sized = TRUE)` and compared only on Windows; the
-other plots are compared on every platform of the GitHub check.
+label boxes sized to their text (e.g., labels on curved paths) depends on
+the system's fonts, so it is drawn with `vis(..., text_sized = TRUE)`, last
+in its test because `vis()` then skips the rest, and compared only on
+Windows; the other plots are compared on every platform of the GitHub check.
 
 **TEST-6: Reliance on another package's internals has a canary.** Code that
 reads or changes a grob made by ggarrow or geomtextpath, or that copies the

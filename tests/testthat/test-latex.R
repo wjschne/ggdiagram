@@ -3,16 +3,9 @@ library(testthat)
 
 # ── ob_latex ──────────────────────────────────────────────────────────────────
 # ob_latex calls xelatex at construction time, so every test that needs a real
-# object is guarded by `skip_if_not(latex_available, ...)`.
+# object is guarded by `skip_if_not(latex_available, ...)` (helper-latex.R).
 # A single shared base object (lx_base) is built here to avoid repeated LaTeX
 # runs across property tests that don't require unique inputs.
-
-latex_available <- nzchar(Sys.which("xelatex")) &&
-  requireNamespace("pdftools", quietly = TRUE) &&
-  requireNamespace("magick", quietly = TRUE) &&
-  requireNamespace("janitor", quietly = TRUE)
-
-
 
 # construction ----
 test_that("ob_latex: basic construction produces correct S7 class", {

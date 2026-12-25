@@ -611,8 +611,13 @@ empty_shape <- function(x) {
 #' @keywords internal
 #' @noRd
 rebuild_class <- function(x) {
+  ns <- topenv(environment())
+  # a class made in the package's namespace, as in its tests, has its name too
+  is_own <- \(cls) {
+    identical(cls@package, "ggdiagram") && exists(cls@name, envir = ns, inherits = FALSE)
+  }
   cls <- S7::S7_class(x)
-  while (!identical(cls@package, "ggdiagram") && inherits(cls@parent, "S7_class")) {
+  while (!is_own(cls) && inherits(cls@parent, "S7_class")) {
     cls <- cls@parent
   }
   cls

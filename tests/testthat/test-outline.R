@@ -64,9 +64,11 @@ test_that("outlines enclose every kind of object", {
     ob_path(p2(0:2, c(0, 1, 0))), ob_bezier(p2(0:2, c(0, 1, 0))),
     ob_arc(end = 120), ob_brace(p2(0, 0), p2(2, 0)), ob_intercept(),
     ob_function(\(x) x^2, xlim = c(0, 1)), ob_rectangle(angle = 20, width = 2),
-    ob_circle(p2(c(0, 3), 0)), ob_parts(c("a", "b")),
-    ob_latex("x", width = 1, height = 1)
+    ob_circle(p2(c(0, 3), 0)), ob_parts(c("a", "b"))
   )
+  if (latex_available) {
+    kinds <- c(kinds, list(ob_latex("x", width = 1, height = 1)))
+  }
   for (o in kinds) {
     expect_encloses(ob_outline(o, z), o, z)
     expect_encloses(ob_outline(o, z, type = "contour"), o, z)

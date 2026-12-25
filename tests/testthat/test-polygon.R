@@ -1182,7 +1182,9 @@ test_that("polygons are placed beside shapes, points, and polygons", {
   expect_equal(range(place(p, p, "below", sep = 1)@p[[1]]@y), c(-3, -1))
   expect_equal(c(place(cr, p, "left", sep = 1)@center@xy), c(-2, 1))
   expect_equal(c(place(ob_point(0, 0), p, "right", sep = 1)@xy), c(5, 1))
-  expect_equal(place(ob_latex("x", width = 1, height = 1), p, "right", sep = 1)@rectangle@center@x, 5.5)
+  if (latex_available) {
+    expect_equal(place(ob_latex("x", width = 1, height = 1), p, "right", sep = 1)@rectangle@center@x, 5.5)
+  }
   # one for each direction
   two <- place(p, cr, c("left", "right"), sep = 1)
   expect_identical(two@length, 2L)

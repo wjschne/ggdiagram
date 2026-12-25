@@ -28,6 +28,11 @@ test_that("other text is left as it is", {
 
 test_that("labels of all kinds are repaired when drawn, and kept as written", {
   skip_on_cran()
+  skip_if_not_installed("ragg")
+  # labels are measured on the open device, and pdf() cannot draw Greek
+  # letters on every platform
+  ragg::agg_png(withr::local_tempfile(fileext = ".png"))
+  withr::defer(grDevices::dev.off())
   text <- "*&beta;*~1~"
   drawn <- \(o) unique(unlist(lapply(
     ggplot2::ggplot_build(ggdiagram() + o)@data,

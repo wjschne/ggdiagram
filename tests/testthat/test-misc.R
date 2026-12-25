@@ -1097,11 +1097,15 @@ test_that("a rectangle with no border has none when sliced, as other shapes do (
 })
 
 test_that("shapes of a class derived from ggdiagram's keep their size when chosen", {
-  kid <- S7::new_class("kid", ob_circle)
-  x <- kid(center = ob_point(c(0, 5), 0), radius = c(2, 3))
-  expect_equal(x[2]@radius, 3)
-  expect_equal(x[2]@center@x, 5)
-  expect_equal(unique(x)@radius, c(2, 3))
+  # "ggdiagram" is the package of a class made in its namespace, where
+  # R CMD check runs the tests
+  for (package in list(NULL, "ggdiagram")) {
+    kid <- S7::new_class("kid", ob_circle, package = package)
+    x <- kid(center = ob_point(c(0, 5), 0), radius = c(2, 3))
+    expect_equal(x[2]@radius, 3)
+    expect_equal(x[2]@center@x, 5)
+    expect_equal(unique(x)@radius, c(2, 3))
+  }
   expect_identical(S7::S7_class(ob_circle()[1]), ob_circle)
 })
 
