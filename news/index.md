@@ -356,7 +356,8 @@
   `names<-` sets their ids, and
   [`unique()`](https://rdrr.io/r/base/unique.html) drops repeated shapes
   and keeps the text, points, and styles of the rest (the same text at
-  two places is two labels).
+  two places is two labels, and shapes with different labels are
+  different shapes).
 - Choosing none of an object’s shapes (e.g., `x[x@width > 99]`) gives an
   object with no shapes, which adds nothing to a plot. Before,
   [`ob_rectangle()`](https://wjschne.github.io/ggdiagram/reference/ob_rectangle.md)
