@@ -697,7 +697,7 @@ path_after_move <- function(x, ids) {
   if (isTRUE(path_riding$on)) {
     return(x)
   }
-  path_spread_moderator_labels(multilevel_spread_labels(x))
+  path_spread_moderator_labels(x)
 }
 
 #' The computed `arc_bend` of each loading and regression (`NULL` for a

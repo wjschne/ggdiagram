@@ -348,9 +348,9 @@ path_point_at <- function(o, axis, value) {
 #' (e.g., where cross-lagged paths meet) slides along its path, as in
 #' `ob_graph()`. Labels that are aligned (`align_labels()`), were given a
 #' position, or belong to paths that run beside each other (`path_beside()`)
-#' stay where they are. Diagrams with moderators or levels place their labels
-#' themselves
-#' (`path_spread_moderator_labels()`, `multilevel_spread_labels()`).
+#' stay where they are. Diagrams with moderators spread their labels
+#' themselves (`path_spread_moderator_labels()`), because several arrows from
+#' a moderator can share a start or a line.
 #'
 #' The connectors are not drawn again, so that they keep any changes made to
 #' them. The positions are also kept in the arguments of the recipes, for when
@@ -359,11 +359,7 @@ path_point_at <- function(o, axis, value) {
 #' @noRd
 path_slide_labels <- function(x) {
   recipes <- x@recipes
-  own_way <- vapply(
-    recipes,
-    \(r) r$role == "moderation" || isTRUE(r$straight) || !is.null(r$level),
-    logical(1)
-  )
+  own_way <- vapply(recipes, \(r) r$role == "moderation", logical(1))
   aligned <- unlist(lapply(x@alignments, \(a) a$ids))
   can_slide <- vapply(recipes, \(r) {
     r$role == "regression" &&

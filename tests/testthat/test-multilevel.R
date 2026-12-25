@@ -111,6 +111,39 @@ test_that("parts of a multilevel diagram can be restyled and removed", {
   expect_true("b_intercept ~~ b_intercept" %in% names(x@recipes))
 })
 
+test_that("labels of a multilevel diagram keep clear of each other", {
+  skip_on_cran()
+  # the share of each pair of labels' boxes that overlaps, as estimated
+  overlaps <- \(x) {
+    em <- path_em(x@layout)
+    l <- c(
+      path_label_lines(x@paths, em),
+      path_label_lines(x@variances, em),
+      path_label_lines(x@covariances, em)
+    )
+    l <- Filter(\(o) o$size[1] > 0, l)
+    pairs <- utils::combn(length(l), 2)
+    sum(apply(pairs, 2, \(k) {
+      a <- l[[k[1]]]
+      b <- l[[k[2]]]
+      all(abs(a$center - b$center) < 0.95 * (a$size + b$size) / 2)
+    }))
+  }
+  x <- ob_path_diagram(fit)
+  expect_equal(overlaps(x), 0)
+  # the label of a slope that is the same in every group can slide, too: in
+  # the middle, it would cover the variance of a random effect
+  expect_equal(
+    x@paths["y ~ x2"]@label@position,
+    x@recipes[["y ~ x2"]]$args$label@position
+  )
+  crowded <- x
+  crowded@recipes[["y ~ x2"]]$label_settings$position <- 0.5
+  expect_gt(overlaps(path_rebuild(crowded, "y ~ x2")), 0)
+  # and when a variable moves
+  expect_equal(overlaps(place(x, "w", from = "1_2", where = "right", sep = 1)), 0)
+})
+
 test_that("check_diagram() finds no problems in a multilevel diagram", {
   skip_on_cran()
   expect_equal(nrow(check_diagram(ggdiagram(font_size = 12) + dg, width = 9, height = 6.5)), 0)

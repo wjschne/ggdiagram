@@ -313,11 +313,7 @@ multilevel_diagram <- function(
       if (has_node[k]) {
         out$rider <- coef_id(m$l1[k])
         out$rides <- along[k]
-      } else if (S7::S7_inherits(out$args$label, ob_label)) {
-        out$args$label@position <- 0.3
       }
-    } else {
-      out$level <- 2
     }
     out
   })
@@ -367,87 +363,13 @@ multilevel_connect <- function(x) {
   recipes <- x@recipes
   y <- recipes[[1]]$vars[2]
   is_l1 <- vapply(recipes, \(r) r$role == "regression" && r$vars[2] == y, logical(1))
-  # the arrows to the coefficients wait until those are in place, because
-  # their labels go where there is room
+  # the arrows to the coefficients wait until those are in place
   x@recipes <- recipes[is_l1]
   x <- path_rebuild(x, names(recipes)[is_l1])
+  # (which hold where the labels are now, so that they can slide again)
+  recipes[is_l1] <- x@recipes
   x@recipes <- recipes
-  x <- multilevel_spread_labels(x, rebuild = FALSE)
   path_rebuild(x, names(recipes)[!is_l1])
-}
-
-#' Put the labels of the arrows from the level-2 variables where there is
-#' room for them, when the diagram is made and when nodes move
-#'
-#' The positions are kept in the arguments of the recipes, so one given with
-#' `restyle(labels_of(...), position = )` wins.
-#' @keywords internal
-#' @noRd
-multilevel_spread_labels <- function(x, rebuild = TRUE) {
-  recipes <- x@recipes
-  straight <- vapply(recipes, \(r) isTRUE(r$straight), logical(1))
-  if (!any(straight)) {
-    return(x)
-  }
-  is_l2 <- vapply(recipes, \(r) isTRUE(r$level == 2), logical(1))
-  ends <- \(r) {
-    k <- match(r$vars, x@layout$id)
-    cbind(x@layout$x[k], x@layout$y[k])
-  }
-  spots <- multilevel_label_spots(
-    lapply(recipes[is_l2], ends),
-    lapply(recipes[straight & !is_l2], ends)
-  )
-  changed <- character(0)
-  for (i in seq_along(spots)) {
-    k <- which(is_l2)[i]
-    lb <- recipes[[k]]$args$label
-    if (S7::S7_inherits(lb, ob_label) && !isTRUE(lb@position == spots[i])) {
-      recipes[[k]]$args$label@position <- spots[i]
-      changed <- c(changed, names(recipes)[k])
-    }
-  }
-  x@recipes <- recipes
-  if (rebuild && length(changed) > 0) {
-    x <- path_rebuild(x, changed)
-  }
-  x
-}
-
-#' Where along each arrow its label goes: as far as it can be from the
-#' other arrows and the labels already placed
-#'
-#' Labels are wider than tall, so distances up and down count double.
-#' @param ends for each arrow, a matrix with a row for each end
-#' @param others the ends of other lines
-#' @keywords internal
-#' @noRd
-multilevel_label_spots <- function(ends, others = list(), tries = seq(0.25, 0.75, by = 0.05)) {
-  wide <- \(e) cbind(e[, 1], 2 * e[, 2])
-  ends <- lapply(ends, wide)
-  others <- lapply(others, wide)
-  at <- \(e, t) e[1, ] + t * (e[2, ] - e[1, ])
-  gap <- \(p, e) {
-    d <- e[2, ] - e[1, ]
-    t <- min(max(sum((p - e[1, ]) * d) / sum(d^2), 0), 1)
-    sqrt(sum((p - at(e, t))^2))
-  }
-  out <- rep(0.5, length(ends))
-  placed <- list()
-  for (k in seq_along(ends)) {
-    room <- vapply(tries, \(t) {
-      p <- at(ends[[k]], t)
-      # past a point, more room does not matter, and nearer the middle is
-      # better
-      room <- min(1.4, vapply(c(ends[-k], others), \(e) gap(p, e), numeric(1)))
-      # labels must not overlap, even if that puts one near another arrow
-      apart <- min(2, vapply(placed, \(q) sqrt(sum((p - q)^2)), numeric(1)))
-      room + 2 * apart - 0.2 * abs(t - 0.45)
-    }, numeric(1))
-    out[k] <- tries[which.max(room)]
-    placed <- c(placed, list(at(ends[[k]], out[k])))
-  }
-  out
 }
 
 #' The ends of a covariance of two random effects, as arguments of its maker

@@ -359,7 +359,8 @@ ob_path_diagram                      parts: covariances, variances, paths, error
   slide along their paths, clear of other labels, paths, and nodes
   (`path_slide_labels()`, in `path_align.R`). It reads the connectors as
   drawn, and keeps the positions in the recipes. Aligned labels and those
-  given a `position` stay.
+  given a `position` stay. Diagrams with moderators spread their labels
+  instead (`path_spread_moderator_labels()`).
 - The makers are arguments (`observed = ob_observed`, `path = redefault(connect, resect = 2)`),
   so a user restyles a role with `redefault()` and no new vocabulary.
 - `restyle()`, `omit()`, `place()`, `arrange_indicators()`, and `align_labels()`
@@ -492,11 +493,12 @@ Items about rules go in CONVENTIONS' open-inconsistencies table instead.
    `diagram_helpers.R` (ranking nodes, estimating label sizes, sliding labels
    clear of each other, setting label properties) and `path_place.R` (moving
    nodes, for both despite its name). Whether to merge the rebuilding itself
-   is undecided. Labels are placed by three pieces of code:
-   `slide_labels()` for graphs and most path diagrams,
-   `path_spread_moderator_labels()` for diagrams with moderators, and
-   `multilevel_spread_labels()` for multilevel ones. The first could replace
-   the others.
+   is undecided. Labels are placed by two pieces of code, on purpose:
+   `slide_labels()` for graphs and path diagrams, and
+   `path_spread_moderator_labels()` for diagrams with moderators. A
+   moderator's arrows can share a start or a line, so their labels must be
+   spread out for a reader to tell whose each is. `slide_labels()`, which
+   only keeps a label off what it covers, stacked them (tried 2026-12-25).
 2. **Some state is passed through environments rather than arguments.** See
    [Shared state](#shared-state-and-install-time-machinery). A function that
    reads one gives a different answer inside the call that set it, which its
