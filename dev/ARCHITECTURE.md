@@ -443,9 +443,10 @@ closed shapes, `connect.R`, the diagram builders, the other verbs, assemblies,
 ## Dependencies on other packages' internals
 
 These break silently when a package changes. Look here first after an
-upgrade. `ggdiagram` states minimums in `DESCRIPTION`. Those of ggarrow and
-geomtextpath have canary tests (`test-canary.R`, TEST-6), which name the
-functions that rely on what changed; the others do not.
+upgrade. `ggdiagram` states minimums in `DESCRIPTION`. Those of ggarrow,
+geomtextpath, ggforce, ggtext, and gridtext have canary tests
+(`test-canary.R`, TEST-6), which name the functions that rely on what changed;
+the others do not.
 
 - **ggplot2 (>= 4.0.4).** S7 `update_ggplot()` for adding objects; `CoordDiagram`
   subclasses `CoordCartesian` and overrides `setup_params`,
@@ -453,6 +454,8 @@ functions that rely on what changed; the others do not.
   theme (`from_theme()`), which `label_boxes_mm()` works around.
 - **ggforce.** `GeomShape$draw_panel(expand, radius)` and `shapeGrob()`'s
   reading of a plain radius (the cause of the 2026-12 `vertex_radius` bug);
+  the fields of its `shape` grob (`x`, `y`, `id`, `expand`, `radius`), whose
+  corners `makeContent.ggdiagram_shape()` rounds, and that it becomes a polygon;
   `GeomCircle`, whose defaults ellipses use too (ggforce exports no
   `GeomEllipse`).
 - **ggarrow.** The `arrow_path` grob class, which `mark_lines()` and
@@ -464,7 +467,12 @@ functions that rely on what changed; the others do not.
   `page_bend_grob()` bends, and `GeomLabelpath$draw_panel`'s argument list, copied in
   `GeomBentLabelpath` because ggplot2 only passes the parameters a
   `draw_panel` names.
-- **ggtext.** `GeomRichText$default_aes`; text through `gridtext`.
+- **ggtext.** `GeomRichText$default_aes`, and `$draw_panel`, which
+  `GeomLabelText` replaces.
+- **gridtext.** The boxes and words in its grobs, which `move_to_letters()`
+  and `makeContent.ggdiagram_label_check()` read (`xext` and `yext` of a
+  `richtext_grob`'s children, the box and text grobs of a `textbox_grob`);
+  that their sizes include padding; and the few tags it draws.
 - **S7 (>= 1.0.1).** Every argument reaches a method as "supplied"
   (hence ARG-2a's rule on generics); `S7_class_ref` and method-signature
   attributes are rewritten in `zzz.R`; a method table is an environment
@@ -496,9 +504,8 @@ Items about rules go in CONVENTIONS' open-inconsistencies table instead.
    where an argument would do.
 3. **Draw-time grob surgery** (marks, waves, shades, label boxes) depends on
    the shape of other packages' grobs (see the dependency list). What it
-   relies on in ggarrow and geomtextpath has canary tests (TEST-6), so a
-   change is noticed. ggforce, gridtext, and ggtext have none, though
-   ggforce's reading of `radius` caused the `vertex_radius` bug.
+   relies on has canary tests (TEST-6), so a change is noticed, but it would
+   still have to be followed.
 4. **`labels.R` (about 2,400 lines) is one file.** It has section headings
    to split along (CODE-4), as `helpers.R`, `path_diagram.R`, and `graph.R`
    were on 2026-12-25.
@@ -508,6 +515,6 @@ Items about rules go in CONVENTIONS' open-inconsistencies table instead.
 `tests/testthat/test-<shape>.R` per shape (TEST-3); `test-conventions.R`
 checks the rules marked *Checked* in CONVENTIONS; `test-visual.R` holds the
 vdiffr snapshots (TEST-5); `test-canary.R` checks what ggdiagram relies on in
-ggarrow and geomtextpath (TEST-6); `test-serialize.R` guards saved-object size;
+other packages (TEST-6); `test-serialize.R` guards saved-object size;
 `test-data-plots.R` checks that every shape's layer ignores the plot's own
 aesthetics (CLASS-6). Cadence and the CRAN time limit are in TEST-4.

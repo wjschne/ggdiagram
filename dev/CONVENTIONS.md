@@ -609,8 +609,9 @@ in its test because `vis()` then skips the rest, and compared only on
 Windows; the other plots are compared on every platform of the GitHub check.
 
 **TEST-6: Reliance on another package's internals has a canary.** Code that
-reads or changes a grob made by ggarrow or geomtextpath, or that copies the
-arguments of one of their functions, has a test in
+reads or changes a grob made by another package (ggarrow, geomtextpath,
+ggforce, gridtext), or that copies the arguments of one of its functions, has
+a test in
 `tests/testthat/test-canary.R` of the fact it relies on. The test uses the
 other package without ggdiagram's own geoms, so that a failure means the
 other package changed, and `expect_canary()` names the functions to fix. The
