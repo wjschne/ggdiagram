@@ -276,7 +276,8 @@ or an
 [`ob_path`](https://wjschne.github.io/ggdiagram/reference/ob_path.md)
 left when it is cut at their edges), or
 [`ob_path`](https://wjschne.github.io/ggdiagram/reference/ob_path.md),
-as described above
+as described above. It holds no connectors if `from` or `to` holds no
+shapes.
 
 ## Details
 

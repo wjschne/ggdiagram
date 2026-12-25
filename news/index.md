@@ -364,6 +364,13 @@
   gave one default rectangle, segments, arcs, braces, paths, and
   functions gave an error, and an empty object of most other classes
   could not be bound or drawn, or became one shape again.
+  [`connect()`](https://wjschne.github.io/ggdiagram/reference/connect.md)
+  from or to such an object gives a connector that holds none, and
+  [`intersection()`](https://wjschne.github.io/ggdiagram/reference/intersection.md)
+  with one gives an empty point.
+  [`place()`](https://wjschne.github.io/ggdiagram/reference/place.md) of
+  or beside one gives an object with no shapes; for clouds and callouts,
+  it never returned.
 - A rectangle with no border or fill (e.g., `color = NA`) that is
   combined with others by
   [`bind()`](https://wjschne.github.io/ggdiagram/reference/bind.md) and

@@ -35,7 +35,8 @@ place(x, from, where = "right", sep = 1, ...)
 
 ## Value
 
-object of same class as `x`
+object of same class as `x`. It holds no shapes if `x` or `from` holds
+none.
 
 ## Details
 
