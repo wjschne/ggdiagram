@@ -1,0 +1,1091 @@
+# Building and rebuilding the parts of a path diagram ----
+
+#' The part of a path diagram that a maker's objects go in
+#' @keywords internal
+#' @noRd
+path_part <- function(maker) {
+  switch(
+    maker,
+    path = "paths",
+    variance = "variances",
+    covariance = "covariances"
+  )
+}
+
+#' A node of a path diagram by name, without its style (for connectors)
+#' @keywords internal
+#' @noRd
+path_node <- function(x, v) {
+  # while path_rebuild() makes connectors, the nodes do not change, so each
+  # is made bare once (a connector asks for its nodes several times)
+  cache <- path_node_cache$nodes
+  if (!is.null(cache)) {
+    node <- cache[[v]]
+    if (is.null(node)) {
+      node <- path_node_uncached(x, v)
+      path_node_cache$nodes[[v]] <- node
+    }
+    return(node)
+  }
+  path_node_uncached(x, v)
+}
+
+# the bare nodes of the diagram path_rebuild() is making connectors for
+path_node_cache <- new.env(parent = emptyenv())
+
+path_node_uncached <- function(x, v) {
+  if (startsWith(v, "e_") && !(v %in% x@layout$id)) {
+    return(path_bare_of(x@errors, v))
+  }
+  if (startsWith(v, "1_") && !(v %in% x@layout$id)) {
+    return(path_bare(x@intercepts[v]))
+  }
+  type <- x@layout$type[match(v, x@layout$id)]
+  if (type == "intercept") {
+    return(path_bare(x@intercepts[v]))
+  }
+  path_bare_of(if (type == "latent") x@latent else x@observed, v)
+}
+
+#' path_bare() of the shape with id `v`, made from the shapes' properties
+#' for circles and ellipses rather than from `o[v]`, which makes the whole
+#' styled shape first
+#' @keywords internal
+#' @noRd
+path_bare_of <- function(o, v) {
+  is_ellipse <- S7::S7_inherits(o, ob_ellipse)
+  if (!is_ellipse && !S7::S7_inherits(o, ob_circle)) {
+    return(path_bare(o[v]))
+  }
+  k <- match(v, o@id)
+  if (length(k) != 1 || is.na(k)) {
+    return(path_bare(o[v]))
+  }
+  pick <- \(p) if (length(p) == 1) p else p[k]
+  center <- o@center
+  center <- ob_point(center@x[k], center@y[k])
+  if (is_ellipse) {
+    ob_ellipse(
+      center = center,
+      a = pick(o@a),
+      b = pick(o@b),
+      angle = pick(o@angle),
+      m1 = pick(o@m1),
+      m2 = pick(o@m2),
+      id = o@id[k]
+    )
+  } else {
+    ob_circle(center = center, radius = pick(o@radius), id = o@id[k])
+  }
+}
+
+#' The arguments of a connector that depend on the layout: its nodes, and
+#' the direction of a variance, the arc of a path that passes over nodes,
+#' and the side, angle, and looseness of a covariance
+#' @keywords internal
+#' @noRd
+path_geometry <- function(x, r, reach = NULL, call = rlang::caller_env()) {
+  lay <- x@layout
+  args <- r$args
+  if (r$role %in% c("loading", "regression")) {
+    args$from <- path_node(x, r$vars[1])
+    args$to <- path_node(x, r$vars[2])
+    args$arc_bend <- path_bend(x, r, reach = reach)
+    back <- path_way_back(x, r)
+    if (!is.null(back) && is.null(args$arc_bend) && !any(c("from", "to", "arc_bend") %in% names(r$settings))) {
+      beside <- path_beside(x, r, back, args$label)
+      args[names(beside)] <- beside
+    }
+  } else if (r$role == "moderation") {
+    ends <- path_moderation_ends(x, r, reach = reach)
+    args[names(ends)] <- ends
+    # (where on the path it ends, which its maker is given as a point)
+    r$settings$to_position <- NULL
+  } else if (r$role == "error") {
+    args$from <- path_node(x, paste0("e_", r$vars))
+    args$to <- path_node(x, r$vars)
+  } else if (r$role == "intercept") {
+    args$from <- path_node(x, paste0("1_", r$vars))
+    args$to <- path_node(x, r$vars)
+  } else if (r$role == "variance") {
+    v <- r$vars
+    args$x <- path_node(x, if (isTRUE(r$on_error)) paste0("e_", v) else v)
+    # the side given with restyle(), if any, or the outer side
+    where <- r$settings$where %||% x@outward[[v]]
+    if (!S7::S7_inherits(where, ob_angle)) {
+      where <- degree(where)
+    }
+    args$where <- x@outward[[v]]
+    args$label <- path_label(args$label, outward = where@degree)
+  } else if (r$role == "covariance" && isTRUE(r$on_error)) {
+    ends <- multilevel_covariance(x, r)
+    args[names(ends)] <- ends
+  } else if (r$role == "covariance" && path_joins_errors(x, r)) {
+    ends <- path_error_covariance(x, r)
+    args[names(ends)] <- ends
+  } else if (r$role == "covariance") {
+    e <- path_cov_ends(x, r)
+    args$x <- path_node(x, e$a)
+    args$y <- path_node(x, e$b)
+    # The angle, from the line between the nodes, at which the curve leaves
+    # them: 45 degrees, to leave room for variances on the outer sides;
+    # wider over skipped nodes, so the arrowheads do not land where those of
+    # neighboring covariances do, and the curve rises above the variances of
+    # the nodes in between; 90 degrees (the outer sides) when the sides are
+    # free. Neighboring observed variables with residuals on that side are too
+    # close for a curve at 45 degrees (it would join their facing corners), so
+    # the curve leaves at 55 degrees, deep enough to clear the residuals, and
+    # nested inside curves from the same node over skipped nodes (60 and up)
+    widened <- !e$free && (e$skipped > 0 || e$crowded)
+    theta <- if (e$free) {
+      90
+    } else if (e$crowded) {
+      55
+    } else if (widened) {
+      min(45 + 15 * e$skipped, 75)
+    } else {
+      45
+    }
+    if (e$free) {
+      # ends spread along the free sides, so that covariances sharing a
+      # side do not meet there
+      side <- atan2(e$v[[2]], e$v[[1]]) * 180 / pi + 90
+      args$x <- path_side_point(x, e$a, e$b, side)
+      args$y <- path_side_point(x, e$b, e$a, side)
+      if (!path_draws_arc(x, r)) {
+        args$theta <- theta
+      }
+    } else if (path_draws_arc(x, r)) {
+      # An arc ignores theta and looseness (and warns). It is drawn between
+      # the nodes themselves, as ob_covariance() draws it: on the circle
+      # through their centers, cut at their edges. The order of the nodes
+      # (from path_cov_ends()) makes it bulge away from the diagram's center.
+      NULL
+    } else if (widened) {
+      span <- sqrt(sum(e$v^2))
+      args$theta <- theta
+      # loose enough to clear the variances of the skipped nodes at a
+      # looseness of 1, times the looseness of the covariance maker
+      args$looseness <- max(
+        1,
+        2 * path_clearance / (0.75 * sin(theta * pi / 180) * span)
+      ) * path_maker_looseness(x@makers[[r$maker]])
+    }
+  }
+  args <- Filter(Negate(is.null), args)
+  # settings given with restyle() win over the computed ones
+  args[names(r$settings)] <- r$settings
+  path_anchor_ends(x, r, args, call = call)
+}
+
+#' Ends of a connector set with restyle() as anchors
+#'
+#' `from` and `to` given as an anchor (a name such as `"north"`, or an
+#' angle) are looked up on the node each time the connector is made, so
+#' they follow the node when it moves. For a covariance, `from` is the
+#' first variable of its id and `to` the second; when only one end is
+#' anchored, the other is where the curve would otherwise leave its node.
+#' @keywords internal
+#' @noRd
+path_anchor_ends <- function(x, r, args, call = rlang::caller_env()) {
+  ends <- switch(
+    r$role,
+    loading = ,
+    regression = list(from = r$vars[1], to = r$vars[2]),
+    moderation = list(from = r$vars[1]),
+    error = list(from = paste0("e_", r$vars), to = r$vars),
+    intercept = list(from = paste0("1_", r$vars), to = r$vars),
+    covariance = list(from = r$vars[1], to = r$vars[2]),
+    NULL
+  )
+  on_error <- path_joins_errors(x, r)
+  if (on_error) {
+    ends <- lapply(ends, \(v) paste0("e_", v))
+  }
+  if (is.null(ends)) {
+    return(args)
+  }
+  is_anchor <- \(a) {
+    is.character(a) || is.numeric(a) || S7::S7_inherits(a, ob_angle)
+  }
+  anchored <- Filter(\(e) is_anchor(r$settings[[e]]), intersect(c("from", "to"), names(ends)))
+  if (length(anchored) == 0) {
+    return(args)
+  }
+  points <- lapply(stats::setNames(anchored, anchored), \(e) {
+    path_anchor(path_node(x, ends[[e]]), r$settings[[e]], e, call)
+  })
+  if (r$role != "covariance") {
+    args[anchored] <- points
+    return(args)
+  }
+  # a covariance is made from `x` and `y`, in the order it is drawn
+  args$from <- NULL
+  args$to <- NULL
+  slot <- if (isTRUE(r$on_error)) {
+    \(e) if (e == "to") "x" else "y"
+  } else {
+    first <- if (on_error) path_error_cov_ends(x, r)$a else path_cov_ends(x, r)$a
+    \(e) if (r$vars[if (e == "from") 1 else 2] == first) "x" else "y"
+  }
+  for (e in anchored) {
+    args[[slot(e)]] <- points[[e]]
+  }
+  # the other end, if still a node, becomes the point the curve leaves from
+  for (k in c("x", "y")) {
+    if (!S7::S7_inherits(args[[k]], ob_point)) {
+      other <- if (k == "x") args$y else args$x
+      theta <- args$theta %||% 45
+      d <- (other - args[[k]]@center)@theta@degree
+      args[[k]] <- args[[k]]@point_at(
+        degree(if (k == "x") d + theta else d + theta * -1)
+      )
+    }
+  }
+  args
+}
+
+#' A point on a node at an anchor: a named point of the node (e.g.,
+#' `"north"` or `"northeast"` of a rectangle), or the point at an angle
+#' (a name such as `"left"`, a number of degrees, or an `ob_angle`)
+#' @keywords internal
+#' @noRd
+path_anchor <- function(node, a, arg, call) {
+  if (is.character(a) && length(a) == 1 && S7::prop_exists(node, a)) {
+    p <- S7::prop(node, a)
+    if (S7::S7_inherits(p, ob_point)) {
+      return(p)
+    }
+  }
+  angle <- tryCatch(
+    if (S7::S7_inherits(a, ob_angle)) a else degree(a),
+    error = function(e) NULL
+  )
+  if (is.null(angle) || length(angle) != 1) {
+    cli::cli_abort(
+      c(
+        "{.arg {arg}} must be an anchor of the node, such as {.val north}, or an angle, not {.val {a}}.",
+        i = "Or give a point (e.g., {.code dg@observed[\"x1\"]@north}), which does not follow the node when it moves."
+      ),
+      call = call
+    )
+  }
+  node@point_at(angle)
+}
+
+#' The ends of a covariance, in the order in which it is drawn
+#'
+#' The curve bulges to the left of `a` -> `b`, away from the middle of the
+#' layout. `v` is the vector from `a` to `b` in the layout, `skipped` the
+#' number of nodes between them, and `free` whether they are observed
+#' variables of the same rank and neither has a variance or error node on
+#' its outer side. Covariances of latent variables are never free: they
+#' leave their nodes as they would beside variances, which suits the round
+#' nodes better than ends spread along a side.
+#' @keywords internal
+#' @noRd
+path_cov_ends <- function(x, r) {
+  lay <- x@layout
+  a <- r$vars[1]
+  b <- r$vars[2]
+  pa <- unlist(lay[lay$id == a, c("x", "y")])
+  pb <- unlist(lay[lay$id == b, c("x", "y")])
+  v <- pb - pa
+  w <- c(mean(lay$x), mean(lay$y)) - (pa + pb) / 2
+  if (-v[[2]] * w[[1]] + v[[1]] * w[[2]] > 0) {
+    tmp <- a
+    a <- b
+    b <- tmp
+    v <- -v
+  }
+  # a variable moved with place() or nudge() is in no layer (`NA`)
+  same_rank <- isTRUE(lay$rank[lay$id == a] == lay$rank[lay$id == b])
+  # the side the curve bulges toward, and whether a variance or error node
+  # of either variable is there
+  side <- atan2(v[[2]], v[[1]]) * 180 / pi + 90
+  occupied <- vapply(c(a, b), \(n) {
+    at <- path_residual_side(x, n)
+    !is.null(at) && abs(((at - side + 180) %% 360) - 180) < 45
+  }, logical(1))
+  latent <- lay$type[match(c(a, b), lay$id)] == "latent"
+  skipped <- path_skipped(lay, a, b)
+  list(
+    a = a,
+    b = b,
+    v = v,
+    skipped = skipped,
+    free = same_rank && !any(occupied) && !any(latent),
+    # observed neighbors with a residual on the side the curve bulges to:
+    # their facing corners are too close for a curve at 45 degrees
+    crowded = same_rank && skipped == 0 && any(occupied) && !any(latent)
+  )
+}
+
+#' The side (degrees) of a variable's variance or error node, or `NULL` if
+#' it has neither
+#' @keywords internal
+#' @noRd
+path_residual_side <- function(x, v) {
+  variance <- x@recipes[[paste(v, "~~", v)]]
+  if (!is.null(variance)) {
+    where <- variance$settings$where %||% x@outward[[v]]
+    if (!S7::S7_inherits(where, ob_angle)) {
+      where <- degree(where)
+    }
+    return(where@degree)
+  }
+  if (!is.null(x@recipes[[paste0("e_", v, " -> ", v)]])) {
+    return(path_error_where(x, v))
+  }
+  NULL
+}
+
+#' Where a covariance with a free side meets node `v`
+#'
+#' The covariances that meet `v` on its free side (at angle `side`, in
+#' degrees) are spread evenly along it. They are ordered so that the curves
+#' nest: the nearer the other node, the nearer the end is to it.
+#' @keywords internal
+#' @noRd
+path_side_point <- function(x, v, partner, side) {
+  lay <- x@layout
+  partners <- character(0)
+  for (r in x@recipes) {
+    if (r$role == "covariance" && v %in% r$vars && path_cov_ends(x, r)$free) {
+      partners <- c(partners, setdiff(r$vars, v))
+    }
+  }
+  node <- path_node(x, v)
+  mid <- node@point_at(degree(side))
+  if (length(partners) < 2) {
+    return(mid)
+  }
+  # along the side
+  t <- c(cos((side - 90) * pi / 180), sin((side - 90) * pi / 180))
+  pv <- unlist(lay[lay$id == v, c("x", "y")])
+  key <- vapply(
+    partners,
+    \(p) sum((unlist(lay[lay$id == p, c("x", "y")]) - pv) * t),
+    numeric(1)
+  )
+  partners <- partners[order(1 / key)]
+  k <- length(partners)
+  extent <- (node@point_at(degree(side + 90)) -
+    node@point_at(degree(side - 90)))@r
+  offset <- (match(partner, partners) - (k + 1) / 2) * extent / (k + 1)
+  target <- mid + ob_point(offset * t[1], offset * t[2])
+  node@point_at((target - node@center)@theta)
+}
+
+#' Does a covariance's recipe draw an arc?
+#'
+#' It does when `arc_bend` is set with `restyle()`, given to the connector, or
+#' made a default of its maker (e.g., with `redefault()`).
+#' @keywords internal
+#' @noRd
+path_draws_arc <- function(x, r) {
+  ab <- r$settings$arc_bend %||% r$args$arc_bend
+  if (is.null(ab)) {
+    maker <- x@makers[[r$maker]]
+    f <- formals(maker)$arc_bend
+    ab <- tryCatch(eval(f, environment(maker)), error = \(e) NULL)
+  }
+  !is.null(ab)
+}
+
+#' Run `f(x)`, rebuilding connectors once at the end
+#'
+#' Restyling sets recipes and nodes step by step, and each step would
+#' rebuild the connectors it touches (and line up the labels again). A
+#' connector is made from its recipe and the nodes alone, so within `f` the
+#' rebuilds are only noted (path_rebuild()), and the connectors noted are
+#' rebuilt once, from the final recipes and nodes. `f` must not read the
+#' connectors it has restyled. Nested calls rebuild at the outermost end.
+#' @keywords internal
+#' @noRd
+path_deferred <- function(x, f, call = rlang::caller_env()) {
+  if (!is.null(path_defer$ids)) {
+    return(f(x))
+  }
+  path_defer$ids <- character(0)
+  on.exit(path_defer$ids <- NULL, add = TRUE)
+  x <- f(x)
+  ids <- path_defer$ids
+  path_defer$ids <- NULL
+  if (length(ids) > 0) {
+    x <- path_rebuild(x, ids, call = call)
+  }
+  x
+}
+
+# the connectors noted for path_deferred() to rebuild (NULL outside it)
+path_defer <- new.env(parent = emptyenv())
+
+#' Rebuild the connectors with the given ids from their recipes, and put
+#' them where the old ones were, so that the other connectors keep any
+#' changes made to them
+#' @keywords internal
+#' @noRd
+path_rebuild <- function(x, ids, call = rlang::caller_env()) {
+  # within path_deferred(), the ids are noted and rebuilt once at its end
+  if (!is.null(path_defer$ids)) {
+    path_defer$ids <- union(path_defer$ids, ids)
+    return(x)
+  }
+  # the intercepts of the variables touched go beside them again, as their
+  # variances may have moved, and so are redrawn
+  touched <- unique(unlist(lapply(x@recipes[ids], \(r) r$vars)))
+  int_ids <- names(x@recipes)[vapply(
+    x@recipes,
+    \(r) r$role == "intercept" && r$vars %in% touched,
+    logical(1)
+  )]
+  x <- path_place_intercepts(x, vapply(x@recipes[int_ids], \(r) r$vars, character(1)))
+  ids <- union(ids, int_ids)
+  # moderators' arrows end on paths, so they follow them
+  ids <- union(ids, path_moderating(x, ids))
+  # the nodes stay put while the connectors are made (path_node()); the
+  # cache is dropped when they are done, and restored for an outer rebuild
+  outer_cache <- path_node_cache$nodes
+  path_node_cache$nodes <- list()
+  on.exit(path_node_cache$nodes <- outer_cache, add = TRUE)
+  for (step in c("paths", "moderations", "variances", "covariances")) {
+    # (moderators' arrows come after the paths that they end on)
+    part <- if (step == "moderations") "paths" else step
+    in_part <- ids[vapply(
+      ids,
+      \(pid) {
+        path_part(x@recipes[[pid]]$maker) == part &&
+          (part != "paths" || (x@recipes[[pid]]$role == "moderation") == (step == "moderations"))
+      },
+      logical(1)
+    )]
+    if (length(in_part) == 0) {
+      next
+    }
+    objects <- path_objects(S7::prop(x, part))
+    old_ids <- vapply(objects, \(o) o@id, character(1))
+    # the sizes of the nodes, measured once for all the paths
+    reach <- if (part == "paths") path_reaches(x)
+    for (pid in in_part) {
+      r <- x@recipes[[pid]]
+      args <- path_geometry(x, r, reach = reach, call = call)
+      # label styles given with restyle(), set before the connector is made,
+      # which places its label by them (e.g., `position`), and again after,
+      # in case the maker changed them
+      if (length(r$label_settings) > 0 && S7::S7_inherits(args$label, ob_label)) {
+        args$label <- path_set_label_props(args$label, r$label_settings, call)
+      }
+      made <- rlang::exec(x@makers[[r$maker]], !!!args)
+      if (length(r$label_settings) > 0 && S7::S7_inherits(made@label, ob_label)) {
+        made@label <- path_set_label_props(made@label, r$label_settings, call)
+      }
+      k <- match(pid, old_ids)
+      if (is.na(k)) {
+        objects[[length(objects) + 1]] <- made
+        old_ids <- c(old_ids, pid)
+      } else {
+        objects[[k]] <- made
+      }
+    }
+    S7::prop(x, part) <- path_bind(objects)
+  }
+  if (length(x@corner_text) > 0) {
+    x@corner_labels <- path_corner_labels(x)
+  }
+  path_node_cache$nodes <- outer_cache
+  # rebuilt paths get their labels from their recipes, so line them up again
+  path_set_riders(path_realign(x, call = call), ids)
+}
+
+#' The objects of a part of a path diagram, as a list
+#' @keywords internal
+#' @noRd
+path_objects <- function(o) {
+  if (is.null(o)) {
+    list()
+  } else if (S7::S7_inherits(o, ob_shape_list)) {
+    S7::S7_data(o)
+  } else {
+    unbind(o)
+  }
+}
+
+#' Labels for the residual variances of error nodes, just beyond each node:
+#' a variance loop on a node this small is too short for ggarrow to draw
+#' @keywords internal
+#' @noRd
+path_error_labels <- function(x) {
+  txt <- x@error_text[nzchar(x@error_text)]
+  if (length(txt) == 0) {
+    return(NULL)
+  }
+  # labels drawn before keep their style (e.g., from restyle() or `@`),
+  # and only their text and place are made again
+  old <- x@error_labels
+  path_bind(purrr::map2(names(txt), unname(txt), \(v, lb) {
+    id <- paste0("e_", v)
+    side <- degree(path_error_where(x, v))
+    center <- x@errors[id]@point_at(side)
+    if (anyNA(center@color)) {
+      # the node is not drawn, but its label is
+      center <- ob_point(center@x, center@y)
+    }
+    polar_just <- ob_polar(side, r = 1.2)
+    if (!is.null(old) && id %in% old@id) {
+      kept <- old[id]
+      kept@label <- lb
+      kept@center <- center
+      kept@polar_just <- polar_just
+      return(kept)
+    }
+    ob_label(lb, center = center, polar_just = polar_just, id = id)
+  }))
+}
+
+#' The side (degrees) of variable `v` on which its error node goes: the side
+#' given with restyle(), or its outer side
+#' @keywords internal
+#' @noRd
+path_error_where <- function(x, v) {
+  x@error_where[[v]] %||% x@outward[[v]]
+}
+
+#' Place the error node of variable `v` beside node `from` (the variable),
+#' on its side and at its distance
+#' @keywords internal
+#' @noRd
+path_place_error <- function(x, v, from = path_node(x, v)) {
+  sep <- unname(x@error_sep[v])
+  spacing <- unname(x@error_spacing[v])
+  path_put_error(
+    x@errors[paste0("e_", v)],
+    from = from,
+    where = path_error_where(x, v),
+    sep = if (is.na(sep)) path_default_error_sep else sep,
+    spacing = if (is.na(spacing)) NULL else spacing
+  )
+}
+
+#' Put error node `e` beside node `from` toward `where` (degrees): `sep`
+#' from its edge, or, with `spacing`, that far from its center
+#' @keywords internal
+#' @noRd
+path_put_error <- function(e, from, where, sep, spacing = NULL) {
+  if (is.null(spacing)) {
+    return(place(e, from = from, where = where, sep = sep))
+  }
+  e@center <- from@center + ob_polar(degree(where), r = spacing)
+  e
+}
+
+#' The intercepts to draw: those of variables in the diagram, chosen by
+#' `intercepts` (`NULL` for those written in the syntax, `TRUE` for all, or
+#' `FALSE` for none)
+#' @keywords internal
+#' @noRd
+path_chosen_intercepts <- function(pt, vars, intercepts, call = rlang::caller_env()) {
+  if (!is.null(intercepts) && !rlang::is_bool(intercepts)) {
+    cli::cli_abort(
+      "{.arg intercepts} must be {.code NULL}, {.code TRUE}, or {.code FALSE}, not {.obj_type_friendly {intercepts}}.",
+      call = call
+    )
+  }
+  ints <- attr(pt, "intercepts")
+  if (is.null(ints) || isFALSE(intercepts)) {
+    return(pt[0, , drop = FALSE])
+  }
+  ints <- ints[ints$lhs %in% vars & !duplicated(ints$lhs), , drop = FALSE]
+  if (is.null(intercepts) && "user" %in% names(ints)) {
+    ints <- ints[!is.na(ints$user) & ints$user == 1, , drop = FALSE]
+  }
+  ints
+}
+
+# Distance from a variable's edge to its intercept's triangle
+path_intercept_sep <- 1.75
+
+#' The side (degrees) of a variable on which its intercept goes: its outer
+#' side, or, if its variance (or error node) is there, beside it (45 degrees
+#' either way, toward the outside of the diagram)
+#' @keywords internal
+#' @noRd
+path_intercept_side <- function(x, v) {
+  outward <- x@outward[[v]]
+  side <- path_residual_side(x, v)
+  if (is.null(side)) {
+    return(outward)
+  }
+  lay <- x@layout
+  k <- match(v, lay$id)
+  away <- c(lay$x[k] - mean(range(lay$x)), lay$y[k] - mean(range(lay$y)))
+  sides <- side + c(45, -45)
+  score <- round(cos(sides * pi / 180) * away[1] + sin(sides * pi / 180) * away[2], 6)
+  sides[which.max(score)] %% 360
+}
+
+#' Place the triangles of the intercepts of variables `vars` beside them
+#' @keywords internal
+#' @noRd
+path_place_intercepts <- function(x, vars) {
+  if (is.null(x@intercepts) || length(vars) == 0) {
+    return(x)
+  }
+  for (v in vars) {
+    id <- paste0("1_", v)
+    if (id %in% x@intercepts@id) {
+      x@intercepts[id] <- place(
+        x@intercepts[id],
+        from = path_node(x, v),
+        where = path_intercept_side(x, v),
+        sep = path_intercept_sep
+      )
+    }
+  }
+  x
+}
+
+# How far a curve that passes over nodes rises above them: a node's
+# half-width, its variance loop, and the loop's label
+path_clearance <- 4
+
+#' The default looseness of a covariance maker
+#'
+#' The `looseness` default of the function given as `covariance` (e.g.,
+#' `redefault(ob_covariance, looseness = 0.5)`), or 1 if it has none that
+#' is a positive number.
+#' @keywords internal
+#' @noRd
+path_maker_looseness <- function(maker) {
+  value <- tryCatch(
+    eval(formals(maker)$looseness, envir = environment(maker)),
+    error = function(e) NULL
+  )
+  if (is.numeric(value) && length(value) == 1 && is.finite(value) && value > 0) {
+    value
+  } else {
+    1
+  }
+}
+
+#' Number of nodes between two variables in the same layer (0 if they are
+#' neighbors or in different layers)
+#' @keywords internal
+#' @noRd
+path_skipped <- function(lay, a, b) {
+  ra <- lay[lay$id == a, ]
+  rb <- lay[lay$id == b, ]
+  if (is.na(ra$rank) || is.na(rb$rank) || ra$rank != rb$rank) {
+    return(0L)
+  }
+  max(0L, abs(ra$order - rb$order) - 1L)
+}
+
+#' The `arc_bend` for a path from `f` to `t` that passes over nodes in its
+#' layer, bulging forward (away from the first layer); `NULL` for other
+#' paths. A positive `arc_bend` bulges to the right of the path's
+#' direction.
+#' @keywords internal
+#' @noRd
+path_skip_bend <- function(x, f, t) {
+  lay <- x@layout
+  if (path_skipped(lay, f, t) == 0) {
+    return(NULL)
+  }
+  forward <- switch(
+    x@direction,
+    up = c(0, 1),
+    down = c(0, -1),
+    right = c(1, 0),
+    left = c(-1, 0)
+  )
+  pf <- unlist(lay[lay$id == f, c("x", "y")])
+  pt <- unlist(lay[lay$id == t, c("x", "y")])
+  v <- pt - pf
+  span <- sqrt(sum(v^2))
+  # the bulge (sagitta) is about arc_bend * span / 2
+  size <- min(max(2 * path_arc_height(x, f, t, forward) / span, 0.2), 0.9)
+  left <- c(-v[[2]], v[[1]])
+  if (sum(left * forward) > 0) -size else size
+}
+
+#' The `arc_bend` for a path from `f` to `t` whose straight line would cross
+#' other nodes, so that it bends around them; `NULL` if it crosses none, or
+#' if it passes between nodes on both sides (a lane between them). It
+#' bulges away from the nodes it crosses (from a node it crosses through
+#' the middle, away from that node's variance), far enough to clear them.
+#' @param around bulge toward the variance of a node crossed through the
+#'   middle instead, and clear it, too
+#' @keywords internal
+#' @noRd
+path_cross_bend <- function(x, f, t, reach = NULL, around = FALSE) {
+  reach <- reach %||% path_reaches(x)
+  lay <- x@layout
+  pf <- unlist(lay[lay$id == f, c("x", "y")])
+  pt <- unlist(lay[lay$id == t, c("x", "y")])
+  v <- pt - pf
+  span <- sqrt(sum(v^2))
+  if (span == 0) {
+    return(NULL)
+  }
+  along <- v / span
+  right <- c(along[[2]], -along[[1]])
+  # room for the path's label, too
+  margin <- 0.4
+  hits <- NULL
+  for (n in setdiff(lay$id, c(f, t))) {
+    w <- unlist(lay[lay$id == n, c("x", "y")]) - pf
+    pos <- sum(w * along) / span
+    if (pos <= 0.05 || pos >= 0.95) {
+      next
+    }
+    d <- sum(w * right)
+    reach_n <- reach[[n]] + margin
+    if (abs(d) < reach_n) {
+      hits <- rbind(hits, data.frame(id = n, pos = pos, d = d, reach = reach_n))
+    }
+  }
+  if (is.null(hits)) {
+    return(NULL)
+  }
+  tol <- 1e-6
+  if (any(hits$d > tol) && any(hits$d < -tol)) {
+    return(NULL)
+  }
+  side <- if (any(hits$d > tol)) {
+    # nodes to the right: bulge left
+    -1
+  } else if (any(hits$d < -tol)) {
+    1
+  } else {
+    # through the middle: away from the first crossed node's variance
+    o <- x@outward[[hits$id[1]]] * pi / 180
+    away <- if (sum(c(cos(o), sin(o)) * right) > 0) -1 else 1
+    if (around) {
+      hits$reach <- hits$reach + if (is.null(x@errors)) 2.2 else 2.8
+      -away
+    } else {
+      away
+    }
+  }
+  # a circular arc's distance from its chord at position p is about
+  # 4 * p * (1 - p) times its sagitta
+  sagitta <- max((hits$reach - abs(hits$d)) / (4 * hits$pos * (1 - hits$pos)))
+  side * min(2 * sagitta / span, 1)
+}
+
+#' A copy of a node with its geometry but none of its style, for making
+#' connectors (which would otherwise take on the node's style, ARG-2a)
+#' @keywords internal
+#' @noRd
+path_bare <- function(o) {
+  center <- ob_point(o@center@x, o@center@y)
+  if (S7::S7_inherits(o, ob_ellipse)) {
+    ob_ellipse(
+      center = center,
+      a = o@a,
+      b = o@b,
+      angle = o@angle,
+      m1 = o@m1,
+      m2 = o@m2,
+      id = o@id
+    )
+  } else if (S7::S7_inherits(o, ob_circle)) {
+    ob_circle(center = center, radius = o@radius, id = o@id)
+  } else {
+    o
+  }
+}
+
+#' Direction of a layout, read back from its coordinates
+#' @keywords internal
+#' @noRd
+path_direction <- function(lay) {
+  if (!is.null(attr(lay, "direction"))) {
+    return(attr(lay, "direction"))
+  }
+  if (max(lay$rank) == 1) {
+    return("up")
+  }
+  first <- lay[lay$rank == 1, ]
+  last <- lay[lay$rank == max(lay$rank), ]
+  dx <- mean(last$x) - mean(first$x)
+  dy <- mean(last$y) - mean(first$y)
+  if (abs(dy) >= abs(dx)) {
+    if (dy > 0) "up" else "down"
+  } else {
+    if (dx > 0) "right" else "left"
+  }
+}
+
+#' Where each variable's variance (or error node) goes: back for the first
+#' layer, forward for the last, and to the side in between. In a middle
+#' layer, the variables at its ends point away from it (`start` for the
+#' first, `side` for the last), and those between them to the side. So do
+#' the first and last variables of a layer in which a path arcs over others.
+#' @keywords internal
+#' @noRd
+path_outward <- function(lay, direction) {
+  angles <- switch(
+    direction,
+    up = c(back = 270, forward = 90, side = 0, start = 180),
+    down = c(back = 90, forward = 270, side = 0, start = 180),
+    right = c(back = 180, forward = 0, side = 270, start = 90),
+    left = c(back = 0, forward = 180, side = 270, start = 90)
+  )
+  last <- max(lay$rank)
+  n_in_rank <- stats::ave(lay$order, lay$rank, FUN = length)
+  a <- ifelse(
+    lay$rank == 1,
+    angles[["back"]],
+    ifelse(
+      lay$rank == last,
+      angles[["forward"]],
+      ifelse(n_in_rank > 1 & lay$order == 1, angles[["start"]], angles[["side"]])
+    )
+  )
+  out <- stats::setNames(as.list(a), lay$id)
+  arced <- attr(lay, "arced")
+  out[arced$first] <- angles[["start"]]
+  out[arced$last] <- angles[["side"]]
+  out
+}
+
+#' The estimates shown, when `estimates` is not given
+#' @keywords internal
+#' @noRd
+path_estimate_kind <- function(pt, estimates) {
+  if (isFALSE(estimates)) {
+    "none"
+  } else if (!is.null(estimates)) {
+    estimates
+  } else if ("std.all" %in% names(pt)) {
+    "std.all"
+  } else if (isTRUE(attr(pt, "fixed_coefficients"))) {
+    # coefficients written in the model syntax, not standardized
+    "est"
+  } else {
+    "none"
+  }
+}
+
+#' Estimate labels, one per row of the parameter table ("" if none)
+#' @keywords internal
+#' @noRd
+path_estimate_labels <- function(
+  pt,
+  estimates,
+  signif,
+  call = rlang::caller_env()
+) {
+  choices <- c("std.all", "est", "std.lv", "none")
+  estimates <- false_to_none(estimates, "estimates", choices, call = call)
+  estimates <- path_estimate_kind(pt, estimates)
+  estimates <- rlang::arg_match(estimates, choices, error_call = call)
+  if (estimates == "none") {
+    return(path_name_labels(pt, rep("", nrow(pt))))
+  }
+  if (!(estimates %in% names(pt))) {
+    cli::cli_abort(
+      c(
+        "{.arg model} has no {.val {estimates}} estimates.",
+        i = "Give a fitted model, or use {.code estimates = \"none\"}."
+      ),
+      call = call
+    )
+  }
+  x <- pt[[estimates]]
+  out <- if (estimates == "est") {
+    # a parameter fixed in the model (lavaan's `free` is 0) shows the value
+    # it was fixed to, as it would be written (`1`, `0.5`, `1.25`), so that
+    # set and estimated values can be told apart; estimates keep two
+    # decimals (`1.00`). Floating-point noise is rounded away first.
+    fixed <- if ("free" %in% names(pt)) {
+      !is.na(pt$free) & pt$free == 0
+    } else {
+      rep(FALSE, length(x))
+    }
+    ifelse(
+      fixed,
+      scales::number(round(x, 10), accuracy = 0.01, drop0trailing = TRUE),
+      scales::number(x, accuracy = 0.01)
+    ) |>
+      # a true minus sign, as for standardized estimates
+      sub(pattern = "^-", replacement = "\u2212")
+  } else {
+    # values fixed at 0 or 1 show without decimals (`1`), and estimates
+    # that round to them keep them (`1.00`). Floating-point noise is
+    # rounded away first, because lavaan can give a value fixed at 1 as
+    # 0.99999999999999989.
+    round_probability(round(x, 10), accuracy = 0.01, round_zero_one = TRUE)
+  }
+  out[is.na(x)] <- ""
+  if (isTRUE(signif) && "pvalue" %in% names(pt)) {
+    p <- pt$pvalue
+    stars <- ifelse(
+      is.na(p),
+      "",
+      ifelse(p < 0.001, "***", ifelse(p < 0.01, "**", ifelse(p < 0.05, "*", "")))
+    )
+    out <- paste0(out, stars)
+  }
+  path_name_labels(pt, out)
+}
+
+#' A function applied to the text of the labels of connectors, from
+#' `path_labels` (the identity if it is `NULL`). Empty labels are left
+#' empty, and labels for which it returns `NA` keep their text.
+#' @keywords internal
+#' @noRd
+path_label_function <- function(path_labels, call = rlang::caller_env(), arg = "path_labels") {
+  if (is.null(path_labels)) {
+    return(identity)
+  }
+  if (!is.function(path_labels) && !rlang::is_formula(path_labels)) {
+    cli::cli_abort(
+      "{.arg {arg}} must be {.code NULL} or a function, not {.obj_type_friendly {path_labels}}.",
+      call = call
+    )
+  }
+  fn <- rlang::as_function(path_labels, call = call)
+  function(text) {
+    shown <- !is.na(text) & nzchar(text)
+    if (!any(shown)) {
+      return(text)
+    }
+    out <- fn(text[shown])
+    if (!is.character(out) || length(out) != sum(shown)) {
+      cli::cli_abort(
+        c(
+          "A function in {.arg {arg}} must return a character vector with one label for each label it is given.",
+          i = "Given {sum(shown)} label{?s}, it returned {.obj_type_friendly {out}} of length {length(out)}."
+        ),
+        call = call
+      )
+    }
+    keep <- is.na(out)
+    out[keep] <- text[shown][keep]
+    text[shown] <- out
+    text
+  }
+}
+
+#' Node labels as a named character vector: `labels` as given, or a
+#' function (or formula) applied to the names of all variables at once
+#' @keywords internal
+#' @noRd
+path_node_labels <- function(labels, vars, call = rlang::caller_env()) {
+  if (is.null(labels)) {
+    return(NULL)
+  }
+  if (is.function(labels) || rlang::is_formula(labels)) {
+    fn <- rlang::as_function(labels, call = call)
+    out <- fn(vars)
+    if (!is.character(out) || length(out) != length(vars)) {
+      cli::cli_abort(
+        c(
+          "A function in {.arg labels} must return a character vector with one label for each variable.",
+          i = "Given {length(vars)} variable name{?s}, it returned {.obj_type_friendly {out}} of length {length(out)}."
+        ),
+        call = call
+      )
+    }
+    out[is.na(out)] <- vars[is.na(out)]
+    return(stats::setNames(unname(out), vars))
+  }
+  if (!is.character(labels) || is.null(names(labels))) {
+    cli::cli_abort(
+      "{.arg labels} must be a named character vector or a function, not {.obj_type_friendly {labels}}.",
+      call = call
+    )
+  }
+  labels
+}
+
+#' The width and height of each variable's node, made at the origin with
+#' its maker and label
+#' @returns a data frame: `id`, `width`, `height`
+#' @keywords internal
+#' @noRd
+path_node_sizes <- function(pt, observed, latent, node_label) {
+  vars <- path_variables(pt)
+  latents <- unique(pt$lhs[pt$op == "=~"])
+  measure <- function(fn, ids) {
+    if (length(ids) == 0) {
+      return(NULL)
+    }
+    nodes <- fn(
+      center = ob_point(rep(0, length(ids)), 0),
+      label = node_label(ids),
+      id = ids
+    )
+    boxes <- lapply(unbind(nodes), \(o) o@bounding_box)
+    data.frame(
+      id = ids,
+      width = vapply(boxes, \(b) b@width, numeric(1)),
+      height = vapply(boxes, \(b) b@height, numeric(1))
+    )
+  }
+  rbind(
+    measure(observed, setdiff(vars, latents)),
+    measure(latent, intersect(vars, latents))
+  )
+}
+
+#' The larger side of a layout, nodes included
+#' @keywords internal
+#' @noRd
+path_layout_side <- function(lay) {
+  max(diff(range(lay$x)), diff(range(lay$y))) + 2 * path_latent_half
+}
+
+#' Labels of paths, with their estimated sizes, for the layout
+#' @keywords internal
+#' @noRd
+path_label_sizes <- function(pt, est, lay) {
+  is_edge <- pt$op %in% c("=~", "~")
+  d <- data.frame(
+    from = ifelse(pt$op == "=~", pt$lhs, pt$rhs)[is_edge],
+    to = ifelse(pt$op == "=~", pt$rhs, pt$lhs)[is_edge]
+  )
+  cbind(d, path_text_size(est[is_edge], em = path_em(lay)))
+}
+
+#' Where a parameter has no number to show, its label in the model syntax
+#' (e.g., `a` in `y ~ a*x`), if it has one
+#' @keywords internal
+#' @noRd
+path_name_labels <- function(pt, out) {
+  if (!"label" %in% names(pt)) {
+    return(out)
+  }
+  named <- !is.na(pt$label) & nzchar(pt$label) & !nzchar(out)
+  out[named] <- pt$label[named]
+  out
+}
+
+#' A path label, or none. With `outward` (degrees), the label is justified
+#' to sit beyond its anchor in that direction (used for variances, so the
+#' label does not cover the loop).
+#' @keywords internal
+#' @noRd
+path_label <- function(lb, outward = NULL) {
+  if (length(lb) == 0 || !nzchar(lb)) {
+    return(character(0))
+  }
+  if (is.null(outward)) {
+    ob_label(lb, angle = 0)
+  } else {
+    ob_label(lb, angle = 0, polar_just = ob_polar(degree(outward), r = 1.2))
+  }
+}
+
+#' Bind a list of objects, or NULL if there are none
+#' @keywords internal
+#' @noRd
+path_bind <- function(x) {
+  if (length(x) == 0) {
+    return(NULL)
+  }
+  shape_list_simplify(x)
+}

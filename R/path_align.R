@@ -1,0 +1,340 @@
+# align_labels ----
+
+#' Line up the labels of paths in a path diagram
+#'
+#' @description
+#' `align_labels()` slides the labels of chosen paths in a diagram made by
+#' [ob_path_diagram()] along their paths, so that the labels of paths between
+#' the same two layers line up: at the same height when the layers are
+#' stacked (`direction = "up"` or `"down"`), or at the same `x` when they
+#' run side by side (`"left"` or `"right"`). Each label stays on its own
+#' path, whether the path is straight or curved.
+#'
+#' Where labels of paths from different nodes would overlap at the shared
+#' coordinate, as where the loadings of the intercept and slope of a growth
+#' model cross on their way to the same indicators, each node's labels get a
+#' coordinate of their own, a label apart and centered on the shared one.
+#' The node first in reading order (leftmost, or topmost) has its labels
+#' nearest the nodes.
+#'
+#' The alignment is kept with the diagram: when [restyle()] or [place()]
+#' redraws a path, its label is lined up again, so the order of these steps
+#' does not matter. Aligning a path again replaces its earlier alignment.
+#'
+#' A path that does not reach the shared coordinate (e.g., one given a
+#' `value` beyond its ends) keeps its label where it was, with a warning.
+#' When the alignment is applied again (by [restyle()], [place()], and
+#' others, often while a layout is half rearranged), such a label goes
+#' quietly to `position` along its path instead.
+#' @param x a diagram made by [ob_path_diagram()]
+#' @param id which paths, chosen as in [restyle()]: their `id`s, in lavaan
+#'   syntax (e.g., `"visual =~ x1"`, `"x4 ~ x1"`), as a character vector;
+#'   one or more of the keywords `"paths"` (all loadings, regressions, and
+#'   paths from error nodes), `"loadings"`, `"regressions"`, and `"error
+#'   paths"`; or a <[`tidy-select`][dplyr::dplyr_tidy_select]> selection of
+#'   the `id`s, such as `starts_with("visual =~")`. Only paths can be
+#'   chosen.
+#' @param position where along the paths the labels go, from 0 (the start
+#'   of each path) to 1 (its end). The labels of paths between the same two
+#'   layers line up where this position falls on them, on average. `NULL`
+#'   (with no `value`) removes the alignment of the chosen paths, putting
+#'   their labels back at the middle of each path (e.g., before placing a
+#'   label by hand, which a later [restyle()] or [place()] would otherwise
+#'   align again).
+#' @param value a coordinate (`y`, or `x` when the layers run side by
+#'   side) for every chosen label, used instead of `position`
+#' @returns the diagram, with the labels of the chosen paths lined up
+#' @seealso [ob_path_diagram()], [restyle()], [place_path_diagram]
+#' @export
+#' @examples
+#' model <- "
+#' visual  =~ .8*x1 + .4*x2 + .6*x3
+#' textual =~ .9*x4 + .8*x5
+#' "
+#'
+#' # the labels of loadings are at one height already; move those of visual
+#' # nearer the indicators
+#' dg <- ob_path_diagram(model, residuals = "none") |>
+#'   align_labels(starts_with("visual =~"), position = 0.7)
+#' ggdiagram(font_size = 14) + dg
+align_labels <- function(x, id = "paths", position = 0.5, value = NULL) {
+  if (!S7::S7_inherits(x, ob_path_diagram)) {
+    cli::cli_abort(
+      "{.arg x} must be a diagram made by {.fn ob_path_diagram}, not {.obj_type_friendly {x}}."
+    )
+  }
+  # position = NULL (with no value) removes the alignment
+  remove <- is.null(position) && is.null(value)
+  if (!is.null(position) && (!is.numeric(position) || length(position) != 1 ||
+    is.na(position) || position < 0 || position > 1)) {
+    cli::cli_abort(
+      "{.arg position} must be a number from 0 to 1, or {.code NULL}, not {.obj_type_friendly {position}}."
+    )
+  }
+  if (!is.null(value) &&
+    (!is.numeric(value) || length(value) != 1 || !is.finite(value))) {
+    cli::cli_abort(
+      "{.arg value} must be a single number, not {.obj_type_friendly {value}}."
+    )
+  }
+  # the default ("paths") is used explicitly, because capturing a missing
+  # argument does not give its default
+  id_quo <- if (missing(id)) rlang::quo("paths") else rlang::enquo(id)
+  call <- rlang::current_env()
+  path_in_groups(x, call = call, f = \(x) {
+    path_align_chosen(x, path_select(x, id_quo, call = call), position, value, remove, call)
+  })
+}
+
+path_align_chosen <- function(x, chosen, position, value, remove, call) {
+  if (length(chosen) == 0) {
+    return(x)
+  }
+  roles <- vapply(x@recipes[chosen], \(r) r$role, character(1))
+  # moderators' arrows end on paths, not in a layer, so keywords such as
+  # "paths" leave them out
+  if (any(roles != "moderation")) {
+    chosen <- chosen[roles != "moderation"]
+    roles <- roles[roles != "moderation"]
+  }
+  not_path <- chosen[!(roles %in% c("loading", "regression", "error"))]
+  if (length(not_path) > 0) {
+    cli::cli_abort(
+      c(
+        "{.arg id} must choose paths, not {.val {not_path}}.",
+        i = "Labels of variances, covariances, and moderators' arrows cannot be aligned."
+      ),
+      call = call
+    )
+  }
+  # a path aligned again keeps only its latest alignment
+  kept <- lapply(x@alignments, \(a) {
+    a$ids <- setdiff(a$ids, chosen)
+    a
+  })
+  kept <- Filter(\(a) length(a$ids) > 0, kept)
+  if (remove) {
+    # redraw the paths, which puts their labels back where ob_path_diagram()
+    # puts them, and keep the other alignments
+    x@alignments <- kept
+    return(path_rebuild(x, chosen, call = call))
+  }
+  x@alignments <- c(
+    kept,
+    list(list(ids = chosen, position = position %||% 0.5, value = value))
+  )
+  path_realign(x, warn_last = TRUE, call = call)
+}
+
+#' Apply the diagram's label alignments, in the order they were given
+#'
+#' Alignments are applied again whenever paths are redrawn (by [place()],
+#' [restyle()], and others), often while a layout is half changed. Those
+#' applications are quiet: a label that its path does not reach goes to the
+#' alignment's position along its own path. Only the alignment just given
+#' to [align_labels()] (`warn_last = TRUE`) warns about such labels.
+#' @keywords internal
+#' @noRd
+path_realign <- function(x, warn_last = FALSE, call = rlang::caller_env()) {
+  n <- length(x@alignments)
+  for (i in seq_len(n)) {
+    x <- path_align(
+      x,
+      x@alignments[[i]],
+      warn = warn_last && i == n,
+      call = call
+    )
+  }
+  x
+}
+
+#' Line up the labels of the paths in one alignment: paths between the same
+#' two layers share a coordinate along the direction of the layers
+#'
+#' A path that does not reach its target keeps its label where it was, with
+#' a warning (`warn = TRUE`), or quietly has it at `a$position` along it.
+#' @keywords internal
+#' @noRd
+path_align <- function(x, a, warn = FALSE, call) {
+  objects <- path_objects(x@paths)
+  if (length(objects) == 0) {
+    return(x)
+  }
+  ids <- vapply(objects, \(o) o@id, character(1))
+  axis <- if (x@direction %in% c("up", "down")) "y" else "x"
+  lay <- x@layout
+  k <- match(intersect(a$ids, ids), ids)
+  k <- k[vapply(
+    objects[k],
+    \(o) S7::S7_inherits(o@label, ob_label),
+    logical(1)
+  )]
+  if (length(k) == 0) {
+    return(x)
+  }
+  # paths between nodes at the same two levels (the same two layers, unless
+  # a node was moved) form a group
+  level <- function(v) {
+    S7::prop(path_node(x, v)@center, axis)
+  }
+  ends <- lapply(k, \(i) {
+    r <- x@recipes[[ids[i]]]
+    from <- if (r$role == "error") paste0("e_", r$vars) else r$vars[1]
+    to <- if (r$role == "error") r$vars else r$vars[2]
+    round(c(level(from), level(to)), 6)
+  })
+  group <- vapply(ends, \(e) paste(sort(e), collapse = " "), character(1))
+  # paths across the axis (between nodes at one level) have no coordinate
+  # to share along it
+  across <- vapply(ends, \(e) e[1] == e[2], logical(1))
+  k <- k[!across]
+  group <- group[!across]
+  missed <- character(0)
+  for (g in unique(group)) {
+    kg <- k[group == g]
+    target <- a$value
+    if (is.null(target)) {
+      target <- mean(vapply(
+        objects[kg],
+        \(o) S7::prop(o@midpoint(a$position), axis),
+        numeric(1)
+      ))
+    }
+    targets <- path_stack_targets(x, objects[kg], ids[kg], axis, target)
+    for (j in seq_along(kg)) {
+      i <- kg[j]
+      o <- objects[[i]]
+      p <- path_point_at(o, axis, targets[j])
+      if (is.null(p)) {
+        if (warn) {
+          missed <- c(missed, ids[i])
+          next
+        }
+        p <- o@midpoint(a$position)
+      }
+      if (!S7::S7_inherits(o, ob_segment)) {
+        o@label_sloped <- FALSE
+      }
+      if (S7::S7_inherits(o, ob_bezier)) {
+        o@label@position <- NA_real_
+      }
+      o@label@center <- p
+      objects[[i]] <- o
+    }
+  }
+  if (length(missed) > 0) {
+    cli::cli_warn(
+      c(
+        "{cli::qty(length(missed))}{?This path does/These paths do} not reach {.code {axis} = {round(target, 3)}}, so {cli::qty(length(missed))}{?its label stays/their labels stay} where {?it was/they were}: {.val {missed}}.",
+        i = "Give {.fn align_labels} a {.arg value} the paths reach, or a {.arg position}."
+      ),
+      call = call
+    )
+  }
+  x@paths <- path_bind(objects)
+  x
+}
+
+#' Where along the axis each label of a group of aligned paths goes. All at
+#' `target`, unless labels of paths from different nodes would overlap
+#' there, as where the loadings of two factors cross on their way to the
+#' same indicators (e.g., in growth models). Then the labels of each source
+#' node get a height of their own, a label's height (and a margin) apart and
+#' centered on `target`; the source first in reading order (leftmost, or
+#' topmost) is nearest the sources.
+#' @keywords internal
+#' @noRd
+path_stack_targets <- function(x, objects, ids, axis, target) {
+  n <- length(objects)
+  targets <- rep(target, n)
+  across <- if (axis == "y") "x" else "y"
+  from <- vapply(ids, \(id) {
+    r <- x@recipes[[id]]
+    if (r$role == "error") paste0("e_", r$vars) else r$vars[1]
+  }, character(1))
+  if (length(unique(from)) < 2) {
+    return(targets)
+  }
+  em <- max(path_label_em, path_layout_side(x@layout) * path_label_share)
+  size <- path_text_size(
+    vapply(objects, \(o) paste(o@label@label, collapse = ""), character(1)),
+    em = em
+  )
+  pts <- lapply(objects, path_point_at, axis = axis, value = target)
+  at <- vapply(pts, \(p) {
+    if (is.null(p)) NA_real_ else S7::prop(p, across)
+  }, numeric(1))
+  # the box of a label is its width across the axis and its height along it
+  # when the layers are stacked, and the other way when they run side by
+  # side
+  half_across <- if (axis == "y") size$width / 2 else size$height / 2
+  half_along <- if (axis == "y") size$height / 2 else size$width / 2
+  crowded <- FALSE
+  for (i in seq_len(n - 1)) {
+    for (j in (i + 1):n) {
+      if (from[i] != from[j] && !is.na(at[i]) && !is.na(at[j]) &&
+        size$width[i] > 0 && size$width[j] > 0 &&
+        abs(at[i] - at[j]) < half_across[i] + half_across[j]) {
+        crowded <- TRUE
+      }
+    }
+  }
+  if (!crowded) {
+    return(targets)
+  }
+  sources <- unique(from)
+  source_at <- vapply(
+    sources,
+    \(v) S7::prop(path_node(x, v)@center, across),
+    numeric(1)
+  )
+  # reading order: left to right, or top to bottom
+  sources <- sources[order(if (axis == "y") source_at else -source_at)]
+  source_level <- S7::prop(path_node(x, sources[1])@center, axis)
+  toward <- sign(source_level - target)
+  if (toward == 0) {
+    toward <- 1
+  }
+  step <- 2 * max(half_along) + path_label_margin
+  m <- length(sources)
+  offset <- ((m + 1) / 2 - seq_len(m)) * step * toward
+  target + offset[match(from, sources)]
+}
+
+#' The point on one path where its `axis` coordinate is `value`, or NULL if
+#' the path does not reach it. Of several such points on a curve, the one
+#' nearest the label.
+#' @keywords internal
+#' @noRd
+path_point_at <- function(o, axis, value) {
+  eps <- 1e-8
+  if (S7::S7_inherits(o, ob_segment)) {
+    a <- S7::prop(o@p1, axis)
+    b <- S7::prop(o@p2, axis)
+    if (abs(b - a) < eps || value < min(a, b) - eps || value > max(a, b) + eps) {
+      return(NULL)
+    }
+    t <- (value - a) / (b - a)
+    return(ob_point(
+      o@p1@x + t * (o@p2@x - o@p1@x),
+      o@p1@y + t * (o@p2@y - o@p1@y)
+    ))
+  }
+  pts <- if (S7::S7_inherits(o, ob_bezier)) {
+    if (axis == "y") o@point_at_y(value) else o@point_at_x(value)
+  } else if (S7::S7_inherits(o, ob_arc)) {
+    line <- if (axis == "y") {
+      ob_line(intercept = value)
+    } else {
+      ob_line(xintercept = value)
+    }
+    intersection(o, line)
+  } else {
+    NULL
+  }
+  if (is.null(pts) || pts@length == 0) {
+    return(NULL)
+  }
+  d <- (pts@x - o@label@center@x)^2 + (pts@y - o@label@center@y)^2
+  pts[which.min(d)]
+}

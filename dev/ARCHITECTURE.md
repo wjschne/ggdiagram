@@ -1,7 +1,7 @@
 # ggdiagram architecture
 
 How ggdiagram turns `ob_circle(...)` into a picture, written so that a
-maintainer or an AI assistant can find the right file without reading all 62
+maintainer or an AI assistant can find the right file without reading all 68
 of them. `dev/CONVENTIONS.md` says what to do; this file says how the package
 works. A rule there that depends on a fact here links to it, and this file
 links to rules by ID (e.g., CLASS-2) rather than repeating them. When this
@@ -61,12 +61,12 @@ by role, bottom to top.
 | Closed shapes | `circles.R`, `ellipses.R`, `rectangles.R`, `polygons.R` (also `ob_ngon`, `ob_reuleaux`, `ob_intercept`), `star.R`, `trapezoid.R`, `block_arrow.R`, `cylinder.R`, `cloud.R`, `callout.R`, `sem.R` | Shapes with an area; `sem.R` is three `redefault()` presets |
 | Verbs | `connect.R`, `intersections.R`, `inside.R`, `distances.R`, `rotate.R`, `rescale.R`, `reflect.R`, `stretch.R`, `equations.R` | Functions of shapes that return other objects or numbers |
 | Assemblies | `group.R`, `parts.R`, `outline.R` | Several objects that behave as one |
-| Diagram builders | `path_diagram.R` and its satellites (`residual_style.R`, `moderators.R`, `path_groups.R`, `path_loops.R`, `multilevel.R`, `variance_shares.R`), `graph.R` | Whole diagrams built from a lavaan model or an edge list |
+| Diagram builders | `path_diagram.R` (the class and constructor) with `path_layout.R`, `path_build.R`, `path_restyle.R`, `path_select.R`, `path_place.R`, `path_align.R`, and its satellites (`residual_style.R`, `moderators.R`, `path_groups.R`, `path_loops.R`, `multilevel.R`, `variance_shares.R`), `graph.R` | Whole diagrams built from a lavaan model or an edge list |
 | Tools | `check_diagram.R`, `data_plots.R`, `zzz.R` | Checking a drawn plot, objects on data plots, install-time slimming |
 
-`R/path_diagram.R` (about 5,600 lines), `R/labels.R`, and `R/graph.R` are the
-large files; see [Structural debt](#structural-debt). `R/helpers.R` (about
-800 lines) holds what every file uses: named positions, argument and style
+`R/labels.R` and `R/graph.R` (about 2,300 lines each) are the large files; see
+[Structural debt](#structural-debt). `R/helpers.R` (about 800 lines) holds
+what every file uses: named positions, argument and style
 handling, geom defaults, fast tibbles, and the `NA` rules of styles.
 
 ## Classes
@@ -311,7 +311,7 @@ These turn a model or an edge list into a whole diagram of ordinary objects
 and keep enough to rebuild it when a part moves. *(skimmed; the design is in
 `dev/lavaan-design.md`, whose "Decisions made" supersede its options.)*
 
-### `ob_path_diagram()` (`path_diagram.R`)
+### `ob_path_diagram()` (`path_diagram.R` and the files after it)
 
 ```
 lavaan fit │ syntax │ parameter table
@@ -438,11 +438,12 @@ Items about rules go in CONVENTIONS' open-inconsistencies table instead.
    methods, so a method added to `shape` that rebuilds from `@tibble` would
    misbehave for them. Add such a method to the four classes too, or make
    `data2shape()` handle them.
-2. **`path_diagram.R` (5,600 lines) is one file.** It holds layout, the
-   class, restyle, selectors, placement, and alignment under section headings
-   (CODE-4). Splitting it along those headings would follow what
-   `path_groups.R` and `path_loops.R` already do. (`helpers.R` was split the
-   same way on 2026-12-25, with no change to any function.)
+2. **`labels.R` and `graph.R` (about 2,300 lines each) are one file each.**
+   Both have section headings to split along (CODE-4). `helpers.R` and
+   `path_diagram.R` were split that way on 2026-12-25, with no change to any
+   function. After the split, the path-diagram files depend on each other
+   only at call time, except that `path_place.R` registers methods on
+   `ob_path_diagram`, so it loads after `path_diagram.R` (see `Collate`).
 3. **`ggdiagram()` mutates global geom defaults** (see
    [From object to picture](#from-object-to-picture)); there is no way to
    scope them to one plot.
