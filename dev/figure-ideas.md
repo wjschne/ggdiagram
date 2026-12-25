@@ -2,6 +2,25 @@
 
 Log of diagrams in published articles that could improve ggdiagram. Figures are described and linked, not copied, because most are copyrighted. An idea moves to `dev/priorities.md` when it recurs across articles and the maintainer agrees with it.
 
+**Published figures show what authors need to say, not how to draw it.** Many are weaker than they could be, and ggdiagram is meant to improve on standard practice. So a count of articles is evidence that a purpose is common, never that its usual drawing is good. For each figure, ask what it has to show, where the usual drawing falls short, and whether something else would do the job better. Rounds 1 to 3 were written before this rule was set (2026-12-25). Their ideas are judged by it in the next section.
+
+## Earlier ideas, judged by purpose (2026-12-25, draft)
+
+These are judgments, not findings. Ideas that are not listed (7, 8, 9, 11, 12) seem sound as they are.
+
+| Idea | What it is for | Weakness of the usual drawing | What to do instead |
+|---|---|---|---|
+| **2. Paths styled by significance** (on the roadmap) | Which effects matter, and how sure we are | Splits paths in two at .05. It hides size and precision, and two paths styled differently may not differ from each other | Show size and uncertainty first (round 4). Keep the keywords, if at all, as a convenience, not as a recommended style |
+| **3. Labels where many paths cross** (on the roadmap) | Reading each estimate | The labels are a symptom. Too many paths are drawn at once | Still worth fixing, but first make it easy to show fewer paths, or one outcome per panel |
+| **1. Panel models by wave** (on the roadmap) | Change over time | None in the layout itself: time runs in one direction, and each variable keeps its row | Keep. When the lagged paths are held equal, one typical interval says as much as all the waves |
+| **4. Square-cornered arrows around nodes** | A path that skips over others | Long detours with corners are hard to follow | Try another order of nodes or a curve first. Keep for flowcharts |
+| **5. A shared trunk** | One cause with many effects | With several sources, it is unclear which node leads to which | Only for one source or one target |
+| **6. A key** | What a style means | Readers go back and forth | Label the thing itself. A key only when a label would have to be repeated |
+| **10. Trial sequences as a cascade** (on the roadmap) | What participants saw, and for how long | The overlap hides part of each screen, and a screen of 500 ms looks as long as one of 3 s | In the example, also show a strip without overlap, with a time axis to scale |
+| **13. Study selection charts** (on the roadmap) | Where records were lost, and why | Every box is about the same size, so 7,000 records look like 60 | Keep the boxes that PRISMA asks for, and offer a version drawn to scale (round 4) |
+| **14. Lists in boxes** (on the roadmap) | Several items in one node | Long lists make a figure into a page of text | Lists should still draw correctly. Examples should keep them short |
+| **15. Part of a model emphasized** | What to look at first | None, if the rest stays legible | Keep. This serves the reader better than most of the others |
+
 ## Trial: *Journal of Personality and Social Psychology* and *Developmental Psychology* (2026-12-25, draft)
 
 ### Sample and its limits
@@ -298,6 +317,99 @@ Not tried: block arrows (Yu, Gresham), which `ob_block_arrow()` makes; lists und
 | Hien | 2023-11-16 | [10.1037/bul0000409](https://doi.org/10.1037/bul0000409) | Fig. 1: study selection, with bullets; Fig. 2: network of treatment comparisons |
 | Greene | 2023-11-01 | [10.1037/edu0000842](https://doi.org/10.1037/edu0000842) | Fig. 1: conceptual model, with the parts studied shaded |
 | Cole | 2023-06-01 | [10.1037/edu0000806](https://doi.org/10.1037/edu0000806) | Fig. 1: structural equation model, with estimates for three groups on each path |
+
+## Round 4: *Journal of Applied Psychology* (2026-12-25, draft)
+
+### Sample and its limits
+
+21 articles chosen by the maintainer, first published online from July 2025 to December 2026. By their captions, 14 have diagrams (18 were viewed) and 7 have only plots of data or maps: Holtz, Lawrence-Thomas, Peschmann, Sharma, Alameer, Hoseingholizade, and Mai. These are the publisher's PDFs, not author manuscripts as in the other rounds.
+
+This is the first round judged by purpose. The weaknesses are judgments. "Tried" means built with invented values in the development version (3109cd2, with uncommitted changes to `R/`).
+
+### What the figures are for, and how to do it better
+
+| Purpose | Articles | Weakness of the usual drawing | Better, and what ggdiagram needs |
+|---|---|---|---|
+| **16. An effect that depends on something else** (moderation) | 7: Lievens, Chu, Li, Xu, Casper, Spoelma, Bernerth | An arrow that points at another arrow says only that the effect changes. It does not say in which direction, by how much, or whether the effect vanishes or reverses. A minus sign on it is ambiguous: Chu's note has to explain the signs | Draw the same small model at a low and a high value of the moderator, with the width of the arrow showing the effect. Tried: about 10 lines by hand. Wanted: a way for `ob_path_diagram()` to draw a fitted model at chosen values of a moderator |
+| **17. Which paths matter, and how sure we are** | 3: Li, Stajkovic, Rai | Stars and dashes sort paths at .05. A reader cannot see size without reading every number, and precision is a number in parentheses or missing. Stajkovic's colors have no stated meaning | Draw each path as wide as the far end of its confidence interval in a pale color, and as wide as the near end in a dark color. An interval that holds zero has no dark part, and one that barely excludes zero looks almost the same, as it should. Tried: works (below). Wanted: an option of `ob_path_diagram()` |
+| **18. The level that a variable belongs to** (e.g., people and days) | 4: Li, Yoon, Spoelma, Bernerth | A dashed line across the figure looks like a path, and its labels sit far from the variables | A shaded band for each level, named in its corner. Tried: works by hand, with two rectangles. Wanted: bands around the levels, stages, or waves of a diagram, sized from the nodes. This also does the job of headings over columns (idea 7) |
+| **13 (again). Where records were lost** | 1: Xi (9 with round 3) | 1,224 articles and 37 get boxes of about the same size | Bars to scale, joined by pale wedges, with the losses beside them. Tried: about 15 lines, and it shows at once that nearly all are lost at one step. An example, beside the boxes that PRISMA asks for |
+| **19. A process with many ideas** | 3: Kreiner, Casper, Dwivedi | The text of the article is moved into the figure, in type too small to read. Dwivedi's needs a turned page | Fewer words, or one overview and a figure for each part. This is advice, not a feature. `check_diagram()` could warn about text that will be too small in print, or about too many words |
+
+Two figures have purposes that a diagram does not serve well. Stajkovic's Fig. 11 puts 12 ordered values on a drawing of a block, where a small table or dot plot would show them without distortion. Lievens's Figs. 1 and 2 repeat a whole model to show a few changed words, which one figure with the changes marked would show.
+
+Ideas 16 and 17 were added to `dev/priorities.md` (section 5) on 2026-12-25.
+
+### Cautions about idea 17
+
+- Width shows size, not sign. Negative paths need another mark, such as a second color and the sign on the label.
+- Widths can be compared only when the estimates are on a common scale (e.g., standardized).
+- People judge width less exactly than position, so the numbers should stay on the paths or in a table.
+- Large widths crowd small figures. The widest path should set the scale.
+
+### To reproduce idea 17
+
+``` r
+paths <- data.frame(
+  from = c(1, 1, 2, 3),
+  to = c(2, 3, 4, 4),
+  low = c(.35, -.05, .20, .02),
+  high = c(.55, .25, .60, .16)
+)
+# ends of each interval nearest to zero and farthest from it
+near <- ifelse(
+  paths$low * paths$high <= 0,
+  0,
+  pmin(abs(paths$low), abs(paths$high))
+)
+far <- pmax(abs(paths$low), abs(paths$high))
+nodes <- ob_rectangle(
+  x = c(0, 5, 5, 10),
+  y = c(0, 2, -2, 0),
+  width = 2.4,
+  height = 1.1,
+  label = c("Stress", "Sleep", "Support", "Mood")
+)
+band <- function(i, size, color, ...) {
+  connect(
+    nodes[paths$from[i]],
+    nodes[paths$to[i]],
+    linewidth = 16 * size[i],
+    color = color,
+    arrow_head = list(),
+    resect = 3,
+    ...
+  )
+}
+ggdiagram(font_size = 12) +
+  band(1:4, far, "#E8C7CD") +
+  band(which(near > 0), near, "#A41E35") +
+  connect(nodes[paths$from], nodes[paths$to], color = "black", linewidth = .3) +
+  nodes
+```
+
+### Problem in ggdiagram found while testing
+
+- [ ] `check_diagram()` does not report a label that is partly covered by the head of a thick arrow. To reproduce: join two rectangles that are 1 high and 6 apart with `connect(n[1], n[2], linewidth = 6, label = ob_label("0.60", vjust = 0, fill = NA, label.margin = ggplot2::margin(0, 0, 8, 0)))`. This matters for ideas 16 and 17, which use thick lines.
+
+### Articles
+
+| First author | Published online | DOI | Figures |
+|---|---|---|---|
+| Zhang | 2026-12-14 | [10.1037/apl0001454](https://doi.org/10.1037/apl0001454) | Fig. 1: examples of questionnaire items in boxes |
+| Xu | 2026-12-14 | [10.1037/apl0001451](https://doi.org/10.1037/apl0001451) | Fig. 1: hypotheses, with their numbers and signs on the paths |
+| Li | 2026-12-14 | [10.1037/apl0001431](https://doi.org/10.1037/apl0001431) | Figs. 1 and 3: estimates for two levels, with nonsignificant paths dashed |
+| Chu | 2026-12-14 | [10.1037/apl0001460](https://doi.org/10.1037/apl0001460) | Fig. 1: one moderator of two paths, with plus and minus signs |
+| Xi | 2026-11-30 | [10.1037/apl0001446](https://doi.org/10.1037/apl0001446) | Fig. 1: study selection |
+| Spoelma | 2026-11-12 | [10.1037/apl0001440](https://doi.org/10.1037/apl0001440) | Fig. 1: moderated mediation at two levels |
+| Casper | 2026-11-12 | [10.1037/apl0001445](https://doi.org/10.1037/apl0001445) | Fig. 1: process model, with secondary paths in gray |
+| Yoon | 2026-10-26 | [10.1037/apl0001430](https://doi.org/10.1037/apl0001430) | Fig. 1: effects carried over between tasks; Fig. 2: theory at two levels |
+| Lievens | 2026-09-28 | [10.1037/apl0001420](https://doi.org/10.1037/apl0001420) | Figs. 1 and 2: the same model twice, for old and new kinds of tests |
+| Stajkovic | 2026-08-03 | [10.1037/apl0001381](https://doi.org/10.1037/apl0001381) | Fig. 4: mediation; Fig. 11: summary of results on a three-dimensional block |
+| Kreiner | 2026-07-09 | [10.1037/apl0001400](https://doi.org/10.1037/apl0001400) | Fig. 1: process model in two stages |
+| Rai | 2026-04-23 | [10.1037/apl0001373](https://doi.org/10.1037/apl0001373) | Fig. 3: mediation |
+| Dwivedi | 2026-04-06 | [10.1037/apl0001375](https://doi.org/10.1037/apl0001375) | Fig. 3: process model with five themes, on a turned page |
+| Bernerth | 2026-02-02 | [10.1037/apl0001345](https://doi.org/10.1037/apl0001345) | Fig. 1: theory at two levels |
 
 ---
 
