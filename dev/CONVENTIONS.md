@@ -651,8 +651,10 @@ and S7 methods, and messages did not show the values that were wrong.
 **CODE-2a: Label text goes through `label_markdown()` before it is
 parsed.** Any code that gives a label's text to gridtext, ggtext, or
 geomtextpath passes it through `label_markdown()`, which repairs markdown
-that would show its marks (`*&beta;*~0~`, `x~*i*~`). The object keeps the
-text as written.
+that would show its marks (`*&beta;*~0~`, `x~*i*~`) and escapes text that
+would become a tag they cannot draw (`+`, `1. Consent`, `# trials`). Text for
+gridtext and ggtext goes through `label_richtext()`, which does that and
+keeps nonbreaking spaces. The object keeps the text as written.
 
 **CODE-3: Other packages are called with `pkg::fun()`.** Packages used
 unconditionally are in Imports; packages used only in articles or tests are

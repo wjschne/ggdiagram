@@ -51,3 +51,86 @@ test_that("labels of all kinds are repaired when drawn, and kept as written", {
   }
   expect_equal(objects[[1]]@label, text)
 })
+
+test_that("text that markdown reads as a list, heading, or link is as typed", {
+  skip_if_not_installed("markdown")
+  typed <- c(
+    "+", "-", "*", "- 2", "+ a", "1.", "1. Consent", "1) x", "10. b", "#", "# trials", "## a",
+    "> 5", ">5", "***", "---", "___", "* * *", "a\n==", "a\n--", "a\n- b", "a\n1. b", "- a\n- b",
+    "- 1. a", "    code", "\tcode", "```", "~~~", "[1]: foo", "a | b\n--|--", "a\n\n- b",
+    "www.temple.edu", "see https://www.temple.edu/a.b"
+  )
+  decode <- \(x) gsub("&gt;", ">", x, fixed = TRUE)
+  expect_equal(html("a.b@temple.edu"), "a.b<span>@</span>temple.edu")
+  expect_equal(label_markdown(label_markdown("a@b.org")), label_markdown("a@b.org"))
+  for (x in typed) {
+    out <- markdown::mark(text = label_markdown(x))
+    expect_match(out, "^<p>[^<]*</p>\n(<p>[^<]*</p>\n)?$")
+    out <- gsub("[[:space:]]+", " ", gsub("<[^>]*>", "", decode(out)))
+    expect_equal(trimws(out), trimws(gsub("[[:space:]]+", " ", x)))
+    # twice is the same as once
+    expect_equal(label_markdown(label_markdown(x)), label_markdown(x))
+  }
+})
+
+test_that("markdown that can be drawn is not escaped", {
+  same <- c(
+    "*a*", "**a**", "***a***", "**1. Consent**", "-2", "+1", "1.5", ".05", "#1", "a - b", "a > b",
+    "a<br>- b", "a\nb", "x = 3", "p < .05", "[1]", "@a", "a @ b", "\\+", "1\\. a", "_a_",
+    "<img src='https://www.a.org/b.png' width='30'/>", "![](https://www.a.org/b.png)",
+    "<span style='color:red'>- a</span>"
+  )
+  expect_identical(label_markdown(same), same)
+  expect_equal(label_markdown(c(NA, "+", "a")), c(NA, "\\+", "a"))
+})
+
+# the text drawn for a label, and where each piece of it starts (points)
+drawn_text <- function(o, font_size = 14) {
+  f <- withr::local_tempfile(fileext = ".svg")
+  svglite::svglite(f, 4, 4)
+  print(ggdiagram(font_size = font_size) + o)
+  grDevices::dev.off()
+  s <- paste(readLines(f), collapse = "")
+  s <- regmatches(s, gregexpr("<text [^>]*>[^<]*<", s))[[1]]
+  part <- \(p) ifelse(grepl(p, s), sub(p, "\\1", s), NA)
+  data.frame(
+    text = part(".*>([^<]*)<$"),
+    x = as.numeric(part(".* x='([0-9.]+)'.*")),
+    width = as.numeric(part(".*textLength='([0-9.]+)px'.*"))
+  )
+}
+
+test_that("such labels are drawn, on shapes, lines, and curves, and wrapped", {
+  skip_if_not_installed("svglite")
+  p <- ob_point(c(0, 3), 0)
+  # text on curves has soft hyphens and nonbreaking spaces
+  as_typed <- \(x) gsub("\u00ad", "-", gsub("[ \u00a0]", "", paste(x, collapse = "")))
+  for (x in c("+", "-", "1. Consent", "***", "www.temple.edu", "a@temple.edu")) {
+    words <- as_typed(x)
+    expect_equal(as_typed(drawn_text(ob_circle(label = x))$text), words)
+    expect_equal(as_typed(drawn_text(ob_label(x, text_width = 3))$text), words)
+    expect_equal(as_typed(drawn_text(ob_segment(p[1], p[2], label = x))$text), words)
+    curve <- drawn_text(ob_arc(end = 180, label = ob_label(x, sloped = TRUE)))$text
+    expect_equal(as_typed(curve), words)
+  }
+  expect_equal(ob_circle(label = "+")@label@label, "+")
+  found <- check_diagram(ggdiagram() + ob_label(c("+", "***"), ob_point(c(0, 0), 0)))
+  expect_match(found$message[1], "+", fixed = TRUE)
+  expect_no_match(paste(found$message, collapse = ""), "\\", fixed = TRUE)
+})
+
+test_that("a nonbreaking space beside italics is drawn", {
+  skip_if_not_installed("svglite")
+  gap <- function(text, ...) {
+    d <- drawn_text(ob_label(text, ...))
+    i <- which(d$text == "=")
+    d$x[i] - d$x[i - 1] - d$width[i - 1]
+  }
+  usual <- gap("*n* = 62")
+  expect_gt(usual, 2)
+  for (space in c("&nbsp;", "&#160;", "\u00a0")) {
+    text <- paste0("*n*", space, "=", space, "62")
+    expect_equal(gap(text), usual, tolerance = 0.01)
+    expect_equal(gap(text, text_width = 4), usual, tolerance = 0.01)
+  }
+})

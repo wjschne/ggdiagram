@@ -41,6 +41,8 @@
 
 ## Bug fixes
 
+* Labels that markdown reads as a list, heading, quotation, rule, table, block of code, or link are drawn as typed: `"+"`, `"1. Consent"`, `"# trials"`, `"> 5"`, `"***"`, `"www.temple.edu"`. They stopped the plot with an error from gridtext.
+* A nonbreaking space beside italic or bold text (`"*n*&nbsp;= 62"`) is no longer lost. A line can still break at it.
 * `length()` of an `ob_polygon()`, `ob_path()`, `ob_bezier()`, or `ob_label()` was 1 however many shapes it held, so `names(x) <- ids` failed for more than one shape, and `unique()` failed. These classes are now shapes like the others: `length()` counts the shapes, `names<-` sets their ids, and `unique()` drops repeated shapes and keeps the text, points, and styles of the rest (the same text at two places is two labels, and shapes with different labels are different shapes).
 * Choosing none of an object's shapes (e.g., `x[x@width > 99]`) gives an object with no shapes, which adds nothing to a plot. Before, `ob_rectangle()` gave one default rectangle, segments, arcs, braces, paths, and functions gave an error, and an empty object of most other classes could not be bound or drawn, or became one shape again. `connect()` from or to such an object gives a connector that holds none, and `intersection()` with one gives an empty point. `place()` of or beside one gives an object with no shapes; for clouds and callouts, it never returned.
 * `place()` keeps every point and line it is given, with its id and style. Two points or lines beside one shape became one, and a line lost its style and took that of the circle.

@@ -629,6 +629,9 @@ makeContent.ggdiagram_sloped_label <- function(x) {
 
 #' Label text as markdown reads it best
 #'
+#' Text that markdown reads as something the drawing packages have no way to
+#' draw is escaped, so that it is drawn as typed (label_as_typed()).
+#'
 #' Two kinds of label that people write are shown with their asterisks and
 #' tildes, because of the rules for where emphasis can begin and end:
 #'
@@ -641,7 +644,11 @@ makeContent.ggdiagram_sloped_label <- function(x) {
 #' @keywords internal
 #' @noRd
 label_markdown <- function(text) {
-  if (!is.character(text) || !any(grepl("[&~^]", text))) {
+  if (!is.character(text)) {
+    return(text)
+  }
+  text <- label_as_typed(text)
+  if (!any(grepl("[&~^]", text))) {
     return(text)
   }
   entities <- unique(unlist(stringr::str_extract_all(
@@ -666,6 +673,64 @@ label_markdown <- function(text) {
     )
   }
   text
+}
+
+#' Escape what markdown reads as a list, heading, quotation, rule, table,
+#' code block, or link
+#'
+#' gridtext and geomtextpath draw paragraphs with emphasis, but stop at the
+#' tags of these. People write them as plain text: `"+"`, `"1. Consent"`,
+#' `"# trials"`, `"> 5"`, `"***"`, `"www.temple.edu"`. Escaping text twice
+#' is the same as escaping it once.
+#' @keywords internal
+#' @noRd
+label_as_typed <- function(text) {
+  i <- which(grepl("[-+*_=#>`~.)@:\t]|    ", text))
+  if (length(i) == 0) {
+    return(text)
+  }
+  x <- text[i]
+  sub_all <- \(pattern, to) gsub(pattern, to, x, perl = TRUE)
+  # an indent makes a block of code
+  x <- sub_all("(?m)^(?: {4}| {0,3}\t)[ \t]*", "")
+  # lines of marks alone: a rule, a line under a heading, and the line under
+  # the head of a table. Each mark is escaped, or two hyphens become a dash
+  for (pattern in c(
+    "(?m)^ {0,3}([-_*])(?:[ \t]*\\1){2,}[ \t]*$",
+    "(?m)(?<=\n) {0,3}(?:=+|-+)[ \t]*$",
+    "(?m)(?<=\n)[ \t]*\\|?[ \t]*:?-+:?[ \t]*(?:\\|[ \t]*:?-*:?[ \t]*)+$"
+  )) {
+    at <- gregexpr(pattern, x, perl = TRUE)
+    regmatches(x, at) <- lapply(regmatches(x, at), \(m) gsub("([-_*=])", "\\\\\\1", m))
+  }
+  # what begins a list, heading, quotation, block of code, or definition of a
+  # link
+  x <- sub_all("(?m)^( {0,3})([-+*]|#{1,6})(?=[ \t]|$)", "\\1\\\\\\2")
+  x <- sub_all("(?m)^( {0,3})([0-9]{1,9})([.)])(?=[ \t]|$)", "\\1\\2\\\\\\3")
+  x <- sub_all("(?m)^( {0,3})(>|```|~~~|\\[[^\\]\n]+\\]:)", "\\1\\\\\\2")
+  # addresses, which become links, but not those of pictures
+  address <- \(pattern) paste0("(?:<[^>]*>|\\]\\([^)]*\\))(*SKIP)(*FAIL)|", pattern)
+  x <- sub_all(address("\\b(https?|ftp)://"), "\\1:\\\\//")
+  x <- sub_all(address("\\b(www)\\.(?=\\w)"), "\\1\\\\.")
+  # (an escaped @ still makes a link)
+  x <- sub_all(address("(?<=[\\w.+-])@(?=[\\w-]+\\.)"), "<span>@</span>")
+  text[i] <- x
+  text
+}
+
+#' Label text as gridtext draws it best
+#'
+#' gridtext breaks lines at a nonbreaking space as at any other, but loses it
+#' at either end of a piece of text (`*n*&nbsp;= 3`), where it looks for
+#' ordinary spaces. So it gets those, as entities, which markdown keeps.
+#' @keywords internal
+#' @noRd
+label_richtext <- function(text) {
+  text <- label_markdown(text)
+  if (!is.character(text)) {
+    return(text)
+  }
+  gsub("&nbsp;|&#160;|&#[xX]0*[aA]0;|\u00a0", "&#32;", text)
 }
 
 #' The letter an HTML entity stands for, or the entity itself if it is not a
@@ -704,7 +769,7 @@ geom_label_text <- function(
 ) {
   layer <- ggtext::geom_richtext(...)
   if (is.data.frame(layer$data) && "label" %in% names(layer$data)) {
-    layer$data$label <- label_markdown(layer$data$label)
+    layer$data$label <- label_richtext(layer$data$label)
   }
   if ("label_line_x" %in% names(layer$data)) {
     # the ends of the lines that labels slope with, as positions, so that
@@ -1918,7 +1983,7 @@ label_size_mm <- function(r, side) {
       rm(list = ls(label_sizes_kept), envir = label_sizes_kept)
     }
     g <- gridtext::richtext_grob(
-      label_markdown(r$label),
+      label_richtext(r$label),
       padding = r$padding[[1]],
       gp = do.call(grid::gpar, args)
     )
@@ -2024,7 +2089,7 @@ label_boxes_mm <- function(data) {
         return(c(0, 0))
       }
       args <- list(
-        label_markdown(label[i]),
+        label_richtext(label[i]),
         padding = pad[[i]] %||% grid::unit(c(0.25, 0.25, 0.25, 0.25), "lines"),
         margin = mar[[i]] %||% grid::unit(c(0, 0, 0, 0), "lines"),
         gp = grid::gpar(

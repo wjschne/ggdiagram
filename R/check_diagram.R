@@ -340,7 +340,10 @@ same_color <- function(a, b) {
 #' @noRd
 plain_label <- function(x) {
   x <- gsub("<[^>]+>", "", gsub("<br ?/?>", " ", x))
-  trimws(gsub("\\s+", " ", gsub("[*]+", "", x)))
+  x <- gsub("(?<!\\\\)[*]+", "", gsub("&#32;", " ", x, fixed = TRUE), perl = TRUE)
+  # what label_as_typed() escaped
+  x <- gsub("\\\\([[:punct:]])", "\\1", x)
+  trimws(gsub("\\s+", " ", x))
 }
 
 #' The boxes of labels' text, without padding
