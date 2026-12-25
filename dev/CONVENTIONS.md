@@ -584,8 +584,8 @@ demonstrations go in the articles, linked from `@seealso`.
 
 **TEST-5: Drawing is checked by snapshot.** `tests/testthat/test-visual.R`
 draws one plot of each kind of shape and connector, and the main kinds of
-path diagram, with `vdiffr::expect_doppelganger()`. It is the one test file
-not tied to a shape (TEST-3). A new shape or a new way of drawing adds a
+path diagram, with `vdiffr::expect_doppelganger()`. Like
+`test-canary.R` (TEST-6), it is not tied to a shape (TEST-3). A new shape or a new way of drawing adds a
 plot there. When a change to drawing is intended, the changed snapshots are
 looked at (`testthat::snapshot_review()`) before they are accepted; a
 snapshot that changes without such a change is a bug. The file skips on
@@ -594,6 +594,17 @@ need clipping paths), so they are checked by value (TEST-1). Snapshots are made 
 label boxes sized to their text depends on the system's fonts, so it is
 drawn with `vis(..., text_sized = TRUE)` and compared only on Windows; the
 other plots are compared on every platform of the GitHub check.
+
+**TEST-6: Reliance on another package's internals has a canary.** Code that
+reads or changes a grob made by ggarrow or geomtextpath, or that copies the
+arguments of one of their functions, has a test in
+`tests/testthat/test-canary.R` of the fact it relies on. The test uses the
+other package without ggdiagram's own geoms, so that a failure means the
+other package changed, and `expect_canary()` names the functions to fix. The
+file skips on CRAN (TEST-4); GitHub runs it every Monday with the CRAN
+versions.
+*Why:* much of this code gives up quietly after an error (e.g.,
+`shaft_setbacks()` returns 0), so a change would show only as a worse drawing.
 
 ## Code
 

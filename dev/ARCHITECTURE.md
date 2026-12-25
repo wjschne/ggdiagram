@@ -405,7 +405,9 @@ closed shapes, `connect.R`, the diagram builders, the other verbs, assemblies,
 ## Dependencies on other packages' internals
 
 These break silently when a package changes. Look here first after an
-upgrade. `ggdiagram` states minimums in `DESCRIPTION`.
+upgrade. `ggdiagram` states minimums in `DESCRIPTION`. Those of ggarrow and
+geomtextpath have canary tests (`test-canary.R`, TEST-6), which name the
+functions that rely on what changed; the others do not.
 
 - **ggplot2 (>= 4.0.4).** S7 `update_ggplot()` for adding objects; `CoordDiagram`
   subclasses `CoordCartesian` and overrides `setup_params`,
@@ -415,9 +417,12 @@ upgrade. `ggdiagram` states minimums in `DESCRIPTION`.
   reading of a plain radius (the cause of the 2026-12 `vertex_radius` bug);
   `GeomCircle` and `GeomEllipse`.
 - **ggarrow.** The `arrow_path` grob class, which `mark_lines()` and
-  `wave_lines()` retag, and the argument names `make_geom_helper()` passes
+  `wave_lines()` retag; its fields (`id_rle`, `shaft_width`, `resect`, ...);
+  how much of a line an arrowhead takes, which `ornament_setback()` works
+  out again; and the argument names `make_geom_helper()` passes
   (`length`, `length_head`, `stroke_*`, `resect_*`, `distort`).
-- **geomtextpath.** `GeomLabelpath$draw_panel`'s argument list, copied in
+- **geomtextpath.** The line in a `labelpath` grob's `textpath$data`, which
+  `page_bend_grob()` bends, and `GeomLabelpath$draw_panel`'s argument list, copied in
   `GeomBentLabelpath` because ggplot2 only passes the parameters a
   `draw_panel` names.
 - **ggtext.** `GeomRichText$default_aes`; text through `gridtext`.
@@ -453,12 +458,14 @@ Items about rules go in CONVENTIONS' open-inconsistencies table instead.
    needs the same change in the other.
 5. **Draw-time grob surgery** (marks, waves, shades, label boxes) depends on
    the shape of ggarrow's and geomtextpath's grobs (see the dependency list).
-   Each has a test by value; none is visible to a type checker.
+   Each has a test by value, and what they rely on has canary tests (TEST-6),
+   so a change is noticed, but the reliance remains.
 
 ## Testing
 
 `tests/testthat/test-<shape>.R` per shape (TEST-3); `test-conventions.R`
 checks the rules marked *Checked* in CONVENTIONS; `test-visual.R` holds the
-vdiffr snapshots (TEST-5); `test-serialize.R` guards saved-object size;
+vdiffr snapshots (TEST-5); `test-canary.R` checks what ggdiagram relies on in
+ggarrow and geomtextpath (TEST-6); `test-serialize.R` guards saved-object size;
 `test-data-plots.R` checks that every shape's layer ignores the plot's own
 aesthetics (CLASS-6). Cadence and the CRAN time limit are in TEST-4.
