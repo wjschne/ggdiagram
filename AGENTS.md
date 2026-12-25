@@ -18,6 +18,14 @@ documentation, tests, code, NEWS) and a checklist for new objects.
 - Departures found in existing code go in the "Open inconsistencies" table
   rather than being fixed silently.
 
+## How it works
+
+Read `dev/ARCHITECTURE.md` to find where something happens (the class
+hierarchy, how an object becomes a ggplot2 layer, how a style value is
+chosen, the verbs, draw-time work, the diagram builders). When a change
+alters how the package works, update it in the same commit. It links to
+rules by ID and does not repeat them.
+
 ## Other project files
 
 - `dev/priorities.md`: roadmap, release checklist, and backlog.

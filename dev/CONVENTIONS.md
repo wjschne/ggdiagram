@@ -4,10 +4,18 @@ The rules ggdiagram follows, so that new objects look and behave like the
 existing ones. Each rule has an ID (e.g., ARG-3) that commits, NEWS
 entries, and reviews can refer to.
 
+This file says what to do. [`ARCHITECTURE.md`](ARCHITECTURE.md) says how
+ggdiagram works: the class hierarchy, how an object becomes a layer, how a
+style value is chosen, the verbs, and the work done at draw time. A rule here
+that depends on one of those facts links to it rather than repeating it, so
+that each fact has one home.
+
 **Keeping this document current**
 
 * A change that sets or changes a convention updates this file in the same
-  commit.
+  commit. A change to how ggdiagram works (a new abstract class, a new geom
+  wrapper, a new draw-time step, a moved file) updates `ARCHITECTURE.md`
+  instead.
 * Rules marked *Checked* are enforced by `tests/testthat/test-conventions.R`
   (in part, where the marker says which part). Others rely on review. Prefer
   adding a check over adding prose. A check compares the departures it
@@ -37,6 +45,7 @@ For a new shape (or a new preset of an existing one):
 - [ ] Placed under a descriptive heading in its file ([CODE-4](#code))
 - [ ] Tests of each property and method ([TEST](#tests)), and the shape added to `test-data-plots.R` ([CLASS-6](#classes))
 - [ ] NEWS entry under the right heading ([NEWS](#news))
+- [ ] A new file is in `Collate` and in ARCHITECTURE.md's [layer table](ARCHITECTURE.md#layers-of-the-package); a new draw-time step (a grob edited in `makeContent()`, a coord change) has a row in its [draw-time table](ARCHITECTURE.md#draw-time-work)
 
 ---
 

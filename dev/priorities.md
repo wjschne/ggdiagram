@@ -8,6 +8,8 @@ Last reviewed: 2026-12-03
 
 - [ ] Set the version by NEWS-4 in `dev/CONVENTIONS.md`, and change NEWS.md's heading to the version and date (NEWS-3).
 - [ ] Review `dev/CONVENTIONS.md` against the code, and decide or fix its open inconsistencies (every release).
+- [ ] Review `dev/ARCHITECTURE.md` against the code (every release): the layer and draw-time tables, the class hierarchy (check it against the loaded package), and the structural-debt list.
+- [ ] Remove the stray `print("hello")` in `names<-.ggdiagram::has_style` (`R/a_early.R`), found while writing `dev/ARCHITECTURE.md`, and add a test that assigning names prints nothing.
 - [ ] Run `R CMD check --as-cran` with the PDF manual (no `--no-manual`) and with `NOT_CRAN` unset, and the reverse-dependency checks in `revdep/`.
 - [ ] Keep CRAN's whole check under 10 minutes (TEST-4): tests over 0.5 s skip on CRAN, and no example takes over 5 s with `\donttest{}` run. win-builder's check time is the closest to CRAN's.
 - [ ] Run win-builder (R-devel), R-hub (`rhub.yaml`: Linux, Windows, macOS arm64), and the full GitHub check ("Run workflow" on `R-CMD-check.yaml`).
