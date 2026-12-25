@@ -1231,7 +1231,8 @@ connect <- S7::new_generic(
       s,
       from,
       to,
-      color_given = !missing(color),
+      # methods that call connect() again pass on a color that is not given
+      color_given = length(color) > 0,
       style = style,
       dots = rlang::list2(...)
     )

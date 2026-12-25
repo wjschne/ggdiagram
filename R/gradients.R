@@ -870,14 +870,14 @@ connect_end_color <- function(x, n) {
 #' Default color or gradient for connectors
 #'
 #' If the `from` and `to` objects have different colors, the connector gets a gradient from the `from` color to the `to` color. Otherwise it gets the common color. The color of each object is given by connect_end_color().
-#' Nothing is changed if the user specified `color`, `gradient`, or a style with a color.
+#' Nothing is changed if the user specified `color`, `gradient`, or a style with either.
 #' @keywords internal
 #' @noRd
 connect_default_gradient <- function(s, from, to, color_given, style, dots) {
   if (color_given || "gradient" %in% names(dots)) {
     return(s)
   }
-  if (S7::S7_inherits(style, ob_style) && length(style@color) > 0L) {
+  if (S7::S7_inherits(style, ob_style) && (length(style@color) > 0L || length(style@gradient) > 0L)) {
     return(s)
   }
   if (
@@ -893,8 +893,11 @@ connect_default_gradient <- function(s, from, to, color_given, style, dots) {
   to_color <- connect_end_color(to, n)
   same <- from_color == to_color
   s@color <- from_color
-  if (!all(same)) {
-    s@gradient <- purrr::map(seq_len(n), \(i) {
+  # one that connect() set for the points it drew between is replaced
+  s@gradient <- if (all(same)) {
+    list()
+  } else {
+    purrr::map(seq_len(n), \(i) {
       if (same[i]) character(0) else c(from_color[i], to_color[i])
     })
   }

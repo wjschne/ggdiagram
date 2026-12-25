@@ -60,3 +60,35 @@ test_that("connectors match the outline as it is drawn", {
   # lines and points
   expect_equal(connect_end_color(ob_point(0, 0, fill = "white"), 1), "black")
 })
+
+test_that("a gradient given in a style is used", {
+  a <- ob_circle(color = "red")
+  b <- ob_circle(ob_point(5, 0), color = "blue")
+  pink <- ob_style(gradient = c("pink", "gold"))
+  given <- list(c("pink", "gold"))
+  expect_equal(connect(a, b, style = pink)@gradient, given)
+  expect_equal(connect(a, b, arc_bend = 0.3, style = pink)@gradient, given)
+  expect_equal(connect(a, b, route = "hvh", style = pink)@gradient, given)
+  expect_equal(ob_covariance(a, b, style = pink)@gradient, given)
+  # an argument wins over the style
+  expect_equal(connect(a, b, gradient = c("tan", "navy"), style = pink)@gradient, list(c("tan", "navy")))
+  # a style without either leaves the default
+  expect_equal(connect(a, b, style = ob_style(linewidth = 2))@gradient, list(c("red", "blue")))
+})
+
+test_that("connectors of groups run from the color of the frame", {
+  a <- ob_circle(color = "red")
+  b <- ob_circle(ob_point(5, 0), color = "blue")
+  # two circles have no member that fills their box, so their frame is black
+  pair <- ob_group(a, ob_circle(ob_point(0, 3), color = "red"))
+  expect_equal(connect(pair, b)@gradient, list(c("black", "blue")))
+  expect_equal(connect(b, pair)@gradient, list(c("blue", "black")))
+  expect_equal(connect(pair, b, arc_bend = 0.3)@gradient, list(c("black", "blue")))
+  s <- connect(pair, place(pair, pair, "right", 3))
+  expect_length(s@gradient, 0)
+  expect_equal(s@color, "black")
+  # a color that is given wins
+  s <- connect(pair, b, color = "green")
+  expect_length(s@gradient, 0)
+  expect_equal(s@color, "green")
+})
