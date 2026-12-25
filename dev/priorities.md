@@ -226,6 +226,7 @@ The articles rebuild the same structural equation model shapes with `redefault()
 
 #### 3. Consistency of existing objects
 
+- [x] (Done 2026-12-25.) Split `R/helpers.R` (2,800 lines) along its section headings into `helpers.R` and `gradients.R`, `format.R`, `shape_helpers.R`, and `lavaan.R`, without changing any function (the package's 960 objects, their bodies, and the method counts of every generic were identical before and after). `R/path_diagram.R` is next.
 - [x] (Done 2026-12-24, with tests.) Made `ob_polygon`, `ob_path`, `ob_bezier`, and `ob_label` inherit `shape` (they inherited `has_style` only), so `length()` counts their shapes and `names<-` works for more than one; gave each a `unique()` that compares whole rows (`unique_shapes()`), because `shape`'s would have dropped a label's text and left repeats. Also removed a stray `print("hello")` from `names<-`.
 
 - [x] Give `ob_array()` methods for `ob_ngon`, `ob_reuleaux`, `ob_polygon`, and `ob_label` (it has methods only for points, circles, ellipses, and rectangles). Done 2026-12-03; also gave `ob_reuleaux()` `x` and `y`, so that `bind()` keeps positions.

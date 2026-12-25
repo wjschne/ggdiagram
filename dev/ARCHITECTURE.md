@@ -1,7 +1,7 @@
 # ggdiagram architecture
 
 How ggdiagram turns `ob_circle(...)` into a picture, written so that a
-maintainer or an AI assistant can find the right file without reading all 58
+maintainer or an AI assistant can find the right file without reading all 62
 of them. `dev/CONVENTIONS.md` says what to do; this file says how the package
 works. A rule there that depends on a fact here links to it, and this file
 links to rules by ID (e.g., CLASS-2) rather than repeating them. When this
@@ -55,6 +55,7 @@ by role, bottom to top.
 | Layer | Files | What it is |
 |---|---|---|
 | Foundations | `a_early.R`, `helpers.R`, `generics.R`, `style.R`, `colors.R`, `angles.R`, `str.R` | Abstract classes, `the`, `ggdiagram()`, `ob_style`, angles, colors, the generics, `make_geom_helper()`, fast tibble helpers |
+| Helpers | `gradients.R`, `format.R`, `shape_helpers.R`, `lavaan.R` (all loaded right after `helpers.R`) | Arrow gradients and connector colors; formatting text and numbers; arrays, fitting, and making shapes from data; reading a lavaan model's parameters and depths |
 | Decorations | `shade.R`, `pattern.R`, `shadow.R`, `mark.R`, `wave.R` | Style values that need draw-time work (`class_shade`, `class_pattern`, `class_shadow`, `class_mark`, waves) |
 | Points, lines, labels | `points.R`, `lines.R`, `labels.R`, `centerpoint.R`, `segments.R`, `paths.R`, `bezier.R`, `arcs.R`, `brace.R`, `function.R` | Things without an interior, and `ob_label`, which every shape can carry |
 | Closed shapes | `circles.R`, `ellipses.R`, `rectangles.R`, `polygons.R` (also `ob_ngon`, `ob_reuleaux`, `ob_intercept`), `star.R`, `trapezoid.R`, `block_arrow.R`, `cylinder.R`, `cloud.R`, `callout.R`, `sem.R` | Shapes with an area; `sem.R` is three `redefault()` presets |
@@ -63,9 +64,10 @@ by role, bottom to top.
 | Diagram builders | `path_diagram.R` and its satellites (`residual_style.R`, `moderators.R`, `path_groups.R`, `path_loops.R`, `multilevel.R`, `variance_shares.R`), `graph.R` | Whole diagrams built from a lavaan model or an edge list |
 | Tools | `check_diagram.R`, `data_plots.R`, `zzz.R` | Checking a drawn plot, objects on data plots, install-time slimming |
 
-`R/path_diagram.R` (about 5,600 lines), `R/helpers.R`, `R/labels.R`, and
-`R/graph.R` are the large files. The first two are catch-alls; see
-[Structural debt](#structural-debt).
+`R/path_diagram.R` (about 5,600 lines), `R/labels.R`, and `R/graph.R` are the
+large files; see [Structural debt](#structural-debt). `R/helpers.R` (about
+800 lines) holds what every file uses: named positions, argument and style
+handling, geom defaults, fast tibbles, and the `NA` rules of styles.
 
 ## Classes
 
@@ -394,8 +396,8 @@ method or a coord finish it once the device is known. When something
 
 R runs top-level code in file order at build time, so `Collate` in
 `DESCRIPTION` is order-sensitive and a class must come after the classes it
-uses (CODE-4). The order follows the layers above: foundations,
-decorations, `style.R`, points, labels, `centerpoint.R`, lines and curves,
+uses (CODE-4). The order follows the layers above: foundations (with the
+four helper files straight after `helpers.R`), decorations, `style.R`, points, labels, `centerpoint.R`, lines and curves,
 closed shapes, `connect.R`, the diagram builders, the other verbs, assemblies,
 `check_diagram.R`, `zzz.R`. `sem.R` comes after `ellipses.R` because it calls
 `redefault(ob_ellipse, ...)` at build time. New files go in `Collate`.
@@ -436,12 +438,11 @@ Items about rules go in CONVENTIONS' open-inconsistencies table instead.
    methods, so a method added to `shape` that rebuilds from `@tibble` would
    misbehave for them. Add such a method to the four classes too, or make
    `data2shape()` handle them.
-2. **`helpers.R` (2,800 lines) and `path_diagram.R` (5,600 lines) are one
-   file each.** `helpers.R` mixes argument handling, geom helpers, fast
-   tibbles, and shape-specific code; `path_diagram.R` holds layout, the
+2. **`path_diagram.R` (5,600 lines) is one file.** It holds layout, the
    class, restyle, selectors, placement, and alignment under section headings
-   (CODE-4). Splitting `path_diagram.R` along those headings would
-   follow what `path_groups.R` and `path_loops.R` already do.
+   (CODE-4). Splitting it along those headings would follow what
+   `path_groups.R` and `path_loops.R` already do. (`helpers.R` was split the
+   same way on 2026-12-25, with no change to any function.)
 3. **`ggdiagram()` mutates global geom defaults** (see
    [From object to picture](#from-object-to-picture)); there is no way to
    scope them to one plot.
