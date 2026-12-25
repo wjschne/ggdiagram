@@ -347,6 +347,19 @@
   [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md):
   `ob_outline(dg, "visual", indicators_of("visual"))`. The result is an
   [`ob_polygon()`](https://wjschne.github.io/ggdiagram/reference/ob_polygon.md).
+- In
+  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
+  labels of regressions that would cover another path, label, or node
+  slide along their paths to where they cover the least, as the labels
+  of
+  [`ob_graph()`](https://wjschne.github.io/ggdiagram/reference/ob_graph.md)
+  do. Before, the labels of two paths that crossed in the middle, as in
+  cross-lagged models, were drawn on top of each other. Labels lined up
+  with
+  [`align_labels()`](https://wjschne.github.io/ggdiagram/reference/align_labels.md)
+  or given a `position` with
+  [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
+  stay where they are.
 - [`place()`](https://wjschne.github.io/ggdiagram/reference/place.md)
   places polygons beside points, shapes, and other polygons, and points,
   shapes, and equations beside polygons. Before, only labels could be

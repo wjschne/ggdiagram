@@ -60,8 +60,9 @@ align_labels(x, id = "paths", position = 0.5, value = NULL)
   to 1 (its end). The labels of paths between the same two layers line
   up where this position falls on them, on average. `NULL` (with no
   `value`) removes the alignment of the chosen paths, putting their
-  labels back at the middle of each path (e.g., before placing a label
-  by hand, which a later
+  labels back where
+  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
+  had them (e.g., before placing a label by hand, which a later
   [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
   or [`place()`](https://wjschne.github.io/ggdiagram/reference/place.md)
   would otherwise align again).

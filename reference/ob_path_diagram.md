@@ -263,6 +263,17 @@ In a model with feedback loops (a nonrecursive model, such as `y1 ~ y2`
 with `y2 ~ y1`), the variables of a loop share a layer. Two paths
 between the same two variables are drawn side by side.
 
+The label of a regression is in the middle of its path, unless it would
+cover another path, label, or node there, as where the paths of a
+cross-lagged model meet. Then it slides along its path to the nearest
+place that covers the least, when the diagram is made and when its parts
+are moved, restyled, or omitted. In a crowded model, some labels can
+still overlap; a larger `layer_sep` gives them more room. To put a label
+somewhere else, use `restyle(dg, "y ~ x label", position = 0.5)`, or
+line labels up with
+[`align_labels()`](https://wjschne.github.io/ggdiagram/reference/align_labels.md);
+labels placed by either stay there.
+
 Intercepts (`~1`) are drawn as triangles labeled `1`, each with a path
 to its variable, beside the variable's variance (see `intercepts`).
 

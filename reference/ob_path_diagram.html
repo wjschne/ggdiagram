@@ -315,6 +315,14 @@ load on it most, and each indicator group stays together.</p>
 <p>In a model with feedback loops (a nonrecursive model, such as <code>y1 ~ y2</code>
 with <code>y2 ~ y1</code>), the variables of a loop share a layer. Two paths between
 the same two variables are drawn side by side.</p>
+<p>The label of a regression is in the middle of its path, unless it would
+cover another path, label, or node there, as where the paths of a
+cross-lagged model meet. Then it slides along its path to the nearest
+place that covers the least, when the diagram is made and when its parts
+are moved, restyled, or omitted. In a crowded model, some labels can still overlap; a
+larger <code>layer_sep</code> gives them more room. To put a label somewhere else, use
+<code>restyle(dg, "y ~ x label", position = 0.5)</code>, or line labels up with
+<code><a href="align_labels.html">align_labels()</a></code>; labels placed by either stay there.</p>
 <p>Intercepts (<code>~1</code>) are drawn as triangles labeled <code>1</code>, each with a path to
 its variable, beside the variable's variance (see <code>intercepts</code>).</p>
 <p>Lavaan models with several levels or composites (<code>&lt;~</code>) are not supported
