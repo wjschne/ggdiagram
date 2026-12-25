@@ -200,6 +200,105 @@ Not tried: nodes colored by their role (Galanter); arrows and labels on a plot o
 
 Search terms that worked best: "schematic", "procedure", "illustration", "trial sequence", and "paradigm" for tasks, and "acyclic" for causal graphs. S. Park's caption says "DAG", which was not searched for.
 
+## Round 3: *Psychological Bulletin* and *Journal of Educational Psychology* (2026-12-25, draft)
+
+### Sample and its limits
+
+23 figures from 18 articles (9 from each journal) published from June 2023 to December 2026, chosen for variety as before.
+
+- Europe PMC has full text for 23 of 146 *Psychological Bulletin* articles. It lists only 20 *Journal of Educational Psychology* articles for this period, all with full text, which is only a part of what the journal published. Another round with either journal would add little.
+- Only parts of the study selection charts of Breit, Hien, and Leachman were seen.
+- "Tried" means built with invented content in the development version (41b363d, with the uncommitted changes of 2026-12-25).
+
+### Ideas, by how often they appeared
+
+Numbers continue from round 2.
+
+| Idea | Articles | ggdiagram now | Suggestion |
+|---|---|---|---|
+| **13. Study selection charts** (PRISMA): boxes with counts, side boxes with reasons for exclusion, and often vertical bands for the phases | 8: Borriello, Tyra, Leachman, Farris, Hart, Breit, Tung, Hien. All but Hart and Hien have the bands | Tried: works by hand in about 15 lines, bands included, but the height of each box is a guess. Labels with a border, used as boxes, take their height from their text and still take connectors (below). *Automation* has a participant flow diagram, with heights set by hand | An example that uses labels as boxes and computes the counts from data |
+| **14. Indented or bulleted lists in a box** | 6: Borriello, Tyra, Leachman, Farris (indents); Hart, Hien (bullets) | Tried: Markdown lists stop the plot (the bug found in round 2). `&nbsp;`, `&emsp;`, and em spaces at the start of a line are dropped. Lines that start with `&bull;` work, but a long item wraps back to the margin | Draw Markdown lists with hanging indents instead of only avoiding the error |
+| **15. Part of a model emphasized**, the rest gray or dashed | 3: Kim, McCauley, Greene | Tried: `restyle()` fades a node of a path diagram, but not the paths that touch it, which need their own ids | A way to choose a variable with all of its paths |
+| **4 (again). Arrows that go around other nodes, with square corners** | 2: Kim, Greene (4 over the three rounds) | As in the trial | As in the trial |
+| **5 (again). A shared trunk** | 1: Greene (4) | As in the trial | As in the trial |
+| **7 (again). Headings over columns** | 2: Borriello, Hecht (4) | As in the trial | As in the trial |
+| **2 (again). Paths styled by significance** | 1: Kim (5) | As in the trial | As in the trial |
+| **9 (again). Pictures in nodes** | 1: Hecht (8) | As in round 2 | As in round 2 |
+| **12 (again). A detail enlarged** | 1: Han (3) | As in round 2 | As in round 2 |
+
+Idea 13 (section 7, as an example), idea 14 (section 6), and the problem below (backlog) were added to `dev/priorities.md` on 2026-12-25.
+
+### To reproduce ideas 13 and 14
+
+``` r
+box <- redefault(
+  ob_label,
+  halign = 0,
+  fill = "white",
+  label.color = "black",
+  label.padding = ggplot2::margin(5, 6, 5, 6)
+)
+main <- box(
+  c("Reports assessed (*n* = 120)", "Studies included (*n* = 58)"),
+  center = ob_point(0, c(0, -4)),
+  text_width = 3.6
+)
+excluded <- box(
+  paste0(
+    "Reports excluded (*n* = 62):<br>",
+    "&bull; No outcome (*n* = 30)<br>",
+    "&bull; Not in English (*n* = 20)<br>",
+    "&bull; Fewer than 10 participants per condition at the last follow-up (*n* = 12)"
+  ),
+  center = ob_point(5.5, 0),
+  text_width = 4
+)
+ggdiagram(font_size = 11) +
+  main +
+  excluded +
+  connect(main[1], main[2]) +
+  connect(main[1], excluded)
+```
+
+The last reason wraps to the margin, not under its first word (idea 14). In a smaller figure, a line can also break inside "*n* = 62". `&nbsp;` does not prevent it.
+
+### Problem in ggdiagram found while testing
+
+- [ ] Nonbreaking spaces are lost in labels with a `text_width`. `"(*n*&nbsp;=&nbsp;62)"` is drawn without the space after *n*, and the line still breaks before 62. To reproduce: `ggdiagram(font_size = 14) + ob_label("Reports excluded (*n*&nbsp;=&nbsp;62)", center = ob_point(0, 0), text_width = 2.2) + ob_rectangle(width = 3, height = 2, fill = NA)`, saved at 2 by 1.6 inches.
+
+### Already covered
+
+Tried:
+
+- **An arrow that leaves from the middle of another arrow** (Hart): `connect(a@midpoint(.5), b)`. The same makes **moderation of moderation** (McCauley).
+- **Network of treatment comparisons** (Hien), with circles sized by participants and lines by comparisons: about 8 lines with `ob_circle()` and `connect()`
+- **Overlapping regions** (Asher): rectangles with `alpha`
+
+Not tried: block arrows (Yu, Gresham), which `ob_block_arrow()` makes; lists under headings (Yu, Rose, Gresham), which `ob_parts()` makes; clouds and braces (Hecht); and the estimates of several groups on one path (Cole), which `ob_path_diagram(groups = "combined")` shows.
+
+### Articles
+
+| First author | Published online | DOI | Figures |
+|---|---|---|---|
+| Hecht | 2026-12-03 | [10.1037/edu0001105](https://doi.org/10.1037/edu0001105) | Fig. 1: conceptual model on two axes, with clouds and braces; Fig. 2: timeline with icons; Fig. 4: mediation model |
+| Han | 2026-09-14 | [10.1037/bul0000533](https://doi.org/10.1037/bul0000533) | Fig. 1: cycle, wedge with circles, and one part enlarged |
+| Borriello | 2026-09-01 | [10.1037/bul0000534](https://doi.org/10.1037/bul0000534) | Fig. 1: study selection in two streams; Fig. 2: two path models with headings for time |
+| Tyra | 2026-05-01 | [10.1037/bul0000529](https://doi.org/10.1037/bul0000529) | Fig. 1: study selection, with 14 reasons for exclusion |
+| Gresham | 2025-08-01 | [10.1037/bul0000488](https://doi.org/10.1037/bul0000488) | Fig. 1: boxes with headings in three levels, with block arrows |
+| Yu | 2025-07-10 | [10.1037/edu0000967](https://doi.org/10.1037/edu0000967) | Fig. 1: conceptual model with lettered block arrows |
+| McCauley | 2025-03-03 | [10.1037/edu0000945](https://doi.org/10.1037/edu0000945) | Fig. 1: moderators of moderation |
+| Leachman | 2025-03-03 | [10.1037/edu0000932](https://doi.org/10.1037/edu0000932) | Fig. 1: study selection |
+| Farris | 2025-02-01 | [10.1037/bul0000464](https://doi.org/10.1037/bul0000464) | Fig. 1: study selection |
+| Asher | 2024-11-11 | [10.1037/edu0000921](https://doi.org/10.1037/edu0000921) | Fig. 1: conceptual model with two overlapping gray regions |
+| Hart | 2024-10-01 | [10.1037/bul0000450](https://doi.org/10.1037/bul0000450) | Fig. 1: study selection, with bullets |
+| Rose | 2024-07-18 | [10.1037/edu0000876](https://doi.org/10.1037/edu0000876) | Fig. 1: conceptual model with lists under headings |
+| Kim | 2024-05-01 | [10.1037/edu0000841](https://doi.org/10.1037/edu0000841) | Fig. 2: structural equation model, with control variables grayed out |
+| Breit | 2024-02-08 | [10.1037/bul0000425](https://doi.org/10.1037/bul0000425) | Fig. 1: general factor and 11 abilities; Fig. 3: study selection |
+| Tung | 2023-11-16 | [10.1037/bul0000407](https://doi.org/10.1037/bul0000407) | Fig. 1: study selection |
+| Hien | 2023-11-16 | [10.1037/bul0000409](https://doi.org/10.1037/bul0000409) | Fig. 1: study selection, with bullets; Fig. 2: network of treatment comparisons |
+| Greene | 2023-11-01 | [10.1037/edu0000842](https://doi.org/10.1037/edu0000842) | Fig. 1: conceptual model, with the parts studied shaded |
+| Cole | 2023-06-01 | [10.1037/edu0000806](https://doi.org/10.1037/edu0000806) | Fig. 1: structural equation model, with estimates for three groups on each path |
+
 ---
 
 Drafted with AI assistance (Claude Opus 5.6, Anthropic). Reviewed and edited by [name and title, after review], CEHD, Temple University.
