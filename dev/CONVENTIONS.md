@@ -250,7 +250,8 @@ them into positions with `grid_index()`, so that grids made with
 indexed as `x[i, j]`. Choosing none of the shapes gives an object of the
 same class with none, not an error or a default shape: a class's own `[`
 returns `empty_shape(x)` when `selects_none(x, i)`, and its `@tibble` getter
-ends with `shape_tibble()`. A shape is added to the "Objects with no shapes"
+ends with `shape_tibble()`. A position past the last shape is an error, which
+`slice_styles()` raises. A shape is added to the "Objects with no shapes"
 tests in `test-misc.R`.
 
 A layer made for an object ignores the plot's own aesthetics and legends

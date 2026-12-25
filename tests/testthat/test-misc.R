@@ -1189,3 +1189,31 @@ test_that("an object with no shapes stays that way, and adds nothing", {
     expect_length(p$layers, 1)
   }
 })
+
+# Positions past the end ----
+
+test_that("a position past the last of an object's shapes is an error", {
+  shapes <- two_of_each()
+  for (nm in names(shapes)) {
+    x <- shapes[[nm]]
+    expect_error(x[9], "no object at position 9", label = nm)
+    expect_error(x[c(1, 3, 4)], "no objects at positions 3 and 4", label = nm)
+    expect_error(x[c(TRUE, FALSE, TRUE)], "no object at position 3", label = nm)
+    expect_error(x[0][1], "no object at position 1", label = nm)
+    # as with vectors, leaving out what is not there leaves out nothing
+    expect_equal(x[-9]@length, 2, label = nm)
+    expect_equal(x[2]@length, 1, label = nm)
+  }
+  # the error is of what the user called
+  err <- rlang::catch_cnd(shapes$circle[9], "error")
+  expect_equal(deparse(conditionCall(err)), "shapes$circle[9]")
+})
+
+test_that("a shape past the last label is chosen without one", {
+  x <- ob_circle(ob_point(c(0, 3), 0))
+  x@label <- ob_label("A", center = ob_point(0, 0))
+  expect_equal(x[1]@label@label, "A")
+  expect_identical(x[2]@label, character(0))
+  expect_equal(x[2]@center@x, 3)
+  expect_error(x@label[2], "no object at position 2")
+})

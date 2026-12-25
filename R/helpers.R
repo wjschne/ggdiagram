@@ -472,14 +472,37 @@ fast_slice <- function(d, i) {
 #' @noRd
 style_color_names <- c("color", "fill", "label.color", "stroke_color", "text.color")
 
+#' Fail for positions past the last of an object's shapes
+#' @param i an index, after character_index()
+#' @param n how many shapes the object has
+#' @keywords internal
+#' @noRd
+check_positions <- function(i, n, call = rlang::caller_env()) {
+  at <- if (is.logical(i)) which(i) else i
+  past <- unique(at[!is.na(at) & trunc(at) > n])
+  if (length(past) > 0) {
+    cli::cli_abort(
+      c(
+        "There {cli::qty(length(past))}{?is/are} no object{?s} at position{?s} {.val {past}}.",
+        i = "There {cli::qty(n)}{?is/are} {if (n > 0) 'only '}{n}."
+      ),
+      call = call
+    )
+  }
+}
+
 #' Rows of a tibble, as fast_slice(), with style columns that were set for
 #' some rows but are NA (not set) in every chosen row dropped, so that the
 #' shape rebuilt from them leaves those styles unset rather than none.
 #' Colors that are "transparent" in every chosen row (as bind() gives none)
 #' become NA again.
+#' @param past_end are positions past the last row allowed (as `NA`)?
 #' @keywords internal
 #' @noRd
-slice_styles <- function(d, i) {
+slice_styles <- function(d, i, past_end = FALSE, call = rlang::caller_env()) {
+  if (!past_end) {
+    check_positions(i, nrow(d), call = call)
+  }
   out <- fast_slice(d, i)
   if (nrow(out) == 0) {
     return(out)

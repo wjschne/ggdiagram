@@ -618,6 +618,19 @@ rebuild_class <- function(x) {
   cls
 }
 
+#' The label of the chosen shapes
+#'
+#' A shape can have fewer labels than shapes (e.g., after `@label` is set to
+#' one `ob_label`), so a position past the last label is a shape without one.
+#' @param x a shape
+#' @param i an index, after character_index()
+#' @keywords internal
+#' @noRd
+slice_label <- function(x, i) {
+  l <- x@label
+  na2zero(if (S7::S7_inherits(l, ob_label)) label_rows(l, i, past_end = TRUE) else l[i])
+}
+
 S7::method(`[`, shape) <- function(x, i, j) {
   if (nargs() > 2) {
     i <- grid_index(
@@ -632,7 +645,7 @@ S7::method(`[`, shape) <- function(x, i, j) {
     return(empty_shape(x))
   }
   z <- data2shape(slice_styles(x@tibble, i), rebuild_class(x))
-  z@label <- na2zero(x@label[i])
+  z@label <- slice_label(x, i)
   z
 }
 

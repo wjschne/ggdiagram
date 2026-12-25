@@ -1459,7 +1459,17 @@ S7::method(`[`, ob_label) <- function(x, i, j) {
   if (selects_none(x, i)) {
     return(empty_shape(x))
   }
-  d <- slice_styles(label_keep_size_group(x@tibble), i)
+  label_rows(x, i)
+}
+
+#' The labels at some positions
+#' @param past_end are positions past the last label allowed, as shapes
+#'   without one?
+#' @returns an `ob_label`, or `character(0)` if none of them has text
+#' @keywords internal
+#' @noRd
+label_rows <- function(x, i, past_end = FALSE, call = rlang::caller_env()) {
+  d <- slice_styles(label_keep_size_group(x@tibble), i, past_end = past_end, call = call)
 
   if (all(is.na(d[["label"]]))) {
     return(character(0))

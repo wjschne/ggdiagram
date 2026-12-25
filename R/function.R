@@ -1029,7 +1029,7 @@ fn_path <- function(x) {
       same <- pieces$group == pieces$group[j]
       j == which(same)[which.max(sizes[same])]
     })
-    l <- x@label[pieces$group]
+    l <- slice_label(x, pieces$group)
     if (!all(longest)) {
       l@label[!longest] <- NA_character_
     }
@@ -1083,7 +1083,7 @@ S7::method(`[`, ob_function) <- function(x, i) {
     return(empty_shape(x))
   }
   z <- data2shape(slice_styles(x@tibble, i), ob_function)
-  z@label <- na2zero(x@label[i])
+  z@label <- slice_label(x, i)
   z@label_sloped <- pick_label_sloped(x, i)
   z
 }

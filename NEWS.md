@@ -3,6 +3,7 @@
 ## Breaking changes
 
 * `ob_path_diagram()` draws a product of two variables, such as `x:w` in `y ~ x + w + x:w`, as an arrow from the moderator `w` to the path from `x` to `y`, instead of as a variable named `x:w`. The variance, covariances, and intercept of the product and of a moderator that nothing predicts are not drawn. Use `moderators = FALSE` for the old drawing. Models without such products are drawn as before.
+* A position past the last of an object's shapes (e.g., `x[9]` when `x` has 2) is an error that says how many there are, as an unknown `id` is. Before, it gave a shape with missing values or an unhelpful error, depending on the class. To choose only positions that exist, use `x[i[i <= length(x)]]`.
 
 ## New features
 

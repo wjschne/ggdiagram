@@ -985,7 +985,7 @@ S7::method(`[`, ob_arc) <- function(x, i) {
   z <- data2shape(slice_styles(x@tibble, i), ob_arc)
   z@start <- x@start[i]
   z@end <- x@end[i]
-  z@label <- na2zero(x@label[i])
+  z@label <- slice_label(x, i)
   z@type <- x@type
   z@label_sloped <- pick_label_sloped(x, i)
   z

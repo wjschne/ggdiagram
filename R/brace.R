@@ -550,7 +550,7 @@ S7::method(`[`, ob_brace) <- function(x, i) {
     return(empty_shape(x))
   }
   d <- as.list(slice_styles(x@tibble, i))
-  l <- na2zero(x@label[i])
+  l <- slice_label(x, i)
   rlang::inject(ob_brace(label = l, !!!d))
 }
 

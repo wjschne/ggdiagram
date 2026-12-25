@@ -658,7 +658,7 @@ S7::method(`[`, ob_bezier) <- function(x, i) {
     return(empty_shape(x))
   }
   z <- data2shape(slice_styles(x@tibble, i), ob_bezier)
-  z@label <- na2zero(x@label[i])
+  z@label <- slice_label(x, i)
   z@label_sloped <- pick_label_sloped(x, i)
   z
 }

@@ -104,6 +104,9 @@ Not has_style:       ob_group, ob_shape_list (a list), ob_path_diagram, ob_graph
   objects out, and `as.geom()`, `rotate()`, and `affine()` return before they
   dispatch. `shape_tibble()`, which every `@tibble` getter ends with, gives
   them no rows even if a style is set.
+- **A position past the last shape** is an error, raised by `slice_styles()`
+  (`check_positions()`). A shape can have fewer labels than shapes, so its
+  label is sliced with `slice_label()`, which gives none past the last.
 - **`centerpoint`** is what lets a new shape with a center get `connect()`,
   `place()`, and `ob_variance()` with no methods of its own (CLASS-1). It
   stores `@center` and `@label`.
