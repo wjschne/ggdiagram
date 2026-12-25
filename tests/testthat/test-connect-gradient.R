@@ -28,3 +28,35 @@ test_that("connect gradients are per row", {
   expect_equal(s@gradient, list(c("blue", "red"), character(0)))
   expect_equal(s@color, c("blue", "red"))
 })
+
+test_that("connectors match the outline as it is drawn", {
+  ends <- function(shape, ...) {
+    a <- shape(...)
+    b <- place(shape(...), a, "right", 2)
+    c(
+      connect(a, b)@color,
+      ob_covariance(a, b)@color,
+      ob_variance(a)@color
+    )
+  }
+  for (shape in list(ob_circle, ob_ellipse, ob_rectangle, ob_reuleaux, ob_cylinder)) {
+    # not set: the outline is black
+    expect_equal(ends(shape, fill = "white"), rep("black", 3))
+    # none: the fill
+    expect_equal(ends(shape, color = NA, fill = "blue"), rep("blue", 3))
+  }
+  # these have no outline when color is not set (ARG-2c)
+  for (shape in list(ob_ngon, ob_star, ob_intercept)) {
+    expect_equal(ends(shape, fill = "blue"), rep("blue", 3))
+  }
+  # NA beside colors that are set is not set; none is "transparent" once bound
+  some <- ob_circle(ob_point(c(0, 3), 0), color = c(NA, "red"), fill = "blue")
+  expect_equal(connect_end_color(some, 2), c("black", "red"))
+  none <- bind(c(ob_circle(color = NA, fill = "blue"), ob_circle(ob_point(3, 0), color = "red")))
+  expect_equal(connect_end_color(none, 2), c("blue", "red"))
+  # no connectors need no colors (e.g., a shape joined to itself)
+  expect_equal(connect_end_color(none, 0), character(0))
+  expect_equal(connect(ob_ngon(fill = "blue"), ob_ngon(fill = "blue"))@length, 0)
+  # lines and points
+  expect_equal(connect_end_color(ob_point(0, 0, fill = "white"), 1), "black")
+})

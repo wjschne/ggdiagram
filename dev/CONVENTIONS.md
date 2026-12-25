@@ -385,7 +385,8 @@ nearly vanished, while a rectangle given the same `fill` had a border.
 Exceptions: `ob_polygon`, `ob_ngon`, `ob_star`, `ob_intercept`, `ob_wedge`,
 and `ob_circular_segment` have no outline when `color` is not set. They were
 on CRAN before the rule, and an outline would change how existing diagrams
-look.
+look. Connectors, covariances, and variances take the color of the outline as
+it is drawn, or the fill where none is (`connect_end_color()`).
 
 **ARG-3: The same idea has the same name, and the same default, everywhere.**
 *Checked* for `id`: every exported constructor of a class with a style has

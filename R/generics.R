@@ -4,7 +4,10 @@
 #' Variance object
 #'
 #' @description
-#' Creates double-headed arrow paths indicating variance
+#' Creates double-headed arrow paths indicating variance. Unless `color` is
+#' given (directly or in `style`), a variance has the color of its shape's
+#' outline. If the shape has no outline (`color = NA`), the variance has the
+#' color of its fill, or is black if it has no fill either.
 #'
 #' # Methods
 #' `ob_variance` is an S7 generic with methods available for the following classes:
@@ -1104,7 +1107,7 @@ label_object <- S7::new_generic("label_object", "object")
 #'   corner becomes a quarter circle, made smaller where a leg is too short
 #'   for it. Empty (the default) or 0 gives square corners. One value, or one
 #'   per connector.
-#' @details If `color` and `gradient` are not specified, the connector is drawn with a color gradient from the color of the `from` object to the color of the `to` object. The color of an object is its `color`, or its `fill` if `color` is `NA`, or black if both are `NA`. The color of a label is the line around its box (`label.color`), or black: its `color` is its text, and its `fill` a background. If the two colors are identical, no gradient is used and the connector has that color. The text of a label has the connector's color (that of the gradient at the label's `position`), unless the label has a `color` of its own.
+#' @details If `color` and `gradient` are not specified, the connector is drawn with a color gradient from the color of the `from` object to the color of the `to` object. The color of an object is that of its outline: its `color`, or black if `color` is not set. If it has no outline (e.g., `color = NA`), it is its `fill`, or black if it has no fill either. The color of a label is the line around its box (`label.color`), or black: its `color` is its text, and its `fill` a background. If the two colors are identical, no gradient is used and the connector has that color. The text of a label has the connector's color (that of the gradient at the label's `position`), unless the label has a `color` of its own.
 #'
 #' A connector from or to an [`ob_label`] runs to the label's point (its `center`, moved by `nudge_x` and `nudge_y`), and is cut back to the edge of the label's box when the plot is drawn, because the box has no size until then: its text, font, padding, and the size of the figure decide it. The labels are kept in the connector's `from_label` and `to_label`, so its `@p1` and `@p2`, and a label on it, are at the labels' points, and `resect` is the gap between the connector and the nearest part of the box.
 #'

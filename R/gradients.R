@@ -822,7 +822,16 @@ geom_arrow_maybe_gradient <- function(..., gradient = NULL, mark = NULL) {
 
 # Connector colors ----
 
-#' Color used for one end of a connector: color, else fill, else black
+#' The color a shape gives its connectors and variances
+#'
+#' That of its outline as it is drawn: its `color`, or black if `color` is
+#' not set. A shape with no outline gives its `fill`, or black if it has none
+#' either. `NA` in every row, or `"transparent"` in a bound object, is no
+#' outline, and `NA` beside colors that are set is not set (ARG-2b). Some
+#' shapes have no outline when `color` is not set (ARG-2c).
+#' @param x a shape, line, point, or label
+#' @param n the number of colors needed
+#' @returns a character vector of length `n`
 #' @keywords internal
 #' @noRd
 connect_end_color <- function(x, n) {
@@ -841,14 +850,26 @@ connect_end_color <- function(x, n) {
     col <- rep_len(get_chr("label.color"), n)
     return(dplyr::if_else(!is.na(col), col, "black"))
   }
-  col <- rep_len(get_chr("color"), n)
+  is_none <- \(v) is.na(v) | v == "transparent"
+  color <- if (S7::prop_exists(x, "color")) as.character(x@color) else character(0)
+  if (length(color) == 0 || (anyNA(color) && !all(is.na(color)))) {
+    # not set, in some rows or all of them
+    unset <- if (length(color) == 0) TRUE else is.na(color)
+    color <- if (length(color) == 0) NA_character_ else color
+    bare <- list(ob_polygon, ob_ngon, ob_star, ob_intercept)
+    if (!any(vapply(bare, \(cl) S7::S7_inherits(x, cl), logical(1)))) {
+      color[unset] <- "black"
+    }
+  }
+  color <- rep_len(color, n)
   fill <- rep_len(get_chr("fill"), n)
-  dplyr::if_else(!is.na(col), col, dplyr::if_else(!is.na(fill), fill, "black"))
+  fill[is_none(fill)] <- "black"
+  dplyr::if_else(is_none(color), fill, color)
 }
 
 #' Default color or gradient for connectors
 #'
-#' If the `from` and `to` objects have different colors, the connector gets a gradient from the `from` color to the `to` color. Otherwise it gets the common color. The color of each object is its `color`, or its `fill` if `color` is `NA`, or black if both are `NA`.
+#' If the `from` and `to` objects have different colors, the connector gets a gradient from the `from` color to the `to` color. Otherwise it gets the common color. The color of each object is given by connect_end_color().
 #' Nothing is changed if the user specified `color`, `gradient`, or a style with a color.
 #' @keywords internal
 #' @noRd

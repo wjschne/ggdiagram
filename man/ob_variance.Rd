@@ -56,7 +56,10 @@ ob_variance(
 Returns an object of type \code{\link{ob_bezier}}
 }
 \description{
-Creates double-headed arrow paths indicating variance
+Creates double-headed arrow paths indicating variance. Unless \code{color} is
+given (directly or in \code{style}), a variance has the color of its shape's
+outline. If the shape has no outline (\code{color = NA}), the variance has the
+color of its fill, or is black if it has no fill either.
 }
 \section{Methods}{
 \code{ob_variance} is an S7 generic with methods available for the following classes:

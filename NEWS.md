@@ -5,6 +5,7 @@
 * The font, line width, and point size given to `ggdiagram()` are for its own plot. Before, they became the defaults of the R session, so a second `ggdiagram()` changed diagrams already made, and ordinary ggplots changed too. A script that called `ggdiagram(font_size = 20)` once and then added objects to `ggplot()` should start those plots with `ggdiagram(font_size = 20)`, or set the session's defaults with `ggplot2::update_geom_defaults()`.
 * `ob_path_diagram()` draws a product of two variables, such as `x:w` in `y ~ x + w + x:w`, as an arrow from the moderator `w` to the path from `x` to `y`, instead of as a variable named `x:w`. The variance, covariances, and intercept of the product and of a moderator that nothing predicts are not drawn. Use `moderators = FALSE` for the old drawing. Models without such products are drawn as before.
 * A position past the last of an object's shapes (e.g., `x[9]` when `x` has 2) is an error that says how many there are, as an unknown `id` is. Before, it gave a shape with missing values or an unhelpful error, depending on the class. To choose only positions that exist, use `x[i[i <= length(x)]]`.
+* `connect()` and `ob_covariance()` are black, not the color of the fill, when they join shapes that are given a `fill` but no `color`, to match the black outline these shapes are drawn with. Before, a connector between two shapes made with `fill = "white"` was white, and could not be seen on a white page. For the old color, give it (e.g., `connect(a, b, color = "blue")`), or give the shapes `color = NA`. Polygons, regular polygons, stars, and intercepts have no outline when `color` is not set, so they still give their fill. `ob_variance()` now does the same: on regular polygons, stars, and intercepts given only a `fill`, it has the color of the fill, not black.
 
 ## New features
 
@@ -90,6 +91,7 @@
 * `connect()` draws one connector to a polygon that is not convex, to the edge it comes to first. Before, it drew one for each time it would cross the polygon's edge, and failed if the polygon's center was outside of it. `@point_at()` of such a polygon also failed or found an inner edge; it now finds the last edge in that direction.
 * In `ob_path_diagram()` with `residuals = "error"`, a path that curves over a variable (e.g., the direct effect in a mediation model of latent variables) rises above that variable's error node and its label. Before, the path's label could cover the residual variance.
 * `intersection()` with a path or polygon that has the same vertex twice in a row (e.g., a path that ends where it starts, made into a polygon) finds only real crossings. Before, it could also return the repeated vertex or the point (0, 0).
+* `ob_variance()` draws the variance of a shape without an outline (e.g., `ob_circle(color = NA, fill = "blue")`), in the color of its fill, as `connect()` and `ob_covariance()` do, or in black if it has no fill. Before, the variance and its label were not drawn.
 
 ## Documentation and internal changes
 

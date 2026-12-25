@@ -215,9 +215,14 @@ S7::method(ob_variance, centerpoint) <- function(
   }
 
   # The generic has put the defaults of unsupplied arguments beneath
-  # `style`; the variance's own linewidth and arrowhead length go there too,
+  # `style`; the variance's own color, linewidth, and arrowhead length go there too,
   # so that supplied arguments, `style`, and `...` override them (ARG-2a)
-  style <- ob_style(linewidth = 0.5, arrowhead_length = the$arrowhead_length) + style
+  style <- ob_style(
+    color = connect_end_color(x, length(p)),
+    linewidth = 0.5,
+    arrowhead_length = the$arrowhead_length
+  ) +
+    style
 
   rlang::inject(ob_bezier(
     p = p,
