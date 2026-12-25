@@ -1,6 +1,7 @@
 # ggdiagram function
 
-This is a convenient way to specify geom defaults
+Starts a diagram, and sets the font, line width, and point size of
+whatever is added to it without its own.
 
 ## Usage
 
@@ -58,6 +59,13 @@ ggdiagram(
 ggplot function
 
 ## Details
+
+The defaults apply to this plot only: other diagrams and other ggplots
+keep theirs. A plot started with
+[`ggplot2::ggplot()`](https://ggplot2.tidyverse.org/reference/ggplot.html)
+has the defaults of the R session, which
+[`ggplot2::update_geom_defaults()`](https://ggplot2.tidyverse.org/reference/update_defaults.html)
+changes.
 
 The plot has equal scales (as with
 [`ggplot2::coord_equal()`](https://ggplot2.tidyverse.org/reference/coord_fixed.html)),

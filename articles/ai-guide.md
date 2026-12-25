@@ -142,8 +142,10 @@ More to keep in mind:
 - Long text does not wrap by itself. Give the label as
   `ob_label("long text", text_width = Inf)` to wrap it to the width of
   its shape.
-- `ggdiagram(font_size = )` sets the default font for every plot drawn
-  after it, so check and save a plot before starting the next.
+- `ggdiagram(font_size = )` sets the default font of its own plot only.
+  Give it for each plot, and start each plot with
+  [`ggdiagram()`](https://wjschne.github.io/ggdiagram/reference/ggdiagram.md)
+  rather than `ggplot()`.
 - When shapes are meant to overlap (e.g., a Venn diagram, with
   `alpha = 0.3`), use `check_diagram(p, ignore = "overlap")`.
 - [`check_diagram()`](https://wjschne.github.io/ggdiagram/reference/check_diagram.md)

@@ -69,7 +69,8 @@
 <h2 class="pkg-version" data-toc-text="development version" id="ggdiagram-development-version">ggdiagram (development version)<a class="anchor" aria-label="anchor" href="#ggdiagram-development-version"></a></h2>
 <div class="section level3">
 <h3 id="breaking-changes-development-version">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-development-version"></a></h3>
-<ul><li>
+<ul><li>The font, line width, and point size given to <code><a href="../reference/ggdiagram.html">ggdiagram()</a></code> are for its own plot. Before, they became the defaults of the R session, so a second <code><a href="../reference/ggdiagram.html">ggdiagram()</a></code> changed diagrams already made, and ordinary ggplots changed too. A script that called <code>ggdiagram(font_size = 20)</code> once and then added objects to <code><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot()</a></code> should start those plots with <code>ggdiagram(font_size = 20)</code>, or set the session’s defaults with <code><a href="https://ggplot2.tidyverse.org/reference/update_defaults.html" class="external-link">ggplot2::update_geom_defaults()</a></code>.</li>
+<li>
 <code><a href="../reference/ob_path_diagram.html">ob_path_diagram()</a></code> draws a product of two variables, such as <code>x:w</code> in <code>y ~ x + w + x:w</code>, as an arrow from the moderator <code>w</code> to the path from <code>x</code> to <code>y</code>, instead of as a variable named <code>x:w</code>. The variance, covariances, and intercept of the product and of a moderator that nothing predicts are not drawn. Use <code>moderators = FALSE</code> for the old drawing. Models without such products are drawn as before.</li>
 <li>A position past the last of an object’s shapes (e.g., <code>x[9]</code> when <code>x</code> has 2) is an error that says how many there are, as an unknown <code>id</code> is. Before, it gave a shape with missing values or an unhelpful error, depending on the class. To choose only positions that exist, use <code>x[i[i &lt;= length(x)]]</code>.</li>
 </ul></div>
@@ -120,7 +121,9 @@
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
-<ul><li>
+<ul><li>Labels that markdown reads as a list, heading, quotation, rule, table, block of code, or link are drawn as typed: <code>"+"</code>, <code>"1. Consent"</code>, <code>"# trials"</code>, <code>"&gt; 5"</code>, <code>"***"</code>, <code>"www.temple.edu"</code>. They stopped the plot with an error from gridtext.</li>
+<li>A nonbreaking space beside italic or bold text (<code>"*n*&amp;nbsp;= 62"</code>) is no longer lost. A line can still break at it.</li>
+<li>
 <code><a href="https://rdrr.io/r/base/length.html" class="external-link">length()</a></code> of an <code><a href="../reference/ob_polygon.html">ob_polygon()</a></code>, <code><a href="../reference/ob_path.html">ob_path()</a></code>, <code><a href="../reference/ob_bezier.html">ob_bezier()</a></code>, or <code><a href="../reference/ob_label.html">ob_label()</a></code> was 1 however many shapes it held, so <code>names(x) &lt;- ids</code> failed for more than one shape, and <code><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique()</a></code> failed. These classes are now shapes like the others: <code><a href="https://rdrr.io/r/base/length.html" class="external-link">length()</a></code> counts the shapes, <code>names&lt;-</code> sets their ids, and <code><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique()</a></code> drops repeated shapes and keeps the text, points, and styles of the rest (the same text at two places is two labels, and shapes with different labels are different shapes).</li>
 <li>Choosing none of an object’s shapes (e.g., <code>x[x@width &gt; 99]</code>) gives an object with no shapes, which adds nothing to a plot. Before, <code><a href="../reference/ob_rectangle.html">ob_rectangle()</a></code> gave one default rectangle, segments, arcs, braces, paths, and functions gave an error, and an empty object of most other classes could not be bound or drawn, or became one shape again. <code><a href="../reference/connect.html">connect()</a></code> from or to such an object gives a connector that holds none, and <code><a href="../reference/intersection.html">intersection()</a></code> with one gives an empty point. <code><a href="../reference/place.html">place()</a></code> of or beside one gives an object with no shapes; for clouds and callouts, it never returned.</li>
 <li>
@@ -207,7 +210,8 @@
 </ul></div>
 <div class="section level3">
 <h3 id="dependency-changes-development-version">Dependency changes<a class="anchor" aria-label="anchor" href="#dependency-changes-development-version"></a></h3>
-<ul><li>ggdiagram now imports polyclip, which draws the rounded corners. ggforce already required it, so nothing new is installed.</li>
+<ul><li>patchwork is suggested, for tests of combined diagrams.</li>
+<li>ggdiagram now imports polyclip, which draws the rounded corners. ggforce already required it, so nothing new is installed.</li>
 <li>lme4 is now suggested. It is needed only to draw multilevel models.</li>
 <li>ragg is now suggested. <code><a href="../reference/check_diagram.html">check_diagram()</a></code> measures text with it when it is installed.</li>
 </ul></div>

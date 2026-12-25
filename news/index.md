@@ -4,6 +4,18 @@
 
 ### Breaking changes
 
+- The font, line width, and point size given to
+  [`ggdiagram()`](https://wjschne.github.io/ggdiagram/reference/ggdiagram.md)
+  are for its own plot. Before, they became the defaults of the R
+  session, so a second
+  [`ggdiagram()`](https://wjschne.github.io/ggdiagram/reference/ggdiagram.md)
+  changed diagrams already made, and ordinary ggplots changed too. A
+  script that called `ggdiagram(font_size = 20)` once and then added
+  objects to
+  [`ggplot()`](https://ggplot2.tidyverse.org/reference/ggplot.html)
+  should start those plots with `ggdiagram(font_size = 20)`, or set the
+  session’s defaults with
+  [`ggplot2::update_geom_defaults()`](https://ggplot2.tidyverse.org/reference/update_defaults.html).
 - [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
   draws a product of two variables, such as `x:w` in `y ~ x + w + x:w`,
   as an arrow from the moderator `w` to the path from `x` to `y`,
@@ -342,6 +354,12 @@
 
 ### Bug fixes
 
+- Labels that markdown reads as a list, heading, quotation, rule, table,
+  block of code, or link are drawn as typed: `"+"`, `"1. Consent"`,
+  `"# trials"`, `"> 5"`, `"***"`, `"www.temple.edu"`. They stopped the
+  plot with an error from gridtext.
+- A nonbreaking space beside italic or bold text (`"*n*&nbsp;= 62"`) is
+  no longer lost. A line can still break at it.
 - [`length()`](https://rdrr.io/r/base/length.html) of an
   [`ob_polygon()`](https://wjschne.github.io/ggdiagram/reference/ob_polygon.md),
   [`ob_path()`](https://wjschne.github.io/ggdiagram/reference/ob_path.md),
@@ -657,6 +675,7 @@
 
 ### Dependency changes
 
+- patchwork is suggested, for tests of combined diagrams.
 - ggdiagram now imports polyclip, which draws the rounded corners.
   ggforce already required it, so nothing new is installed.
 - lme4 is now suggested. It is needed only to draw multilevel models.

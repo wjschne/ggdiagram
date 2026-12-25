@@ -332,7 +332,7 @@ Figure 2: Five circles and four arrows from two objects
 <li>Labels are Markdown with some HTML: <code>"*italic*"</code>, <code>"**bold**"</code>, and <code>"&amp;beta;"</code> work.</li>
 <li>Long text does not wrap by itself. Give the label as <code>ob_label("long text", text_width = Inf)</code> to wrap it to the width of its shape.</li>
 <li>
-<code>ggdiagram(font_size = )</code> sets the default font for every plot drawn after it, so check and save a plot before starting the next.</li>
+<code>ggdiagram(font_size = )</code> sets the default font of its own plot only. Give it for each plot, and start each plot with <code><a href="../reference/ggdiagram.html">ggdiagram()</a></code> rather than <code>ggplot()</code>.</li>
 <li>When shapes are meant to overlap (e.g., a Venn diagram, with <code>alpha = 0.3</code>), use <code>check_diagram(p, ignore = "overlap")</code>.</li>
 <li>
 <code><a href="../reference/check_diagram.html">check_diagram()</a></code> does not notice a missing outline.</li>
