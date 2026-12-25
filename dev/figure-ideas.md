@@ -101,6 +101,105 @@ Not tried: small diagrams repeated in panels, with a timeline (Ma, Leer); a tree
 2. View each figure on its PubMed Central page. Captions with "model" or "actor-partner" also bring in plots of data.
 3. Build the main features with invented values, and run `check_diagram()`.
 
+## Round 2: *Journal of Experimental Psychology: General* and *Psychological Methods* (2026-12-25, draft)
+
+### Sample and its limits
+
+16 figures from 16 articles (8 from each journal) published from January 2023 to July 2026, chosen for variety as in the trial.
+
+- Europe PMC has full text for 85 of 697 *JEP: General* articles and only 22 of 344 *Psychological Methods* articles. Eight of those 22 are here, so another round with that journal would add little.
+- Many *JEP: General* figures combine a diagram of the task with plots of the results. Only the diagrams are described.
+- "Tried" means built with invented content in the development version (2127ec0).
+
+### Ideas, by how often they appeared
+
+Numbers continue from the trial.
+
+| Idea | Articles | ggdiagram now | Suggestion |
+|---|---|---|---|
+| **9 (again). Pictures in nodes** | 5: Phaneuf-Hadd, Karagoz, Wan, Sayalı, Baribault (7 with the trial) | Tried: `<img>` in a label works, but its size is fixed on the page, not in plot units. In a figure half as large, the picture takes up twice as much of its box | More than an example after all: a picture sized in plot units, so that it can be placed, moved, and rescaled with its shape |
+| **10. Trial sequences**: overlapping screens in a diagonal cascade, with durations and an arrow for time | 5: Phaneuf-Hadd, Thornton, Karagoz, Wan, Sayalı. Bustos has one in a flat strip | Tried: works by hand in about 10 lines (below). `ob_array()` with a negative `sep` also places overlapping screens | An example in an article first. A function only if that proves clumsy |
+| **11. Math symbols in nodes and on arrows** | 3: Galanter, Brindle, Wilcox | Tried: Markdown is enough for Greek letters and subscripts. A shape's `label` cannot be an `ob_latex()`, so other equations have to be placed over the shape | Let `label` take an equation. Decide with the ggtypst item in the backlog |
+| **2 (again). Paths styled by significance** | 1: Freis (4 with the trial) | As in the trial | As in the trial |
+| **5 (again). A shared trunk** | 1: Baribault, where two arrows merge into one (3 with the trial) | As in the trial | Include merging as well as branching |
+| **12. A detail enlarged in a larger box**, joined by lines or a wedge | 2: Phaneuf-Hadd, Karagoz | Tried: works by hand, with an `ob_polygon()` between the corners of two rectangles | A version of the "Magnified insets" item in section 6 of `dev/priorities.md`, with new content in the box instead of a magnified copy |
+
+Seen in one article only, so not proposed yet:
+
+- Fixed paths dashed and estimated paths solid (Georgeson). Tried: `restyle(dg, "fixed")` stops for a model with one group, because the keyword is only for several groups. It could be decided with idea 2.
+- The arrows of an indirect effect in one color (Pesigan). A selector for the paths between two variables would do it.
+- Standard errors in brackets after the estimates (Freis). Tried: works with `restyle()` and `se` in `@data`, but four loadings of one factor then crowd.
+- Small plots inside boxes (Brindle)
+- Short arrows that go nowhere, for a covariate that affects everything (S. Park)
+
+Idea 9 (section 6), idea 10 (section 7, as an example), and the problem below (backlog) were added to `dev/priorities.md` on 2026-12-25.
+
+### Problem in ggdiagram found while testing
+
+- [ ] Labels that Markdown reads as a list or a heading stop the plot with an error from gridtext ("a tag that isn't supported yet: `<ul>`"): `"+"`, `"-"`, `"- 2"`, `"1."`, `"1. Consent"`, `"#"`, and `"# trials"`. `"+"` is the fixation cross of most trial sequences, and numbered steps are common in flowcharts. `"&plus;"`, `"\\+"`, and `"&minus;"` work. To reproduce: `ggdiagram() + ob_circle(label = "+")`.
+
+### To reproduce idea 10
+
+``` r
+i <- 0:3
+screens <- ob_rectangle(
+  x = 2.2 * i,
+  y = -1.3 * i,
+  width = 3,
+  height = 2,
+  fill = "white",
+  color = "black",
+  label = c("&plus;", "house", "?", "Correct!")
+)
+durations <- ob_label(
+  c("500 ms", "1000 ms", "until response", "750 ms"),
+  center = ob_point(2.2 * i - 1.5, -1.3 * i - 1.05),
+  hjust = 0,
+  vjust = 1,
+  fill = NA,
+  size = 10
+)
+ggdiagram(font_size = 12) +
+  screens +
+  durations +
+  connect(ob_point(-1.6, -2.2), ob_point(3.4, -5.2))
+```
+
+`check_diagram()` lists the overlaps, which are intended (`ignore = "overlap"`).
+
+### Already covered
+
+Tried:
+
+- **Causal graphs with words for nodes, without outlines** (S. Park): `ob_graph()` with `color = NA` for the nodes
+- **Plate notation** (Wilcox): nested `ob_rectangle(fit = )`, with a label in the corner of each
+- **Residual variances as short arrows** (Freis): `residuals = "arrow"`
+
+Not tried: nodes colored by their role (Galanter); arrows and labels on a plot of data (Darby), which the data plots article covers; boxes with headings (Baribault), which `ob_parts()` makes; and an arrow to the path from a triangle (Whitaker).
+
+### Articles
+
+| First author | Published online | DOI | Figure |
+|---|---|---|---|
+| Galanter | 2026-07-23 | [10.1037/met0000812](https://doi.org/10.1037/met0000812) | Fig. 1: causal graph, with nodes colored by role |
+| Wan | 2025-11-03 | [10.1037/xge0001848](https://doi.org/10.1037/xge0001848) | Fig. 1: trial sequence with pictures, and two conditions |
+| S. Park | 2025-10-27 | [10.1037/met0000803](https://doi.org/10.1037/met0000803) | Fig. 1: causal graph with words for nodes, and a box around a variable that is conditioned on |
+| Pesigan | 2025-10-02 | [10.1037/met0000779](https://doi.org/10.1037/met0000779) | Fig. 1: four mediation models, with the indirect effect in red |
+| Brindle | 2025-08-11 | [10.1037/met0000785](https://doi.org/10.1037/met0000785) | Fig. 1: algorithm as a cycle, with equations and small plots |
+| Phaneuf-Hadd | 2025-03-27 | [10.1037/xge0001745](https://doi.org/10.1037/xge0001745) | Fig. 1: trial sequence, with one screen enlarged |
+| Darby | 2024-12-12 | [10.1037/xge0001680](https://doi.org/10.1037/xge0001680) | Fig. 4: simulated data, with arrows for the parameters of the model |
+| Whitaker | 2024-09-12 | [10.1037/met0000690](https://doi.org/10.1037/met0000690) | Fig. 5: path diagram with variances, a triangle, and shadows |
+| Bustos | 2024-05-02 | [10.1037/xge0001598](https://doi.org/10.1037/xge0001598) | Fig. 1: trial sequence in a strip, and angles between arrows |
+| Georgeson | 2023-12-21 | [10.1037/met0000628](https://doi.org/10.1037/met0000628) | Fig. 3: two-wave mediation model, with fixed paths dashed |
+| Karagoz | 2023-12-07 | [10.1037/xge0001491](https://doi.org/10.1037/xge0001491) | Fig. 1: states of a task, two trial sequences, and a matrix |
+| Freis | 2023-09-04 | [10.1037/xge0001471](https://doi.org/10.1037/xge0001471) | Fig. 2: factor model, with standard errors in brackets |
+| Sayalı | 2023-08-24 | [10.1037/xge0001449](https://doi.org/10.1037/xge0001449) | Fig. 1: rules of a task as trees, and stacks of screens |
+| Thornton | 2023-04-27 | [10.1037/xge0001405](https://doi.org/10.1037/xge0001405) | Fig. 1: two trial sequences with words and rating scales |
+| Baribault | 2023-03-27 | [10.1037/met0000554](https://doi.org/10.1037/met0000554) | Fig. 1: workflow, with headings on the boxes, pictures, and arrows that merge |
+| Wilcox | 2023-01-05 | [10.1037/met0000541](https://doi.org/10.1037/met0000541) | Fig. 1: graphical model in plate notation |
+
+Search terms that worked best: "schematic", "procedure", "illustration", "trial sequence", and "paradigm" for tasks, and "acyclic" for causal graphs. S. Park's caption says "DAG", which was not searched for.
+
 ---
 
 Drafted with AI assistance (Claude Opus 5.6, Anthropic). Reviewed and edited by [name and title, after review], CEHD, Temple University.
