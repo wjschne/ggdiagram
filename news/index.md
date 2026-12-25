@@ -371,6 +371,10 @@
   [`place()`](https://wjschne.github.io/ggdiagram/reference/place.md) of
   or beside one gives an object with no shapes; for clouds and callouts,
   it never returned.
+- [`place()`](https://wjschne.github.io/ggdiagram/reference/place.md)
+  keeps every point and line it is given, with its id and style. Two
+  points or lines beside one shape became one, and a line lost its style
+  and took that of the circle.
 - A rectangle with no border or fill (e.g., `color = NA`) that is
   combined with others by
   [`bind()`](https://wjschne.github.io/ggdiagram/reference/bind.md) and
