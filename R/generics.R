@@ -256,8 +256,16 @@ S7::method(bind, S7::class_list) <- function(x, ...) {
     x <- purrr::map(x, \(g) rlang::inject(S7::set_props(g, !!!dots)))
     return(if (length(x) == 1) x[[1]] else ob_shape_list(x))
   }
+  # objects with no shapes add nothing, and many cannot be rebuilt
+  none <- purrr::map_lgl(x, is_empty_shape)
+  if (any(none) && !all(none)) {
+    x <- x[!none]
+  }
   .f <- S7::S7_class(x[[1]])@name
   allsame <- allsameclass(x, .f)
+  if (all(none) && length(allsame) == 0 && !S7::S7_inherits(x[[1]], ob_point)) {
+    return(x[[1]])
+  }
   if (length(allsame) > 0) {
     return(bind(ob_shape_list(x)))
   }
@@ -400,8 +408,9 @@ S7::method(bind, ob_shape_list) <- function(x, ...) {
 unbind <- S7::new_generic("unbind", dispatch_args = "x")
 
 S7::method(unbind, has_style) <- function(x) {
+  # kept in the list, so that what is made from the pieces can be bound
   if (x@length == 0) {
-    return(c(x))
+    return(list(x))
   }
   purrr::map(seq_len(x@length), \(i) x[i])
 }
@@ -690,7 +699,12 @@ redefault <- function(.f, ...) {
 #'   as.geom(c1, fill = "black") +
 #'   ggplot2::coord_equal()
 #'
-as.geom <- S7::new_generic("as.geom", "x")
+as.geom <- S7::new_generic("as.geom", "x", function(x, ...) {
+  if (is_empty_shape(x)) {
+    return(list())
+  }
+  S7::S7_dispatch()
+})
 
 S7::method(as.geom, ob_shape_list) <- function(x, ...) {
   unlist(lapply(c(x), \(g) as.geom(g, ...)))

@@ -247,7 +247,11 @@ A shape with an `ob_array()` method has a `[` method (`shape`'s, or its own,
 CLASS-1) of the form `function(x, i, j)` that, when given two indices (`nargs() > 2`), turns
 them into positions with `grid_index()`, so that grids made with
 `ob_array(k = c(rows, columns))` (whose cells have ids `"r{i}c{j}"`) can be
-indexed as `x[i, j]`.
+indexed as `x[i, j]`. Choosing none of the shapes gives an object of the
+same class with none, not an error or a default shape: a class's own `[`
+returns `empty_shape(x)` when `selects_none(x, i)`, and its `@tibble` getter
+ends with `shape_tibble()`. A shape is added to the "Objects with no shapes"
+tests in `test-misc.R`.
 
 A layer made for an object ignores the plot's own aesthetics and legends
 (`inherit.aes = FALSE`, `show.legend = FALSE`), because the object has its

@@ -144,7 +144,7 @@ sg_props <- list(
           from_label = self@from_label,
           to_label = self@to_label
         )
-        get_non_empty_tibble(d)
+        shape_tibble(d)
       }
     )
   ),
@@ -890,6 +890,9 @@ S7::method(nudge, list(ob_segment, ob_segment, S7::class_missing)) <- function(
 
 S7::method(`[`, ob_segment) <- function(x, i) {
   i <- character_index(i, x@id)
+  if (selects_none(x, i)) {
+    return(empty_shape(x))
+  }
   d <- as.list(slice_styles(x@tibble, i))
   l <- na2zero(x@label[i])
 

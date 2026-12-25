@@ -148,7 +148,7 @@ ob_polygon_props <- list(
       }
       d <- list(
         p = p,
-        group = seq(1, length(p)),
+        group = seq_len(length(p)),
         alpha = self@alpha,
         color = self@color,
         fill = self@fill,
@@ -160,7 +160,7 @@ ob_polygon_props <- list(
         vertex_radius = self@vertex_radius,
         id = self@id
       )
-      get_non_empty_tibble(d)
+      shape_tibble(d)
     })
   ),
   # functions ----
@@ -634,7 +634,7 @@ ob_ngon_props <- list(
           shadow = self@shadow,
           id = self@id
         )
-        get_non_empty_tibble(d)
+        shape_tibble(d)
       }
     ),
     vertices = S7::new_property(getter = \(self) {
@@ -1168,7 +1168,7 @@ ob_intercept <- S7::new_class(
           shadow = self@shadow,
           id = self@id
         )
-        get_non_empty_tibble(d)
+        shape_tibble(d)
       }
     )
   ),
@@ -1436,7 +1436,7 @@ ob_reuleaux <- S7::new_class(
           shadow = self@shadow,
           id = self@id
         )
-        get_non_empty_tibble(d)
+        shape_tibble(d)
       }
     ),
     vertices = ob_ngon@properties$vertices,

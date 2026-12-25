@@ -265,7 +265,7 @@ ob_callout_props <- list(
         shadow = self@shadow,
         id = self@id
       )
-      get_non_empty_tibble(d)
+      shape_tibble(d)
     }),
   ),
   ## functions ----

@@ -85,7 +85,7 @@ abline_aesthetics <-
           linetype = self@linetype,
           id = self@id
         )
-        get_non_empty_tibble(d)
+        shape_tibble(d)
       })
     ),
     # functions ----
@@ -468,6 +468,9 @@ S7::method(projection, list(ob_point, ob_line)) <- function(p, object, ...) {
 
 S7::method(`[`, ob_line) <- function(x, i) {
   i <- character_index(i, x@id)
+  if (selects_none(x, i)) {
+    return(empty_shape(x))
+  }
   slice_styles(x@tibble, i) |>
     dplyr::select(-c(slope, intercept, xintercept)) |>
     data2shape(ob_line)

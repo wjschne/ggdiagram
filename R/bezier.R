@@ -121,7 +121,7 @@ bz_props <- list(
       p <- self@p
       d <- list(
         p = p,
-        group = seq(1, self@length),
+        group = seq_len(self@length),
         alpha = self@alpha,
         arrow_head = self@arrow_head,
         arrow_fins = self@arrow_fins,
@@ -150,7 +150,7 @@ bz_props <- list(
         from_label = self@from_label,
         to_label = self@to_label
       )
-      get_non_empty_tibble(d)
+      shape_tibble(d)
     })
   ),
   # functions ----
@@ -654,6 +654,9 @@ S7::method(unique, ob_bezier) <- function(x, incomparables = FALSE, ...) {
 
 S7::method(`[`, ob_bezier) <- function(x, i) {
   i <- character_index(i, x@id)
+  if (selects_none(x, i)) {
+    return(empty_shape(x))
+  }
   z <- data2shape(slice_styles(x@tibble, i), ob_bezier)
   z@label <- na2zero(x@label[i])
   z@label_sloped <- pick_label_sloped(x, i)

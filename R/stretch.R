@@ -179,6 +179,9 @@ affine <- S7::new_generic(
   name = "affine",
   dispatch_args = "x",
   fun = function(x, A, o, ...) {
+    if (is_empty_shape(x)) {
+      return(x)
+    }
     S7::S7_dispatch()
   }
 )

@@ -109,7 +109,7 @@ cr_props <- list(
         n = self@n,
         id = self@id
       )
-      get_non_empty_tibble(d)
+      shape_tibble(d)
     })
   ),
   # functions ----

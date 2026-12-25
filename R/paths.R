@@ -125,7 +125,7 @@ path_props <- list(
         from_label = self@from_label,
         to_label = self@to_label
       )
-      get_non_empty_tibble(d) |>
+      shape_tibble(d) |>
         dplyr::mutate(group = dplyr::row_number())
     }),
     vertex_angle = S7::new_property(getter = function(self) {
@@ -550,6 +550,9 @@ S7::method(unique, ob_path) <- function(x, incomparables = FALSE, ...) {
 
 S7::method(`[`, ob_path) <- function(x, i) {
   i <- character_index(i, x@id)
+  if (selects_none(x, i)) {
+    return(empty_shape(x))
+  }
   z <- data2shape(slice_styles(x@tibble, i), ob_path)
   z@label <- na2zero(x@label[i])
   z@label_sloped <- pick_label_sloped(x, i)

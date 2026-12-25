@@ -191,7 +191,7 @@ brace_props <- list(
         n = self@n,
         id = self@id
       )
-      get_non_empty_tibble(d)
+      shape_tibble(d)
     }),
     tip = S7::new_property(getter = function(self) {
       brace_tip(self@p1, self@p2, self@depth, self@position, self@offset)
@@ -546,6 +546,9 @@ S7::method(as.geom, ob_brace) <- function(x, ...) {
 
 S7::method(`[`, ob_brace) <- function(x, i) {
   i <- character_index(i, x@id)
+  if (selects_none(x, i)) {
+    return(empty_shape(x))
+  }
   d <- as.list(slice_styles(x@tibble, i))
   l <- na2zero(x@label[i])
   rlang::inject(ob_brace(label = l, !!!d))

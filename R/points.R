@@ -78,7 +78,7 @@ pt_props <- list(
         stroke = self@stroke,
         id = self@id
       )
-      get_non_empty_tibble(d)
+      shape_tibble(d)
     }),
     xy = S7::new_property(
       getter = function(self) {

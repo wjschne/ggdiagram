@@ -824,7 +824,7 @@ lb_props <- list(
         size_group = if (any(c(self@same_width, self@same_height), na.rm = TRUE)) self@size_group,
         id = self@id
       )
-      d <- get_non_empty_tibble(d)
+      d <- shape_tibble(d)
       if (!is.null(d[["label.margin"]])) {
         d$label.margin <- purrr::map(d$label.margin, \(m) {
           if (S7::S7_inherits(m, class_margin)) {
@@ -1456,6 +1456,9 @@ S7::method(`[`, ob_label) <- function(x, i, j) {
     )
   }
   i <- character_index(i, x@id)
+  if (selects_none(x, i)) {
+    return(empty_shape(x))
+  }
   d <- slice_styles(label_keep_size_group(x@tibble), i)
 
   if (all(is.na(d[["label"]]))) {
@@ -1497,10 +1500,6 @@ S7::method(`[`, ob_label) <- function(x, i, j) {
     data2shape(ob_label)
 }
 
-
-S7::method(unbind, ob_label) <- function(x) {
-  purrr::map(seq(1, x@length), \(i) x[i])
-}
 
 S7::method(
   nudge,

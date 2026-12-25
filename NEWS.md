@@ -40,6 +40,7 @@
 ## Bug fixes
 
 * `length()` of an `ob_polygon()`, `ob_path()`, `ob_bezier()`, or `ob_label()` was 1 however many shapes it held, so `names(x) <- ids` failed for more than one shape, and `unique()` failed. These classes are now shapes like the others: `length()` counts the shapes, `names<-` sets their ids, and `unique()` drops repeated shapes and keeps the text, points, and styles of the rest (the same text at two places is two labels).
+* Choosing none of an object's shapes (e.g., `x[x@width > 99]`) gives an object with no shapes, which adds nothing to a plot. Before, `ob_rectangle()` gave one default rectangle, segments, arcs, braces, paths, and functions gave an error, and an empty object of most other classes could not be bound or drawn, or became one shape again.
 * A rectangle with no border or fill (e.g., `color = NA`) that is combined with others by `bind()` and then selected with `[` has the color `NA` again, as other shapes do. Before, it was `"transparent"`.
 * Assigning names to a shape (e.g., `names(x) <- c("a", "b")`) printed "hello".
 * Objects can be added to plots that set their own aesthetics in `ggplot()`. Before, their layers looked for the plot's columns in their own data, so that `ggplot(mtcars, aes(wt, mpg)) + geom_point() + ob_circle(ob_point(3, 20))` failed with "object 'wt' not found", as most objects did when the plot also mapped `color`, `group`, or `size`. Objects are also no longer drawn in the keys of the plot's legends.

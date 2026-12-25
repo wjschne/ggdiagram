@@ -146,7 +146,7 @@ ob_star_props <- list(
         shadow = self@shadow,
         id = self@id
       )
-      get_non_empty_tibble(d)
+      shape_tibble(d)
     }),
     tips = S7::new_property(getter = \(self) {
       map_ob(self, \(s) {

@@ -94,11 +94,16 @@ Not has_style:       ob_group, ob_shape_list (a list), ob_path_diagram, ob_graph
 - **`shape`** gives `[` by position or `id`, `unique()`, and `length()`. Its
   `[` and `unique()` rebuild an object from `@tibble` with `data2shape()`
   (and `rebuild_class()`, for a class that a user derives from one of ours).
-  Closed shapes use that `[`, except `ob_rectangle`, which differs only
-  when nothing is selected (see `dev/priorities.md`). Lines, segments,
+  Closed shapes use that `[`. Lines, segments,
   arcs, curves, braces, and labels have their own. `ob_polygon`, `ob_path`, `ob_bezier`,
   and `ob_label`, whose tables hold objects that `shape`'s `unique()` does
   not compare by value, use `unique_shapes()` (`a_early.R`) instead.
+- **An object can hold no shapes** (e.g., `x[x@width > 99]`). Many
+  constructors cannot make one, so `[` makes it from the object
+  (`selects_none()`, `empty_shape()` in `a_early.R`). `bind()` leaves such
+  objects out, and `as.geom()`, `rotate()`, and `affine()` return before they
+  dispatch. `shape_tibble()`, which every `@tibble` getter ends with, gives
+  them no rows even if a style is set.
 - **`centerpoint`** is what lets a new shape with a center get `connect()`,
   `place()`, and `ob_variance()` with no methods of its own (CLASS-1). It
   stores `@center` and `@label`.

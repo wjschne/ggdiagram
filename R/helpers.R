@@ -367,6 +367,21 @@ get_non_empty_tibble <- function(d) {
   fast_tibble_list(d) %||% tibble::as_tibble(d)
 }
 
+#' The table of an object, from its properties
+#'
+#' The first column has a value for each shape. With none, the object has no
+#' shapes, and the table no rows, even if a style is set (e.g.,
+#' `x[x@radius > 99]@fill <- "red"`), whose one value would make a row.
+#' @param d a list of columns
+#' @keywords internal
+#' @noRd
+shape_tibble <- function(d) {
+  if (length(d[[1]]) == 0) {
+    return(tibble::tibble())
+  }
+  get_non_empty_tibble(d)
+}
+
 # Fast tibbles ----
 #
 # tibble::tibble() and dplyr::bind_cols() check and recycle their inputs
@@ -633,6 +648,9 @@ replace_na <- function(x, y) {
 #' @keywords internal
 #' @noRd
 na2zero <- function(x) {
+  if (is_empty_shape(x)) {
+    return(character(0))
+  }
   if (is.character(x)) {
     if (all(is.na(x))) {
       x <- character(0)

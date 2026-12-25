@@ -557,7 +557,7 @@ fn_props <- list(
         n = self@n,
         id = self@id
       )
-      get_non_empty_tibble(d)
+      shape_tibble(d)
     })
   ),
   # functions ----
@@ -1079,6 +1079,9 @@ S7::method(as.geom, ob_function) <- function(x, ...) {
 
 S7::method(`[`, ob_function) <- function(x, i) {
   i <- character_index(i, x@id)
+  if (selects_none(x, i)) {
+    return(empty_shape(x))
+  }
   z <- data2shape(slice_styles(x@tibble, i), ob_function)
   z@label <- na2zero(x@label[i])
   z@label_sloped <- pick_label_sloped(x, i)

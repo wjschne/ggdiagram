@@ -204,7 +204,7 @@ ob_trapezoid_props <- list(
         shadow = self@shadow,
         id = self@id
       )
-      get_non_empty_tibble(d)
+      shape_tibble(d)
     }),
     top_width = S7::new_property(getter = \(self) {
       trapezoid_top(

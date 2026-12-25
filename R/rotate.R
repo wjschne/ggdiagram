@@ -27,6 +27,9 @@ rotate <- S7::new_generic(
   name = "rotate",
   dispatch_args = c("x", "theta"),
   fun = function(x, theta, ..., origin = ob_point(0, 0)) {
+    if (is_empty_shape(x)) {
+      return(x)
+    }
     S7::S7_dispatch()
   }
 )

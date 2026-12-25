@@ -1104,3 +1104,88 @@ test_that("shapes of a class derived from ggdiagram's keep their size when chose
   expect_equal(unique(x)@radius, c(2, 3))
   expect_identical(S7::S7_class(ob_circle()[1]), ob_circle)
 })
+
+# Objects with no shapes ----
+
+two_of_each <- function() {
+  p <- ob_point(c(0, 3), 0)
+  mm <- grid::unit(2, "mm")
+  corners <- list(
+    ob_point(c(0, 1, 1), c(0, 0, 1)),
+    ob_point(c(3, 4, 4), c(0, 0, 1))
+  )
+  ab <- c("a", "b")
+  list(
+    point = p,
+    circle = ob_circle(p, label = ab),
+    ellipse = ob_ellipse(p, label = ab),
+    rectangle = ob_rectangle(p, label = ab),
+    rectangle_mm = ob_rectangle(p, vertex_radius = mm),
+    rectangle_corner = ob_rectangle(p, vertex_radius = c(northwest = 0.2)),
+    ngon = ob_ngon(p, label = ab),
+    ngon_mm = ob_ngon(p, vertex_radius = mm),
+    intercept = ob_intercept(p),
+    reuleaux = ob_reuleaux(p),
+    star = ob_star(p),
+    trapezoid = ob_trapezoid(p),
+    block_arrow = ob_block_arrow(p),
+    cylinder = ob_cylinder(p),
+    cloud = ob_cloud(p),
+    callout = ob_callout(p),
+    arc = ob_arc(p, end = 90, label = ab),
+    segment = ob_segment(p, ob_point(5, 5), label = ab),
+    line = ob_line(slope = 1:2, intercept = 0),
+    brace = ob_brace(p, ob_point(5, 5), label = ab),
+    `function` = ob_function(c(sin, cos), xlim = c(0, 1)),
+    polygon = ob_polygon(corners, label = ab),
+    path = ob_path(corners, label = ab),
+    bezier = ob_bezier(corners, label = ab),
+    label = ob_label(ab, center = p)
+  )
+}
+
+test_that("choosing none of an object's shapes gives an object with none", {
+  shapes <- two_of_each()
+  for (nm in names(shapes)) {
+    x <- shapes[[nm]]
+    expect_equal(x@length, 2, label = nm)
+    for (none in list(x[integer(0)], x[c(FALSE, FALSE)], x[-(1:2)], x[0])) {
+      expect_identical(S7::S7_class(none), S7::S7_class(x), label = nm)
+      expect_equal(none@length, 0, label = nm)
+      expect_length(none, 0)
+      expect_equal(nrow(none@tibble), 0, label = nm)
+    }
+  }
+  x <- ob_rectangle(ob_point(c(0, 3), 0), width = 1:2)
+  expect_equal(x[x@width > 99]@length, 0)
+  expect_equal(x[x@width > 1]@width, 2)
+})
+
+test_that("an object with no shapes stays that way, and adds nothing", {
+  shapes <- two_of_each()
+  one <- ob_star()
+  for (nm in names(shapes)) {
+    x <- shapes[[nm]]
+    none <- x[integer(0)]
+    expect_equal(none[integer(0)]@length, 0, label = nm)
+    expect_equal(unique(none)@length, 0, label = nm)
+    # the object itself, so that its class is not lost
+    expect_identical(unbind(none), list(none), label = nm)
+    expect_equal(bind(c(none, none))@length, 0, label = nm)
+    expect_equal(bind(c(none, x))@length, 2, label = nm)
+    expect_equal(bind(c(x, none, x[1]))@length, 3, label = nm)
+    expect_length(as.geom(none), 0)
+    expect_equal(rotate(none, 30)@length, 0, label = nm)
+    expect_equal(stretch(none, 2)@length, 0, label = nm)
+    if (nm != "line") {
+      expect_equal(nudge(none, 1, 1)@length, 0, label = nm)
+      expect_equal(rescale(none, 2)@length, 0, label = nm)
+    }
+    # a style has no shape to apply to
+    none@color <- "red"
+    expect_equal(none@length, 0, label = nm)
+    expect_equal(nrow(none@tibble), 0, label = nm)
+    p <- ggdiagram() + one + none
+    expect_length(p$layers, 1)
+  }
+})

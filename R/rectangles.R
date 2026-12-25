@@ -350,7 +350,7 @@ rc_props <- list(
         shadow = self@shadow,
         id = self@id
       )
-      get_non_empty_tibble(d)
+      shape_tibble(d)
     })
   ),
   # Functions ----
@@ -824,50 +824,6 @@ S7::method(`==`, list(ob_rectangle, ob_rectangle)) <- function(e1, e2) {
     (e1@height == e2@height) &&
     (e1@angle == e2@angle)
 } # nocov end
-
-# Not `shape`'s method, which fails when nothing is selected and the
-# rectangles have a `vertex_radius` in units or for each corner
-S7::method(`[`, ob_rectangle) <- function(x, i, j) {
-  if (nargs() > 2) {
-    i <- grid_index(
-      x,
-      if (!missing(i)) i,
-      if (!missing(j)) j,
-      call = rlang::caller_env()
-    )
-  }
-  i <- character_index(i, x@id)
-
-  d <- list(
-    x = x@center@x,
-    y = x@center@y,
-    width = x@width,
-    height = x@height,
-    alpha = x@alpha,
-    color = x@color,
-    fill = x@fill,
-    linewidth = x@linewidth,
-    linetype = x@linetype,
-    pattern = x@pattern,
-    shade = x@shade,
-    shadow = x@shadow,
-    angle = x@angle@radian,
-    id = x@id
-  ) |>
-    get_non_empty_tibble()
-
-  d <- slice_styles(d, i)
-  z <- data2shape(d, ob_rectangle)
-
-  z@label <- na2zero(x@label[i])
-  if (!is.null(d$angle)) {
-    z@angle <- x@angle[i]
-  }
-  # one vertex radius for all of the rectangles
-  z@vertex_radius <- x@vertex_radius
-  z
-}
-
 
 S7::method(place, list(ob_point, ob_rectangle)) <- function(
   x,

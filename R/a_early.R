@@ -538,6 +538,70 @@ shape <- S7::new_class(
   abstract = TRUE
 )
 
+# Objects with no shapes ----
+#
+# Choosing none of an object's shapes (e.g., `x[x@width > 99]`) gives an
+# object of the same class with no shapes. Many constructors cannot make one,
+# so it is made from the object (empty_shape()). bind() leaves such objects
+# out, and as.geom() makes no layers for them.
+
+#' Does `[` with this index choose none of the shapes?
+#' @param x a shape
+#' @param i an index, after character_index()
+#' @keywords internal
+#' @noRd
+selects_none <- function(x, i) {
+  if (length(i) == 0) {
+    return(TRUE)
+  }
+  if (is.logical(i)) {
+    return(!anyNA(i) && !any(i))
+  }
+  is.numeric(i) && !anyNA(i) && all(i <= 0) && length(seq_len(x@length)[i]) == 0
+}
+
+#' Is this a shape object that holds no shapes?
+#' @keywords internal
+#' @noRd
+is_empty_shape <- function(x) {
+  S7::S7_inherits(x, shape) && x@length == 0
+}
+
+#' The same object with no shapes
+#'
+#' The properties it stores for each shape are cut to length 0 without
+#' validation. Those with one value for the whole object are kept, and styles
+#' are not set, as in a new object.
+#' @param x a shape
+#' @keywords internal
+#' @noRd
+empty_shape <- function(x) {
+  props <- S7::S7_class(x)@properties
+  unset <- ob_style()
+  whole <- c("label_sloped", "plot_point", "bend_on_page")
+  for (nm in setdiff(intersect(names(attributes(x)), names(props)), whole)) {
+    v <- attr(x, nm, exact = TRUE)
+    if (is.function(v) || (nm == "type" && S7::S7_inherits(x, ob_arc))) {
+      next
+    }
+    attr(x, nm) <- if (nm == "label") {
+      character(0)
+    } else if (nm == "vertex_radius") {
+      # a unit cannot have length 0
+      numeric(0)
+    } else if (S7::S7_inherits(v, ob_point)) {
+      ob_point(numeric(0), numeric(0))
+    } else if (S7::S7_inherits(v, ob_angle)) {
+      v[0]
+    } else if (nm %in% style_all_prop_names) {
+      attr(unset, nm, exact = TRUE)
+    } else {
+      v[0]
+    }
+  }
+  x
+}
+
 #' The class that a shape is rebuilt with
 #'
 #' That of the shape, or, for a class that someone derived from one of
@@ -564,12 +628,18 @@ S7::method(`[`, shape) <- function(x, i, j) {
     )
   }
   i <- character_index(i, x@id)
+  if (selects_none(x, i)) {
+    return(empty_shape(x))
+  }
   z <- data2shape(slice_styles(x@tibble, i), rebuild_class(x))
   z@label <- na2zero(x@label[i])
   z
 }
 
 S7::method(unique, shape) <- function(x, incomparables = FALSE, ...) {
+  if (is_empty_shape(x)) {
+    return(x)
+  }
   d <- x@tibble
   if (S7::prop_exists(x, "label")) {
     if (length(x@label) > 0) {
