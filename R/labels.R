@@ -383,7 +383,7 @@ makeContent.ggdiagram_label_overflow <- function(x) {
 }
 
 # The default aesthetics are ggtext::GeomRichText's, looked up when a plot is
-# built, so those set by ggdiagram() (font size and family) apply here too.
+# built, so those of ggdiagram() (font size and family) apply here too.
 GeomLabelText <- ggplot2::ggproto(
   "GeomLabelText",
   ggtext::GeomRichText,
@@ -405,6 +405,7 @@ GeomLabelText <- ggplot2::ggproto(
     na.rm = FALSE
   ) {
     data <- coord$transform(data, panel_params)
+    label.padding <- label_fixed_padding(label.padding)
     is_box <- !is.null(set_or_null(box_width))
     text_width <- set_or_null(if (is_box) box_width else text_width)
     halign <- set_or_null(halign)
@@ -1863,6 +1864,23 @@ label_share_size <- function(d, set = list()) {
     d$label.padding[[i]] <- p
   }
   d
+}
+
+#' A label's padding in mm, if it depends on the sizes of other labels
+#'
+#' The sizes are those the text has with the plot's geom defaults, which are
+#' in place while a panel is drawn but not later, when some labels (e.g.,
+#' those that slope with a line) are made.
+#' @keywords internal
+#' @noRd
+label_fixed_padding <- function(p) {
+  if (!grid::is.unit(p) || !any(grepl("grob", as.character(p)))) {
+    return(p)
+  }
+  p <- rep(p, length.out = 4)
+  p[c(1, 3)] <- grid::convertHeight(p[c(1, 3)], "mm")
+  p[c(2, 4)] <- grid::convertWidth(p[c(2, 4)], "mm")
+  p
 }
 
 # Sizes are asked for many times in one drawing (every label needs those of

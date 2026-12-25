@@ -1040,7 +1040,7 @@ S7::method(
       unname(parts[nm])
     }
     for (i in seq_along(layers)) {
-      g <- as.geom(layers[[i]])
+      g <- with_geom_defaults(plot, as.geom(layers[[i]]))
       if (nm == "latent" && on_paths) {
         g <- mark_on_path(g)
       }

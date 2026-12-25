@@ -11,10 +11,6 @@
 #' Text has the same size in a small figure as in a large one, so give the
 #' `width` and `height` the figure will have.
 #'
-#' Check a plot right after making it. [ggdiagram()] sets the default font of
-#' the R session, so text without a `size` or `family` of its own is drawn,
-#' and checked, with the font of the latest [ggdiagram()].
-#'
 #' The checks, by the names used in `problem` and `ignore`:
 #'
 #' * `"overlap"`: two shapes overlap in part, or are in the same place. A

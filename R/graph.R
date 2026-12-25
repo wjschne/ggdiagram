@@ -2068,9 +2068,9 @@ S7::method(
   list(ob_graph, class_ggplot)
 ) <- function(object, plot, ...) {
   if (!is.null(object@edges)) {
-    plot <- plot + as.geom(object@edges)
+    plot <- add_as_geom(plot, object@edges)
   }
-  plot + as.geom(object@nodes)
+  add_as_geom(plot, object@nodes)
 }
 
 S7::method(print, ob_graph) <- function(x, ...) {

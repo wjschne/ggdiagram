@@ -788,9 +788,14 @@ xy <- S7::new_class(
 
 #' ggdiagram function
 #'
-#' This is a convenient way to specify geom defaults
+#' Starts a diagram, and sets the font, line width, and point size of
+#' whatever is added to it without its own.
 #'
 #' @details
+#' The defaults apply to this plot only: other diagrams and other ggplots
+#' keep theirs. A plot started with [ggplot2::ggplot()] has the defaults of
+#' the R session, which [ggplot2::update_geom_defaults()] changes.
+#'
 #' The plot has equal scales (as with [ggplot2::coord_equal()]), and its
 #' limits leave room for the text of labels ([ob_label()], and the labels of
 #' shapes and connectors), whose size in data units is known only when the
@@ -823,55 +828,7 @@ ggdiagram <- function(
   theme_function = ggplot2::theme_void,
   ...
 ) {
-  ggplot2::update_geom_defaults(
-    geom = ggtext::GeomRichText,
-    new = list(family = font_family, size = font_size / ggplot2::.pt)
-  )
-
-  ggplot2::update_geom_defaults(
-    geom = "line",
-    new = list(linewidth = linewidth)
-  )
-
-  ggplot2::update_geom_defaults(
-    geom = "point",
-    new = list(size = point_size)
-  )
-
-  ggplot2::update_geom_defaults(
-    geom = ggarrow::GeomArrowSegment,
-    new = list(linewidth = linewidth)
-  )
-
-  ggplot2::update_geom_defaults(
-    geom = ggarrow::GeomArrow,
-    new = list(linewidth = linewidth)
-  )
-
-  ggplot2::update_geom_defaults(
-    geom = geomtextpath::GeomLabelpath,
-    list(
-      family = font_family,
-      size = font_size / ggplot2::.pt
-    )
-  )
-
-  ggplot2::update_geom_defaults(
-    geom = ggplot2::GeomPolygon,
-    list(linewidth = linewidth)
-  )
-
-  ggplot2::update_geom_defaults(
-    geom = ggforce::GeomCircle,
-    list(linewidth = linewidth)
-  )
-
-  ggplot2::update_geom_defaults(
-    geom = ggforce::GeomShape,
-    list(linewidth = linewidth)
-  )
-
-  ggplot2::ggplot() +
+  p <- ggplot2::ggplot() +
     theme_function(
       base_family = font_family,
       base_size = font_size,
@@ -880,5 +837,93 @@ ggdiagram <- function(
     ) +
     coord_diagram(clip = "off") +
     ggplot2::theme(...)
+
+  attr(p, "geom_defaults") <- list(
+    text = list(family = font_family, size = font_size / ggplot2::.pt),
+    line = list(linewidth = linewidth),
+    point = list(size = point_size)
+  )
+  class(p) <- c("ggdiagram_plot", class(p))
+  p
+}
+
+# Geom defaults of one plot ----
+
+# The defaults given to ggdiagram() are kept with its plot. Geoms look their
+# defaults up in the geoms themselves, so the plot's are put there while
+# something is added to it, while it is built, and while it is drawn, and
+# what was there before is put back.
+
+#' The geoms that ggdiagram()'s arguments set defaults for (ggdiagram's own
+#' geoms inherit from them)
+#' @keywords internal
+#' @noRd
+geoms_with_defaults <- function() {
+  list(
+    text = list(ggtext::GeomRichText, geomtextpath::GeomLabelpath),
+    line = list(
+      ggplot2::GeomLine,
+      ggplot2::GeomPolygon,
+      ggarrow::GeomArrowSegment,
+      ggarrow::GeomArrow,
+      ggforce::GeomCircle,
+      ggforce::GeomShape
+    ),
+    point = list(ggplot2::GeomPoint)
+  )
+}
+
+#' Evaluate code with the geom defaults of a plot made with ggdiagram()
+#'
+#' @param x a plot, a built plot, or anything else (which has no defaults, so
+#'   those of the session apply)
+#' @param code evaluated once the defaults are in place
+#' @keywords internal
+#' @noRd
+with_geom_defaults <- function(x, code) {
+  defaults <- attr(x, "geom_defaults", exact = TRUE)
+  if (is.null(defaults)) {
+    return(code)
+  }
+  geoms <- geoms_with_defaults()
+  before <- lapply(geoms, lapply, \(g) g$default_aes)
+  on.exit(
+    for (kind in names(geoms)) {
+      for (i in seq_along(geoms[[kind]])) {
+        geom <- geoms[[kind]][[i]]
+        geom$default_aes <- before[[kind]][[i]]
+      }
+    }
+  )
+  for (kind in names(geoms)) {
+    for (geom in geoms[[kind]]) {
+      new <- geom$default_aes
+      new[names(defaults[[kind]])] <- defaults[[kind]]
+      geom$default_aes <- new
+    }
+  }
+  code
+}
+
+#' Add an object to a plot, with the plot's geom defaults
+#' @keywords internal
+#' @noRd
+add_as_geom <- function(plot, object) {
+  with_geom_defaults(plot, plot + as.geom(object))
+}
+
+#' @noRd
+#' @exportS3Method ggplot2::ggplot_build
+ggplot_build.ggdiagram_plot <- function(plot, ...) {
+  built <- with_geom_defaults(plot, NextMethod())
+  attr(built, "geom_defaults") <- attr(plot, "geom_defaults", exact = TRUE)
+  class(built) <- c("ggdiagram_built", class(built))
+  built
+}
+
+#' @noRd
+#' @exportS3Method ggplot2::ggplot_gtable
+ggplot_gtable.ggdiagram_built <- function(data) {
+  with_geom_defaults(data, NextMethod())
 }
 

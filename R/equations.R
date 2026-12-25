@@ -422,13 +422,13 @@ S7::method(as.geom, ob_latex) <- function(x, ...) {
 }
 
 S7::method(`+`, list(class_gg, ob_latex)) <- function(e1, e2) {
-  e1 + as.geom(e2) # nocov
+  add_as_geom(e1, e2) # nocov
 }
 
 
 S7::method(update_ggplot, list(ob_latex, class_ggplot)) <-
   function(object, plot, ...) {
-    plot + as.geom(object) # nocov
+    add_as_geom(plot, object) # nocov
   }
 
 S7::method(place, list(ob_latex, centerpoint)) <- function(

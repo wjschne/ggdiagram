@@ -33,9 +33,14 @@ ggdiagram(
 ggplot function
 }
 \description{
-This is a convenient way to specify geom defaults
+Starts a diagram, and sets the font, line width, and point size of
+whatever is added to it without its own.
 }
 \details{
+The defaults apply to this plot only: other diagrams and other ggplots
+keep theirs. A plot started with \code{\link[ggplot2:ggplot]{ggplot2::ggplot()}} has the defaults of
+the R session, which \code{\link[ggplot2:update_geom_defaults]{ggplot2::update_geom_defaults()}} changes.
+
 The plot has equal scales (as with \code{\link[ggplot2:coord_equal]{ggplot2::coord_equal()}}), and its
 limits leave room for the text of labels (\code{\link[=ob_label]{ob_label()}}, and the labels of
 shapes and connectors), whose size in data units is known only when the

@@ -38,10 +38,6 @@ The plot is laid out for a figure of the given size, but no file is kept.
 Text has the same size in a small figure as in a large one, so give the
 \code{width} and \code{height} the figure will have.
 
-Check a plot right after making it. \code{\link[=ggdiagram]{ggdiagram()}} sets the default font of
-the R session, so text without a \code{size} or \code{family} of its own is drawn,
-and checked, with the font of the latest \code{\link[=ggdiagram]{ggdiagram()}}.
-
 The checks, by the names used in \code{problem} and \code{ignore}:
 \itemize{
 \item \code{"overlap"}: two shapes overlap in part, or are in the same place. A

@@ -462,12 +462,12 @@ S7::method(as.geom, ob_group) <- function(x, ...) {
 }
 
 S7::method(`+`, list(class_gg, ob_group)) <- function(e1, e2) {
-  e1 + as.geom(e2) # nocov
+  add_as_geom(e1, e2) # nocov
 }
 
 S7::method(update_ggplot, list(ob_group, class_ggplot)) <-
   function(object, plot, ...) {
-    plot + as.geom(object)
+    add_as_geom(plot, object)
   }
 
 # Members ----

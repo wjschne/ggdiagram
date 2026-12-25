@@ -230,10 +230,18 @@ finish at draw time. [Draw-time work](#draw-time-work) lists them.
    `list(shape_layer, label_layer)`; the label comes from `x@label`, an
    `ob_label` stored on the shape (CLASS-2, CLASS-5, CLASS-8).
 5. **`ggdiagram()`** (`a_early.R`) returns a `ggplot()` with `theme_void`
-   and `coord_diagram()`. It also **changes the geom defaults of the R
-   session** (`update_geom_defaults()` for text, lines, points, ggarrow,
-   geomtextpath, ggforce) from its font and line arguments, so the latest
-   call wins for every later plot, ggdiagram or not.
+   and `coord_diagram()`. Its font, line, and point arguments are kept with
+   the plot (attribute `geom_defaults`, class `ggdiagram_plot`) and are for
+   that plot only. Geoms look defaults up in the geoms themselves, so
+   `with_geom_defaults()` puts the plot's there and puts back what was there
+   before. It does so at three times: when an object is added
+   (`add_as_geom()`; a connector that ends at a label measures the label
+   then), when the plot is built (`ggplot_build.ggdiagram_plot()`), and when
+   it is drawn (`ggplot_gtable.ggdiagram_built()`). Code that runs later
+   still (a grob's `makeContent()`) sees the session's defaults, so what it
+   needs must be settled while the panel is drawn, as
+   `label_fixed_padding()` does. An object added with a new `update_ggplot`
+   or `+` method must go through `add_as_geom()`.
 
 ### `GeomShapeDiagram`
 
@@ -461,14 +469,7 @@ functions that rely on what changed; the others do not.
 Recorded so a change does not make it worse; roughly in order of payoff.
 Items about rules go in CONVENTIONS' open-inconsistencies table instead.
 
-1. **`ggdiagram()` changes the geom defaults of the session** (see
-   [From object to picture](#from-object-to-picture)). They are read when a
-   plot is built, so a second call also changes diagrams already made: after
-   `ggdiagram(linewidth = 5)`, an earlier diagram's lines and circles went
-   from 0.5 to 5 and its label text changed size, as did ordinary ggplots'
-   lines and points. Scoping them to one plot changes what users see, so it
-   needs a decision (NEWS-4).
-2. **Path diagrams and graphs each have their own recipes.**
+1. **Path diagrams and graphs each have their own recipes.**
    `path_geometry()` and `path_rebuild()` do for one what `graph_redraw()`
    does for the other, and `restyle()` and `omit()` branch to
    `graph_restyle()` and `graph_omit()`, so a change to one often needs the
@@ -476,17 +477,17 @@ Items about rules go in CONVENTIONS' open-inconsistencies table instead.
    nine helpers of the path-diagram files (e.g., `path_ranks()`,
    `path_bind()`, `path_set_label_props()`), whose names do not say that they
    are shared. Those are the start of a common layer.
-3. **Some state is passed through environments rather than arguments.** See
+2. **Some state is passed through environments rather than arguments.** See
    [Shared state](#shared-state-and-install-time-machinery). A function that
    reads one gives a different answer inside the call that set it, which its
    arguments do not show. Most are reset with `on.exit()`. Do not add one
    where an argument would do.
-4. **Draw-time grob surgery** (marks, waves, shades, label boxes) depends on
+3. **Draw-time grob surgery** (marks, waves, shades, label boxes) depends on
    the shape of other packages' grobs (see the dependency list). What it
    relies on in ggarrow and geomtextpath has canary tests (TEST-6), so a
    change is noticed. ggforce, gridtext, and ggtext have none, though
    ggforce's reading of `radius` caused the `vertex_radius` bug.
-5. **`labels.R` and `graph.R` (about 2,300 lines each) are one file each.**
+4. **`labels.R` and `graph.R` (about 2,300 lines each) are one file each.**
    Both have section headings to split along (CODE-4), as `helpers.R` and
    `path_diagram.R` were on 2026-12-25.
 

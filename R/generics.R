@@ -711,16 +711,16 @@ S7::method(as.geom, ob_shape_list) <- function(x, ...) {
 }
 
 S7::method(`+`, list(class_gg, has_style)) <- function(e1, e2) {
-  e1 + as.geom(e2) # nocov
+  add_as_geom(e1, e2) # nocov
 }
 
 S7::method(`+`, list(class_gg, ob_shape_list)) <- function(e1, e2) {
-  e1 + as.geom(e2) # nocov
+  add_as_geom(e1, e2) # nocov
 }
 
 S7::method(update_ggplot, list(has_style, class_ggplot)) <-
   function(object, plot, ...) {
-    plot + as.geom(object) # nocov
+    add_as_geom(plot, object) # nocov
   }
 
 #' @noRd

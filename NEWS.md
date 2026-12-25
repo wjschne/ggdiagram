@@ -2,6 +2,7 @@
 
 ## Breaking changes
 
+* The font, line width, and point size given to `ggdiagram()` are for its own plot. Before, they became the defaults of the R session, so a second `ggdiagram()` changed diagrams already made, and ordinary ggplots changed too. A script that called `ggdiagram(font_size = 20)` once and then added objects to `ggplot()` should start those plots with `ggdiagram(font_size = 20)`, or set the session's defaults with `ggplot2::update_geom_defaults()`.
 * `ob_path_diagram()` draws a product of two variables, such as `x:w` in `y ~ x + w + x:w`, as an arrow from the moderator `w` to the path from `x` to `y`, instead of as a variable named `x:w`. The variance, covariances, and intercept of the product and of a moderator that nothing predicts are not drawn. Use `moderators = FALSE` for the old drawing. Models without such products are drawn as before.
 * A position past the last of an object's shapes (e.g., `x[9]` when `x` has 2) is an error that says how many there are, as an unknown `id` is. Before, it gave a shape with missing values or an unhelpful error, depending on the class. To choose only positions that exist, use `x[i[i <= length(x)]]`.
 
@@ -101,6 +102,7 @@
 
 ## Dependency changes
 
+* patchwork is suggested, for tests of combined diagrams.
 * ggdiagram now imports polyclip, which draws the rounded corners. ggforce already required it, so nothing new is installed.
 * lme4 is now suggested. It is needed only to draw multilevel models.
 * ragg is now suggested. `check_diagram()` measures text with it when it is installed.

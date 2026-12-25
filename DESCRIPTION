@@ -57,6 +57,7 @@ Suggests:
     lme4,
     markdown,
     methods,
+    patchwork,
     quarto,
     ragg,
     simstandard,

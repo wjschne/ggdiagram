@@ -1361,3 +1361,109 @@ test_that("unique() keeps shapes that differ only in their labels", {
     }
   }
 })
+
+# Geom defaults ----
+
+# the font sizes and line widths in a drawing of a plot
+drawn_styles <- function(p) {
+  f <- withr::local_tempfile(fileext = ".svg")
+  svglite::svglite(f, 5, 5)
+  print(p)
+  grDevices::dev.off()
+  s <- paste(readLines(f), collapse = " ")
+  found <- \(x) sort(unique(as.numeric(sub(".*: ", "", regmatches(s, gregexpr(paste0(x, ": [0-9.]+"), s))[[1]]))))
+  list(size = found("font-size"), linewidth = setdiff(found("stroke-width"), 0), svg = gsub("svglite[^ ;')]*|cp[A-Za-z0-9+/=]+", "", s))
+}
+
+test_that("the defaults of ggdiagram() are for its own plot", {
+  skip_if_not_installed("svglite")
+  now <- \() lapply(unlist(geoms_with_defaults()), \(g) g$default_aes)
+  before <- now()
+  plain <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
+    ggplot2::geom_point() +
+    ggplot2::geom_line()
+  plain_drawn <- drawn_styles(plain)
+  small <- ggdiagram(font_size = 8, linewidth = 1) + ob_circle(label = "A")
+  small_drawn <- drawn_styles(small)
+  expect_equal(small_drawn$size, 8)
+
+  large <- ggdiagram(font_size = 20, linewidth = 4, point_size = 9) +
+    ob_circle(label = "B") +
+    ob_point(2, 2)
+  expect_equal(drawn_styles(large)$size, 20)
+  expect_gt(max(drawn_styles(large)$linewidth), max(small_drawn$linewidth))
+  # neither the other diagram nor an ordinary plot changes
+  expect_identical(drawn_styles(small), small_drawn)
+  expect_identical(drawn_styles(plain), plain_drawn)
+  expect_identical(now(), before)
+  # layers added after another diagram is started
+  expect_equal(drawn_styles(small + ob_label("C", ob_point(3, 3)))$size, 8)
+  # layers from ggplot2, and objects made into layers beforehand
+  l <- as.geom(ob_rectangle(label = "D"))
+  expect_equal(drawn_styles(ggdiagram(font_size = 20) + l)$size, 20)
+  built <- ggplot2::ggplot_build(large + ggplot2::geom_point(ggplot2::aes(x, y), data.frame(x = 1, y = 1)))
+  expect_equal(utils::tail(built@data, 1)[[1]]$size, 9)
+})
+
+test_that("the defaults are put back after an error", {
+  size <- ggplot2::GeomPoint$default_aes$size
+  p <- ggdiagram(point_size = 9)
+  expect_error(with_geom_defaults(p, stop("no")), "no")
+  expect_identical(ggplot2::GeomPoint$default_aes$size, size)
+  expect_equal(with_geom_defaults(p, ggplot2::GeomPoint$default_aes$size), 9)
+  # within another plot's, and a plot without defaults of its own
+  expect_equal(
+    with_geom_defaults(p, {
+      with_geom_defaults(ggdiagram(point_size = 3), NULL)
+      with_geom_defaults(ggplot2::ggplot(), ggplot2::GeomPoint$default_aes$size)
+    }),
+    9
+  )
+})
+
+test_that("a plot started with ggplot() uses the defaults of the session", {
+  skip_if_not_installed("svglite")
+  old <- ggtext::GeomRichText$default_aes
+  withr::defer({
+    g <- ggtext::GeomRichText
+    g$default_aes <- old
+  })
+  ggplot2::update_geom_defaults(ggtext::GeomRichText, list(size = 17 / ggplot2::.pt))
+  ggdiagram(font_size = 9)
+  p <- ggplot2::ggplot() + ob_label("A") + ggplot2::theme_void()
+  expect_equal(drawn_styles(p)$size, 17)
+})
+
+test_that("labels that share a size, and connectors to them, use the plot's font", {
+  skip_if_not_installed("svglite")
+  steps <- ob_label(c("a", "a much longer one"), ob_point(0, c(0, 3)), same_width = TRUE)
+  plot <- \(size) ggdiagram(font_size = size) + steps + connect(steps[1], steps[2])
+  # as when the font is given to the labels
+  own <- steps
+  own@size <- 20
+  expect_identical(
+    drawn_styles(plot(20))$svg,
+    drawn_styles(ggdiagram(font_size = 20) + own + connect(own[1], own[2]))$svg
+  )
+  p <- plot(20)
+  drawn <- drawn_styles(p)
+  ggdiagram(font_size = 8)
+  expect_identical(drawn_styles(p), drawn)
+
+  # labels on lines are made last
+  s <- ob_segment(ob_point(0, 0:1), ob_point(3, 1:2))
+  s@label <- ob_label(c("a", "longer"), same_width = TRUE, sloped = FALSE)
+  p <- ggdiagram(font_size = 20) + s
+  drawn <- drawn_styles(p)
+  ggdiagram(font_size = 8)
+  expect_identical(drawn_styles(p), drawn)
+})
+
+test_that("diagrams combined with patchwork keep their own defaults", {
+  skip_if_not_installed("patchwork")
+  skip_if_not_installed("svglite")
+  a <- ggdiagram(font_size = 8) + ob_circle(label = "A")
+  b <- ggdiagram(font_size = 20) + ob_circle(label = "B")
+  expect_equal(drawn_styles(patchwork::wrap_plots(a, b))$size, c(8, 20))
+  expect_equal(drawn_styles(patchwork::wrap_plots(b, a))$size, c(8, 20))
+})
