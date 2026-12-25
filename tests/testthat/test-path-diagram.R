@@ -2423,3 +2423,86 @@ test_that("restyle_each() and styles work when some paths are arcs", {
     expect_true(all(colors == "red"))
   }
 })
+
+test_that("labels of crossing regressions slide clear of each other", {
+  path_of <- \(d, id) unbind(d@paths)[[which(vapply(unbind(d@paths), \(o) o@id, "") == id)]]
+  model <- "
+    a2 ~ .4*a1 + .2*b1
+    b2 ~ .1*a1 + .5*b1
+    a1 ~~ .3*b1"
+  dg <- ob_path_diagram(model, direction = "right")
+  at <- \(d, id) path_of(d, id)@label@position
+  center <- \(d, id) {
+    p <- path_of(d, id)@label@center
+    c(p@x, p@y)
+  }
+  # the two that would meet in the middle do not
+  crossing <- c("b2 ~ a1", "a2 ~ b1")
+  expect_true(all(vapply(crossing, \(id) at(dg, id), 0) != 0.5))
+  apart <- abs(center(dg, crossing[1]) - center(dg, crossing[2]))
+  size <- unlist(label_size_estimate(".2", em = path_em(dg@layout)))
+  expect_true(any(apart > size))
+  # the ones that nothing crosses stay in the middle
+  expect_equal(at(dg, "a2 ~ a1"), 0.5)
+  expect_equal(at(dg, "b2 ~ b1"), 0.5)
+  # each label is on its path, and stays there when it is drawn again
+  again <- path_rebuild(dg, names(dg@recipes))
+  for (id in crossing) {
+    p <- path_of(dg, id)@midpoint(at(dg, id))
+    expect_equal(center(dg, id), c(p@x, p@y))
+    expect_equal(center(again, id), center(dg, id))
+  }
+  # positions and alignments given by hand win, also when nodes move
+  fixed <- restyle(dg, "regression labels", position = 0.5) |>
+    place("b2", from = "a2", where = "below", sep = 3)
+  expect_equal(at(fixed, "b2 ~ a1"), 0.5)
+  lined <- align_labels(dg, "regressions", position = 0.3)
+  moved <- place(lined, "b2", from = "a2", where = "below", sep = 3)
+  expect_equal(path_slide_labels(moved), moved)
+})
+
+test_that("labels slide when nodes move, and paths keep their changes", {
+  path_of <- \(d, id) unbind(d@paths)[[which(vapply(unbind(d@paths), \(o) o@id, "") == id)]]
+  model <- "
+    a2 ~ .4*a1 + .2*b1
+    b2 ~ .1*a1 + .5*b1"
+  dg <- ob_path_diagram(model, direction = "right")
+  dg@paths@color <- "red"
+  # with b2 above a2, the paths that crossed do not, and the others do
+  dg <- place(dg, "b2", from = "a2", where = "above", sep = 1)
+  at <- \(id) path_of(dg, id)@label@position
+  expect_equal(at("b2 ~ a1"), 0.5)
+  expect_true(at("a2 ~ a1") != 0.5 || at("b2 ~ b1") != 0.5)
+  # a1's path to a2 is not drawn again, but its label may slide
+  expect_equal(path_of(dg, "a2 ~ a1")@color, "red")
+})
+
+test_that("a label goes back when what it slid away from is gone", {
+  path_of <- \(d, id) unbind(d@paths)[[which(vapply(unbind(d@paths), \(o) o@id, "") == id)]]
+  at <- \(d, id) path_of(d, id)@label@position
+  dg <- ob_path_diagram("
+    a2 ~ .4*a1 + .2*b1
+    b2 ~ .1*a1 + .5*b1", direction = "right")
+  expect_true(at(dg, "b2 ~ a1") != 0.5)
+  expect_equal(at(omit(dg, "a2 ~ b1"), "b2 ~ a1"), 0.5)
+  # a loop that restyle() moves out of the way
+  up <- ob_path_diagram("y ~ .5*x\ny ~~ .7*y", direction = "right") |>
+    place("x", from = "y", where = "above", sep = 3) |>
+    restyle("y ~~ y", where = "above")
+  expect_true(at(up, "y ~ x") != 0.5)
+  expect_equal(at(restyle(up, "y ~~ y", where = "right"), "y ~ x"), 0.5)
+})
+
+test_that("a label does not slide onto an arrowhead", {
+  line <- cbind(c(0, 4), c(0, 0))
+  # lines cross all of it but its end
+  others <- lapply(seq(0.4, 3, by = 0.2), \(x) cbind(c(x, x), c(-1, 1)))
+  lines <- c(list(line), others)
+  n <- length(lines)
+  size <- rbind(c(0.5, 0.4), matrix(0, n - 1, 2))
+  center <- rbind(c(2, 0), matrix(NA_real_, n - 1, 2))
+  boxes <- data.frame(box_x = 0, box_y = 9, width = 1, height = 1)
+  slide <- \(head) slide_labels(lines, size, boxes, rep(0.5, n), 1L, center, head)[1]
+  expect_equal(slide(0), 0.85)
+  expect_lt(slide(0.6), 0.85)
+})

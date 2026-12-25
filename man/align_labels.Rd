@@ -20,7 +20,7 @@ chosen.}
 of each path) to 1 (its end). The labels of paths between the same two
 layers line up where this position falls on them, on average. \code{NULL}
 (with no \code{value}) removes the alignment of the chosen paths, putting
-their labels back at the middle of each path (e.g., before placing a
+their labels back where \code{\link[=ob_path_diagram]{ob_path_diagram()}} had them (e.g., before placing a
 label by hand, which a later \code{\link[=restyle]{restyle()}} or \code{\link[=place]{place()}} would otherwise
 align again).}
 

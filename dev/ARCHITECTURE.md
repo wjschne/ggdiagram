@@ -355,6 +355,11 @@ ob_path_diagram                      parts: covariances, variances, paths, error
 - The parts are properties. Setting a node part (`dg@observed["x1"]@center <- ...`
   or `place(dg, ...)`) runs a setter that rebuilds everything attached to the
   nodes that moved, from the recipes (`path_rebuild()`).
+- Whenever connectors are rebuilt, lined up, or omitted, labels of regressions
+  slide along their paths, clear of other labels, paths, and nodes
+  (`path_slide_labels()`, in `path_align.R`). It reads the connectors as
+  drawn, and keeps the positions in the recipes. Aligned labels and those
+  given a `position` stay.
 - The makers are arguments (`observed = ob_observed`, `path = redefault(connect, resect = 2)`),
   so a user restyles a role with `redefault()` and no new vocabulary.
 - `restyle()`, `omit()`, `place()`, `arrange_indicators()`, and `align_labels()`
@@ -373,7 +378,7 @@ ob_path_diagram                      parts: covariances, variances, paths, error
 The same idea for an edge list or a DAG (`graph_dag.R` reads one):
 `graph_layout()` ranks and orders nodes, `graph_routes()` finds a path for
 each arrow that misses the nodes, `graph_label_positions()` keeps their labels
-apart, `graph_loop_*()` draws arrows from a node to itself, and `ob_graph`
+apart (`slide_labels()`, in `diagram_helpers.R`), `graph_loop_*()` draws arrows from a node to itself, and `ob_graph`
 keeps the arrows as recipes so they can be redrawn after a move
 (`graph_redraw()`, in `graph_build.R`). `restyle()` and
 `omit()`, which are defined with `ob_path_diagram`, hand an `ob_graph` to
@@ -476,11 +481,14 @@ Items about rules go in CONVENTIONS' open-inconsistencies table instead.
    does for the other, and `restyle()` and `omit()` branch to
    `graph_restyle()` and `graph_omit()`, so a change to one often needs the
    same change in the other. What they already share is in
-   `diagram_helpers.R` (ranking nodes, estimating label sizes, setting label
-   properties) and `path_place.R` (moving nodes, for both despite its name).
-   Next: labels that slide along their arrows to keep clear of others, which
-   only graphs have (`graph_label_positions()`). Whether to merge the
-   rebuilding itself is undecided.
+   `diagram_helpers.R` (ranking nodes, estimating label sizes, sliding labels
+   clear of each other, setting label properties) and `path_place.R` (moving
+   nodes, for both despite its name). Whether to merge the rebuilding itself
+   is undecided. Labels are placed by three pieces of code:
+   `slide_labels()` for graphs and most path diagrams,
+   `path_spread_moderator_labels()` for diagrams with moderators, and
+   `multilevel_spread_labels()` for multilevel ones. The first could replace
+   the others.
 2. **Some state is passed through environments rather than arguments.** See
    [Shared state](#shared-state-and-install-time-machinery). A function that
    reads one gives a different answer inside the call that set it, which its

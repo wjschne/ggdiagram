@@ -987,7 +987,7 @@ path_omit <- function(x, chosen) {
   if (length(c(covariances, alone)) > 0) {
     path_rebuild(x, c(covariances, alone))
   } else {
-    path_realign(x)
+    path_slide_labels(path_realign(x))
   }
 }
 

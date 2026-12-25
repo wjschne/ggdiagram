@@ -184,21 +184,9 @@ graph_between <- function(p, boxes) {
   rbind(ends[1, ], p[first:last, , drop = FALSE], ends[2, ])
 }
 
-#' Points at positions from 0 to 1 along a line, by its length
-#' @keywords internal
-#' @noRd
-graph_along <- function(p, position) {
-  d <- c(0, cumsum(sqrt(rowSums(diff(p)^2))))
-  at <- \(v) stats::approx(d, v, position * d[length(d)], ties = "ordered")$y
-  cbind(at(p[, 1]), at(p[, 2]))
-}
-
 #' Where along its arrow each label goes
 #'
-#' In the middle, unless that covers another arrow, another label, a node, or
-#' the end of its own arrow. Then the label slides along its arrow to the
-#' nearest place that covers the least. Each label is placed three times, so
-#' that it takes account of where the others went. Sizes of labels are
+#' In the middle, or where `slide_labels()` puts it. Sizes of labels are
 #' estimates.
 #' @param ways points along each arrow, or `NULL` where they are not known
 #' @param label the text of each arrow
@@ -235,72 +223,9 @@ graph_label_positions <- function(boxes, from, to, ways, label, fixed) {
       out <- out / sqrt(sum(out^2))
       p[ceiling(nrow(p) / 2), ] + out * size[e, ] / 2
     } else {
-      graph_along(lines[[e]], position[e])
+      along_line(lines[[e]], position[e])
     }
   }
 
-  # steps of 0.05, nearest the middle first
-  step <- seq(0.05, 0.35, by = 0.05)
-  tried <- c(0.5, 0.5 + rbind(-step, step))
-  # points close enough together that a label cannot fall between them
-  points <- lapply(lines, \(p) {
-    if (is.null(p)) p else graph_along(p, seq(0, 1, length.out = 200))
-  })
-  spots <- lapply(lines, \(p) if (is.null(p)) p else graph_along(p, tried))
-  covers <- function(e) {
-    half <- size[e, ] / 2
-    at <- spots[[e]]
-    # 1 where a line runs through the middle of the label, falling to 0 near
-    # its edge, because sizes are estimates
-    on_line <- \(p) {
-      off <- pmax(
-        abs(outer(at[, 1], p[, 1], `-`)) / half[1],
-        abs(outer(at[, 2], p[, 2], `-`)) / half[2]
-      )
-      pmin(pmax((0.9 - apply(off, 1, min)) / 0.4, 0), 1)
-    }
-    # how much of the label is on each box, as a share of the smaller one's
-    # width and height
-    on_box <- \(x, y, w, h) {
-      dx <- half[1] + w / 2 - abs(outer(at[, 1], x, `-`))
-      dy <- half[2] + h / 2 - abs(outer(at[, 2], y, `-`))
-      most <- rep(1, length(tried))
-      dx <- pmin(pmax(dx, 0) / outer(most, pmin(w, size[e, 1])), 1)
-      dy <- pmin(pmax(dy, 0) / outer(most, pmin(h, size[e, 2])), 1)
-      rowSums(matrix(dx * dy, nrow = length(tried)))
-    }
-    others <- setdiff(which(known), e)
-    fixed_cost <- rowSums(cbind(
-      0,
-      vapply(points[others], on_line, numeric(length(tried)))
-    )) +
-      6 * on_box(boxes$box_x, boxes$box_y, boxes$width, boxes$height) +
-      # its own end, and above all its head
-      on_line(lines[[e]][1, , drop = FALSE]) +
-      3 * on_line(lines[[e]][nrow(lines[[e]]), , drop = FALSE])
-    list(
-      fixed = fixed_cost,
-      on_labels = \(k) 3 * on_box(center[k, 1], center[k, 2], size[k, 1], size[k, 2])
-    )
-  }
-  costs <- lapply(movable, covers)
-  names(costs) <- movable
-  for (pass in 1:3) {
-    was <- position
-    for (e in movable) {
-      k <- setdiff(which(shown), e)
-      # each step from the middle costs a little
-      cost <- costs[[as.character(e)]]$fixed + abs(tried - 0.5)
-      if (length(k) > 0) {
-        cost <- cost + costs[[as.character(e)]]$on_labels(k)
-      }
-      best <- which.min(round(cost, 6))
-      position[e] <- tried[best]
-      center[e, ] <- spots[[e]][best, ]
-    }
-    if (identical(was, position)) {
-      break
-    }
-  }
-  position
+  slide_labels(lines, size, boxes, position, movable, center)
 }

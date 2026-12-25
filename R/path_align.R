@@ -38,7 +38,7 @@
 #'   of each path) to 1 (its end). The labels of paths between the same two
 #'   layers line up where this position falls on them, on average. `NULL`
 #'   (with no `value`) removes the alignment of the chosen paths, putting
-#'   their labels back at the middle of each path (e.g., before placing a
+#'   their labels back where [ob_path_diagram()] had them (e.g., before placing a
 #'   label by hand, which a later [restyle()] or [place()] would otherwise
 #'   align again).
 #' @param value a coordinate (`y`, or `x` when the layers run side by
@@ -123,7 +123,7 @@ path_align_chosen <- function(x, chosen, position, value, remove, call) {
     kept,
     list(list(ids = chosen, position = position %||% 0.5, value = value))
   )
-  path_realign(x, warn_last = TRUE, call = call)
+  path_slide_labels(path_realign(x, warn_last = TRUE, call = call))
 }
 
 #' Apply the diagram's label alignments, in the order they were given
@@ -337,4 +337,188 @@ path_point_at <- function(o, axis, value) {
   }
   d <- (pts@x - o@label@center@x)^2 + (pts@y - o@label@center@y)^2
   pts[which.min(d)]
+}
+
+# Labels that slide clear of others ----
+
+#' Slide the labels of regressions clear of other labels, paths, and nodes
+#'
+#' Whenever connectors are drawn again (`path_rebuild()`), lined up, or
+#' omitted, the label of a regression that covers another path or label
+#' (e.g., where cross-lagged paths meet) slides along its path, as in
+#' `ob_graph()`. Labels that are aligned (`align_labels()`), were given a
+#' position, or belong to paths that run beside each other (`path_beside()`)
+#' stay where they are. Diagrams with moderators or levels place their labels
+#' themselves
+#' (`path_spread_moderator_labels()`, `multilevel_spread_labels()`).
+#'
+#' The connectors are not drawn again, so that they keep any changes made to
+#' them. The positions are also kept in the arguments of the recipes, for when
+#' they are.
+#' @keywords internal
+#' @noRd
+path_slide_labels <- function(x) {
+  recipes <- x@recipes
+  own_way <- vapply(
+    recipes,
+    \(r) r$role == "moderation" || isTRUE(r$straight) || !is.null(r$level),
+    logical(1)
+  )
+  aligned <- unlist(lapply(x@alignments, \(a) a$ids))
+  can_slide <- vapply(recipes, \(r) {
+    r$role == "regression" &&
+      S7::S7_inherits(r$args$label, ob_label) &&
+      !(r$args$id %in% aligned) &&
+      is.null(r$label_settings$position)
+  }, logical(1))
+  if (any(own_way) || !any(can_slide)) {
+    return(x)
+  }
+  em <- path_em(x@layout)
+  lines <- c(
+    path_label_lines(x@paths, em),
+    path_label_lines(x@variances, em),
+    path_label_lines(x@covariances, em)
+  )
+  ids <- vapply(lines, \(l) l$id, character(1))
+  drawn_at <- vapply(lines, \(l) l$position, numeric(1))
+  kept_at <- vapply(ids, \(id) {
+    p <- if (isTRUE(can_slide[id])) recipes[[id]]$args$label@position
+    if (length(p) == 1) p else NA_real_
+  }, numeric(1))
+  # (the maker of a path, or path_beside(), may have put its label elsewhere)
+  movable <- which(!is.na(kept_at) & !is.na(drawn_at) & abs(kept_at - drawn_at) < 1e-9)
+  if (length(movable) == 0) {
+    return(x)
+  }
+  points <- lapply(lines, \(l) l$points)
+  size <- do.call(rbind, lapply(lines, \(l) l$size))
+  center <- do.call(rbind, lapply(lines, \(l) l$center))
+  for (i in movable) {
+    center[i, ] <- along_line(points[[i]], 0.5)
+  }
+  position <- slide_labels(
+    points, size, path_boxes(x), rep(0.5, length(lines)), movable, center,
+    head = em
+  )
+  moved <- movable[abs(position[movable] - drawn_at[movable]) > 1e-9]
+  if (length(moved) == 0) {
+    return(x)
+  }
+  paths <- part_objects(x@paths)
+  # (paths come first in `lines`)
+  for (i in moved) {
+    o <- paths[[i]]
+    o@label@position <- position[i]
+    p <- o@midpoint(position[i])
+    o@label@center <- ob_point(p@x, p@y)
+    paths[[i]] <- o
+    x@recipes[[ids[i]]]$args$label@position <- position[i]
+  }
+  x@paths <- bind_or_null(paths)
+  x
+}
+
+#' The points along each connector in a part of a path diagram, and its label
+#'
+#' They are read from the table of connectors, because splitting it into
+#' single connectors is slow.
+#' @param part `x@paths`, `x@variances`, or `x@covariances`
+#' @param em the size of text, in diagram units
+#' @returns a list with one element for each connector: `id`, `points` (a
+#'   two-column matrix), `position` of the label (`NA` if none), and the
+#'   `size` and `center` of the label
+#' @keywords internal
+#' @noRd
+path_label_lines <- function(part, em) {
+  if (is.null(part)) {
+    return(list())
+  }
+  tables <- if (S7::S7_inherits(part, ob_shape_list)) S7::S7_data(part) else list(part)
+  at <- seq(0, 1, length.out = 50)
+  unlist(recursive = FALSE, lapply(tables, \(o) {
+    n <- o@length
+    points <- if (S7::S7_inherits(o, ob_segment)) {
+      ends <- lapply(list(o@p1@x, o@p1@y, o@p2@x, o@p2@y), rep_len, n)
+      lapply(seq_len(n), \(i) {
+        cbind(c(ends[[1]][i], ends[[3]][i]), c(ends[[2]][i], ends[[4]][i]))
+      })
+    } else if (S7::S7_inherits(o, ob_bezier)) {
+      # (midpoint() finds points by length, which is slow)
+      p <- if (S7::S7_inherits(o@p, ob_point)) list(o@p) else o@p
+      lapply(p, \(cp) bezier::bezier(at, p = cbind(cp@x, cp@y)))
+    } else {
+      lapply(if (n == 1) list(o) else unbind(o), \(one) {
+        p <- one@midpoint(at)
+        cbind(p@x, p@y)
+      })
+    }
+    out <- lapply(seq_len(n), \(i) {
+      list(
+        id = o@id[i],
+        points = points[[i]],
+        position = NA_real_,
+        size = c(0, 0),
+        center = c(NA_real_, NA_real_)
+      )
+    })
+    lb <- o@label
+    if (!S7::S7_inherits(lb, ob_label)) {
+      return(out)
+    }
+    text <- rep_len(as.character(lb@label), n)
+    text[is.na(text)] <- ""
+    size <- as.matrix(label_size_estimate(text, em = em))
+    # labels without a justification of their own are centered
+    just <- lapply(list(lb@hjust, lb@vjust), \(j) {
+      if (!is.numeric(j) || length(j) == 0) j <- 0.5
+      j <- rep_len(j, n)
+      ifelse(is.na(j), 0.5, j)
+    })
+    position <- rep_len(as.numeric(lb@position), n)
+    cx <- rep_len(lb@center@x, n)
+    cy <- rep_len(lb@center@y, n)
+    sloped <- S7::S7_inherits(o, ob_arc) & rep_len(o@label_sloped, n)
+    for (i in which(nzchar(text))) {
+      s <- unname(size[i, ])
+      if (sloped[i]) {
+        # the box around a label that runs along its arc
+        turn <- abs(points[[i]][27, ] - points[[i]][24, ])
+        turn <- turn / sqrt(sum(turn^2))
+        s <- c(sum(s * turn), sum(s * rev(turn)))
+      }
+      out[[i]]$position <- position[i]
+      out[[i]]$size <- s
+      out[[i]]$center <- c(
+        cx[i] + (0.5 - just[[1]][i]) * s[1],
+        cy[i] + (0.5 - just[[2]][i]) * s[2]
+      )
+    }
+    out
+  }))
+}
+
+#' The boxes around the nodes of a path diagram, as `slide_labels()` takes them
+#' @keywords internal
+#' @noRd
+path_boxes <- function(x) {
+  nodes <- lapply(
+    list(x@observed, x@latent, x@errors, x@intercepts),
+    # shapes of one class are measured all at once
+    \(o) if (S7::S7_inherits(o, ob_shape_list)) S7::S7_data(o) else list(o)
+  )
+  nodes <- Filter(Negate(is.null), unlist(nodes, recursive = FALSE))
+  do.call(rbind, lapply(nodes, \(o) {
+    p <- lapply(c(0, 90, 180, 270), \(a) o@point_at(degree(a)))
+    px <- lapply(p, \(q) q@x)
+    py <- lapply(p, \(q) q@y)
+    low <- \(v) do.call(pmin, v)
+    high <- \(v) do.call(pmax, v)
+    data.frame(
+      box_x = (low(px) + high(px)) / 2,
+      box_y = (low(py) + high(py)) / 2,
+      width = high(px) - low(px),
+      height = high(py) - low(py)
+    )
+  }))
 }

@@ -466,8 +466,9 @@ path_rebuild <- function(x, ids, call = rlang::caller_env()) {
     x@corner_labels <- path_corner_labels(x)
   }
   path_node_cache$nodes <- outer_cache
-  # rebuilt paths get their labels from their recipes, so line them up again
-  path_set_riders(path_realign(x, call = call), ids)
+  # rebuilt paths get their labels from their recipes, so line them up again,
+  # and then slide the others clear of them
+  path_set_riders(path_slide_labels(path_realign(x, call = call)), ids)
 }
 
 #' Labels for the residual variances of error nodes, just beyond each node:

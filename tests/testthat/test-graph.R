@@ -827,5 +827,5 @@ test_that("graph_label_positions() leaves loops and unknown ways alone", {
     graph_label_positions(boxes, c("a", "b"), c("b", "a"), ways, c("x", "y"), c(0.2, NA)),
     c(0.2, 0.5)
   )
-  expect_equal(graph_along(cbind(c(0, 1, 1), c(0, 0, 3)), c(0, 0.5, 1)), cbind(c(0, 1, 1), c(0, 1, 3)))
+  expect_equal(along_line(cbind(c(0, 1, 1), c(0, 0, 3)), c(0, 0.5, 1)), cbind(c(0, 1, 1), c(0, 1, 3)))
 })
