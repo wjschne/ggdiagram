@@ -109,7 +109,6 @@ can select elements from the `step` object like any other vector in R.
 steps <- bind(c(plan, teach, assess))
 # names are assigned to the id column in the object
 names(steps) <- steps@label@label
-#> [1] "hello"
 
 # Select with a numeric vector
 steps[2]

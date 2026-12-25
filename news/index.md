@@ -11,6 +11,11 @@
   intercept of the product and of a moderator that nothing predicts are
   not drawn. Use `moderators = FALSE` for the old drawing. Models
   without such products are drawn as before.
+- A position past the last of an object’s shapes (e.g., `x[9]` when `x`
+  has 2) is an error that says how many there are, as an unknown `id`
+  is. Before, it gave a shape with missing values or an unhelpful error,
+  depending on the class. To choose only positions that exist, use
+  `x[i[i <= length(x)]]`.
 
 ### New features
 
@@ -337,6 +342,34 @@
 
 ### Bug fixes
 
+- [`length()`](https://rdrr.io/r/base/length.html) of an
+  [`ob_polygon()`](https://wjschne.github.io/ggdiagram/reference/ob_polygon.md),
+  [`ob_path()`](https://wjschne.github.io/ggdiagram/reference/ob_path.md),
+  [`ob_bezier()`](https://wjschne.github.io/ggdiagram/reference/ob_bezier.md),
+  or
+  [`ob_label()`](https://wjschne.github.io/ggdiagram/reference/ob_label.md)
+  was 1 however many shapes it held, so `names(x) <- ids` failed for
+  more than one shape, and
+  [`unique()`](https://rdrr.io/r/base/unique.html) failed. These classes
+  are now shapes like the others:
+  [`length()`](https://rdrr.io/r/base/length.html) counts the shapes,
+  `names<-` sets their ids, and
+  [`unique()`](https://rdrr.io/r/base/unique.html) drops repeated shapes
+  and keeps the text, points, and styles of the rest (the same text at
+  two places is two labels).
+- Choosing none of an object’s shapes (e.g., `x[x@width > 99]`) gives an
+  object with no shapes, which adds nothing to a plot. Before,
+  [`ob_rectangle()`](https://wjschne.github.io/ggdiagram/reference/ob_rectangle.md)
+  gave one default rectangle, segments, arcs, braces, paths, and
+  functions gave an error, and an empty object of most other classes
+  could not be bound or drawn, or became one shape again.
+- A rectangle with no border or fill (e.g., `color = NA`) that is
+  combined with others by
+  [`bind()`](https://wjschne.github.io/ggdiagram/reference/bind.md) and
+  then selected with `[` has the color `NA` again, as other shapes do.
+  Before, it was `"transparent"`.
+- Assigning names to a shape (e.g., `names(x) <- c("a", "b")`) printed
+  “hello”.
 - Objects can be added to plots that set their own aesthetics in
   [`ggplot()`](https://ggplot2.tidyverse.org/reference/ggplot.html).
   Before, their layers looked for the plot’s columns in their own data,
