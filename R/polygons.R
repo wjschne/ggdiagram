@@ -387,10 +387,6 @@ S7::method(get_tibble, ob_polygon) <- function(x) {
   d
 }
 
-S7::method(unique, ob_polygon) <- function(x, incomparables = FALSE, ...) {
-  unique_shapes(x)
-}
-
 #' Where a ray from the center of one polygon leaves it for the last time
 #'
 #' The center of a polygon that is not convex can be outside of it, where a

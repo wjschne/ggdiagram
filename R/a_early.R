@@ -654,55 +654,25 @@ S7::method(`[`, shape) <- function(x, i, j) {
   z
 }
 
+# Leaves out the shapes that repeat an earlier one. Rows of `@tibble` are
+# compared whole, by hash, so that list columns holding S7 objects (a polygon's
+# points, a label's center) are compared by value. Labels are compared too,
+# because most tables do not hold them.
 S7::method(unique, shape) <- function(x, incomparables = FALSE, ...) {
-  if (is_empty_shape(x)) {
+  n <- x@length
+  if (n <= 1) {
     return(x)
   }
-  d <- x@tibble
-  if (S7::prop_exists(x, "label")) {
-    if (length(x@label) > 0) {
-      if (S7::S7_inherits(x@label, ob_label)) {
-        l <- unbind(x@label)
-
-        d <- d |>
-          dplyr::mutate(label = l)
-      }
-    }
-  }
-  ud <- d |>
-    unique()
-
-  u <- ud
-  u$label <- NULL
-
-  u <- data2shape(u, rebuild_class(x))
-
-  if ("label" %in% colnames(ud)) {
-    if (all(purrr::map_lgl(ud$label, S7::S7_inherits, class = ob_label))) {
-      u@label <- bind(ud$label)
-    }
-  }
-
-  u
-}
-
-#' The shapes of an object with the duplicates of earlier ones left out
-#'
-#' Rows of `@tibble` are compared whole, by hash, so that list columns holding
-#' S7 objects (a polygon's points, a label's center) are compared by value and
-#' shapes that differ in any property are kept. Used by the `unique()`
-#' methods of the classes whose tables hold such columns, which `shape`'s
-#' method does not compare by value.
-#' @param x a shape
-#' @keywords internal
-#' @noRd
-unique_shapes <- function(x) {
-  if (x@length <= 1) {
-    return(x)
-  }
+  hash_rows <- \(d) vapply(seq_len(nrow(d)), \(i) rlang::hash(d[i, ]), character(1))
   # `group` only counts the rows
-  d <- x@tibble[setdiff(colnames(x@tibble), "group")]
-  key <- vapply(seq_len(nrow(d)), \(i) rlang::hash(d[i, ]), character(1))
+  key <- hash_rows(x@tibble[setdiff(colnames(x@tibble), "group")])
+  if (S7::prop_exists(x, "label") && S7::S7_inherits(x@label, ob_label) && x@label@length > 0) {
+    # one label is shared by every shape
+    key <- paste(key, rep_len(hash_rows(x@label@tibble), n))
+    if (S7::prop_exists(x, "label_sloped") && length(x@label_sloped) > 0) {
+      key <- paste(key, rep_len(x@label_sloped, n))
+    }
+  }
   x[which(!duplicated(key))]
 }
 

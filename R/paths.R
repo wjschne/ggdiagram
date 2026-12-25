@@ -544,10 +544,6 @@ path_label_level <- function(x) {
 }
 
 
-S7::method(unique, ob_path) <- function(x, incomparables = FALSE, ...) {
-  unique_shapes(x)
-}
-
 S7::method(`[`, ob_path) <- function(x, i) {
   i <- character_index(i, x@id)
   if (selects_none(x, i)) {

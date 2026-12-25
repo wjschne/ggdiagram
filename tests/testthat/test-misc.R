@@ -1221,3 +1221,40 @@ test_that("a shape past the last label is chosen without one", {
   expect_equal(x[2]@center@x, 3)
   expect_error(x@label[2], "no object at position 2")
 })
+
+# unique() ----
+
+test_that("unique() leaves out only shapes that repeat an earlier one", {
+  shapes <- two_of_each()
+  for (nm in names(shapes)) {
+    x <- shapes[[nm]]
+    u <- unique(x[c(1, 2, 1)])
+    expect_identical(S7::S7_class(u), S7::S7_class(x), label = nm)
+    expect_equal(u@tibble, x@tibble, label = nm)
+    expect_equal(unique(x[c(1, 1)])@length, 1, label = nm)
+    # shapes that differ only in a style are both kept
+    y <- x[c(1, 1)]
+    y@color <- c("red", "blue")
+    expect_equal(unique(y)@color, c("red", "blue"), label = nm)
+  }
+})
+
+test_that("unique() keeps shapes that differ only in their labels", {
+  shapes <- two_of_each()
+  # these have no label that can be set
+  shapes <- shapes[setdiff(names(shapes), c("point", "line", "label"))]
+  at <- ob_point(c(1, 1), 0)
+  for (nm in names(shapes)) {
+    x <- shapes[[nm]][c(1, 1)]
+    x@label <- ob_label(c("p", "q"), center = at)
+    expect_equal(unique(x)@label@label, c("p", "q"), label = nm)
+    x@label <- ob_label("p", center = at, color = c("red", "blue"))
+    expect_equal(unique(x)@label@color, c("red", "blue"), label = nm)
+    x@label <- ob_label(c("p", "p"), center = at)
+    expect_equal(unique(x)@length, 1, label = nm)
+    if (S7::prop_exists(x, "label_sloped")) {
+      x@label_sloped <- c(TRUE, FALSE)
+      expect_equal(unique(x)@length, 2, label = nm)
+    }
+  }
+})

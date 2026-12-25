@@ -648,10 +648,6 @@ S7::method(as.geom, ob_bezier) <- function(x, ...) {
   gc
 }
 
-S7::method(unique, ob_bezier) <- function(x, incomparables = FALSE, ...) {
-  unique_shapes(x)
-}
-
 S7::method(`[`, ob_bezier) <- function(x, i) {
   i <- character_index(i, x@id)
   if (selects_none(x, i)) {

@@ -64,8 +64,8 @@ class that holds shapes, one row each, inherits `shape` (directly or through
 labels, which have no center to inherit from; `length()` and `names<-` then
 work for all of them. A class defines its own `[` only when `shape`'s, which
 rebuilds the object from its table, would lose something (e.g., an arc's
-`type`), and its own `unique()` only when its table holds objects
-(`ob_polygon`, `ob_path`, `ob_bezier`, `ob_label`). A shape
+`type`). It has no `unique()` of its own: `shape`'s compares whole rows and
+labels. A shape
 with a center inherits from `centerpoint`, so that it gets `connect()`,
 `place()`, `rotate()`, `ob_variance()`, and `ob_covariance()` without
 methods of its own. Other classes are named `class_<noun>` (e.g.,

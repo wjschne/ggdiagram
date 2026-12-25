@@ -92,12 +92,13 @@ Not has_style:       ob_group, ob_shape_list (a list), ob_path_diagram, ob_graph
   `as.geom()` method (`style.R`) is the default; most shapes call it with
   `S7::super(x, has_style)` and add a label layer.
 - **`shape`** gives `[` by position or `id`, `unique()`, and `length()`. Its
-  `[` and `unique()` rebuild an object from `@tibble` with `data2shape()`
-  (and `rebuild_class()`, for a class that a user derives from one of ours).
+  `[` rebuilds an object from `@tibble` with `data2shape()` (and
+  `rebuild_class()`, for a class that a user derives from one of ours).
   Closed shapes use that `[`. Lines, segments,
-  arcs, curves, braces, and labels have their own. `ob_polygon`, `ob_path`, `ob_bezier`,
-  and `ob_label`, whose tables hold objects that `shape`'s `unique()` does
-  not compare by value, use `unique_shapes()` (`a_early.R`) instead.
+  arcs, curves, braces, and labels have their own. `unique()` compares
+  whole rows by hash, so objects inside a table (e.g., a polygon's points)
+  are compared by value, and the labels too, which most tables do not hold.
+  Only `ob_point` has its own.
 - **An object can hold no shapes** (e.g., `x[x@width > 99]`). Many
   constructors cannot make one, so `[` makes it from the object
   (`selects_none()`, `empty_shape()` in `a_early.R`). `bind()` leaves such
@@ -460,20 +461,14 @@ functions that rely on what changed; the others do not.
 Recorded so a change does not make it worse; roughly in order of payoff.
 Items about rules go in CONVENTIONS' open-inconsistencies table instead.
 
-1. **`shape` has two ways to find duplicates.** Its own `unique()` compares
-   rows without looking into list columns, so `ob_polygon`, `ob_path`,
-   `ob_bezier`, and `ob_label` each have a method that calls
-   `unique_shapes()` instead. `unique_shapes()` gave the same results as
-   `unique()` for every class with a label (checked 2026-12-25), so it could
-   be `shape`'s one method, in place of those four.
-2. **`ggdiagram()` changes the geom defaults of the session** (see
+1. **`ggdiagram()` changes the geom defaults of the session** (see
    [From object to picture](#from-object-to-picture)). They are read when a
    plot is built, so a second call also changes diagrams already made: after
    `ggdiagram(linewidth = 5)`, an earlier diagram's lines and circles went
    from 0.5 to 5 and its label text changed size, as did ordinary ggplots'
    lines and points. Scoping them to one plot changes what users see, so it
    needs a decision (NEWS-4).
-3. **Path diagrams and graphs each have their own recipes.**
+2. **Path diagrams and graphs each have their own recipes.**
    `path_geometry()` and `path_rebuild()` do for one what `graph_redraw()`
    does for the other, and `restyle()` and `omit()` branch to
    `graph_restyle()` and `graph_omit()`, so a change to one often needs the
@@ -481,17 +476,17 @@ Items about rules go in CONVENTIONS' open-inconsistencies table instead.
    nine helpers of the path-diagram files (e.g., `path_ranks()`,
    `path_bind()`, `path_set_label_props()`), whose names do not say that they
    are shared. Those are the start of a common layer.
-4. **Some state is passed through environments rather than arguments.** See
+3. **Some state is passed through environments rather than arguments.** See
    [Shared state](#shared-state-and-install-time-machinery). A function that
    reads one gives a different answer inside the call that set it, which its
    arguments do not show. Most are reset with `on.exit()`. Do not add one
    where an argument would do.
-5. **Draw-time grob surgery** (marks, waves, shades, label boxes) depends on
+4. **Draw-time grob surgery** (marks, waves, shades, label boxes) depends on
    the shape of other packages' grobs (see the dependency list). What it
    relies on in ggarrow and geomtextpath has canary tests (TEST-6), so a
    change is noticed. ggforce, gridtext, and ggtext have none, though
    ggforce's reading of `radius` caused the `vertex_radius` bug.
-6. **`labels.R` and `graph.R` (about 2,300 lines each) are one file each.**
+5. **`labels.R` and `graph.R` (about 2,300 lines each) are one file each.**
    Both have section headings to split along (CODE-4), as `helpers.R` and
    `path_diagram.R` were on 2026-12-25.
 

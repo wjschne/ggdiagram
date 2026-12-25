@@ -1442,10 +1442,6 @@ S7::method(label_object, ob_label) <- function(object, accuracy = 0.1) {
 }
 
 
-S7::method(unique, ob_label) <- function(x, incomparables = FALSE, ...) {
-  unique_shapes(x)
-}
-
 S7::method(`[`, ob_label) <- function(x, i, j) {
   if (nargs() > 2) {
     i <- grid_index(
