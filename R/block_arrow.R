@@ -585,22 +585,6 @@ S7::method(str, ob_block_arrow) <- function(
   str_properties(object, omit = omit, nest.lev = nest.lev)
 }
 
-S7::method(`[`, ob_block_arrow) <- function(x, i, j) {
-  if (nargs() > 2) {
-    i <- grid_index(
-      x,
-      if (!missing(i)) i,
-      if (!missing(j)) j,
-      call = rlang::caller_env()
-    )
-  }
-  i <- character_index(i, x@id)
-  z <- slice_styles(x@tibble, i) |>
-    data2shape(ob_block_arrow)
-  z@label <- na2zero(x@label[i])
-  z
-}
-
 # Arrays of block arrows ----
 
 S7::method(ob_array, ob_block_arrow) <- function(

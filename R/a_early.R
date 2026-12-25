@@ -538,6 +538,22 @@ shape <- S7::new_class(
   abstract = TRUE
 )
 
+#' The class that a shape is rebuilt with
+#'
+#' That of the shape, or, for a class that someone derived from one of
+#' ggdiagram's, the nearest that is ggdiagram's, because the constructor of a
+#' derived class need not take the columns of `@tibble`.
+#' @param x a shape
+#' @keywords internal
+#' @noRd
+rebuild_class <- function(x) {
+  cls <- S7::S7_class(x)
+  while (!identical(cls@package, "ggdiagram") && inherits(cls@parent, "S7_class")) {
+    cls <- cls@parent
+  }
+  cls
+}
+
 S7::method(`[`, shape) <- function(x, i, j) {
   if (nargs() > 2) {
     i <- grid_index(
@@ -548,7 +564,7 @@ S7::method(`[`, shape) <- function(x, i, j) {
     )
   }
   i <- character_index(i, x@id)
-  z <- data2shape(slice_styles(x@tibble, i), S7::S7_class(x))
+  z <- data2shape(slice_styles(x@tibble, i), rebuild_class(x))
   z@label <- na2zero(x@label[i])
   z
 }
@@ -571,7 +587,7 @@ S7::method(unique, shape) <- function(x, incomparables = FALSE, ...) {
   u <- ud
   u$label <- NULL
 
-  u <- data2shape(u, S7::S7_class(x))
+  u <- data2shape(u, rebuild_class(x))
 
   if ("label" %in% colnames(ud)) {
     if (all(purrr::map_lgl(ud$label, S7::S7_inherits, class = ob_label))) {
@@ -587,9 +603,8 @@ S7::method(unique, shape) <- function(x, incomparables = FALSE, ...) {
 #' Rows of `@tibble` are compared whole, by hash, so that list columns holding
 #' S7 objects (a polygon's points, a label's center) are compared by value and
 #' shapes that differ in any property are kept. Used by the `unique()`
-#' methods of the classes that
-#' have their own `[` (not `shape`'s, which rebuilds the object from a table
-#' without its label text and points).
+#' methods of the classes whose tables hold such columns, which `shape`'s
+#' method does not compare by value.
 #' @param x a shape
 #' @keywords internal
 #' @noRd

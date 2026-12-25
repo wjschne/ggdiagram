@@ -578,22 +578,6 @@ S7::method(str, ob_cloud) <- function(
   str_properties(object, omit = omit, nest.lev = nest.lev)
 }
 
-S7::method(`[`, ob_cloud) <- function(x, i, j) {
-  if (nargs() > 2) {
-    i <- grid_index(
-      x,
-      if (!missing(i)) i,
-      if (!missing(j)) j,
-      call = rlang::caller_env()
-    )
-  }
-  i <- character_index(i, x@id)
-  z <- slice_styles(x@tibble, i) |>
-    data2shape(ob_cloud)
-  z@label <- na2zero(x@label[i])
-  z
-}
-
 # Arrays of clouds ----
 
 S7::method(ob_array, ob_cloud) <- function(

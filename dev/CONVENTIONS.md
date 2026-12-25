@@ -39,7 +39,7 @@ For a new shape (or a new preset of an existing one):
 - [ ] Properties built from a `<prefix>_props` list with primary, extra (if any), styles, derived, funs, and info parts ([CLASS-2](#classes))
 - [ ] Constructor arguments in the standard order, with empty style defaults ([ARG](#arguments))
 - [ ] Vectorized: one object holds many shapes ([CLASS-5](#classes))
-- [ ] Methods: `str`, `get_tibble`, `get_tibble_defaults`, `[`, `as.geom` (or a `@geom` that calls it), and `place`, `connect`, `ob_array`, `rotate`, `rescale`, and `reflect` where they make sense ([CLASS-6](#classes))
+- [ ] Methods: `str`, `get_tibble`, `get_tibble_defaults`, `[` (only if `shape`'s will not do), `as.geom` (or a `@geom` that calls it), and `place`, `connect`, `ob_array`, `rotate`, `rescale`, and `reflect` where they make sense ([CLASS-6](#classes))
 - [ ] Help page: every argument and every property documented, examples that run ([DOC](#documentation))
 - [ ] Listed in `_pkgdown.yml` and, if it is a new kind of shape, in an article ([DOC-5](#documentation))
 - [ ] Placed under a descriptive heading in its file ([CODE-4](#code))
@@ -62,9 +62,10 @@ ellipses, rectangles, regular polygons, Reuleaux polygons, stars). Every
 class that holds shapes, one row each, inherits `shape` (directly or through
 `xy` and `centerpoint`), including polygons, paths, Bézier curves, and
 labels, which have no center to inherit from; `length()` and `names<-` then
-work for all of them. A class whose `[` cannot rebuild it from its table
-(`ob_polygon`, `ob_path`, `ob_bezier`, `ob_label`) defines its own `[` and
-`unique()`. A shape
+work for all of them. A class defines its own `[` only when `shape`'s, which
+rebuilds the object from its table, would lose something (e.g., an arc's
+`type`), and its own `unique()` only when its table holds objects
+(`ob_polygon`, `ob_path`, `ob_bezier`, `ob_label`). A shape
 with a center inherits from `centerpoint`, so that it gets `connect()`,
 `place()`, `rotate()`, `ob_variance()`, and `ob_covariance()` without
 methods of its own. Other classes are named `class_<noun>` (e.g.,
@@ -242,8 +243,8 @@ shape uses those geoms), `[`, and
 It also has `place()`, `connect()`, `ob_array()`, `rotate()`, `rescale()`,
 and `reflect()` methods where they make sense, either its own or inherited
 (CLASS-1).
-A shape with an `ob_array()` method has a `[` method of the form
-`function(x, i, j)` that, when given two indices (`nargs() > 2`), turns
+A shape with an `ob_array()` method has a `[` method (`shape`'s, or its own,
+CLASS-1) of the form `function(x, i, j)` that, when given two indices (`nargs() > 2`), turns
 them into positions with `grid_index()`, so that grids made with
 `ob_array(k = c(rows, columns))` (whose cells have ids `"r{i}c{j}"`) can be
 indexed as `x[i, j]`.
@@ -782,5 +783,7 @@ Found and resolved on 2026-12-21, in the release review of the functions exporte
 Resolved on 2026-12-22: 33 (DOC-6: the help pages of `reflect()`, `rotate()`, `rescale()`, `nudge()`, `place()`, and `connect()` now list their classes, with the new `generic_classes()`, recorded under DOC-6), and 34 (TEST-5: a snapshot of shadows was added; vdiffr's SVG engine does not draw patterns, which is recorded as an exception under TEST-5).
 
 Resolved on 2026-12-22, later: 35 (ARG-2c: six older shapes have no outline when `color` is not set; accepted as an exception, recorded under ARG-2c).
+
+Found and resolved on 2026-12-25: 36 (ARG-2b: `[` of `ob_rectangle` did not slice with `slice_styles()`, so a rectangle with no border, bound to a red one and sliced out, had the color `"transparent"` rather than `NA`).
 
 Open: none.

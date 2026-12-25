@@ -825,6 +825,8 @@ S7::method(`==`, list(ob_rectangle, ob_rectangle)) <- function(e1, e2) {
     (e1@angle == e2@angle)
 } # nocov end
 
+# Not `shape`'s method, which fails when nothing is selected and the
+# rectangles have a `vertex_radius` in units or for each corner
 S7::method(`[`, ob_rectangle) <- function(x, i, j) {
   if (nargs() > 2) {
     i <- grid_index(
@@ -854,7 +856,7 @@ S7::method(`[`, ob_rectangle) <- function(x, i, j) {
   ) |>
     get_non_empty_tibble()
 
-  d <- d[i, ]
+  d <- slice_styles(d, i)
   z <- data2shape(d, ob_rectangle)
 
   z@label <- na2zero(x@label[i])

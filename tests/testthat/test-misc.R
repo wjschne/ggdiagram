@@ -1052,3 +1052,55 @@ test_that("unique() drops repeated shapes and keeps different ones", {
   # one shape is returned as it is
   expect_equal(unique(ob_label("a"))@label, "a")
 })
+
+test_that("closed shapes are chosen by position, id, or place in a grid", {
+  shapes <- list(
+    ob_circle, ob_ellipse, ob_rectangle, ob_ngon, ob_intercept, ob_reuleaux,
+    ob_star, ob_trapezoid, ob_block_arrow, ob_cylinder, ob_cloud, ob_callout
+  )
+  for (shape in shapes) {
+    x <- shape(
+      ob_point(c(0, 3, 6), 0),
+      fill = c("red", "green", "blue"),
+      label = c("A", "B", "C"),
+      id = c("a", "b", "c")
+    )
+    same <- list(x[c(3, 1)], x[c("c", "a")], x[c(TRUE, FALSE, TRUE)][2:1])
+    for (y in same) {
+      expect_identical(S7::S7_class(y), S7::S7_class(x))
+      expect_equal(y@center@x, c(6, 0))
+      expect_equal(y@fill, c("blue", "red"))
+      expect_equal(y@id, c("c", "a"))
+      expect_equal(y@label@label, c("C", "A"))
+      expect_equal(y@label@center@x, c(6, 0))
+    }
+    expect_error(x["d"], "no objects")
+    g <- ob_array(shape(), k = c(2, 3))
+    expect_equal(g[2, 3]@id, "r2c3")
+    expect_equal(g[1, ]@id, c("r1c1", "r1c2", "r1c3"))
+  }
+  polygons <- ob_polygon(
+    list(ob_point(c(0, 1, 1), c(0, 0, 1)), ob_point(c(3, 4, 4), c(0, 0, 1))),
+    label = c("A", "B"),
+    id = c("a", "b")
+  )
+  expect_equal(polygons["b"]@label@label, "B")
+  expect_equal(polygons["b"]@p[[1]]@x, c(3, 4, 4))
+})
+
+test_that("a rectangle with no border has none when sliced, as other shapes do (ARG-2b)", {
+  for (shape in list(ob_circle, ob_ellipse, ob_rectangle, ob_ngon)) {
+    x <- bind(c(shape(color = NA), shape(color = "red")))
+    expect_identical(x[1]@color, NA_character_)
+    expect_identical(x[2]@color, "red")
+  }
+})
+
+test_that("shapes of a class derived from ggdiagram's keep their size when chosen", {
+  kid <- S7::new_class("kid", ob_circle)
+  x <- kid(center = ob_point(c(0, 5), 0), radius = c(2, 3))
+  expect_equal(x[2]@radius, 3)
+  expect_equal(x[2]@center@x, 5)
+  expect_equal(unique(x)@radius, c(2, 3))
+  expect_identical(S7::S7_class(ob_circle()[1]), ob_circle)
+})

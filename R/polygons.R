@@ -391,22 +391,6 @@ S7::method(unique, ob_polygon) <- function(x, incomparables = FALSE, ...) {
   unique_shapes(x)
 }
 
-S7::method(`[`, ob_polygon) <- function(x, i, j) {
-  if (nargs() > 2) {
-    i <- grid_index(
-      x,
-      if (!missing(i)) i,
-      if (!missing(j)) j,
-      call = rlang::caller_env()
-    )
-  }
-  i <- character_index(i, x@id)
-  z <- data2shape(slice_styles(x@tibble, i), ob_polygon)
-  z@label <- na2zero(x@label[i])
-  z
-}
-
-
 #' Where a ray from the center of one polygon leaves it for the last time
 #'
 #' The center of a polygon that is not convex can be outside of it, where a
@@ -1117,23 +1101,6 @@ S7::method(str, ob_ngon) <- function(
   str_properties(object, omit = omit, nest.lev = nest.lev)
 }
 
-S7::method(`[`, ob_ngon) <- function(x, i, j) {
-  if (nargs() > 2) {
-    i <- grid_index(
-      x,
-      if (!missing(i)) i,
-      if (!missing(j)) j,
-      call = rlang::caller_env()
-    )
-  }
-  i <- character_index(i, x@id)
-  z <- slice_styles(x@tibble, i) |>
-    data2shape(ob_ngon)
-  z@label <- na2zero(x@label[i])
-  z
-}
-
-
 # ob_intercept ----
 #' ob_intercept
 #'
@@ -1324,22 +1291,6 @@ S7::method(get_tibble, ob_intercept) <- function(x) {
   d$n <- 3L
   d$angle <- 90
   ngon_tibble_points(d)
-}
-
-S7::method(`[`, ob_intercept) <- function(x, i, j) {
-  if (nargs() > 2) {
-    i <- grid_index(
-      x,
-      if (!missing(i)) i,
-      if (!missing(j)) j,
-      call = rlang::caller_env()
-    )
-  }
-  i <- character_index(i, x@id)
-  z <- slice_styles(x@tibble, i) |>
-    data2shape(ob_intercept)
-  z@label <- na2zero(x@label[i])
-  z
 }
 
 # ob_reuleaux ----

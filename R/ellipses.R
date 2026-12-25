@@ -571,27 +571,6 @@ S7::method(get_tibble_defaults, ob_ellipse) <- function(x) {
   )
 }
 
-S7::method(`[`, ob_ellipse) <- function(x, i, j) {
-  if (nargs() > 2) {
-    i <- grid_index(
-      x,
-      if (!missing(i)) i,
-      if (!missing(j)) j,
-      call = rlang::caller_env()
-    )
-  }
-  i <- character_index(i, x@id)
-  d <- slice_styles(x@tibble, i)
-
-  z <- data2shape(d, ob_ellipse)
-  z@label <- na2zero(x@label[i])
-  if (!is.null(d$angle)) {
-    z@angle <- x@angle[i]
-  }
-  z
-}
-
-
 # Placing ----
 S7::method(place, list(ob_line, ob_ellipse)) <- function(
   x,

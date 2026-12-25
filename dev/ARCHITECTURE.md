@@ -92,10 +92,13 @@ Not has_style:       ob_group, ob_shape_list (a list), ob_path_diagram, ob_graph
   `as.geom()` method (`style.R`) is the default; most shapes call it with
   `S7::super(x, has_style)` and add a label layer.
 - **`shape`** gives `[` by position or `id`, `unique()`, and `length()`. Its
-  `[` and `unique()` rebuild an object from `@tibble` with `data2shape()`.
-  Classes that cannot be rebuilt that way (a polygon's points, a label's
-  text and center) define their own `[` and `unique()`; `unique_shapes()`
-  (`a_early.R`) is the shared `unique()` for them.
+  `[` and `unique()` rebuild an object from `@tibble` with `data2shape()`
+  (and `rebuild_class()`, for a class that a user derives from one of ours).
+  Closed shapes use that `[`, except `ob_rectangle`, which differs only
+  when nothing is selected (see `dev/priorities.md`). Lines, segments,
+  arcs, curves, braces, and labels have their own. `ob_polygon`, `ob_path`, `ob_bezier`,
+  and `ob_label`, whose tables hold objects that `shape`'s `unique()` does
+  not compare by value, use `unique_shapes()` (`a_early.R`) instead.
 - **`centerpoint`** is what lets a new shape with a center get `connect()`,
   `place()`, and `ob_variance()` with no methods of its own (CLASS-1). It
   stores `@center` and `@label`.
@@ -117,8 +120,8 @@ Not has_style:       ob_group, ob_shape_list (a list), ob_path_diagram, ob_graph
    getter that builds the table; `info$aesthetics` is the
    `class_aesthetics_list` that says how to draw it.
 3. The class, with a hand-written constructor.
-4. Methods: `str`, `get_tibble`, `get_tibble_defaults`, `[`, `ob_array`, and
-   the verbs it takes part in (CLASS-6).
+4. Methods: `str`, `get_tibble`, `get_tibble_defaults`, `ob_array`, and the
+   verbs it takes part in (CLASS-6). `[` comes from `shape`.
 
 Function properties (`@point_at`, `@tangent_at`, `@arc`) are getters that
 return closures (CLASS-4), so the object does not store them.
@@ -380,6 +383,17 @@ method or a coord finish it once the device is known. When something
   `the$arrowhead_length`, changed with `set_default_arrowhead()` and
   `set_default_arrowhead_length()`. Options are named `ggdiagram.<name>`
   (CODE-5). `.ggd_cache` holds private caches.
+- **State that lasts for one call** is in environments too, so that functions
+  deep in a call can see it:
+
+  | Environment | Set by | Holds |
+  |---|---|---|
+  | `path_node_cache`, `path_defer` | `path_build.R` | The bare nodes, and the connectors still to rebuild, while a path diagram is rebuilt |
+  | `path_known` | `path_groups.R` | The diagram parts are chosen from while each group is changed |
+  | `path_riding` | `multilevel.R` | Whether nodes are being moved by the package rather than by hand |
+  | `the$page_view`, `the$page_view_building` | `page_view()` (`connect.R`) | The last plot asked about and its view (kept after the call) |
+  | `the$short_arrows`, `label_overflow` | drawing; read by `check_diagram()` | Arrows and label text that did not fit |
+  | `label_sizes_kept` | `labels.R` | The latest measured label sizes (kept after the call) |
 - **`zzz.R`** does three things at install or load time, all to keep objects
   small and fast, none changing behavior: `strip_class_srcrefs()` and
   `force_srcfile_bindings()` stop saved objects from carrying the package
@@ -415,7 +429,8 @@ functions that rely on what changed; the others do not.
   theme (`from_theme()`), which `label_boxes_mm()` works around.
 - **ggforce.** `GeomShape$draw_panel(expand, radius)` and `shapeGrob()`'s
   reading of a plain radius (the cause of the 2026-12 `vertex_radius` bug);
-  `GeomCircle` and `GeomEllipse`.
+  `GeomCircle`, whose defaults ellipses use too (ggforce exports no
+  `GeomEllipse`).
 - **ggarrow.** The `arrow_path` grob class, which `mark_lines()` and
   `wave_lines()` retag; its fields (`id_rle`, `shaft_width`, `resect`, ...);
   how much of a line an arrowhead takes, which `ornament_setback()` works
@@ -437,29 +452,40 @@ functions that rely on what changed; the others do not.
 Recorded so a change does not make it worse; roughly in order of payoff.
 Items about rules go in CONVENTIONS' open-inconsistencies table instead.
 
-1. **`shape`'s `[` and `unique()` are written for shapes that a table can
-   rebuild.** `ob_polygon`, `ob_path`, `ob_bezier`, and `ob_label` inherit
-   `shape` (since 2026-12, for `length()` and `names<-`) but override both
-   methods, so a method added to `shape` that rebuilds from `@tibble` would
-   misbehave for them. Add such a method to the four classes too, or make
-   `data2shape()` handle them.
-2. **`labels.R` and `graph.R` (about 2,300 lines each) are one file each.**
-   Both have section headings to split along (CODE-4). `helpers.R` and
-   `path_diagram.R` were split that way on 2026-12-25, with no change to any
-   function. After the split, the path-diagram files depend on each other
-   only at call time, except that `path_place.R` registers methods on
-   `ob_path_diagram`, so it loads after `path_diagram.R` (see `Collate`).
-3. **`ggdiagram()` mutates global geom defaults** (see
-   [From object to picture](#from-object-to-picture)); there is no way to
-   scope them to one plot.
-4. **Recipes are re-evaluated by `path_geometry()` and `graph_redraw()`.**
-   Path diagrams and graphs each keep their own recipe format and rebuild
-   logic, with overlapping restyle/omit vocabularies; a change to one often
-   needs the same change in the other.
+1. **`shape` has two ways to find duplicates.** Its own `unique()` compares
+   rows without looking into list columns, so `ob_polygon`, `ob_path`,
+   `ob_bezier`, and `ob_label` each have a method that calls
+   `unique_shapes()` instead. `unique_shapes()` gave the same results as
+   `unique()` for every class with a label (checked 2026-12-25), so it could
+   be `shape`'s one method, in place of those four.
+2. **`ggdiagram()` changes the geom defaults of the session** (see
+   [From object to picture](#from-object-to-picture)). They are read when a
+   plot is built, so a second call also changes diagrams already made: after
+   `ggdiagram(linewidth = 5)`, an earlier diagram's lines and circles went
+   from 0.5 to 5 and its label text changed size, as did ordinary ggplots'
+   lines and points. Scoping them to one plot changes what users see, so it
+   needs a decision (NEWS-4).
+3. **Path diagrams and graphs each have their own recipes.**
+   `path_geometry()` and `path_rebuild()` do for one what `graph_redraw()`
+   does for the other, and `restyle()` and `omit()` branch to
+   `graph_restyle()` and `graph_omit()`, so a change to one often needs the
+   same change in the other. They are partly joined already: `graph.R` calls
+   nine helpers of the path-diagram files (e.g., `path_ranks()`,
+   `path_bind()`, `path_set_label_props()`), whose names do not say that they
+   are shared. Those are the start of a common layer.
+4. **Some state is passed through environments rather than arguments.** See
+   [Shared state](#shared-state-and-install-time-machinery). A function that
+   reads one gives a different answer inside the call that set it, which its
+   arguments do not show. Most are reset with `on.exit()`. Do not add one
+   where an argument would do.
 5. **Draw-time grob surgery** (marks, waves, shades, label boxes) depends on
-   the shape of ggarrow's and geomtextpath's grobs (see the dependency list).
-   Each has a test by value, and what they rely on has canary tests (TEST-6),
-   so a change is noticed, but the reliance remains.
+   the shape of other packages' grobs (see the dependency list). What it
+   relies on in ggarrow and geomtextpath has canary tests (TEST-6), so a
+   change is noticed. ggforce, gridtext, and ggtext have none, though
+   ggforce's reading of `radius` caused the `vertex_radius` bug.
+6. **`labels.R` and `graph.R` (about 2,300 lines each) are one file each.**
+   Both have section headings to split along (CODE-4), as `helpers.R` and
+   `path_diagram.R` were on 2026-12-25.
 
 ## Testing
 
