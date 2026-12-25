@@ -606,7 +606,7 @@ test_that("align_labels() stacks crossing labels of different factors", {
   # each factor's labels at one height of their own, i's nearer the factors
   expect_length(yi, 1)
   expect_length(ys, 1)
-  expect_gt(yi - ys, 1.45 * path_label_em)
+  expect_gt(yi - ys, 1.45 * diagram_label_em)
   # centered on where they would all have been
   mids <- vapply(unbind(dg@paths), \(o) o@midpoint(0.5)@y, numeric(1))
   expect_equal((yi + ys) / 2, mean(mids), tolerance = 1e-6)
@@ -632,7 +632,7 @@ test_that("align_labels() groups paths by the layers they join", {
   fit <- lavaan::sem(m, data = lavaan::PoliticalDemocracy)
   before <- ob_path_diagram(fit, align_loadings = FALSE)
   dg <- align_labels(before)
-  pp <- ggdiagram:::path_objects(dg@paths)
+  pp <- ggdiagram:::part_objects(dg@paths)
   ids <- vapply(pp, \(o) o@id, character(1))
   y <- vapply(pp, \(o) o@label@center@y, numeric(1))
   ld <- grepl("=~", ids)
@@ -640,7 +640,7 @@ test_that("align_labels() groups paths by the layers they join", {
   # regressions within the row of factors cross the axis and keep their
   # labels, the arc over dem60 included, without a warning
   y0 <- vapply(
-    ggdiagram:::path_objects(before@paths),
+    ggdiagram:::part_objects(before@paths),
     \(o) o@label@center@y,
     numeric(1)
   )
@@ -650,13 +650,13 @@ test_that("align_labels() groups paths by the layers they join", {
   p <- ob_path_diagram(lavaan::sem("x4 ~ x1 + x2\nx7 ~ x4 + x1", data = hs), align_loadings = FALSE)
   al <- align_labels(p, position = 0.3)
   # x7 ~ x1 arcs around x4, so the paths are a list of segments and an arc
-  objs <- ggdiagram:::path_objects(al@paths)
+  objs <- ggdiagram:::part_objects(al@paths)
   x <- stats::setNames(
     vapply(objs, \(o) o@label@center@x, numeric(1)),
     vapply(objs, \(o) o@id, character(1))
   )
   expect_equal(x[["x4 ~ x1"]], x[["x4 ~ x2"]])
-  p_objs <- ggdiagram:::path_objects(p@paths)
+  p_objs <- ggdiagram:::part_objects(p@paths)
   mids <- vapply(p_objs, \(o) o@midpoint(0.3)@x, numeric(1))
   names(mids) <- vapply(p_objs, \(o) o@id, character(1))
   expect_equal(x[["x4 ~ x1"]], mean(mids[c("x4 ~ x1", "x4 ~ x2")]))
@@ -669,7 +669,7 @@ test_that("align_labels() keeps labels on curved paths", {
   dg <- ob_path_diagram(two_factor, align_loadings = FALSE) |>
     restyle("visual =~ x1", arc_bend = 0.3)
   al <- align_labels(dg, "loadings")
-  pp <- ggdiagram:::path_objects(al@paths)
+  pp <- ggdiagram:::part_objects(al@paths)
   y <- vapply(pp, \(o) o@label@center@y, numeric(1))
   expect_equal(y, rep(y[2], 6))
   arc <- pp[[1]]
@@ -1282,7 +1282,7 @@ test_that("a path that would cross a variable bends around it", {
   expect_false(is.null(bend))
   # away from x4's variance (south): x1 -> x7 runs east, so north is left
   expect_lt(bend, 0)
-  p <- path_objects(dg@paths)
+  p <- part_objects(dg@paths)
   arc <- p[[match("x7 ~ x1", vapply(p, \(o) o@id, character(1)))]]
   expect_s7_class(arc, ob_arc)
   x4 <- dg@observed["x4"]
@@ -1307,11 +1307,11 @@ test_that("covariances use sides without variances", {
 })
 
 test_that("label sizes are estimated from their characters", {
-  sz <- path_text_size(c(".77", "0.55***", ""), em = 1)
+  sz <- label_size_estimate(c(".77", "0.55***", ""), em = 1)
   expect_equal(sz$width, c(0.278 + 2 * 0.556, 3 * 0.556 + 0.278 + 3 * 0.389, 0) + c(0.25, 0.25, 0))
   expect_equal(sz$height, c(1.45, 1.45, 0))
   # tags are not counted
-  expect_equal(path_text_size("<i>a</i>", em = 1)$width, path_text_size("a", em = 1)$width)
+  expect_equal(label_size_estimate("<i>a</i>", em = 1)$width, label_size_estimate("a", em = 1)$width)
 })
 
 test_that("wide loading labels move toward the indicators and widen the layer", {
@@ -1352,7 +1352,7 @@ test_that("intercepts written in the syntax are drawn as triangles", {
   expect_equal(dg@intercepts@label@label, "1")
   expect_equal(dg@intercepts@fill, "white")
   expect_true("y ~1" %in% names(dg@recipes))
-  p <- path_objects(dg@paths)
+  p <- part_objects(dg@paths)
   ids <- vapply(p, \(o) o@id, character(1))
   path <- p[[match("y ~1", ids)]]
   expect_equal(path@label@label, "2.00")
@@ -1400,7 +1400,7 @@ test_that("intercepts of growth models are drawn from a fit", {
   expect_lt(tri["1_i"]@center@x, lat["i"]@center@x)
   expect_gt(tri["1_s"]@center@x, lat["s"]@center@x)
   est <- lavaan::parameterEstimates(fit)
-  lb <- vapply(path_objects(dg@paths), \(o) if (o@id == "i ~1") o@label@label else NA_character_, character(1))
+  lb <- vapply(part_objects(dg@paths), \(o) if (o@id == "i ~1") o@label@label else NA_character_, character(1))
   expect_equal(
     stats::na.omit(lb)[[1]],
     scales::number(est$est[est$lhs == "i" & est$op == "~1"], accuracy = 0.01)
@@ -1425,9 +1425,9 @@ test_that("layers with intercepts beside variances are spaced for them", {
 test_that("intercepts are restyled, omitted, and moved with their variables", {
   skip_on_cran()
   dg <- ob_path_diagram("y ~ .4*x\ny ~ 2*1\nx ~ 1")
-  ids <- \(o) vapply(path_objects(o@paths), \(p) p@id, character(1))
+  ids <- \(o) vapply(part_objects(o@paths), \(p) p@id, character(1))
   colors <- \(o) stats::setNames(
-    vapply(path_objects(o@paths), \(p) p@color, character(1)),
+    vapply(part_objects(o@paths), \(p) p@color, character(1)),
     ids(o)
   )
   # the keyword chooses every intercept
@@ -1444,11 +1444,11 @@ test_that("intercepts are restyled, omitted, and moved with their variables", {
   tri <- m@intercepts["1_y"]
   expect_equal(m@outward$y, 270)
   expect_lt(tri@center@y, y@center@y)
-  path <- path_objects(m@paths)[[match("y ~1", ids(m))]]
+  path <- part_objects(m@paths)[[match("y ~1", ids(m))]]
   expect_equal(path@p1@x, tri@center@x, tolerance = 1)
   # anchors work for intercepts
   a <- restyle(dg, "y ~1", to = "north")
-  path <- path_objects(a@paths)[[match("y ~1", ids(a))]]
+  path <- part_objects(a@paths)[[match("y ~1", ids(a))]]
   expect_equal(path@p2, dg@observed["y"]@north)
 })
 
@@ -1471,7 +1471,7 @@ test_that("unstandardized labels show fixed values as written and estimates with
   "
   fit <- lavaan::growth(model, data = lavaan::Demo.growth)
   labels_by_id <- function(dg) {
-    p <- path_objects(dg@paths)
+    p <- part_objects(dg@paths)
     stats::setNames(
       vapply(p, \(o) if (S7::S7_inherits(o@label, ob_label)) o@label@label else "", character(1)),
       vapply(p, \(o) o@id, character(1))
@@ -1595,8 +1595,8 @@ test_that("place() moves several variables at once", {
   all <- place(dg, c("i", "s", "a"), from = boxes, where = "above", sep = 6.5)
   # the same diagram as moving them one at a time
   expect_equal(all@layout, one@layout)
-  expect_equal(path_objects(all@paths), path_objects(one@paths))
-  expect_equal(path_objects(all@covariances), path_objects(one@covariances))
+  expect_equal(part_objects(all@paths), part_objects(one@paths))
+  expect_equal(part_objects(all@covariances), part_objects(one@covariances))
   # where and sep for each, and names in from
   f <- ob_path_diagram("F =~ x1 + x2 + x3")
   d <- place(f, c("x1", "x3"), from = "F", where = c("left", "right"), sep = 2)
@@ -1663,7 +1663,7 @@ test_that("restyle() styles labels with label keywords", {
 test_that("restyle() gives each chosen part its own gradient from a list", {
   skip_on_cran()
   dg <- ob_path_diagram("i =~ r_0 + r_1\ns =~ r_0 + r_1\na =~ r_0 + r_1\ni ~~ s + a\ns ~~ a")
-  grad_of <- \(d) lapply(path_objects(d@covariances), \(o) unlist(o@gradient))
+  grad_of <- \(d) lapply(part_objects(d@covariances), \(o) unlist(o@gradient))
   d <- restyle(dg, "covariances", gradient = list(c("red", "gold"), c("red", "blue"), c("gold", "blue")))
   expect_equal(grad_of(d), list(c("red", "gold"), c("red", "blue"), c("gold", "blue")))
   # elements wrapped in lists too
@@ -2419,7 +2419,7 @@ test_that("restyle_each() and styles work when some paths are arcs", {
   each <- restyle_each(dg, "paths", color = "red")
   styled <- restyle(dg, "paths", style = ob_style(color = "red"))
   for (d in list(each, styled)) {
-    colors <- unlist(lapply(path_objects(d@paths), \(o) o@color))
+    colors <- unlist(lapply(part_objects(d@paths), \(o) o@color))
     expect_true(all(colors == "red"))
   }
 })

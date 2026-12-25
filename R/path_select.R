@@ -327,7 +327,7 @@ path_selector_mask <- function(x) {
       beside <- if (isFALSE(residual)) character(0) else x[x %in% error_lab]
       c(
         names(recipes)[role == "variance" & to %in% x & keep],
-        if (length(beside) > 0) paste0(beside, path_one_label)
+        if (length(beside) > 0) paste0(beside, one_label_mark)
       )
     },
     errors_of = function(x = NULL) {
@@ -364,8 +364,8 @@ path_selector_mask <- function(x) {
         return(character(0))
       }
       # ids that are labels already (e.g., from variances_of(errors_of()))
-      is_label <- endsWith(x, path_one_label)
-      x[!is_label] <- paste0(x[!is_label], path_one_label)
+      is_label <- endsWith(x, one_label_mark)
+      x[!is_label] <- paste0(x[!is_label], one_label_mark)
       x
     }
   )
@@ -554,10 +554,10 @@ path_restyle_ids <- function(
   }
   # the label of one part: its id, then " label" (e.g., "F =~ a label")
   one_label <- function(i) {
-    if (!(nodes || omitting) || !endsWith(i, path_one_label)) {
+    if (!(nodes || omitting) || !endsWith(i, one_label_mark)) {
       return(i)
     }
-    part <- substr(i, 1, nchar(i) - nchar(path_one_label))
+    part <- substr(i, 1, nchar(i) - nchar(one_label_mark))
     if (part %in% error_lab) {
       paste0(path_error_label_mark, part)
     } else if (nodes && part %in% c(names(recipes), all_nodes)) {
@@ -596,7 +596,7 @@ path_restyle_ids <- function(
       c(
         "{.arg id} has {cli::qty(length(unknown))} {?an id/ids} the diagram does not have: {.val {unknown}}.",
         i = if (nodes) {
-          "Paths, variances, and covariances have ids in lavaan syntax (e.g., {.val {names(recipes)[1]}}), and variables have their names (e.g., {.val {unlist(node_ids)[1]}}); the label of one is chosen with its id and {.val {path_one_label}} (e.g., {.val {paste0(names(recipes)[1], path_one_label)}}); keywords are {.val {names(keywords)}}."
+          "Paths, variances, and covariances have ids in lavaan syntax (e.g., {.val {names(recipes)[1]}}), and variables have their names (e.g., {.val {unlist(node_ids)[1]}}); the label of one is chosen with its id and {.val {one_label_mark}} (e.g., {.val {paste0(names(recipes)[1], one_label_mark)}}); keywords are {.val {names(keywords)}}."
         } else {
           "Its ids are in lavaan syntax (e.g., {.val {names(recipes)[1]}}); keywords are {.val {names(keywords)}}."
         }

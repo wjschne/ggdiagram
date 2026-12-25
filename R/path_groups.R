@@ -173,7 +173,7 @@ path_shared_text <- function(shared, label) {
   if (shared$combined) {
     return(path_join_text(text))
   }
-  width <- matrix(path_text_size(c(text))$width, nrow(text))
+  width <- matrix(label_size_estimate(c(text))$width, nrow(text))
   text[cbind(seq_len(nrow(text)), max.col(width, ties.method = "first"))]
 }
 
@@ -204,7 +204,7 @@ path_label_text <- function(x) {
   }
   out <- vapply(x@recipes, \(r) text(r$args$label), character(1))
   names(out) <- paste0(path_label_mark, names(x@recipes), recycle0 = TRUE)
-  errors <- path_objects(x@errors)
+  errors <- part_objects(x@errors)
   inside <- vapply(errors, \(e) text(e@label), character(1))
   names(inside) <- paste0(path_label_mark, vapply(errors, \(e) e@id, character(1)), recycle0 = TRUE)
   beside <- x@error_text
@@ -256,7 +256,7 @@ path_prune <- function(x, table, present) {
   vars <- setdiff(x@layout$id, union(vars, unlist(strsplit(vars, ":", fixed = TRUE))))
   if (length(vars) > 0) {
     for (part in c("observed", "latent")) {
-      S7::prop(x, part) <- path_bind(Filter(\(o) !(o@id %in% vars), path_objects(S7::prop(x, part))))
+      S7::prop(x, part) <- bind_or_null(Filter(\(o) !(o@id %in% vars), part_objects(S7::prop(x, part))))
     }
     x@layout <- x@layout[!(x@layout$id %in% vars), ]
     x@corner_labels <- path_corner_labels(x)
@@ -368,7 +368,7 @@ path_present_settings <- function(settings, chosen) {
 #' @noRd
 path_pass_on <- function(x, part, old, value) {
   index <- function(o) {
-    o <- path_objects(o)
+    o <- part_objects(o)
     stats::setNames(o, vapply(o, \(i) as.character(i@id), character(1)))
   }
   old <- index(old)
@@ -400,7 +400,7 @@ path_pass_on <- function(x, part, old, value) {
         here[[i]]@label <- labels[[3]]
       }
     }
-    S7::prop(d, part) <- path_bind(unname(here))
+    S7::prop(d, part) <- bind_or_null(unname(here))
     d
   })
   x

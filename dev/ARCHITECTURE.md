@@ -61,10 +61,10 @@ by role, bottom to top.
 | Closed shapes | `circles.R`, `ellipses.R`, `rectangles.R`, `polygons.R` (also `ob_ngon`, `ob_reuleaux`, `ob_intercept`), `star.R`, `trapezoid.R`, `block_arrow.R`, `cylinder.R`, `cloud.R`, `callout.R`, `sem.R` | Shapes with an area; `sem.R` is three `redefault()` presets |
 | Verbs | `connect.R`, `intersections.R`, `inside.R`, `distances.R`, `rotate.R`, `rescale.R`, `reflect.R`, `stretch.R`, `equations.R` | Functions of shapes that return other objects or numbers |
 | Assemblies | `group.R`, `parts.R`, `outline.R` | Several objects that behave as one |
-| Diagram builders | `path_diagram.R` (the class and constructor) with `path_layout.R`, `path_build.R`, `path_restyle.R`, `path_select.R`, `path_place.R`, `path_align.R`, and its satellites (`residual_style.R`, `moderators.R`, `path_groups.R`, `path_loops.R`, `multilevel.R`, `variance_shares.R`), `graph.R` | Whole diagrams built from a lavaan model or an edge list |
+| Diagram builders | `path_diagram.R` (the class and constructor) with `path_layout.R`, `path_build.R`, `path_restyle.R`, `path_select.R`, `path_place.R`, `path_align.R`, and its satellites (`residual_style.R`, `moderators.R`, `path_groups.R`, `path_loops.R`, `multilevel.R`, `variance_shares.R`); `graph.R` (the class) with `graph_layout.R`, `graph_dag.R`, `graph_routes.R`, `graph_self_loops.R`, `graph_build.R`, and `graph_restyle.R`; `diagram_helpers.R` (what both share) | Whole diagrams built from a lavaan model or an edge list |
 | Tools | `check_diagram.R`, `data_plots.R`, `zzz.R` | Checking a drawn plot, objects on data plots, install-time slimming |
 
-`R/labels.R` and `R/graph.R` (about 2,300 lines each) are the large files; see
+`R/labels.R` (about 2,400 lines) is the large file; see
 [Structural debt](#structural-debt). `R/helpers.R` (about 800 lines) holds
 what every file uses: named positions, argument and style
 handling, geom defaults, fast tibbles, and the `NA` rules of styles.
@@ -338,7 +338,7 @@ lavaan fit │ syntax │ parameter table
    │ path_partable()                 one table of parameters
    ▼
 path_layout()                        rank (layer) and order of each variable, then x, y
-   │   path_ranks(), path_primary_parents(), path_spread()
+   │   node_ranks(), path_primary_parents(), path_spread()
    ▼
 nodes from makers                    observed / latent / error  (ob_observed, ob_latent, ob_error)
    │
@@ -368,12 +368,14 @@ ob_path_diagram                      parts: covariances, variances, paths, error
   models (`multilevel.R`), variance shares (`variance_shares.R`), and how
   residuals are drawn (`residual_style.R`, `class_residual_style`).
 
-### `ob_graph()` (`graph.R`)
+### `ob_graph()` (`graph*.R`)
 
-The same idea for an edge list or a DAG: `graph_layout()` ranks and orders
-nodes, `graph_routes()` finds a path for each arrow that misses the nodes,
-`graph_loop_*()` draws arrows from a node to itself, and `ob_graph` keeps the
-arrows as recipes so they can be redrawn after a move. `restyle()` and
+The same idea for an edge list or a DAG (`graph_dag.R` reads one):
+`graph_layout()` ranks and orders nodes, `graph_routes()` finds a path for
+each arrow that misses the nodes, `graph_label_positions()` keeps their labels
+apart, `graph_loop_*()` draws arrows from a node to itself, and `ob_graph`
+keeps the arrows as recipes so they can be redrawn after a move
+(`graph_redraw()`, in `graph_build.R`). `restyle()` and
 `omit()`, which are defined with `ob_path_diagram`, hand an `ob_graph` to
 `graph_restyle()` and `graph_omit()`.
 
@@ -473,10 +475,12 @@ Items about rules go in CONVENTIONS' open-inconsistencies table instead.
    `path_geometry()` and `path_rebuild()` do for one what `graph_redraw()`
    does for the other, and `restyle()` and `omit()` branch to
    `graph_restyle()` and `graph_omit()`, so a change to one often needs the
-   same change in the other. They are partly joined already: `graph.R` calls
-   nine helpers of the path-diagram files (e.g., `path_ranks()`,
-   `path_bind()`, `path_set_label_props()`), whose names do not say that they
-   are shared. Those are the start of a common layer.
+   same change in the other. What they already share is in
+   `diagram_helpers.R` (ranking nodes, estimating label sizes, setting label
+   properties) and `path_place.R` (moving nodes, for both despite its name).
+   Next: labels that slide along their arrows to keep clear of others, which
+   only graphs have (`graph_label_positions()`). Whether to merge the
+   rebuilding itself is undecided.
 2. **Some state is passed through environments rather than arguments.** See
    [Shared state](#shared-state-and-install-time-machinery). A function that
    reads one gives a different answer inside the call that set it, which its
@@ -487,9 +491,9 @@ Items about rules go in CONVENTIONS' open-inconsistencies table instead.
    relies on in ggarrow and geomtextpath has canary tests (TEST-6), so a
    change is noticed. ggforce, gridtext, and ggtext have none, though
    ggforce's reading of `radius` caused the `vertex_radius` bug.
-4. **`labels.R` and `graph.R` (about 2,300 lines each) are one file each.**
-   Both have section headings to split along (CODE-4), as `helpers.R` and
-   `path_diagram.R` were on 2026-12-25.
+4. **`labels.R` (about 2,400 lines) is one file.** It has section headings
+   to split along (CODE-4), as `helpers.R`, `path_diagram.R`, and `graph.R`
+   were on 2026-12-25.
 
 ## Testing
 

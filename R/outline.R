@@ -198,7 +198,7 @@ outline_chosen <- function(x, quo, call) {
     ids <- graph_select(x, quo, labels = FALSE, call = call)
     return(c(
       lapply(ids$nodes, \(i) x@nodes[i]),
-      Filter(\(o) o@id %in% ids$edges, path_objects(x@edges))
+      Filter(\(o) o@id %in% ids$edges, part_objects(x@edges))
     ))
   }
   ids <- path_select(x, quo, nodes = TRUE, call = call)

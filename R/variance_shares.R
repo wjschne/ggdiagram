@@ -288,7 +288,7 @@ path_node_layers <- function(x, part) {
   if (nrow(shares) == 0) {
     return(list(nodes))
   }
-  each <- path_objects(nodes)
+  each <- part_objects(nodes)
   names(each) <- vapply(each, \(o) o@id, character(1))
   # what is left (the residual) is the node itself
   shares <- shares[
@@ -330,7 +330,7 @@ path_node_layers <- function(x, part) {
 #' @noRd
 path_each_node <- function(nodes, f) {
   if (S7::S7_inherits(nodes, ob_shape_list)) {
-    path_bind(lapply(path_objects(nodes), f))
+    bind_or_null(lapply(part_objects(nodes), f))
   } else {
     f(nodes)
   }

@@ -30,7 +30,7 @@
 #'   (or error nodes) of those between its ends, drawn to the side, fit
 #' @param path_labels `NULL`, or a data frame of the labels of paths:
 #'   `from`, `to`, their estimated `width` and `height` (see
-#'   `path_text_size()`), and optionally their `position` along the visible
+#'   `label_size_estimate()`), and optionally their `position` along the visible
 #'   part of the path, from `from` (0.5 if not given). Neighbors in a layer
 #'   whose paths meet the same variable are spread so that their labels do
 #'   not overlap; if any are, the result has the attribute `widened =
@@ -86,10 +86,10 @@ path_layout <- function(
   edges <- rbind(loadings, regressions)
   # structural order: predictors before outcomes. The variables of a
   # feedback loop are together (see path_loops.R).
-  sr <- path_ranks(vars, regressions, call = call)
-  loop <- path_loops(vars, regressions)
+  sr <- node_ranks(vars, regressions, call = call)
+  loop <- edge_loops(vars, regressions)
   if (length(latents) > 0) {
-    rnk <- path_ranks(vars, loadings, loops = FALSE, call = call)
+    rnk <- node_ranks(vars, loadings, loops = FALSE, call = call)
     indicators <- unique(loadings$from)
     rnk[!(vars %in% c(latents, indicators))] <- 2L
   } else {
@@ -486,40 +486,6 @@ path_variables <- function(pt) {
   unique(v[nzchar(v)])
 }
 
-#' Layer of each variable: 1 for variables with no incoming edges,
-#' otherwise one more than the highest layer among them (the longest path).
-#' The variables of a feedback loop share a layer, one past whatever outside
-#' the loop comes before any of them.
-#' @param loops whether loops are allowed, or an error
-#' @keywords internal
-#' @noRd
-path_ranks <- function(vars, edges, loops = TRUE, call = rlang::caller_env()) {
-  loop <- path_loops(vars, edges)
-  own <- edges$from[edges$from == edges$to]
-  if (length(own) > 0 || (!loops && anyDuplicated(loop) > 0)) {
-    looped <- if (length(own) > 0) own[1] else vars[loop == loop[duplicated(loop)][1]]
-    cli::cli_abort(
-      if (length(own) > 0) {
-        "{.val {looped}} cannot predict itself."
-      } else {
-        "Loadings cannot form a loop: {.val {looped}} load on one another."
-      },
-      call = call
-    )
-  }
-  # a layer for each loop, by its number
-  rank <- integer(0)
-  visit <- function(l) {
-    key <- as.character(l)
-    if (is.na(rank[key])) {
-      from <- setdiff(loop[edges$from[loop[edges$to] == l]], l)
-      rank[key] <<- if (length(from) == 0) 1L else 1L + max(vapply(from, visit, integer(1)))
-    }
-    rank[[key]]
-  }
-  stats::setNames(vapply(loop, visit, integer(1)), vars)
-}
-
 #' The latent variable each indicator loads on most
 #'
 #' Uses the absolute standardized loading (`std.all`), or `est` if there is
@@ -575,13 +541,12 @@ path_spread <- function(wanted, spacing) {
 #' diagram units is not known. A diagram is drawn to fit its figure, so the
 #' wider it is, the larger its text is in diagram units. The text size (an
 #' em) is taken to be `path_label_share` of the diagram's width (its larger
-#' side, laid out without regard to labels), and at least `path_label_em`
+#' side, laid out without regard to labels), and at least `diagram_label_em`
 #' units: 11 points in a figure 7 inches wide, or 16 points in one 10
 #' inches wide, is about 1/45.
 #' Half-sizes of nodes are those of [ob_observed()] and [ob_latent()].
 #' @keywords internal
 #' @noRd
-path_label_em <- 0.45
 path_label_share <- 1 / 45
 path_label_margin <- 0.1
 path_observed_half <- 1
@@ -596,42 +561,3 @@ path_default_error_sep <- 0.75
 # the radius of the default error node, ob_error()
 path_error_radius <- 0.5
 path_latent_half <- sqrt(.5 + sqrt(5) / 2) * sqrt(4 / pi)
-
-#' Estimated width and height of label text, in diagram units, for text
-#' whose size (an em) is `em` units
-#'
-#' Widths of characters are those of Helvetica (Arial), in ems; tags are
-#' dropped. Height is one line. Both include half the padding of the
-#' label.
-#' @keywords internal
-#' @noRd
-path_text_size <- function(x, em = path_label_em) {
-  x <- gsub("<[^>]+>", "", x)
-  w <- vapply(strsplit(x, ""), \(ch) {
-    sum(vapply(ch, \(c) {
-      if (grepl("[0-9]", c)) {
-        0.556
-      } else if (c %in% c(".", ",", ":", ";", " ", "i", "l", "j", "'", "|")) {
-        0.278
-      } else if (c %in% c("-", "(", ")", "[", "]", "f", "t", "r")) {
-        0.333
-      } else if (c == "*") {
-        0.389
-      } else if (c %in% c("\u2212", "+", "=", "<", ">")) {
-        0.584
-      } else if (grepl("[A-Z]", c)) {
-        0.667
-      } else if (c %in% c("m", "w", "M", "W")) {
-        0.833
-      } else {
-        0.556
-      }
-    }, numeric(1)))
-  }, numeric(1))
-  data.frame(
-    # with half the label's padding (a quarter line on each side): the
-    # boxes of neighboring labels may touch, but not their text
-    width = ifelse(nzchar(x), (unname(w) + 0.25) * em, 0),
-    height = ifelse(nzchar(x), 1.45 * em, 0)
-  )
-}

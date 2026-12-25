@@ -641,7 +641,7 @@ ob_path_diagram <- S7::new_class(
     if (isTRUE(shared$combined) && is.null(given_sep$layer) && is.null(given_spacing$layer) && !any(pt$op == "=~")) {
       # paths that run along the text of their labels are longer by as much
       # as the numbers of several groups are wider than one
-      wider <- max(0, path_text_size(room[pt$op == "~"])$width) - path_text_size(".00")$width
+      wider <- max(0, label_size_estimate(room[pt$op == "~"])$width) - label_size_estimate(".00")$width
       layer_sep <- layer_sep + max(0, wider)
       layer_spacing <- layer_spacing + max(0, wider)
     }
@@ -804,7 +804,7 @@ ob_path_diagram <- S7::new_class(
         path_residual_names(with_error, pt, style@name, call = call)
       }
       names(inside) <- with_error
-      err_nodes <- path_bind(purrr::map(self$lhs[has_error], \(v) {
+      err_nodes <- bind_or_null(purrr::map(self$lhs[has_error], \(v) {
         text <- inside[[v]]
         path_put_error(
           if (nzchar(text)) {
@@ -865,7 +865,7 @@ ob_path_diagram <- S7::new_class(
         call = call
       )
       int_est <- path_text(utils::tail(both, nrow(ints)))
-      x@intercepts <- path_bind(purrr::map(ints$lhs, \(v) {
+      x@intercepts <- bind_or_null(purrr::map(ints$lhs, \(v) {
         intercept(label = "1", id = paste0("1_", v))
       }))
     }
@@ -894,7 +894,7 @@ ob_path_diagram <- S7::new_class(
         "path",
         role,
         c(from, edge_to[i]),
-        path_label(edge_est[i]),
+        edge_label(edge_est[i]),
         pid
       )
     }
@@ -914,7 +914,7 @@ ob_path_diagram <- S7::new_class(
       } else {
         ""
       }
-      recipes[[pid]] <- recipe("path", "error", v, path_label(on_path), pid)
+      recipes[[pid]] <- recipe("path", "error", v, edge_label(on_path), pid)
       if (missing(path) && !identical(style, residual_style("error"))) {
         # these are short
         recipes[[pid]]$args$resect <- 1
@@ -923,7 +923,7 @@ ob_path_diagram <- S7::new_class(
     for (i in seq_len(nrow(ints))) {
       v <- ints$lhs[i]
       pid <- paste(v, "~1")
-      recipes[[pid]] <- recipe("path", "intercept", v, path_label(int_est[i]), pid)
+      recipes[[pid]] <- recipe("path", "intercept", v, edge_label(int_est[i]), pid)
     }
     if (residuals == "error" && shows("loop")) {
       for (i in which(has_error)) {
@@ -952,7 +952,7 @@ ob_path_diagram <- S7::new_class(
         "covariance",
         "covariance",
         c(pairs$lhs[i], pairs$rhs[i]),
-        path_label(pair_est[i]),
+        edge_label(pair_est[i]),
         pid
       )
     }
@@ -968,7 +968,7 @@ ob_path_diagram <- S7::new_class(
         "path",
         "regression",
         c(main$rhs[i], main$lhs[i]),
-        path_label(main$label_text[i]),
+        edge_label(main$label_text[i]),
         pid
       )
     }
@@ -978,7 +978,7 @@ ob_path_diagram <- S7::new_class(
         "path",
         "moderation",
         c(mods$w[i], mods$y[i]),
-        path_label(mods$label[i]),
+        edge_label(mods$label[i]),
         pid
       )
       recipes[[pid]]$on_path <- paste(mods$y[i], "~", mods$x[i])

@@ -227,7 +227,7 @@ path_restyle_chosen <- function(x, chosen, settings, style = list(), call = rlan
   # one value for each chosen connector gives each its own, in the order
   # they were chosen; anything else goes to each whole
   n <- length(connectors)
-  each <- path_each_part(settings, n)
+  each <- each_has_own(settings, n)
   for (i in seq_len(n)) {
     s <- settings
     s[each] <- lapply(settings[each], \(v) v[[i]])
@@ -443,7 +443,7 @@ path_connector_ends <- function(x, id) {
 path_connector_object <- function(x, i) {
   for (part in c("paths", "variances", "covariances")) {
     # (a list of shapes, when some of them are arcs)
-    for (o in path_objects(S7::prop(x, part))) {
+    for (o in part_objects(S7::prop(x, part))) {
       if (i %in% o@id) {
         return(o[i])
       }
@@ -452,43 +452,9 @@ path_connector_object <- function(x, i) {
   NULL
 }
 
-# Settings whose value for one object is itself a vector or list (e.g., a
-# gradient is two or more colors), so that only a list gives one value for
-# each of several parts
-path_list_settings <- c(
-  "gradient", "shade", "pattern", "shadow", "mark", "label.margin", "label.padding"
-)
-
-#' Which settings of restyle() give each of `n` chosen parts its own value
-#'
-#' A setting does when it has one value for each part: a vector or a list
-#' of length `n` (not a matrix, data frame, or other object). For settings
-#' whose value for one part is already a vector (`path_list_settings`, such
-#' as `gradient`), only a list does, so that `gradient = c("red", "blue")`
-#' is one gradient for all.
-#' @returns a logical vector, one for each setting
-#' @keywords internal
-#' @noRd
-path_each_part <- function(settings, n) {
-  vapply(
-    names(settings),
-    \(nm) {
-      v <- settings[[nm]]
-      if (n <= 1 || length(v) != n || !is.null(dim(v)) || is.object(v)) {
-        return(FALSE)
-      }
-      if (nm %in% path_list_settings) is.list(v) else is.atomic(v) || is.list(v)
-    },
-    logical(1),
-    USE.NAMES = FALSE
-  )
-}
-
 # Label keywords of restyle() stand for the ids of the labelled parts with
 # these marks in front, so that they are not taken for the parts themselves
 path_label_mark <- "<label>"
-# chooses the label of one part, after its id (e.g., "F =~ a label")
-path_one_label <- " label"
 path_error_label_mark <- "<error label>"
 
 #' Set properties of labels chosen with restyle()
@@ -542,7 +508,7 @@ path_restyle_labels <- function(x, targets, settings, call = rlang::caller_env()
       )
     }
   }
-  each <- path_each_part(settings, n)
+  each <- each_has_own(settings, n)
   setting_for <- \(i) {
     s <- settings
     s[each] <- lapply(settings[each], \(v) v[i])
@@ -554,7 +520,7 @@ path_restyle_labels <- function(x, targets, settings, call = rlang::caller_env()
     s <- setting_for(i)
     if (startsWith(targets[i], path_error_label_mark)) {
       id <- substring(targets[i], nchar(path_error_label_mark) + 1)
-      x@error_labels[id] <- path_set_label_props(x@error_labels[id], s, call)
+      x@error_labels[id] <- set_label_props(x@error_labels[id], s, call)
       next
     }
     id <- substring(targets[i], nchar(path_label_mark) + 1)
@@ -576,7 +542,7 @@ path_restyle_labels <- function(x, targets, settings, call = rlang::caller_env()
     part <- names(node_parts)[vapply(node_parts, \(ids) id %in% ids, logical(1))][1]
     node <- S7::prop(x, part)[id]
     if (S7::S7_inherits(node@label, ob_label)) {
-      node@label <- path_set_label_props(node@label, s, call)
+      node@label <- set_label_props(node@label, s, call)
       S7::prop(x, part)[id] <- node
     }
   }
@@ -651,7 +617,7 @@ path_relabel <- function(x, targets, text, call = rlang::caller_env()) {
       } else if (r$role == "variance") {
         new[i]
       } else {
-        path_label(new[i])
+        edge_label(new[i])
       }
       x@recipes[[id]] <- r
       rebuild <- c(rebuild, id)
@@ -673,36 +639,6 @@ path_relabel <- function(x, targets, text, call = rlang::caller_env()) {
     x <- path_rebuild(x, unique(rebuild), call = call)
   }
   x
-}
-
-#' Set properties of a label, as `@` would, taking a plain `NA` as the type
-#' of the property
-#' @keywords internal
-#' @noRd
-path_set_label_props <- function(lbl, settings, call = rlang::caller_env()) {
-  for (nm in names(settings)) {
-    v <- settings[[nm]]
-    if (is.logical(v) && length(v) > 0 && all(is.na(v))) {
-      old <- S7::prop(lbl, nm)
-      if (is.character(old) || is.numeric(old)) {
-        v <- methods::as(v, class(old)[1])
-      }
-    }
-    lbl <- tryCatch(
-      {
-        S7::prop(lbl, nm) <- v
-        lbl
-      },
-      error = function(e) {
-        cli::cli_abort(
-          "{.arg {nm}} could not be set on the labels.",
-          parent = e,
-          call = call
-        )
-      }
-    )
-  }
-  lbl
 }
 
 #' The ids of the nodes of a path diagram, by the part they are in
@@ -881,7 +817,7 @@ path_restyle_nodes <- function(x, ids, settings, call = rlang::caller_env()) {
         )
       }
       v <- settings[[nm]]
-      if (path_each_part(settings[nm], n)) {
+      if (each_has_own(settings[nm], n)) {
         v <- v[k]
       }
       # a plain NA (e.g., `color = NA`) takes the type of the property, as
@@ -1020,15 +956,15 @@ path_omit <- function(x, chosen) {
   alone <- setdiff(unlist(lapply(removed, \(r) path_way_back(x, r))), chosen)
   x@recipes <- x@recipes[setdiff(names(x@recipes), chosen)]
   for (part in c("paths", "variances", "covariances")) {
-    objects <- path_objects(S7::prop(x, part))
+    objects <- part_objects(S7::prop(x, part))
     kept <- Filter(\(o) !(o@id %in% chosen), objects)
-    S7::prop(x, part) <- path_bind(kept)
+    S7::prop(x, part) <- bind_or_null(kept)
   }
   # error nodes of removed error paths
   gone <- unlist(lapply(removed, \(r) if (r$role == "error") r$vars))
   if (length(gone) > 0) {
-    errors <- path_objects(x@errors)
-    x@errors <- path_bind(
+    errors <- part_objects(x@errors)
+    x@errors <- bind_or_null(
       Filter(\(o) !(o@id %in% paste0("e_", gone)), errors)
     )
     x@error_text <- x@error_text[setdiff(names(x@error_text), gone)]
@@ -1037,9 +973,9 @@ path_omit <- function(x, chosen) {
   # triangles of removed intercepts
   gone <- unlist(lapply(removed, \(r) if (r$role == "intercept") r$vars))
   if (length(gone) > 0) {
-    x@intercepts <- path_bind(Filter(
+    x@intercepts <- bind_or_null(Filter(
       \(o) !(o@id %in% paste0("1_", gone)),
-      path_objects(x@intercepts)
+      part_objects(x@intercepts)
     ))
   }
   # covariances may have sides freed by removed variances

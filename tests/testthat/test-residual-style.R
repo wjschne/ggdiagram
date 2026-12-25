@@ -116,7 +116,7 @@ test_that("covariances of residuals join the errors, beyond what is beside them"
   for (style in c("error", "lisrel", "amos")) {
     dg <- ob_path_diagram(fit, residuals = style, estimates = "est")
     for (id in c("x2 ~~ x3", "x1 ~~ x3")) {
-      p <- path_objects(dg@covariances)
+      p <- part_objects(dg@covariances)
       p <- Filter(\(o) o@id == id, p)[[1]]@p[[1]]
       v <- strsplit(id, " ~~ ")[[1]]
       e1 <- dg@errors[paste0("e_", v[1])]
@@ -133,7 +133,7 @@ test_that("covariances of residuals join the errors, beyond what is beside them"
     fit,
     residuals = residual_style("error", covariances = "variables")
   )
-  p <- Filter(\(o) o@id == "x2 ~~ x3", path_objects(dg@covariances))[[1]]@p[[1]]
+  p <- Filter(\(o) o@id == "x2 ~~ x3", part_objects(dg@covariances))[[1]]@p[[1]]
   expect_lt(abs(p@y[1] - dg@observed["x2"]@south@y), 0.01)
   # anchors are on the errors
   dg <- restyle(
@@ -142,7 +142,7 @@ test_that("covariances of residuals join the errors, beyond what is beside them"
     from = "south",
     to = "south"
   )
-  p <- Filter(\(o) o@id == "x2 ~~ x3", path_objects(dg@covariances))[[1]]@p[[1]]
+  p <- Filter(\(o) o@id == "x2 ~~ x3", part_objects(dg@covariances))[[1]]@p[[1]]
   expect_equal(sort(p@x[c(1, p@length)]), dg@errors[c("e_x2", "e_x3")]@center@x)
 })
 

@@ -116,7 +116,7 @@ path_geometry <- function(x, r, reach = NULL, call = rlang::caller_env()) {
       where <- degree(where)
     }
     args$where <- x@outward[[v]]
-    args$label <- path_label(args$label, outward = where@degree)
+    args$label <- edge_label(args$label, outward = where@degree)
   } else if (r$role == "covariance" && isTRUE(r$on_error)) {
     ends <- multilevel_covariance(x, r)
     args[names(ends)] <- ends
@@ -213,7 +213,7 @@ path_anchor_ends <- function(x, r, args, call = rlang::caller_env()) {
     return(args)
   }
   points <- lapply(stats::setNames(anchored, anchored), \(e) {
-    path_anchor(path_node(x, ends[[e]]), r$settings[[e]], e, call)
+    node_anchor(path_node(x, ends[[e]]), r$settings[[e]], e, call)
   })
   if (r$role != "covariance") {
     args[anchored] <- points
@@ -243,34 +243,6 @@ path_anchor_ends <- function(x, r, args, call = rlang::caller_env()) {
     }
   }
   args
-}
-
-#' A point on a node at an anchor: a named point of the node (e.g.,
-#' `"north"` or `"northeast"` of a rectangle), or the point at an angle
-#' (a name such as `"left"`, a number of degrees, or an `ob_angle`)
-#' @keywords internal
-#' @noRd
-path_anchor <- function(node, a, arg, call) {
-  if (is.character(a) && length(a) == 1 && S7::prop_exists(node, a)) {
-    p <- S7::prop(node, a)
-    if (S7::S7_inherits(p, ob_point)) {
-      return(p)
-    }
-  }
-  angle <- tryCatch(
-    if (S7::S7_inherits(a, ob_angle)) a else degree(a),
-    error = function(e) NULL
-  )
-  if (is.null(angle) || length(angle) != 1) {
-    cli::cli_abort(
-      c(
-        "{.arg {arg}} must be an anchor of the node, such as {.val north}, or an angle, not {.val {a}}.",
-        i = "Or give a point (e.g., {.code dg@observed[\"x1\"]@north}), which does not follow the node when it moves."
-      ),
-      call = call
-    )
-  }
-  node@point_at(angle)
 }
 
 #' The ends of a covariance, in the order in which it is drawn
@@ -463,7 +435,7 @@ path_rebuild <- function(x, ids, call = rlang::caller_env()) {
     if (length(in_part) == 0) {
       next
     }
-    objects <- path_objects(S7::prop(x, part))
+    objects <- part_objects(S7::prop(x, part))
     old_ids <- vapply(objects, \(o) o@id, character(1))
     # the sizes of the nodes, measured once for all the paths
     reach <- if (part == "paths") path_reaches(x)
@@ -474,11 +446,11 @@ path_rebuild <- function(x, ids, call = rlang::caller_env()) {
       # which places its label by them (e.g., `position`), and again after,
       # in case the maker changed them
       if (length(r$label_settings) > 0 && S7::S7_inherits(args$label, ob_label)) {
-        args$label <- path_set_label_props(args$label, r$label_settings, call)
+        args$label <- set_label_props(args$label, r$label_settings, call)
       }
       made <- rlang::exec(x@makers[[r$maker]], !!!args)
       if (length(r$label_settings) > 0 && S7::S7_inherits(made@label, ob_label)) {
-        made@label <- path_set_label_props(made@label, r$label_settings, call)
+        made@label <- set_label_props(made@label, r$label_settings, call)
       }
       k <- match(pid, old_ids)
       if (is.na(k)) {
@@ -488,7 +460,7 @@ path_rebuild <- function(x, ids, call = rlang::caller_env()) {
         objects[[k]] <- made
       }
     }
-    S7::prop(x, part) <- path_bind(objects)
+    S7::prop(x, part) <- bind_or_null(objects)
   }
   if (length(x@corner_text) > 0) {
     x@corner_labels <- path_corner_labels(x)
@@ -496,19 +468,6 @@ path_rebuild <- function(x, ids, call = rlang::caller_env()) {
   path_node_cache$nodes <- outer_cache
   # rebuilt paths get their labels from their recipes, so line them up again
   path_set_riders(path_realign(x, call = call), ids)
-}
-
-#' The objects of a part of a path diagram, as a list
-#' @keywords internal
-#' @noRd
-path_objects <- function(o) {
-  if (is.null(o)) {
-    list()
-  } else if (S7::S7_inherits(o, ob_shape_list)) {
-    S7::S7_data(o)
-  } else {
-    unbind(o)
-  }
 }
 
 #' Labels for the residual variances of error nodes, just beyond each node:
@@ -523,7 +482,7 @@ path_error_labels <- function(x) {
   # labels drawn before keep their style (e.g., from restyle() or `@`),
   # and only their text and place are made again
   old <- x@error_labels
-  path_bind(purrr::map2(names(txt), unname(txt), \(v, lb) {
+  bind_or_null(purrr::map2(names(txt), unname(txt), \(v, lb) {
     id <- paste0("e_", v)
     side <- degree(path_error_where(x, v))
     center <- x@errors[id]@point_at(side)
@@ -1048,7 +1007,7 @@ path_label_sizes <- function(pt, est, lay) {
     from = ifelse(pt$op == "=~", pt$lhs, pt$rhs)[is_edge],
     to = ifelse(pt$op == "=~", pt$rhs, pt$lhs)[is_edge]
   )
-  cbind(d, path_text_size(est[is_edge], em = path_em(lay)))
+  cbind(d, label_size_estimate(est[is_edge], em = path_em(lay)))
 }
 
 #' Where a parameter has no number to show, its label in the model syntax
@@ -1062,30 +1021,4 @@ path_name_labels <- function(pt, out) {
   named <- !is.na(pt$label) & nzchar(pt$label) & !nzchar(out)
   out[named] <- pt$label[named]
   out
-}
-
-#' A path label, or none. With `outward` (degrees), the label is justified
-#' to sit beyond its anchor in that direction (used for variances, so the
-#' label does not cover the loop).
-#' @keywords internal
-#' @noRd
-path_label <- function(lb, outward = NULL) {
-  if (length(lb) == 0 || !nzchar(lb)) {
-    return(character(0))
-  }
-  if (is.null(outward)) {
-    ob_label(lb, angle = 0)
-  } else {
-    ob_label(lb, angle = 0, polar_just = ob_polar(degree(outward), r = 1.2))
-  }
-}
-
-#' Bind a list of objects, or NULL if there are none
-#' @keywords internal
-#' @noRd
-path_bind <- function(x) {
-  if (length(x) == 0) {
-    return(NULL)
-  }
-  shape_list_simplify(x)
 }

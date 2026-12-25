@@ -369,7 +369,7 @@ path_corner_labels <- function(x) {
     return(NULL)
   }
   old <- x@corner_labels
-  path_bind(purrr::map2(names(txt), unname(txt), \(v, lb) {
+  bind_or_null(purrr::map2(names(txt), unname(txt), \(v, lb) {
     is_box <- x@layout$type[match(v, x@layout$id)] != "latent"
     node <- path_node(x, v)
     # a circle's number goes to a corner that no line ends at
@@ -407,7 +407,7 @@ path_free_corner <- function(x, node) {
   cy <- node@center@y
   reach <- (node@point_at(degree(45)) - node@center)@r
   ends <- unlist(lapply(c("paths", "variances", "covariances"), \(part) {
-    lapply(path_objects(S7::prop(x, part)), \(o) {
+    lapply(part_objects(S7::prop(x, part)), \(o) {
       p <- if (S7::prop_exists(o, "p")) o@p else NULL
       if (is.null(p) || !is.list(p)) {
         return(NULL)

@@ -19,16 +19,16 @@ three <- "
 test_that("the variables of a loop share a layer, past what comes before", {
   e <- data.frame(from = c("x", "a", "b", "b"), to = c("a", "b", "a", "z"))
   v <- c("z", "a", "x", "b")
-  expect_equal(path_ranks(v, e), c(z = 3, a = 2, x = 1, b = 2))
-  loop <- path_loops(v, e)
+  expect_equal(node_ranks(v, e), c(z = 3, a = 2, x = 1, b = 2))
+  loop <- edge_loops(v, e)
   expect_equal(loop[["a"]], loop[["b"]])
   expect_equal(length(unique(loop)), 3)
   # no loops: the longest path, as before
   e <- data.frame(from = c("x", "x", "a"), to = c("a", "b", "b"))
-  expect_equal(path_ranks(c("b", "a", "x"), e), c(b = 3, a = 2, x = 1))
-  expect_error(path_ranks("a", data.frame(from = "a", to = "a")), "cannot predict itself")
+  expect_equal(node_ranks(c("b", "a", "x"), e), c(b = 3, a = 2, x = 1))
+  expect_error(node_ranks("a", data.frame(from = "a", to = "a")), "cannot predict itself")
   expect_error(
-    path_ranks(c("a", "b"), data.frame(from = c("a", "b"), to = c("b", "a")), loops = FALSE),
+    node_ranks(c("a", "b"), data.frame(from = c("a", "b"), to = c("b", "a")), loops = FALSE),
     "cannot form a loop"
   )
 })
@@ -147,7 +147,7 @@ test_that("arcs clear error nodes and their labels", {
   }
   expect_equal(top()$rise, path_clearance)
   e <- top(residuals = "error")
-  text <- path_text_size(".84", em = path_em(e$dg@layout))$height
+  text <- label_size_estimate(".84", em = path_em(e$dg@layout))$height
   node <- e$dg@errors["e_F2"]
   reach <- node@center@y + node@radius - where(e$dg, "F2")[2] + text
   expect_gt(e$rise, reach + text / 2)

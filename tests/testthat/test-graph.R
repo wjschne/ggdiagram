@@ -21,7 +21,7 @@ chart <- ob_graph(
 )
 
 edge_objects <- function(x) {
-  o <- path_objects(x@edges)
+  o <- part_objects(x@edges)
   stats::setNames(o, vapply(o, \(e) e@id, character(1)))
 }
 # the points an arrow is drawn through

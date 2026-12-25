@@ -156,7 +156,7 @@ path_realign <- function(x, warn_last = FALSE, call = rlang::caller_env()) {
 #' @keywords internal
 #' @noRd
 path_align <- function(x, a, warn = FALSE, call) {
-  objects <- path_objects(x@paths)
+  objects <- part_objects(x@paths)
   if (length(objects) == 0) {
     return(x)
   }
@@ -231,7 +231,7 @@ path_align <- function(x, a, warn = FALSE, call) {
       call = call
     )
   }
-  x@paths <- path_bind(objects)
+  x@paths <- bind_or_null(objects)
   x
 }
 
@@ -255,8 +255,8 @@ path_stack_targets <- function(x, objects, ids, axis, target) {
   if (length(unique(from)) < 2) {
     return(targets)
   }
-  em <- max(path_label_em, path_layout_side(x@layout) * path_label_share)
-  size <- path_text_size(
+  em <- max(diagram_label_em, path_layout_side(x@layout) * path_label_share)
+  size <- label_size_estimate(
     vapply(objects, \(o) paste(o@label@label, collapse = ""), character(1)),
     em = em
   )

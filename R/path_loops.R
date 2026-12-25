@@ -7,26 +7,6 @@
 # layers are, and two paths between the same two variables are drawn beside
 # one another.
 
-#' Which feedback loop each variable is in
-#'
-#' Variables that can be reached from one another along the paths are in the
-#' same loop.
-#' @param vars names of variables
-#' @param edges data frame with `from` and `to`
-#' @returns a named integer vector. The variables of a loop share a number,
-#'   and any other variable has one of its own.
-#' @keywords internal
-#' @noRd
-path_loops <- function(vars, edges) {
-  k <- length(vars)
-  reach <- diag(k) > 0
-  reach[cbind(match(edges$from, vars), match(edges$to, vars))] <- TRUE
-  for (i in seq_len(k)) {
-    reach <- reach | outer(reach[, i], reach[i, ], `&`)
-  }
-  stats::setNames(max.col(reach & t(reach), ties.method = "first"), vars)
-}
-
 #' The order of the variables of one loop along their layer
 #'
 #' Of the orders in which the paths of the loop are shortest, the one nearest
@@ -120,11 +100,11 @@ path_bend <- function(x, r, reach = NULL) {
   skip
 }
 
-#' The size of text in a diagram, in its units (see path_text_size())
+#' The size of text in a diagram, in its units (see label_size_estimate())
 #' @keywords internal
 #' @noRd
 path_em <- function(lay) {
-  max(path_label_em, path_layout_side(lay) * path_label_share)
+  max(diagram_label_em, path_layout_side(lay) * path_label_share)
 }
 
 #' The ends and label of a path beside the one that runs the other way
@@ -152,7 +132,7 @@ path_beside <- function(x, r, back, label) {
   right <- c(along[2], -along[1])
   angle <- atan2(along[2], along[1])
   text <- \(l) if (S7::S7_inherits(l, ob_label)) as.character(l@label) else ""
-  size <- path_text_size(
+  size <- label_size_estimate(
     c(text(label), text(x@recipes[[back]]$args$label)),
     em = path_em(x@layout)
   )
@@ -211,12 +191,12 @@ path_arc_height <- function(x, f, t, forward) {
   # text is larger relative to it)
   em <- path_em(lay) * if (level) 1 else 1.4
   extent <- function(text) {
-    size <- path_text_size(text, em = em)
+    size <- label_size_estimate(text, em = em)
     if (level) size$height else size$width
   }
   side <- atan2(forward[2], forward[1]) * 180 / pi
   # half of the arc's own label, and a gap
-  margin <- path_text_size("0", em = em)$height / 2 + path_label_margin
+  margin <- label_size_estimate("0", em = em)$height / 2 + path_label_margin
   needed <- vapply(over$id, \(v) {
     at <- path_residual_side(x, v)
     if (is.null(at) || abs(((at - side + 180) %% 360) - 180) >= 45) {

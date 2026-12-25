@@ -253,7 +253,7 @@ multilevel_diagram <- function(
       return(fn(center = ob_point(d$x, d$y), label = unname(own[d$id]), id = d$id))
     }
     # a maker of triangles is given only a label and an id
-    path_bind(purrr::map(seq_len(nrow(d)), \(i) {
+    bind_or_null(purrr::map(seq_len(nrow(d)), \(i) {
       o <- fn(label = unname(own[d$id[i]]), id = d$id[i])
       nudge(o, ob_point(d$x[i], d$y[i]) - ob_point(o@center@x, o@center@y))
     }))
@@ -271,7 +271,7 @@ multilevel_diagram <- function(
     with_error <- c(coef_id(m$l1[random]), y)
     symbols <- c(paste0("*u*~", p[m$l1[random]], "*j*~"), "*e*~*ij*~")
     # placed beside their variables once those are in the diagram
-    errors <- path_bind(purrr::map2(with_error, symbols, \(v, s) {
+    errors <- bind_or_null(purrr::map2(with_error, symbols, \(v, s) {
       error(id = paste0("e_", v), label = s)
     }))
   } else {
@@ -290,7 +290,7 @@ multilevel_diagram <- function(
       maker = "path",
       role = "regression",
       vars = c(rhs, lhs),
-      args = list(label = path_label(text[i]), id = ids[i]),
+      args = list(label = edge_label(text[i]), id = ids[i]),
       settings = list(),
       straight = TRUE
     )
