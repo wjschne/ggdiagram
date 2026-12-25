@@ -493,4 +493,18 @@ S7::method(`==`, list(ob_line, ob_line)) <- function(e1, e2) {
   # nocov end
 }
 
+# Place ----
 
+#' Lines moved to other places, with their styles and ids
+#'
+#' Several lines can go to one place, and one line to several.
+#' @param x,l `ob_line` objects: the lines, and their places
+#' @keywords internal
+#' @noRd
+move_lines <- function(x, l) {
+  n <- max(x@length, l@length)
+  x@a <- rep_len(l@a, n)
+  x@b <- rep_len(l@b, n)
+  x@c <- rep_len(l@c, n)
+  x
+}

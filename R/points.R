@@ -699,10 +699,19 @@ S7::method(place, list(ob_point, ob_point)) <- function(
   where = "right",
   sep = 1
 ) {
-  where <- degree(where)
-  p <- ob_polar(where, sep)
-  x@x <- from@x + p@x
-  x@y <- from@y + p@y
+  move_points(x, from + ob_polar(degree(where), sep))
+}
+
+#' Points moved to other places, with their styles and ids
+#'
+#' Several points can go to one place, and one point to several.
+#' @param x,p `ob_point` objects: the points, and their places
+#' @keywords internal
+#' @noRd
+move_points <- function(x, p) {
+  n <- max(x@length, p@length)
+  x@x <- rep_len(p@x, n)
+  x@y <- rep_len(p@y, n)
   x
 }
 

@@ -454,10 +454,7 @@ S7::method(place, list(ob_polygon, ob_polygon)) <- function(x, from, where = "ri
 # beside a polygon, as beside the point of its edge in that direction
 S7::method(place, list(ob_point, ob_polygon)) <- function(x, from, where = "right", sep = 1) {
   where <- degree(where)
-  p <- from@point_at(where) + ob_polar(where, sep)
-  x@x <- p@x
-  x@y <- p@y
-  x
+  move_points(x, from@point_at(where) + ob_polar(where, sep))
 }
 
 S7::method(place, list(centerpoint, ob_polygon)) <- function(x, from, where = "right", sep = 1) {

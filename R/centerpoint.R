@@ -511,9 +511,7 @@ S7::method(place, list(ob_point, centerpoint)) <- function(
   where <- degree(where)
   p <- from@point_at(where)
   p_sep <- ob_polar((p - from@center)@theta, sep)
-  x@x <- p@x + p_sep@x
-  x@y <- p@y + p_sep@y
-  x
+  move_points(x, p + p_sep)
 }
 
 S7::method(place, list(centerpoint, ob_point)) <- function(

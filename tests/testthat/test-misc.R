@@ -1257,6 +1257,46 @@ test_that("place() of or beside an object with no shapes gives none", {
   expect_error(place(ob_group(one, ob_circle()), one[integer(0)]), "holds no shapes")
 })
 
+test_that("place() keeps every point and line, with its id and style", {
+  p <- ob_point(1:2, 0, color = c("red", "blue"), id = c("a", "b"))
+  l <- ob_line(slope = 1:2, intercept = 0, color = c("red", "blue"), id = c("a", "b"))
+  c1 <- ob_circle(radius = 1, color = "green")
+  e1 <- ob_ellipse(a = 2, b = 1)
+  square <- ob_polygon(ob_point(c(-1, 1, 1, -1), c(-1, -1, 1, 1)))
+  expect_kept <- function(placed) {
+    expect_equal(placed@length, 2)
+    expect_equal(nrow(placed@tibble), 2)
+    expect_equal(placed@color, c("red", "blue"))
+    expect_equal(placed@id, c("a", "b"))
+  }
+
+  # two beside one go to the same place
+  beside <- list(c1, ob_point(0, 0), e1, square)
+  at <- c(2, 1, 3, 2)
+  for (i in seq_along(beside)) {
+    q <- place(p, beside[[i]])
+    expect_kept(q)
+    expect_equal(q@x, rep(at[i], 2))
+    expect_equal(q@y, c(0, 0))
+  }
+  expect_equal(place(ob_point(1:2, 0), c1)@length, 2)
+  for (o in list(c1, e1)) {
+    m <- place(l, o)
+    expect_kept(m)
+    expect_equal(m@xintercept, rep(if (identical(o, c1)) 2 else 3, 2))
+  }
+
+  # two to two places, and one to two
+  expect_kept(place(p, c1, where = c("left", "right")))
+  expect_equal(place(p, c1, where = c("left", "right"))@x, c(-2, 2))
+  expect_kept(place(l, c1, where = c("left", "right")))
+  expect_equal(place(p[1], c1, where = c("left", "right"))@x, c(-2, 2))
+  one <- place(l[1], c1, where = c("left", "right"))
+  expect_equal(one@xintercept, c(-2, 2))
+  # the style is the line's, not the circle's
+  expect_equal(one@color, "red")
+})
+
 # Positions past the end ----
 
 test_that("a position past the last of an object's shapes is an error", {

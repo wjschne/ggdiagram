@@ -582,7 +582,7 @@ S7::method(place, list(ob_line, ob_ellipse)) <- function(
   p1 <- from@point_at(where)
   p2 <- from@normal_at(where, distance = sep)
   p3 <- rotate(p1, theta = degree(90), origin = p2)
-  ob_segment(p2, p3)@line
+  move_lines(x, ob_segment(p2, p3)@line)
 }
 
 

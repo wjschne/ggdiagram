@@ -450,7 +450,7 @@ S7::method(place, list(ob_line, ob_circle)) <- function(
 ) {
   where <- degree(where)
   from@radius <- sep + from@radius
-  from@tangent_at(where)
+  move_lines(x, from@tangent_at(where))
 }
 
 S7::method(ob_array, ob_circle) <- function(
