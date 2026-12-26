@@ -377,6 +377,9 @@ ob_path_diagram                      parts: covariances, variances, paths, error
 - Covariances of observed variables beside variances or error nodes are placed
   by `path_cov_beside()`: their ends are spread between the variance and the
   corner, so they are redrawn when the shared `width` changes.
+- A wide row of indicators is further from its latent variables, unless
+  `layer_sep` or `layer_spacing` is given: `path_layer_gaps()` measures a first
+  layout, and `path_layout()` takes the result as its least distances.
 - Loadings of an indicator that several latent variables share are spread over
   its side (`path_loading_end()`), so `path_rebuild()` and `omit()` redraw them
   together.

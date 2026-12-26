@@ -315,7 +315,11 @@ path_variable_roles <- function(x) {
 #' @param node_sep,layer_sep the distance between the edges of neighboring nodes
 #'   in a layer (`node_sep`, 0.4), and between neighboring layers at their
 #'   tallest nodes (`layer_sep`, 2.55, or 3.4 in a model with moderators and
-#'   no latent variables), as in [ob_array()]. Each layer is
+#'   no latent variables), as in [ob_array()]. If `layer_sep` and
+#'   `layer_spacing` are not given, a wide row of indicators (six or more of
+#'   one latent variable, with the default nodes) is further from its latent
+#'   variables, up to 10 between centers, so that the outer arrows do not meet
+#'   the corners of their boxes. Each layer is
 #'   spaced by its widest node plus `node_sep`, so larger shapes from `observed`
 #'   or `latent` keep the same gaps. A middle layer with three or more
 #'   variables gets more room (1.75 with variances, 2.25 with error nodes),
@@ -707,19 +711,31 @@ ob_path_diagram <- S7::new_class(
     # the sizes of the nodes, made once with their makers, so that the layout
     # keeps them from overlapping
     node_sizes <- path_node_sizes(pt, observed, latent, node_label)
-    # laid out once without regard to labels, to estimate the size of text
-    plain <- path_layout(
-      pt,
-      direction = direction,
-      node_spacing = node_spacing,
-      layer_spacing = layer_spacing,
-      side_room = side_room,
-      roomy = roomy,
-      roomy_spacing = roomy_spacing,
-      sizes = node_sizes,
-      node_sep = node_sep,
-      layer_sep = layer_sep
-    )
+    lay_out <- function(...) {
+      path_layout(
+        pt,
+        direction = direction,
+        node_spacing = node_spacing,
+        layer_spacing = layer_spacing,
+        side_room = side_room,
+        roomy = roomy,
+        roomy_spacing = roomy_spacing,
+        sizes = node_sizes,
+        node_sep = node_sep,
+        layer_sep = layer_sep,
+        ...
+      )
+    }
+    # laid out once without regard to labels, to estimate the size of text, and
+    # again if a row of indicators is so wide that it needs to be further from
+    # its latent variables
+    plain <- lay_out()
+    layer_gaps <- if (is.null(given_sep$layer) && is.null(given_spacing$layer)) {
+      path_layer_gaps(pt, plain, node_sizes)
+    }
+    if (!is.null(layer_gaps)) {
+      plain <- lay_out(layer_gaps = layer_gaps)
+    }
     # aligned labels of loadings that would crowd move toward the indicators
     # (up to 70% of the way, short of the arrowheads), where their paths are
     # further apart; the layout is widened only for what is left, to at most
@@ -734,19 +750,10 @@ ob_path_diagram <- S7::new_class(
     loading_position <- 0.5
     repeat {
       sizes$position <- ifelse(is_loading, loading_position, 0.5)
-      lay <- path_layout(
-        pt,
-        direction = direction,
-        node_spacing = node_spacing,
-        layer_spacing = layer_spacing,
-        side_room = side_room,
+      lay <- lay_out(
         path_labels = sizes,
         max_spacing = 1.5 * max(node_spacing, if (length(roomy) > 0) roomy_spacing),
-        roomy = roomy,
-        roomy_spacing = roomy_spacing,
-        sizes = node_sizes,
-        node_sep = node_sep,
-        layer_sep = layer_sep
+        layer_gaps = layer_gaps
       )
       if (!movable || !isTRUE(attr(lay, "widened")) || loading_position >= 0.7) {
         break

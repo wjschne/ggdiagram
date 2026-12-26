@@ -132,7 +132,11 @@ variance depends on its variable's.}
 \item{node_sep, layer_sep}{the distance between the edges of neighboring nodes
 in a layer (\code{node_sep}, 0.4), and between neighboring layers at their
 tallest nodes (\code{layer_sep}, 2.55, or 3.4 in a model with moderators and
-no latent variables), as in \code{\link[=ob_array]{ob_array()}}. Each layer is
+no latent variables), as in \code{\link[=ob_array]{ob_array()}}. If \code{layer_sep} and
+\code{layer_spacing} are not given, a wide row of indicators (six or more of
+one latent variable, with the default nodes) is further from its latent
+variables, up to 10 between centers, so that the outer arrows do not meet
+the corners of their boxes. Each layer is
 spaced by its widest node plus \code{node_sep}, so larger shapes from \code{observed}
 or \code{latent} keep the same gaps. A middle layer with three or more
 variables gets more room (1.75 with variances, 2.25 with error nodes),

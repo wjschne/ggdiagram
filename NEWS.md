@@ -9,6 +9,7 @@
 * All the variances of an `ob_path_diagram()` have the same size and shape. Before, the size of each depended on its variable, so those of latent variables were larger, those of flat boxes were tiny, and the arrowheads of those on boxes leaned outward. `variance = redefault(ob_variance, width = 1)` sets another size, and `variance = \(...) ob_variance(...)` draws them as before.
 * In `ob_path_diagram()`, a covariance between neighboring observed variables that show variances or errors is a shallow curve, with its label just beyond it. Before, it was taller than it was wide. Covariances meet each variable between its variance and its corner, so that fewer arrowheads touch. To draw one as before, set its angle: `restyle(dg, "x1 ~~ x2", theta = 55)`.
 * In `ob_path_diagram()`, the loadings of an indicator that several latent variables share meet the middle of its side, spread apart. Before, they pointed at its center, and arrowheads could collide between neighboring indicators.
+* In `ob_path_diagram()`, a wide row of indicators (six or more of one latent variable, with the default nodes) is further from its latent variables, so that the outer arrows do not meet the corners of their boxes. In a figure of the same size, such a diagram can be drawn smaller. Give `layer_spacing = 5` for the distance before.
 
 ## New features
 

@@ -49,6 +49,8 @@
 #'   its widest node plus `node_sep`. Not given, `node_spacing` is the least distance
 #'   between centers, widened where nodes would come closer than
 #'   `path_min_sep`.
+#' @param layer_gaps `NULL`, or the least distance between the centers of each
+#'   layer and the next (see `path_layer_gaps()`)
 #' @returns a tibble with one row per variable: `id` (name), `type`
 #'   (`"observed"` or `"latent"`), `rank` (layer, from 1), `order` (place in
 #'   its layer, from 1), and `x` and `y` (center)
@@ -66,7 +68,8 @@ path_layout <- function(
   roomy_spacing = 0,
   sizes = NULL,
   node_sep = NULL,
-  layer_sep = NULL
+  layer_sep = NULL,
+  layer_gaps = NULL
 ) {
   call <- rlang::current_env()
   pt <- path_partable(model, call = call)
@@ -166,6 +169,9 @@ path_layout <- function(
       layer_spacing
     }
   }, numeric(1))
+  if (!is.null(layer_gaps)) {
+    rank_gap <- pmax(rank_gap, layer_gaps)
+  }
   rank_pos <- stats::setNames(cumsum(c(0, rank_gap)), ranks)
   pos_of <- \(v) rank_pos[[as.character(rnk[[v]])]]
 
@@ -556,8 +562,58 @@ path_min_sep <- 0.2
 # the defaults of `node_sep` and `layer_sep` in ob_path_diagram(), for `NULL`
 path_default_node_sep <- 0.4
 path_default_layer_sep <- 2.55
+# the most that a wide row of indicators moves away from its latent variables,
+# between centers. Farther, the labels of 12 loadings run together
+path_most_layer_gap <- 10
 # the default of `error_sep` in ob_path_diagram()
 path_default_error_sep <- 0.75
 # the radius of the default error node, ob_error()
 path_error_radius <- 0.5
 path_latent_half <- sqrt(.5 + sqrt(5) / 2) * sqrt(4 / pi)
+
+#' The distances between layers that keep loadings off the corners of indicators
+#'
+#' The loadings of a wide row of indicators arrive so flat that they meet the
+#' corners of their boxes, with their arrowheads on the next box (PATH-11 and
+#' DRAW-14 in `dev/PRINCIPLES.md`). A line toward the center of a square meets
+#' the side that faces the latent variable if it rises at least as far as it
+#' reaches along the row. Loadings that are spread around the middle of the
+#' side (`path_loading_end()`) do not need this, nor do those on latent
+#' variables, which have no corners.
+#' @param pt a parameter table
+#' @param lay a layout from `path_layout()`
+#' @param sizes the sizes of the nodes, as in `path_layout()`
+#' @returns the least distance between the centers of each layer and the next,
+#'   at most `path_most_layer_gap`, or `NULL` if there are no such loadings
+#' @keywords internal
+#' @noRd
+path_layer_gaps <- function(pt, lay, sizes) {
+  k <- pt$op == "=~"
+  f <- pt$lhs[k]
+  v <- pt$rhs[k]
+  shared <- v %in% v[duplicated(v)]
+  general <- !(f %in% f[!shared])
+  centered <- !shared | v %in% v[general]
+  i <- match(v, lay$id)
+  j <- match(f, lay$id)
+  ranks <- sort(unique(lay$rank))
+  from <- match(lay$rank[i], ranks)
+  use <- centered & lay$type[i] == "observed" & match(lay$rank[j], ranks) == from + 1
+  if (!any(use)) {
+    return(NULL)
+  }
+  i <- i[use]
+  j <- j[use]
+  rows <- path_direction(lay) %in% c("up", "down")
+  reach <- if (rows) abs(lay$x[i] - lay$x[j]) else abs(lay$y[i] - lay$y[j])
+  # a wide box in a row has a longer side to meet
+  box <- match(lay$id[i], sizes$id)
+  slope <- if (rows) sizes$height[box] / sizes$width[box] else sizes$width[box] / sizes$height[box]
+  slope[is.na(slope)] <- 1
+  need <- pmin(reach * pmin(slope, 1), path_most_layer_gap)
+  out <- numeric(length(ranks) - 1)
+  for (r in unique(from[use])) {
+    out[r] <- max(need[from[use] == r])
+  }
+  out
+}

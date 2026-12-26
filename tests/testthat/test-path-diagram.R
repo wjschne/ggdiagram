@@ -590,6 +590,37 @@ test_that("loadings that share an indicator are spread around its middle", {
   expect_equal(end(set, "A =~ a3"), c(dg@observed["a3"]@west@x, dg@observed["a3"]@west@y))
 })
 
+test_that("a wide row of indicators is further from its latent variable", {
+  skip_on_cran()
+  model <- \(n) paste("F =~", paste0("x", seq_len(n), collapse = " + "))
+  gap <- \(d) abs(d@latent@center@y[1] - d@observed@center@y[1])
+  usual <- gap(ob_path_diagram(model(3)))
+  expect_equal(gap(ob_path_diagram(model(5))), usual)
+  # as far as the outermost loading reaches along the row, up to a limit
+  expect_equal(gap(ob_path_diagram(model(7))), 7.2)
+  expect_equal(gap(ob_path_diagram(model(12))), path_most_layer_gap)
+  # a distance that is given is kept
+  expect_equal(gap(ob_path_diagram(model(7), layer_spacing = 5)), 5)
+  expect_equal(gap(ob_path_diagram(model(7), layer_sep = 2.55)), usual)
+  # side by side, the distance is horizontal
+  side <- ob_path_diagram(model(7), direction = "right")
+  expect_equal(abs(side@latent@center@x - side@observed@center@x[1]), 7.2)
+  # wide boxes have a longer side to meet, and need less
+  wide <- ob_path_diagram(model(7), observed = redefault(ob_rectangle, width = 4, height = 2))
+  expect_equal(gap(wide), 3 * 4.4 / 2)
+  # only the layers with a wide row are moved apart
+  dg <- ob_path_diagram(paste0(model(7), "\nA =~ a1 + a2 + a3\nG =~ F + A"))
+  y <- dg@latent@center@y
+  expect_equal(sort(unique(round(diff(sort(unique(c(0, y)))), 6))), round(c(2 * path_latent_half + path_default_layer_sep, 7.2), 6))
+  # a loading that is aimed at the middle of the side does not count, however
+  # far it reaches
+  far <- "A =~ a1 + a2 + a3\nB =~ b1 + b2 + b3\nC =~ c1 + c2 + c3 + a1"
+  expect_equal(gap(ob_path_diagram(far)), usual)
+  # those of a general factor do
+  bifactor <- "G =~ x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8\nS =~ x1 + x2 + x3 + x4\nT =~ x5 + x6 + x7 + x8"
+  expect_equal(gap(ob_path_diagram(bifactor)), 8.4)
+})
+
 test_that("variances leave room where covariances crowd a side", {
   skip_on_cran()
   model <- "F =~ .7*x1 + .7*x2 + .7*x3 + .7*x4\nx1 ~~ .2*x2"
