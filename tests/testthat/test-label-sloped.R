@@ -133,7 +133,7 @@ test_that("short text is level on a segment, and longer text is beside it", {
   short <- seg(".45")
   expect_false(short@label@sloped)
   expect_identical(short@label@vjust, 0.5)
-  expect_identical(short@label@fill, "white")
+  expect_identical(short@label@fill, label_page_fill)
   expect_equal(c(degree(short@label@angle)@degree), 0)
   long <- seg("effect")
   expect_true(long@label@sloped)
@@ -159,7 +159,7 @@ test_that("short text is level on a segment, and longer text is beside it", {
   s <- ob_segment(p1, p2)
   s@label <- "a"
   expect_false(s@label_sloped)
-  expect_identical(s@label@fill, "white")
+  expect_identical(s@label@fill, label_page_fill)
   s@label <- "effect"
   expect_true(s@label_sloped)
   # it is kept by [ and bind()

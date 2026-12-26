@@ -848,10 +848,13 @@ test_that("labels of lines with no box can be read on what is behind them", {
   }
   big <- ob_rectangle(at, width = 9, height = 9, fill = "navy")
   expect_identical(drawn(big, ob_circle(at, fill = "white"), line()), on_white)
-  # a shape drawn after it is not behind it, and what is behind a shape that
-  # can be seen through is not known
+  # a shape drawn after it is not behind it, and the page is seen through one
+  # that is not opaque
   expect_identical(drawn(line(), ob_rectangle(at, fill = "navy")), on_white)
-  expect_identical(drawn(ob_rectangle(at, fill = "navy", alpha = 0.5), line()), "gold")
+  expect_identical(
+    drawn(ob_rectangle(at, fill = "navy", alpha = 0.5), line()),
+    readable_color("gold", color_over("#0000807F", "white"))
+  )
   # all kinds of lines, level and along the curve
   bare <- ob_label("a", fill = NA)
   p <- ob_point(0:2, c(0, 1, 0))
@@ -871,4 +874,54 @@ test_that("labels of lines with no box can be read on what is behind them", {
   expect_identical(drawn(line(), plot = ggplot2::ggplot()), readable_color("gold", page_color(ggplot2::theme_gray())))
   # it is what the plot draws that changes, not the object
   expect_identical(line()@label@color, "gold")
+})
+
+test_that("the boxes of labels on lines match what is behind them", {
+  skip_on_cran()
+  # the colors of the box and text of the last layer that has labels
+  drawn <- function(..., plot = ggdiagram()) {
+    d <- ggplot2::ggplot_build(Reduce(`+`, list(...), plot))@data
+    d <- Filter(\(d) "label" %in% names(d), d)
+    d <- d[[length(d)]]
+    unique(c(as.character(d$fill), as.character(d$colour)))
+  }
+  hex <- \(x) color_over(NA, x) |> grDevices::col2rgb() |> t() |> grDevices::rgb(maxColorValue = 255)
+  page <- \(fill) ggplot2::theme(plot.background = ggplot2::element_rect(fill = fill))
+  line <- \(label = "a", ...) ob_segment(ob_point(0, 0), ob_point(4, 0), label = label, color = "gold", ...)
+  on_white <- readable_color("gold", "white")
+  expect_identical(drawn(line()), c("white", on_white))
+  expect_identical(drawn(line(), page("black")), c("black", "gold"))
+  # shapes, from the lowest to the highest
+  at <- ob_point(2, 0)
+  navy <- ob_rectangle(at, width = 6, height = 6, fill = "navy")
+  expect_identical(drawn(navy, line()), c(hex("navy"), "gold"))
+  half <- ob_circle(at, fill = "white", alpha = 0.5)
+  expect_identical(drawn(navy, half, line())[1], color_over("#FFFFFF7F", "navy"))
+  # a fill that is given is kept, white too
+  for (fill in c("white", "pink")) {
+    expect_identical(drawn(line(ob_label("a", fill = fill)), page("black"))[1], fill)
+  }
+  s <- line()
+  s@label@fill <- "white"
+  expect_identical(drawn(s, page("black"))[1], "white")
+  # a color that is given is kept, on white if it could not be read
+  own <- \(color) line(ob_label("a", color = color))
+  expect_identical(drawn(own("black"), page("black")), c("white", "black"))
+  expect_identical(drawn(own("yellow"), page("black")), c("black", "yellow"))
+  expect_identical(drawn(own("black"), page("pink")), c("pink", "black"))
+  # all kinds of lines, with labels that are level or not, and no color
+  p <- ob_point(0:2, c(0, 1, 0))
+  for (sloped in c(TRUE, FALSE)) {
+    for (o in list(
+      ob_path(p, label = "a", label_sloped = sloped),
+      ob_bezier(p, label = "a", label_sloped = sloped),
+      ob_arc(end = 90, label = "a", label_sloped = sloped),
+      connect(ob_circle(), ob_circle(ob_point(5, 5)), label = ob_label("a"), label_sloped = sloped)
+    )) {
+      expect_identical(drawn(o, page("pink")), c("pink", "black"))
+    }
+  }
+  # each label of a set by its own place
+  two <- ob_segment(ob_point(0, c(0, 9)), ob_point(4, c(0, 9)), label = c("a", "b"))
+  expect_setequal(drawn(navy, two), c(hex("navy"), "white", readable_color("black", hex("navy")), "black"))
 })

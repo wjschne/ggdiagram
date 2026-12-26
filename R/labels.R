@@ -556,7 +556,7 @@ label_base_style <- function() {
       label.color = NA,
       label.margin = class_margin(ggplot2::margin(1, 1, 1, 1, "pt")),
       label.padding = class_margin(ggplot2::margin(2, 2, 2, 2, "pt")),
-      fill = "white"
+      fill = label_page_fill
     )
     .ggd_cache$label_base_style <- s
   }
@@ -700,7 +700,7 @@ S7::method(get_tibble_defaults, ob_label) <- function(x) {
     color = replace_na(ggtext::GeomRichText$default_aes$colour, "black"),
     angle = replace_na(ggtext::GeomRichText$default_aes$angle, degree(0)),
     family = replace_na(ggtext::GeomRichText$default_aes$family, "sans"),
-    fill = replace_na(ggtext::GeomRichText$default_aes$fill, "white"),
+    fill = label_page_fill,
     fontface = "plain",
     hjust = 0.5,
     label.color = "black",

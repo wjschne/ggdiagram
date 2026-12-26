@@ -47,7 +47,7 @@ ob_segment(
 
 \item{p2}{end point (\code{\link{ob_point}})}
 
-\item{label}{A character, angle, or \code{\link{ob_label}} object}
+\item{label}{A character, angle, or \code{\link{ob_label}} object. If it has a box, the box has the color of what is behind it, unless the label has a \code{fill} of its own.}
 
 \item{label_sloped}{If \code{TRUE}, the label slopes with the segment; if \code{FALSE}, it is level. Text slopes beside the segment, or is level on it. If not given, text of up to 5 characters, not counting markdown's marks and HTML tags, is on the segment and longer text is beside it. A set of labels is on the segments only if all of them are that short. An \code{\link{ob_label}} is on the segment and slopes with it.}
 

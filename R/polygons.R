@@ -310,7 +310,7 @@ ob_polygon <- S7::new_class(
         }
         if (
           length(label@fill) == 0 ||
-            all(label@fill == "white") && !anyNA(label@fill)
+            all(label@fill %in% label_page_fill)
         ) {
           label@fill <- d[["fill"]] %||% fill
         }

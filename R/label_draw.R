@@ -488,51 +488,74 @@ readable_color <- function(color, behind) {
   as.character(out)[match(pair, pair[first])]
 }
 
-# Labels of lines with no box ----
+# Labels of lines on what is behind them ----
 
 # What is behind such a label is not known until the plot is built. The layer of
-# a line's labels says which of them have the line's color and no box
-# (`label_on_page`), the plot's coord finds the filled shapes that they are on
+# a line's labels says which of them have a box of the default color or no box
+# (`label_on_page`), and the color of their line, if they have taken it
+# (`label_of_line`). The plot's coord finds the filled shapes that they are on
 # (`label_behind`; see CoordDiagram), and the layer's geom, which is given the
-# theme, makes their colors readable.
+# theme, sets the colors of the boxes and the text.
 
-#' Have labels with no box take a readable color when the plot is built
+#' The fill of a label's box, unless it is given
+#'
+#' White, by the other name that R has for it, so that a box a user has made
+#' `"white"` can be told from it. On a line, the box takes the color of what is
+#' behind it when the plot is built.
+#' @keywords internal
+#' @noRd
+label_page_fill <- "grey100"
+
+label_page_columns <- c("label_on_page", "label_of_line", "label_behind")
+
+#' Have labels match what is behind them when the plot is built
 #' @param layers the layers of a line's labels
 #' @param x the line
-#' @returns the layers. A label with a color other than its line's is not
-#'   changed.
+#' @returns the layers. Boxes with a fill of their own are not changed, and
+#'   neither is text with a color of its own.
 #' @keywords internal
 #' @noRd
 page_label_layers <- function(layers, x) {
-  if (length(x@label@color) == 0) {
-    return(layers)
+  # the colors that the labels take from the line, on their boxes and as they are
+  taken <- function(fill) {
+    lab <- x@label
+    lab@color <- character(0)
+    if (!is.null(fill)) {
+      lab@fill <- fill
+    }
+    color <- label_line_color(lab, character(0), x@color, x@gradient, x@length)@color
+    rep_len(if (length(color) == 0) "black" else as.character(color), max(lab@length, 1))
   }
-  plain <- x@label
-  plain@color <- character(0)
-  colors <- label_line_color(plain, character(0), x@color, x@gradient, x@length)@color
+  on_box <- taken(NULL)
+  of_line <- taken(NA_character_)
   one <- function(layer) {
     if (!inherits(layer, "Layer")) {
       return(if (is.list(layer)) lapply(layer, one) else layer)
     }
     d <- layer$data
-    if (!is.data.frame(d) || !all(c("color", "fill") %in% names(d))) {
+    if (!is.data.frame(d) || !all(c("label", "fill") %in% names(d)) || nrow(d) == 0) {
       return(layer)
     }
-    on_page <- d$color %in% colors & !vapply(d$fill, is_seen, logical(1), USE.NAMES = FALSE)
-    if (!any(on_page)) {
+    fill <- as.character(d$fill)
+    color <- rep_len(if (is.null(d[["color"]])) "black" else as.character(d[["color"]]), nrow(d))
+    d$label_of_line <- of_line[match(color, on_box)]
+    no_box <- !vapply(fill, is_seen, logical(1), USE.NAMES = FALSE)
+    d$label_on_page <- fill %in% label_page_fill | (no_box & !is.na(d$label_of_line))
+    if (!any(d$label_on_page)) {
       return(layer)
     }
-    layer$data$label_on_page <- on_page
-    layer$data$label_behind <- NA_character_
-    layer$mapping$label_on_page <- quote(label_on_page)
-    layer$mapping$label_behind <- quote(label_behind)
+    d$label_behind <- NA_character_
+    layer$data <- d
+    for (column in label_page_columns) {
+      layer$mapping[[column]] <- as.name(column)
+    }
     layer$geom <- geom_on_page(layer$geom)
     layer
   }
   one(layers)
 }
 
-#' A geom that makes the colors of labels readable on what is behind them
+#' A geom that matches the boxes and text of labels to what is behind them
 #' @param geom the geom of a layer of labels
 #' @keywords internal
 #' @noRd
@@ -542,18 +565,69 @@ geom_on_page <- function(geom) {
     geom,
     use_defaults = function(self, data, ..., theme = NULL) {
       data <- ggplot2::ggproto_parent(geom, self)$use_defaults(data, ..., theme = theme)
-      i <- which(data$label_on_page %in% TRUE)
-      if (length(i) > 0) {
-        behind <- as.character(data$label_behind[i])
-        behind[is.na(behind)] <- page_color(theme)
-        # (`colour` is marked with I())
-        color <- as.character(data$colour)
-        color[i] <- readable_color(color[i], behind)
-        data$colour <- color
+      if (any(data$label_on_page %in% TRUE)) {
+        data <- label_match_page(data, page_color(theme))
       }
-      data[setdiff(names(data), c("label_on_page", "label_behind"))]
+      data[setdiff(names(data), label_page_columns)]
     }
   )
+}
+
+#' Match the boxes and text of labels to what is behind them
+#'
+#' Text with its line's color is made readable. A box takes the color of what
+#' is behind it, but stays white if text with a color of its own would be
+#' easier to read on white, and hard to read otherwise.
+#' @param data the data of a layer of labels, with its defaults
+#' @param page the color of the page
+#' @keywords internal
+#' @noRd
+label_match_page <- function(data, page) {
+  i <- which(data$label_on_page %in% TRUE)
+  behind <- color_over(data$label_behind[i], page)
+  # (the columns are marked with I())
+  color <- as.character(data$colour)
+  text_name <- intersect(c("text.colour", "textcolour"), names(data))[1]
+  text <- if (is.na(text_name)) color else as.character(data[[text_name]])
+  text[is.na(text)] <- color[is.na(text)]
+  of_line <- as.character(data$label_of_line[i])
+  takes <- !is.na(of_line) & text[i] == color[i]
+  text[i][takes] <- readable_color(of_line[takes], behind[takes])
+  color[i][takes] <- text[i][takes]
+  data$colour <- color
+  if (!is.na(text_name)) {
+    data[[text_name]] <- text
+  }
+  fill <- as.character(data$fill)
+  boxed <- fill[i] %in% label_page_fill
+  hard <- purrr::map2_lgl(text[i], behind, \(t, b) {
+    contrast <- contrast_ratio(t, b)
+    contrast < readable_contrast && contrast < contrast_ratio(t, "white")
+  })
+  fill[i][boxed] <- ifelse(hard, "white", behind)[boxed]
+  data$fill <- fill
+  data
+}
+
+#' The color seen where shapes lie on a page
+#' @param fills for each place, the colors of the shapes there from the lowest
+#'   to the highest, as one string (see label_find_behind()), or `NA` if none
+#' @param page the color of the page
+#' @returns opaque colors
+#' @keywords internal
+#' @noRd
+color_over <- function(fills, page) {
+  vapply(as.character(fills), \(f) {
+    if (is.na(f)) {
+      return(page)
+    }
+    v <- grDevices::col2rgb(page)
+    for (shape in strsplit(f, " ", fixed = TRUE)[[1]]) {
+      s <- grDevices::col2rgb(shape, alpha = TRUE)
+      v <- v + (s[1:3, , drop = FALSE] - v) * s[4] / 255
+    }
+    grDevices::rgb(v[1], v[2], v[3], maxColorValue = 255)
+  }, character(1), USE.NAMES = FALSE)
 }
 
 #' The color of the page: the background of the panel, or of the plot if the
@@ -571,10 +645,10 @@ page_color <- function(theme) {
   "white"
 }
 
-#' Note the filled shapes that labels with no box are on
+#' Note the filled shapes that the labels of lines are on
 #' @param data the layers' data, as a coord's `setup_data()` gets it
-#' @returns the data, with the fill of the last such shape in `label_behind`,
-#'   or `"transparent"` if it can be seen through
+#' @returns the data, with the colors of those shapes, from the lowest to the
+#'   highest, in `label_behind`, as one string for color_over()
 #' @keywords internal
 #' @noRd
 label_find_behind <- function(data) {
@@ -588,29 +662,29 @@ label_find_behind <- function(data) {
     for (l in unique(label[d$label_on_page %in% TRUE])) {
       rows <- which(label == l)
       at <- d[rows[ceiling(length(rows) / 2)], ]
-      for (shapes in data[seq_len(k - 1)]) {
-        fill <- fill_at(shapes, at$x, at$y, at[[".group"]])
-        if (!is.na(fill)) {
-          data[[k]]$label_behind[rows] <- fill
-        }
+      fills <- unlist(lapply(data[seq_len(k - 1)], \(shapes) {
+        fill_at(shapes, at$x, at$y, at[[".group"]])
+      }))
+      if (length(fills) > 0) {
+        data[[k]]$label_behind[rows] <- paste(fills, collapse = " ")
       }
     }
   }
   data
 }
 
-#' The fill of the last shape in a layer that holds a point
+#' The fills of the shapes in a layer that hold a point
 #' @param d the layer's data
 #' @param panel the group of a path diagram that the point is in, each of which
 #'   has a panel of its own, or `NULL`
-#' @returns a color, `"transparent"` if it can be seen through, or `NA` if no
-#'   filled shape holds the point
+#' @returns their colors, with their opacity, in the order they are drawn, or
+#'   `NULL` if no filled shape holds the point
 #' @keywords internal
 #' @noRd
 fill_at <- function(d, x, y, panel = NULL) {
   if (!is.data.frame(d) || !("fill" %in% names(d)) || "label" %in% names(d) ||
     !is.character(d$fill) || !is.numeric(x) || !is.numeric(y)) {
-    return(NA_character_)
+    return(NULL)
   }
   d <- d[vapply(d$fill, is_seen, logical(1), USE.NAMES = FALSE), , drop = FALSE]
   if (!is.null(panel) && !is.null(d[[".group"]])) {
@@ -637,8 +711,11 @@ fill_at <- function(d, x, y, panel = NULL) {
       purrr::map_int(1)
   }
   if (length(hit) == 0) {
-    return(NA_character_)
+    return(NULL)
   }
-  i <- max(hit)
-  if (is_opaque(d$fill[i], d[["alpha"]][i])) d$fill[i] else "transparent"
+  hit <- sort(hit)
+  alpha <- col("alpha", 1)[hit]
+  alpha[is.na(alpha)] <- 1
+  rgba <- grDevices::col2rgb(d$fill[hit], alpha = TRUE)
+  grDevices::rgb(rgba[1, ], rgba[2, ], rgba[3, ], rgba[4, ] * alpha, maxColorValue = 255)
 }
