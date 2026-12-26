@@ -541,7 +541,9 @@ S7::method(connect, list(S7::class_list, centerpoint)) <- connect_method(
 #' A polygon that is not convex can be crossed several times by one segment.
 #' The connector meets it where it comes to it first from the other end. If
 #' the segment misses the polygon (its center can be outside of it), the
-#' connector meets the vertex nearest to its center.
+#' connector meets the vertex nearest to its center. A regular polygon is
+#' crossed once, but at a vertex both of its edges are, so one is taken. If
+#' the segment ends inside of it, there is no connector.
 #' @param o an `ob_polygon` or `ob_ngon`
 #' @param s the segments
 #' @param other the ends of the segments away from the polygon
@@ -549,15 +551,16 @@ S7::method(connect, list(S7::class_list, centerpoint)) <- connect_method(
 #' @noRd
 connect_polygon_edge <- function(o, s, other) {
   n <- max(o@length, s@length)
-  if (S7::S7_inherits(o, ob_ngon)) {
-    return(intersection(o, s))
-  }
+  is_ngon <- S7::S7_inherits(o, ob_ngon)
   pick <- \(v, i) if (v@length == 1) v else v[(i - 1) %% v@length + 1]
   found <- lapply(seq_len(n), \(i) {
     p <- pick(o, i)
     away <- pick(other, i)
     x <- intersection(p, pick(s, i))
     if (is.null(x) || x@length == 0) {
+      if (is_ngon) {
+        return(NULL)
+      }
       x <- p@p[[1]]
       away <- p@center
     }
@@ -566,7 +569,11 @@ connect_polygon_edge <- function(o, s, other) {
     }
     x[which.min((x@x - away@x)^2 + (x@y - away@y)^2)]
   })
-  if (n == 1) found[[1]] else bind(found)
+  found <- purrr::compact(found)
+  if (length(found) == 0) {
+    return(intersection(o, s))
+  }
+  if (length(found) == 1) found[[1]] else bind(found)
 }
 
 connect_polygon_polygon <- \(from, to, args, call) {

@@ -95,6 +95,7 @@
 * `intersection()` with a path or polygon that has the same vertex twice in a row (e.g., a path that ends where it starts, made into a polygon) finds only real crossings. Before, it could also return the repeated vertex or the point (0, 0).
 * `ob_variance()` draws the variance of a shape without an outline (e.g., `ob_circle(color = NA, fill = "blue")`), in the color of its fill, as `connect()` and `ob_covariance()` do, or in black if it has no fill. Before, the variance and its label were not drawn.
 * `connect()` and `ob_covariance()` use a gradient given in a style (e.g., `connect(a, b, style = ob_style(gradient = c("pink", "gold")))`). Before, if the two objects differed in color, a gradient between their colors replaced it.
+* `connect()` draws one connector between regular polygons (`ob_ngon()`) that it meets at a corner. Before, rounding could make it draw two on top of each other.
 
 ## Documentation and internal changes
 

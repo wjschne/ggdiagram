@@ -92,3 +92,23 @@ test_that("connectors of groups run from the color of the frame", {
   expect_length(s@gradient, 0)
   expect_equal(s@color, "green")
 })
+
+test_that("regular polygons that meet at a vertex are connected once", {
+  # by rounding, the line between the centers can cross both edges of a vertex
+  shift <- -4.293695e-14
+  a <- ob_ngon(ob_point(shift, 6.408077e-17))
+  for (gap in 2 + c(-3.922462e-14, 0, 3.922462e-14)) {
+    expect_equal(connect(a, place(ob_ngon(), a, "right", gap))@length, 1)
+  }
+  for (n in 3:8) {
+    b <- ob_ngon(n = n, angle = 0)
+    ends <- ob_point(5 * cos(2 * pi * seq_len(n) / n), 5 * sin(2 * pi * seq_len(n) / n))
+    expect_equal(connect(b, ends)@length, n)
+    expect_equal(connect(ends, b)@length, n)
+  }
+  # several polygons keep their order
+  three <- ob_ngon(ob_point(c(0, 0, 0), c(0, 4, 8)), n = 4)
+  s <- connect(three, ob_ngon(ob_point(5, c(0, 4, 8)), n = 4))
+  expect_equal(s@p1@y, c(0, 4, 8))
+  expect_equal(s@p2@y, c(0, 4, 8))
+})
