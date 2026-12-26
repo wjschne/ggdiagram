@@ -368,6 +368,11 @@ ob_path_diagram                      parts: covariances, variances, paths, error
   drawn, and keeps the positions in the recipes. Aligned labels and those
   given a `position` stay. Diagrams with moderators spread their labels
   instead (`path_spread_moderator_labels()`).
+- Variances share one `width` (`path_variance_width()`, in `path_build.R`),
+  measured from the nodes at each rebuild. If it changes (a node was made
+  smaller, or omitted), all of them are redrawn. A variance with a `theta` or
+  `width` of its own, and those on error nodes, are left out
+  (`path_shares_width()`).
 - The makers are arguments (`observed = ob_observed`, `path = redefault(connect, resect = 2)`),
   so a user restyles a role with `redefault()` and no new vocabulary.
 - `restyle()`, `omit()`, `place()`, `arrange_indicators()`, and `align_labels()`

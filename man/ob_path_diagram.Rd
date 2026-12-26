@@ -122,7 +122,10 @@ between variables with others between them is made loose enough to
 clear their variances at a \code{looseness} of 1, and the \code{looseness} of
 \code{covariance} (e.g., \code{redefault(ob_covariance, looseness = 0.4)}) makes
 it looser or tighter in proportion. To set one covariance exactly, use
-\code{\link[=restyle]{restyle()}}.}
+\code{\link[=restyle]{restyle()}}. All variances have the same size and shape: a \code{width} (see
+\code{\link[=ob_variance]{ob_variance()}}) that suits the typical variable. \code{variance = redefault(ob_variance, width = 1)} sets another. With a \code{theta} other than
+its default, or a function with no \code{width} argument, the size of each
+variance depends on its variable's.}
 
 \item{node_sep, layer_sep}{the distance between the edges of neighboring nodes
 in a layer (\code{node_sep}, 0.4), and between neighboring layers at their

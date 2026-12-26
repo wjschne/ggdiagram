@@ -715,7 +715,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 
 ## Restyling parts
 
-`restyle()` changes the chosen parts. Paths, variances, and covariances are rebuilt with the new settings, which can be any argument of the function that made them (`connect()`, `ob_variance()`, or `ob_covariance()`), such as `looseness` or `linetype`, or any style, such as `color` or `linewidth`. Variables and labels take the properties of their shapes and labels.
+`restyle()` changes the chosen parts. Paths, variances, and covariances are rebuilt with the new settings, which can be any argument of the function that made them (`connect()`, `ob_variance()`, or `ob_covariance()`), such as `looseness` or `linetype`, or any style, such as `color` or `linewidth`. All variances have the same size, which `width` changes (e.g., `restyle(dg, "variances", width = 1)`). Variables and labels take the properties of their shapes and labels.
 
 ```{r}
 #| label: fig-restyle

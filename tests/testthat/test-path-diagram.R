@@ -2506,3 +2506,44 @@ test_that("a label does not slide onto an arrowhead", {
   expect_equal(slide(0), 0.85)
   expect_lt(slide(0.6), 0.85)
 })
+
+test_that("variances have one size and shape", {
+  skip_if_not_installed("lavaan")
+  m <- "F =~ .7*x1 + .8*x2 + .6*x3\nx1 ~~ .2*x2"
+  widths <- function(dg) {
+    o <- part_objects(dg@variances)
+    out <- vapply(o, \(v) (v@p[[1]][1] - v@p[[1]][5])@r, numeric(1))
+    stats::setNames(out, vapply(o, \(v) v@id, character(1)))
+  }
+  one <- \(w) rep(unname(w[1]), length(w))
+  dg <- ob_path_diagram(m)
+  w <- widths(dg)
+  expect_length(w, 4)
+  expect_equal(unname(w), one(w), tolerance = 1e-6)
+  shape <- \(v) c(stats::dist(cbind(v@p[[1]]@x, v@p[[1]]@y)))
+  expect_equal(shape(dg@variances["F ~~ F"]), shape(dg@variances["x1 ~~ x1"]), tolerance = 1e-5)
+
+  # one small node does not make the others tiny, unless it would not fit
+  expect_equal(widths(restyle(dg, "x1", a = 0.8, b = 0.8)), w, tolerance = 1e-5)
+  tiny <- widths(restyle(dg, "x1", a = 0.4, b = 0.4))
+  expect_lt(tiny[[1]], w[[1]])
+  expect_equal(unname(tiny), one(tiny), tolerance = 1e-5)
+  # and they return to their size when it is omitted
+  expect_equal(unname(widths(omit(restyle(dg, "x1", a = 0.4, b = 0.4), "x1 ~~ x1"))), unname(w[1:3]), tolerance = 1e-5)
+  # larger nodes have larger variances
+  expect_gt(widths(ob_path_diagram(m, observed = redefault(ob_observed, a = 1.3, b = 1.3)))[[1]], w[[1]])
+
+  # moving a variable keeps the size
+  expect_equal(widths(nudge(dg, 1, 0, id = "x3")), w, tolerance = 1e-5)
+  # a theta or width that is given wins, and the others keep their size
+  own <- widths(restyle(dg, "F ~~ F", width = 1.5))
+  expect_equal(own[["F ~~ F"]], 1.5)
+  expect_equal(own[names(own) != "F ~~ F"], w[names(w) != "F ~~ F"], tolerance = 1e-5)
+  expect_gt(widths(restyle(dg, "F ~~ F", theta = 80))[["F ~~ F"]], 1.5)
+  expect_equal(unname(widths(ob_path_diagram(m, variance = redefault(ob_variance, width = 1)))), rep(1, 4))
+  # a maker's theta, or a maker with no width, sizes each from its node
+  by_node <- widths(ob_path_diagram(m, variance = redefault(ob_variance, theta = 50.001)))
+  expect_gt(by_node[["F ~~ F"]], by_node[["x1 ~~ x1"]] + 0.2)
+  plain <- widths(ob_path_diagram(m, variance = \(...) ob_variance(...)))
+  expect_equal(plain, by_node, tolerance = 1e-3)
+})

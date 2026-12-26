@@ -305,7 +305,11 @@ path_variable_roles <- function(x) {
 #'   clear their variances at a `looseness` of 1, and the `looseness` of
 #'   `covariance` (e.g., `redefault(ob_covariance, looseness = 0.4)`) makes
 #'   it looser or tighter in proportion. To set one covariance exactly, use
-#'   [restyle()].
+#'   [restyle()]. All variances have the same size and shape: a `width` (see
+#'   [ob_variance()]) that suits the typical variable. `variance =
+#'   redefault(ob_variance, width = 1)` sets another. With a `theta` other than
+#'   its default, or a function with no `width` argument, the size of each
+#'   variance depends on its variable's.
 #' @param node_sep,layer_sep the distance between the edges of neighboring nodes
 #'   in a layer (`node_sep`, 0.4), and between neighboring layers at their
 #'   tallest nodes (`layer_sep`, 2.55, or 3.4 in a model with moderators and

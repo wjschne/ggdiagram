@@ -425,6 +425,7 @@ so "the names" would be ambiguous.
 | Rotation of control points | `bend` | `0` |
 | Identifier of each shape | `id` | `character(0)` |
 | Length of each hatch mark, centered on the line | `height` in `@hatch()` | `0.1` |
+| Distance between the ends of a variance | `width` | `NULL` in `ob_variance()` (set by `theta` and the object's size); in `ob_path_diagram()`, one width for all the variances (`path_variance_width()`) |
 | How widely the ends of a variance or covariance leave an object | `theta` | `50` in `ob_variance()` (the angle between its two ends); `45` in `ob_covariance()` (each end's angle from the line between the objects) |
 
 A function that sets several kinds of distance names each for what it

@@ -17,6 +17,7 @@
 #' @param x object of type `r doclisting::methods_inline("ob_variance", "ggdiagram")`
 #' @param where Location on object. Can be numeric (degrees), [degree], [radian], [turn], or named direction (e.g., "northwest", "east", "below", "left")
 #' @param theta angle width
+#' @param width distance between the two ends of the curve. If given, the curve has the same size and shape on every object, whatever its size, with the round shape that `theta = 50` gives on a circle. `theta` does not apply, and `looseness` makes the curve taller or flatter. Defaults to `NULL`, so that the size of the curve depends on `theta` and the size of the object.
 #' @param looseness distance of control points as a ratio of the distance to the object's center (e.g., in a circle of radius 1, looseness = 1.5 means that that the control points will be 1.5 units from the start and end points.)
 #' @param bend Angle by which the control points are rotated. Can be numeric (degrees), [degree], [radian], [turn], or named direction (e.g., "northwest", "east", "below", "left"). Defaults to 0.
 #' @inherit ob_style params
@@ -37,7 +38,8 @@ ob_variance <- S7::new_generic(
     arrow_fins = the$arrow_head,
     resect = 2,
     style = S7::class_missing,
-    ...
+    ...,
+    width = NULL
   ) {
     # S7 passes every argument to the method as supplied, so the defaults of
     # unsupplied style arguments are put beneath `style` here (ARG-2a)

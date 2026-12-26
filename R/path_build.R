@@ -84,7 +84,7 @@ path_bare_of <- function(o, v) {
 #' and the side, angle, and looseness of a covariance
 #' @keywords internal
 #' @noRd
-path_geometry <- function(x, r, reach = NULL, call = rlang::caller_env()) {
+path_geometry <- function(x, r, reach = NULL, width = NULL, call = rlang::caller_env()) {
   lay <- x@layout
   args <- r$args
   if (r$role %in% c("loading", "regression")) {
@@ -116,6 +116,9 @@ path_geometry <- function(x, r, reach = NULL, call = rlang::caller_env()) {
       where <- degree(where)
     }
     args$where <- x@outward[[v]]
+    if (path_shares_width(x, r)) {
+      args$width <- width
+    }
     args$label <- edge_label(args$label, outward = where@degree)
   } else if (r$role == "covariance" && isTRUE(r$on_error)) {
     ends <- multilevel_covariance(x, r)
@@ -176,6 +179,66 @@ path_geometry <- function(x, r, reach = NULL, call = rlang::caller_env()) {
   # settings given with restyle() win over the computed ones
   args[names(r$settings)] <- r$settings
   path_anchor_ends(x, r, args, call = call)
+}
+
+# The distance between the ends of a variance, as a share of the side of the
+# node that it is on: on a typical node, long enough for two arrowheads in
+# a small figure (narrower, they run together) and narrow enough for the ends
+# of covariances beside it, and at most what fits on the smallest node
+path_variance_share <- c(typical = 0.4, smallest = 0.6)
+
+#' Whether a variance has the size and shape that all of them have: not if
+#' it was given a `theta` or a `width` with restyle() or by the maker, if
+#' the maker has no `width`, or on an error node, which is too small
+#' @keywords internal
+#' @noRd
+path_shares_width <- function(x, r) {
+  if (r$role != "variance" || isTRUE(r$on_error) || any(c("theta", "width") %in% names(r$settings))) {
+    return(FALSE)
+  }
+  given <- formals(x@makers[[r$maker]])
+  "width" %in% names(given) && is.null(given$width) && identical(given$theta, formals(ob_variance)$theta)
+}
+
+#' The distance between the ends of every variance of a diagram
+#'
+#' Variances have one size and shape (PATH-13 in `dev/PRINCIPLES.md`). It
+#' suits the typical (median) side of the latent or of the observed variables,
+#' whichever is shorter, so that one small node does not make every variance
+#' tiny, unless that would be too wide for the smallest.
+#' @returns a number, or `NULL` if no variances share a width
+#' @keywords internal
+#' @noRd
+path_variance_width <- function(x) {
+  shared <- Filter(\(r) path_shares_width(x, r), x@recipes)
+  if (length(shared) == 0) {
+    return(NULL)
+  }
+  vars <- vapply(shared, \(r) r$vars, character(1))
+  sides <- vapply(vars, \(v) path_residual_side(x, v), numeric(1))
+  typical <- Inf
+  smallest <- Inf
+  for (part in c("latent", "observed")) {
+    nodes <- S7::prop(x, part)
+    if (is.null(nodes) || !any(vars %in% nodes@id)) {
+      next
+    }
+    # all the nodes at once, as in path_reaches()
+    at <- sides[match(nodes@id, vars)]
+    has <- !is.na(at)
+    at[!has] <- 0
+    a <- nodes@point_at(degree(at + 90))
+    b <- nodes@point_at(degree(at - 90))
+    side <- sqrt((a@x - b@x)^2 + (a@y - b@y)^2)[has]
+    typical <- min(typical, stats::median(side))
+    smallest <- min(smallest, side)
+  }
+  if (is.finite(smallest)) {
+    min(
+      typical * path_variance_share[["typical"]],
+      smallest * path_variance_share[["smallest"]]
+    )
+  }
 }
 
 #' Ends of a connector set with restyle() as anchors
@@ -455,6 +518,10 @@ path_rebuild <- function(x, ids, call = rlang::caller_env()) {
   ids <- union(ids, int_ids)
   # moderators' arrows end on paths, so they follow them
   ids <- union(ids, path_moderating(x, ids))
+  # a change in the size of a node can change the width of all the variances
+  width <- path_variance_width(x)
+  resized <- \(r) !is.null(r$width) && !is.null(width) && path_shares_width(x, r) && !near_equal(r$width, width)
+  ids <- union(ids, names(Filter(resized, x@recipes)))
   # the nodes stay put while the connectors are made (path_node()); the
   # cache is dropped when they are done, and restored for an outer rebuild
   outer_cache <- path_node_cache$nodes
@@ -484,7 +551,7 @@ path_rebuild <- function(x, ids, call = rlang::caller_env()) {
       if (!is.na(k)) {
         r <- note_by_hand(r, objects[[k]], path_set_text)
       }
-      args <- path_geometry(x, r, reach = reach, call = call)
+      args <- path_geometry(x, r, reach = reach, width = width, call = call)
       # label styles given with restyle(), set before the connector is made,
       # which places its label by them (e.g., `position`), and again after,
       # in case the maker changed them
@@ -497,6 +564,9 @@ path_rebuild <- function(x, ids, call = rlang::caller_env()) {
       }
       made <- set_by_hand(made, r, call)
       r$look <- connector_look(made)
+      if (r$role == "variance") {
+        r$width <- width
+      }
       x@recipes[[pid]] <- r
       if (is.na(k)) {
         objects[[length(objects) + 1]] <- made

@@ -137,6 +137,11 @@ S7::method(midpoint, list(centerpoint, centerpoint)) <- function(
 #'             label = ob_label(LETTERS[seq_along(c(theta))]),
 #'             where = theta,
 #'             looseness = 1.25)
+#'
+#' # the same size and shape on objects of different sizes
+#' ggdiagram() +
+#' {x <- ob_circle(ob_point(c(0, 3)), radius = c(0.6, 1.2))} +
+#' ob_variance(x, width = 0.5)
 S7::method(ob_variance, centerpoint) <- function(
   x,
   where = "north",
@@ -147,7 +152,8 @@ S7::method(ob_variance, centerpoint) <- function(
   arrow_fins = the$arrow_head,
   resect = 2,
   style = S7::class_missing,
-  ...
+  ...,
+  width = NULL
 ) {
   if (!S7::S7_inherits(where, ob_angle)) {
     where <- degree(where)
@@ -159,15 +165,32 @@ S7::method(ob_variance, centerpoint) <- function(
     bend <- degree(bend)
   }
 
+  call <- rlang::current_env()
+  if (!is.null(width)) {
+    if (!is.numeric(width) || length(width) == 0 || anyNA(width) || any(width <= 0)) {
+      cli::cli_abort("{.arg width} must be one or more numbers greater than 0, not {.val {width}}.")
+    }
+    if (any(theta@degree != 50)) {
+      cli::cli_warn(c(
+        "{.arg theta} does not apply when {.arg width} is given, so it is ignored.",
+        i = "Use {.arg looseness} to make the curve taller or flatter."
+      ))
+    }
+  }
+
   p <- purrr::pmap(
     list(
       el = unbind(x),
       th = unbind(theta),
       ww = unbind(where),
       ll = looseness,
-      bb = unbind(bend)
+      bb = unbind(bend),
+      wd = width %||% NA_real_
     ),
-    \(el, th, ww, ll, bb) {
+    \(el, th, ww, ll, bb, wd) {
+      if (!is.na(wd)) {
+        return(variance_of_width(el, ww, wd, ll, bb, call))
+      }
       start_angle <- ww - (th / 2)
       end_angle <- ww + (th / 2)
       s <- el@point_at(start_angle)
@@ -234,6 +257,72 @@ S7::method(ob_variance, centerpoint) <- function(
     style = style,
     !!!dots
   ))
+}
+
+#' The curve of a variance with a given distance between its ends
+#'
+#' The control points are those that `theta = 50` gives on a circle, placed
+#' on the line between the two ends, so that every object with the same
+#' `width` has the same curve.
+#' @param el one object
+#' @param where,bend an `ob_angle`
+#' @param width,looseness numbers
+#' @returns an `ob_point` of 5 control points
+#' @keywords internal
+#' @noRd
+variance_of_width <- function(el, where, width, looseness, bend, call = rlang::caller_env()) {
+  ends <- \(half) el@point_at(degree(where@degree + c(-half, half)))
+  apart <- \(p) sqrt(diff(p@x)^2 + diff(p@y)^2)
+  most <- apart(ends(90))
+  if (most < width) {
+    cli::cli_abort(
+      c(
+        "{.arg width} is {width}, which is wider than the object.",
+        i = "The ends of the curve can be at most {signif(most, 3)} apart."
+      ),
+      call = call
+    )
+  }
+  # Half the angle between ends `width` apart, by the secant method, within
+  # bounds. Few points are tried, because they are slow to find on some
+  # objects (e.g., regular polygons)
+  low <- 0
+  high <- 90
+  before <- c(0, -width)
+  half <- asin(min(width / most, 1)) * 180 / pi
+  for (i in 1:50) {
+    p <- ends(half)
+    off <- apart(p) - width
+    if (abs(off) < 1e-10 * width) {
+      break
+    }
+    if (off < 0) low <- half else high <- half
+    after <- half - off * (half - before[1]) / (off - before[2])
+    before <- c(half, off)
+    half <- if (is.finite(after) && after > low && after < high) after else (low + high) / 2
+  }
+  s <- p[1]
+  e <- p[2]
+  # along the line between the ends, and away from the object
+  along <- c(s@x - e@x, s@y - e@y)
+  along <- along / sqrt(sum(along^2))
+  away <- c(-along[2], along[1])
+  if (sum(away * c(cos(where@radian), sin(where@radian))) < 0) {
+    away <- -away
+  }
+  # on a circle, ends `width` and 50 degrees apart give this radius
+  a <- 25 * pi / 180
+  r <- width / (2 * sin(a))
+  lean <- a - bend@radian
+  out <- width / 2 + r * looseness * sin(lean)
+  up <- r * looseness * cos(lean)
+  top <- r * (1 - cos(a)) + r * looseness
+  u <- c(width / 2, out, 0, -out, -width / 2)
+  v <- c(0, up, top, up, 0)
+  ob_point(
+    (s@x + e@x) / 2 + u * along[1] + v * away[1],
+    (s@y + e@y) / 2 + u * along[2] + v * away[2]
+  )
 }
 
 # Covariances drawn as arcs ----

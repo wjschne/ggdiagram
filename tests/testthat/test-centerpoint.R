@@ -56,3 +56,36 @@ test_that("variances of shapes without an outline have the color of the fill", {
   # it is drawn
   expect_no_warning(ggplot2::ggplotGrob(ggdiagram() + x + ob_variance(x, label = "a")))
 })
+
+test_that("width gives a variance the same size and shape on every object", {
+  curve <- function(...) {
+    p <- ob_variance(...)@p[[1]]
+    cbind(p@x, p@y)
+  }
+  # the curve that the default theta gives on a circle
+  a <- ob_circle(radius = 1.7)
+  w <- 2 * 1.7 * sin(25 * pi / 180)
+  expect_equal(curve(a, width = w), curve(a))
+  expect_equal(curve(a, width = w, looseness = 1.4, bend = 10), curve(a, looseness = 1.4, bend = 10))
+  # the distances between its control points are the same on other objects
+  shapes <- list(ob_rectangle(width = 3, height = 1), ob_ellipse(a = 2, b = 0.5), ob_ngon(), ob_observed())
+  for (shape in shapes) {
+    for (where in c(90, 180, 20)) {
+      expect_equal(
+        c(stats::dist(curve(shape, width = 0.5, where = where))),
+        c(stats::dist(curve(a, width = 0.5))),
+        tolerance = 1e-5
+      )
+    }
+  }
+  # one for each object
+  two <- ob_circle(ob_point(c(0, 5), 0), radius = c(1, 2))
+  apart <- \(v) vapply(v@p, \(p) (p[1] - p[5])@r, numeric(1))
+  expect_equal(apart(ob_variance(two, width = c(0.5, 1))), c(0.5, 1))
+  expect_equal(apart(ob_variance(two, width = 0.5)), c(0.5, 0.5))
+
+  expect_error(ob_variance(a, width = 9), "wider than the object")
+  expect_error(ob_variance(a, width = -1), "greater than 0")
+  expect_error(ob_variance(a, width = "a"), "greater than 0")
+  expect_warning(ob_variance(a, width = 1, theta = 30), "does not apply")
+})

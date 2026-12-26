@@ -985,7 +985,9 @@ path_omit <- function(x, chosen) {
     \(r) r$role == "covariance",
     logical(1)
   )]
-  if (length(c(covariances, alone)) > 0) {
+  # and the other variances may get another width
+  resized <- any(vapply(removed, \(r) r$role == "variance", logical(1)))
+  if (resized || length(c(covariances, alone)) > 0) {
     path_rebuild(x, c(covariances, alone))
   } else {
     path_slide_labels(path_realign(x))

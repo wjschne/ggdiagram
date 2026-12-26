@@ -14,7 +14,8 @@ ob_variance(
   arrow_fins = the$arrow_head,
   resect = 2,
   style = S7::class_missing,
-  ...
+  ...,
+  width = NULL
 )
 
 ## S7 method for class <ggdiagram::centerpoint>
@@ -28,7 +29,8 @@ ob_variance(
   arrow_fins = the$arrow_head,
   resect = 2,
   style = S7::class_missing,
-  ...
+  ...,
+  width = NULL
 )}
 }
 \arguments{
@@ -51,6 +53,8 @@ ob_variance(
 \item{style}{an \link{ob_style} object. Supplied arguments and \code{...} override it, and it overrides the defaults.}
 
 \item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> properties passed to style}
+
+\item{width}{distance between the two ends of the curve. If given, the curve has the same size and shape on every object, whatever its size, with the round shape that \code{theta = 50} gives on a circle. \code{theta} does not apply, and \code{looseness} makes the curve taller or flatter. Defaults to \code{NULL}, so that the size of the curve depends on \code{theta} and the size of the object.}
 }
 \value{
 Returns an object of type \code{\link{ob_bezier}}
@@ -78,4 +82,9 @@ ob_variance(x,
             label = ob_label(LETTERS[seq_along(c(theta))]),
             where = theta,
             looseness = 1.25)
+
+# the same size and shape on objects of different sizes
+ggdiagram() +
+{x <- ob_circle(ob_point(c(0, 3)), radius = c(0.6, 1.2))} +
+ob_variance(x, width = 0.5)
 }

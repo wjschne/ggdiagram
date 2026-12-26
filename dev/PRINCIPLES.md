@@ -136,7 +136,6 @@ A path diagram is both a statement of a model and a display of its results. The 
 | Labels take the color of their line, even if it is hard to read against what is behind it | DRAW-18 | Darken or lighten inherited colors (on the roadmap) |
 | In `ob_path_diagram()`, covariances of neighboring observed variables that show variances are about 1.3 to 1.4 times as tall as wide | PATH-12 | Flatten them (not tried; on the roadmap) |
 | With four correlated predictors in a column, the heads of covariances and variances at the same node touch | DRAW-14 | Spread them more (not tried; on the roadmap) |
-| `ob_path_diagram()` sizes each variance from its own node, so those of latent variables are about 1.7 times as wide as those of observed variables | PATH-13 | One size for all (on the roadmap). For now, `restyle()` with `theta` and `looseness` |
 | The fill of labels is white by default, so it shows as a patch on a colored background or in a filled box | DRAW-19 | Match what is behind the label (on the roadmap). For now, set `fill` by hand |
 | `ob_path_diagram()` puts upright labels in rectangles, which cut slanted paths at a slant | DRAW-19 | Turn the rectangle, but not the text, to the angle of the path (on the roadmap) |
 | `ob_path_diagram()` spaces all indicators in a row evenly, with no extra room between those of different latent variables | DRAW-24 | A wider gap between sets |
@@ -144,7 +143,7 @@ A path diagram is both a statement of a model and a display of its results. The 
 | Nothing in a diagram says that its estimates are standardized | DRAW-22 | Part of the function that writes sentences for the figure's note (PATH-7) |
 | Labels in `connect()` turn with the line | DRAW-23 | For the maintainer to decide |
 | `ob_path_diagram()` keeps variances and their labels black when nodes have colors | PATH-17 | Pass the color of the node (on the roadmap). For now, `restyle()` with `variances_of()` |
-| The default variance on a flat side (e.g., of an observed variable) is as tall as it is wide (0.99), and its heads seem to point slightly outward. On a circle, it is 0.82 as tall as wide, and they point inward | PATH-13 | A default `bend` of minus half of `theta` on flat sides (on the roadmap). For now, `bend = -25` |
+| A variance made with `ob_variance()` on a flat side (e.g., of an observed variable) is as tall as it is wide (0.99), and its heads seem to point slightly outward. On a circle, it is 0.82 as tall as wide, and they point inward. (Those of `ob_path_diagram()` are all alike since 2026-12-25.) | PATH-13 | Give `ob_variance()` a `width`, which has the round shape on every object |
 | No bands for levels, stages, or waves | DRAW-3, PATH-2 | Idea 18, on the roadmap |
 | `ob_path_diagram()` puts latent variables that predict others in one row, so one effect can be a long arc and another a straight arrow | PATH-2, PATH-14, DRAW-2 | Columns of latent variables, with their indicators on the outside (figure 2 in `dev/redraws/README.md`; on the roadmap) |
 
