@@ -373,6 +373,9 @@ ob_path_diagram                      parts: covariances, variances, paths, error
   smaller, or omitted), all of them are redrawn. A variance with a `theta` or
   `width` of its own, and those on error nodes, are left out
   (`path_shares_width()`).
+- Covariances of observed variables beside variances or error nodes are placed
+  by `path_cov_beside()`: their ends are spread between the variance and the
+  corner, so they are redrawn when the shared `width` changes.
 - The makers are arguments (`observed = ob_observed`, `path = redefault(connect, resect = 2)`),
   so a user restyles a role with `redefault()` and no new vocabulary.
 - `restyle()`, `omit()`, `place()`, `arrange_indicators()`, and `align_labels()`

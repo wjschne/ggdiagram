@@ -523,6 +523,50 @@ test_that("a covariance between neighbors with residuals on its side clears them
   }
 })
 
+test_that("covariances beside variances are shallow, with separate ends", {
+  skip_on_cran()
+  model <- "F =~ .7*x1 + .7*x2 + .7*x3 + .7*x4\nx1 ~~ .2*x2 + .1*x3\nx2 ~~ .2*x3"
+  for (node in list(ob_observed, redefault(ob_rectangle, width = 2.4, height = 1))) {
+    dg <- ob_path_diagram(model, observed = node)
+    curve <- \(d, id) d@covariances[id]@p[[1]]
+    bottom <- dg@observed["x1"]@south@y
+    near <- curve(dg, "x1 ~~ x2")
+    span <- abs(near@x[4] - near@x[1])
+    # (a cubic reaches 3/4 of the way to its control points)
+    expect_lte(0.75 * (bottom - min(near@y)), span)
+    expect_equal(near@y[c(1, 4)], rep(bottom, 2), tolerance = 0.01)
+    # from the middle of x1's side: the variance, the farther covariance, the
+    # nearer one, and the corner
+    v1 <- dg@variances["x1 ~~ x1"]@p[[1]]
+    at <- c(max(v1@x[c(1, 5)]), min(curve(dg, "x1 ~~ x3")@x), min(near@x), dg@observed["x1"]@east@x)
+    expect_true(all(diff(at) > 0))
+    # the curve over x2 is below its variance
+    v2 <- dg@variances["x2 ~~ x2"]@p[[1]]
+    expect_lt(min(curve(dg, "x1 ~~ x3")@y), min(v2@y) - 1)
+  }
+  # the maker's looseness still counts, and restyle() wins
+  dg <- ob_path_diagram(model)
+  low <- \(d) min(d@covariances["x1 ~~ x2"]@p[[1]]@y)
+  loose <- ob_path_diagram(model, covariance = redefault(ob_covariance, looseness = 2))
+  expect_lt(low(loose), low(dg))
+  mine <- restyle(dg, "x1 ~~ x2", theta = 55)
+  expect_lt(low(mine), low(dg) - 1)
+})
+
+test_that("covariances follow the width of the variances", {
+  skip_on_cran()
+  model <- "F =~ .7*x1 + .7*x2 + .7*x3 + .7*x4\nx1 ~~ .2*x2\nx3 ~~ .2*x4"
+  dg <- ob_path_diagram(model)
+  # smaller x1 and x2 make every variance smaller
+  small <- restyle(dg, c("x1", "x2", "x3"), a = 0.5, b = 0.5)
+  drawn <- path_rebuild(small, "x3 ~~ x4")
+  expect_equal(small@covariances["x3 ~~ x4"]@p, drawn@covariances["x3 ~~ x4"]@p)
+  expect_false(isTRUE(all.equal(
+    small@recipes[["x3 ~~ x4"]]$width,
+    dg@recipes[["x3 ~~ x4"]]$width
+  )))
+})
+
 test_that("place() takes a shape as from, and stops for bad input", {
   skip_on_cran()
   dg <- ob_path_diagram(two_factor)
@@ -1008,12 +1052,12 @@ test_that("without variances, covariances leave from free sides, spread apart", 
     end_on(one, "x1 ~~ x2", "x1")@y,
     one@observed["x1"]@center@y
   )
-  # with variances on those sides, a covariance between neighbors leaves at
-  # 55 degrees (at 45, it would join their facing corners), nested inside one
-  # over a skipped node
+  # with variances on those sides, covariances leave from beside them, and one
+  # between neighbors is nested inside one over a skipped node
   with_var <- ob_path_diagram(model)
-  expect_equal(path_geometry(with_var, with_var@recipes[["x1 ~~ x2"]])$theta, 55)
-  expect_gt(path_geometry(with_var, with_var@recipes[["x1 ~~ x3"]])$theta, 55)
+  at <- \(id) abs(end_on(with_var, id, "x1")@y - with_var@observed["x1"]@center@y)
+  expect_gt(at("x1 ~~ x3"), path_variance_width(with_var) / 2)
+  expect_gt(at("x1 ~~ x2"), at("x1 ~~ x3"))
 })
 
 test_that("arc covariances on free sides end where Bezier covariances would", {
@@ -1176,10 +1220,12 @@ test_that("omit() removes parts and keeps them removed", {
 test_that("omit() frees a side for covariances", {
   skip_on_cran()
   dg <- ob_path_diagram("y ~ .5*x1 + .3*x2\nx1 ~~ .2*x2")
-  r <- dg@recipes[["x1 ~~ x2"]]
-  expect_equal(path_geometry(dg, r)$theta, 55)
+  # beside the variances, and then in the middle of the side
+  middles <- dg@observed[c("x1", "x2")]@center@y
+  ends <- \(d) range(d@covariances["x1 ~~ x2"]@p[[1]]@y[c(1, 4)])
+  expect_true(all(abs(ends(dg) - range(middles)) > 0.4))
   free <- omit(dg, c("x1 ~~ x1", "x2 ~~ x2"))
-  expect_equal(path_geometry(free, free@recipes[["x1 ~~ x2"]])$theta, 90)
+  expect_equal(ends(free), range(middles))
 })
 
 test_that("restyle() sets path and covariance ends at anchors that follow nodes", {

@@ -135,10 +135,10 @@ path_geometry <- function(x, r, reach = NULL, width = NULL, call = rlang::caller
     # wider over skipped nodes, so the arrowheads do not land where those of
     # neighboring covariances do, and the curve rises above the variances of
     # the nodes in between; 90 degrees (the outer sides) when the sides are
-    # free. Neighboring observed variables with residuals on that side are too
-    # close for a curve at 45 degrees (it would join their facing corners), so
-    # the curve leaves at 55 degrees, deep enough to clear the residuals, and
-    # nested inside curves from the same node over skipped nodes (60 and up)
+    # free. Observed variables with residuals on that side have shallow curves
+    # beside them (path_cov_beside()), unless restyle() sets how they leave;
+    # then those of neighbors leave at 55 degrees where it does not say, as
+    # at 45 the curve would join their facing corners
     widened <- !e$free && (e$skipped > 0 || e$crowded)
     theta <- if (e$free) {
       90
@@ -164,6 +164,9 @@ path_geometry <- function(x, r, reach = NULL, width = NULL, call = rlang::caller
       # through their centers, cut at their edges. The order of the nodes
       # (from path_cov_ends()) makes it bulge away from the diagram's center.
       NULL
+    } else if (e$beside && !any(c("theta", "where") %in% names(r$settings))) {
+      ends <- path_cov_beside(x, r, e, width)
+      args[names(ends)] <- ends
     } else if (widened) {
       span <- sqrt(sum(e$v^2))
       args$theta <- theta
@@ -350,6 +353,8 @@ path_cov_ends <- function(x, r) {
     v = v,
     skipped = skipped,
     free = same_rank && !any(occupied) && !any(latent),
+    # observed variables with a residual on the side the curve bulges to
+    beside = same_rank && any(occupied) && !any(latent),
     # observed neighbors with a residual on the side the curve bulges to:
     # their facing corners are too close for a curve at 45 degrees
     crowded = same_rank && skipped == 0 && any(occupied) && !any(latent)
@@ -409,6 +414,114 @@ path_side_point <- function(x, v, partner, side) {
     node@point_at(degree(side - 90)))@r
   offset <- (match(partner, partners) - (k + 1) / 2) * extent / (k + 1)
   target <- mid + ob_point(offset * t[1], offset * t[2])
+  node@point_at((target - node@center)@theta)
+}
+
+#' A covariance of observed variables with residuals on the side it is on
+#'
+#' The curve starts straight out from the side, beside the residual in its
+#' middle. Between neighbors it goes out about as far as a variance, and no
+#' farther than its ends are apart (PATH-12 in `dev/PRINCIPLES.md`). Over
+#' other variables, it clears their residuals.
+#'
+#' On a curve that short, a label would hide it, so between neighbors the
+#' label is just beyond the curve, as that of a variance is.
+#' @param e what path_cov_ends() gives
+#' @param width the width of the diagram's variances, or `NULL`
+#' @returns the arguments `x`, `y`, `theta`, `looseness`, and `label`
+#' @keywords internal
+#' @noRd
+path_cov_beside <- function(x, r, e, width = NULL) {
+  side <- atan2(e$v[[2]], e$v[[1]]) * 180 / pi + 90
+  a <- path_beside_point(x, e$a, e$b, side, width)
+  b <- path_beside_point(x, e$b, e$a, side, width)
+  span <- (b - a)@r
+  # How far out the curve goes at a looseness of 1. That of the default
+  # covariance maker is 0.8, which makes it as deep as a variance
+  loop <- 1.28 * (width %||% 0.8)
+  depth <- if (e$skipped == 0) {
+    # (at 0.8, no deeper than its ends are apart: PATH-12)
+    min(loop, 1.2 * span)
+  } else {
+    path_over_depth(x, e, side, loop) + 1.1 * (e$skipped - 1)
+  }
+  label <- r$args$label
+  if (e$skipped == 0 && S7::S7_inherits(label, ob_label)) {
+    label <- edge_label(label@label, outward = side)
+  }
+  list(
+    x = a,
+    y = b,
+    theta = 90,
+    looseness = 2 * depth / (0.75 * span) * path_maker_looseness(x@makers[[r$maker]]),
+    label = label
+  )
+}
+
+#' How far out a covariance goes to clear the residuals of the variables
+#' between its ends: the loop of a variance, its label, and half of the
+#' covariance's own label
+#' @param loop how far out a variance goes
+#' @keywords internal
+#' @noRd
+path_over_depth <- function(x, e, side, loop) {
+  lay <- x@layout
+  ends <- lay[match(c(e$a, e$b), lay$id), ]
+  over <- lay$id[
+    lay$rank %in% ends$rank & lay$order > min(ends$order) & lay$order < max(ends$order)
+  ]
+  variances <- x@recipes[paste(over, "~~", over)]
+  if (any(vapply(variances, is.null, logical(1)))) {
+    return(path_clearance)
+  }
+  level <- abs(sin(side * pi / 180)) > 0.71
+  # (text beside a column is larger relative to it: see path_arc_height())
+  em <- path_em(lay) * if (level) 1 else 1.4
+  text <- unlist(lapply(variances, \(r) if (is.character(r$args$label)) r$args$label))
+  size <- label_size_estimate(c("", text), em = em)
+  loop + max(if (level) size$height else size$width) + max(0.9, em)
+}
+
+#' Where a covariance meets node `v` beside its residual
+#'
+#' The covariances with variables on the same hand as `partner` are spread
+#' over the part of the side between the residual and the corner. They are
+#' ordered so that the curves nest: the nearer the other node, the nearer the
+#' end is to it.
+#' @keywords internal
+#' @noRd
+path_beside_point <- function(x, v, partner, side, width = NULL) {
+  lay <- x@layout
+  # along the side, toward the partner
+  at <- \(id) unlist(lay[lay$id == id, c("x", "y")])
+  t <- c(cos((side - 90) * pi / 180), sin((side - 90) * pi / 180))
+  along <- \(id) sum((at(id) - at(v)) * t)
+  hand <- sign(along(partner))
+  partners <- character(0)
+  for (r in x@recipes) {
+    on_side <- r$role == "covariance" && v %in% r$vars && !isTRUE(r$on_error) &&
+      !path_joins_errors(x, r) && !path_draws_arc(x, r)
+    if (on_side && path_cov_ends(x, r)$beside) {
+      partners <- c(partners, setdiff(r$vars, v))
+    }
+  }
+  far <- vapply(partners, along, numeric(1)) * hand
+  partners <- partners[order(-far)]
+  partners <- partners[sort(-far) < 0]
+  k <- length(partners)
+  node <- path_node(x, v)
+  half <- (node@point_at(degree(side + 90)) - node@point_at(degree(side - 90)))@r / 2
+  # evenly spaced from the end of the variance, or from beside the arrow of an
+  # error node, to short of the corner
+  from <- if (paste(v, "~~", v) %in% names(x@recipes)) {
+    min((width %||% 0.8) / 2, 0.6 * half)
+  } else {
+    0.25 * half
+  }
+  to <- half * if (k > 2) 0.9 else 0.8
+  share <- if (k < 2) 0.75 else match(partner, partners) / k
+  offset <- from + share * (to - from)
+  target <- node@point_at(degree(side)) + ob_point(hand * offset * t[1], hand * offset * t[2])
   node@point_at((target - node@center)@theta)
 }
 
@@ -518,9 +631,13 @@ path_rebuild <- function(x, ids, call = rlang::caller_env()) {
   ids <- union(ids, int_ids)
   # moderators' arrows end on paths, so they follow them
   ids <- union(ids, path_moderating(x, ids))
-  # a change in the size of a node can change the width of all the variances
+  # a change in the size of a node can change the width of all the variances,
+  # and so where the covariances beside them go
   width <- path_variance_width(x)
-  resized <- \(r) !is.null(r$width) && !is.null(width) && path_shares_width(x, r) && !near_equal(r$width, width)
+  resized <- \(r) {
+    !is.null(r$width) && !is.null(width) && !near_equal(r$width, width) &&
+      (r$role == "covariance" || path_shares_width(x, r))
+  }
   ids <- union(ids, names(Filter(resized, x@recipes)))
   # the nodes stay put while the connectors are made (path_node()); the
   # cache is dropped when they are done, and restored for an outer rebuild
@@ -564,7 +681,7 @@ path_rebuild <- function(x, ids, call = rlang::caller_env()) {
       }
       made <- set_by_hand(made, r, call)
       r$look <- connector_look(made)
-      if (r$role == "variance") {
+      if (r$role %in% c("variance", "covariance")) {
         r$width <- width
       }
       x@recipes[[pid]] <- r

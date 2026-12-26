@@ -107,7 +107,7 @@ A path diagram is both a statement of a model and a display of its results. The 
 - Fixed unstandardized values are written as they were set (`1`, not `1.00`) (PATH-6).
 - `ob_graph()` puts nodes in an order in which few arrows cross (DRAW-12).
 - `ob_path_diagram()`, `ob_graph()`, `ob_variance()`, and `ob_covariance()` leave the same gap of 2 mm (DRAW-13).
-- `ob_path_diagram()` and `ob_graph()` keep the heads of paths to one node apart, by curving the outer arrows where needed. In a figure of 5 by 5 inches, none touched with nine predictors in a path diagram, or with six in a graph (DRAW-14). Heads of covariances, and heads at neighboring nodes, can still touch (see the table below).
+- `ob_path_diagram()` and `ob_graph()` keep the heads of paths to one node apart, by curving the outer arrows where needed. In a figure of 5 by 5 inches, none touched with nine predictors in a path diagram, or with six in a graph (DRAW-14). The ends of covariances are spread between the variance and the corner; with three on one side, at 6 by 4 inches, their heads were close but separate. Heads at neighboring nodes can still touch (see the table below).
 - `ob_path_diagram()` keeps its labels upright (DRAW-23).
 - In three models with the same latent variables and indicators but different regressions, `ob_path_diagram()` put every variable in the same place (DRAW-20). Models with different variables were not tested.
 - `ob_path_diagram()` put variances and residual covariances on the outside in the diagrams drawn while writing this file (PATH-15).
@@ -134,8 +134,6 @@ A path diagram is both a statement of a model and a display of its results. The 
 | Labels start at the exact middle of an arrow, with no allowance for the arrowhead | DRAW-16 | Work out the shift when the figure is drawn (on the roadmap). For now, set `position` by hand |
 | `ob_path_diagram()` slides the label of a regression off a crossing, but only to the nearest place that covers the least, which can be close to the crossing | DRAW-17 | Try the middle of the longest uncrossed section first (on the roadmap) |
 | Labels take the color of their line, even if it is hard to read against what is behind it | DRAW-18 | Darken or lighten inherited colors (on the roadmap) |
-| In `ob_path_diagram()`, covariances of neighboring observed variables that show variances are about 1.3 to 1.4 times as tall as wide | PATH-12 | Flatten them (not tried; on the roadmap) |
-| With four correlated predictors in a column, the heads of covariances and variances at the same node touch | DRAW-14 | Spread them more (not tried; on the roadmap) |
 | The fill of labels is white by default, so it shows as a patch on a colored background or in a filled box | DRAW-19 | Match what is behind the label (on the roadmap). For now, set `fill` by hand |
 | `ob_path_diagram()` puts upright labels in rectangles, which cut slanted paths at a slant | DRAW-19 | Turn the rectangle, but not the text, to the angle of the path (on the roadmap) |
 | `ob_path_diagram()` spaces all indicators in a row evenly, with no extra room between those of different latent variables | DRAW-24 | A wider gap between sets |

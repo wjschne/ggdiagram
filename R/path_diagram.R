@@ -305,7 +305,9 @@ path_variable_roles <- function(x) {
 #'   clear their variances at a `looseness` of 1, and the `looseness` of
 #'   `covariance` (e.g., `redefault(ob_covariance, looseness = 0.4)`) makes
 #'   it looser or tighter in proportion. To set one covariance exactly, use
-#'   [restyle()]. All variances have the same size and shape: a `width` (see
+#'   [restyle()]. A covariance between neighboring observed variables is a
+#'   shallow curve beside their variances, with its label just beyond it. All
+#'   variances have the same size and shape: a `width` (see
 #'   [ob_variance()]) that suits the typical variable. `variance =
 #'   redefault(ob_variance, width = 1)` sets another. With a `theta` other than
 #'   its default, or a function with no `width` argument, the size of each
