@@ -190,7 +190,9 @@ ob_path_diagram(
   (e.g., `redefault(ob_covariance, looseness = 0.4)`) makes it looser or
   tighter in proportion. To set one covariance exactly, use
   [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md).
-  All variances have the same size and shape: a `width` (see
+  A covariance between neighboring observed variables is a shallow curve
+  beside their variances, with its label just beyond it. All variances
+  have the same size and shape: a `width` (see
   [`ob_variance()`](https://wjschne.github.io/ggdiagram/reference/ob_variance.md))
   that suits the typical variable.
   `variance = redefault(ob_variance, width = 1)` sets another. With a

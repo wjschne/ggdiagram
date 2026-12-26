@@ -49,6 +49,14 @@
   boxes were tiny, and the arrowheads of those on boxes leaned outward.
   `variance = redefault(ob_variance, width = 1)` sets another size, and
   `variance = \(...) ob_variance(...)` draws them as before.
+- In
+  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
+  a covariance between neighboring observed variables that show
+  variances or errors is a shallow curve, with its label just beyond it.
+  Before, it was taller than it was wide. Covariances meet each variable
+  between its variance and its corner, so that fewer arrowheads touch.
+  To draw one as before, set its angle:
+  `restyle(dg, "x1 ~~ x2", theta = 55)`.
 
 ### New features
 
