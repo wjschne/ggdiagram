@@ -70,12 +70,15 @@ takes error nodes as well as variables:
 
 Labels (in
 [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
-only):
+and [`omit()`](https://wjschne.github.io/ggdiagram/reference/omit.md)):
 
 - `labels_of(x)`: the labels of the variables, connectors, or error
   nodes `x`, as other selectors give them (e.g.,
   `labels_of(loadings_of("visual"))`). It is the same as adding
   `" label"` to each.
+  [`omit()`](https://wjschne.github.io/ggdiagram/reference/omit.md)
+  removes the labels of connectors and error nodes, but not those of
+  variables.
 
 Instead of names, any selector takes the keywords `"latent"`,
 `"observed"`, `"error nodes"`, and `"nodes"` (e.g.,

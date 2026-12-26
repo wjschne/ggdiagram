@@ -1124,11 +1124,12 @@ Figure 29: Where the variance of each variable began
 <span>  <span class="fu">region</span><span class="op">(</span><span class="st">"Visual"</span>, <span class="st">"#DEEFEC"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">region</span><span class="op">(</span><span class="st">"Textual"</span>, <span class="st">"#FFF2E8"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">region</span><span class="op">(</span><span class="st">"Speed"</span>, <span class="st">"gray92"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="va">dg_regions</span></span></code></pre></div>
+<span>  <span class="va">dg_regions</span> <span class="op">|&gt;</span> </span>
+<span>  <span class="fu"><a href="../reference/omit.html">omit</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="../reference/path_selectors.html">labels_of</a></span><span class="op">(</span><span class="st">"loadings"</span><span class="op">)</span>, <span class="st">"variances"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div id="fig-outline" class="quarto-float quarto-figure quarto-figure-center" alt="The three-factor model with a pale region behind each factor and its three indicators.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-outline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="lavaan-diagrams_files/figure-html/fig-outline-1.png" alt="The three-factor model with a pale region behind each factor and its three indicators." width="960">
+<img src="lavaan-diagrams_files/figure-html/fig-outline-1.png" alt="The three-factor model with a pale region behind each factor and its three indicators." width="1008">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-outline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure 30: Each factor and its indicators in a region of its own
@@ -1138,7 +1139,7 @@ Figure 30: Each factor and its indicators in a region of its own
 </div>
 </section><section class="level2"><h3 id="removing-parts">Removing parts<a class="anchor" aria-label="anchor" href="#removing-parts"></a>
 </h3>
-<p><code><a href="../reference/omit.html">omit()</a></code> removes paths, variances, or covariances, chosen as in <code><a href="../reference/restyle.html">restyle()</a></code>. The rest of the diagram stays where it is.</p>
+<p><code><a href="../reference/omit.html">omit()</a></code> removes paths, variances, or covariances, chosen as in <code><a href="../reference/restyle.html">restyle()</a></code>. It can also remove only their labels (e.g., <code>omit(dg, labels_of("loadings"))</code>). The rest of the diagram stays where it is.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">16</span><span class="op">)</span> <span class="op">+</span></span>

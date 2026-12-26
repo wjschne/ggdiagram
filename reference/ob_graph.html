@@ -191,12 +191,13 @@ size, its arrows are redrawn, and so are other arrows that now need
 another way around it. These functions work on the diagram:</p><ul><li><p><code><a href="place.html">place()</a></code> and <code><a href="nudge.html">nudge()</a></code> move nodes: <code>place(dg, "a", from = "b", where = "below", sep = 1)</code> and <code>nudge(dg, y = 1, id = "a")</code>.</p></li>
 <li><p><code><a href="restyle.html">restyle()</a></code> changes chosen nodes, arrows, or labels:
 <code>restyle(dg, "a -&gt; b", linetype = "dashed")</code>.</p></li>
-<li><p><code><a href="omit.html">omit()</a></code> removes arrows, or nodes with their arrows: <code>omit(dg, "a")</code>.</p></li>
+<li><p><code><a href="omit.html">omit()</a></code> removes arrows, or nodes with their arrows: <code>omit(dg, "a")</code>.
+<code>omit(dg, "a -&gt; b label")</code> removes only the label of an arrow.</p></li>
 </ul><p>In all of these, nodes are chosen by name, arrows by an <code>id</code> such as <code>"a -&gt; b"</code>, and either with the keywords <code>"nodes"</code> and <code>"edges"</code>.
 <code>paths_from("a")</code> and <code>paths_to("a")</code> choose the arrows of a node, and
 <a href="https://dplyr.tidyverse.org/reference/dplyr_tidy_select.html" class="external-link">tidy selections</a> such as <code>ends_with("-&gt; b")</code>
 choose among the <code>id</code>s of arrows. In <code><a href="restyle.html">restyle()</a></code>, <code>"node labels"</code>, <code>"edge labels"</code>, and one part's <code>id</code> followed by <code>" label"</code> (<code>"a -&gt; b label"</code>)
-choose labels.</p>
+choose labels. In <code><a href="omit.html">omit()</a></code>, the labels of arrows can be chosen so.</p>
 <p>Two-headed arrows (<code>2</code> in the column <code>heads</code>) join nodes with no direction,
 such as the unmeasured confounding of two variables in a causal diagram.
 Their <code>id</code>s are such as <code>"a &lt;-&gt; b"</code>, so two nodes can be joined by an arrow

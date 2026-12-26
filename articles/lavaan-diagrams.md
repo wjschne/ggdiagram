@@ -1185,7 +1185,8 @@ ggdiagram(font_family = my_font, font_size = 16) +
   region("Visual", "#DEEFEC") +
   region("Textual", "#FFF2E8") +
   region("Speed", "gray92") +
-  dg_regions
+  dg_regions |> 
+  omit(c(labels_of("loadings"), "variances"))
 ```
 
 ![The three-factor model with a pale region behind each factor and its
@@ -1198,7 +1199,9 @@ Figure 30: Each factor and its indicators in a region of its own
 [`omit()`](https://wjschne.github.io/ggdiagram/reference/omit.md)
 removes paths, variances, or covariances, chosen as in
 [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md).
-The rest of the diagram stays where it is.
+It can also remove only their labels (e.g.,
+`omit(dg, labels_of("loadings"))`). The rest of the diagram stays where
+it is.
 
 ``` r
 

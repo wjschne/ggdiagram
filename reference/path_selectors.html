@@ -46,11 +46,12 @@ indicators_of(), factors_of(), predictors_of(), outcomes_of(),
 loadings_of(), and paths_to() choose nothing for an error node.
 
 
-Labels (in restyle() only):
+Labels (in restyle() and omit()):
 labels_of(x): the labels of the variables, connectors, or error
 nodes x, as other selectors give them (e.g.,
 labels_of(loadings_of(&quot;visual&quot;))). It is the same as adding
-&quot; label&quot; to each.
+&quot; label&quot; to each. omit() removes the labels of connectors and
+error nodes, but not those of variables.
 
 
 Instead of names, any selector takes the keywords &quot;latent&quot;,
@@ -113,11 +114,12 @@ indicators_of(), factors_of(), predictors_of(), outcomes_of(),
 loadings_of(), and paths_to() choose nothing for an error node.
 
 
-Labels (in restyle() only):
+Labels (in restyle() and omit()):
 labels_of(x): the labels of the variables, connectors, or error
 nodes x, as other selectors give them (e.g.,
 labels_of(loadings_of(&quot;visual&quot;))). It is the same as adding
-&quot; label&quot; to each.
+&quot; label&quot; to each. omit() removes the labels of connectors and
+error nodes, but not those of variables.
 
 
 Instead of names, any selector takes the keywords &quot;latent&quot;,
@@ -236,10 +238,11 @@ covariances, when <code>x</code> has predictors).</p></li>
 error node is removed with its path.</p></li>
 <li><p><code>indicators_of()</code>, <code>factors_of()</code>, <code>predictors_of()</code>, <code>outcomes_of()</code>,
 <code>loadings_of()</code>, and <code>paths_to()</code> choose nothing for an error node.</p></li>
-</ul><p>Labels (in <code><a href="restyle.html">restyle()</a></code> only):</p><ul><li><p><code>labels_of(x)</code>: the labels of the variables, connectors, or error
+</ul><p>Labels (in <code><a href="restyle.html">restyle()</a></code> and <code><a href="omit.html">omit()</a></code>):</p><ul><li><p><code>labels_of(x)</code>: the labels of the variables, connectors, or error
 nodes <code>x</code>, as other selectors give them (e.g.,
 <code>labels_of(loadings_of("visual"))</code>). It is the same as adding
-<code>" label"</code> to each.</p></li>
+<code>" label"</code> to each. <code><a href="omit.html">omit()</a></code> removes the labels of connectors and
+error nodes, but not those of variables.</p></li>
 </ul><p>Instead of names, any selector takes the keywords <code>"latent"</code>,
 <code>"observed"</code>, <code>"error nodes"</code>, and <code>"nodes"</code> (e.g.,
 <code>errors_of("observed")</code>, or <code>labels_of("latent")</code>). <code>labels_of()</code> also

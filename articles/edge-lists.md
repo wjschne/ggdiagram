@@ -240,6 +240,8 @@ changes the parts it is given:
 
 [`omit()`](https://wjschne.github.io/ggdiagram/reference/omit.md)
 removes parts chosen the same way. Removing a node removes its arrows.
+The labels of arrows can be removed without the arrows, but labels of
+nodes cannot be removed.
 
 The parts can also be changed with `@`, as with any object:
 `dg@nodes["Tutoring"]@fill <- "gold"` or

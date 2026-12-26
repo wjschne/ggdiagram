@@ -1136,7 +1136,9 @@ CRAN release: 2026-12-21
   [`labels_of()`](https://wjschne.github.io/ggdiagram/reference/path_selectors.md)
   chooses the labels of the parts other selectors give (in
   [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
-  only). `primary = TRUE` or `FALSE` separates primary loadings from
+  and
+  [`omit()`](https://wjschne.github.io/ggdiagram/reference/omit.md)).
+  `primary = TRUE` or `FALSE` separates primary loadings from
   cross-loadings (e.g.,
   `restyle(dg, loadings_of(primary = FALSE), linetype = "dashed")`), and
   `residual = TRUE` or `FALSE` residual variances from the variances of
@@ -1479,6 +1481,9 @@ CRAN release: 2026-12-21
   [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md).
   Other parts keep their changes, removed parts stay removed when nodes
   are moved, and covariances can use sides freed by removed variances.
+  The label of a part can be removed without the part (e.g.,
+  `omit(dg, labels_of("loadings"))`, `omit(dg, "loading labels")`, or
+  `omit(dg, "visual =~ x1 label")`).
 
 - [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
   labels a parameter with its name from the model syntax (e.g., `a` in

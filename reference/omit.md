@@ -1,6 +1,7 @@
 # Remove parts of a path diagram
 
-Removes chosen paths, variances, or covariances from a diagram made by
+Removes chosen paths, variances, or covariances, or only their labels,
+from a diagram made by
 [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
 keeping everything else, including changes made with
 [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md),
@@ -35,9 +36,10 @@ omit(x, id, group = NULL)
   which parts to remove, chosen as in
   [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md):
   their `id`s (e.g., `"x1 ~~ x1"` or `"visual ~~ textual"`), keywords
-  such as `"observed variances"`, `"covariances"`, or `"error labels"`,
+  such as `"observed variances"`, `"covariances"`, `"loading labels"`,
+  or `"error labels"`,
   [path_selectors](https://wjschne.github.io/ggdiagram/reference/path_selectors.md)
-  (e.g., `covariances_of("visual")`), or a
+  (e.g., `covariances_of("visual")`, or `labels_of("loadings")`), or a
   \<[`tidy-select`](https://dplyr.tidyverse.org/reference/dplyr_tidy_select.html)\>
   selection of the `id`s
 
@@ -51,6 +53,13 @@ omit(x, id, group = NULL)
 the diagram, without the chosen parts
 
 ## Details
+
+Removing a label (e.g., `"visual =~ x1 label"`, `"loading labels"`, or
+`labels_of("loadings")`) keeps the path, variance, or covariance it was
+on. To bring a label back, give it text with
+[`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
+(e.g., `restyle(dg, "visual =~ x1", label = ".80")`). The labels of
+variables cannot be removed with `omit()`.
 
 To leave parts out from the start, leave them out of the model syntax or
 the parameter table given to
@@ -77,5 +86,8 @@ dg <- omit(dg, c("visual ~~ textual", "x1 ~~ x1"))
 
 # all variances of the latent variables
 dg <- omit(dg, "latent variances")
+
+# the labels of the loadings of textual, but not their paths
+dg <- omit(dg, labels_of(loadings_of("textual")))
 ggdiagram(font_size = 14) + dg
 ```

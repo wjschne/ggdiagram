@@ -133,6 +133,7 @@ another way around it. These functions work on the diagram:
 
 - [`omit()`](https://wjschne.github.io/ggdiagram/reference/omit.md)
   removes arrows, or nodes with their arrows: `omit(dg, "a")`.
+  `omit(dg, "a -> b label")` removes only the label of an arrow.
 
 In all of these, nodes are chosen by name, arrows by an `id` such as
 `"a -> b"`, and either with the keywords `"nodes"` and `"edges"`.
@@ -142,7 +143,9 @@ selections](https://dplyr.tidyverse.org/reference/dplyr_tidy_select.html)
 such as `ends_with("-> b")` choose among the `id`s of arrows. In
 [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md),
 `"node labels"`, `"edge labels"`, and one part's `id` followed by
-`" label"` (`"a -> b label"`) choose labels.
+`" label"` (`"a -> b label"`) choose labels. In
+[`omit()`](https://wjschne.github.io/ggdiagram/reference/omit.md), the
+labels of arrows can be chosen so.
 
 Two-headed arrows (`2` in the column `heads`) join nodes with no
 direction, such as the unmeasured confounding of two variables in a
