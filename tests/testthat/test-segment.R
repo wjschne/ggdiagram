@@ -545,7 +545,7 @@ test_that("sloped labels are never upside down", {
   # in degrees, whether stored as a number or an angle
   text_angle <- \(s) degree(s@label@angle)@degree
   angle <- function(theta, ...) {
-    s <- connect(o, ob_polar(degree(theta), r = 3), label = "x", ...)
+    s <- connect(o, ob_polar(degree(theta), r = 3), label = "x", label_sloped = TRUE, ...)
     (text_angle(s) + 180) %% 360 - 180
   }
   expect_equal(angle(0), 0)
@@ -563,7 +563,7 @@ test_that("sloped labels are never upside down", {
   s <- ob_segment(ob_point(3, 0), o)
   s@label <- "x"
   expect_equal(text_angle(s) %% 360, 0)
-  s <- rotate(ob_segment(o, ob_point(3, 0), label = "x"), 150)
+  s <- rotate(ob_segment(o, ob_point(3, 0), label = "x", label_sloped = TRUE), 150)
   expect_equal(text_angle(s), -30)
   # an angle that was given is kept
   s <- ob_segment(o, ob_point(3, 0), label = ob_label("x", angle = 180))

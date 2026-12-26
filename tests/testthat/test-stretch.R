@@ -37,7 +37,7 @@ test_that("a line goes through the images of its points", {
 })
 
 test_that("segments move their ends and sloped labels", {
-  s <- ob_segment(ob_point(0, 0), ob_point(1, 1), label = "a")
+  s <- ob_segment(ob_point(0, 0), ob_point(1, 1), label = "a", label_sloped = TRUE)
   s2 <- stretch(s, 2, 1)
   expect_equal(s2@p2@x, 2)
   expect_equal(s2@label@center@x, 1)

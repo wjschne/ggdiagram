@@ -91,7 +91,7 @@ S7::method(connect, list(ob_point, ob_point)) <- function(
   from,
   to,
   label = character(0),
-  label_sloped = TRUE,
+  label_sloped = logical(0),
   arc_bend = NULL,
   from_offset = NULL,
   to_offset = NULL,

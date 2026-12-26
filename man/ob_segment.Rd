@@ -8,7 +8,7 @@ ob_segment(
   p1 = S7::class_missing,
   p2 = S7::class_missing,
   label = character(0),
-  label_sloped = TRUE,
+  label_sloped = logical(0),
   from_label = list(),
   to_label = list(),
   alpha = numeric(0),
@@ -49,7 +49,7 @@ ob_segment(
 
 \item{label}{A character, angle, or \code{\link{ob_label}} object}
 
-\item{label_sloped}{A logical value indicating whether the label should be sloped with the segment}
+\item{label_sloped}{If \code{TRUE}, the label slopes with the segment; if \code{FALSE}, it is level. Text slopes beside the segment, or is level on it. If not given, text of up to 5 characters, not counting markdown's marks and HTML tags, is on the segment and longer text is beside it. A set of labels is on the segments only if all of them are that short. An \code{\link{ob_label}} is on the segment and slopes with it.}
 
 \item{from_label, to_label}{the \code{\link{ob_label}} objects the segments start and end at, if any (one for all segments, one for each, or a list with \code{NULL} for segments whose end is not at a label). When the plot is drawn, those ends are cut back to the edge of the label's box, which has no size until then. \code{\link[=connect]{connect()}} sets them for connectors between labels.}
 

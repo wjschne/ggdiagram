@@ -67,7 +67,7 @@ test_that("rotate turns an arc's start and end with its center", {
 })
 
 test_that("a sloped segment label turns with the segment", {
-  s <- ob_segment(ob_point(0, 0), ob_point(2, 2), label = "L")
+  s <- ob_segment(ob_point(0, 0), ob_point(2, 2), label = "L", label_sloped = TRUE)
   expect_equal(rotate(s, 45)@label@angle@degree, 90)
   s <- ob_segment(
     ob_point(0, 0),

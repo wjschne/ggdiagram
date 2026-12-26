@@ -267,7 +267,9 @@ It is also the label of other shapes. Things to know:
   shape move it only through the verbs that call `move_label()` (CLASS-5).
 - **Text on a curve** uses geomtextpath, so it is a different layer from text
   in a box. Segments, paths, and connectors choose between them with
-  `label_sloped`, and may emit both when the values are mixed.
+  `label_sloped`, and may emit both when the values are mixed. For a segment,
+  an empty `label_sloped` leaves the choice to the length of the text
+  (`text_slopes()`, ARG-1).
 - **A connector can be cut back to its label.** `connect()` gives each layer
   `label_end_info()` so that `resect` can be measured from a label's box,
   which is known only at draw time.

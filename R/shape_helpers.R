@@ -198,10 +198,14 @@ ob_array_grid <- function(
 #'
 #' `label_sloped` is not in an object's `@tibble`, so objects rebuilt from
 #' it (by `[` and `bind()`) would get the constructor's default. One value
-#' if they all agree.
+#' if they all agree. None if it was not given, so that the text of a segment
+#' still decides; the labels themselves keep whether they slope.
 #' @keywords internal
 #' @noRd
 pick_label_sloped <- function(x, i = seq_len(x@length)) {
+  if (length(attr(x, "label_sloped_given")) == 0) {
+    return(logical(0))
+  }
   ls <- x@label_sloped
   if (length(ls) == 0) {
     return(ls)

@@ -262,10 +262,10 @@ test_that("labels take the color of a connector's gradient where they are", {
   )
   # a label's own color is kept, and so is a connector's without a gradient
   expect_equal(color(label = ob_label("x", color = "purple")), "purple")
-  expect_equal(color(label = "x", color = "green"), "green")
+  expect_equal(color(label = "x", color = "darkgreen"), "darkgreen")
   # each connector's own gradient
   two <- ob_circle(ob_point(6, c(0, 3)), radius = 0.5, color = NA, fill = c("#FF0000", "#00FF00"))
-  s <- connect(a, two, label = c("x", "y"))
+  s <- connect(a, two, label = c("x", "y"), label_sloped = TRUE)
   expect_equal(
     as.character(s@label@color),
     c(at(0.5), gradient_colours_at(c("#0000FF", "#00FF00"), c(0, 1), 0.5))

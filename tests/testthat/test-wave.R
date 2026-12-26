@@ -97,7 +97,7 @@ test_that("lines with and without waves are drawn together", {
 
 test_that("sloped labels are moved clear of waves", {
   p1 <- ob_point(0, 0)
-  reach <- \(...) segment_label_line(ob_segment(p1, ob_point(4, 3), label = "a", ...))$reach
+  reach <- \(...) segment_label_line(ob_segment(p1, ob_point(4, 3), label = "a", label_sloped = TRUE, ...))$reach
   expect_equal(reach(distort = wave_coil(width = 6)), 3)
   expect_equal(reach(), 0)
   # 3 mm at right angles to a line that rises 45 degrees, up or down

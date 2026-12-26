@@ -1102,8 +1102,9 @@ label_object <- S7::new_generic("label_object", "object")
 #'   `from` and enters `to`, so the legs meet the shapes' sides. Legs of zero
 #'   length are dropped, so objects in line give a straight connector. Cannot
 #'   be combined with `arc_bend`, `from_offset`, or `to_offset`. Labels on
-#'   elbow connectors are upright unless `label_sloped` is given. A sloped
-#'   label on a straight connector is above it, and never upside down.
+#'   elbow connectors are upright unless `label_sloped` is given. On a
+#'   straight connector, text of up to 5 characters is level on the line, and
+#'   longer text slopes above it, and is never upside down.
 #' @param vertex_radius Corner radius of an elbow connector (a `route` other
 #'   than `"straight"`), in plot units, as for the radius of a circle. Each
 #'   corner becomes a quarter circle, made smaller where a leg is too short
@@ -1163,7 +1164,7 @@ connect <- S7::new_generic(
     to,
     ...,
     label = character(0),
-    label_sloped = TRUE,
+    label_sloped = logical(0),
     arc_bend = NULL,
     from_offset = NULL,
     to_offset = NULL,
@@ -1221,9 +1222,14 @@ connect <- S7::new_generic(
         )
       }
     }
-    # text set along an elbow would bend around its corners
-    if (route != "straight" && missing(label_sloped)) {
-      label_sloped <- FALSE
+    if (length(label_sloped) == 0) {
+      if (route != "straight") {
+        # text set along an elbow would bend around its corners
+        label_sloped <- FALSE
+      } else if (any(arc_bend != 0) || !is.null(from_offset) || !is.null(to_offset)) {
+        label_sloped <- TRUE
+      }
+      # otherwise, ob_segment() decides
     }
     if (holds_nothing(from) || holds_nothing(to)) {
       return(empty_connector(route, arc_bend, from_offset, to_offset))

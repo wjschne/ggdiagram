@@ -601,9 +601,7 @@ pr_label_sloped <- S7::new_property(
     n <- max(length(own), length(given))
     own <- rep_len(own, n)
     unset <- is.na(own)
-    if (length(given) > 0) {
-      own[unset] <- rep_len(given, n)[unset]
-    }
+    own[unset] <- if (length(given) > 0) rep_len(given, n)[unset] else TRUE
     if (length(given) > 1) own else one_if_same(own)
   },
   setter = function(self, value) {
@@ -611,7 +609,7 @@ pr_label_sloped <- S7::new_property(
     is_new <- is.null(attr(self, "label_sloped_given"))
     old <- if (!is_new) self@label_sloped
     attr(self, "label_sloped_given") <- value
-    if (!is_new && S7::S7_inherits(self@label, ob_label)) {
+    if (!is_new && length(value) > 0 && S7::S7_inherits(self@label, ob_label)) {
       n <- max(length(old), length(value))
       if (n > 0 && !identical(rep_len(old, n), rep_len(value, n))) {
         self@label@sloped <- value
@@ -637,6 +635,31 @@ fill_label_sloped <- function(label, label_sloped) {
   own[unset] <- rep_len(label_sloped, n)[unset]
   label@sloped <- one_if_same(own)
   label
+}
+
+#' The most characters of text that is level on a segment unless
+#' `label_sloped` is given
+#' @keywords internal
+#' @noRd
+short_label_length <- 5
+
+#' Does text slope beside its segment, or is it short enough to be on it?
+#'
+#' Labels that belong together look alike, so one long label is enough.
+#' @param label text, numbers, or angles. Markdown's marks and HTML tags are
+#'   not counted.
+#' @returns `TRUE` or `FALSE` (`TRUE` if there is no text)
+#' @keywords internal
+#' @noRd
+text_slopes <- function(label) {
+  text <- as.character(label)
+  text <- gsub("<[^>]+>", "", gsub("<br ?/?>", " ", text))
+  text <- gsub("&#?[[:alnum:]]+;", "x", text)
+  # subscripts and superscripts (`x~1~`, `x^2^`)
+  text <- gsub("([~^])([^~^[:space:]]+)\\1", "\\2", text)
+  text <- trimws(gsub("[*_`]", "", text))
+  text <- text[!is.na(text) & nzchar(text)]
+  length(text) == 0 || any(nchar(text) > short_label_length)
 }
 
 #' Draw lines whose labels are partly sloped and partly level

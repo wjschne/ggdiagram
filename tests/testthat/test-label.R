@@ -805,7 +805,7 @@ test_that("the label of a light line is darker than the line", {
   expect_identical(with_label(fill = "black"), "gold")
   expect_identical(with_label(fill = NA), "gold")
   # text beside a segment has no box: its color waits for the plot
-  expect_identical(ob_segment(a, b, color = "gold", label = "a")@label@color, "gold")
+  expect_identical(ob_segment(a, b, color = "gold", label = "a", label_sloped = TRUE)@label@color, "gold")
   # a color of its own is kept
   expect_identical(with_label(color = "yellow"), "yellow")
   # each of several, and at its place on a gradient
@@ -831,7 +831,7 @@ test_that("labels of lines with no box can be read on what is behind them", {
     d <- Filter(\(d) "label" %in% names(d), d)
     unique(as.character(d[[length(d)]]$colour))
   }
-  line <- \(..., color = "gold") ob_segment(ob_point(0, 0), ob_point(4, 0), label = "a", color = color, ...)
+  line <- \(..., color = "gold") ob_segment(ob_point(0, 0), ob_point(4, 0), label = "beside", color = color, ...)
   on_white <- readable_color("gold", "white")
   expect_identical(drawn(line()), on_white)
   # by the background of the panel, or of the plot

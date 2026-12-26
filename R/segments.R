@@ -40,7 +40,8 @@ sg_props <- list(
           S7::S7_inherits(value, ob_angle) ||
           is.numeric(value)
         if (is_text && length(self@p1@x) > 0) {
-          sloped <- !isFALSE(self@label_sloped[1])
+          given <- attr(self, "label_sloped_given")
+          sloped <- if (length(given) > 0) !isFALSE(given[1]) else text_slopes(value)
           m <- midpoint(self@p1, self@p2)
           value <- ob_label(
             label = value,
@@ -277,7 +278,7 @@ sg_props <- list(
 #' @param p1 starting point ([`ob_point`])
 #' @param p2 end point ([`ob_point`])
 #' @param label A character, angle, or [`ob_label`] object
-#' @param label_sloped A logical value indicating whether the label should be sloped with the segment
+#' @param label_sloped If `TRUE`, the label slopes with the segment; if `FALSE`, it is level. Text slopes beside the segment, or is level on it. If not given, text of up to 5 characters, not counting markdown's marks and HTML tags, is on the segment and longer text is beside it. A set of labels is on the segments only if all of them are that short. An [`ob_label`] is on the segment and slopes with it.
 #' @param from_label,to_label the [`ob_label`] objects the segments start and end at, if any (one for all segments, one for each, or a list with `NULL` for segments whose end is not at a label). When the plot is drawn, those ends are cut back to the edge of the label's box, which has no size until then. [connect()] sets them for connectors between labels.
 #' @param x overrides the x-coordinate of p1
 #' @param xend overrides the x-coordinate of p2
@@ -331,7 +332,7 @@ ob_segment <- S7::new_class(
     p1 = S7::class_missing,
     p2 = S7::class_missing,
     label = character(0),
-    label_sloped = TRUE,
+    label_sloped = logical(0),
     from_label = list(),
     to_label = list(),
     alpha = numeric(0),
@@ -499,6 +500,10 @@ ob_segment <- S7::new_class(
     }
     pos <- 0.5
     own_color <- label_own_color(label)
+    sloped_given <- label_sloped
+    if (length(label_sloped) == 0) {
+      label_sloped <- S7::S7_inherits(label, ob_label) || text_slopes(label)
+    }
 
     if (S7::S7_inherits(label, ob_label)) {
       pos <- label@position
@@ -577,7 +582,7 @@ ob_segment <- S7::new_class(
       p1 = p1,
       p2 = p2,
       label = label,
-      label_sloped = label_sloped,
+      label_sloped = sloped_given,
       from_label = label_end_list(from_label, nrow(d), "from_label"),
       to_label = label_end_list(to_label, nrow(d), "to_label"),
       alpha = d[["alpha"]] %||% alpha,

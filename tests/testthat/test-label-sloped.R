@@ -2,7 +2,7 @@
 
 two <- function(...) {
   bind(
-    ob_segment(ob_point(0, 0), ob_point(4, 4), label = "a", ...),
+    ob_segment(ob_point(0, 0), ob_point(4, 4), label = "a", label_sloped = TRUE, ...),
     ob_segment(ob_point(0, 2), ob_point(4, 6), label = "b", label_sloped = FALSE)
   )
 }
@@ -124,4 +124,63 @@ test_that("an unfilled label can be among filled ones", {
   skip_on_cran()
   x <- ob_label(c("a", "b"), x = 0:1, fill = c(NA, "white"))
   expect_no_error(ggplot2::ggplotGrob(ggdiagram() + x))
+})
+
+test_that("short text is level on a segment, and longer text is beside it", {
+  p1 <- ob_point(0, 0)
+  p2 <- ob_point(4, 4)
+  seg <- \(label, ...) ob_segment(p1, p2, label = label, ...)
+  short <- seg(".45")
+  expect_false(short@label@sloped)
+  expect_identical(short@label@vjust, 0.5)
+  expect_identical(short@label@fill, "white")
+  expect_equal(c(degree(short@label@angle)@degree), 0)
+  long <- seg("effect")
+  expect_true(long@label@sloped)
+  expect_identical(long@label@vjust, 0)
+  expect_true(is.na(long@label@fill))
+  expect_equal(c(degree(long@label@angle)@degree), 45)
+  # what is given wins
+  expect_true(seg(".45", label_sloped = TRUE)@label@sloped)
+  expect_false(seg("effect", label_sloped = FALSE)@label@sloped)
+  expect_true(seg(ob_label("a"))@label@sloped)
+  # marks and tags are not counted, and numbers and angles are text
+  expect_false(seg("***r*** = 1")@label@sloped)
+  expect_false(seg("*b*<sub>12</sub>")@label@sloped)
+  expect_false(seg("&beta;<sub>1</sub>")@label@sloped)
+  expect_false(seg("*R*^2^~adj~")@label@sloped)
+  expect_true(seg("a~b c~")@label@sloped)
+  expect_false(seg(0.5)@label@sloped)
+  expect_false(seg(degree(30))@label@sloped)
+  # a set is treated alike, by its longest label
+  expect_false(any(seg(c("a", "b", NA))@label@sloped))
+  expect_true(all(seg(c("a", "effect"))@label@sloped))
+  # set later, as the constructor would place it
+  s <- ob_segment(p1, p2)
+  s@label <- "a"
+  expect_false(s@label_sloped)
+  expect_identical(s@label@fill, "white")
+  s@label <- "effect"
+  expect_true(s@label_sloped)
+  # it is kept by [ and bind()
+  expect_false(seg(c("a", "b"))[2]@label@sloped)
+  expect_equal(bind(c(seg("a"), seg("effect")))@label_sloped, c(FALSE, TRUE))
+  # and so is that it was not given
+  s <- seg(c("a", "b"))[2]
+  s@label <- "effect"
+  expect_true(s@label@sloped)
+  s <- seg(c("a", "b"), label_sloped = FALSE)[2]
+  s@label <- "effect"
+  expect_false(s@label@sloped)
+})
+
+test_that("connect() has short text level on straight connectors only", {
+  a <- ob_circle()
+  b <- ob_circle(ob_point(6, 3))
+  expect_false(connect(a, b, label = ".45")@label@sloped)
+  expect_true(connect(a, b, label = "effect")@label@sloped)
+  expect_true(connect(a, b, label = ".45", label_sloped = TRUE)@label@sloped)
+  expect_true(connect(a, b, label = ".45", arc_bend = 0.3)@label@sloped)
+  expect_true(connect(a, b, label = ".45", from_offset = "north")@label@sloped)
+  expect_false(connect(a, b, label = "effect", route = "hv")@label@sloped)
 })

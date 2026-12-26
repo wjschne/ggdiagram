@@ -435,7 +435,7 @@ test_that("bind() and [ keep label_sloped, and unlabeled parts draw no labels", 
   s <- ob_segment(ob_point(0, 0), ob_point(1, 0), label = "a", label_sloped = FALSE)
   expect_false(bind(list(s, s))@label_sloped)
   expect_false(s[1]@label_sloped)
-  mixed <- bind(list(s, ob_segment(ob_point(0, 1), ob_point(1, 1), label = "b")))
+  mixed <- bind(list(s, ob_segment(ob_point(0, 1), ob_point(1, 1), label = "b", label_sloped = TRUE)))
   expect_equal(mixed@label_sloped, c(FALSE, TRUE))
   expect_true(mixed[2]@label_sloped)
   v <- ob_variance(ob_circle(), label = ob_label("a"))

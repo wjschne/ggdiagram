@@ -322,10 +322,14 @@ style arguments.
 
 `x` and `y` (and `xend` and `yend`) default to `numeric(0)` and are used
 only when they have values. `label_sloped` follows `label`, also in
-`connect()`. Exception: `label_sloped` defaults to `TRUE` for segments,
-paths, Bezier curves, and connectors, but to `FALSE` for arcs, because
-labels along a curve read better upright, and for elbow connectors
-(`connect(route = )`), whose labels would bend around the corners.
+`connect()`. It defaults to `TRUE` for paths, Bezier curves, and curved
+connectors. Exceptions: it is `FALSE` for arcs, because labels along a curve
+read better upright, and for elbow connectors (`connect(route = )`), whose
+labels would bend around the corners. For segments and straight connectors it
+is empty, which means that text decides (`text_slopes()`): up to 5 characters
+(`short_label_length`) are level on the line, and longer text slopes beside
+it. Labels given together are treated alike, by the longest. An `ob_label`
+slopes, as before. Decided 2026-12-26.
 
 Whether a label slopes is kept in the label (`ob_label`'s `sloped`, one
 value for each label), so that it stays with the label when objects are
