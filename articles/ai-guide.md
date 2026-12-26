@@ -126,7 +126,6 @@ The first six give no error or warning.
 | `ggplot() + ob_circle()` | The circle is stretched | `ggdiagram() + ob_circle()` |
 | `"\n"` in a label | It becomes a space | `"<br>"` |
 | `"x^2"` or `"x_1"` in a label | It is shown as typed | `"x<sup>2</sup>"`, `"x<sub>1</sub>"`, or [`ob_latex()`](https://wjschne.github.io/ggdiagram/reference/ob_latex.md) for equations |
-| `color = NA` for a shape without an outline | Its label vanishes, too | Give the label its own color: `label = ob_label("A", color = "black", fill = NA)` |
 | Only a `fill` for a polygon, star, or wedge | It has no outline (circles, rectangles, and most other shapes do) | Set `color`, too |
 | Moving a shape after connecting it | The arrow stays where it was | Place shapes first, then connect them |
 | `ob_circle(1, 2)` or `center = c(1, 2)` | An error | `ob_circle(x = 1, y = 2)` or `center = ob_point(1, 2)` |

@@ -275,23 +275,16 @@ Figure 2: Five circles and four arrows from two objects
 <code>"x&lt;sup&gt;2&lt;/sup&gt;"</code>, <code>"x&lt;sub&gt;1&lt;/sub&gt;"</code>, or <code><a href="../reference/ob_latex.html">ob_latex()</a></code> for equations</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">
-<code>color = NA</code> for a shape without an outline</td>
-<td style="text-align: left;">Its label vanishes, too</td>
-<td style="text-align: left;">Give the label its own color: <code>label = ob_label("A", color = "black", fill = NA)</code>
-</td>
-</tr>
-<tr class="odd">
 <td style="text-align: left;">Only a <code>fill</code> for a polygon, star, or wedge</td>
 <td style="text-align: left;">It has no outline (circles, rectangles, and most other shapes do)</td>
 <td style="text-align: left;">Set <code>color</code>, too</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">Moving a shape after connecting it</td>
 <td style="text-align: left;">The arrow stays where it was</td>
 <td style="text-align: left;">Place shapes first, then connect them</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">
 <code>ob_circle(1, 2)</code> or <code>center = c(1, 2)</code>
 </td>
@@ -300,14 +293,14 @@ Figure 2: Five circles and four arrows from two objects
 <code>ob_circle(x = 1, y = 2)</code> or <code>center = ob_point(1, 2)</code>
 </td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">
 <code>font_size =</code> in <code><a href="../reference/ob_label.html">ob_label()</a></code>
 </td>
 <td style="text-align: left;">Ignored with a warning</td>
 <td style="text-align: left;"><code>size =</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">
 <code>arrow_head = NULL</code> in <code><a href="../reference/connect.html">connect()</a></code>
 </td>
@@ -315,12 +308,12 @@ Figure 2: Five circles and four arrows from two objects
 <td style="text-align: left;">
 <code>arrow_head = list()</code> for a line without an arrowhead</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><code>shape$center</code></td>
 <td style="text-align: left;">An error</td>
 <td style="text-align: left;"><code>shape@center</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><code>ob_polar(theta = 90, r = 1)</code></td>
 <td style="text-align: left;">90 is taken as radians</td>
 <td style="text-align: left;"><code>ob_polar(theta = degree(90), r = 1)</code></td>

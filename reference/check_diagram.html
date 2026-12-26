@@ -123,12 +123,14 @@ Text has the same size in a small figure as in a large one, so give the
 <p>The checks, by the names used in <code>problem</code> and <code>ignore</code>:</p><ul><li><p><code>"overlap"</code>: two shapes overlap in part, or are in the same place. A
 shape inside a larger one is not a problem.</p></li>
 <li><p><code>"hidden"</code>: a shape or text is covered by a filled shape drawn after it,
-or text cannot be seen because it has no color (a label takes the <code>color</code>
-of its shape, so <code>color = NA</code> hides it) or the color of what is behind it.</p></li>
+or text cannot be seen because it has no color or the color of what is
+behind it.</p></li>
 <li><p><code>"text_fit"</code>: text sticks out of the shape it is in.</p></li>
 <li><p><code>"text_on_shape"</code>: text is partly on a shape that it is not in.</p></li>
-<li><p><code>"text_on_text"</code>: two texts overlap.</p></li>
-<li><p><code>"text_on_arrow"</code>: text is on an arrow or a line that it does not label.</p></li>
+<li><p><code>"text_on_text"</code>: two texts overlap, or the filled box of one covers part
+of the other.</p></li>
+<li><p><code>"text_on_arrow"</code>: text is on an arrow or a line that it does not label, or
+text and an arrowhead (even of the arrow it labels) cover each other.</p></li>
 <li><p><code>"arrow_through_shape"</code>: an arrow or a line crosses a shape that it
 neither starts nor ends at.</p></li>
 <li><p><code>"short_arrow"</code>: an arrow is too short to be drawn.</p></li>

@@ -484,6 +484,10 @@
   for the arc, and its label moves with it. Arcs made with
   [`ob_arc()`](https://wjschne.github.io/ggdiagram/reference/ob_arc.md)
   are drawn as before, unless the new `bend_on_page` is `TRUE`.
+- The label of a rectangle or polygon with `color = NA` is drawn.
+  Before, it had no color either. The labels of all shapes with
+  `color = NA` are black, or white in the middle of a dark fill, unless
+  the label has a color of its own.
 - [`check_diagram()`](https://wjschne.github.io/ggdiagram/reference/check_diagram.md)
   finds problems with sloped labels on segments and straight connectors.
   Before, it took them to have no size.

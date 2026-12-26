@@ -53,18 +53,19 @@ The checks, by the names used in `problem` and `ignore`:
   shape inside a larger one is not a problem.
 
 - `"hidden"`: a shape or text is covered by a filled shape drawn after
-  it, or text cannot be seen because it has no color (a label takes the
-  `color` of its shape, so `color = NA` hides it) or the color of what
-  is behind it.
+  it, or text cannot be seen because it has no color or the color of
+  what is behind it.
 
 - `"text_fit"`: text sticks out of the shape it is in.
 
 - `"text_on_shape"`: text is partly on a shape that it is not in.
 
-- `"text_on_text"`: two texts overlap.
+- `"text_on_text"`: two texts overlap, or the filled box of one covers
+  part of the other.
 
 - `"text_on_arrow"`: text is on an arrow or a line that it does not
-  label.
+  label, or text and an arrowhead (even of the arrow it labels) cover
+  each other.
 
 - `"arrow_through_shape"`: an arrow or a line crosses a shape that it
   neither starts nor ends at.
