@@ -95,6 +95,8 @@ path_geometry <- function(x, r, reach = NULL, width = NULL, call = rlang::caller
     if (!is.null(back) && is.null(args$arc_bend) && !any(c("from", "to", "arc_bend") %in% names(r$settings))) {
       beside <- path_beside(x, r, back, args$label)
       args[names(beside)] <- beside
+    } else if (is.null(args$arc_bend) && !any(c("to", "arc_bend") %in% names(r$settings))) {
+      args$to <- path_loading_end(x, r) %||% args$to
     }
   } else if (r$role == "moderation") {
     ends <- path_moderation_ends(x, r, reach = reach)
@@ -185,10 +187,125 @@ path_geometry <- function(x, r, reach = NULL, width = NULL, call = rlang::caller
 }
 
 # The distance between the ends of a variance, as a share of the side of the
-# node that it is on: on a typical node, long enough for two arrowheads in
-# a small figure (narrower, they run together) and narrow enough for the ends
-# of covariances beside it, and at most what fits on the smallest node
-path_variance_share <- c(typical = 0.4, smallest = 0.6)
+# node that it is on: on a typical node, wide enough for the curve to be seen
+# between its arrowheads in a small figure (at 6 by 4 inches with nine
+# indicators, 0.4 left only the heads), and at most what fits on the smallest
+# node. Where covariances crowd a side, it is less, but at least `crowded`
+path_variance_share <- c(typical = 0.5, crowded = 0.4, smallest = 0.6)
+
+# The part of a side, from its middle (0) to its corner (1), that the ends of
+# covariances beside a variance can use, for up to two of them and for more,
+# and the distance between two ends that keeps their arrowheads apart
+path_beside_room <- c(few = 0.8, many = 0.9, gap = 0.16)
+
+#' The most covariances that end on the same half of a side of a variable,
+#' beside its variance or error node
+#' @keywords internal
+#' @noRd
+path_most_beside <- function(x) {
+  ends <- lapply(x@recipes, \(r) {
+    if (r$role != "covariance" || isTRUE(r$on_error) || path_joins_errors(x, r) || path_draws_arc(x, r)) {
+      return(NULL)
+    }
+    e <- path_cov_ends(x, r)
+    if (e$beside) {
+      way <- sign(round(e$v, 6))
+      c(paste(c(e$a, way), collapse = " "), paste(c(e$b, -way), collapse = " "))
+    }
+  })
+  max(0, table(unlist(ends)))
+}
+
+#' Where a loading meets an indicator that it shares with other loadings
+#'
+#' They are spread evenly around the middle of the side that faces their
+#' latent variables, in the order of the latent variables (PATH-11 in
+#' `dev/PRINCIPLES.md`). Aimed at the center, those from far away land at a
+#' corner, on the arrowheads of the next indicator. The loadings of a general
+#' factor, or of an intercept and slope, already arrive apart, and their labels
+#' have less room if they are drawn together.
+#' @returns a point, or `NULL` to aim at the center, as other loadings do
+#' @keywords internal
+#' @noRd
+path_loading_end <- function(x, r) {
+  side <- path_loading_side(x, r)
+  if (is.null(side)) {
+    return(NULL)
+  }
+  lay <- x@layout
+  v <- r$vars[2]
+  shared <- Filter(
+    \(q) q$role == "loading" && q$vars[2] == v && identical(path_loading_side(x, q), side),
+    x@recipes
+  )
+  factors <- vapply(shared, \(q) q$vars[1], character(1))
+  n <- length(factors)
+  if (n < 2 || any(vapply(factors, \(f) path_is_general(x, f), logical(1)))) {
+    return(NULL)
+  }
+  # along the side, so that latent variables are in the order of their ends
+  t <- c(cos((side - 90) * pi / 180), sin((side - 90) * pi / 180))
+  k <- match(factors, lay$id)
+  at <- rank(lay$x[k] * t[1] + lay$y[k] * t[2], ties.method = "first")[factors == r$vars[1]][1]
+  node <- path_node(x, v)
+  middle <- node@point_at(degree(side))
+  extent <- (node@point_at(degree(side + 90)) - node@point_at(degree(side - 90)))@r
+  # near enough to the middle to point at it, with room for the arrowheads
+  offset <- (at - (n + 1) / 2) * extent * min(0.25, 0.8 / n)
+  target <- middle + ob_point(offset * t[1], offset * t[2])
+  node@point_at((target - node@center)@theta)
+}
+
+#' Whether a latent variable shares every one of its indicators with another
+#' @keywords internal
+#' @noRd
+path_is_general <- function(x, f) {
+  loadings <- Filter(\(q) q$role == "loading", x@recipes)
+  on <- vapply(loadings, \(q) q$vars[2], character(1))
+  mine <- vapply(loadings, \(q) q$vars[1] == f, logical(1))
+  all(on[mine] %in% on[!mine])
+}
+
+#' The ids of loadings that share an indicator with the given ones
+#' @keywords internal
+#' @noRd
+path_sharing_indicator <- function(x, ids) {
+  loads_on <- vapply(
+    x@recipes,
+    \(r) if (r$role == "loading") r$vars[2] else NA_character_,
+    character(1)
+  )
+  chosen <- loads_on[names(loads_on) %in% ids]
+  names(loads_on)[!is.na(loads_on) & loads_on %in% chosen]
+}
+
+#' The side of an indicator (degrees) that faces its latent variable: the top
+#' or bottom of indicators in a row, and the left or right in a column
+#' @keywords internal
+#' @noRd
+path_loading_side <- function(x, r) {
+  lay <- x@layout
+  v <- match(r$vars[2], lay$id)
+  f <- match(r$vars[1], lay$id)
+  if (r$role != "loading" || is.na(v) || is.na(f) || lay$type[v] != "observed") {
+    return(NULL)
+  }
+  siblings <- vapply(
+    Filter(\(q) q$role == "loading" && q$vars[1] == r$vars[1], x@recipes),
+    \(q) q$vars[2],
+    character(1)
+  )
+  k <- match(siblings, lay$id)
+  d <- c(lay$x[f] - lay$x[v], lay$y[f] - lay$y[v])
+  spread <- c(diff(range(lay$x[k])), diff(range(lay$y[k])))
+  level <- if (near_equal(spread[1], spread[2])) abs(d[2]) >= abs(d[1]) else spread[1] > spread[2]
+  out <- if (level) d[2] else d[1]
+  # a latent variable beside the row would reach the side at a glancing angle
+  if (abs(out) < 0.25 * sqrt(sum(d^2))) {
+    return(NULL)
+  }
+  if (level) (if (out > 0) 90 else 270) else (if (out > 0) 0 else 180)
+}
 
 #' Whether a variance has the size and shape that all of them have: not if
 #' it was given a `theta` or a `width` with restyle() or by the maker, if
@@ -223,22 +340,43 @@ path_variance_width <- function(x) {
   smallest <- Inf
   for (part in c("latent", "observed")) {
     nodes <- S7::prop(x, part)
-    if (is.null(nodes) || !any(vars %in% nodes@id)) {
+    if (is.null(nodes)) {
       next
     }
     # all the nodes at once, as in path_reaches()
     at <- sides[match(nodes@id, vars)]
+    mine <- !all(is.na(at))
+    if (!mine) {
+      # observed variables with no such variances (e.g., with error nodes) still
+      # set the size, so that it is the same however residuals are drawn, and
+      # those of latent variables leave room for the covariances beside them
+      if (part == "latent") {
+        next
+      }
+      at <- vapply(nodes@id, \(v) as.numeric(x@outward[[v]] %||% NA), numeric(1))
+      if (all(is.na(at))) {
+        next
+      }
+    }
     has <- !is.na(at)
     at[!has] <- 0
     a <- nodes@point_at(degree(at + 90))
     b <- nodes@point_at(degree(at - 90))
     side <- sqrt((a@x - b@x)^2 + (a@y - b@y)^2)[has]
     typical <- min(typical, stats::median(side))
-    smallest <- min(smallest, side)
+    if (mine) {
+      smallest <- min(smallest, side)
+    }
   }
   if (is.finite(smallest)) {
+    share <- path_variance_share[["typical"]]
+    k <- path_most_beside(x)
+    if (k > 1) {
+      room <- path_beside_room[[if (k > 2) "many" else "few"]] - k * path_beside_room[["gap"]]
+      share <- min(share, max(room, path_variance_share[["crowded"]]))
+    }
     min(
-      typical * path_variance_share[["typical"]],
+      typical * share,
       smallest * path_variance_share[["smallest"]]
     )
   }
@@ -518,7 +656,7 @@ path_beside_point <- function(x, v, partner, side, width = NULL) {
   } else {
     0.25 * half
   }
-  to <- half * if (k > 2) 0.9 else 0.8
+  to <- half * path_beside_room[[if (k > 2) "many" else "few"]]
   share <- if (k < 2) 0.75 else match(partner, partners) / k
   offset <- from + share * (to - from)
   target <- node@point_at(degree(side)) + ob_point(hand * offset * t[1], hand * offset * t[2])
@@ -629,6 +767,8 @@ path_rebuild <- function(x, ids, call = rlang::caller_env()) {
   )]
   x <- path_place_intercepts(x, vapply(x@recipes[int_ids], \(r) r$vars, character(1)))
   ids <- union(ids, int_ids)
+  # loadings of the same indicator are spread over its side
+  ids <- union(ids, path_sharing_indicator(x, ids))
   # moderators' arrows end on paths, so they follow them
   ids <- union(ids, path_moderating(x, ids))
   # a change in the size of a node can change the width of all the variances,

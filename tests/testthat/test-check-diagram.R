@@ -98,7 +98,15 @@ test_that("text on shapes, text, and arrows is found", {
 test_that("filled boxes and arrowheads that cover text are found", {
   skip_on_cran()
   ends <- ob_circle(ob_point(c(0, 8), 3), radius = 2)
-  two <- \(fill) ob_label(c(".95 / .89", ".78 / .84"), center = ob_point(c(0, 1), 0), fill = fill)
+  # far enough apart for a wide font, with boxes that meet in a narrow one
+  two <- \(fill) {
+    ob_label(
+      c(".95 / .89", ".78 / .84"),
+      center = ob_point(c(0, 1.6), 0),
+      fill = fill,
+      label.padding = ggplot2::margin(10, 10, 10, 10, "mm")
+    )
+  }
   check <- \(...) check_diagram(Reduce(`+`, list(...), ggdiagram(font_size = 10)), width = 6.5, height = 4)
   r <- check(two("white"), ends)
   expect_equal(r$problem, "text_on_text")

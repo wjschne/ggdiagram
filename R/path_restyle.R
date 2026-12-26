@@ -985,8 +985,13 @@ path_omit <- function(x, chosen) {
     \(r) r$role == "covariance",
     logical(1)
   )]
+  # so may an indicator's side, by a removed loading
+  loads_on <- \(r) if (r$role == "loading") r$vars[2] else NA_character_
+  on <- vapply(x@recipes, loads_on, character(1))
+  sharing <- names(on)[!is.na(on) & on %in% vapply(removed, loads_on, character(1))]
+  alone <- union(alone, sharing)
   # and the other variances may get another width
-  resized <- any(vapply(removed, \(r) r$role == "variance", logical(1)))
+  resized <- any(vapply(removed, \(r) r$role %in% c("variance", "covariance"), logical(1)))
   if (resized || length(c(covariances, alone)) > 0) {
     path_rebuild(x, c(covariances, alone))
   } else {

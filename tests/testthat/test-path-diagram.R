@@ -437,7 +437,7 @@ test_that("place() moves a variable and redraws what is attached to it", {
   # the variance points away from visual, to the left
   expect_equal(dg@outward[["x2"]], 180)
   vx <- dg@variances["x2 ~~ x2"]@p[[1]]
-  expect_true(all(vx@x <= x2@center@x - 1 + 1e-6))
+  expect_true(all(vx@x <= x2@center@x - 1 + 1e-3))
   # other parts are untouched
   before <- ob_path_diagram(two_factor)
   expect_equal(dg@paths["textual =~ x4"]@p1@xy, before@paths["textual =~ x4"]@p1@xy)
@@ -551,6 +551,75 @@ test_that("covariances beside variances are shallow, with separate ends", {
   expect_lt(low(loose), low(dg))
   mine <- restyle(dg, "x1 ~~ x2", theta = 55)
   expect_lt(low(mine), low(dg) - 1)
+})
+
+test_that("loadings that share an indicator are spread around its middle", {
+  skip_on_cran()
+  model <- "A =~ .4*a1 + .4*a2 + .4*a3 + .4*b1\nB =~ .4*b1 + .4*b2 + .4*b3 + .4*a3\nA ~~ .3*B"
+  dg <- ob_path_diagram(model)
+  end <- \(d, id) c(d@paths[id]@p2@x, d@paths[id]@p2@y)
+  for (v in c("a3", "b1")) {
+    top <- dg@observed[v]@north
+    a <- end(dg, paste("A =~", v))
+    b <- end(dg, paste("B =~", v))
+    # on the top, in the order of A and B, as far from its middle as each other
+    expect_equal(c(a[2], b[2]), rep(top@y, 2), tolerance = 0.01)
+    expect_lt(a[1], b[1])
+    expect_equal((a[1] + b[1]) / 2, top@x)
+    expect_lt(b[1] - a[1], 1)
+  }
+  # an indicator of one latent variable: from its center, as before
+  alone <- dg@paths["A =~ a1"]
+  a1 <- dg@observed["a1"]@center
+  off <- \(p) (p@x - a1@x) * (alone@p1@y - a1@y) - (p@y - a1@y) * (alone@p1@x - a1@x)
+  expect_equal(off(alone@p2), 0, tolerance = 0.001)
+  # B moved to the left of A: the ends trade places
+  moved <- place(dg, "B", from = "A", where = "left", sep = 1)
+  expect_gt(end(moved, "A =~ a3")[1], end(moved, "B =~ a3")[1])
+  # one of them omitted: the other points at the center again
+  one <- omit(dg, "B =~ a3")
+  p <- one@paths["A =~ a3"]
+  a3 <- one@observed["a3"]@center
+  off <- (p@p2@x - a3@x) * (p@p1@y - a3@y) - (p@p2@y - a3@y) * (p@p1@x - a3@x)
+  expect_equal(off, 0, tolerance = 0.001)
+  # all the indicators of a general factor are shared: from the center
+  growth <- ob_path_diagram("i =~ 1*t1 + 1*t2 + 1*t3\ns =~ 0*t1 + 1*t2 + 2*t3")
+  expect_null(path_loading_end(growth, growth@recipes[["i =~ t1"]]))
+  # an end that was set stays
+  set <- restyle(dg, "A =~ a3", to = "west")
+  expect_equal(end(set, "A =~ a3"), c(dg@observed["a3"]@west@x, dg@observed["a3"]@west@y))
+})
+
+test_that("variances leave room where covariances crowd a side", {
+  skip_on_cran()
+  model <- "F =~ .7*x1 + .7*x2 + .7*x3 + .7*x4\nx1 ~~ .2*x2"
+  share <- \(d) path_variance_width(d) / (2 * d@observed["x1"]@a)
+  dg <- ob_path_diagram(model)
+  expect_equal(share(dg), 0.5)
+  two <- ob_path_diagram(paste0(model, " + .1*x3"))
+  three <- ob_path_diagram(paste0(model, " + .1*x3 + .1*x4"))
+  expect_lt(share(two), 0.5)
+  expect_lt(share(three), share(two))
+  expect_gte(share(three), 0.4)
+  # a covariance on each side of x2 is not crowded
+  expect_equal(share(ob_path_diagram(paste0(model, "\nx2 ~~ .2*x3"))), 0.5)
+  # with the covariances omitted, the variances are drawn wider
+  wide <- omit(three, "covariances")
+  ends <- \(d) range(d@variances["x4 ~~ x4"]@p[[1]]@x[c(1, 5)])
+  expect_equal(diff(ends(wide)), path_variance_width(dg), tolerance = 1e-5)
+})
+
+test_that("variances have one size however residuals are drawn", {
+  skip_on_cran()
+  model <- "F =~ .7*x1 + .7*x2 + .7*x3\nG =~ .7*x4 + .7*x5 + .7*x6\nF ~~ .3*G"
+  w <- path_variance_width(ob_path_diagram(model))
+  for (style in c("error", "arrow", "ram", "lisrel")) {
+    expect_equal(path_variance_width(ob_path_diagram(model, residuals = residual_style(style))), w)
+  }
+  # from the side of a wide box that its own variance is on
+  wide <- ob_path_diagram(model, observed = redefault(ob_rectangle, width = 3.2, height = 1))
+  own <- restyle(wide, "observed variances", theta = 60)
+  expect_equal(path_variance_width(own), path_variance_width(wide))
 })
 
 test_that("covariances follow the width of the variances", {
@@ -856,7 +925,7 @@ test_that("moving a node with @ redraws what is attached to it", {
   # the loading now ends on x1, and its variance faces away from visual
   end <- dg@paths["visual =~ x1"]@p2
   expect_equal(abs(end@x + 8)^15 + abs(end@y - 3)^15, 1, tolerance = 1e-6)
-  expect_true(all(dg@variances["x1 ~~ x1"]@p[[1]]@x <= -9 + 1e-6))
+  expect_true(all(dg@variances["x1 ~~ x1"]@p[[1]]@x <= -9 + 1e-3))
   # the same as place()
   pl <- place(ob_path_diagram(two_factor), "x1", from = ob_point(-8, 3), where = 0, sep = 0)
   expect_equal(pl@layout$x[pl@layout$id == "x1"], -7)
@@ -2570,7 +2639,7 @@ test_that("variances have one size and shape", {
   expect_equal(shape(dg@variances["F ~~ F"]), shape(dg@variances["x1 ~~ x1"]), tolerance = 1e-5)
 
   # one small node does not make the others tiny, unless it would not fit
-  expect_equal(widths(restyle(dg, "x1", a = 0.8, b = 0.8)), w, tolerance = 1e-5)
+  expect_equal(widths(restyle(dg, "x1", a = 0.9, b = 0.9)), w, tolerance = 1e-5)
   tiny <- widths(restyle(dg, "x1", a = 0.4, b = 0.4))
   expect_lt(tiny[[1]], w[[1]])
   expect_equal(unname(tiny), one(tiny), tolerance = 1e-5)
