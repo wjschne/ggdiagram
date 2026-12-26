@@ -674,6 +674,11 @@
   `connect(a, b, style = ob_style(gradient = c("pink", "gold")))`).
   Before, if the two objects differed in color, a gradient between their
   colors replaced it.
+- [`connect()`](https://wjschne.github.io/ggdiagram/reference/connect.md)
+  draws one connector between regular polygons
+  ([`ob_ngon()`](https://wjschne.github.io/ggdiagram/reference/ob_ngon.md))
+  that it meets at a corner. Before, rounding could make it draw two on
+  top of each other.
 
 ### Documentation and internal changes
 

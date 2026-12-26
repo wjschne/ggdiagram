@@ -203,6 +203,8 @@
 <code><a href="../reference/ob_variance.html">ob_variance()</a></code> draws the variance of a shape without an outline (e.g., <code>ob_circle(color = NA, fill = "blue")</code>), in the color of its fill, as <code><a href="../reference/connect.html">connect()</a></code> and <code><a href="../reference/ob_covariance.html">ob_covariance()</a></code> do, or in black if it has no fill. Before, the variance and its label were not drawn.</li>
 <li>
 <code><a href="../reference/connect.html">connect()</a></code> and <code><a href="../reference/ob_covariance.html">ob_covariance()</a></code> use a gradient given in a style (e.g., <code>connect(a, b, style = ob_style(gradient = c("pink", "gold")))</code>). Before, if the two objects differed in color, a gradient between their colors replaced it.</li>
+<li>
+<code><a href="../reference/connect.html">connect()</a></code> draws one connector between regular polygons (<code><a href="../reference/ob_ngon.html">ob_ngon()</a></code>) that it meets at a corner. Before, rounding could make it draw two on top of each other.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="documentation-and-internal-changes-development-version">Documentation and internal changes<a class="anchor" aria-label="anchor" href="#documentation-and-internal-changes-development-version"></a></h3>
