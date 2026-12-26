@@ -934,8 +934,9 @@ made them
 or
 [`ob_covariance()`](https://wjschne.github.io/ggdiagram/reference/ob_covariance.md)),
 such as `looseness` or `linetype`, or any style, such as `color` or
-`linewidth`. Variables and labels take the properties of their shapes
-and labels.
+`linewidth`. All variances have the same size, which `width` changes
+(e.g., `restyle(dg, "variances", width = 1)`). Variables and labels take
+the properties of their shapes and labels.
 
 ``` r
 

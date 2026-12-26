@@ -190,6 +190,12 @@ ob_path_diagram(
   (e.g., `redefault(ob_covariance, looseness = 0.4)`) makes it looser or
   tighter in proportion. To set one covariance exactly, use
   [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md).
+  All variances have the same size and shape: a `width` (see
+  [`ob_variance()`](https://wjschne.github.io/ggdiagram/reference/ob_variance.md))
+  that suits the typical variable.
+  `variance = redefault(ob_variance, width = 1)` sets another. With a
+  `theta` other than its default, or a function with no `width`
+  argument, the size of each variance depends on its variable's.
 
 - node_sep, layer_sep:
 

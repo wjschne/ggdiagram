@@ -18,7 +18,8 @@ ob_variance(
   arrow_fins = the$arrow_head,
   resect = 2,
   style = S7::class_missing,
-  ...
+  ...,
+  width = NULL
 )
 
 ## S7 method for class <ggdiagram::centerpoint>
@@ -32,7 +33,8 @@ ob_variance(
   arrow_fins = the$arrow_head,
   resect = 2,
   style = S7::class_missing,
-  ...
+  ...,
+  width = NULL
 )
 ```
 
@@ -96,6 +98,15 @@ ob_variance(
   \<[`dynamic-dots`](https://rlang.r-lib.org/reference/dyn-dots.html)\>
   properties passed to style
 
+- width:
+
+  distance between the two ends of the curve. If given, the curve has
+  the same size and shape on every object, whatever its size, with the
+  round shape that `theta = 50` gives on a circle. `theta` does not
+  apply, and `looseness` makes the curve taller or flatter. Defaults to
+  `NULL`, so that the size of the curve depends on `theta` and the size
+  of the object.
+
 ## Value
 
 Returns an object of type
@@ -119,4 +130,10 @@ ob_variance(x,
             label = ob_label(LETTERS[seq_along(c(theta))]),
             where = theta,
             looseness = 1.25)
+
+
+# the same size and shape on objects of different sizes
+ggdiagram() +
+{x <- ob_circle(ob_point(c(0, 3)), radius = c(0.6, 1.2))} +
+ob_variance(x, width = 0.5)
 ```

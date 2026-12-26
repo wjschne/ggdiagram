@@ -246,7 +246,10 @@ between variables with others between them is made loose enough to
 clear their variances at a <code>looseness</code> of 1, and the <code>looseness</code> of
 <code>covariance</code> (e.g., <code>redefault(ob_covariance, looseness = 0.4)</code>) makes
 it looser or tighter in proportion. To set one covariance exactly, use
-<code><a href="restyle.html">restyle()</a></code>.</p></dd>
+<code><a href="restyle.html">restyle()</a></code>. All variances have the same size and shape: a <code>width</code> (see
+<code><a href="ob_variance.html">ob_variance()</a></code>) that suits the typical variable. <code>variance = redefault(ob_variance, width = 1)</code> sets another. With a <code>theta</code> other than
+its default, or a function with no <code>width</code> argument, the size of each
+variance depends on its variable's.</p></dd>
 
 
 <dt id="arg-node-sep-layer-sep">node_sep, layer_sep<a class="anchor" aria-label="anchor" href="#arg-node-sep-layer-sep"></a></dt>

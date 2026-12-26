@@ -42,9 +42,19 @@
   [`ob_variance()`](https://wjschne.github.io/ggdiagram/reference/ob_variance.md)
   now does the same: on regular polygons, stars, and intercepts given
   only a `fill`, it has the color of the fill, not black.
+- All the variances of an
+  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
+  have the same size and shape. Before, the size of each depended on its
+  variable, so those of latent variables were larger, those of flat
+  boxes were tiny, and the arrowheads of those on boxes leaned outward.
+  `variance = redefault(ob_variance, width = 1)` sets another size, and
+  `variance = \(...) ob_variance(...)` draws them as before.
 
 ### New features
 
+- [`ob_variance()`](https://wjschne.github.io/ggdiagram/reference/ob_variance.md)
+  has a `width`, the distance between its two ends. Variances with the
+  same `width` have the same size and shape on every object.
 - [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
   draws moderators (see Breaking changes). The second variable of a
   product is its moderator, and `moderators = "x"` names another.
