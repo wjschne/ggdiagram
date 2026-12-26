@@ -28,6 +28,20 @@
   is. Before, it gave a shape with missing values or an unhelpful error,
   depending on the class. To choose only positions that exist, use
   `x[i[i <= length(x)]]`.
+- [`connect()`](https://wjschne.github.io/ggdiagram/reference/connect.md)
+  and
+  [`ob_covariance()`](https://wjschne.github.io/ggdiagram/reference/ob_covariance.md)
+  are black, not the color of the fill, when they join shapes that are
+  given a `fill` but no `color`, to match the black outline these shapes
+  are drawn with. Before, a connector between two shapes made with
+  `fill = "white"` was white, and could not be seen on a white page. For
+  the old color, give it (e.g., `connect(a, b, color = "blue")`), or
+  give the shapes `color = NA`. Polygons, regular polygons, stars, and
+  intercepts have no outline when `color` is not set, so they still give
+  their fill.
+  [`ob_variance()`](https://wjschne.github.io/ggdiagram/reference/ob_variance.md)
+  now does the same: on regular polygons, stars, and intercepts given
+  only a `fill`, it has the color of the fill, not black.
 
 ### New features
 
@@ -364,9 +378,24 @@
   places polygons beside points, shapes, and other polygons, and points,
   shapes, and equations beside polygons. Before, only labels could be
   placed beside a polygon.
+- Styles set with `@` on the paths, variances, and covariances of an
+  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
+  and on their labels, are kept when these are redrawn, as when a
+  variable moves: `dg@paths@color <- "gray40"`, then `place(dg, ...)`.
+  Before, the redrawn ones lost them. A setting given later with
+  [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
+  replaces them.
 
 ### Bug fixes
 
+- [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
+  takes a function, a formula, or `NA` as the `label` of paths,
+  variances, covariances, and variables, as it did for label keywords:
+  `restyle(dg, "loadings", label = \(x) paste0(x, "*"))`. Before, a
+  function was an error, and `NA` made the text missing instead of
+  keeping it. The text of a label that was given as an
+  [`ob_label()`](https://wjschne.github.io/ggdiagram/reference/ob_label.md)
+  can be changed, too.
 - Labels that markdown reads as a list, heading, quotation, rule, table,
   block of code, or link are drawn as typed: `"+"`, `"1. Consent"`,
   `"# trials"`, `"> 5"`, `"***"`, `"www.temple.edu"`. They stopped the
@@ -630,6 +659,21 @@
   a path that ends where it starts, made into a polygon) finds only real
   crossings. Before, it could also return the repeated vertex or the
   point (0, 0).
+- [`ob_variance()`](https://wjschne.github.io/ggdiagram/reference/ob_variance.md)
+  draws the variance of a shape without an outline (e.g.,
+  `ob_circle(color = NA, fill = "blue")`), in the color of its fill, as
+  [`connect()`](https://wjschne.github.io/ggdiagram/reference/connect.md)
+  and
+  [`ob_covariance()`](https://wjschne.github.io/ggdiagram/reference/ob_covariance.md)
+  do, or in black if it has no fill. Before, the variance and its label
+  were not drawn.
+- [`connect()`](https://wjschne.github.io/ggdiagram/reference/connect.md)
+  and
+  [`ob_covariance()`](https://wjschne.github.io/ggdiagram/reference/ob_covariance.md)
+  use a gradient given in a style (e.g.,
+  `connect(a, b, style = ob_style(gradient = c("pink", "gold")))`).
+  Before, if the two objects differed in color, a gradient between their
+  colors replaced it.
 
 ### Documentation and internal changes
 

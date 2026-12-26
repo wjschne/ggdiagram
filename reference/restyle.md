@@ -69,7 +69,12 @@ restyle(x, id, ..., group = NULL)
 
   \<[`dynamic-dots`](https://rlang.r-lib.org/reference/dyn-dots.html)\>
   new settings, passed to the function that makes each part, or set on
-  the chosen variables
+  the chosen variables. A `label` can be text (one for all, or one for
+  each chosen part, where `NA` keeps the text a part has), a function or
+  formula given the text of all the chosen labels (e.g.,
+  `label = \(x) paste0(x, "*")`), an
+  [`ob_label()`](https://wjschne.github.io/ggdiagram/reference/ob_label.md),
+  or `character(0)` for no label.
 
 - group:
 

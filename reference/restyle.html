@@ -119,7 +119,11 @@ alone or with names, ids, and keywords in <code><a href="https://rdrr.io/r/base/
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>&lt;<code><a href="https://rlang.r-lib.org/reference/dyn-dots.html" class="external-link">dynamic-dots</a></code>&gt; new settings, passed to
-the function that makes each part, or set on the chosen variables</p></dd>
+the function that makes each part, or set on the chosen variables. A
+<code>label</code> can be text (one for all, or one for each chosen part, where <code>NA</code>
+keeps the text a part has), a function or formula given the text of all
+the chosen labels (e.g., <code>label = \(x) paste0(x, "*")</code>), an <code><a href="ob_label.html">ob_label()</a></code>,
+or <code>character(0)</code> for no label.</p></dd>
 
 
 <dt id="arg-group">group<a class="anchor" aria-label="anchor" href="#arg-group"></a></dt>

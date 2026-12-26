@@ -343,13 +343,14 @@ classes:
 
 If `color` and `gradient` are not specified, the connector is drawn with
 a color gradient from the color of the `from` object to the color of the
-`to` object. The color of an object is its `color`, or its `fill` if
-`color` is `NA`, or black if both are `NA`. The color of a label is the
-line around its box (`label.color`), or black: its `color` is its text,
-and its `fill` a background. If the two colors are identical, no
-gradient is used and the connector has that color. The text of a label
-has the connector's color (that of the gradient at the label's
-`position`), unless the label has a `color` of its own.
+`to` object. The color of an object is that of its outline: its `color`,
+or black if `color` is not set. If it has no outline (e.g.,
+`color = NA`), it is its `fill`, or black if it has no fill either. The
+color of a label is the line around its box (`label.color`), or black:
+its `color` is its text, and its `fill` a background. If the two colors
+are identical, no gradient is used and the connector has that color. The
+text of a label has the connector's color (that of the gradient at the
+label's `position`), unless the label has a `color` of its own.
 
 A connector from or to an
 [`ob_label`](https://wjschne.github.io/ggdiagram/reference/ob_label.md)

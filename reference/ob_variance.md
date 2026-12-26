@@ -1,6 +1,9 @@
 # Variance object
 
-Creates double-headed arrow paths indicating variance
+Creates double-headed arrow paths indicating variance. Unless `color` is
+given (directly or in `style`), a variance has the color of its shape's
+outline. If the shape has no outline (`color = NA`), the variance has
+the color of its fill, or is black if it has no fill either.
 
 ## Usage
 

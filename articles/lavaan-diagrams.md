@@ -1406,11 +1406,15 @@ gray.](lavaan-diagrams_files/figure-html/fig-edit-1.png)
 
 Figure 35: One factor highlighted by changing the diagram’s properties
 
-Changes made with `@` are not kept when parts are redrawn (e.g., by
-[`place()`](https://wjschne.github.io/ggdiagram/reference/place.md)), so
-for changes that should last, use
-[`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md).
-Moving a node with `@` (e.g.,
+Styles set with `@`, and the text of labels, are kept when parts are
+redrawn (e.g., by
+[`place()`](https://wjschne.github.io/ggdiagram/reference/place.md)),
+until
+[`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
+sets them again. Other changes to a path, such as its ends, are not, so
+for those, use
+[`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
+(e.g., with `to = "north"`). Moving a node with `@` (e.g.,
 `dg@observed["V_1"]@center <- ob_point(-6, 0)`) redraws its paths,
 variance, and covariances, as
 [`place()`](https://wjschne.github.io/ggdiagram/reference/place.md)
