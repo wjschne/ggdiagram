@@ -338,7 +338,7 @@ This is the first round judged by purpose. The weaknesses are judgments. "Tried"
 
 Two figures have purposes that a diagram does not serve well. Stajkovic's Fig. 11 puts 12 ordered values on a drawing of a block, where a small table or dot plot would show them without distortion. Lievens's Figs. 1 and 2 repeat a whole model to show a few changed words, which one figure with the changes marked would show.
 
-Ideas 16 and 17 were added to `dev/priorities.md` (section 5) on 2026-12-25.
+Ideas 16, 17, and 18 were added to `dev/priorities.md` (section 5) on 2026-12-25.
 
 ### Cautions about idea 17
 
@@ -410,6 +410,175 @@ ggdiagram(font_size = 12) +
 | Rai | 2026-04-23 | [10.1037/apl0001373](https://doi.org/10.1037/apl0001373) | Fig. 3: mediation |
 | Dwivedi | 2026-04-06 | [10.1037/apl0001375](https://doi.org/10.1037/apl0001375) | Fig. 3: process model with five themes, on a turned page |
 | Bernerth | 2026-02-02 | [10.1037/apl0001345](https://doi.org/10.1037/apl0001345) | Fig. 1: theory at two levels |
+
+## Round 5: *Structural Equation Modeling* (2026-12-25, draft)
+
+### Sample and its limits
+
+36 articles chosen by the maintainer, published online from April 2025 to October 2026. All but one (Sen) have diagrams. 79 pages with diagrams were viewed, most of them small, on sheets of six. Plots of simulation results were skipped.
+
+This is a journal of methods, so most of its figures explain a model, and few show results. That is a different job from the figures of the other rounds, and closer to teaching. The counts say what methodologists draw, not what applied researchers need.
+
+"Tried" means built with invented values in the development version (dee3b5b, with uncommitted changes to `R/connect.R`). The weaknesses are judgments.
+
+### What the figures are for, and how to do it better
+
+| Purpose | Articles | Weakness of the usual drawing | Better, and what ggdiagram needs |
+|---|---|---|---|
+| **20. How scores split into two levels** (between and within) | 9: Li and Jia, Keintzel, Lohmann (2026a), Chen, McNeish (2026a, 2026b), Ketzer, Konold, J. Kim | Often three separate diagrams (decomposition, within, between), so the reader has to match symbols across them. Lines divide the levels | One diagram: observed scores in the middle, their between parts above, and their within parts below, as Konold draws it, with a band for each level (idea 18). Tried by hand: works (below). **`ob_path_diagram()` stops at lavaan's `level:` syntax** ("not supported yet"); it reads multilevel models from lme4 only |
+| **21. How models differ** (nested, competing, or built up in steps) | 10: Leonhardt, Silva Díaz, Piras, Park, Rafiee, Lai, Sukpan, Konold, Whittaker, Perez Alonso | Whole models are repeated, and the reader has to find what changed. Whittaker's six models differ by a few paths, and only the first marks them (dashes). Piras (red arrows), Silva Díaz (dashes), and Perez Alonso (bold zeros) mark them throughout | One layout for all (DRAW-20), made from every path of every model. The paths that differ stand out, and a missing path stays as a faint dashed one. Tried: works (below), but the user has to list the paths. Wanted: give `ob_path_diagram()` a list of models, as with groups |
+| **22. Correlations among many random effects** | 4: Chen, Keintzel, McNeish (2026a, 2026b) | Arcs tangle: Chen's eight random effects have a net of them under the row. McNeish leaves them out "to improve legibility" | A triangle of cells under the row of nodes, where the cell for two nodes is where their diagonals meet. It has room for the numbers, and color shows size and sign. Tried with six nodes: every correlation can be read, where the 15 arcs could not even take labels |
+| **23. A long row, shortened** (`y1`, `y2`, …, `y20`) | 9: Wang, Piras, Amorim, McNeish (2026a), Foldnes, Ketzer, Lee, Lim, J. Kim | None. It says that the pattern goes on | Tried: `omit()` and `restyle()` do it for a variable that stands for the gap (below). An example for `lavaan-diagrams.qmd`, or an argument that names the indicators to show |
+| **24. Composites** (made from their indicators, not the cause of them) | 3: Hwang, Cheah, Konold | SmartPLS draws them as circles, like latent variables (Cheah). Hwang uses hexagons and says so, as do Schuberth et al. (2018) | Hexagons, with arrows from the indicators. **`ob_path_diagram()` stops at `<~`** ("not supported yet"). For now, `latent = redefault(ob_ngon, n = 6, radius = 1, fill = "white")` draws hexagons |
+| **25. Which method to use, or how an algorithm runs** (decision trees and flowcharts) | 7: Zhang, Depaoli (2026b), Lim, Sukpan, Marcoulides, Browne, Perez Alonso | Long conditions on the arrows (Sukpan), and boxes with a page of text (Perez Alonso) | Depaoli's tree does it well: short questions in the nodes, yes and no on the arrows. The roadmap has tree layouts (section 6, general graph layouts). This is a reason to do them earlier |
+| **26. The same thing in a diagram and in a plot** | 1: Keintzel | | Keintzel gives three paths a color each, and uses the same colors for their estimates in the bar chart below. The diagram becomes the key of the plot. A pattern worth an example in `data-plots.qmd` |
+
+Ideas from other rounds that came back: **12, a detail enlarged** (Lim joins an indicator to the plot of its distribution; tried with `ob_function()`, and it works), **10, trial sequences** (Keintzel, the best so far: braces name the trials), and **plates** (Ketzer, Wang), which work already.
+
+Seen in one or two articles: wavy arrows from a latent response to the categories observed (McNeish, 2026a, 2026b; `connect(distort = "sinewave")` works), windows of time that overlap (Chen; rectangles work), labels that point at parts of a model to say which step estimates them (Mingchi; `ob_callout()` was not tried), and *R*² inside latent variables (Cheah).
+
+**Worth reading for its content:** Ketzer et al. compare four notations for the same multilevel model (Mplus, extended RAM, Curran and Bauer, and generalized latent variable) with causal graphs. ggdiagram draws only Curran and Bauer's. If two-level models are added, this is a guide to the choices.
+
+### Order suggested
+
+1. **Two-level models (20).** The commonest diagram here that `ob_path_diagram()` cannot draw. It needs bands (idea 18), which other figures need as well.
+2. **Models that differ (21).** New, useful to anyone who compares models, and close to what several groups do now.
+3. **A triangle of correlations (22).** New, as far as these five rounds show, and it solves a problem that authors now solve by leaving things out. It would also suit correlated predictors and factors.
+
+Composites (24) are a smaller gap for this package's users. Ideas 23 and 26 need examples, not code.
+
+Ideas 20, 21, 22, and 24 (section 5) and the problem below (backlog) were added to `dev/priorities.md` on 2026-12-25.
+
+### Cautions
+
+- **Idea 21:** a faint path can be taken for a weak effect, so the note has to say that it is absent from the model. Models with different variables have no shared layout.
+- **Idea 22:** the triangle departs from the double-headed arrow of path diagrams (PATH-1), so it should be asked for, not a default. It holds correlations. Covariances on different scales cannot share one color scale. In a row, nodes have to be evenly spaced.
+
+### To reproduce ideas 20 to 23
+
+``` r
+# Idea 20: both stop with an error
+ob_path_diagram("level: 1\n fw =~ y1 + y2 + y3\nlevel: 2\n fb =~ y1 + y2 + y3")
+ob_path_diagram("A <~ a1 + a2 + a3\nB =~ b1 + b2 + b3\nB ~ A")
+
+# Idea 20 by hand
+x <- c(0, 2.2, 4.4)
+parts <- redefault(ob_circle, radius = .6, fill = "white")
+band <- ob_rectangle(
+  ob_point(1, c(3.75, -3.75)),
+  width = 10,
+  height = 4.6,
+  fill = c("#FFF2E8", "#DEEFEC"),
+  color = NA
+)
+observed <- ob_rectangle(ob_point(x, 0), width = 1.5, height = 1, label = paste0("y", 1:3))
+between <- parts(ob_point(x, 2.4), label = paste0("y", 1:3, "B"))
+within <- parts(ob_point(x, -2.4), label = paste0("y", 1:3, "W"))
+factors <- ob_circle(ob_point(2.2, c(5, -5)), radius = .8, label = c("FB", "FW"), fill = "white")
+ggdiagram(font_size = 9) +
+  band +
+  connect(factors[1], between, resect = 1.5) +
+  connect(factors[2], within, resect = 1.5) +
+  connect(between, observed, resect = 1.5) +
+  connect(within, observed, resect = 1.5) +
+  observed + between + within + factors +
+  ob_label(c("Between", "Within"), center = ob_point(-3, c(3.75, -3.75)), fill = NA)
+
+# Idea 21: one layout, with the paths that differ marked
+every_path <- "
+F1 =~ y1 + y2 + y3 + y4 + y5
+F2 =~ y5 + y6 + y7 + y8
+F1 ~~ F2
+"
+differs <- c("F1 =~ y5", "F1 ~~ F2")
+model <- function(missing) {
+  dg <- ob_path_diagram(every_path, residuals = "none")
+  for (id in differs) {
+    dg <- if (id %in% missing) {
+      restyle(dg, id, color = "#D8A5AE", linetype = "22", linewidth = .4)
+    } else {
+      restyle(dg, id, color = "#A41E35", linewidth = 1)
+    }
+  }
+  dg
+}
+ggdiagram(font_size = 9) +
+  model(character(0)) +
+  nudge(model("F1 =~ y5"), y = -10) +
+  nudge(model(differs), y = -20)
+
+# Idea 22: a triangle of correlations
+r <- matrix(c(1, .4, -.3, .1, .4, 1, .6, .2, -.3, .6, 1, -.5, .1, .2, -.5, 1), 4)
+pair <- which(upper.tri(r), arr.ind = TRUE)
+value <- r[pair]
+space <- 1.7
+cells <- ob_rectangle(
+  ob_point(rowMeans(pair) * space, -1 - (pair[, 2] - pair[, 1]) * space / 2),
+  width = space / sqrt(2),
+  height = space / sqrt(2),
+  angle = degree(45),
+  fill = scales::col_numeric(c("#2B6C8A", "white", "#A41E35"), c(-1, 1))(value),
+  color = "white"
+)
+ggdiagram(font_size = 10) +
+  cells +
+  ob_circle(ob_point(1:4 * space, 0), radius = .72, label = LETTERS[1:4], fill = "white") +
+  ob_label(signs_centered(value), center = cells@center, color = "black", fill = NA)
+
+# Idea 23: a row with a gap
+dg <- ob_path_diagram(
+  "F =~ y1 + y2 + gap + y20",
+  labels = c(gap = "\u2026"),
+  residuals = "none"
+)
+ggdiagram(font_size = 14) +
+  restyle(omit(dg, "F =~ gap"), "gap", color = NA, fill = NA)
+```
+
+### Possible problem in ggdiagram found while testing
+
+- [ ] The label of a shape with `color = NA` is not drawn, because it takes the shape's color: `ggdiagram() + ob_rectangle(fill = "#CFE1E9", color = NA, label = "Group 1")`. `check_diagram()` reports it as hidden. Connectors of such shapes take the fill or black (ARG-2c), so black may be expected here as well.
+
+### Articles
+
+| First author | Published online | DOI | Diagrams |
+|---|---|---|---|
+| Hwang | 2026-10-20 | [10.1080/10705511.2026.2695671](https://doi.org/10.1080/10705511.2026.2695671) | Figs. 1 and 2: models of composites, as hexagons |
+| Foldnes | 2026-09-15 | [10.1080/10705511.2026.2714956](https://doi.org/10.1080/10705511.2026.2714956) | Fig. 1: two-occasion factor model, shortened |
+| Leonhardt | 2026-08-26 | [10.1080/10705511.2026.2702099](https://doi.org/10.1080/10705511.2026.2702099) | Fig. 1: three latent state-trait models |
+| Sen | 2026-08-06 | [10.1080/10705511.2026.2699919](https://doi.org/10.1080/10705511.2026.2699919) | None |
+| Amorim | 2026-08-06 | [10.1080/10705511.2026.2691171](https://doi.org/10.1080/10705511.2026.2691171) | Figs. 1, 2, and 8: causal mediation with latent variables |
+| Chen | 2026-07-20 | [10.1080/10705511.2026.2687124](https://doi.org/10.1080/10705511.2026.2687124) | Fig. 1: dynamic model in three parts; Fig. 2: windows of a time series |
+| Whittaker | 2026-07-17 | [10.1080/10705511.2026.2686107](https://doi.org/10.1080/10705511.2026.2686107) | Figs. 1 to 6: six factor models that differ by a few paths |
+| McNeish (2026a) | 2026-07-17 | [10.1080/10705511.2026.2677598](https://doi.org/10.1080/10705511.2026.2677598) | Figs. 1 to 4: dynamic models in three parts |
+| Li and Jia | 2026-07-17 | [10.1080/10705511.2026.2679039](https://doi.org/10.1080/10705511.2026.2679039) | Fig. 1: two-level mediation |
+| Lai | 2026-06-17 | [10.1080/10705511.2026.2654057](https://doi.org/10.1080/10705511.2026.2654057) | Figs. 2 to 5: competing path models; Fig. 1: a function from one set to another |
+| Zhang | 2026-05-27 | [10.1080/10705511.2026.2662919](https://doi.org/10.1080/10705511.2026.2662919) | Fig. 1: factor model with regularized loadings; Fig. 2: hierarchy of choices |
+| Marcoulides | 2026-05-15 | [10.1080/10705511.2026.2655840](https://doi.org/10.1080/10705511.2026.2655840) | Fig. 1: flowchart; Fig. 2: nested zones; Fig. 3: model with a phantom variable |
+| Perez Alonso | 2026-05-13 | [10.1080/10705511.2026.2617170](https://doi.org/10.1080/10705511.2026.2617170) | Figs. 1 and 2: model, and its paths in four clusters; Fig. 3: steps of an analysis |
+| Lohmann (2026a) | 2026-04-30 | [10.1080/10705511.2026.2642783](https://doi.org/10.1080/10705511.2026.2642783) | Figs. 1 and 2: two-level factor models in nested boxes |
+| Wang | 2026-04-03 | [10.1080/10705511.2026.2640014](https://doi.org/10.1080/10705511.2026.2640014) | Figs. 1 and 5: mediation with states and timelines |
+| Konold | 2026-04-03 | [10.1080/10705511.2026.2640590](https://doi.org/10.1080/10705511.2026.2640590) | Figs. 1 to 3: manifest and latent models, single-level and two-level |
+| Lohmann (2026b) | 2026-03-25 | [10.1080/10705511.2026.2634257](https://doi.org/10.1080/10705511.2026.2634257) | Figs. 1 and 3: factor model and random-intercept model |
+| E. Kim | 2026-03-19 | [10.1080/10705511.2026.2629849](https://doi.org/10.1080/10705511.2026.2629849) | Fig. 1: growth model |
+| Cheah | 2026-03-19 | [10.1080/10705511.2026.2633754](https://doi.org/10.1080/10705511.2026.2633754) | Fig. 3: SmartPLS model with estimates |
+| Mingchi | 2026-03-05 | [10.1080/10705511.2025.2610828](https://doi.org/10.1080/10705511.2025.2610828) | Figs. 1 and 2: latent class models, with labels for the steps |
+| Keintzel | 2026-01-29 | [10.1080/10705511.2025.2598602](https://doi.org/10.1080/10705511.2025.2598602) | Fig. 1: trial sequence; Fig. 2: model built up in four steps; Fig. 4: part of the model as the key to a bar chart |
+| Sukpan | 2026-01-26 | [10.1080/10705511.2025.2592831](https://doi.org/10.1080/10705511.2025.2592831) | Fig. 1: panel models; Figs. 2 and 3: decision flowcharts |
+| Piras | 2026-01-26 | [10.1080/10705511.2025.2600630](https://doi.org/10.1080/10705511.2025.2600630) | Figs. 1 and 2: cross-classified latent class models, with added paths in red |
+| Park | 2026-01-26 | [10.1080/10705511.2025.2604033](https://doi.org/10.1080/10705511.2025.2604033) | Figs. 1 to 3: recursive and reciprocal mediation models with their effects |
+| Ketzer | 2026-01-26 | [10.1080/10705511.2025.2592071](https://doi.org/10.1080/10705511.2025.2592071) | Figs. 1 to 6: one multilevel model in several notations |
+| Rafiee | 2026-01-05 | [10.1080/10705511.2025.2597293](https://doi.org/10.1080/10705511.2025.2597293) | Figs. 1 and 2: two growth processes, mirrored |
+| Lim | 2026-01-05 | [10.1080/10705511.2025.2594605](https://doi.org/10.1080/10705511.2025.2594605) | Fig. 3: factor models joined to distributions; Figs. 2, 4, and 6: processes |
+| McNeish (2026b) | 2025-11-25 | [10.1080/10705511.2025.2584216](https://doi.org/10.1080/10705511.2025.2584216) | Fig. 1: dynamic model in three parts |
+| Browne | 2025-11-25 | [10.1080/10705511.2025.2569468](https://doi.org/10.1080/10705511.2025.2569468) | Fig. 1: decision tree |
+| Sim | 2025-11-13 | [10.1080/10705511.2025.2576699](https://doi.org/10.1080/10705511.2025.2576699) | Figs. 1 to 3: conceptual and statistical diagrams of moderation |
+| Raykov | 2025-10-21 | [10.1080/10705511.2025.2571741](https://doi.org/10.1080/10705511.2025.2571741) | Figs. 1 and 2: factor models with outcomes |
+| Depaoli (2026b) | 2025-10-21 | [10.1080/10705511.2025.2563187](https://doi.org/10.1080/10705511.2025.2563187) | Fig. 1: growth mixture model; Fig. 5: decision tree |
+| Depaoli (2026a) | 2025-10-21 | [10.1080/10705511.2025.2566135](https://doi.org/10.1080/10705511.2025.2566135) | Fig. 1: growth mixture model |
+| J. Kim | 2025-08-04 | [10.1080/10705511.2025.2526035](https://doi.org/10.1080/10705511.2025.2526035) | Figs. 1 to 4: two-level mediation models |
+| Silva Díaz | 2025-07-21 | [10.1080/10705511.2025.2526028](https://doi.org/10.1080/10705511.2025.2526028) | Figs. 1, 4, and 5: models with covariate effects fixed and freed |
+| Lee | 2025-04-11 | [10.1080/10705511.2025.2478587](https://doi.org/10.1080/10705511.2025.2478587) | Fig. 1: event-history mediation, shortened |
 
 ---
 

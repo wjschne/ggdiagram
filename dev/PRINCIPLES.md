@@ -79,7 +79,7 @@ A path diagram is both a statement of a model and a display of its results. The 
 
 | ID | Principle | In practice |
 |---|---|---|
-| **PATH-1** | **Known symbols keep their meaning.** | Circles or ellipses for latent variables, boxes for observed ones, triangles for constants, one arrowhead for a direct effect, and two for a covariance. |
+| **PATH-1** | **Known symbols keep their meaning.** | Circles or ellipses for latent variables, boxes for observed ones, hexagons for composites (which their indicators make, so the arrows run toward them), triangles for constants, one arrowhead for a direct effect, and two for a covariance. |
 | **PATH-2** | **Layout follows the model.** | Causes come before effects in one direction. Waves are columns, each variable keeps its row, and levels are bands. |
 | **PATH-9** | **Indicators of the same latent variable form one straight row or column.** | They are evenly spaced, on one side of their latent variable, and centered on it, so that they are seen as a set and their loadings are easy to compare. An indicator of two latent variables stays in the row, between their other indicators. If a row is too wide, turn the diagram so that it is a column, rather than wrap it. |
 | **PATH-16** | **Indicators have the fill and line color of their latent variable.** So do the loadings between them, so that each set reads as one. | Only if there is more than one latent variable; with one, the color shows nothing new (DRAW-2). An indicator of two latent variables stays neutral, and each of its loadings has the color of its own latent variable. Paths and covariances between latent variables are neutral, or run as a gradient from one color to the other. Light fills with darker lines keep names readable. Color is not the only sign: shape shows what is latent (PATH-1), and position shows the sets (PATH-9). With many latent variables, colors are hard to tell apart, so emphasize the one or two that matter (DRAW-8). |
@@ -145,7 +145,8 @@ A path diagram is both a statement of a model and a display of its results. The 
 | Labels in `connect()` turn with the line | DRAW-23 | For the maintainer to decide |
 | `ob_path_diagram()` keeps variances and their labels black when nodes have colors | PATH-17 | Pass the color of the node (on the roadmap). For now, `restyle()` with `variances_of()` |
 | The default variance on a flat side (e.g., of an observed variable) is as tall as it is wide (0.99), and its heads seem to point slightly outward. On a circle, it is 0.82 as tall as wide, and they point inward | PATH-13 | A default `bend` of minus half of `theta` on flat sides (on the roadmap). For now, `bend = -25` |
-| No bands for levels, stages, or waves | DRAW-3, PATH-2 | Idea 18 |
+| No bands for levels, stages, or waves | DRAW-3, PATH-2 | Idea 18, on the roadmap |
+| `ob_path_diagram()` puts latent variables that predict others in one row, so one effect can be a long arc and another a straight arrow | PATH-2, PATH-14, DRAW-2 | Columns of latent variables, with their indicators on the outside (figure 2 in `dev/redraws/README.md`; on the roadmap) |
 
 ## For the maintainer to decide
 
