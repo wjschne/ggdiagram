@@ -286,8 +286,8 @@ test_that("labels have the color of their line, unless they have their own", {
     \(...) ob_function(sin, xlim = c(0, 3), ...)
   )
   for (f in lines) {
-    expect_equal(color(f(label = "x", color = "red")), "red")
-    expect_equal(color(f(label = ob_label("x"), color = "red")), "red")
+    expect_equal(color(f(label = "x", color = "darkred")), "darkred")
+    expect_equal(color(f(label = ob_label("x"), color = "darkred")), "darkred")
     expect_equal(color(f(label = "x", gradient = g)), at(0.5))
     expect_equal(color(f(label = ob_label("x", position = 0.2), gradient = g)), at(0.2))
     expect_equal(color(f(label = ob_label("x", color = "purple"), gradient = g)), "purple")
@@ -298,9 +298,9 @@ test_that("labels have the color of their line, unless they have their own", {
     ob_point(4, 0:2),
     label = ob_label(c("a", "b", "c"), color = c(NA, NA, "purple")),
     gradient = list(g, character(0), g),
-    color = "green"
+    color = "darkgreen"
   )
-  expect_equal(color(s), c(at(0.5), "green", "purple"))
+  expect_equal(color(s), c(at(0.5), "darkgreen", "purple"))
   # a connector's color from the shapes it joins
   a <- ob_circle(color = NA, fill = "blue")
   b <- ob_circle(ob_point(6, 0), color = NA, fill = "blue")
@@ -311,7 +311,7 @@ test_that("labels have the color of their line, unless they have their own", {
   half <- gradient_colours_at(c("blue", "red"), c(0, 1), 0.5)
   expect_equal(color(ob_covariance(a, d, label = "x")), half)
   expect_equal(color(ob_covariance(a, d, label = "x", arc_bend = 0.5)), half)
-  expect_equal(color(ob_covariance(a, d, label = "x", color = "green")), "green")
+  expect_equal(color(ob_covariance(a, d, label = "x", color = "darkgreen")), "darkgreen")
   p2 <- ob_point(c(0, 4), 0, color = c("blue", "red"))
   expect_equal(color(ob_covariance(p2[1], p2[2], label = "x")), half)
   # not the outline of a wedge

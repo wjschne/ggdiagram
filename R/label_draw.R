@@ -402,8 +402,243 @@ label_shape_color <- function(d, x, shape) {
 is_dark <- function(color, alpha = NA) {
   rgba <- grDevices::col2rgb(color, alpha = TRUE)[, 1] / 255
   a <- rgba[["alpha"]] * (if (is.na(alpha)) 1 else alpha)
-  v <- rgba[c("red", "green", "blue")] * a + 1 - a
-  v <- ifelse(v <= 0.04045, v / 12.92, ((v + 0.055) / 1.055)^2.4)
-  luminance <- sum(v * c(0.2126, 0.7152, 0.0722))
+  luminance <- relative_luminance(rgba[c("red", "green", "blue")] * a + 1 - a)
   1.05 / (luminance + 0.05) > (luminance + 0.05) / 0.05
+}
+
+#' The luminance of a color, from 0 (black) to 1 (white), by the Web Content
+#' Accessibility Guidelines
+#' @param v its red, green, and blue, from 0 to 1
+#' @keywords internal
+#' @noRd
+relative_luminance <- function(v) {
+  v <- ifelse(v <= 0.04045, v / 12.92, ((v + 0.055) / 1.055)^2.4)
+  sum(v * c(0.2126, 0.7152, 0.0722))
+}
+
+#' The contrast ratio of a color and what is behind it, from 1 to 21
+#' @param color,behind colors; `color` may be seen through, but not `behind`
+#' @keywords internal
+#' @noRd
+contrast_ratio <- function(color, behind) {
+  rgba <- grDevices::col2rgb(color, alpha = TRUE)[, 1] / 255
+  back <- grDevices::col2rgb(behind)[, 1] / 255
+  a <- rgba[["alpha"]]
+  l <- c(relative_luminance(rgba[1:3] * a + back * (1 - a)), relative_luminance(back))
+  (max(l) + 0.05) / (min(l) + 0.05)
+}
+
+# the least contrast of text and what is behind it, from the Web Content
+# Accessibility Guidelines (level AA)
+readable_contrast <- 4.5
+
+#' Make colors dark or light enough for text
+#'
+#' A color that is hard to read on what is behind it is changed only in its
+#' lightness (in OKLCH), just until its contrast is `readable_contrast`:
+#' darker or lighter, whichever is the smaller change. The hue stays about the
+#' same.
+#' @param color colors of text. `NA` and colors that cannot be seen are kept.
+#' @param behind what is behind each. If it is `NA`, or can be seen through,
+#'   the color is kept.
+#' @returns a character vector as long as `color`
+#' @keywords internal
+#' @noRd
+readable_color <- function(color, behind) {
+  one <- function(color, behind) {
+    if (is.na(color) || !is_seen(color) || !is_opaque(behind, NULL) ||
+      contrast_ratio(color, behind) >= readable_contrast) {
+      return(color)
+    }
+    rgba <- grDevices::col2rgb(color, alpha = TRUE)[, 1]
+    a <- rgba[["alpha"]] / 255
+    solid <- rgba[1:3] * a + grDevices::col2rgb(behind)[, 1] * (1 - a)
+    lch <- farver::convert_colour(matrix(solid, 1), from = "rgb", to = "oklch")
+    # (grays have no hue)
+    lch[is.na(lch)] <- 0
+    at <- function(l) {
+      # one of these can always be read, though a tint of the hue may not be
+      if (l <= 0 || l >= 1) {
+        return(if (l <= 0) "#000000" else "#FFFFFF")
+      }
+      lch[1] <- l
+      farver::encode_colour(lch, from = "oklch")
+    }
+    # the lightness nearest to the color's own that can be read, on the way to
+    # black (0) or to white (1)
+    toward <- function(end) {
+      if (contrast_ratio(at(end), behind) < readable_contrast) {
+        return(NULL)
+      }
+      near <- lch[1]
+      far <- end
+      for (i in 1:12) {
+        mid <- (near + far) / 2
+        if (contrast_ratio(at(mid), behind) >= readable_contrast) far <- mid else near <- mid
+      }
+      far
+    }
+    l <- c(toward(0), toward(1))
+    at(l[which.min(abs(l - lch[1]))])
+  }
+  # each pair of colors is worked out once
+  pair <- paste(color, behind)
+  first <- !duplicated(pair)
+  out <- mapply(one, color[first], behind[first], USE.NAMES = FALSE)
+  as.character(out)[match(pair, pair[first])]
+}
+
+# Labels of lines with no box ----
+
+# What is behind such a label is not known until the plot is built. The layer of
+# a line's labels says which of them have the line's color and no box
+# (`label_on_page`), the plot's coord finds the filled shapes that they are on
+# (`label_behind`; see CoordDiagram), and the layer's geom, which is given the
+# theme, makes their colors readable.
+
+#' Have labels with no box take a readable color when the plot is built
+#' @param layers the layers of a line's labels
+#' @param x the line
+#' @returns the layers. A label with a color other than its line's is not
+#'   changed.
+#' @keywords internal
+#' @noRd
+page_label_layers <- function(layers, x) {
+  if (length(x@label@color) == 0) {
+    return(layers)
+  }
+  plain <- x@label
+  plain@color <- character(0)
+  colors <- label_line_color(plain, character(0), x@color, x@gradient, x@length)@color
+  one <- function(layer) {
+    if (!inherits(layer, "Layer")) {
+      return(if (is.list(layer)) lapply(layer, one) else layer)
+    }
+    d <- layer$data
+    if (!is.data.frame(d) || !all(c("color", "fill") %in% names(d))) {
+      return(layer)
+    }
+    on_page <- d$color %in% colors & !vapply(d$fill, is_seen, logical(1), USE.NAMES = FALSE)
+    if (!any(on_page)) {
+      return(layer)
+    }
+    layer$data$label_on_page <- on_page
+    layer$data$label_behind <- NA_character_
+    layer$mapping$label_on_page <- quote(label_on_page)
+    layer$mapping$label_behind <- quote(label_behind)
+    layer$geom <- geom_on_page(layer$geom)
+    layer
+  }
+  one(layers)
+}
+
+#' A geom that makes the colors of labels readable on what is behind them
+#' @param geom the geom of a layer of labels
+#' @keywords internal
+#' @noRd
+geom_on_page <- function(geom) {
+  ggplot2::ggproto(
+    NULL,
+    geom,
+    use_defaults = function(self, data, ..., theme = NULL) {
+      data <- ggplot2::ggproto_parent(geom, self)$use_defaults(data, ..., theme = theme)
+      i <- which(data$label_on_page %in% TRUE)
+      if (length(i) > 0) {
+        behind <- as.character(data$label_behind[i])
+        behind[is.na(behind)] <- page_color(theme)
+        # (`colour` is marked with I())
+        color <- as.character(data$colour)
+        color[i] <- readable_color(color[i], behind)
+        data$colour <- color
+      }
+      data[setdiff(names(data), c("label_on_page", "label_behind"))]
+    }
+  )
+}
+
+#' The color of the page: the background of the panel, or of the plot if the
+#' panel has none, or white
+#' @param theme a complete theme, or `NULL`
+#' @keywords internal
+#' @noRd
+page_color <- function(theme) {
+  for (part in c("panel.background", "plot.background")) {
+    fill <- if (!is.null(theme)) ggplot2::calc_element(part, theme)$fill
+    if (length(fill) == 1 && is_opaque(fill, NULL)) {
+      return(fill)
+    }
+  }
+  "white"
+}
+
+#' Note the filled shapes that labels with no box are on
+#' @param data the layers' data, as a coord's `setup_data()` gets it
+#' @returns the data, with the fill of the last such shape in `label_behind`,
+#'   or `"transparent"` if it can be seen through
+#' @keywords internal
+#' @noRd
+label_find_behind <- function(data) {
+  for (k in seq_along(data)) {
+    d <- data[[k]]
+    if (!is.data.frame(d) || !("label_on_page" %in% names(d)) || !all(c("x", "y") %in% names(d))) {
+      next
+    }
+    # text along a curve has a row for each point of the curve
+    label <- if (is.null(d[["group"]])) seq_len(nrow(d)) else paste(d[["group"]], d[[".group"]])
+    for (l in unique(label[d$label_on_page %in% TRUE])) {
+      rows <- which(label == l)
+      at <- d[rows[ceiling(length(rows) / 2)], ]
+      for (shapes in data[seq_len(k - 1)]) {
+        fill <- fill_at(shapes, at$x, at$y, at[[".group"]])
+        if (!is.na(fill)) {
+          data[[k]]$label_behind[rows] <- fill
+        }
+      }
+    }
+  }
+  data
+}
+
+#' The fill of the last shape in a layer that holds a point
+#' @param d the layer's data
+#' @param panel the group of a path diagram that the point is in, each of which
+#'   has a panel of its own, or `NULL`
+#' @returns a color, `"transparent"` if it can be seen through, or `NA` if no
+#'   filled shape holds the point
+#' @keywords internal
+#' @noRd
+fill_at <- function(d, x, y, panel = NULL) {
+  if (!is.data.frame(d) || !("fill" %in% names(d)) || "label" %in% names(d) ||
+    !is.character(d$fill) || !is.numeric(x) || !is.numeric(y)) {
+    return(NA_character_)
+  }
+  d <- d[vapply(d$fill, is_seen, logical(1), USE.NAMES = FALSE), , drop = FALSE]
+  if (!is.null(panel) && !is.null(d[[".group"]])) {
+    d <- d[d[[".group"]] == panel, , drop = FALSE]
+  }
+  col <- \(name, default) if (is.null(d[[name]])) rep(default, nrow(d)) else as.numeric(d[[name]])
+  hit <- integer(0)
+  if (nrow(d) > 0 && all(c("x0", "y0") %in% names(d)) && any(c("r", "a") %in% names(d))) {
+    # circles, and ellipses (with exponents other than 2, superellipses)
+    a <- col("a", NA_real_)
+    a[is.na(a)] <- col("r", NA_real_)[is.na(a)]
+    b <- col("b", NA_real_)
+    b[is.na(b)] <- a[is.na(b)]
+    angle <- col("angle", 0)
+    dx <- x - d$x0
+    dy <- y - d$y0
+    along <- abs(dx * cos(angle) + dy * sin(angle)) / a
+    across <- abs(dy * cos(angle) - dx * sin(angle)) / b
+    hit <- which(along^col("m1", 2) + across^col("m2", 2) < 1)
+  } else if (nrow(d) > 0 && all(c("x", "y", "group") %in% names(d)) && is.numeric(d$x) && is.numeric(d$y)) {
+    hit <- purrr::keep(split(seq_len(nrow(d)), d$group), \(i) {
+      length(i) > 2 && within_outline(c(x, y), cbind(d$x[i], d$y[i]))
+    }) |>
+      purrr::map_int(1)
+  }
+  if (length(hit) == 0) {
+    return(NA_character_)
+  }
+  i <- max(hit)
+  if (is_opaque(d$fill[i], d[["alpha"]][i])) d$fill[i] else "transparent"
 }

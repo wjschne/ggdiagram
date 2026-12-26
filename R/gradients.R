@@ -920,7 +920,9 @@ label_own_color <- function(label) {
 #' Give the labels of lines the colors of their lines
 #'
 #' On a line with a gradient, a label takes the gradient's color at its
-#' position, as marks do (see [mark_ticks()]). A label that has a color of
+#' position, as marks do (see [mark_ticks()]). If that is hard to read on the
+#' label's box, the label is darker or lighter than its line (DRAW-18 in
+#' `dev/PRINCIPLES.md`; see `readable_color()`). A label that has a color of
 #' its own keeps it; `NA` among other colors is not a color of its own.
 #' @param label the lines' label, an [`ob_label`] (anything else is returned
 #'   as it is)
@@ -959,6 +961,11 @@ label_line_color <- function(label, own, color, gradient, n) {
       )
     }
   }
+  # a label is on its own box, which is white if it is not set. What is behind
+  # a label with no box is not known until the plot is built (see
+  # page_label_layers())
+  box <- if (length(label@fill) == 0) "white" else as.character(label@fill)
+  line_color <- readable_color(line_color, rep_len(box, k))
   if (length(own) > 0) {
     own <- rep_len(own, k)
     line_color <- ifelse(is.na(own), line_color, own)

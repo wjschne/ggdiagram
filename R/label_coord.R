@@ -287,6 +287,10 @@ CoordDiagram <- ggplot2::ggproto(
     params$label_boxes <- label_boxes_mm(data)
     params
   },
+  setup_data = function(self, data, params = list()) {
+    data <- ggplot2::ggproto_parent(ggplot2::CoordCartesian, self)$setup_data(data, params)
+    label_find_behind(data)
+  },
   setup_panel_params = function(self, scale_x, scale_y, params = list()) {
     parent <- ggplot2::ggproto_parent(ggplot2::CoordCartesian, self)
     room <- NULL

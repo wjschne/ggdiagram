@@ -461,7 +461,7 @@ S7::method(as.geom, ob_path) <- function(x, ...) {
   }
 
   if (S7::S7_inherits(x@label, ob_label) && !all(x@label_sloped)) {
-    return(list(gc, path_label_level(x)))
+    return(list(gc, page_label_layers(path_label_level(x), x)))
   }
 
   if (S7::S7_inherits(x@label, ob_label)) {
@@ -501,7 +501,7 @@ S7::method(as.geom, ob_path) <- function(x, ...) {
       aesthetics = gtextcurve_aes,
       user_overrides = NULL
     )
-    gc <- list(gc, gl)
+    gc <- list(gc, page_label_layers(gl, x))
   }
   gc
 }

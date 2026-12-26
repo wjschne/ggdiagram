@@ -36,7 +36,7 @@ test_that("variances of shapes without an outline have the color of the fill", {
   expect_equal(variance_colors(color = NA, fill = "blue"), c("blue", "blue"))
   expect_equal(variance_colors(color = NA), c("black", "black"))
   # an outline comes first, and one that is not set is black
-  expect_equal(variance_colors(color = "red", fill = "blue"), c("red", "red"))
+  expect_equal(variance_colors(color = "darkred", fill = "blue"), c("darkred", "darkred"))
   expect_equal(variance_colors(fill = "white"), c("black", "black"))
 
   # as connect() and ob_covariance() do

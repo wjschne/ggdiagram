@@ -448,7 +448,10 @@ part chosen in `restyle()` (e.g., an error node's `sep`).
 as `set_default_arrowhead()` changes `the$arrow_head`), a formal default that
 yields to a style (ARG-2a).
 The label of a line has the line's color (its gradient's color at the label's
-position) unless the label has a color of its own (`label_line_color()`). The
+position) unless the label has a color of its own (`label_line_color()`). If
+its contrast with the label's box is under 4.5 to 1, it is made darker or
+lighter (`readable_color()`, DRAW-18). With no box, that is done when the plot
+is built, by what is behind the label (`page_label_layers()`). The
 label of a wedge does not, because it is on a filled shape.
 `fill` is kept on paths and Bezier curves, where it is not drawn, and
 is used by arcs for wedges and circular segments. Likewise `shade`, `pattern`,

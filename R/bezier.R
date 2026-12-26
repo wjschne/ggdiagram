@@ -643,7 +643,7 @@ S7::method(as.geom, ob_bezier) <- function(x, ...) {
       )
     }
 
-    gc <- list(gc, gl)
+    gc <- list(gc, page_label_layers(gl, x))
   }
   gc
 }

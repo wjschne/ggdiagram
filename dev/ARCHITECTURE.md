@@ -416,6 +416,7 @@ method or a coord finish it once the device is known. When something
 | What | Where | How |
 |---|---|---|
 | Room for label boxes | `CoordDiagram` (`label_coord.R`); `label_room()` (`data_plots.R`) | Measure boxes, widen limits |
+| Colors of a line's labels with no box | `page_label_layers()` (`label_draw.R`); `CoordDiagram$setup_data` | The coord finds the filled shape behind each; the geom's `use_defaults()` has the theme, and makes the color readable |
 | Overflow warnings and `check_diagram()` | `label_overflow_grob()` (`label_fit.R`), `check_diagram.R` | `CoordDiagram$draw_panel` adds marker grobs around layers that ask to be checked; `check_diagram()` draws the plot and reads the result back *(skimmed)* |
 | Gradients (`shade`), patterns, shadows | `shade_layer()` (`shade.R`, `pattern.R`, `shadow.R`) | Wraps `draw_layer`; grobs are marked and filled when drawn. Needs a device with gradient support (R 4.1+), and vdiffr's SVG engine draws none, so these are tested by value (TEST-5) |
 | Marks on lines | `mark_lines()`, `makeContent.ggdiagram_marked` (`mark.R`) | Reads the line's mm geometry from ggarrow's grob |

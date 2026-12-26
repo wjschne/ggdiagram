@@ -10,6 +10,7 @@
 * In `ob_path_diagram()`, a covariance between neighboring observed variables that show variances or errors is a shallow curve, with its label just beyond it. Before, it was taller than it was wide. Covariances meet each variable between its variance and its corner, so that fewer arrowheads touch. To draw one as before, set its angle: `restyle(dg, "x1 ~~ x2", theta = 55)`.
 * In `ob_path_diagram()`, the loadings of an indicator that several latent variables share meet the middle of its side, spread apart. Before, they pointed at its center, and arrowheads could collide between neighboring indicators.
 * In `ob_path_diagram()`, a wide row of indicators (six or more of one latent variable, with the default nodes) is further from its latent variables, so that the outer arrows do not meet the corners of their boxes. In a figure of the same size, such a diagram can be drawn smaller. Give `layer_spacing = 5` for the distance before.
+* The label of a line, which takes the line's color, is darker (or lighter, on a dark label box) than the line if it would be hard to read, just enough for a contrast of 4.5 to 1. For example, the label of a `"gold"` arrow is dark gold. Before, labels of light lines, such as faded paths, were hard to read. Give the label a `color` to choose it (e.g., `label = ob_label("a", color = "gold")`). For a label with no box, such as text beside a segment, what counts is the filled shape that it is on, or the background of the plot's theme.
 
 ## New features
 

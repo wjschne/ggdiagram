@@ -728,7 +728,7 @@ S7::method(as.geom, ob_segment) <- function(x, ...) {
 
   if (S7::S7_inherits(x@label, ob_label)) {
     gl <- as.geom(x@label, label_line = segment_label_line(x))
-    gs <- list(gs, gl)
+    gs <- list(gs, page_label_layers(gl, x))
   }
   gs
 }

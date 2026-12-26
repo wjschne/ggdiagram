@@ -764,3 +764,111 @@ test_that("labels of shapes without an outline can be read", {
   two <- bind(c(none(label = "A"), none(x = 5, label = "B", color = "red")))
   expect_equal(drawn(two), c("white", "red"))
 })
+
+test_that("labels of lines are dark or light enough to read", {
+  # no change if the color can be read, is missing, or cannot be seen
+  keep <- c("#a41e35", "black", NA, "transparent")
+  expect_identical(readable_color(keep, rep("white", 4)), keep)
+  # or if what is behind it is not known
+  expect_identical(readable_color(rep("gold", 3), c(NA, "transparent", "#FFFFFF80")), rep("gold", 3))
+  # darker on light, lighter on dark, and just enough
+  light <- c("gray75", "gold", "skyblue", "orange", "white", "#FF000040")
+  on_white <- readable_color(light, rep("white", 6))
+  ratio <- mapply(contrast_ratio, on_white, "white")
+  expect_true(all(ratio >= 4.5 & ratio < 4.7))
+  on_dark <- readable_color(c("navy", "#a41e35", "gray30"), rep("#1B1B1B", 3))
+  ratio <- mapply(contrast_ratio, on_dark, "#1B1B1B")
+  expect_true(all(ratio >= 4.5 & ratio < 4.7))
+  # with about the same hue (in degrees)
+  hue <- \(x) unname(farver::decode_colour(x, to = "oklch")[, "h"])
+  expect_lt(max(abs(hue(on_white[2:4]) - hue(light[2:4]))), 15)
+  # on any color, something can be read
+  shades <- grDevices::hcl(h = seq(0, 330, 30), c = 60, l = rep(seq(10, 90, 20), each = 12))
+  all_pairs <- readable_color(rev(shades), shades)
+  expect_true(all(mapply(contrast_ratio, all_pairs, shades) >= 4.5))
+})
+
+test_that("the label of a light line is darker than the line", {
+  a <- ob_point(0, 0)
+  b <- ob_point(4, 0)
+  dark <- readable_color("gold", "white")
+  expect_false(dark == "gold")
+  s <- ob_segment(a, b, color = "gold", label = ob_label("a"))
+  expect_identical(s@color, "gold")
+  expect_identical(s@label@color, dark)
+  expect_identical(connect(a, b, color = "gold", label = ob_label("a"))@label@color, dark)
+  expect_identical(ob_arc(end = 90, color = "gold", label = "a")@label@color, dark)
+  expect_identical(ob_bezier(ob_point(0:2, c(0, 1, 0)), color = "gold", label = "a")@label@color, dark)
+  expect_identical(ob_path(ob_point(0:2, c(0, 1, 0)), color = "gold", label = "a")@label@color, dark)
+  # by the fill of the label
+  with_label <- \(...) ob_segment(a, b, color = "gold", label = ob_label("a", ...))@label@color
+  expect_identical(with_label(fill = "black"), "gold")
+  expect_identical(with_label(fill = NA), "gold")
+  # text beside a segment has no box: its color waits for the plot
+  expect_identical(ob_segment(a, b, color = "gold", label = "a")@label@color, "gold")
+  # a color of its own is kept
+  expect_identical(with_label(color = "yellow"), "yellow")
+  # each of several, and at its place on a gradient
+  s <- ob_segment(a, ob_point(4, 1:3), color = c("gold", "black", "skyblue"), label = ob_label(c("a", "b", "c")))
+  expect_identical(s@label@color, c(dark, "black", readable_color("skyblue", "white")))
+  s <- ob_segment(a, b, gradient = c("#a41e35", "gold", "#1f77b4"), label = ob_label("a", position = 0.5))
+  expect_identical(s@label@color, dark)
+  # in a path diagram, when a path or its label is restyled
+  dg <- ob_path_diagram("F =~ .7*x1 + .8*x2")
+  faded <- restyle(dg, "loadings", color = "gold")
+  expect_identical(faded@paths["F =~ x1"]@label@color, dark)
+  expect_identical(faded@paths["F =~ x1"]@color, "gold")
+  own <- restyle(faded, "loading labels", color = "yellow")
+  expect_identical(own@paths["F =~ x1"]@label@color, "yellow")
+  expect_identical(restyle(faded, "loading labels", fill = "black")@paths["F =~ x1"]@label@color, "gold")
+})
+
+test_that("labels of lines with no box can be read on what is behind them", {
+  skip_on_cran()
+  # the color of the last layer that has labels
+  drawn <- function(..., plot = ggdiagram()) {
+    d <- ggplot2::ggplot_build(Reduce(`+`, list(...), plot))@data
+    d <- Filter(\(d) "label" %in% names(d), d)
+    unique(as.character(d[[length(d)]]$colour))
+  }
+  line <- \(..., color = "gold") ob_segment(ob_point(0, 0), ob_point(4, 0), label = "a", color = color, ...)
+  on_white <- readable_color("gold", "white")
+  expect_identical(drawn(line()), on_white)
+  # by the background of the panel, or of the plot
+  black <- ggplot2::element_rect(fill = "black")
+  expect_identical(drawn(line(), ggplot2::theme(panel.background = black)), "gold")
+  expect_identical(drawn(line(), ggplot2::theme(plot.background = black)), "gold")
+  expect_identical(drawn(line(color = "navy"), ggplot2::theme(plot.background = black)), readable_color("navy", "black"))
+  # by the last filled shape that it is on
+  at <- ob_point(2, 0)
+  for (shape in list(ob_circle, ob_ellipse, ob_rectangle, ob_ngon)) {
+    expect_identical(drawn(shape(at, fill = "navy"), line()), "gold")
+    expect_identical(drawn(shape(ob_point(2, 9), fill = "navy"), line()), on_white)
+    expect_identical(drawn(shape(at, fill = NA), line()), on_white)
+  }
+  big <- ob_rectangle(at, width = 9, height = 9, fill = "navy")
+  expect_identical(drawn(big, ob_circle(at, fill = "white"), line()), on_white)
+  # a shape drawn after it is not behind it, and what is behind a shape that
+  # can be seen through is not known
+  expect_identical(drawn(line(), ob_rectangle(at, fill = "navy")), on_white)
+  expect_identical(drawn(ob_rectangle(at, fill = "navy", alpha = 0.5), line()), "gold")
+  # all kinds of lines, level and along the curve
+  bare <- ob_label("a", fill = NA)
+  p <- ob_point(0:2, c(0, 1, 0))
+  for (f in list(ob_path, ob_bezier)) {
+    for (sloped in c(TRUE, FALSE)) {
+      expect_identical(drawn(f(p, color = "gold", label = bare, label_sloped = sloped)), on_white)
+    }
+  }
+  for (sloped in c(TRUE, FALSE)) {
+    expect_identical(drawn(ob_arc(end = 90, color = "gold", label = bare, label_sloped = sloped)), on_white)
+  }
+  # a color of its own is kept, and so is that of a label with a box
+  own <- \(...) ob_segment(ob_point(0, 0), ob_point(4, 0), color = "gold", label = ob_label("a", ...))
+  expect_identical(drawn(own(color = "yellow", fill = NA)), "yellow")
+  expect_identical(drawn(own(fill = "black")), "gold")
+  # without the coord of ggdiagram()
+  expect_identical(drawn(line(), plot = ggplot2::ggplot()), readable_color("gold", page_color(ggplot2::theme_gray())))
+  # it is what the plot draws that changes, not the object
+  expect_identical(line()@label@color, "gold")
+})

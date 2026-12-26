@@ -930,7 +930,7 @@ S7::method(as.geom, ob_arc) <- function(x, ...) {
       gl <- as.geom(x@label, label_line = arc_label_line(x, sweeps))
     }
 
-    gc <- list(gc, gl)
+    gc <- list(gc, page_label_layers(gl, x))
   }
   gc
 }
