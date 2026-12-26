@@ -76,7 +76,7 @@
 <span>  p1 <span class="op">=</span> <span class="fu">S7</span><span class="fu">::</span><span class="va"><a href="https://rconsortium.github.io/S7/reference/class_missing.html" class="external-link">class_missing</a></span>,</span>
 <span>  p2 <span class="op">=</span> <span class="fu">S7</span><span class="fu">::</span><span class="va"><a href="https://rconsortium.github.io/S7/reference/class_missing.html" class="external-link">class_missing</a></span>,</span>
 <span>  label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
-<span>  label_sloped <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  label_sloped <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/logical.html" class="external-link">logical</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
 <span>  from_label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  to_label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  alpha <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
@@ -128,7 +128,7 @@
 
 
 <dt id="arg-label-sloped">label_sloped<a class="anchor" aria-label="anchor" href="#arg-label-sloped"></a></dt>
-<dd><p>A logical value indicating whether the label should be sloped with the segment</p></dd>
+<dd><p>If <code>TRUE</code>, the label slopes with the segment; if <code>FALSE</code>, it is level. Text slopes beside the segment, or is level on it. If not given, text of up to 5 characters, not counting markdown's marks and HTML tags, is on the segment and longer text is beside it. A set of labels is on the segments only if all of them are that short. An <code><a href="ob_label.html">ob_label</a></code> is on the segment and slopes with it.</p></dd>
 
 
 <dt id="arg-from-label-to-label">from_label, to_label<a class="anchor" aria-label="anchor" href="#arg-from-label-to-label"></a></dt>

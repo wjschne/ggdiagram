@@ -251,7 +251,7 @@ Figure 5: An arrow with a head and feathered fins, shortened by 3 mm at each en
 <p>To change the arrowhead used everywhere, see the <a href="styles.html">Styles</a> article.</p>
 </section><section class="section level2"><h2 id="labels">Labels<a class="anchor" aria-label="anchor" href="#labels"></a>
 </h2>
-<p>A label is placed halfway along a segment by default. Plain text sits just above the segment and turns with it (set <code>label_sloped = FALSE</code> to keep it level):</p>
+<p>A label is placed halfway along a segment by default. Plain text of more than 5 characters (not counting markdown’s marks) sits just above the segment and turns with it. Shorter text is level and on the line. To choose for yourself, set <code>label_sloped</code> to <code>TRUE</code> or <code>FALSE</code>:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bp</span> <span class="op">+</span></span>

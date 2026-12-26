@@ -173,9 +173,10 @@ article.
 
 ## Labels
 
-A label is placed halfway along a segment by default. Plain text sits
-just above the segment and turns with it (set `label_sloped = FALSE` to
-keep it level):
+A label is placed halfway along a segment by default. Plain text of more
+than 5 characters (not counting markdown’s marks) sits just above the
+segment and turns with it. Shorter text is level and on the line. To
+choose for yourself, set `label_sloped` to `TRUE` or `FALSE`:
 
 ``` r
 

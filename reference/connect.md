@@ -21,7 +21,7 @@ connect(
   to,
   ...,
   label = character(0),
-  label_sloped = TRUE,
+  label_sloped = logical(0),
   arc_bend = NULL,
   from_offset = NULL,
   to_offset = NULL,
@@ -56,7 +56,7 @@ connect_elbow(
   to,
   ...,
   label = character(0),
-  label_sloped = TRUE,
+  label_sloped = logical(0),
   arc_bend = NULL,
   from_offset = NULL,
   to_offset = NULL,
@@ -154,8 +154,9 @@ connect_elbow(
   Legs of zero length are dropped, so objects in line give a straight
   connector. Cannot be combined with `arc_bend`, `from_offset`, or
   `to_offset`. Labels on elbow connectors are upright unless
-  `label_sloped` is given. A sloped label on a straight connector is
-  above it, and never upside down.
+  `label_sloped` is given. On a straight connector, text of up to 5
+  characters is level on the line, and longer text slopes above it, and
+  is never upside down.
 
 - vertex_radius:
 
@@ -350,7 +351,9 @@ color of a label is the line around its box (`label.color`), or black:
 its `color` is its text, and its `fill` a background. If the two colors
 are identical, no gradient is used and the connector has that color. The
 text of a label has the connector's color (that of the gradient at the
-label's `position`), unless the label has a `color` of its own.
+label's `position`), unless the label has a `color` of its own. If that
+color would be hard to read on the label's box (or, with no box, on the
+shape or page behind it), the text is a darker or lighter version of it.
 
 A connector from or to an
 [`ob_label`](https://wjschne.github.io/ggdiagram/reference/ob_label.md)
