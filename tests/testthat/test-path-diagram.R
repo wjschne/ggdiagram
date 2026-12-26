@@ -1834,7 +1834,7 @@ test_that("restyle() sets the text of labels chosen with label keywords", {
   expect_true("\u03b8_1" %in% d@error_labels@label)
   d <- place(d, "a_1", where = "left", from = "a_2", sep = 2)
   expect_true("\u03b8_1" %in% d@error_labels@label)
-  expect_error(restyle(dg, "regression labels", label = 1), "must be text")
+  expect_error(restyle(dg, "regression labels", label = list(1)), "must be text")
   expect_error(restyle(dg, "regression labels", label = \(x) x[0]), "one label for each label")
 })
 

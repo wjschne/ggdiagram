@@ -120,6 +120,23 @@ graph_select <- function(x, quo, labels = TRUE, call = rlang::caller_env()) {
 graph_restyle <- function(x, quo, settings, call = rlang::caller_env()) {
   chosen <- graph_select(x, quo, call = call)
   n <- sum(lengths(chosen))
+  x <- graph_note_by_hand(x, c(chosen$edges, chosen$edge_labels))
+  if (is_label_text(settings$label)) {
+    of_nodes <- c(chosen$nodes, chosen$node_labels)
+    text <- c(
+      stats::setNames(vapply(of_nodes, \(v) {
+        lb <- x@nodes[v]@label
+        if (S7::S7_inherits(lb, ob_label)) lb@label[1] else ""
+      }, character(1)), of_nodes),
+      vapply(x@recipes[c(chosen$edges, chosen$edge_labels)], \(r) {
+        lb <- r$settings$label
+        if (S7::S7_inherits(lb, ob_label)) lb@label[1] else as.character(r$label)
+      }, character(1))
+    )
+    # in the order in which settings are given to the parts
+    order <- c(chosen$nodes, chosen$edges, chosen$node_labels, chosen$edge_labels)
+    settings$label <- unname(new_label_text(unname(text[order]), settings$label, call = call))
+  }
   each <- each_has_own(settings, n)
   at <- 0
   # the settings of the next part chosen: its own value of each setting with
@@ -128,12 +145,6 @@ graph_restyle <- function(x, quo, settings, call = rlang::caller_env()) {
     at <<- at + 1
     settings[each] <- lapply(settings[each], \(v) v[[at]])
     settings
-  }
-  label_text <- function(old, new) {
-    if (is.function(new) || rlang::is_formula(new)) {
-      new <- rlang::as_function(new, call = call)(old)
-    }
-    if (length(new) == 0 || is.na(new)) old else as.character(new)
   }
 
   moving <- intersect(names(settings), c("center", "x", "y", "id"))
@@ -151,20 +162,28 @@ graph_restyle <- function(x, quo, settings, call = rlang::caller_env()) {
   for (e in edges) {
     s <- next_settings()
     if ("label" %in% names(s) && !S7::S7_inherits(s$label, ob_label)) {
-      x@recipes[[e]]$label <- if (length(s$label) == 0) {
-        NA_character_
-      } else {
-        label_text(x@recipes[[e]]$label, s$label)
-      }
+      x@recipes[[e]] <- graph_set_text(
+        x@recipes[[e]],
+        if (length(s$label) == 0) NA_character_ else s$label
+      )
       s$label <- NULL
     }
+    # the second head of an arrow looks like the first
+    replaced <- s
+    if ("arrow_head" %in% names(s)) {
+      replaced["arrow_fins"] <- s["arrow_head"]
+    }
+    if ("length_head" %in% names(s)) {
+      replaced["length_fins"] <- s["length_head"]
+    }
+    x@recipes[[e]] <- drop_by_hand(x@recipes[[e]], replaced)
     x@recipes[[e]]$settings[names(s)] <- s
   }
   for (v in chosen$node_labels) {
     s <- next_settings()
     o <- nodes[v]
-    if ("label" %in% names(s)) {
-      s$label <- label_text(o@label@label, s$label)
+    if (length(s$label) == 0) {
+      s$label <- NULL
     }
     o@label <- set_label_props(o@label, s, call)
     nodes[v] <- o
@@ -172,9 +191,12 @@ graph_restyle <- function(x, quo, settings, call = rlang::caller_env()) {
   for (e in chosen$edge_labels) {
     s <- next_settings()
     if ("label" %in% names(s)) {
-      x@recipes[[e]]$label <- label_text(x@recipes[[e]]$label, s$label)
+      if (length(s$label) > 0) {
+        x@recipes[[e]] <- graph_set_text(x@recipes[[e]], s$label)
+      }
       s$label <- NULL
     }
+    x@recipes[[e]] <- drop_by_hand(x@recipes[[e]], s, "label")
     x@recipes[[e]]$label_settings[names(s)] <- s
   }
   if (length(c(chosen$nodes, chosen$node_labels)) > 0) {
@@ -182,12 +204,7 @@ graph_restyle <- function(x, quo, settings, call = rlang::caller_env()) {
   }
   redo <- c(edges, chosen$edge_labels)
   if (length(redo) > 0) {
-    x <- graph_redraw(
-      x,
-      edges = redo,
-      new = if (length(edges) > 0) names(settings) else character(0),
-      call = call
-    )
+    x <- graph_redraw(x, edges = redo, call = call)
   }
   x
 }

@@ -829,3 +829,121 @@ test_that("graph_label_positions() leaves loops and unknown ways alone", {
   )
   expect_equal(along_line(cbind(c(0, 1, 1), c(0, 0, 3)), c(0, 0.5, 1)), cbind(c(0, 1, 1), c(0, 1, 3)))
 })
+
+# The same rules for graphs and path diagrams ----
+
+# each of these does the same to a graph and to a path diagram of a -> b,
+# b -> c, and a -> c
+same_diagrams <- \() list(
+  graph = list(
+    dg = ob_graph(data.frame(
+      from = c("a", "b", "a"),
+      to = c("b", "c", "c"),
+      label = c("p", "q", "r")
+    )),
+    part = "edges",
+    nodes = "nodes",
+    ids = c("a -> b", "b -> c", "a -> c")
+  ),
+  path = list(
+    dg = ob_path_diagram("b ~ 1*a\nc ~ 2*b + 3*a", residuals = "none") |>
+      restyle(c("b ~ a", "c ~ b", "c ~ a"), label = c("p", "q", "r")),
+    part = "paths",
+    nodes = "observed",
+    ids = c("b ~ a", "c ~ b", "c ~ a")
+  )
+)
+part_of <- \(dg, part, id) Filter(\(o) o@id == id, part_objects(S7::prop(dg, part)))[[1]]
+set_part <- function(dg, part, id, f) {
+  objects <- S7::prop(dg, part)
+  objects[id] <- f(objects[id])
+  S7::prop(dg, part) <- objects
+  dg
+}
+
+test_that("styles set with @ are kept when connectors are redrawn", {
+  skip_if_not_installed("lavaan")
+  for (d in same_diagrams()) {
+    id <- d$ids[1]
+    arrow <- \(dg) part_of(dg, d$part, id)
+    red <- set_part(d$dg, d$part, id, \(o) {
+      o@color <- "red"
+      o@label@color <- "blue"
+      o@label@label <- "new"
+      o
+    })
+    look <- \(dg) {
+      o <- arrow(dg)
+      c(o@color, o@label@color, o@label@label)
+    }
+    moved <- nudge(red, 0, 1, id = "b")
+    expect_equal(look(moved), c("red", "blue", "new"))
+    expect_equal(look(nudge(moved, 1, 0, id = "a")), c("red", "blue", "new"))
+    expect_equal(look(omit(moved, d$ids[3])), c("red", "blue", "new"))
+    expect_equal(look(restyle(red, id, linewidth = 2)), c("red", "blue", "new"))
+    # the others do not take them on
+    expect_equal(part_of(moved, d$part, d$ids[2])@color, "black")
+    # whichever was set last wins
+    green <- restyle(red, id, color = "green")
+    expect_equal(look(green)[1], "green")
+    expect_equal(look(nudge(green, 0, 1, id = "b"))[1], "green")
+    expect_equal(look(restyle(red, id, style = ob_style(color = "green")))[1], "green")
+    expect_equal(look(restyle(red, paste(id, "label"), color = "green"))[2], "green")
+    again <- set_part(green, d$part, id, \(o) {
+      o@color <- "red"
+      o
+    })
+    expect_equal(look(nudge(again, 0, 1, id = "b"))[1], "red")
+    # a label that is taken away
+    bare <- set_part(d$dg, d$part, id, \(o) {
+      o@label <- character(0)
+      o
+    })
+    expect_true(is.na(connector_look(arrow(nudge(bare, 0, 1, id = "b")))$text))
+  }
+})
+
+test_that("restyle() takes the same labels for graphs and path diagrams", {
+  skip_if_not_installed("lavaan")
+  for (d in same_diagrams()) {
+    text <- \(dg, id = d$ids[1]) part_of(dg, d$part, id)@label@label
+    node_text <- \(dg) part_of(dg, d$nodes, "b")@label@label
+    for (id in c(d$ids[1], paste(d$ids[1], "label"))) {
+      expect_equal(text(restyle(d$dg, id, label = "z")), "z")
+      expect_equal(text(restyle(d$dg, id, label = toupper)), "P")
+      expect_equal(text(restyle(d$dg, id, label = ~ paste0(.x, "!"))), "p!")
+      # NA keeps the text
+      expect_equal(text(restyle(d$dg, id, label = NA)), "p")
+    }
+    for (id in c("b", "b label")) {
+      expect_equal(node_text(restyle(d$dg, id, label = toupper)), "B")
+      expect_equal(node_text(restyle(d$dg, id, label = NA)), "b")
+    }
+    # a function is given all the labels at once
+    all <- restyle(d$dg, d$part, label = \(x) paste0(x, length(x)))
+    expect_equal(vapply(d$ids, \(id) text(all, id), "", USE.NAMES = FALSE), c("p3", "q3", "r3"))
+    some <- restyle(d$dg, d$part, label = c("x", NA, "z"))
+    expect_equal(vapply(d$ids, \(id) text(some, id), "", USE.NAMES = FALSE), c("x", "q", "z"))
+    # the text of a label object can be changed, and its style stays
+    own <- restyle(d$dg, d$ids[1], label = ob_label("z", color = "blue")) |>
+      restyle(paste(d$ids[1], "label"), label = "w")
+    expect_equal(text(own), "w")
+    expect_equal(part_of(own, d$part, d$ids[1])@label@color, "blue")
+    expect_error(restyle(d$dg, d$part, label = c("x", "y")), "length 1, or one for each")
+  }
+})
+
+test_that("nothing is taken for a change by hand when there is none", {
+  skip_if_not_installed("lavaan")
+  model <- "F =~ .7*x1 + .8*x2\nG =~ .7*y1 + .8*y2\nG ~ .4*F\nx1 ~~ .2*x2"
+  by_hand <- \(dg) unlist(lapply(dg@recipes, \(r) lapply(r$by_hand, names)))
+  diagrams <- c(
+    lapply(same_diagrams(), \(d) d$dg),
+    lapply(c("variance", "error"), \(r) ob_path_diagram(model, residuals = r))
+  )
+  for (dg in diagrams) {
+    id <- dg@layout$id[1]
+    moved <- nudge(nudge(dg, 0.5, 0.5, id = id), 0.5, 0, id = id)
+    expect_length(by_hand(moved), 0)
+  }
+})

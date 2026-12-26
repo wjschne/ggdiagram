@@ -393,6 +393,45 @@ path_deferred <- function(x, f, call = rlang::caller_env()) {
 # the connectors noted for path_deferred() to rebuild (NULL outside it)
 path_defer <- new.env(parent = emptyenv())
 
+#' Set the text of the label of a connector in its recipe
+#' @param text the text, or `NA` for no label
+#' @keywords internal
+#' @noRd
+path_set_text <- function(r, text) {
+  if (is.na(text)) {
+    r$settings$label <- character(0)
+    return(r)
+  }
+  lb <- r$settings$label
+  if (S7::S7_inherits(lb, ob_label)) {
+    r$settings$label@label <- text
+    return(r)
+  }
+  r$settings$label <- NULL
+  if (S7::S7_inherits(r$args$label, ob_label)) {
+    r$args$label@label <- text
+  } else {
+    # path_geometry() places the label of a variance
+    r$args$label <- if (r$role == "variance") text else edge_label(text)
+  }
+  r
+}
+
+#' Note in the recipes what was changed by hand (with `@`) in connectors
+#' @param ids of connectors; others are ignored
+#' @keywords internal
+#' @noRd
+path_note_by_hand <- function(x, ids) {
+  ids <- intersect(ids, names(x@recipes))
+  part_of <- vapply(x@recipes[ids], \(r) path_part(r$maker), character(1))
+  for (part in unique(part_of)) {
+    for (o in named_objects(S7::prop(x, part), ids)) {
+      x@recipes[[o@id]] <- note_by_hand(x@recipes[[o@id]], o, path_set_text)
+    }
+  }
+  x
+}
+
 #' Rebuild the connectors with the given ids from their recipes, and put
 #' them where the old ones were, so that the other connectors keep any
 #' changes made to them
@@ -441,6 +480,10 @@ path_rebuild <- function(x, ids, call = rlang::caller_env()) {
     reach <- if (part == "paths") path_reaches(x)
     for (pid in in_part) {
       r <- x@recipes[[pid]]
+      k <- match(pid, old_ids)
+      if (!is.na(k)) {
+        r <- note_by_hand(r, objects[[k]], path_set_text)
+      }
       args <- path_geometry(x, r, reach = reach, call = call)
       # label styles given with restyle(), set before the connector is made,
       # which places its label by them (e.g., `position`), and again after,
@@ -452,7 +495,9 @@ path_rebuild <- function(x, ids, call = rlang::caller_env()) {
       if (length(r$label_settings) > 0 && S7::S7_inherits(made@label, ob_label)) {
         made@label <- set_label_props(made@label, r$label_settings, call)
       }
-      k <- match(pid, old_ids)
+      made <- set_by_hand(made, r, call)
+      r$look <- connector_look(made)
+      x@recipes[[pid]] <- r
       if (is.na(k)) {
         objects[[length(objects) + 1]] <- made
         old_ids <- c(old_ids, pid)

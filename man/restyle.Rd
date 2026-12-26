@@ -38,7 +38,11 @@ alone or with names, ids, and keywords in \code{c()}.
 }}
 
 \item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> new settings, passed to
-the function that makes each part, or set on the chosen variables}
+the function that makes each part, or set on the chosen variables. A
+\code{label} can be text (one for all, or one for each chosen part, where \code{NA}
+keeps the text a part has), a function or formula given the text of all
+the chosen labels (e.g., \verb{label = \\(x) paste0(x, "*")}), an \code{\link[=ob_label]{ob_label()}},
+or \code{character(0)} for no label.}
 
 \item{group}{in a path diagram with several groups, the names of the groups
 to change; \code{NULL} for all of them. There, the keywords \code{"equal"},

@@ -179,16 +179,14 @@ graph_bare <- function(o) {
 #' Make the arrows of a diagram again
 #'
 #' Finds the way of every arrow, and makes those that are attached to `nodes`,
-#' are named in `edges`, or now go another way. Styles set by hand with `@`
-#' are kept, except the ones named in `new`.
-#' @param new names of settings just given with restyle()
+#' are named in `edges`, or now go another way. Changes made by hand with `@`
+#' are kept.
 #' @keywords internal
 #' @noRd
 graph_redraw <- function(
   x,
   nodes = character(0),
   edges = character(0),
-  new = character(0),
   boxes = graph_boxes(x@nodes),
   call = rlang::caller_env()
 ) {
@@ -245,13 +243,6 @@ graph_redraw <- function(
   redo <- names(x@recipes)[
     rerouted | from %in% nodes | to %in% nodes | names(x@recipes) %in% edges
   ]
-  # the second head of an arrow looks like the first
-  if ("arrow_head" %in% new) {
-    new <- c(new, "arrow_fins")
-  }
-  if ("length_head" %in% new) {
-    new <- c(new, "length_fins")
-  }
   old <- part_objects(x@edges)
   names(old) <- vapply(old, \(o) o@id, character(1))
   bare <- lapply(
@@ -262,19 +253,40 @@ graph_redraw <- function(
     x@recipes[[e]]$route <- routes[[match(e, names(x@recipes))]]
     x@recipes[[e]]$position <- unname(positions[match(e, names(x@recipes))])
     r <- x@recipes[[e]]
-    made <- graph_make_edge(r, e, bare[[r$from]], bare[[r$to]], s$edge, call, square = s$route == "elbow")
-    was <- old[[e]]
-    if (!is.null(was) && !("style" %in% new)) {
-      kept <- setdiff(style_prop_names, new)
-      for (nm in intersect(intersect(kept, S7::prop_names(was)), S7::prop_names(made))) {
-        if (length(S7::prop(was, nm)) > 0) {
-          S7::prop(made, nm) <- S7::prop(was, nm)
-        }
-      }
+    if (!is.null(old[[e]])) {
+      r <- note_by_hand(r, old[[e]], graph_set_text)
     }
+    made <- graph_make_edge(r, e, bare[[r$from]], bare[[r$to]], s$edge, call, square = s$route == "elbow")
+    made <- set_by_hand(made, r, call)
+    r$look <- connector_look(made)
+    x@recipes[[e]] <- r
     old[[e]] <- made
   }
   x@edges <- bind_or_null(unname(old[names(x@recipes)]))
+  x
+}
+
+#' Set the text of the label of an arrow in its recipe
+#' @param text the text, or `NA` for no label
+#' @keywords internal
+#' @noRd
+graph_set_text <- function(r, text) {
+  if (!is.na(text) && S7::S7_inherits(r$settings$label, ob_label)) {
+    r$settings$label@label <- text
+    return(r)
+  }
+  r$settings$label <- NULL
+  r$label <- text
+  r
+}
+
+#' Note in the recipes what was changed by hand (with `@`) in arrows
+#' @keywords internal
+#' @noRd
+graph_note_by_hand <- function(x, ids) {
+  for (o in named_objects(x@edges, intersect(ids, names(x@recipes)))) {
+    x@recipes[[o@id]] <- note_by_hand(x@recipes[[o@id]], o, graph_set_text)
+  }
   x
 }
 

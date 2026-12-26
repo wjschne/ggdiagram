@@ -83,7 +83,8 @@ a table of arrows, with the properties `@nodes` and `@edges`. The same
 functions change both kinds of diagram (`place()`, `nudge()`, `restyle()`,
 and `omit()`), and the `id` of an arrow is `"from -> to"`, or
 `"from <-> to"` with two heads. Styles set by hand
-with `@` on the arrows of an `ob_graph` are kept when they are redrawn.
+with `@` on the connectors of an `ob_graph` or an `ob_path_diagram` (and on
+their labels) are kept when they are redrawn.
 
 Functions that choose parts of a diagram (`restyle()`, `omit()`,
 `align_labels()`) take ids, keywords, or a tidyselect selection. Connectors

@@ -1061,7 +1061,7 @@ dg@paths@color <- ifelse(startsWith(dg@paths@id, "Speed =~"), "#A41E35", "gray75
 ggdiagram(font_family = my_font, font_size = 16) + dg
 ```
 
-Changes made with `@` are not kept when parts are redrawn (e.g., by `place()`), so for changes that should last, use `restyle()`. Moving a node with `@` (e.g., `dg@observed["V_1"]@center <- ob_point(-6, 0)`) redraws its paths, variance, and covariances, as `place()` does.
+Styles set with `@`, and the text of labels, are kept when parts are redrawn (e.g., by `place()`), until `restyle()` sets them again. Other changes to a path, such as its ends, are not, so for those, use `restyle()` (e.g., with `to = "north"`). Moving a node with `@` (e.g., `dg@observed["V_1"]@center <- ob_point(-6, 0)`) redraws its paths, variance, and covariances, as `place()` does.
 
 # Current limits
 

@@ -104,7 +104,11 @@
 #'     primary = FALSE)`, or `indicators_of("visual") |> labels_of()`),
 #'     alone or with names, ids, and keywords in `c()`.
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> new settings, passed to
-#'   the function that makes each part, or set on the chosen variables
+#'   the function that makes each part, or set on the chosen variables. A
+#'   `label` can be text (one for all, or one for each chosen part, where `NA`
+#'   keeps the text a part has), a function or formula given the text of all
+#'   the chosen labels (e.g., `label = \(x) paste0(x, "*")`), an [ob_label()],
+#'   or `character(0)` for no label.
 #' @param group in a path diagram with several groups, the names of the groups
 #'   to change; `NULL` for all of them. There, the keywords `"equal"`,
 #'   `"fixed"`, and `"free"` (and `"equal labels"`, and so on) choose
@@ -224,6 +228,14 @@ path_restyle_chosen <- function(x, chosen, settings, style = list(), call = rlan
   if (length(connectors) == 0) {
     return(x)
   }
+  if (is_label_text(settings$label)) {
+    x <- path_relabel(x, paste0(path_label_mark, connectors), settings$label, call = call)
+    settings$label <- NULL
+    if (length(settings) == 0) {
+      return(x)
+    }
+  }
+  x <- path_note_by_hand(x, connectors)
   # one value for each chosen connector gives each its own, in the order
   # they were chosen; anything else goes to each whole
   n <- length(connectors)
@@ -231,7 +243,9 @@ path_restyle_chosen <- function(x, chosen, settings, style = list(), call = rlan
   for (i in seq_len(n)) {
     s <- settings
     s[each] <- lapply(settings[each], \(v) v[[i]])
-    x@recipes[[connectors[i]]]$settings[names(s)] <- s
+    r <- drop_by_hand(x@recipes[[connectors[i]]], s)
+    r$settings[names(s)] <- s
+    x@recipes[[connectors[i]]] <- r
   }
   path_rebuild(x, connectors)
 }
@@ -515,6 +529,7 @@ path_restyle_labels <- function(x, targets, settings, call = rlang::caller_env()
     s
   }
   node_parts <- path_node_ids(x)
+  x <- path_note_by_hand(x, substring(targets, nchar(path_label_mark) + 1))
   rebuild <- character(0)
   for (i in seq_len(n)) {
     s <- setting_for(i)
@@ -525,6 +540,7 @@ path_restyle_labels <- function(x, targets, settings, call = rlang::caller_env()
     }
     id <- substring(targets[i], nchar(path_label_mark) + 1)
     if (id %in% names(x@recipes)) {
+      x@recipes[[id]] <- drop_by_hand(x@recipes[[id]], s, "label")
       x@recipes[[id]]$label_settings[names(s)] <- s
       rebuild <- c(rebuild, id)
       # a position given here wins over an alignment of the path's label
@@ -567,6 +583,7 @@ path_relabel <- function(x, targets, text, call = rlang::caller_env()) {
     substring(targets, nchar(path_error_label_mark) + 1),
     substring(targets, nchar(path_label_mark) + 1)
   )
+  x <- path_note_by_hand(x, ids[!is_error])
   node_parts <- path_node_ids(x)
   node_part <- \(id) names(node_parts)[vapply(node_parts, \(v) id %in% v, logical(1))][1]
   recipe_text <- \(lb) {
@@ -578,26 +595,13 @@ path_relabel <- function(x, targets, text, call = rlang::caller_env()) {
       return(x@error_text[[substring(id, 3)]] %||% "")
     }
     if (id %in% names(x@recipes)) {
-      return(recipe_text(x@recipes[[id]]$args$label))
+      r <- x@recipes[[id]]
+      return(recipe_text(if ("label" %in% names(r$settings)) r$settings$label else r$args$label))
     }
     node <- S7::prop(x, node_part(id))[id]
     if (S7::S7_inherits(node@label, ob_label)) node@label@label else ""
   }, character(1))
-  if (is.function(text) || rlang::is_formula(text)) {
-    new <- path_label_function(text, call = call, arg = "label")(current)
-  } else {
-    if (!is.character(text) || !(length(text) %in% c(1, n))) {
-      cli::cli_abort(
-        c(
-          "{.arg label} must be text (length 1, or one for each of the {n} labels chosen) or a function.",
-          i = "It is {.obj_type_friendly {text}} of length {length(text)}."
-        ),
-        call = call
-      )
-    }
-    new <- rep_len(text, n)
-    new[is.na(new)] <- current[is.na(new)]
-  }
+  new <- new_label_text(current, text, call = call)
   rebuild <- character(0)
   errors_changed <- FALSE
   for (i in seq_len(n)) {
@@ -609,17 +613,7 @@ path_relabel <- function(x, targets, text, call = rlang::caller_env()) {
       x@error_text[[substring(id, 3)]] <- new[i]
       errors_changed <- TRUE
     } else if (id %in% names(x@recipes)) {
-      r <- x@recipes[[id]]
-      lb <- r$args$label
-      r$args$label <- if (S7::S7_inherits(lb, ob_label)) {
-        lb@label <- new[i]
-        lb
-      } else if (r$role == "variance") {
-        new[i]
-      } else {
-        edge_label(new[i])
-      }
-      x@recipes[[id]] <- r
+      x@recipes[[id]] <- path_set_text(x@recipes[[id]], new[i])
       rebuild <- c(rebuild, id)
     } else {
       part <- node_part(id)
@@ -788,7 +782,7 @@ path_restyle_nodes <- function(x, ids, settings, call = rlang::caller_env()) {
   n <- length(ids)
   for (nm in names(settings)) {
     v <- settings[[nm]]
-    if (!is.null(v) && !(length(v) %in% c(1, n))) {
+    if (!is.null(v) && !rlang::is_formula(v) && !(length(v) %in% c(1, n))) {
       cli::cli_abort(
         c(
           "{.arg {nm}} must have length 1 or one value for each of the {n} variables chosen.",
@@ -796,6 +790,13 @@ path_restyle_nodes <- function(x, ids, settings, call = rlang::caller_env()) {
         ),
         call = call
       )
+    }
+  }
+  if (is_label_text(settings$label)) {
+    x <- path_relabel(x, paste0(path_label_mark, ids), settings$label, call = call)
+    settings$label <- NULL
+    if (length(settings) == 0) {
+      return(x)
     }
   }
   parts <- path_node_ids(x)

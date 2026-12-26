@@ -355,6 +355,13 @@ ob_path_diagram                      parts: covariances, variances, paths, error
 - The parts are properties. Setting a node part (`dg@observed["x1"]@center <- ...`
   or `place(dg, ...)`) runs a setter that rebuilds everything attached to the
   nodes that moved, from the recipes (`path_rebuild()`).
+- Connectors are made from copies of the nodes without style, so a style that
+  differs from the one a connector was made with was set by hand with `@`.
+  Each recipe holds that look (`look`), and the changes found since
+  (`by_hand`), which are set again on the new connector; a setting given to
+  `restyle()` later replaces them. `ob_graph()` does the same
+  (`note_by_hand()`, `set_by_hand()`, `drop_by_hand()`, in
+  `diagram_helpers.R`).
 - Whenever connectors are rebuilt, lined up, or omitted, labels of regressions
   slide along their paths, clear of other labels, paths, and nodes
   (`path_slide_labels()`, in `path_align.R`). It reads the connectors as
@@ -491,7 +498,8 @@ Items about rules go in CONVENTIONS' open-inconsistencies table instead.
    `graph_restyle()` and `graph_omit()`, so a change to one often needs the
    same change in the other. What they already share is in
    `diagram_helpers.R` (ranking nodes, estimating label sizes, sliding labels
-   clear of each other, setting label properties) and `path_place.R` (moving
+   clear of each other, setting the text and properties of labels, keeping
+   styles set by hand) and `path_place.R` (moving
    nodes, for both despite its name). Whether to merge the rebuilding itself
    is undecided. Labels are placed by two pieces of code, on purpose:
    `slide_labels()` for graphs and path diagrams, and

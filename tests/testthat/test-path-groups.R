@@ -170,3 +170,14 @@ test_that("group names that cannot be used are explained", {
   g <- ob_graph(data.frame(from = "a", to = "b"))
   expect_error(restyle(g, "a", fill = "red", group = "men"), "only for diagrams")
 })
+
+test_that("styles set with @ are kept in every group when parts are redrawn", {
+  skip_if_not_installed("lavaan")
+  skip_on_cran()
+  dg <- ob_path_diagram(group_table())
+  dg@paths@color <- "red"
+  dg <- nudge(dg, 0, 1, id = "y")
+  for (g in dg@groups) {
+    expect_equal(unique(g@paths@color), "red")
+  }
+})

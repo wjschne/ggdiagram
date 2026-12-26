@@ -75,6 +75,17 @@ part_objects <- function(o) {
   }
 }
 
+#' The objects of a part with the given ids, as a list (taking only those
+#' apart from the rest, which is slow)
+#' @keywords internal
+#' @noRd
+named_objects <- function(o, ids) {
+  if (S7::S7_inherits(o, has_style)) {
+    return(lapply(which(o@id %in% ids), \(i) o[i]))
+  }
+  Filter(\(p) p@id %in% ids, part_objects(o))
+}
+
 #' Bind a list of objects, or NULL if there are none
 #' @keywords internal
 #' @noRd
@@ -275,6 +286,156 @@ slide_labels <- function(lines, size, boxes, position, movable, center, head = 0
     }
   }
   position
+}
+
+# Styles set by hand with `@` ----
+#
+# A connector is made again from its recipe when a node moves, so a style set
+# on it with `@` has to be kept in the recipe. Each recipe holds how its
+# connector looked when it was last made (`look`). Whatever differs from that
+# later was set by hand (`note_by_hand()`), and is set again on the new
+# connector (`set_by_hand()`). A setting given to `restyle()` later wins
+# (`drop_by_hand()`).
+
+#' The style of a connector and of its label, and the text of the label
+#' (`NA` for none)
+#' @keywords internal
+#' @noRd
+connector_look <- function(o) {
+  read <- \(o, nms) {
+    nms <- setdiff(intersect(nms, S7::prop_names(o)), "id")
+    stats::setNames(lapply(nms, \(nm) S7::prop(o, nm)), nms)
+  }
+  lb <- if (S7::prop_exists(o, "label")) o@label
+  labeled <- S7::S7_inherits(lb, ob_label) && length(lb@label) == 1 &&
+    !is.na(lb@label) && nzchar(lb@label)
+  list(
+    style = read(o, style_prop_names),
+    label = if (labeled) read(lb, lb_styles),
+    text = if (labeled) as.character(lb@label) else NA_character_
+  )
+}
+
+#' Note in a recipe what was changed by hand since its connector was made
+#' @param r a recipe
+#' @param o its connector, as it is now
+#' @param set_text a function of a recipe and text that sets the text of the
+#'   label (`NA` for no label)
+#' @returns the recipe, with the changes in `by_hand` (the text is set in the
+#'   recipe itself)
+#' @keywords internal
+#' @noRd
+note_by_hand <- function(r, o, set_text) {
+  was <- r$look
+  if (is.null(was)) {
+    return(r)
+  }
+  now <- connector_look(o)
+  # not set is empty in one object, and `NA` beside others that are set
+  unset <- \(v) length(v) == 0 || (is.atomic(v) && all(is.na(v)))
+  # an arrowhead is itself a list of one matrix, and is in a list of its own
+  # once it has been bound
+  bare <- \(v) {
+    while (is.list(v) && length(v) == 1) {
+      v <- v[[1]]
+    }
+    v
+  }
+  changes <- \(a, b) {
+    b[!vapply(
+      names(b),
+      \(nm) {
+        identical(bare(a[[nm]]), bare(b[[nm]])) || (unset(a[[nm]]) && unset(b[[nm]]))
+      },
+      logical(1)
+    )]
+  }
+  for (part in c("style", "label")) {
+    new <- changes(was[[part]], now[[part]])
+    if (length(new) > 0) {
+      r$by_hand[[part]][names(new)] <- new
+    }
+  }
+  if (!identical(was$text, now$text)) {
+    r <- set_text(r, now$text)
+  }
+  r$look <- now
+  r
+}
+
+#' Set what was changed by hand on a connector that was made again
+#' @keywords internal
+#' @noRd
+set_by_hand <- function(o, r, call = rlang::caller_env()) {
+  style <- r$by_hand$style
+  style <- style[intersect(names(style), S7::prop_names(o))]
+  if (length(style) > 0) {
+    S7::props(o) <- style
+  }
+  if (length(r$by_hand$label) > 0 && S7::S7_inherits(o@label, ob_label)) {
+    o@label <- set_label_props(o@label, r$by_hand$label, call)
+  }
+  o
+}
+
+#' Forget changes made by hand that new settings replace
+#' @param settings a named list, as given to `restyle()`
+#' @param part `"style"` for a connector, `"label"` for its label
+#' @keywords internal
+#' @noRd
+drop_by_hand <- function(r, settings, part = "style") {
+  nms <- names(settings)
+  if (S7::S7_inherits(settings$style, ob_style)) {
+    nms <- c(nms, names(get_non_empty_props(settings$style)))
+  }
+  if (length(r$by_hand[[part]]) > 0) {
+    r$by_hand[[part]] <- r$by_hand[[part]][setdiff(names(r$by_hand[[part]]), nms)]
+  }
+  if (part == "style" && S7::S7_inherits(settings$label, ob_label)) {
+    # a new label
+    r$by_hand$label <- NULL
+  }
+  r
+}
+
+# Text of labels ----
+
+#' Is a `label` given to restyle() text, or a function that makes it (and
+#' not a label object, or nothing)?
+#' @keywords internal
+#' @noRd
+is_label_text <- function(v) {
+  is.function(v) || rlang::is_formula(v) || (is.atomic(v) && length(v) > 0)
+}
+
+#' The new text of labels
+#' @param current the text of the labels
+#' @param text text (length 1, or one for each label), or a function (or
+#'   formula) given the text of all the labels that are shown. `NA` keeps a
+#'   label's text.
+#' @returns text, one for each of `current`
+#' @keywords internal
+#' @noRd
+new_label_text <- function(current, text, call = rlang::caller_env()) {
+  n <- length(current)
+  if (is.function(text) || rlang::is_formula(text)) {
+    return(path_label_function(text, call = call, arg = "label")(current))
+  }
+  if (is.atomic(text) && !is.null(text)) {
+    text <- as.character(text)
+  }
+  if (!is.character(text) || !(length(text) %in% c(1, n))) {
+    cli::cli_abort(
+      c(
+        "{.arg label} must be text (length 1, or one for each of the {n} labels chosen) or a function.",
+        i = "It is {.obj_type_friendly {text}} of length {length(text)}."
+      ),
+      call = call
+    )
+  }
+  new <- rep_len(text, n)
+  new[is.na(new)] <- current[is.na(new)]
+  new
 }
 
 # Settings from restyle() ----
