@@ -206,10 +206,14 @@ ob_path_diagram(
   nodes (`layer_sep`, 2.55, or 3.4 in a model with moderators and no
   latent variables), as in
   [`ob_array()`](https://wjschne.github.io/ggdiagram/reference/ob_array.md).
-  Each layer is spaced by its widest node plus `node_sep`, so larger
-  shapes from `observed` or `latent` keep the same gaps. A middle layer
-  with three or more variables gets more room (1.75 with variances, 2.25
-  with error nodes), so that the variances of those between its ends fit
+  If `layer_sep` and `layer_spacing` are not given, a wide row of
+  indicators (six or more of one latent variable, with the default
+  nodes) is further from its latent variables, up to 10 between centers,
+  so that the outer arrows do not meet the corners of their boxes. Each
+  layer is spaced by its widest node plus `node_sep`, so larger shapes
+  from `observed` or `latent` keep the same gaps. A middle layer with
+  three or more variables gets more room (1.75 with variances, 2.25 with
+  error nodes), so that the variances of those between its ends fit
   between them, and a layer whose path labels would crowd (e.g.,
   estimates with stars) gets up to half again as much; see
   `align_loadings`.

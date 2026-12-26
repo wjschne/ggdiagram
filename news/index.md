@@ -62,6 +62,13 @@
   the loadings of an indicator that several latent variables share meet
   the middle of its side, spread apart. Before, they pointed at its
   center, and arrowheads could collide between neighboring indicators.
+- In
+  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
+  a wide row of indicators (six or more of one latent variable, with the
+  default nodes) is further from its latent variables, so that the outer
+  arrows do not meet the corners of their boxes. In a figure of the same
+  size, such a diagram can be drawn smaller. Give `layer_spacing = 5`
+  for the distance before.
 
 ### New features
 
