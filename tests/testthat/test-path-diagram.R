@@ -1317,6 +1317,47 @@ test_that("omit() removes parts and keeps them removed", {
   expect_error(omit(ob_circle(), "x"), "ob_path_diagram")
 })
 
+test_that("omit() removes labels and keeps what they are on", {
+  skip_on_cran()
+  model <- "F =~ .8*a + .7*b\nG =~ .6*c + .5*d\nF ~~ .3*G"
+  dg <- ob_path_diagram(model)
+  loadings <- c("F =~ a", "F =~ b", "G =~ c", "G =~ d")
+  # the text drawn on each connector ("" for none)
+  text_of <- \(d) unlist(lapply(c(d@paths, d@variances, d@covariances), \(p) {
+    if (is.null(p)) return(NULL)
+    vapply(unbind(p), \(o) {
+      if (S7::S7_inherits(o@label, ob_label)) o@label@label else ""
+    }, character(1)) |> stats::setNames(p@id)
+  }))
+  before <- text_of(dg)
+  expect_true(all(nzchar(before[loadings])))
+  o <- omit(dg, labels_of("loadings"))
+  expect_equal(names(o@recipes), names(dg@recipes))
+  expect_equal(unname(text_of(o)[loadings]), rep("", 4))
+  others <- setdiff(names(before), loadings)
+  expect_equal(text_of(o)[others], before[others])
+  # keywords and ids choose the same labels
+  expect_equal(omit(dg, "loading labels"), o)
+  expect_equal(omit(dg, paste(loadings, "label")), o)
+  one <- omit(dg, "F =~ a label")
+  expect_equal(names(which(text_of(one) == "")), "F =~ a")
+  expect_equal(names(which(text_of(omit(dg, labels_of("covariances"))) == "")), "F ~~ G")
+  # with other parts, as well as with the paths of the labels
+  both <- omit(dg, c(labels_of("loadings"), "variances"))
+  expect_null(both@variances)
+  expect_equal(unname(text_of(both)[loadings]), rep("", 4))
+  gone <- omit(dg, c("F =~ a", "F =~ a label"))
+  expect_equal(names(gone@recipes), setdiff(names(dg@recipes), "F =~ a"))
+  # they stay removed when the diagram is redrawn, until given text
+  expect_equal(unname(text_of(nudge(o, 1, 0, id = "a"))[loadings]), rep("", 4))
+  expect_equal(unname(text_of(align_labels(o, "loadings", position = 0.6))[loadings]), rep("", 4))
+  expect_equal(unname(text_of(restyle(o, "loadings", color = "red"))[loadings]), rep("", 4))
+  expect_equal(text_of(restyle(o, "F =~ a", label = "new"))[["F =~ a"]], "new")
+  # labels of variables cannot be removed
+  expect_error(omit(dg, "latent labels"), "labels of variables")
+  expect_error(omit(dg, "Q label"), "does not have")
+})
+
 test_that("omit() frees a side for covariances", {
   skip_on_cran()
   dg <- ob_path_diagram("y ~ .5*x1 + .3*x2\nx1 ~~ .2*x2")
@@ -2265,8 +2306,8 @@ test_that("variances_of(), errors_of(), and labels_of() choose variances, error 
   expect_false(identical(r@paths["y ~ F"]@label@color, "blue"))
   expect_error(restyle(dg, labels_of(), color = "red"), "names of variables or ids")
   expect_error(labels_of("F"), "must be used in the")
-  # labels are changed only by restyle()
-  expect_error(omit(dg, labels_of("F ~~ F")), "does not have")
+  # omit() removes the labels of connectors, not of variables
+  expect_error(omit(dg, labels_of("F")), "labels of variables")
   # error nodes, and their residual variances
   de <- ob_path_diagram(suppressWarnings(lavaan::sem(m, data = d)), residuals = "error")
   expect_equal(pick(errors_of(), de), c("e_x1", "e_x2", "e_x3", "e_y"))

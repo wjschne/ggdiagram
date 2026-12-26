@@ -202,7 +202,7 @@ ggdiagram(font_family = my_font, font_size = 13) +
 * the arrows of a node: `paths_from("Motivation")` and `paths_to("Achievement")`
 * labels: `"node labels"`, `"edge labels"`, or one part's `id` followed by `" label"`
 
-`omit()` removes parts chosen the same way. Removing a node removes its arrows.
+`omit()` removes parts chosen the same way. Removing a node removes its arrows. The labels of arrows can be removed without the arrows, but labels of nodes cannot be removed.
 
 The parts can also be changed with `@`, as with any object: `dg@nodes["Tutoring"]@fill <- "gold"` or `dg@edges["Lottery -> Tutoring"]@linewidth <- 2`.
 

@@ -65,6 +65,7 @@ graph_node_setter <- function(self, value) {
 #' * [restyle()] changes chosen nodes, arrows, or labels:
 #'   `restyle(dg, "a -> b", linetype = "dashed")`.
 #' * [omit()] removes arrows, or nodes with their arrows: `omit(dg, "a")`.
+#'   `omit(dg, "a -> b label")` removes only the label of an arrow.
 #'
 #' In all of these, nodes are chosen by name, arrows by an `id` such as `"a
 #' -> b"`, and either with the keywords `"nodes"` and `"edges"`.
@@ -72,7 +73,7 @@ graph_node_setter <- function(self, value) {
 #' [tidy selections][dplyr::dplyr_tidy_select] such as `ends_with("-> b")`
 #' choose among the `id`s of arrows. In [restyle()], `"node labels"`, `"edge
 #' labels"`, and one part's `id` followed by `" label"` (`"a -> b label"`)
-#' choose labels.
+#' choose labels. In [omit()], the labels of arrows can be chosen so.
 #'
 #' Two-headed arrows (`2` in the column `heads`) join nodes with no direction,
 #' such as the unmeasured confounding of two variables in a causal diagram.

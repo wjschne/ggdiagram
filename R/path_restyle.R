@@ -873,8 +873,8 @@ path_restyle_nodes <- function(x, ids, settings, call = rlang::caller_env()) {
 
 #' Remove parts of a path diagram
 #'
-#' Removes chosen paths, variances, or covariances from a diagram made by
-#' [ob_path_diagram()], keeping everything else, including changes made with
+#' Removes chosen paths, variances, or covariances, or only their labels,
+#' from a diagram made by [ob_path_diagram()], keeping everything else, including changes made with
 #' [restyle()], [place()], and [align_labels()]. Removed parts stay removed
 #' when nodes are moved later. Removing a path from an error node also
 #' removes the error node and its label, and so does choosing the error
@@ -883,6 +883,12 @@ path_restyle_nodes <- function(x, ids, settings, call = rlang::caller_env()) {
 #' `variances_of(errors_of("x1"))`) keeps the error node and its path. Covariances are redrawn, so that
 #' they can use a side freed by a removed variance.
 #'
+#' Removing a label (e.g., `"visual =~ x1 label"`, `"loading labels"`, or
+#' `labels_of("loadings")`) keeps the path, variance, or covariance it was
+#' on. To bring a label back, give it text with [restyle()] (e.g.,
+#' `restyle(dg, "visual =~ x1", label = ".80")`). The labels of variables
+#' cannot be removed with `omit()`.
+#'
 #' To leave parts out from the start, leave them out of the model syntax
 #' or the parameter table given to [ob_path_diagram()] (e.g., with
 #' `residuals = "none"` for all variances).
@@ -890,8 +896,9 @@ path_restyle_nodes <- function(x, ids, settings, call = rlang::caller_env()) {
 #'   removing a node removes its arrows, too)
 #' @param id which parts to remove, chosen as in [restyle()]: their `id`s
 #'   (e.g., `"x1 ~~ x1"` or `"visual ~~ textual"`), keywords such as
-#'   `"observed variances"`, `"covariances"`, or `"error labels"`,
-#'   [path_selectors] (e.g., `covariances_of("visual")`), or a
+#'   `"observed variances"`, `"covariances"`, `"loading labels"`, or
+#'   `"error labels"`, [path_selectors] (e.g., `covariances_of("visual")`,
+#'   or `labels_of("loadings")`), or a
 #'   <[`tidy-select`][dplyr::dplyr_tidy_select]> selection of the `id`s
 #' @param group in a diagram with several groups, the names of the groups to
 #'   change; `NULL` for all of them
@@ -911,6 +918,9 @@ path_restyle_nodes <- function(x, ids, settings, call = rlang::caller_env()) {
 #'
 #' # all variances of the latent variables
 #' dg <- omit(dg, "latent variances")
+#'
+#' # the labels of the loadings of textual, but not their paths
+#' dg <- omit(dg, labels_of(loadings_of("textual")))
 #' ggdiagram(font_size = 14) + dg
 omit <- function(x, id, group = NULL) {
   if (S7::S7_inherits(x, ob_graph)) {
@@ -942,6 +952,20 @@ path_omit <- function(x, chosen) {
     x@error_text <- x@error_text[setdiff(names(x@error_text), gone)]
     x@error_labels <- path_error_labels(x)
     chosen <- chosen[!is_error_label]
+  }
+  # labels of connectors: the connectors stay
+  is_label <- startsWith(chosen, path_label_mark)
+  if (any(is_label)) {
+    labeled <- substring(chosen[is_label], nchar(path_label_mark) + 1)
+    chosen <- chosen[!is_label]
+    x <- path_restyle_chosen(
+      x,
+      setdiff(labeled, chosen),
+      list(label = character(0))
+    )
+    if (length(chosen) == 0) {
+      return(x)
+    }
   }
   # what is drawn on an error node goes with it
   gone <- unlist(lapply(x@recipes[chosen], \(r) if (r$role == "error") r$vars))

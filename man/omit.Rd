@@ -12,8 +12,9 @@ removing a node removes its arrows, too)}
 
 \item{id}{which parts to remove, chosen as in \code{\link[=restyle]{restyle()}}: their \code{id}s
 (e.g., \code{"x1 ~~ x1"} or \code{"visual ~~ textual"}), keywords such as
-\code{"observed variances"}, \code{"covariances"}, or \code{"error labels"},
-\link{path_selectors} (e.g., \code{covariances_of("visual")}), or a
+\code{"observed variances"}, \code{"covariances"}, \code{"loading labels"}, or
+\code{"error labels"}, \link{path_selectors} (e.g., \code{covariances_of("visual")},
+or \code{labels_of("loadings")}), or a
 <\code{\link[dplyr:dplyr_tidy_select]{tidy-select}}> selection of the \code{id}s}
 
 \item{group}{in a diagram with several groups, the names of the groups to
@@ -23,8 +24,8 @@ change; \code{NULL} for all of them}
 the diagram, without the chosen parts
 }
 \description{
-Removes chosen paths, variances, or covariances from a diagram made by
-\code{\link[=ob_path_diagram]{ob_path_diagram()}}, keeping everything else, including changes made with
+Removes chosen paths, variances, or covariances, or only their labels,
+from a diagram made by \code{\link[=ob_path_diagram]{ob_path_diagram()}}, keeping everything else, including changes made with
 \code{\link[=restyle]{restyle()}}, \code{\link[=place]{place()}}, and \code{\link[=align_labels]{align_labels()}}. Removed parts stay removed
 when nodes are moved later. Removing a path from an error node also
 removes the error node and its label, and so does choosing the error
@@ -34,6 +35,12 @@ beside an error node (e.g., \code{"e_x1 label"}, \code{"error labels"}, or
 they can use a side freed by a removed variance.
 }
 \details{
+Removing a label (e.g., \code{"visual =~ x1 label"}, \code{"loading labels"}, or
+\code{labels_of("loadings")}) keeps the path, variance, or covariance it was
+on. To bring a label back, give it text with \code{\link[=restyle]{restyle()}} (e.g.,
+\code{restyle(dg, "visual =~ x1", label = ".80")}). The labels of variables
+cannot be removed with \code{omit()}.
+
 To leave parts out from the start, leave them out of the model syntax
 or the parameter table given to \code{\link[=ob_path_diagram]{ob_path_diagram()}} (e.g., with
 \code{residuals = "none"} for all variances).
@@ -51,6 +58,9 @@ dg <- omit(dg, c("visual ~~ textual", "x1 ~~ x1"))
 
 # all variances of the latent variables
 dg <- omit(dg, "latent variances")
+
+# the labels of the loadings of textual, but not their paths
+dg <- omit(dg, labels_of(loadings_of("textual")))
 ggdiagram(font_size = 14) + dg
 }
 \seealso{

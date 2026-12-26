@@ -98,13 +98,14 @@ another way around it. These functions work on the diagram:
 \item \code{\link[=restyle]{restyle()}} changes chosen nodes, arrows, or labels:
 \code{restyle(dg, "a -> b", linetype = "dashed")}.
 \item \code{\link[=omit]{omit()}} removes arrows, or nodes with their arrows: \code{omit(dg, "a")}.
+\code{omit(dg, "a -> b label")} removes only the label of an arrow.
 }
 
 In all of these, nodes are chosen by name, arrows by an \code{id} such as \code{"a -> b"}, and either with the keywords \code{"nodes"} and \code{"edges"}.
 \code{paths_from("a")} and \code{paths_to("a")} choose the arrows of a node, and
 \link[dplyr:dplyr_tidy_select]{tidy selections} such as \code{ends_with("-> b")}
 choose among the \code{id}s of arrows. In \code{\link[=restyle]{restyle()}}, \code{"node labels"}, \code{"edge labels"}, and one part's \code{id} followed by \code{" label"} (\code{"a -> b label"})
-choose labels.
+choose labels. In \code{\link[=omit]{omit()}}, the labels of arrows can be chosen so.
 
 Two-headed arrows (\code{2} in the column \code{heads}) join nodes with no direction,
 such as the unmeasured confounding of two variables in a causal diagram.

@@ -865,8 +865,8 @@ dg_origin@shares
 #| label: fig-outline
 #| fig-cap: Each factor and its indicators in a region of its own
 #| fig-alt: The three-factor model with a pale region behind each factor and its three indicators.
-#| fig-width: 10
-#| fig-height: 5
+#| fig-width: 10.5
+#| fig-height: 6.5
 dg_regions <- ob_path_diagram(fit, labels = replace_subscript_text)
 
 region <- function(factor, fill) {
@@ -880,12 +880,13 @@ ggdiagram(font_family = my_font, font_size = 16) +
   region("Visual", "#DEEFEC") +
   region("Textual", "#FFF2E8") +
   region("Speed", "gray92") +
-  dg_regions
+  dg_regions |> 
+  omit(c(labels_of("loadings"), "variances"))
 ```
 
 ## Removing parts
 
-`omit()` removes paths, variances, or covariances, chosen as in `restyle()`. The rest of the diagram stays where it is.
+`omit()` removes paths, variances, or covariances, chosen as in `restyle()`. It can also remove only their labels (e.g., `omit(dg, labels_of("loadings"))`). The rest of the diagram stays where it is.
 
 ```{r}
 #| label: fig-omit

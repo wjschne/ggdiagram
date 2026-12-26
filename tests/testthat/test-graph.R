@@ -503,6 +503,18 @@ test_that("omit() removes arrows, and nodes with their arrows", {
   expect_error(omit(dg, "nodes"), "at least one node")
 })
 
+test_that("omit() removes the labels of arrows and keeps the arrows", {
+  x <- ob_graph(data.frame(from = c("a", "b"), to = c("b", "c"), label = c("one", "two")))
+  has_label <- \(d) vapply(edge_objects(d), \(o) S7::S7_inherits(o@label, ob_label), logical(1))
+  expect_equal(unname(has_label(x)), c(TRUE, TRUE))
+  one <- omit(x, "a -> b label")
+  expect_equal(has_label(one), c("a -> b" = FALSE, "b -> c" = TRUE))
+  # it stays removed when the arrows are redrawn
+  expect_equal(has_label(nudge(one, y = 1, id = "a")), has_label(one))
+  expect_equal(unname(has_label(omit(x, "edge labels"))), c(FALSE, FALSE))
+  expect_error(omit(x, "a label"), "labels of nodes")
+})
+
 # drawing and printing ----
 
 test_that("graphs are added to plots and printed", {

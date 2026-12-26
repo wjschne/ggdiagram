@@ -109,12 +109,13 @@ error node is removed with its path.
 \code{loadings_of()}, and \code{paths_to()} choose nothing for an error node.
 }
 
-Labels (in \code{\link[=restyle]{restyle()}} only):
+Labels (in \code{\link[=restyle]{restyle()}} and \code{\link[=omit]{omit()}}):
 \itemize{
 \item \code{labels_of(x)}: the labels of the variables, connectors, or error
 nodes \code{x}, as other selectors give them (e.g.,
 \code{labels_of(loadings_of("visual"))}). It is the same as adding
-\code{" label"} to each.
+\code{" label"} to each. \code{\link[=omit]{omit()}} removes the labels of connectors and
+error nodes, but not those of variables.
 }
 
 Instead of names, any selector takes the keywords \code{"latent"},

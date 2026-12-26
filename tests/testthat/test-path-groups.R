@@ -98,6 +98,10 @@ test_that("changes are made in every group, or in some", {
   gone <- omit(dg, "y ~ w", group = "men")
   expect_false("y ~ w" %in% names(gone@groups$men@recipes))
   expect_true("y ~ w" %in% names(gone@groups$women@recipes))
+  bare <- omit(dg, "y ~ x label", group = "men")
+  has_label <- \(d) S7::S7_inherits(d@paths["y ~ x"]@label, ob_label)
+  expect_false(has_label(bare@groups$men))
+  expect_true(has_label(bare@groups$women))
   # a value for each part, where a group does not have them all
   each <- restyle(gone, c("y ~ w", "z ~ y"), color = c("red", "blue"))
   expect_equal(color_of(each@groups$men, "z ~ y"), "blue")

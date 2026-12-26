@@ -234,7 +234,20 @@ graph_set_props <- function(o, settings, id, call) {
 #' @keywords internal
 #' @noRd
 graph_omit <- function(x, quo, call = rlang::caller_env()) {
-  chosen <- graph_select(x, quo, labels = FALSE, call = call)
+  chosen <- graph_select(x, quo, call = call)
+  if (length(chosen$node_labels) > 0) {
+    cli::cli_abort(
+      c(
+        "{.arg id} chose labels of nodes, {.val {chosen$node_labels}}, but only labels of arrows can be removed.",
+        i = "Change the labels of nodes with {.fn restyle}."
+      ),
+      call = call
+    )
+  }
+  # labels of arrows: the arrows stay
+  labeled <- chosen$edge_labels
+  x <- graph_note_by_hand(x, labeled)
+  x@recipes[labeled] <- lapply(x@recipes[labeled], graph_set_text, text = NA_character_)
   keep <- !(x@layout$id %in% chosen$nodes)
   if (!any(keep)) {
     cli::cli_abort("A diagram must keep at least one node.", call = call)
@@ -253,5 +266,5 @@ graph_omit <- function(x, quo, call = rlang::caller_env()) {
     x@nodes <- nodes
     x@layout <- lay[keep, ]
   }
-  graph_redraw(x, call = call)
+  graph_redraw(x, edges = intersect(labeled, names(x@recipes)), call = call)
 }

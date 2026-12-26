@@ -51,12 +51,13 @@
 #' * `indicators_of()`, `factors_of()`, `predictors_of()`, `outcomes_of()`,
 #'   `loadings_of()`, and `paths_to()` choose nothing for an error node.
 #'
-#' Labels (in [restyle()] only):
+#' Labels (in [restyle()] and [omit()]):
 #'
 #' * `labels_of(x)`: the labels of the variables, connectors, or error
 #'   nodes `x`, as other selectors give them (e.g.,
 #'   `labels_of(loadings_of("visual"))`). It is the same as adding
-#'   `" label"` to each.
+#'   `" label"` to each. [omit()] removes the labels of connectors and
+#'   error nodes, but not those of variables.
 #'
 #' Instead of names, any selector takes the keywords `"latent"`,
 #' `"observed"`, `"error nodes"`, and `"nodes"` (e.g.,
@@ -498,8 +499,9 @@ path_across_keywords <- function(x) {
 
 #' The ids that restyle() changes: ids as given, or the ids that keywords
 #' stand for. With `nodes` (in restyle()), variables and labels can be
-#' chosen too. With `omitting` (in omit()), the residual variances beside
-#' error nodes can be chosen, and an error node stands for its path.
+#' chosen too. With `omitting` (in omit()), the labels of connectors and the
+#' residual variances beside error nodes can be chosen, and an error node
+#' stands for its path.
 #' @keywords internal
 #' @noRd
 path_restyle_ids <- function(
@@ -515,16 +517,14 @@ path_restyle_ids <- function(
   label_ids <- character(0)
   all_nodes <- unlist(node_ids, use.names = FALSE)
   error_lab <- if (is.null(x@error_labels)) character(0) else x@error_labels@id
-  if (omitting) {
-    label_ids <- paste0(path_error_label_mark, error_lab, recycle0 = TRUE)
-    keywords <- c(keywords, list("error labels" = label_ids))
-  }
-  if (nodes) {
+  if (nodes || omitting) {
     lab <- \(ids) paste0(path_label_mark, ids, recycle0 = TRUE)
-    label_keywords <- list(
+    node_label_keywords <- list(
       "latent labels" = lab(node_ids$latent),
       "observed labels" = lab(node_ids$observed),
-      "node labels" = lab(all_nodes),
+      "node labels" = lab(all_nodes)
+    )
+    label_keywords <- list(
       "path labels" = lab(keywords$paths),
       "loading labels" = lab(keywords$loadings),
       "regression labels" = lab(keywords$regressions),
@@ -543,14 +543,21 @@ path_restyle_ids <- function(
         paste0(path_error_label_mark, error_lab[own %in% k], recycle0 = TRUE)
       )
     }
-    label_ids <- unique(unlist(label_keywords, use.names = FALSE))
-    keywords <- c(keywords, list(
-      latent = node_ids$latent,
-      observed = node_ids$observed,
-      "error nodes" = node_ids$errors,
-      "intercept nodes" = node_ids$intercepts,
-      nodes = all_nodes
-    ), label_keywords)
+    if (nodes) {
+      label_keywords <- c(node_label_keywords, label_keywords)
+      keywords <- c(keywords, list(
+        latent = node_ids$latent,
+        observed = node_ids$observed,
+        "error nodes" = node_ids$errors,
+        "intercept nodes" = node_ids$intercepts,
+        nodes = all_nodes
+      ))
+    }
+    label_ids <- unique(c(
+      unlist(label_keywords, use.names = FALSE),
+      lab(names(recipes))
+    ))
+    keywords <- c(keywords, label_keywords)
   }
   # the label of one part: its id, then " label" (e.g., "F =~ a label")
   one_label <- function(i) {
@@ -560,7 +567,7 @@ path_restyle_ids <- function(
     part <- substr(i, 1, nchar(i) - nchar(one_label_mark))
     if (part %in% error_lab) {
       paste0(path_error_label_mark, part)
-    } else if (nodes && part %in% c(names(recipes), all_nodes)) {
+    } else if (part %in% c(names(recipes), if (nodes) all_nodes)) {
       paste0(path_label_mark, part)
     } else {
       i
@@ -587,6 +594,20 @@ path_restyle_ids <- function(
       c(
         "{.arg id} chose {cli::qty(sum(is_variable))} {?a variable/variables}, {.val {unknown[is_variable]}}, but only paths, variances, and covariances can be chosen here.",
         i = "Change variables with {.fn restyle} or {.code @}, and move them with {.fn place}."
+      ),
+      call = call
+    )
+  }
+  # labels of variables, which only restyle() changes
+  is_node_label <- omitting & (
+    unknown %in% paste0(all_nodes, one_label_mark, recycle0 = TRUE) |
+      unknown %in% c("latent labels", "observed labels", "node labels")
+  )
+  if (any(is_node_label)) {
+    cli::cli_abort(
+      c(
+        "{.arg id} chose labels of variables, {.val {unknown[is_node_label]}}, but only labels of paths, variances, and covariances can be removed.",
+        i = "Change the labels of variables with {.fn restyle}."
       ),
       call = call
     )
