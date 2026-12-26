@@ -60,7 +60,8 @@ ob_segment(
 
   A character, angle, or
   [`ob_label`](https://wjschne.github.io/ggdiagram/reference/ob_label.md)
-  object
+  object. If it has a box, the box has the color of what is behind it,
+  unless the label has a `fill` of its own.
 
 - label_sloped:
 

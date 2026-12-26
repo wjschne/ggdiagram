@@ -85,6 +85,14 @@
   placement, use `label_sloped = TRUE`. An
   [`ob_label()`](https://wjschne.github.io/ggdiagram/reference/ob_label.md),
   and labels of arcs, paths, and curves, are placed as before.
+- The box of a label on a line has the color of what is behind it: the
+  filled shapes that the label is on, or the background of the plot’s
+  theme. Before, it was white, which showed on dark slides and tinted
+  shapes. On a white page nothing changes. A `fill` that is given to the
+  label is kept, including `"white"`. To tell the two apart, the `fill`
+  of a label that is not given one is now `"grey100"`, R’s other name
+  for white. The box stays white if the label has a `color` of its own
+  that would be hard to read otherwise.
 
 ### New features
 

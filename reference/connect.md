@@ -354,6 +354,9 @@ text of a label has the connector's color (that of the gradient at the
 label's `position`), unless the label has a `color` of its own. If that
 color would be hard to read on the label's box (or, with no box, on the
 shape or page behind it), the text is a darker or lighter version of it.
+The box of a label has the color of what is behind it, a filled shape or
+the background of the plot's theme, unless the label has a `fill` of its
+own.
 
 A connector from or to an
 [`ob_label`](https://wjschne.github.io/ggdiagram/reference/ob_label.md)
