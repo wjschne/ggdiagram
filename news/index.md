@@ -57,6 +57,11 @@
   between its variance and its corner, so that fewer arrowheads touch.
   To draw one as before, set its angle:
   `restyle(dg, "x1 ~~ x2", theta = 55)`.
+- In
+  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
+  the loadings of an indicator that several latent variables share meet
+  the middle of its side, spread apart. Before, they pointed at its
+  center, and arrowheads could collide between neighboring indicators.
 
 ### New features
 
