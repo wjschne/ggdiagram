@@ -221,7 +221,7 @@ Figure 2: A hierarchical factor model
 <div class="cell-output-display">
 <div id="fig-sem" class="quarto-float quarto-figure quarto-figure-center" alt="Three latent variables in a row, X, Y, and Z, each above its indicators, with regression paths from left to right and an arc from X to Z.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-sem-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="lavaan-diagrams_files/figure-html/fig-sem-1.png" alt="Three latent variables in a row, X, Y, and Z, each above its indicators, with regression paths from left to right and an arc from X to Z." width="960">
+<img src="lavaan-diagrams_files/figure-html/fig-sem-1.png" alt="Three latent variables in a row, X, Y, and Z, each above its indicators, with regression paths from left to right and an arc from X to Z." width="1152">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-sem-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure 3: A structural equation model, as drawn by default
@@ -473,7 +473,7 @@ Figure 10: The same model with its estimates, restyled
 <div class="cell-output-display">
 <div id="fig-groups" class="quarto-float quarto-figure quarto-figure-center" alt="Side-by-side diagrams for the Pasteur and Grant-White schools, each with two correlated factors and three indicators apiece. The loadings are black and the same in both schools. The variances and the covariance are red and differ.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-groups-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="lavaan-diagrams_files/figure-html/fig-groups-1.png" alt="Side-by-side diagrams for the Pasteur and Grant-White schools, each with two correlated factors and three indicators apiece. The loadings are black and the same in both schools. The variances and the covariance are red and differ." width="960">
+<img src="lavaan-diagrams_files/figure-html/fig-groups-1.png" alt="Side-by-side diagrams for the Pasteur and Grant-White schools, each with two correlated factors and three indicators apiece. The loadings are black and the same in both schools. The variances and the covariance are red and differ." width="1248">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-groups-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure 11: A model with equal loadings in two schools, with free parameters in color
@@ -882,7 +882,7 @@ Figure 20: Node labels and styles for each role
 <div class="cell-output-display">
 <div id="fig-sem-straight" class="quarto-float quarto-figure quarto-figure-center" alt="X above Y, with its indicators in a column to its left; Y and Z in a row above their indicators.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-sem-straight-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="lavaan-diagrams_files/figure-html/fig-sem-straight-1.png" alt="X above Y, with its indicators in a column to its left; Y and Z in a row above their indicators." width="864">
+<img src="lavaan-diagrams_files/figure-html/fig-sem-straight-1.png" alt="X above Y, with its indicators in a column to its left; Y and Z in a row above their indicators." width="1104">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-sem-straight-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure 21: The structural equation model, rearranged so that all paths are straight
@@ -949,19 +949,29 @@ Figure 23: Looser variances on the latent variables, and one factor’s loading
 <p>A vector of values gives each chosen part its own. Colors made with <code><a href="../reference/class_color.html">class_color()</a></code> can be made lighter, darker, or more transparent together, and picked out by name, so one set of colors can style several parts:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb26"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">colors</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/class_color.html">class_color</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Visual <span class="op">=</span> <span class="st">"#A41E35"</span>, Textual <span class="op">=</span> <span class="st">"#AD7422"</span>, Speed <span class="op">=</span> <span class="st">"#2B748E"</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">colors</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/class_color.html">class_color</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Visual <span class="op">=</span> <span class="st">"#A41E35"</span>, </span>
+<span>    Textual <span class="op">=</span> <span class="st">"#AD7422"</span>, </span>
+<span>    Speed <span class="op">=</span> <span class="st">"#2B748E"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">16</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/ob_path_diagram.html">ob_path_diagram</a></span><span class="op">(</span><span class="va">fit</span>, labels <span class="op">=</span> <span class="va">replace_subscript_text</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/restyle.html">restyle</a></span><span class="op">(</span><span class="st">"latent"</span>, fill <span class="op">=</span> <span class="va">colors</span><span class="op">@</span><span class="va">transparentize</span><span class="op">(</span><span class="fl">0.2</span><span class="op">)</span>, color <span class="op">=</span> <span class="va">colors</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/restyle.html">restyle</a></span><span class="op">(</span><span class="st">"latent labels"</span>, color <span class="op">=</span> <span class="va">colors</span><span class="op">@</span><span class="va">darken</span><span class="op">(</span><span class="fl">0.2</span><span class="op">)</span>, fontface <span class="op">=</span> <span class="st">"bold"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/restyle.html">restyle</a></span><span class="op">(</span><span class="fu"><a href="../reference/path_selectors.html">loadings_of</a></span><span class="op">(</span><span class="st">"Visual"</span><span class="op">)</span>, color <span class="op">=</span> <span class="va">colors</span><span class="op">[</span><span class="st">"Visual"</span><span class="op">]</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/restyle.html">restyle</a></span><span class="op">(</span><span class="fu"><a href="../reference/path_selectors.html">loadings_of</a></span><span class="op">(</span><span class="st">"Textual"</span><span class="op">)</span>, color <span class="op">=</span> <span class="va">colors</span><span class="op">[</span><span class="st">"Textual"</span><span class="op">]</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/restyle.html">restyle</a></span><span class="op">(</span><span class="fu"><a href="../reference/path_selectors.html">loadings_of</a></span><span class="op">(</span><span class="st">"Speed"</span><span class="op">)</span>, color <span class="op">=</span> <span class="va">colors</span><span class="op">[</span><span class="st">"Speed"</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu"><a href="../reference/restyle.html">restyle</a></span><span class="op">(</span><span class="st">"latent"</span>, </span>
+<span>          fill <span class="op">=</span> <span class="va">colors</span><span class="op">@</span><span class="va">transparentize</span><span class="op">(</span><span class="fl">0.2</span><span class="op">)</span>, </span>
+<span>          color <span class="op">=</span> <span class="va">colors</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/restyle.html">restyle</a></span><span class="op">(</span><span class="st">"latent labels"</span>, </span>
+<span>          color <span class="op">=</span> <span class="va">colors</span><span class="op">@</span><span class="va">darken</span><span class="op">(</span><span class="fl">0.2</span><span class="op">)</span>, </span>
+<span>          fontface <span class="op">=</span> <span class="st">"bold"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/restyle.html">restyle</a></span><span class="op">(</span><span class="fu"><a href="../reference/path_selectors.html">loadings_of</a></span><span class="op">(</span><span class="st">"Visual"</span><span class="op">)</span>, </span>
+<span>          color <span class="op">=</span> <span class="va">colors</span><span class="op">[</span><span class="st">"Visual"</span><span class="op">]</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/restyle.html">restyle</a></span><span class="op">(</span><span class="fu"><a href="../reference/path_selectors.html">loadings_of</a></span><span class="op">(</span><span class="st">"Textual"</span><span class="op">)</span>, </span>
+<span>          color <span class="op">=</span> <span class="va">colors</span><span class="op">[</span><span class="st">"Textual"</span><span class="op">]</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/restyle.html">restyle</a></span><span class="op">(</span><span class="fu"><a href="../reference/path_selectors.html">loadings_of</a></span><span class="op">(</span><span class="st">"Speed"</span><span class="op">)</span>, </span>
+<span>          color <span class="op">=</span> <span class="va">colors</span><span class="op">[</span><span class="st">"Speed"</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div id="fig-colors" class="quarto-float quarto-figure quarto-figure-center" alt="The three-factor model with Visual in red, Textual in gold, and Speed in blue; each factor's node is a light tint of its color, and its label and loadings are darker shades.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-colors-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="lavaan-diagrams_files/figure-html/fig-colors-1.png" alt="The three-factor model with Visual in red, Textual in gold, and Speed in blue; each factor's node is a light tint of its color, and its label and loadings are darker shades." width="960">
+<img src="lavaan-diagrams_files/figure-html/fig-colors-1.png" alt="The three-factor model with Visual in red, Textual in gold, and Speed in blue; each factor's node is a light tint of its color, and its label and loadings are darker shades." width="1008">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-colors-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure 24: One color for each factor, on its node, label, and loadings
@@ -982,7 +992,7 @@ Figure 24: One color for each factor, on its node, label, and loadings
 <div class="cell-output-display">
 <div id="fig-each" class="quarto-float quarto-figure quarto-figure-center" alt="The three-factor model with Visual in red, Textual in gold, and Speed in blue; each factor's node is a light tint of its color, and its label and loadings are in its color.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-each-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="lavaan-diagrams_files/figure-html/fig-each-1.png" alt="The three-factor model with Visual in red, Textual in gold, and Speed in blue; each factor's node is a light tint of its color, and its label and loadings are in its color." width="960">
+<img src="lavaan-diagrams_files/figure-html/fig-each-1.png" alt="The three-factor model with Visual in red, Textual in gold, and Speed in blue; each factor's node is a light tint of its color, and its label and loadings are in its color." width="1008">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-each-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure 25: Each factor, its label, and its loadings in its own color, with one call
@@ -1021,7 +1031,7 @@ Figure 25: Each factor, its label, and its loadings in its own color, with one 
 <div class="cell-output-display">
 <div id="fig-each-style" class="quarto-float quarto-figure quarto-figure-center" alt="The three-factor model in which each factor and its three indicators share a fill and border color, the labels of each factor's loadings and variances are in that color, and each covariance changes color from one factor's color to the other's.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-each-style-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="lavaan-diagrams_files/figure-html/fig-each-style-1.png" alt="The three-factor model in which each factor and its three indicators share a fill and border color, the labels of each factor's loadings and variances are in that color, and each covariance changes color from one factor's color to the other's." width="960">
+<img src="lavaan-diagrams_files/figure-html/fig-each-style-1.png" alt="The three-factor model in which each factor and its three indicators share a fill and border color, the labels of each factor's loadings and variances are in that color, and each covariance changes color from one factor's color to the other's." width="1008">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-each-style-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure 26: Each factor and its indicators styled from a set of named styles, the labels of its paths in the color of its node, and covariances fading between the colors of the factors they join
@@ -1040,7 +1050,7 @@ Figure 26: Each factor and its indicators styled from a set of named styles, th
 <div class="cell-output-display">
 <div id="fig-align" class="quarto-float quarto-figure quarto-figure-center" alt="The three-factor model with the loading labels lined up about two thirds of the way down their paths.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-align-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="lavaan-diagrams_files/figure-html/fig-align-1.png" alt="The three-factor model with the loading labels lined up about two thirds of the way down their paths." width="960">
+<img src="lavaan-diagrams_files/figure-html/fig-align-1.png" alt="The three-factor model with the loading labels lined up about two thirds of the way down their paths." width="1008">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-align-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure 27: Loading labels lined up nearer the indicators
@@ -1276,10 +1286,8 @@ Figure 33: A path diagram with the indicators of one factor framed
 <span>  <span class="fu"><a href="../reference/restyle_each.html">restyle_each</a></span><span class="op">(</span><span class="va">factor_colors</span>, </span>
 <span>               <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">.y</span>, <span class="fu"><a href="../reference/path_selectors.html">indicators_of</a></span><span class="op">(</span><span class="va">.y</span><span class="op">)</span><span class="op">)</span>, </span>
 <span>               fill <span class="op">=</span> <span class="va">.x</span><span class="op">@</span><span class="va">lighten</span><span class="op">(</span><span class="fl">0.8</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/restyle.html">restyle</a></span><span class="op">(</span><span class="st">"observed variances"</span>, theta <span class="op">=</span> <span class="fl">75</span>, looseness <span class="op">=</span> <span class="fl">1.4</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/restyle.html">restyle</a></span><span class="op">(</span><span class="st">"latent labels"</span>, fontface <span class="op">=</span> <span class="st">"bold"</span>, size <span class="op">=</span> <span class="fl">18</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/restyle.html">restyle</a></span><span class="op">(</span><span class="st">"observed labels"</span>, lineheight <span class="op">=</span> <span class="fl">0.95</span><span class="op">)</span> <span class="op">|&gt;</span> </span>
-<span>  <span class="fu"><a href="../reference/restyle.html">restyle</a></span><span class="op">(</span><span class="fu"><a href="../reference/path_selectors.html">variances_of</a></span><span class="op">(</span><span class="fu"><a href="../reference/path_selectors.html">indicators_of</a></span><span class="op">(</span><span class="st">"g"</span><span class="op">)</span><span class="op">)</span>, theta <span class="op">=</span> <span class="fl">25</span>, looseness <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span> <span class="op">|&gt;</span> </span>
 <span>  <span class="fu"><a href="../reference/align_labels.html">align_labels</a></span><span class="op">(</span>position <span class="op">=</span> <span class="fl">0.47</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div id="fig-complete" class="quarto-float quarto-figure quarto-figure-center" alt="A general factor above three colored factors, Spatial, Verbal, and Speed, each above its tests with descriptive names; each factor's loadings are drawn in its color.">

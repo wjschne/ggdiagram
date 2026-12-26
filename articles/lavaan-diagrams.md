@@ -962,15 +962,25 @@ out by name, so one set of colors can style several parts:
 
 ``` r
 
-colors <- class_color(c(Visual = "#A41E35", Textual = "#AD7422", Speed = "#2B748E"))
+colors <- class_color(
+  c(Visual = "#A41E35", 
+    Textual = "#AD7422", 
+    Speed = "#2B748E"))
 
 ggdiagram(font_family = my_font, font_size = 16) +
   ob_path_diagram(fit, labels = replace_subscript_text) |>
-  restyle("latent", fill = colors@transparentize(0.2), color = colors) |>
-  restyle("latent labels", color = colors@darken(0.2), fontface = "bold") |>
-  restyle(loadings_of("Visual"), color = colors["Visual"]) |>
-  restyle(loadings_of("Textual"), color = colors["Textual"]) |>
-  restyle(loadings_of("Speed"), color = colors["Speed"])
+  restyle("latent", 
+          fill = colors@transparentize(0.2), 
+          color = colors) |>
+  restyle("latent labels", 
+          color = colors@darken(0.2), 
+          fontface = "bold") |>
+  restyle(loadings_of("Visual"), 
+          color = colors["Visual"]) |>
+  restyle(loadings_of("Textual"), 
+          color = colors["Textual"]) |>
+  restyle(loadings_of("Speed"), 
+          color = colors["Speed"])
 ```
 
 ![The three-factor model with Visual in red, Textual in gold, and Speed
@@ -1343,10 +1353,8 @@ ggdiagram(font_family = my_font, font_size = 11.5) +
   restyle_each(factor_colors, 
                c(.y, indicators_of(.y)), 
                fill = .x@lighten(0.8)) |>
-  restyle("observed variances", theta = 75, looseness = 1.4) |>
   restyle("latent labels", fontface = "bold", size = 18) |>
   restyle("observed labels", lineheight = 0.95) |> 
-  restyle(variances_of(indicators_of("g")), theta = 25, looseness = 0.8) |> 
   align_labels(position = 0.47)
 ```
 
