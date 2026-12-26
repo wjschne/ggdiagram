@@ -722,6 +722,9 @@ S7::method(as.geom, ob_label) <- function(x, ..., label_shape = NULL, label_line
   if (!is.null(label_line) && nrow(label_line) == nrow(d)) {
     d[label_line_columns[seq_along(label_line)]] <- label_line
   }
+  if (!is.null(label_shape)) {
+    d <- label_shape_color(d, x, label_shape)
+  }
   d <- d[!is.na(d$label), , drop = FALSE]
   if (nrow(d) == 0) {
     return(list())

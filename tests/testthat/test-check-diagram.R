@@ -40,8 +40,11 @@ test_that("hidden shapes and text are found, by the order they are drawn in", {
 
 test_that("text that cannot be seen is found", {
   skip_on_cran()
-  # a label takes the color of its shape
-  r <- problems(box(label = "none", color = NA, fill = "gray90"), d)
+  # without an outline, the shape's label is black, or white on a dark fill
+  for (fill in c("gray90", "gray10")) {
+    expect_equal(nrow(problems(box(label = "seen", color = NA, fill = fill), d)), 0)
+  }
+  r <- problems(d, ob_label("none", ob_point(3, 0), color = NA, fill = NA))
   expect_equal(r$problem, "hidden")
   expect_match(r$message, "because it has no color")
   black <- ob_label("same", color = "black", fill = NA)
@@ -89,6 +92,43 @@ test_that("text on shapes, text, and arrows is found", {
     r <- problems(p, arrow, ob_segment(ob_point(2.9, -3), ob_point(3.1, 3)))
     expect_equal(r$problem, "text_on_arrow")
     expect_match(r$message, "Text \"own\" is on the line at (3, 0)", fixed = TRUE)
+  }
+})
+
+test_that("filled boxes and arrowheads that cover text are found", {
+  skip_on_cran()
+  ends <- ob_circle(ob_point(c(0, 8), 3), radius = 2)
+  two <- \(fill) ob_label(c(".95 / .89", ".78 / .84"), center = ob_point(c(0, 1), 0), fill = fill)
+  check <- \(...) check_diagram(Reduce(`+`, list(...), ggdiagram(font_size = 10)), width = 6.5, height = 4)
+  r <- check(two("white"), ends)
+  expect_equal(r$problem, "text_on_text")
+  expect_equal(r$message, "The filled box of text \".78 / .84\" covers part of text \".95 / .89\".")
+  expect_equal(nrow(check(two(NA), ends)), 0)
+  # an arrow's own label, on its head
+  p <- ob_circle(x = c(0, 6), y = 0, radius = 0.6, label = c("s", "t"))
+  arrow <- \(...) connect(p[1], p[2], label = ob_label("own", ...))
+  expect_equal(nrow(problems(p, arrow(position = 0.5))), 0)
+  r <- problems(p, arrow(position = 0.95))
+  expect_equal(r$problem, "text_on_arrow")
+  expect_match(r$message, "covers an arrowhead of the")
+  # the head of a thick arrow drawn after the text
+  note <- ob_label("note", ob_point(4, 0.3), fill = NA)
+  expect_equal(nrow(problems(p, note, connect(p[1], p[2]))), 0)
+  r <- problems(p, note, connect(p[1], p[2], linewidth = 4))
+  expect_equal(r$problem, "text_on_arrow")
+})
+
+test_that("arrowheads are where they are drawn", {
+  skip_on_cran()
+  p <- ob_circle(x = c(0, 4), y = 0, radius = 0.6)
+  for (resect in c(0, 2)) {
+    plot <- ggdiagram() + p + connect(p[1], p[2], linewidth = 3, resect = resect)
+    panel <- read_diagram(plot, 6, 4)[[1]]
+    head <- panel$heads[[1]]$xy
+    expect_length(panel$heads, 1)
+    # the tip is at the end of the arrow, less `resect`
+    expect_equal(max(head[, 1]), max(panel$arrows[[1]][, 1]) - resect, tolerance = 0.01)
+    expect_equal(mean(range(head[, 2])), panel$arrows[[1]][1, 2], tolerance = 0.001)
   }
 })
 

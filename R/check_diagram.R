@@ -16,12 +16,14 @@
 #' * `"overlap"`: two shapes overlap in part, or are in the same place. A
 #'   shape inside a larger one is not a problem.
 #' * `"hidden"`: a shape or text is covered by a filled shape drawn after it,
-#'   or text cannot be seen because it has no color (a label takes the `color`
-#'   of its shape, so `color = NA` hides it) or the color of what is behind it.
+#'   or text cannot be seen because it has no color or the color of what is
+#'   behind it.
 #' * `"text_fit"`: text sticks out of the shape it is in.
 #' * `"text_on_shape"`: text is partly on a shape that it is not in.
-#' * `"text_on_text"`: two texts overlap.
-#' * `"text_on_arrow"`: text is on an arrow or a line that it does not label.
+#' * `"text_on_text"`: two texts overlap, or the filled box of one covers part
+#'   of the other.
+#' * `"text_on_arrow"`: text is on an arrow or a line that it does not label, or
+#'   text and an arrowhead (even of the arrow it labels) cover each other.
 #' * `"arrow_through_shape"`: an arrow or a line crosses a shape that it
 #'   neither starts nor ends at.
 #' * `"short_arrow"`: an arrow is too short to be drawn.
@@ -228,7 +230,7 @@ read_panel <- function(built, panel, figure) {
   clipped <- !identical(layout$coord$clip, "off")
   edges <- if (clipped) rbind(c(0, 0), size) else rbind(-corner, figure - corner)
 
-  shapes <- arrows <- labels <- list()
+  shapes <- arrows <- labels <- heads <- list()
   short <- list()
   for (k in seq_along(built@data)) {
     d <- built@data[[k]]
@@ -256,7 +258,9 @@ read_panel <- function(built, panel, figure) {
       arrows <- c(arrows, parts)
       # drawing notes the arrows that are too short for their arrowheads
       the$short_arrows <- list()
-      draw(d)
+      drawn <- layer$draw_geom(d, layout)[[panel]]
+      grid::grid.draw(drawn)
+      heads <- c(heads, purrr::map(read_heads(drawn), \(xy) list(xy = xy, order = k)))
       short <- c(short, the$short_arrows)
       the$short_arrows <- NULL
     } else if (any(grepl("^Geom(Label|Text)path$", kind))) {
@@ -291,6 +295,7 @@ read_panel <- function(built, panel, figure) {
   list(
     shapes = shapes,
     arrows = arrows,
+    heads = heads,
     labels = labels,
     short = short,
     edges = edges,
@@ -346,15 +351,80 @@ plain_label <- function(x) {
   trimws(gsub("\\s+", " ", x))
 }
 
-#' The boxes of labels' text, without padding
+#' The outlines of the arrowheads and fins in a layer's drawing, in mm
+#'
+#' As ggarrow draws them: a matrix whose tip is at (1, 0), scaled by the length
+#' of the head, at the end of the line less `resect`.
+#' @param grob what a layer draws, in its viewport
+#' @returns a list of two-column matrices
+#' @keywords internal
+#' @noRd
+read_heads <- function(grob) {
+  if (!inherits(grob, "arrow_path")) {
+    parts <- if (inherits(grob, "gTree")) grob$children else if (inherits(grob, "gList")) grob
+    return(purrr::list_flatten(purrr::map(unname(as.list(parts)), read_heads)))
+  }
+  mm <- \(u) if (grid::is.unit(u)) grid::convertWidth(u, "mm", valueOnly = TRUE) else as.numeric(u)
+  short <- find_short_arrows(grob)$which
+  n_points <- vctrs::field(grob$id_rle, "length")
+  line <- cbind(
+    grid::convertX(grob$x, "mm", valueOnly = TRUE),
+    grid::convertY(grob$y, "mm", valueOnly = TRUE)
+  )
+  width <- rep_len(mm(grob$shaft_width), nrow(line))
+  last <- cumsum(n_points)
+  pick <- \(v, i) if (length(v) == 0) 0 else v[min(i, length(v))]
+  one <- function(i, end) {
+    shape <- grob[[paste0("arrow_", end)]]
+    if (is.list(shape)) {
+      shape <- shape[[min(i, length(shape))]]
+    }
+    size <- grob[[paste0("length_", end)]]
+    if (!is.matrix(shape) || length(size) == 0 || i %in% short) {
+      return(NULL)
+    }
+    xy <- line[seq(last[i] - n_points[i] + 1, last[i]), , drop = FALSE]
+    if (end == "fins") {
+      xy <- xy[rev(seq_len(nrow(xy))), , drop = FALSE]
+    }
+    # a number is a multiple of the line's width
+    length_mm <- pick(mm(size), i) * if (grid::is.unit(size)) 1 else width[last[i]]
+    scale <- length_mm * (attr(shape, "length") %||% 1)
+    resect <- pick(mm(grob$resect[[end]]), i)
+    # from the tip back to where the head begins
+    away <- sqrt((xy[, 1] - xy[nrow(xy), 1])^2 + (xy[, 2] - xy[nrow(xy), 2])^2)
+    from_end <- \(gap) {
+      k <- max(which(away >= gap), 1)
+      if (k == nrow(xy)) {
+        return(xy[k, ])
+      }
+      s <- (away[k] - gap) / (away[k] - away[k + 1])
+      xy[k, ] + min(max(s, 0), 1) * (xy[k + 1, ] - xy[k, ])
+    }
+    tip <- from_end(resect)
+    along <- tip - from_end(resect + length_mm)
+    if (scale <= 0 || sum(along^2) == 0) {
+      return(NULL)
+    }
+    along <- along / sqrt(sum(along^2))
+    cbind(
+      tip[1] + scale * ((shape[, 1] - 1) * along[1] - shape[, 2] * along[2]),
+      tip[2] + scale * ((shape[, 1] - 1) * along[2] + shape[, 2] * along[1])
+    )
+  }
+  each <- seq_along(n_points)
+  purrr::compact(c(purrr::map(each, one, "head"), purrr::map(each, one, "fins")))
+}
+
+#' The boxes of labels' text, without padding (`xy`), and with it (`box`)
 #' @param draw a function that draws rows of the layer's data
 #' @keywords internal
 #' @noRd
 read_labels <- function(d, layer, draw, layout, panel, to_mm, order) {
   params <- layer$geom_params
   # the padding and margin on one side (1 is the top, as in ggplot2)
-  around <- function(side, convert) {
-    sum(purrr::map_dbl(params[c("label.padding", "label.margin")], \(u) {
+  around <- function(side, convert, parts = c("label.padding", "label.margin")) {
+    sum(purrr::map_dbl(params[parts], \(u) {
       if (is.null(u)) 0 else convert(u[side], "mm", valueOnly = TRUE)
     }))
   }
@@ -400,21 +470,27 @@ read_labels <- function(d, layer, draw, layout, panel, to_mm, order) {
         vj <- placed$just[["v"]]
       }
     }
-    x <- c(
-      -hj * w + around(4, grid::convertWidth),
-      (1 - hj) * w - around(2, grid::convertWidth)
-    )[c(1, 2, 2, 1)]
-    y <- c(
-      -vj * h + around(3, grid::convertHeight),
-      (1 - vj) * h - around(1, grid::convertHeight)
-    )[c(1, 1, 2, 2)]
+    # the corners, inside the margin and perhaps the padding
+    corners <- function(...) {
+      x <- c(
+        -hj * w + around(4, grid::convertWidth, ...),
+        (1 - hj) * w - around(2, grid::convertWidth, ...)
+      )[c(1, 2, 2, 1)]
+      y <- c(
+        -vj * h + around(3, grid::convertHeight, ...),
+        (1 - vj) * h - around(1, grid::convertHeight, ...)
+      )[c(1, 1, 2, 2)]
+      cbind(
+        at[1] + x * cos(angle) - y * sin(angle),
+        at[2] + x * sin(angle) + y * cos(angle)
+      )
+    }
     list(
       text = plain_label(r$label),
       at = at,
-      xy = cbind(
-        at[1] + x * cos(angle) - y * sin(angle),
-        at[2] + x * sin(angle) + y * cos(angle)
-      ),
+      xy = corners(),
+      # what the label hides, if anything
+      box = if (is_opaque(r$fill, r$alpha)) corners("label.margin"),
       center = c(r$x, r$y),
       color = r$colour,
       fill = r$fill,
@@ -464,6 +540,16 @@ read_curve_label <- function(g, line, order) {
     overflow = FALSE,
     order = order
   ))
+}
+
+#' The part of a text's box that has ink: not the room for ascenders and
+#' descenders, which most text leaves empty
+#' @param xy the box, from its lower left corner to its upper left
+#' @keywords internal
+#' @noRd
+text_ink <- function(xy) {
+  up <- 0.2 * (xy[c(4, 3), ] - xy[c(1, 2), ])
+  rbind(xy[1:2, ] + up, xy[3:4, ] - up[2:1, ])
 }
 
 # Geometry of outlines and paths (two-column matrices, in mm) ----
@@ -682,17 +768,46 @@ diagram_problems <- function(p) {
     # that ends at the text is connected to it
     near <- purrr::map_dbl(arrows, \(a) gap_to(a, l$at, closed = FALSE))
     own <- if (length(near) > 0 && min(near) < 1) which.min(near) else 0L
+    on <- integer(0)
     for (k in setdiff(seq_along(arrows), own)) {
       a <- arrows[[k]]
       if (
         !any(within_outline(a[c(1, nrow(a)), ], l$xy)) &&
           length_within(a, l$xy) > 0.5
       ) {
+        on <- c(on, k)
         add(
           "text_on_arrow", name, names$arrows[k], where,
           paste0(name, " is on the ", names$arrows[k], ".")
         )
       }
+    }
+    ink <- text_ink(l$xy)
+    for (h in p$heads) {
+      covers <- !is.null(l$box) && l$order > h$order &&
+        shared_area(l$box, h$xy) > 0.1 * outline_area(h$xy)
+      covered <- h$order > l$order &&
+        shared_area(ink, h$xy) > 0.05 * min(outline_area(ink), outline_area(h$xy))
+      if (!covers && !covered) {
+        next
+      }
+      # the arrow that ends nearest the head
+      tip <- colMeans(h$xy)
+      k <- which.min(purrr::map_dbl(arrows, \(a) {
+        min(sqrt(colSums((t(a[c(1, nrow(a)), , drop = FALSE]) - tip)^2)))
+      }))
+      if (k %in% on) {
+        next
+      }
+      on <- c(on, k)
+      add(
+        "text_on_arrow", name, names$arrows[k], where,
+        if (covers) {
+          paste0(name, " covers an arrowhead of the ", names$arrows[k], ".")
+        } else {
+          paste0("An arrowhead of the ", names$arrows[k], " covers ", sub("^Text", "text", name), ".")
+        }
+      )
     }
   }
   for (ij in pairs(length(labels))) {
@@ -703,6 +818,21 @@ diagram_problems <- function(p) {
       add(
         "text_on_text", names$labels[ij[1]], names$labels[ij[2]], p$to_plot(a$at),
         paste0(names$labels[ij[1]], " and ", names$labels[ij[2]], " overlap.")
+      )
+      next
+    }
+    # the box of the one drawn later, on the text of the other
+    late <- if (b$order >= a$order) 2 else 1
+    under <- labels[[ij[3 - late]]]
+    ink <- text_ink(under$xy)
+    box <- labels[[ij[late]]]$box
+    if (!is.null(box) && shared_area(box, ink) > 0.03 * outline_area(ink)) {
+      add(
+        "text_on_text", names$labels[ij[late]], names$labels[ij[3 - late]], p$to_plot(under$at),
+        paste0(
+          "The filled box of ", sub("^Text", "text", names$labels[ij[late]]),
+          " covers part of ", sub("^Text", "text", names$labels[ij[3 - late]]), "."
+        )
       )
     }
   }

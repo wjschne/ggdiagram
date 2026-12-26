@@ -733,3 +733,34 @@ test_that("default labels show each point's own coordinates", {
   )
   expect_identical(label_object(ob_point(numeric(0), numeric(0))), character(0))
 })
+
+test_that("labels of shapes without an outline can be read", {
+  drawn <- function(x) {
+    data <- ggplot2::ggplot_build(ggdiagram() + x)@data
+    unlist(lapply(data, \(d) if ("label" %in% names(d)) d$colour))
+  }
+  triangle <- redefault(ob_polygon, p = ob_point(c(0, 1, 0), c(0, 0, 1)))
+  for (shape in list(ob_rectangle, ob_circle, ob_ngon, triangle)) {
+    none <- redefault(shape, color = NA)
+    expect_equal(drawn(none(label = "A")), "black")
+    expect_equal(drawn(none(label = "A", fill = "#CFE1E9")), "black")
+    expect_equal(drawn(none(label = "A", fill = "navy")), "white")
+  }
+  none <- redefault(ob_rectangle, color = NA, fill = "navy")
+  # a color of its own, a white box, and a place off the shape's middle
+  expect_equal(drawn(none(label = ob_label("A", color = "red"))), "red")
+  expect_equal(drawn(none(label = ob_label("A"))), "black")
+  expect_equal(drawn(none(label = ob_label("A", fill = NA, vjust = 0))), "black")
+  # a pale fill, from its transparency, and a fill changed later
+  expect_equal(drawn(none(label = "A", alpha = 0.1)), "black")
+  later <- none(label = "A")
+  later@fill <- "white"
+  expect_equal(drawn(later), "black")
+  # an outline gives its color, as before
+  expect_equal(drawn(none(label = "A", color = "red")), "red")
+  # several, made at once and bound
+  x <- c(0, 5)
+  expect_equal(drawn(none(x = x, y = 0, label = c("A", "B"), color = c(NA, "red"))), c("white", "red"))
+  two <- bind(c(none(label = "A"), none(x = 5, label = "B", color = "red")))
+  expect_equal(drawn(two), c("white", "red"))
+})

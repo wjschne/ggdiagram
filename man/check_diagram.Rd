@@ -43,12 +43,14 @@ The checks, by the names used in \code{problem} and \code{ignore}:
 \item \code{"overlap"}: two shapes overlap in part, or are in the same place. A
 shape inside a larger one is not a problem.
 \item \code{"hidden"}: a shape or text is covered by a filled shape drawn after it,
-or text cannot be seen because it has no color (a label takes the \code{color}
-of its shape, so \code{color = NA} hides it) or the color of what is behind it.
+or text cannot be seen because it has no color or the color of what is
+behind it.
 \item \code{"text_fit"}: text sticks out of the shape it is in.
 \item \code{"text_on_shape"}: text is partly on a shape that it is not in.
-\item \code{"text_on_text"}: two texts overlap.
-\item \code{"text_on_arrow"}: text is on an arrow or a line that it does not label.
+\item \code{"text_on_text"}: two texts overlap, or the filled box of one covers part
+of the other.
+\item \code{"text_on_arrow"}: text is on an arrow or a line that it does not label, or
+text and an arrowhead (even of the arrow it labels) cover each other.
 \item \code{"arrow_through_shape"}: an arrow or a line crosses a shape that it
 neither starts nor ends at.
 \item \code{"short_arrow"}: an arrow is too short to be drawn.

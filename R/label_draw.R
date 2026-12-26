@@ -344,3 +344,66 @@ textpath_label_names <- function(d) {
   }
   d
 }
+
+#' Color the labels of shapes that have no outline
+#'
+#' A label takes the color of its shape's outline. If there is none
+#' (`color = NA`), a label without a color of its own is black, or white on a
+#' dark fill. This is worked out when the label is drawn, so that it follows a
+#' later change of the fill.
+#' @param d the label's data, with a row for each label
+#' @param x the label
+#' @param shape the shape that it is on
+#' @keywords internal
+#' @noRd
+label_shape_color <- function(d, x, shape) {
+  n <- nrow(d)
+  if (n == 0 || !S7::prop_exists(shape, "color") || !S7::prop_exists(shape, "fill")) {
+    return(d)
+  }
+  each <- \(v) if (length(v) == 0) rep(NA, n) else rep_len(as.vector(v), n)
+  seen <- \(v) vapply(v, is_seen, logical(1), USE.NAMES = FALSE)
+  own <- each(x@color)
+  no_outline <- length(shape@color) > 0 & !seen(each(shape@color))
+  # (binding shapes turns an `NA` color into "transparent")
+  inherits_none <- !seen(own) & (is.na(own) | no_outline)
+  if (!any(inherits_none)) {
+    return(d)
+  }
+  color <- if ("color" %in% names(d)) as.character(d$color) else rep("black", n)
+  color[inherits_none & !seen(color)] <- "black"
+
+  # What is behind the text: its own box, if that is filled, or the shape's
+  # fill, if the text is in the middle of it
+  middle <- \(v) {
+    vapply(each(v), \(j) is.na(j) || near_equal(just_number(j), 0.5), logical(1), USE.NAMES = FALSE)
+  }
+  same <- \(a, b) near_equal(each(a), each(b)) %in% TRUE
+  centered <- middle(x@hjust) & middle(x@vjust) &
+    same(x@center@x, shape@center@x) & same(x@center@y, shape@center@y)
+  box <- if ("fill" %in% names(d)) as.character(d$fill) else rep("white", n)
+  boxed <- seen(box)
+  behind <- ifelse(boxed, box, ifelse(centered, as.character(each(shape@fill)), NA))
+  alpha <- ifelse(boxed, 1, as.numeric(each(shape@alpha)))
+  dark <- inherits_none & no_outline & seen(behind)
+  for (i in which(dark)) {
+    dark[i] <- is_dark(behind[i], alpha[i])
+  }
+  color[dark] <- "white"
+  d$color <- color
+  d
+}
+
+#' Whether white text is easier to read on a color than black text, by the
+#' contrast ratio of the Web Content Accessibility Guidelines
+#' @param alpha the opacity of the color, on a white page
+#' @keywords internal
+#' @noRd
+is_dark <- function(color, alpha = NA) {
+  rgba <- grDevices::col2rgb(color, alpha = TRUE)[, 1] / 255
+  a <- rgba[["alpha"]] * (if (is.na(alpha)) 1 else alpha)
+  v <- rgba[c("red", "green", "blue")] * a + 1 - a
+  v <- ifelse(v <= 0.04045, v / 12.92, ((v + 0.055) / 1.055)^2.4)
+  luminance <- sum(v * c(0.2126, 0.7152, 0.0722))
+  1.05 / (luminance + 0.05) > (luminance + 0.05) / 0.05
+}
