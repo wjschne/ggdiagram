@@ -188,15 +188,15 @@ articles:
       - articles/colors
       - articles/styles
       - articles/equations
-  - title: "AI assistants"
-    navbar: AI assistants
-    contents:
-      - articles/ai-guide
   - title: "Path diagrams"
     navbar: Path diagrams
     contents:
       - articles/causalpaths
       - articles/lavaan-diagrams
+  - title: "AI assistants"
+    navbar: AI assistants
+    contents:
+      - articles/ai-guide
 figures:
   dev: svglite::svglite
   fig.ext: svg
