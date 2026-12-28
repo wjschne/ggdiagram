@@ -19,6 +19,7 @@
 ## New features
 
 * New options change ggdiagram's defaults: the font, font size, line width, point size, and background of `ggdiagram()` plots, the arrowhead and its size, and how `ob_path_diagram()` draws residuals (e.g., `options(ggdiagram.font_family = "serif", ggdiagram.residuals = "lisrel")`). `?ggdiagram_options` lists them all. What is given in the code is used instead of an option, and a value that cannot be used is reported by the option's name. `set_default_arrowhead()` and `set_default_arrowhead_length()` now set the matching option.
+* New `choose_options()` asks about ggdiagram's options one at a time, shows the effect of each change on a sample diagram, and gives the code that sets what you chose. New `diagram_settings()` lists the options, their values, and which differ from the defaults.
 * `ggdiagram()` has a `paper` argument, the color of the background, named as in ggplot2's themes (e.g., `ggdiagram(paper = "#FFF2E8")`).
 * `ob_variance()` has a `width`, the distance between its two ends. Variances with the same `width` have the same size and shape on every object.
 * `ob_path_diagram()` draws moderators (see Breaking changes). The second variable of a product is its moderator, and `moderators = "x"` names another. Moderators go where their arrows cross the fewest paths. The arrows follow their paths when variables are moved, `restyle()` changes them by id (`"y ~ x:w"`) or with the keywords `"moderations"` and `"moderation labels"`, and omitting a moderator's own path (`omit(dg, "y ~ w")`) makes a conceptual diagram.

@@ -96,3 +96,107 @@ test_that("the help page lists every option", {
   rows <- grep("^#' \\| `ggdiagram\\.", readLines(page), value = TRUE)
   expect_equal(sub("^#' \\| `ggdiagram\\.([a-z_]+)`.*", "\\1", rows), names(diagram_options))
 })
+
+# Settings and the guide ----
+
+# choose_options(), with answers given in advance ("" for the rest)
+answer_options <- function(answers, preview = FALSE, env = parent.frame()) {
+  testthat::local_mocked_bindings(
+    read_answer = function(prompt) {
+      answer <- if (length(answers) > 0) answers[[1]] else ""
+      answers <<- answers[-1]
+      answer
+    }
+  )
+  rlang::local_interactive(TRUE)
+  withr::local_pdf(NULL)
+  choose_options(preview = preview)
+}
+
+test_that("diagram_settings() lists the options and what is changed", {
+  s <- diagram_settings()
+  expect_equal(s$option, paste0("ggdiagram.", names(diagram_options)))
+  expect_false(any(s$changed))
+  expect_equal(s$value, s$default)
+  withr::local_options(
+    ggdiagram.font_size = 14,
+    ggdiagram.linewidth = 0.5,
+    ggdiagram.arrowhead = matrix(c(0, 1, 0, 1, 0, -1), 3),
+    ggdiagram.arrowhead_length = grid::unit(3, "mm"),
+    ggdiagram.residuals = residual_style("lisrel", name = "ed")
+  )
+  s <- diagram_settings()
+  # an option set to its default is not changed
+  expect_equal(
+    s$option[s$changed],
+    paste0("ggdiagram.", c("font_size", "arrowhead", "arrowhead_length", "residuals"))
+  )
+  expect_equal(s$value[s$changed], c("14", "(custom)", "grid::unit(3, \"mm\")", "(custom)"))
+})
+
+test_that("the choices of each option can be used, and one is its default", {
+  for (n in names(diagram_options)) {
+    about <- diagram_options[[n]]
+    expect_true(rlang::is_string(about$about))
+    expect_false(is.null(about$choices) && is.null(about$typed))
+    values <- lapply(names(about$choices), eval_option)
+    for (v in values) if (!is.null(v)) expect_true(about$check(v))
+    # each choice is recognized when it is the value
+    codes <- purrr::map_chr(values, \(v) option_code(n, v))
+    expect_equal(codes, names(about$choices) %||% character(0))
+    if (length(values) > 0) expect_true(option_code(n, about$default()) %in% codes)
+  }
+})
+
+test_that("choose_options() gives the code for what is chosen", {
+  answers <- c("2", "zz", "14", "", "", "'ivory'", "2", "", "", "", "lisrel", "4", "n")
+  expect_output(code <- answer_options(answers), "10 of 10")
+  expect_equal(
+    code,
+    paste(
+      "options(",
+      "  ggdiagram.font_family = \"serif\",",
+      "  ggdiagram.font_size = 14,",
+      "  ggdiagram.paper = \"ivory\",",
+      "  ggdiagram.arrowhead = ggarrow::arrow_head_wings(offset = 25),",
+      "  ggdiagram.residuals = \"lisrel\"",
+      ")",
+      sep = "\n"
+    )
+  )
+  # the session is as it was
+  expect_false(any(diagram_settings()$changed))
+  # the code does what it says
+  withr::local_options(ggdiagram.font_family = NULL)
+  withr::with_options(eval(str2lang(sub("^options", "list", code))), {
+    expect_equal(options_code(), code)
+  })
+})
+
+test_that("choose_options() keeps, restores, stops, and sets", {
+  withr::local_options(ggdiagram.font_size = 14, ggdiagram.linewidth = 1)
+  # keep all
+  expect_output(code <- answer_options(character(0)), "at the top of your script")
+  expect_equal(code, "options(\n  ggdiagram.font_size = 14,\n  ggdiagram.linewidth = 1\n)")
+  # the default for one, skip the rest, and use them
+  expect_output(code <- answer_options(c("", "d", "q", "y")), "They are set")
+  expect_equal(code, "options(\n  ggdiagram.linewidth = 1\n)")
+  expect_null(getOption("ggdiagram.font_size"))
+  options(ggdiagram.linewidth = NULL)
+  expect_output(code <- answer_options("q"), "nothing to set")
+  expect_equal(code, "")
+  # a value that has no short code
+  withr::local_options(ggdiagram.residuals = residual_style("lisrel", name = "ed"))
+  expect_output(code <- answer_options("q"), "value of your own")
+  expect_match(code, "^# ggdiagram.residuals")
+})
+
+test_that("choose_options() draws a sample, and needs someone to answer", {
+  skip_on_cran()
+  expect_output(answer_options(c("2", "q", "n"), preview = TRUE), "2 of 10")
+  p <- options_sample()
+  expect_s3_class(p, "ggdiagram_plot")
+  expect_equal(nrow(check_diagram(p)), 0)
+  rlang::local_interactive(FALSE)
+  expect_error(choose_options(), "interactive session")
+})

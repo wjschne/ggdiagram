@@ -153,3 +153,5 @@ options(
 ```
 
 Anything given in the code, such as `ggdiagram(font_family = "sans")`, is used instead. All the options are listed in [`ggdiagram_options`](../reference/ggdiagram_options.html).
+
+To be asked about each option, run `choose_options()` in the console. It shows the effect of each change on a sample diagram, and gives the code to put in your script. `diagram_settings()` lists the options and shows which have been changed.

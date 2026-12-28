@@ -433,6 +433,9 @@ method or a coord finish it once the device is known. When something
 - **Options** (`options.R`) hold the defaults that users can change (CODE-6):
   `diagram_options` lists each with its default and a check, and
   `diagram_option()` reads one, when an object or plot is made.
+  `choose_options()` asks its questions, and `diagram_settings()` makes its
+  list, from the same table, so a new option needs only a row there and one
+  in the help page.
   `set_default_arrowhead()` and `set_default_arrowhead_length()` set theirs.
 - **`the`** (`a_early.R`) holds the package's own state (e.g.,
   `the$arrow_head`, its arrowhead). `.ggd_cache` holds private caches.

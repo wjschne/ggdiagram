@@ -43,6 +43,7 @@ ggdiagram() + ob_circle(label = "A")
 options(old)
 }
 \seealso{
-\code{\link[=ggdiagram]{ggdiagram()}}, \code{\link[=set_default_arrowhead]{set_default_arrowhead()}}, \code{\link[=residual_style]{residual_style()}}, and
+\code{\link[=choose_options]{choose_options()}} to be asked about each option,
+\code{\link[=diagram_settings]{diagram_settings()}} to list their values, \code{\link[=ggdiagram]{ggdiagram()}}, \code{\link[=set_default_arrowhead]{set_default_arrowhead()}}, \code{\link[=residual_style]{residual_style()}}, and
 \code{\link[=redefault]{redefault()}} to make a version of a function with other defaults
 }

@@ -804,7 +804,7 @@ xy <- S7::new_class(
 #' @param linewidth line width (0.5 unless changed)
 #' @param rect_linewidth line width of rectangles
 #' @param theme_function A complete [ggplot2 theme][ggplot2::theme_minimal] function (e.g., [ggplot2::theme_minimal]). Defaults to [ggplot2::theme_void]
-#' @param paper background color, as in ggplot2's themes. `NULL` leaves the background of the theme, which is empty in [ggplot2::theme_void]. The labels of lines take the color of what is behind them.
+#' @param paper background color, as in ggplot2's themes. `NULL` leaves the background of the theme, which is empty in [ggplot2::theme_void]. The labels of lines take the color of what is behind them. As in any ggplot with equal scales, the background covers the diagram, not the strips left beside it in a figure of another shape. [ggplot2::ggsave()] fills those too; with knitr, set the chunk option `dev.args = list(bg = "ivory")`, or choose a figure size that fits.
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> Arguments sent to [ggplot2::theme]
 #' @returns ggplot function
 #' @export

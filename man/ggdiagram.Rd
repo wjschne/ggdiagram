@@ -30,7 +30,7 @@ and background color, its default can be changed with an option (see
 
 \item{theme_function}{A complete \link[ggplot2:theme_minimal]{ggplot2 theme} function (e.g., \link[ggplot2:theme_minimal]{ggplot2::theme_minimal}). Defaults to \link[ggplot2:theme_void]{ggplot2::theme_void}}
 
-\item{paper}{background color, as in ggplot2's themes. \code{NULL} leaves the background of the theme, which is empty in \link[ggplot2:theme_void]{ggplot2::theme_void}. The labels of lines take the color of what is behind them.}
+\item{paper}{background color, as in ggplot2's themes. \code{NULL} leaves the background of the theme, which is empty in \link[ggplot2:theme_void]{ggplot2::theme_void}. The labels of lines take the color of what is behind them. As in any ggplot with equal scales, the background covers the diagram, not the strips left beside it in a figure of another shape. \code{\link[ggplot2:ggsave]{ggplot2::ggsave()}} fills those too; with knitr, set the chunk option \code{dev.args = list(bg = "ivory")}, or choose a figure size that fits.}
 
 \item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> Arguments sent to \link[ggplot2:theme]{ggplot2::theme}}
 }

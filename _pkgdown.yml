@@ -149,6 +149,8 @@ reference:
       - ggdiagram
       - check_diagram
       - ggdiagram_options
+      - choose_options
+      - diagram_settings
       - label_room
       - category_at
       - as.geom
