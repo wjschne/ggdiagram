@@ -295,6 +295,14 @@ predict an observed variable, or if a higher-order latent variable is in
 the way. With `direction = "left"`, causes are on the left and
 indicators on the right.
 
+The general factor of a bifactor model is across from the group factors,
+on the other side of the indicators, so that their loadings do not
+cross. A general factor loads on every indicator of all the other latent
+variables, of which there are at least two, and has no regressions or
+covariances. Covariances fixed at 0 (e.g., with `orthogonal = TRUE` in
+lavaan) are not drawn in these models. With `direction = "down"`, the
+general factor is on top.
+
 In a model with feedback loops (a nonrecursive model, such as `y1 ~ y2`
 with `y2 ~ y1`), the variables of a loop share a layer. Two paths
 between the same two variables are drawn side by side.

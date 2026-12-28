@@ -64,6 +64,12 @@
   center, and arrowheads could collide between neighboring indicators.
 - In
   [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
+  the general factor of a bifactor model is across from the group
+  factors, on the other side of the indicators. Before, it was beside
+  them, so its loadings crossed theirs. The indicators are in the order
+  of their group factors, and covariances fixed at 0 are not drawn.
+- In
+  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
   observed causes of latent variables (e.g., in a MIMIC model, or
   predictors of growth factors) are in a layer of their own, across from
   the indicators and centered over their outcomes. Before, they were in
