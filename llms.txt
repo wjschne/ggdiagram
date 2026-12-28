@@ -364,6 +364,9 @@ Functions for plotting
   : ggdiagram function
 - [`check_diagram()`](https://wjschne.github.io/ggdiagram/reference/check_diagram.md)
   : List the problems in a drawn diagram
+- [`ggdiagram_options`](https://wjschne.github.io/ggdiagram/reference/ggdiagram_options.md)
+  [`ggdiagram-options`](https://wjschne.github.io/ggdiagram/reference/ggdiagram_options.md)
+  : Options of ggdiagram
 - [`label_room()`](https://wjschne.github.io/ggdiagram/reference/label_room.md)
   : Make room for labels in a plot
 - [`category_at()`](https://wjschne.github.io/ggdiagram/reference/category_at.md)

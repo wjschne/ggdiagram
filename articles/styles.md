@@ -156,3 +156,24 @@ with swept-back wings.](styles_files/figure-html/fig-arrowhead-1.png)
 
 Figure 4: The default arrowhead (left) and one set with
 set_default_arrowhead() (right)
+
+## Changing other defaults
+
+Options change other defaults, such as the font, line width, and
+background of
+[`ggdiagram()`](https://wjschne.github.io/ggdiagram/reference/ggdiagram.md)
+plots, and how path diagrams draw residuals. Set them at the top of a
+script, so that anyone who runs it gets the same diagrams:
+
+``` r
+
+options(
+  ggdiagram.font_family = "serif",
+  ggdiagram.paper = "#FFF2E8",
+  ggdiagram.residuals = "lisrel"
+)
+```
+
+Anything given in the code, such as `ggdiagram(font_family = "sans")`,
+is used instead. All the options are listed in
+[`ggdiagram_options`](https://wjschne.github.io/ggdiagram/reference/ggdiagram_options.md).

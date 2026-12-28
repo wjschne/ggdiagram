@@ -116,6 +116,24 @@
 
 ### New features
 
+- New options change ggdiagram’s defaults: the font, font size, line
+  width, point size, and background of
+  [`ggdiagram()`](https://wjschne.github.io/ggdiagram/reference/ggdiagram.md)
+  plots, the arrowhead and its size, and how
+  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
+  draws residuals (e.g.,
+  `options(ggdiagram.font_family = "serif", ggdiagram.residuals = "lisrel")`).
+  [`?ggdiagram_options`](https://wjschne.github.io/ggdiagram/reference/ggdiagram_options.md)
+  lists them all. What is given in the code is used instead of an
+  option, and a value that cannot be used is reported by the option’s
+  name.
+  [`set_default_arrowhead()`](https://wjschne.github.io/ggdiagram/reference/arrowhead.md)
+  and
+  [`set_default_arrowhead_length()`](https://wjschne.github.io/ggdiagram/reference/arrowhead_length.md)
+  now set the matching option.
+- [`ggdiagram()`](https://wjschne.github.io/ggdiagram/reference/ggdiagram.md)
+  has a `paper` argument, the color of the background, named as in
+  ggplot2’s themes (e.g., `ggdiagram(paper = "#FFF2E8")`).
 - [`ob_variance()`](https://wjschne.github.io/ggdiagram/reference/ob_variance.md)
   has a `width`, the distance between its two ends. Variances with the
   same `width` have the same size and shape on every object.

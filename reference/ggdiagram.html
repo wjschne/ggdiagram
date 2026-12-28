@@ -76,12 +76,13 @@ whatever is added to it without its own.</p>
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">ggdiagram</span><span class="op">(</span></span>
-<span>  font_family <span class="op">=</span> <span class="st">"sans"</span>,</span>
-<span>  font_size <span class="op">=</span> <span class="fl">11</span>,</span>
-<span>  linewidth <span class="op">=</span> <span class="fl">0.5</span>,</span>
-<span>  point_size <span class="op">=</span> <span class="fl">1.5</span>,</span>
+<span>  font_family <span class="op">=</span> <span class="fu">diagram_option</span><span class="op">(</span><span class="st">"font_family"</span><span class="op">)</span>,</span>
+<span>  font_size <span class="op">=</span> <span class="fu">diagram_option</span><span class="op">(</span><span class="st">"font_size"</span><span class="op">)</span>,</span>
+<span>  linewidth <span class="op">=</span> <span class="fu">diagram_option</span><span class="op">(</span><span class="st">"linewidth"</span><span class="op">)</span>,</span>
+<span>  point_size <span class="op">=</span> <span class="fu">diagram_option</span><span class="op">(</span><span class="st">"point_size"</span><span class="op">)</span>,</span>
 <span>  rect_linewidth <span class="op">=</span> <span class="va">linewidth</span>,</span>
 <span>  theme_function <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="va"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_void</a></span>,</span>
+<span>  paper <span class="op">=</span> <span class="fu">diagram_option</span><span class="op">(</span><span class="st">"paper"</span><span class="op">)</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -91,19 +92,21 @@ whatever is added to it without its own.</p>
 
 
 <dl><dt id="arg-font-family">font_family<a class="anchor" aria-label="anchor" href="#arg-font-family"></a></dt>
-<dd><p>font family</p></dd>
+<dd><p>font family. Like the font size, line width, point size,
+and background color, its default can be changed with an option (see
+<a href="ggdiagram_options.html">ggdiagram_options</a>). It is <code>"sans"</code> unless changed.</p></dd>
 
 
 <dt id="arg-font-size">font_size<a class="anchor" aria-label="anchor" href="#arg-font-size"></a></dt>
-<dd><p>font size in points</p></dd>
+<dd><p>font size in points (11 unless changed)</p></dd>
 
 
 <dt id="arg-linewidth">linewidth<a class="anchor" aria-label="anchor" href="#arg-linewidth"></a></dt>
-<dd><p>line width</p></dd>
+<dd><p>line width (0.5 unless changed)</p></dd>
 
 
 <dt id="arg-point-size">point_size<a class="anchor" aria-label="anchor" href="#arg-point-size"></a></dt>
-<dd><p>point size</p></dd>
+<dd><p>point size (1.5 unless changed)</p></dd>
 
 
 <dt id="arg-rect-linewidth">rect_linewidth<a class="anchor" aria-label="anchor" href="#arg-rect-linewidth"></a></dt>
@@ -112,6 +115,10 @@ whatever is added to it without its own.</p>
 
 <dt id="arg-theme-function">theme_function<a class="anchor" aria-label="anchor" href="#arg-theme-function"></a></dt>
 <dd><p>A complete <a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">ggplot2 theme</a> function (e.g., <a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">ggplot2::theme_minimal</a>). Defaults to <a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">ggplot2::theme_void</a></p></dd>
+
+
+<dt id="arg-paper">paper<a class="anchor" aria-label="anchor" href="#arg-paper"></a></dt>
+<dd><p>background color, as in ggplot2's themes. <code>NULL</code> leaves the background of the theme, which is empty in <a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">ggplot2::theme_void</a>. The labels of lines take the color of what is behind them.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>

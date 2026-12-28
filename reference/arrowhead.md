@@ -2,7 +2,9 @@
 
 The arrowhead function returns the default arrowhead. The
 set_default_arrowhead function will change the default arrowhead in the
-current R session. For details about making arrowheads, see the
+current R session, by setting the option `ggdiagram.arrowhead` (see
+[ggdiagram_options](https://wjschne.github.io/ggdiagram/reference/ggdiagram_options.md)).
+For details about making arrowheads, see the
 [ggarrow](https://teunbrand.github.io/ggarrow/articles/customisation.html)
 and [arrowheadr](https://wjschne.github.io/arrowheadr/) packages.
 

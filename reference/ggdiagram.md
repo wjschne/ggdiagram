@@ -7,12 +7,13 @@ whatever is added to it without its own.
 
 ``` r
 ggdiagram(
-  font_family = "sans",
-  font_size = 11,
-  linewidth = 0.5,
-  point_size = 1.5,
+  font_family = diagram_option("font_family"),
+  font_size = diagram_option("font_size"),
+  linewidth = diagram_option("linewidth"),
+  point_size = diagram_option("point_size"),
   rect_linewidth = linewidth,
   theme_function = ggplot2::theme_void,
+  paper = diagram_option("paper"),
   ...
 )
 ```
@@ -21,19 +22,22 @@ ggdiagram(
 
 - font_family:
 
-  font family
+  font family. Like the font size, line width, point size, and
+  background color, its default can be changed with an option (see
+  [ggdiagram_options](https://wjschne.github.io/ggdiagram/reference/ggdiagram_options.md)).
+  It is `"sans"` unless changed.
 
 - font_size:
 
-  font size in points
+  font size in points (11 unless changed)
 
 - linewidth:
 
-  line width
+  line width (0.5 unless changed)
 
 - point_size:
 
-  point size
+  point size (1.5 unless changed)
 
 - rect_linewidth:
 
@@ -47,6 +51,13 @@ ggdiagram(
   [ggplot2::theme_minimal](https://ggplot2.tidyverse.org/reference/ggtheme.html)).
   Defaults to
   [ggplot2::theme_void](https://ggplot2.tidyverse.org/reference/ggtheme.html)
+
+- paper:
+
+  background color, as in ggplot2's themes. `NULL` leaves the background
+  of the theme, which is empty in
+  [ggplot2::theme_void](https://ggplot2.tidyverse.org/reference/ggtheme.html).
+  The labels of lines take the color of what is behind them.
 
 - ...:
 

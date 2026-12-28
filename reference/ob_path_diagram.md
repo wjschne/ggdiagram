@@ -95,6 +95,8 @@ ob_path_diagram(
   a notation: `"ram"`, `"lisrel"`, or `"amos"`. The names, numbers, and
   other details of a style are set with
   [`residual_style()`](https://wjschne.github.io/ggdiagram/reference/residual_style.md).
+  The option `ggdiagram.residuals` changes the default (see
+  [ggdiagram_options](https://wjschne.github.io/ggdiagram/reference/ggdiagram_options.md)).
 
 - intercepts:
 

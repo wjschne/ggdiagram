@@ -2,7 +2,9 @@
 
 `arrowhead_length()` returns the size that arrows are drawn with when
 `arrowhead_length` is not given (as an argument or in a style), and
-`set_default_arrowhead_length()` changes it for the current R session.
+`set_default_arrowhead_length()` changes it for the current R session,
+by setting the option `ggdiagram.arrowhead_length` (see
+[ggdiagram_options](https://wjschne.github.io/ggdiagram/reference/ggdiagram_options.md)).
 It is 7 unless changed. Objects keep the size they were made with, so
 set it before making them. Smaller arrowheads fit tight curves, such as
 the loops of small variances, better.
