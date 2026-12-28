@@ -45,11 +45,14 @@ test_that("structural paths among latent variables order a row", {
   expect_equal(row$id, c("ind60", "dem60", "dem65"))
   expect_equal(unique(row$y), 3.5)
   # observed variables that are not indicators join the factors' layer,
-  # beside their neighbors
+  # beside their neighbors, with room for a path between them
   y <- lay("F =~ a + b\ny ~ F")
   expect_equal(y$rank[y$id == "y"], 2L)
   expect_equal(y$id[y$rank == 2], c("F", "y"))
-  expect_equal(diff(y$x[y$rank == 2]), 2.75)
+  expect_equal(
+    diff(y$x[y$rank == 2]),
+    path_latent_half + path_observed_half + path_joined_sep
+  )
 })
 
 # layout: order and spacing ----
@@ -2805,4 +2808,49 @@ test_that("names too wide for their nodes are wrapped", {
   skip_on_cran()
   problems <- check_diagram(ggdiagram(font_size = 11) + ob_path_diagram(m), 7, 5.6)
   expect_equal(nrow(problems), 0)
+})
+
+test_that("neighbors in a row have room for a path between them", {
+  gap <- function(dg, a, b) {
+    box <- \(v) (if (v %in% dg@latent@id) dg@latent[v] else dg@observed[v])@bounding_box
+    box(b)@west@x - box(a)@east@x
+  }
+  m <- "F =~ y1 + y2 + y3 + y4\nm ~ x\nF ~ m"
+  dg <- ob_path_diagram(m)
+  expect_gte(gap(dg, "x", "m"), 1.89)
+  expect_gte(gap(dg, "m", "F"), 1.89)
+
+  # the latent variables stay over their indicators
+  dg <- ob_path_diagram("X =~ a + b + c\nY =~ d + e + f\nY ~ X\nz ~ Y")
+  x <- \(v) dg@layout$x[match(v, dg@layout$id)]
+  expect_equal(x(c("X", "Y")), x(c("b", "e")))
+  expect_gte(gap(dg, "Y", "z"), 1.89)
+  # with two indicators each, too
+  dg <- ob_path_diagram("X =~ a + b\nY =~ d + e\nY ~ X")
+  centers <- c(mean(x(c("a", "b"))), mean(x(c("d", "e"))))
+  expect_equal(x(c("X", "Y")), centers)
+})
+
+test_that("observed causes of latent variables have a layer of their own", {
+  place_of <- \(dg, v, column) dg@layout[[column]][match(v, dg@layout$id)]
+  dg <- ob_path_diagram("F =~ y1 + y2 + y3\nF ~ x1 + x2 + x3")
+  expect_equal(place_of(dg, c("y1", "F", "x1", "x3"), "rank"), c(1, 2, 3, 3))
+  # centered over what they cause
+  expect_equal(mean(place_of(dg, c("x1", "x2", "x3"), "x")), place_of(dg, "F", "x"))
+  # causes on the left, and indicators on the right
+  dg <- ob_path_diagram("F =~ y1 + y2 + y3\nF ~ x1 + x2 + x3", direction = "left")
+  expect_true(all(diff(place_of(dg, c("x1", "F", "y1"), "x")) > 0))
+
+  # in the order of their outcomes, so that paths do not cross
+  dg <- ob_path_diagram("X =~ a1 + a2 + a3\nY =~ b1 + b2 + b3\nY ~ X + z + w\nX ~ w")
+  expect_lt(place_of(dg, "w", "x"), place_of(dg, "z", "x"))
+  expect_equal(place_of(dg, "z", "x"), place_of(dg, "Y", "x"))
+
+  # in the row of the latent variables if one predicts an observed variable,
+  # or if a higher-order latent variable would be in the way
+  dg <- ob_path_diagram("F =~ y1 + y2 + y3\nm ~ x\nF ~ m + x")
+  expect_equal(place_of(dg, c("x", "m", "F"), "rank"), c(2, 2, 2))
+  higher <- "a =~ a1 + a2\nb =~ b1 + b2\ng =~ a + b"
+  expect_equal(place_of(ob_path_diagram(paste0(higher, "\na ~ x")), "x", "rank"), 2)
+  expect_equal(place_of(ob_path_diagram(paste0(higher, "\ng ~ x")), "x", "rank"), 4)
 })

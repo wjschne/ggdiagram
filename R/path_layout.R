@@ -1,11 +1,18 @@
 # Layout ----
 
+# The least distance between the edges of neighbors in a layer that a path
+# joins, about that of default latent variables with two indicators each, so
+# that those stay over their indicators
+path_joined_sep <- 1.9
+
 #' Positions of the variables of a lavaan model in a path diagram
 #'
 #' Variables are placed in layers (ranks). In a model with latent variables,
 #' the layers follow the measurement model: indicators form the first layer,
 #' each latent variable is one layer beyond its indicators, and observed
 #' variables that are not indicators join the first-order latent variables.
+#' Those that only predict latent variables of the last layer are one layer
+#' beyond it, so that causes and indicators are on opposite sides.
 #' Regressions do not add layers; they order each layer, predictors before
 #' outcomes (by the longest path), so a structural model reads along a row.
 #' In a model without latent variables, variables with no predictors form
@@ -15,9 +22,9 @@
 #' Within the first layer, each latent variable's indicators are kept
 #' together, in the order of their latent variables. Each later variable is
 #' centered over its anchors: a latent variable over its primary indicators
-#' (those that load most on it), other variables over their placed
-#' predictors, or else beside their neighbors in the layer. Variables that
-#' would overlap are spread apart.
+#' (those that load most on it), causes in the last layer over their outcomes,
+#' other variables over their placed predictors, or else beside their neighbors
+#' in the layer. Variables that would overlap are spread apart.
 #' @param model character, lavaan fit object, or lavaan parameter table
 #' @param direction direction from the first layer to the last: `"up"`,
 #'   `"right"`, `"down"`, or `"left"`. The default is `"up"` for models with
@@ -95,8 +102,19 @@ path_layout <- function(
     rnk <- node_ranks(vars, loadings, loops = FALSE, call = call)
     indicators <- unique(loadings$from)
     rnk[!(vars %in% c(latents, indicators))] <- 2L
+    # observed causes of the last latent variables are beyond them, across from
+    # the indicators. Beyond latent variables with a later layer, their paths
+    # would go through it.
+    causes <- setdiff(regressions$from, c(regressions$to, latents, indicators))
+    beyond <- vapply(causes, \(v) {
+      outcomes <- regressions$to[regressions$from == v]
+      all(outcomes %in% latents) && all(rnk[match(outcomes, vars)] == max(rnk))
+    }, logical(1))
+    causes <- causes[beyond]
+    rnk[vars %in% causes] <- max(rnk) + 1L
   } else {
     rnk <- sr
+    causes <- character(0)
   }
   # a feedback loop with nothing before or after it is the only layer: a row
   # by default
@@ -139,17 +157,21 @@ path_layout <- function(
     }
     if (is.null(node_sep)) max(s, widest + path_min_sep) else widest + node_sep
   }
-  # neighbors joined by a path of a feedback loop are as far apart as layers
-  # are, so that there is room for the path and its label
-  loop_gap <- function(layer, gaps) {
+  # neighbors joined by a path have room for it and its label. Those of a
+  # feedback loop, with paths both ways, are as far apart as layers are.
+  joined_gap <- function(layer, gaps) {
     for (i in seq_along(gaps)) {
       pair <- layer[i + 0:1]
-      if (loop[[pair[1]]] == loop[[pair[2]]] &&
-        any(regressions$from %in% pair & regressions$to %in% pair)) {
+      if (any(regressions$from %in% pair & regressions$to %in% pair)) {
         half <- along[pair] / 2
         missing <- is.na(half)
         half[missing] <- (default_half[match(pair, vars)])[missing]
-        gaps[i] <- max(gaps[i], sum(half) + (layer_sep %||% diagram_option("layer_sep")))
+        sep <- if (loop[[pair[1]]] == loop[[pair[2]]]) {
+          layer_sep %||% diagram_option("layer_sep")
+        } else {
+          path_joined_sep
+        }
+        gaps[i] <- max(gaps[i], sum(half) + sep)
       }
     }
     gaps
@@ -182,6 +204,9 @@ path_layout <- function(
       if (length(a) > 0) {
         return(a)
       }
+    }
+    if (v %in% causes) {
+      return(edges$to[edges$from == v])
     }
     edges$from[edges$to == v]
   })
@@ -258,7 +283,7 @@ path_layout <- function(
     }
     if (is.null(node_sep)) max(fitted, roomy_spacing) else fitted + (roomy_spacing - node_spacing)
   }
-  u[first] <- cumsum(c(0, loop_gap(first, label_gap(first, base_spacing(first, node_spacing)))))
+  u[first] <- cumsum(c(0, joined_gap(first, label_gap(first, base_spacing(first, node_spacing)))))
   last_rank <- max(rnk)
   for (r in sort(unique(rnk[rnk > 1]))) {
     layer <- vars[rnk == r]
@@ -269,19 +294,19 @@ path_layout <- function(
       if (length(a) == 0) NA_real_ else mean(u[a])
     }, numeric(1))
     # variables with no placed anchors go beside their neighbors in reading
-    # order
-    step <- fit_layer(layer, node_spacing)
+    # order, far enough that those with anchors keep their places
+    step <- joined_gap(layer, rep(fit_layer(layer, node_spacing), length(layer) - 1))
     if (all(is.na(wanted))) {
-      wanted <- (seq_along(wanted) - 1) * step
+      wanted <- cumsum(c(0, step))
     }
     for (i in seq_along(wanted)[-1]) {
       if (is.na(wanted[i]) && !is.na(wanted[i - 1])) {
-        wanted[i] <- wanted[i - 1] + step
+        wanted[i] <- wanted[i - 1] + step[i - 1]
       }
     }
     for (i in rev(seq_along(wanted))[-1]) {
       if (is.na(wanted[i]) && !is.na(wanted[i + 1])) {
-        wanted[i] <- wanted[i + 1] - step
+        wanted[i] <- wanted[i + 1] - step[i]
       }
     }
     # in a middle layer, the variances of the variables between its ends go
@@ -301,7 +326,7 @@ path_layout <- function(
       wanted[match(best, layer)] <- sort(wanted[k])
     }
     o <- order(wanted)
-    gaps <- loop_gap(layer[o], label_gap(layer[o], base_spacing(layer, node_spacing, extra)))
+    gaps <- joined_gap(layer[o], label_gap(layer[o], base_spacing(layer, node_spacing, extra)))
     u[layer] <- path_spread(wanted, gaps)
   }
 

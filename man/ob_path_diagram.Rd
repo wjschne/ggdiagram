@@ -211,6 +211,12 @@ variables, the layers run from the variables with no predictors to the
 last outcome. Each latent variable is centered over the indicators that
 load on it most, and each indicator group stays together.
 
+Observed causes of latent variables (e.g., in a MIMIC model) are one layer
+beyond them, across from the indicators, and centered over their outcomes.
+They share the latent variables' row instead if they also predict an observed
+variable, or if a higher-order latent variable is in the way. With
+\code{direction = "left"}, causes are on the left and indicators on the right.
+
 In a model with feedback loops (a nonrecursive model, such as \code{y1 ~ y2}
 with \code{y2 ~ y1}), the variables of a loop share a layer. Two paths between
 the same two variables are drawn side by side.
