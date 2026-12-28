@@ -519,6 +519,12 @@
 
 - In
   [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
+  growth factors are in order of the power of time (intercept, slope,
+  acceleration), and waves are in order. Before, their places depended
+  on the sizes of the loadings, so the acceleration could be between the
+  intercept and slope, and waves could be out of order.
+- In
+  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
   observed variables in the same row as latent variables (e.g., an
   observed mediator between them) have room for the path to a neighbor,
   and its label. Before, there was little.
