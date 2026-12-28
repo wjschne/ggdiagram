@@ -424,6 +424,8 @@ shade_layer <- function(layer, shade = NULL, pattern = NULL, shadow = NULL) {
       out
     }
   )
+  # for check_diagram(), which cannot tell what color is behind text on it
+  layer$ggdiagram_many_colors <- !is.null(shade) || !is.null(pattern)
   layer
 }
 

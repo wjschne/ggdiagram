@@ -117,7 +117,7 @@ A path diagram is both a statement of a model and a display of its results. The 
 - `ob_variance()`, `ob_covariance()`, `connect()`, and their labels take the color of a shape's outline as it is drawn, or its fill if it has no outline (PATH-17).
 - `ob_path_diagram()` writes standardized estimates without the leading zero, and exact values as `0` and `1` (PATH-18).
 - `connect()` and `ob_covariance()` choose solid colors and gradients by the rules in DRAW-25. `ob_path_diagram()` keeps its arrows black unless they are restyled.
-- `check_diagram()` reports arrows through shapes, overlaps, text that does not fit, and text with the color of what is behind it (DRAW-9, DRAW-10).
+- `check_diagram()` reports arrows through shapes, overlaps, text that does not fit, and text that is hard to read on what is behind it, with a contrast under 3 to 1 (DRAW-9, DRAW-10, DRAW-18).
 
 **Does not yet**
 
@@ -127,7 +127,7 @@ A path diagram is both a statement of a model and a display of its results. The 
 | There is no diagram of a model at chosen values of a moderator | PATH-5 | Idea 16, on the roadmap as an alternative. The arrow to an arrow stays the default (decided 2026-12-25) |
 | `ob_path_diagram()` leaves out some variances and covariances (e.g., of moderators) without a message | PATH-7 | A function that writes a sentence for the figure's note |
 | The roadmap has keywords for paths by significance | DRAW-5, PATH-3 | Intervals come first. The keywords are a convenience at most |
-| `check_diagram()` does not warn about text that is too small, low contrast, or color as the only difference | DRAW-7, DRAW-10 | New checks. Small text and low contrast are the easiest to measure |
+| `check_diagram()` does not warn about text that is too small, or color as the only difference | DRAW-7, DRAW-10 | New checks. Small text is the easier to measure |
 | `check_diagram()` does not count the arrows that cross | DRAW-12 | Report the number as information, not as a problem, because some models cannot avoid crossings |
 | `connect()` leaves no gap by default, so a diagram made by hand with `connect()` and `ob_covariance()` has two different gaps | DRAW-13 | Set `resect` in the examples that combine them, or change the default, which would alter existing plots |
 | `check_diagram()` does not report arrowheads that touch, which can happen in diagrams made by hand | DRAW-14 | A new check |

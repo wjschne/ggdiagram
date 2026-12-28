@@ -54,6 +54,48 @@ test_that("text that cannot be seen is found", {
   expect_equal(nrow(problems(box(label = seen, color = NA, fill = "gray90"), d)), 0)
 })
 
+test_that("text that is hard to read is found", {
+  skip_on_cran()
+  own <- \(text, ...) box(label = ob_label("text", color = text, fill = NA), ...)
+  # on the page, on a shape, and in a box
+  r <- problems(own("gold"), d)
+  expect_equal(r$problem, "low_contrast")
+  expect_match(r$message, "contrast 1.4 to 1; 4.5 or more is better")
+  expect_equal(nrow(problems(own("gold", fill = "navy"), d)), 0)
+  expect_equal(problems(own("gray30", fill = "navy"), d)$problem, "low_contrast")
+  boxed <- \(fill) box(label = ob_label("text", color = "gold", fill = fill), fill = "navy")
+  expect_equal(problems(boxed("white"), d)$problem, "low_contrast")
+  expect_equal(nrow(problems(boxed("black"), d)), 0)
+  # colors a little under 4.5 to 1 are left to the user
+  expect_equal(nrow(problems(own("#AD7422"), d)), 0)
+  # the page and what is seen through a shape
+  dark <- ggplot2::theme(plot.background = ggplot2::element_rect(fill = "black"))
+  expect_equal(nrow(check_diagram(ggdiagram() + dark + own("gold", color = "white"))), 0)
+  expect_equal(check_diagram(ggdiagram() + dark + own("gray20", color = "white"))$problem, "low_contrast")
+  expect_equal(problems(own("white"), d)$problem, "hidden")
+  expect_equal(problems(own("white", fill = "navy", alpha = 0.1), d)$problem, "low_contrast")
+  # pale text, and text along a curve
+  expect_equal(problems(box(label = ob_label("text", color = "#00000030", fill = NA)), d)$problem, "low_contrast")
+  curve <- \(color) ob_bezier(
+    ob_point(c(0, 3, 6), c(3, 6, 3)), label = ob_label("text", color = color), color = "black"
+  )
+  expect_equal(problems(curve("gold"), d)$problem, "low_contrast")
+  expect_equal(nrow(problems(curve("black"), d)), 0)
+  # labels that take the color of their line are readable
+  line <- ob_segment(ob_point(0, 3), ob_point(6, 3), color = "gold", label = "text")
+  expect_equal(nrow(problems(line, d)), 0)
+  # what is behind the text has more than one color, or is not read
+  expect_equal(nrow(problems(own("gray60", fill = "gray60", shade = shade_linear(c("white", "black"))), d)), 0)
+  tile <- ggplot2::annotate("rect", xmin = -9, xmax = 9, ymin = -9, ymax = 9, fill = "navy")
+  expect_equal(nrow(problems(tile, own("gold"), d)), 0)
+  gradient <- ggplot2::annotate(
+    "polygon", x = c(-2, 2, 2, -2), y = c(-2, -2, 2, 2),
+    fill = list(grid::linearGradient(c("navy", "black")))
+  )
+  expect_equal(nrow(problems(gradient, ob_label("text", color = "gold", fill = NA), d)), 0)
+  expect_equal(nrow(check_diagram(ggdiagram() + own("gold") + d, ignore = "low_contrast")), 0)
+})
+
 test_that("shapes past the edge are found", {
   skip_on_cran()
   p <- suppressMessages(ggdiagram() + a + d + ggplot2::coord_equal(xlim = c(0, 8)))

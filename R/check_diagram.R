@@ -18,6 +18,11 @@
 #' * `"hidden"`: a shape or text is covered by a filled shape drawn after it,
 #'   or text cannot be seen because it has no color or the color of what is
 #'   behind it.
+#' * `"low_contrast"`: text is hard to read on what is behind it, because the
+#'   contrast of their colors is under 3 to 1. What is behind the text is its
+#'   box, the shapes that it is on, or the background of the plot's theme. For
+#'   text that is not large, 4.5 to 1 or more is better (level AA of the Web
+#'   Content Accessibility Guidelines).
 #' * `"text_fit"`: text sticks out of the shape it is in.
 #' * `"text_on_shape"`: text is partly on a shape that it is not in.
 #' * `"text_on_text"`: two texts overlap, or the filled box of one covers part
@@ -95,9 +100,13 @@ check_diagram <- function(
 }
 
 diagram_checks <- c(
-  "overlap", "hidden", "text_fit", "text_on_shape", "text_on_text",
+  "overlap", "hidden", "low_contrast", "text_fit", "text_on_shape", "text_on_text",
   "text_on_arrow", "arrow_through_shape", "short_arrow", "off_figure"
 )
+
+# The least contrast of text and what is behind it that is not reported. Colors
+# just under `readable_contrast` are common, and the user has chosen them.
+checked_contrast <- 3
 
 #' @keywords internal
 #' @noRd
@@ -232,10 +241,15 @@ read_panel <- function(built, panel, figure) {
 
   shapes <- arrows <- labels <- heads <- list()
   short <- list()
+  # the layers whose colors are not read, which may be behind text
+  unread <- integer(0)
   for (k in seq_along(built@data)) {
     d <- built@data[[k]]
     layer <- built@plot@layers[[k]]
     if (nrow(d) == 0 || !all(c("x", "y") %in% names(d))) {
+      if (nrow(d) > 0 && layer_may_fill(d, layer)) {
+        unread <- c(unread, k)
+      }
       next
     }
     d <- d[as.integer(d$PANEL) == panel, , drop = FALSE]
@@ -276,25 +290,39 @@ read_panel <- function(built, panel, figure) {
       }
     } else if ("GeomRichText" %in% kind) {
       labels <- c(labels, read_labels(d, layer, draw, layout, panel, to_mm, order = k))
-    } else if (
-      any(c("GeomCircle", "GeomPolygon", "GeomShape") %in% kind) &&
-        !isTRUE(layer$ggdiagram_node_part)
-    ) {
+    } else if (any(c("GeomCircle", "GeomPolygon", "GeomShape") %in% kind)) {
       for (g in split(d, d$group)) {
+        # more than one color: a `shade`, a `pattern`, or a fill from grid
+        # (e.g., grid::radialGradient())
+        from_grid <- is.list(g$fill)
+        filling <- from_grid || isTRUE(layer$ggdiagram_many_colors)
+        if (from_grid) {
+          g$fill <- NA_character_
+        }
         shapes[[length(shapes) + 1]] <- list(
           xy = to_mm(g$x, g$y),
           center = c(mean(range(g$x)), mean(range(g$y))),
-          seen = is_seen(g$fill[1]) || is_seen(g$colour[1]) ||
-            any(c("shade", "pattern") %in% names(layer$geom_params)),
+          seen = is_seen(g$fill[1]) || is_seen(g$colour[1]) || filling,
           opaque = is_opaque(g$fill[1], g$alpha[1]),
-          fill = g$fill[1],
+          # with its opacity, and `NULL` if it has more than one color
+          fill = if (!filling) color_drawn(g$fill[1], g$alpha[1]),
+          part = isTRUE(layer$ggdiagram_node_part),
           on_path = isTRUE(layer$ggdiagram_on_path),
           order = k
         )
       }
+    } else if (layer_may_fill(d, layer)) {
+      unread <- c(unread, k)
     }
   }
   shapes <- purrr::keep(shapes, \(s) s$seen && nrow(s$xy) > 2 && outline_area(s$xy) > 0)
+  page <- page_color(ggplot2::complete_theme(built@plot@theme))
+  labels <- purrr::map(labels, \(l) {
+    l$behind <- color_behind(l, shapes, unread, page)
+    l
+  })
+  # the parts of a node are not shapes of their own
+  shapes <- purrr::discard(shapes, "part")
   # back from mm to the plot's units, by the panel's corners
   origin <- to_mm(c(0, 1), c(0, 1))
   list(
@@ -306,6 +334,48 @@ read_panel <- function(built, panel, figure) {
     edges = edges,
     to_plot = \(at) unname((at - origin[1, ]) / (origin[2, ] - origin[1, ]))
   )
+}
+
+#' Might a layer that is not read fill an area with color?
+#' @keywords internal
+#' @noRd
+layer_may_fill <- function(d, layer) {
+  inherits(layer$geom, c("GeomRaster", "GeomRasterAnn", "GeomCustomAnn")) ||
+    ("fill" %in% names(d) && is.list(d$fill)) ||
+    ("fill" %in% names(d) && any(purrr::map_lgl(unique(as.character(d$fill)), is_seen)))
+}
+
+#' A color as it is drawn, with its opacity
+#' @param alpha the `alpha` of the layer's data, which takes the place of the
+#'   color's own unless it is `NA`
+#' @returns a color, or `"transparent"` if there is none
+#' @keywords internal
+#' @noRd
+color_drawn <- function(color, alpha) {
+  if (!is_seen(color)) {
+    return("transparent")
+  }
+  scales::alpha(as.character(color), if (is.null(alpha)) NA else alpha)
+}
+
+#' The color behind a label's text
+#' @param l a label, from read_labels() or read_curve_label()
+#' @param shapes the shapes of the panel, in the order they are drawn
+#' @param unread the numbers of the layers whose colors are not known
+#' @param page the color of the page
+#' @returns an opaque color, or `NULL` if it is not known
+#' @keywords internal
+#' @noRd
+color_behind <- function(l, shapes, unread, page) {
+  box <- color_drawn(l$fill, l$alpha)
+  if (is_opaque(box, NULL)) {
+    return(color_over(box, page))
+  }
+  under <- purrr::keep(shapes, \(s) s$order < l$order && within_outline(l$at, s$xy))
+  if (any(unread < l$order) || any(purrr::map_lgl(under, \(s) is.null(s$fill)))) {
+    return(NULL)
+  }
+  color_over(paste(c(purrr::map_chr(under, "fill"), box), collapse = " "), page)
 }
 
 #' The lines of a panel (a list of points in mm) as their layer bends them
@@ -334,15 +404,6 @@ is_opaque <- function(color, alpha) {
   }
   !is.null(color) && !is.na(color) &&
     grDevices::col2rgb(color, alpha = TRUE)["alpha", 1] == 255
-}
-
-#' @keywords internal
-#' @noRd
-same_color <- function(a, b) {
-  identical(
-    unname(grDevices::col2rgb(a, alpha = TRUE)[, 1]),
-    unname(grDevices::col2rgb(b, alpha = TRUE)[, 1])
-  )
 }
 
 #' A label's text as it is read, without markup
@@ -503,13 +564,23 @@ read_labels <- function(d, layer, draw, layout, panel, to_mm, order) {
       # what the label hides, if anything
       box = if (is_opaque(r$fill, r$alpha)) corners("label.margin"),
       center = c(r$x, r$y),
-      color = r$colour,
+      color = text_color(r),
       fill = r$fill,
+      alpha = r$alpha,
       wraps = wraps,
       overflow = overflow,
       order = order
     )
   })
+}
+
+#' The color of a label's text, with its opacity
+#' @param r a row of the layer's data
+#' @keywords internal
+#' @noRd
+text_color <- function(r) {
+  own <- as.character(r$text.colour %||% r$textcolour %||% NA)
+  color_drawn(if (is.na(own)) r$colour else own, r$alpha)
 }
 
 #' Text along a curve, as a straight box at its place on the curve
@@ -545,8 +616,9 @@ read_curve_label <- function(g, line, order, moved = 0) {
     at = at,
     xy = sweep(xy, 2, at, "+"),
     center = NULL,
-    color = "black",
-    fill = NA,
+    color = text_color(g[1, , drop = FALSE]),
+    fill = g$fill[1],
+    alpha = g$alpha[1],
     wraps = FALSE,
     overflow = FALSE,
     order = order
@@ -721,21 +793,27 @@ diagram_problems <- function(p) {
     l <- labels[[i]]
     name <- names$labels[i]
     where <- p$to_plot(l$at)
-    behind <- if (is_seen(l$fill)) {
-      l$fill
-    } else if (!is.na(home[i]) && shapes[[home[i]]]$opaque) {
-      shapes[[home[i]]]$fill
-    }
     if (!is_seen(l$color)) {
       add(
         "hidden", name, "", where,
         paste0(name, " cannot be seen, because it has no color.")
       )
-    } else if (!is.null(behind) && same_color(l$color, behind)) {
-      add(
-        "hidden", name, "", where,
-        paste0(name, " cannot be seen, because it has the color of what is behind it.")
-      )
+    } else if (!is.null(l$behind)) {
+      contrast <- contrast_ratio(l$color, l$behind)
+      if (contrast < 1.005) {
+        add(
+          "hidden", name, "", where,
+          paste0(name, " cannot be seen, because it has the color of what is behind it.")
+        )
+      } else if (contrast < checked_contrast) {
+        add(
+          "low_contrast", name, "", where,
+          paste0(
+            name, " is hard to read on what is behind it (contrast ",
+            sprintf("%.1f", contrast), " to 1; ", readable_contrast, " or more is better)."
+          )
+        )
+      }
     }
     for (j in seq_along(shapes)) {
       s <- shapes[[j]]

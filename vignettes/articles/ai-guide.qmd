@@ -25,7 +25,7 @@ If you use an AI assistant, give it the address of this page, or paste its text 
 
 1. Pick the approach that fits ([below](#which-function-to-start-from)). A diagram that is mostly boxes and arrows rarely needs coordinates.
 2. Write the code, starting the plot with `ggdiagram()`.
-3. Run `check_diagram(p, width, height)` right after making the plot, with the size the figure will have. It lists overlaps, text that does not fit or cannot be seen, and arrows through shapes, in words.
+3. Run `check_diagram(p, width, height)` right after making the plot, with the size the figure will have. It lists overlaps, text that does not fit, cannot be seen, or is hard to read, and arrows through shapes, in words.
 4. Fix what it lists and run it again. Look at the picture as well, if you can: the check does not judge whether the diagram is clear.
 5. Save the plot with `ggplot2::ggsave()` at the same size.
 
