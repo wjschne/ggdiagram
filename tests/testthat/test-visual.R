@@ -12,14 +12,12 @@ skip_on_cran()
 # Plots with label boxes that are sized to their text depend on the system's
 # fonts, so they are compared only on Windows, where the snapshots are made
 # (TEST-5). Shapes that polyclip combines can have the same outline with its
-# points listed in another order, or chosen a little differently, on a Mac, so
-# plots with `combined` shapes are not compared there.
+# points listed in another order, or chosen a little differently, on a Mac or
+# in another version of R, so plots with `combined` shapes are compared only on
+# Windows, too.
 vis <- function(title, p, text_sized = FALSE, combined = FALSE) {
-  if (text_sized) {
+  if (text_sized || combined) {
     skip_on_os(c("mac", "linux", "solaris"))
-  }
-  if (combined) {
-    skip_on_os("mac")
   }
   vdiffr::expect_doppelganger(title, p)
 }

@@ -119,13 +119,18 @@ test_that("methods with small signatures print and are found", {
 })
 
 test_that("a source file that cannot be read does not stop the package from loading", {
-  sf <- structure(new.env(), class = c("srcfilecopy", "srcfile"))
-  delayedAssign("lines", stop("cannot open file"), assign.env = sf)
+  sf <- structure(new.env(parent = emptyenv()), class = c("srcfilecopy", "srcfile"))
+  # (the promise's environment would be written with it)
+  database <- new.env()
+  database$large <- stats::runif(1e5)
+  delayedAssign("lines", stop("cannot open file"), eval.env = database, assign.env = sf)
   f <- eval(parse(text = "function(x) x", keep.source = TRUE))
   ref <- attr(f, "srcref")
   attr(ref, "srcfile") <- sf
   attr(f, "srcref") <- ref
   ns <- new.env()
   ns$path_layout <- f
+  expect_gt(length(serialize(sf, NULL)), 5e5)
   expect_true(force_srcfile_bindings(ns))
+  expect_lt(length(serialize(sf, NULL)), 1e4)
 })

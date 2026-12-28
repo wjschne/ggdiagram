@@ -633,9 +633,9 @@ label boxes sized to their text (e.g., labels on curved paths) depends on
 the system's fonts, so it is drawn with `vis(..., text_sized = TRUE)`, last
 in its test because `vis()` then skips the rest, and compared only on
 Windows. A plot with shapes that polyclip combines (e.g., coils and outlines),
-whose points can be listed differently on a Mac, is drawn with
-`vis(..., combined = TRUE)`, also last in its test, and not compared there. The
-other plots are compared on every platform of the GitHub check.
+whose points can be listed differently on a Mac or in another version of R, is
+drawn with `vis(..., combined = TRUE)`, with the same effect. The other
+plots are compared on every platform of the GitHub check.
 
 **TEST-6: Reliance on another package's internals has a canary.** Code that
 reads or changes a grob made by another package (ggarrow, geomtextpath,
