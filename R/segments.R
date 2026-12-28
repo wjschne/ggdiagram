@@ -74,6 +74,7 @@ sg_props <- list(
         )
 
       ob_rectangle(
+        fill = NA,
         southwest = ob_point(d_rect$xmin, d_rect$ymin),
         northeast = ob_point(d_rect$xmax, d_rect$ymax)
       )
@@ -471,7 +472,7 @@ ob_segment <- S7::new_class(
       length(user_overrides[["color"]]) > 0
 
     if (all(is.na(s_style@color)) && !color_set) {
-      s_style@color <- "black"
+      s_style@color <- diagram_option("ink")
     }
 
     d <- get_non_empty_tibble(list(
@@ -685,11 +686,8 @@ S7::method(get_tibble_defaults, ob_segment) <- function(x) {
     ),
     arrow_head = ggarrow::arrow_head_minimal(90),
     arrow_fins = ggarrow::arrow_fins_minimal(90),
-    color = replace_na(ggarrow::GeomArrowSegment$default_aes$colour, "black"),
-    stroke_color = replace_na(
-      ggarrow::GeomArrowSegment$default_aes$colour,
-      "black"
-    ),
+    color = ink_or(ggarrow::GeomArrowSegment$default_aes$colour),
+    stroke_color = ink_or(ggarrow::GeomArrowSegment$default_aes$colour),
     stroke_width = replace_na(
       ggarrow::GeomArrowSegment$default_aes$stroke_width,
       0.25

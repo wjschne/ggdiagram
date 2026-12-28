@@ -66,6 +66,7 @@ path_props <- list(
         )
 
       ob_rectangle(
+        fill = NA,
         southwest = ob_point(d_rect$xmin, d_rect$ymin),
         northeast = ob_point(d_rect$xmax, d_rect$ymax)
       )
@@ -624,7 +625,7 @@ S7::method(midpoint, list(ob_path, S7::class_missing)) <- function(
   d <- x@tibble
   styles <- purrr::map(as.list(d[intersect(pt_styles, colnames(d))]), \(v) v[k])
   # as a point of a segment, black if the path has no color
-  styles$color <- styles$color %||% "black"
+  styles$color <- styles$color %||% diagram_option("ink")
   dots <- rlang::list2(...)
   styles <- styles[setdiff(names(styles), names(dots))]
   rlang::inject(ob_point(

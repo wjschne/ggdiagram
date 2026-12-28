@@ -161,7 +161,7 @@ ob_parts <- function(
       height = height,
       vertex_radius = vertex_radius,
       color = NA,
-      fill = "white",
+      fill = paper_color(),
       shadow = s$shadow
     )
     s$shadow <- NULL

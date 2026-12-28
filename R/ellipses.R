@@ -60,6 +60,7 @@ el_props <- list(
           ymax = max(ymax)
         )
       ob_rectangle(
+        fill = NA,
         southwest = ob_point(d_rect$xmin, d_rect$ymin),
         northeast = ob_point(d_rect$xmax, d_rect$ymax)
       )
@@ -446,7 +447,7 @@ ob_ellipse <- S7::new_class(
       b <- k * box$height / 2
     }
 
-    el_style <- center@style +
+    el_style <- over_default_style(center@style) +
       style +
       ob_style(
         alpha = alpha,
@@ -553,7 +554,7 @@ S7::method(get_tibble_defaults, ob_ellipse) <- function(x) {
   # ggforce::geom_ellipse uses GeomCircle
   sp <- ob_style(
     alpha = replace_na(as.double(ggforce::GeomCircle$default_aes$alpha), 1),
-    color = replace_na(ggforce::GeomCircle$default_aes$colour, "black"),
+    color = ink_or(ggforce::GeomCircle$default_aes$colour),
     fill = geom_default_fill(ggforce::GeomCircle),
     lineend = "butt",
     linejoin = "round",

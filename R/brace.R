@@ -146,6 +146,7 @@ brace_props <- list(
           ymax = max(y)
         )
       ob_rectangle(
+        fill = NA,
         southwest = ob_point(d_rect$xmin, d_rect$ymin),
         northeast = ob_point(d_rect$xmax, d_rect$ymax)
       )
@@ -523,7 +524,7 @@ S7::method(get_tibble, ob_brace) <- function(x) {
 S7::method(get_tibble_defaults, ob_brace) <- function(x) {
   sp <- ob_style(
     alpha = 1,
-    color = "black",
+    color = diagram_option("ink"),
     lineend = "butt",
     linejoin = "round",
     linewidth = 0.5,

@@ -284,6 +284,7 @@ group_bounds <- function(xy) {
   xr <- range(xy$x)
   yr <- range(xy$y)
   ob_rectangle(
+    fill = NA,
     ob_point(mean(xr), mean(yr)),
     width = diff(xr),
     height = diff(yr)
@@ -301,7 +302,7 @@ group_frame <- function(g) {
     }
   }
   if (is.null(frame)) {
-    frame <- ob_rectangle(box$center, width = box$width, height = box$height)
+    frame <- ob_rectangle(box$center, width = box$width, height = box$height, fill = NA)
   }
   if (g@turned != 0) rotate(frame, degree(g@turned)) else frame
 }
@@ -443,7 +444,7 @@ group_end <- function(o) {
   }
   frame <- o@frame
   if (length(frame@color) == 0 || is.na(frame@color)) {
-    frame@color <- "black"
+    frame@color <- diagram_option("ink")
   }
   frame
 }
@@ -614,8 +615,8 @@ group_style_unset <- function(m, nm) {
   }
   switch(
     nm,
-    color = all(v %in% "black"),
-    fill = S7::S7_inherits(m, ob_rectangle) && all(is.na(v)),
+    color = all(v %in% c("black", diagram_option("ink"))),
+    fill = all(v %in% diagram_option("fill")) || (S7::S7_inherits(m, ob_rectangle) && all(is.na(v))),
     arrowhead_length = is.numeric(v) && all(v %in% diagram_option("arrowhead_length")),
     FALSE
   )

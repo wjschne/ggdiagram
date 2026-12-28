@@ -266,10 +266,10 @@ signs_centered <- function(x, space = NULL, encoding = "UTF-8", ...) {
 #' round_probability(c(0, 0.0012, 0.012, 0.12, 0.99, 0.992, 0.9997, 1), digits = 2)
 round_probability <- function(
   p,
-  accuracy = 0.01,
+  accuracy = 10^-diagram_option("decimals"),
   digits = NULL,
   max_digits = NULL,
-  remove_leading_zero = TRUE,
+  remove_leading_zero = !diagram_option("leading_zero"),
   round_zero_one = TRUE,
   phantom_text = NULL,
   phantom_color = NULL

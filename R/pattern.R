@@ -125,7 +125,7 @@ pattern_check <- function(angle, color, call = rlang::caller_env()) {
 pattern_lines <- function(
   angle = 45,
   spacing = 2,
-  color = "black",
+  color = diagram_option("ink"),
   linewidth = 0.25
 ) {
   ac <- pattern_check(angle, color)
@@ -144,7 +144,7 @@ pattern_lines <- function(
 pattern_crosshatch <- function(
   angle = 45,
   spacing = 2,
-  color = "black",
+  color = diagram_option("ink"),
   linewidth = 0.25
 ) {
   # checked here, so that an error names pattern_crosshatch() (CODE-2)
@@ -161,7 +161,7 @@ pattern_crosshatch <- function(
 
 #' @rdname pattern_lines
 #' @export
-pattern_dots <- function(angle = 45, spacing = 2, size = 0.6, color = "black") {
+pattern_dots <- function(angle = 45, spacing = 2, size = 0.6, color = diagram_option("ink")) {
   ac <- pattern_check(angle, color)
   class_pattern(
     type = "dots",

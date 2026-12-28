@@ -88,6 +88,7 @@ bz_props <- list(
         )
 
       ob_rectangle(
+        fill = NA,
         southwest = ob_point(d_rect$xmin, d_rect$ymin),
         northeast = ob_point(d_rect$xmax, d_rect$ymax)
       )

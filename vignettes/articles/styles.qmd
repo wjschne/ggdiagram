@@ -140,7 +140,7 @@ bp + before + after
 
 # Changing other defaults
 
-Options change other defaults, such as the font, line width, and background of `ggdiagram()` plots, and how path diagrams draw residuals. Set them at the top of a script, so that anyone who runs it gets the same diagrams:
+Options change other defaults, such as the font, line width, and colors of diagrams, the number of decimals, and how path diagrams draw residuals. Set them at the top of a script, so that anyone who runs it gets the same diagrams:
 
 ```{r}
 #| label: options
@@ -151,6 +151,8 @@ options(
   ggdiagram.residuals = "lisrel"
 )
 ```
+
+For a dark slide, two options are enough: `options(ggdiagram.ink = "ivory", ggdiagram.paper = "navy")`.
 
 Anything given in the code, such as `ggdiagram(font_family = "sans")`, is used instead. All the options are listed in [`ggdiagram_options`](../reference/ggdiagram_options.html).
 

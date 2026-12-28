@@ -637,12 +637,6 @@ fill_label_sloped <- function(label, label_sloped) {
   label
 }
 
-#' The most characters of text that is level on a segment unless
-#' `label_sloped` is given
-#' @keywords internal
-#' @noRd
-short_label_length <- 5
-
 #' Does text slope beside its segment, or is it short enough to be on it?
 #'
 #' Labels that belong together look alike, so one long label is enough.
@@ -659,7 +653,7 @@ text_slopes <- function(label) {
   text <- gsub("([~^])([^~^[:space:]]+)\\1", "\\2", text)
   text <- trimws(gsub("[*_`]", "", text))
   text <- text[!is.na(text) & nzchar(text)]
-  length(text) == 0 || any(nchar(text) > short_label_length)
+  length(text) == 0 || any(nchar(text) > diagram_option("short_label"))
 }
 
 #' Draw lines whose labels are partly sloped and partly level
@@ -697,13 +691,13 @@ S7::method(get_tibble, ob_label) <- function(x) {
 S7::method(get_tibble_defaults, ob_label) <- function(x) {
   sp <- ob_style(
     alpha = replace_na(ggtext::GeomRichText$default_aes$alpha, 1),
-    color = replace_na(ggtext::GeomRichText$default_aes$colour, "black"),
+    color = ink_or(ggtext::GeomRichText$default_aes$colour),
     angle = replace_na(ggtext::GeomRichText$default_aes$angle, degree(0)),
     family = replace_na(ggtext::GeomRichText$default_aes$family, "sans"),
     fill = label_page_fill,
     fontface = "plain",
     hjust = 0.5,
-    label.color = "black",
+    label.color = diagram_option("ink"),
     label.margin = class_margin(ggplot2::margin(2, 2, 2, 2, "pt")),
     label.padding = class_margin(ggplot2::margin(1, 1, 1, 1, "pt")),
     label.size = 0.25,
@@ -711,7 +705,7 @@ S7::method(get_tibble_defaults, ob_label) <- function(x) {
     nudge_x = 0,
     nudge_y = 0,
     size = replace_na(ggtext::GeomRichText$default_aes$size, 11 / ggplot2::.pt) * ggplot2::.pt,
-    text.color = "black",
+    text.color = diagram_option("ink"),
     vjust = 0.5
   )
   get_tibble_defaults_helper(x, sp, required_aes = c("x", "y", "label"))
@@ -778,7 +772,8 @@ S7::method(as.geom, ob_label) <- function(
     d = d,
     aesthetics = x@aesthetics,
     user_overrides = overides
-  )
+  ) |>
+    label_on_paper()
 
   if (x@plot_point) {
     gp <- as.geom(x@center)

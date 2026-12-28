@@ -59,7 +59,7 @@ test_that("two paths between the same variables are side by side", {
   expect_lt((a@p2@y - a@p1@y) * (b@p2@y - b@p1@y), 0)
   # with the room of a layer between the nodes
   y <- where(dg, c("y1", "y2"))[, 2]
-  expect_gte(abs(diff(y)) + 1e-9, 2 * path_observed_half + path_default_layer_sep)
+  expect_gte(abs(diff(y)) + 1e-9, 2 * path_observed_half + diagram_option("layer_sep"))
   # each label is nearer the start of its path
   expect_lt(a@label@position, 0.5)
 })

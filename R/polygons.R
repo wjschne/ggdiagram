@@ -97,6 +97,7 @@ ob_polygon_props <- list(
         )
 
       ob_rectangle(
+        fill = NA,
         southwest = ob_point(d_rect$xmin, d_rect$ymin),
         northeast = ob_point(d_rect$xmax, d_rect$ymax)
       )
@@ -257,7 +258,7 @@ ob_polygon <- S7::new_class(
     style <- style_with_defaults(style, ob_polygon_styles)
     id <- as.character(id)
 
-    ob_polygon_style <- style +
+    ob_polygon_style <- over_default_style(style) +
       ob_style(
         alpha = alpha,
         color = color,
@@ -845,8 +846,7 @@ ob_ngon <- S7::new_class(
       center <- ob_point(x = x, y = y)
     }
 
-    ob_polygon_style <- ob_style() +
-      center@style +
+    ob_polygon_style <- over_default_style(center@style) +
       style +
       ob_style(
         alpha = alpha,
@@ -1202,8 +1202,7 @@ ob_intercept <- S7::new_class(
       center <- ob_point(x = x, y = y)
     }
 
-    ob_polygon_style <- ob_style() +
-      center@style +
+    ob_polygon_style <- over_default_style(center@style) +
       style +
       ob_style(
         alpha = alpha,
@@ -1554,9 +1553,8 @@ ob_reuleaux <- S7::new_class(
     }
 
     # a black outline by default, beneath `style` (ARG-2a)
-    ob_polygon_style <- ob_style() +
-      center@style +
-      ob_style(color = "black") +
+    ob_polygon_style <- over_default_style(center@style) +
+      ob_style(color = diagram_option("ink")) +
       style +
       ob_style(
         alpha = alpha,

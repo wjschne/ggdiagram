@@ -828,9 +828,11 @@ ggdiagram <- function(
       "{.arg paper} must be {.code NULL} or one color, not {.obj_type_friendly {paper}}."
     )
   }
-  # a theme that does not know `paper` (one from before ggplot2 4.0, or a
-  # wrapper) is given the background it would make
-  takes_paper <- "paper" %in% names(formals(theme_function))
+  # a theme that does not know `ink` and `paper` (one from before ggplot2 4.0,
+  # or a wrapper) is given what they would make
+  colors <- list(ink = given_ink(), paper = paper)
+  colors <- colors[lengths(colors) > 0]
+  takes <- names(colors) %in% names(formals(theme_function))
   p <- ggplot2::ggplot() +
     rlang::exec(
       theme_function,
@@ -838,24 +840,39 @@ ggdiagram <- function(
       base_size = font_size,
       base_line_size = linewidth,
       base_rect_size = rect_linewidth,
-      !!!(if (takes_paper && !is.null(paper)) list(paper = paper))
+      !!!colors[takes]
     ) +
-    (if (!takes_paper && !is.null(paper)) {
-      ggplot2::theme(
-        plot.background = ggplot2::element_rect(fill = paper, colour = NA),
-        geom = ggplot2::element_geom(paper = paper)
-      )
-    }) +
+    do.call(theme_colors, colors[!takes]) +
     coord_diagram(clip = "off") +
     ggplot2::theme(...)
 
   attr(p, "geom_defaults") <- list(
-    text = list(family = font_family, size = font_size / ggplot2::.pt),
+    text = c(
+      list(family = font_family, size = font_size / ggplot2::.pt),
+      if (!is.null(colors$ink)) list(colour = colors$ink)
+    ),
     line = list(linewidth = linewidth),
     point = list(size = point_size)
   )
   class(p) <- c("ggdiagram_plot", class(p))
   p
+}
+
+#' What `ink` and `paper` make in a theme that does not take them
+#' @keywords internal
+#' @noRd
+theme_colors <- function(ink = NULL, paper = NULL) {
+  if (is.null(ink) && is.null(paper)) {
+    return(NULL)
+  }
+  parts <- list(geom = rlang::inject(ggplot2::element_geom(!!!c(ink = ink, paper = paper))))
+  if (!is.null(ink)) {
+    parts$text <- ggplot2::element_text(colour = ink)
+  }
+  if (!is.null(paper)) {
+    parts$plot.background <- ggplot2::element_rect(fill = paper, colour = NA)
+  }
+  rlang::inject(ggplot2::theme(!!!parts))
 }
 
 # Geom defaults of one plot ----

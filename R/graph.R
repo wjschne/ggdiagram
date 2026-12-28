@@ -234,7 +234,7 @@ ob_graph <- S7::new_class(
       outcome = redefault(ob_ellipse, a = 1.4, b = 0.6, fill = "#FFF2E8"),
       adjusted = redefault(ob_rectangle, width = 2.8, height = 1.2)
     ),
-    edge = redefault(connect, resect = 2, color = "black"),
+    edge = redefault(connect, resect = diagram_option("resect"), color = diagram_option("ink")),
     node_label = redefault(ob_label, text_width = Inf, fill = NA),
     node_sep = 0.75,
     layer_sep = 1.5,

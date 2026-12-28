@@ -133,7 +133,7 @@ ob_outline <- function(
     # a line, through which what it encloses can be seen
     styles$fill <- NA
     if (!"color" %in% given) {
-      styles$color <- "black"
+      styles$color <- diagram_option("ink")
     }
   }
   rlang::inject(

@@ -337,7 +337,7 @@ path_residual_values <- function(self, text, value, path_text, call = rlang::cal
   std <- self$std.all
   # (a residual variance below 0 has no square root)
   x <- if (value == "r2") 1 - std else sqrt(ifelse(std < 0, NA, std))
-  out <- round_probability(round(x, 10), accuracy = 0.01, round_zero_one = TRUE)
+  out <- round_probability(round(x, 10), round_zero_one = TRUE)
   out[is.na(x)] <- ""
   path_text(out)
 }

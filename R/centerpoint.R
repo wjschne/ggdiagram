@@ -150,7 +150,7 @@ S7::method(ob_variance, centerpoint) <- function(
   looseness = 1,
   arrow_head = diagram_option("arrowhead"),
   arrow_fins = diagram_option("arrowhead"),
-  resect = 2,
+  resect = diagram_option("resect"),
   style = S7::class_missing,
   ...,
   width = NULL
@@ -459,7 +459,7 @@ S7::method(ob_covariance, list(centerpoint, centerpoint)) <- function(
   arc_bend = NULL,
   arrow_head = diagram_option("arrowhead"),
   arrowhead_length = diagram_option("arrowhead_length"),
-  resect = 2,
+  resect = diagram_option("resect"),
   style = S7::class_missing,
   ...
 ) {

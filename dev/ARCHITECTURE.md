@@ -435,7 +435,10 @@ method or a coord finish it once the device is known. When something
   `diagram_option()` reads one, when an object or plot is made.
   `choose_options()` asks its questions, and `diagram_settings()` makes its
   list, from the same table, so a new option needs only a row there and one
-  in the help page.
+  in the help page. `ink` and `fill` are read when an object is made (and
+  again for styles that are unset when it is drawn), and `ggdiagram()` gives
+  `ink` and `paper` to its theme. The box of a label that is not on a line
+  takes the theme's `paper` when the plot is built (`label_on_paper()`).
   `set_default_arrowhead()` and `set_default_arrowhead_length()` set theirs.
 - **`the`** (`a_early.R`) holds the package's own state (e.g.,
   `the$arrow_head`, its arrowhead). `.ggd_cache` holds private caches.

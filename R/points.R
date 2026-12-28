@@ -20,6 +20,7 @@ pt_props <- list(
     }),
     bounding_box = S7::new_property(getter = function(self) {
       ob_rectangle(
+        fill = NA,
         southwest = ob_point(x = min(self@x), y = min(self@y)),
         northeast = ob_point(x = max(self@x), y = max(self@y))
       )
@@ -408,7 +409,7 @@ S7::method(get_tibble, ob_point) <- function(x) {
 S7::method(get_tibble_defaults, ob_point) <- function(x) {
   sp <- ob_style(
     alpha = replace_na(ggplot2::GeomPoint$default_aes$alpha, 1),
-    color = replace_na(ggplot2::GeomPoint$default_aes$colour, "black"),
+    color = ink_or(ggplot2::GeomPoint$default_aes$colour),
     fill = geom_default_fill(ggplot2::GeomPoint),
     shape = replace_na(ggplot2::GeomPoint$default_aes$shape, 19),
     size = replace_na(ggplot2::GeomPoint$default_aes$size, 2),
@@ -779,7 +780,7 @@ S7::method(ob_covariance, list(ob_point, ob_point)) <- function(
   arc_bend = NULL,
   arrow_head = diagram_option("arrowhead"),
   arrowhead_length = diagram_option("arrowhead_length"),
-  resect = 2,
+  resect = diagram_option("resect"),
   style = S7::class_missing,
   ...
 ) {

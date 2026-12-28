@@ -462,23 +462,23 @@ ob_path_diagram <- S7::new_class(
     estimates = NULL,
     residuals = c("variance", "error", "arrow", "none", "ram", "lisrel", "amos"),
     intercepts = NULL,
-    signif = FALSE,
+    signif = diagram_option("signif"),
     labels = NULL,
     path_labels = NULL,
-    align_loadings = TRUE,
+    align_loadings = diagram_option("align_loadings"),
     observed = ob_observed,
     latent = ob_latent,
     error = ob_error,
     intercept = redefault(
       ob_intercept,
-      fill = "white",
-      color = "black",
+      fill = diagram_option("fill") %||% paper_color(),
+      color = diagram_option("ink"),
       vertex_radius = grid::unit(2,units = "pt")),
-    path = redefault(connect, resect = 2),
+    path = redefault(connect, resect = diagram_option("resect")),
     variance = ob_variance,
     covariance = redefault(ob_covariance, looseness = 0.8),
-    node_sep = 0.4,
-    layer_sep = 2.55,
+    node_sep = diagram_option("node_sep"),
+    layer_sep = diagram_option("layer_sep"),
     node_spacing = NULL,
     layer_spacing = NULL,
     error_sep = 0.75,
@@ -487,7 +487,10 @@ ob_path_diagram <- S7::new_class(
     groups = c("separate", "combined")
   ) {
     call <- rlang::current_env()
-    groups <- rlang::arg_match(groups, error_call = call)
+    if (missing(groups)) {
+      groups <- diagram_option("groups")
+    }
+    groups <- rlang::arg_match(groups, c("separate", "combined"), error_call = call)
     # what the diagrams of a model's groups have in common, while each is made
     shared <- attr(model, "shared")
     if (is.null(shared)) {
@@ -526,7 +529,7 @@ ob_path_diagram <- S7::new_class(
       }
       node_sep <- NULL
     } else {
-      node_sep <- node_sep %||% path_default_node_sep
+      node_sep <- node_sep %||% diagram_option("node_sep")
       node_spacing <- node_sep + 2 * path_observed_half
     }
     if (!is.null(layer_spacing)) {
@@ -538,7 +541,7 @@ ob_path_diagram <- S7::new_class(
       }
       layer_sep <- NULL
     } else {
-      layer_sep <- layer_sep %||% path_default_layer_sep
+      layer_sep <- layer_sep %||% diagram_option("layer_sep")
       layer_spacing <- layer_sep + path_observed_half + path_latent_half
     }
     if (missing(residuals)) {
@@ -553,7 +556,7 @@ ob_path_diagram <- S7::new_class(
         direction = !is.null(direction) && !identical(direction, "right"),
         residuals = !(identical(style, residual_style("error")) || identical(style, residual_style("none"))),
         intercepts = isFALSE(intercepts),
-        signif = isTRUE(signif),
+        signif = !missing(signif) && isTRUE(signif),
         moderators = !isTRUE(moderators)
       )
       if (any(unused)) {

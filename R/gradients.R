@@ -848,7 +848,7 @@ connect_end_color <- function(x, n) {
   # black
   if (S7::S7_inherits(x, ob_label)) {
     col <- rep_len(get_chr("label.color"), n)
-    return(dplyr::if_else(!is.na(col), col, "black"))
+    return(dplyr::if_else(!is.na(col), col, diagram_option("ink")))
   }
   is_none <- \(v) is.na(v) | v == "transparent"
   color <- if (S7::prop_exists(x, "color")) as.character(x@color) else character(0)
@@ -859,12 +859,12 @@ connect_end_color <- function(x, n) {
     bare <- list(ob_polygon, ob_ngon, ob_star, ob_intercept)
     closed_arc <- S7::S7_inherits(x, ob_arc) && all(x@type != "arc")
     if (!closed_arc && !any(vapply(bare, \(cl) S7::S7_inherits(x, cl), logical(1)))) {
-      color[unset] <- "black"
+      color[unset] <- diagram_option("ink")
     }
   }
   color <- rep_len(color, n)
   fill <- rep_len(get_chr("fill"), n)
-  fill[is_none(fill)] <- "black"
+  fill[is_none(fill)] <- diagram_option("ink")
   dplyr::if_else(is_none(color), fill, color)
 }
 
@@ -962,10 +962,10 @@ label_line_color <- function(label, own, color, gradient, n) {
       )
     }
   }
-  # a label is on its own box, which is white if it is not set. What is behind
+  # a label is on its own box, which is the color of the page if it is not set. What is behind
   # a label with no box is not known until the plot is built (see
   # page_label_layers())
-  box <- if (length(label@fill) == 0) "white" else as.character(label@fill)
+  box <- if (length(label@fill) == 0) paper_color() else as.character(label@fill)
   line_color <- readable_color(line_color, rep_len(box, k))
   if (length(own) > 0) {
     own <- rep_len(own, k)

@@ -26,15 +26,32 @@ options before making them. \code{NULL} restores ggdiagram's default (e.g.,
    Option \tab Sets \tab Default \cr
    \code{ggdiagram.font_family} \tab the font of \code{\link[=ggdiagram]{ggdiagram()}} plots \tab \code{"sans"} \cr
    \code{ggdiagram.font_size} \tab the font size of \code{\link[=ggdiagram]{ggdiagram()}} plots, in points \tab \code{11} \cr
+   \code{ggdiagram.short_label} \tab the most characters of a label that is level on its segment or straight connector; longer ones slope beside it \tab \code{5} \cr
    \code{ggdiagram.linewidth} \tab the line width of \code{\link[=ggdiagram]{ggdiagram()}} plots \tab \code{0.5} \cr
    \code{ggdiagram.point_size} \tab the size of points in \code{\link[=ggdiagram]{ggdiagram()}} plots \tab \code{1.5} \cr
+   \code{ggdiagram.ink} \tab the color of lines, outlines, and text that are not given one \tab \code{"black"} \cr
    \code{ggdiagram.paper} \tab the background color of \code{\link[=ggdiagram]{ggdiagram()}} plots \tab \code{NULL} (that of the theme) \cr
+   \code{ggdiagram.fill} \tab the fill of shapes that are not given one \tab \code{NULL} (none) \cr
+   \code{ggdiagram.gradient_space} \tab the color space that gradients are mixed in: \code{"oklab"}, \code{"oklch"}, \code{"lab"}, \code{"lch"}, or \code{"rgb"} \tab \code{"oklab"} \cr
    \code{ggdiagram.arrowhead} \tab the arrowhead: a two-column matrix, as \code{\link[=set_default_arrowhead]{set_default_arrowhead()}} takes \tab a deltoid \cr
    \code{ggdiagram.arrowhead_length} \tab the size of arrowheads: a number or a \code{\link[grid:unit]{grid::unit()}}, as \code{\link[=set_default_arrowhead_length]{set_default_arrowhead_length()}} takes \tab \code{7} \cr
    \code{ggdiagram.shrink_arrowheads} \tab whether arrows too short for their arrowheads get smaller ones (see \code{\link[=arrowhead_length]{arrowhead_length()}}) \tab \code{TRUE} \cr
-   \code{ggdiagram.gradient_space} \tab the color space that gradients are mixed in: \code{"oklab"}, \code{"oklch"}, \code{"lab"}, \code{"lch"}, or \code{"rgb"} \tab \code{"oklab"} \cr
+   \code{ggdiagram.resect} \tab the gap between arrows and nodes in \code{\link[=ob_path_diagram]{ob_path_diagram()}} and \code{\link[=ob_graph]{ob_graph()}}, and between variances or covariances and their shapes, in points \tab \code{2} \cr
    \code{ggdiagram.residuals} \tab how \code{\link[=ob_path_diagram]{ob_path_diagram()}} draws residuals: the name of a style, or a \code{\link[=residual_style]{residual_style()}}. Multilevel models are drawn with \code{"error"} all the same. \tab \code{"variance"} \cr
+   \code{ggdiagram.node_sep} \tab the \code{node_sep} of \code{\link[=ob_path_diagram]{ob_path_diagram()}} \tab \code{0.4} \cr
+   \code{ggdiagram.layer_sep} \tab the \code{layer_sep} of \code{\link[=ob_path_diagram]{ob_path_diagram()}} \tab \code{2.55} \cr
+   \code{ggdiagram.align_loadings} \tab the \code{align_loadings} of \code{\link[=ob_path_diagram]{ob_path_diagram()}} \tab \code{TRUE} \cr
+   \code{ggdiagram.signif} \tab the \code{signif} of \code{\link[=ob_path_diagram]{ob_path_diagram()}} \tab \code{FALSE} \cr
+   \code{ggdiagram.groups} \tab the \code{groups} of \code{\link[=ob_path_diagram]{ob_path_diagram()}} \tab \code{"separate"} \cr
+   \code{ggdiagram.decimals} \tab the number of decimals of estimates in \code{\link[=ob_path_diagram]{ob_path_diagram()}}, and of \code{\link[=round_probability]{round_probability()}} \tab \code{2} \cr
+   \code{ggdiagram.leading_zero} \tab whether standardized estimates, and \code{\link[=round_probability]{round_probability()}}, have a zero before the decimal point \tab \code{FALSE} \cr
 }
+
+
+\code{ggdiagram.ink} and \code{ggdiagram.paper} are named as in ggplot2's themes, and
+\code{\link[=ggdiagram]{ggdiagram()}} gives them to its theme, so layers from ggplot2 follow them
+too. For a dark slide, \code{options(ggdiagram.ink = "ivory", ggdiagram.paper = "navy")} is enough. The options for path diagrams do not change those of
+multilevel models, except for \code{decimals}.
 }
 \examples{
 old <- options(ggdiagram.paper = "#FFF2E8", ggdiagram.linewidth = 1)

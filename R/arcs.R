@@ -150,6 +150,7 @@ arc_props <- list(
         )
 
       ob_rectangle(
+        fill = NA,
         southwest = ob_point(d_rect$xmin, d_rect$ymin),
         northeast = ob_point(d_rect$xmax, d_rect$ymax)
       )
@@ -638,7 +639,7 @@ ob_arc <- S7::new_class(
       center <- end_point - p2
     }
 
-    arc_style <- center@style +
+    arc_style <- (if (identical(type, "arc")) center@style else over_default_style(center@style)) +
       style +
       ob_style(
         alpha = alpha,
@@ -953,8 +954,8 @@ S7::method(get_tibble_defaults, ob_arc) <- function(x) {
     alpha = replace_na(as.double(ggarrow::GeomArrow$default_aes$alpha), 1),
     arrow_head = ggarrow::arrow_head_minimal(90),
     arrow_fins = ggarrow::arrow_fins_minimal(90),
-    color = replace_na(ggarrow::GeomArrow$default_aes$colour, "black"),
-    stroke_color = replace_na(ggarrow::GeomArrow$default_aes$colour, "black"),
+    color = ink_or(ggarrow::GeomArrow$default_aes$colour),
+    stroke_color = ink_or(ggarrow::GeomArrow$default_aes$colour),
     stroke_width = replace_na(
       ggarrow::GeomArrow$default_aes$stroke_width,
       0.25

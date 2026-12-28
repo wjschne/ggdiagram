@@ -15,7 +15,7 @@ not), \code{"origin"} (by the variables where it began), or \code{"none"} (or
 \code{FALSE}), which removes the shares}
 
 \item{fill}{colors. With \code{by = "r2"}, one color for the explained part
-(\code{"gray75"} if not given). With \code{by = "origin"}, the \code{fill} of the
+(\code{"gray75"} if not given, or as light a mix of the options \code{ggdiagram.ink} and \code{ggdiagram.paper}). With \code{by = "origin"}, the \code{fill} of the
 variables that others depend on: a named vector (e.g., \code{c(visual = "gold")}), or one color for each in the order of \code{x@variables}. If not
 given, those that have no fill yet, or a white one, are given different
 colors.}

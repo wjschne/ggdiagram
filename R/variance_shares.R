@@ -43,7 +43,7 @@
 #'   not), `"origin"` (by the variables where it began), or `"none"` (or
 #'   `FALSE`), which removes the shares
 #' @param fill colors. With `by = "r2"`, one color for the explained part
-#'   (`"gray75"` if not given). With `by = "origin"`, the `fill` of the
+#'   (`"gray75"` if not given, or as light a mix of the options `ggdiagram.ink` and `ggdiagram.paper`). With `by = "origin"`, the `fill` of the
 #'   variables that others depend on: a named vector (e.g., `c(visual =
 #'   "gold")`), or one color for each in the order of `x@variables`. If not
 #'   given, those that have no fill yet, or a white one, are given different
@@ -109,7 +109,7 @@ show_variance <- function(x, by = c("r2", "origin", "none"), fill = NULL) {
         "With {.code by = \"r2\"}, {.arg fill} must be one color, not {length(fill)}."
       )
     }
-    x@share_fill <- unname(fill %||% "gray75")
+    x@share_fill <- unname(fill %||% page_gray(75))
   } else {
     x <- path_fill_sources(x, m, fill)
   }
@@ -234,7 +234,7 @@ path_fill_sources <- function(x, m, fill, call = rlang::caller_env()) {
   sources <- v[colSums(m$A != 0) > 0 & v %in% x@layout$id]
   if (is.null(fill)) {
     fills <- unlist(lapply(sources, \(s) path_node_fill(path_whole_node(x, s))))
-    plain <- is.na(fills) | tolower(fills) %in% c("white", "#ffffff", "transparent")
+    plain <- is.na(fills) | tolower(fills) %in% c("white", "#ffffff", "transparent", tolower(paper_color()))
     if (!any(plain)) {
       return(x)
     }
@@ -268,7 +268,7 @@ path_fill_sources <- function(x, m, fill, call = rlang::caller_env()) {
 }
 
 # The fill of the share of a product that is drawn as a moderator's arrow
-path_product_fill <- "gray65"
+path_product_fill <- 65
 
 #' The fill of one node, `NA` if it has none
 #' @keywords internal
@@ -303,15 +303,15 @@ path_node_layers <- function(x, part) {
   from <- unique(shares$source[shares$part == "source"])
   fills <- vapply(
     stats::setNames(from, from),
-    \(v) if (v %in% x@layout$id) path_node_fill(path_whole_node(x, v)) else path_product_fill,
+    \(v) if (v %in% x@layout$id) path_node_fill(path_whole_node(x, v)) else page_gray(path_product_fill),
     character(1)
   )
   shares$fill <- unname(ifelse(
     shares$part == "source",
     fills[shares$source],
-    ifelse(shares$part == "shared", "gray85", x@share_fill[1])
+    ifelse(shares$part == "shared", page_gray(85), x@share_fill[1])
   ))
-  shares$fill[is.na(shares$fill)] <- "white"
+  shares$fill[is.na(shares$fill)] <- paper_color()
   # each part runs from one share of the node's area to another
   shares$to <- pmin(stats::ave(shares$share, shares$id, FUN = cumsum), 1)
   shares$from <- pmax(shares$to - shares$share, 0)

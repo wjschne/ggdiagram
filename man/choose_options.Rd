@@ -20,7 +20,8 @@ gives the code that sets what you chose, to put at the top of a script or
 document.
 }
 \details{
-For each option, type the number of a choice, or a value where one is asked
+It first asks which topics to go through (text and labels, lines and colors,
+arrows, path diagrams, or numbers). For each option, type the number of a choice, or a value where one is asked
 for. Press Enter to keep the option as it is, or type \code{d} for ggdiagram's
 default, or \code{q} to skip the rest.
 

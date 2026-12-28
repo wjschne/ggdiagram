@@ -6,11 +6,26 @@
 \alias{pattern_dots}
 \title{Fill shapes with lines or dots}
 \usage{
-pattern_lines(angle = 45, spacing = 2, color = "black", linewidth = 0.25)
+pattern_lines(
+  angle = 45,
+  spacing = 2,
+  color = diagram_option("ink"),
+  linewidth = 0.25
+)
 
-pattern_crosshatch(angle = 45, spacing = 2, color = "black", linewidth = 0.25)
+pattern_crosshatch(
+  angle = 45,
+  spacing = 2,
+  color = diagram_option("ink"),
+  linewidth = 0.25
+)
 
-pattern_dots(angle = 45, spacing = 2, size = 0.6, color = "black")
+pattern_dots(
+  angle = 45,
+  spacing = 2,
+  size = 0.6,
+  color = diagram_option("ink")
+)
 }
 \arguments{
 \item{angle}{The direction of the lines, or of the rows of dots: a

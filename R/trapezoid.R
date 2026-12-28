@@ -456,8 +456,7 @@ ob_trapezoid <- S7::new_class(
       center <- ob_point(x = x, y = y)
     }
 
-    tz_style <- ob_style() +
-      center@style +
+    tz_style <- over_default_style(center@style) +
       style +
       ob_style(
         alpha = alpha,

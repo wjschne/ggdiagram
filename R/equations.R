@@ -89,6 +89,7 @@ ob_latex <- S7::new_class(
         ) +
           self@center
         ob_rectangle(
+          fill = NA,
           cc,
           width = self@width,
           height = self@height,
@@ -147,8 +148,8 @@ ob_latex <- S7::new_class(
     family = character(0),
     math_mode = TRUE,
     filename = character(0),
-    color = character(0),
-    fill = "white",
+    color = given_ink() %||% character(0),
+    fill = paper_color(),
     density = 300,
     latex_packages = character(0),
     preamble = character(0),
@@ -384,6 +385,7 @@ S7::method(as.geom, ob_latex) <- function(x, ...) {
         center
 
       bb <- ob_rectangle(
+        fill = NA,
         cc,
         width = width,
         height = height,
@@ -652,6 +654,7 @@ latex_marks <- function(x) {
   dx <- (m$x + m$width / 2 - hjust) * width
   dy <- (m$y + m$height / 2 - vjust) * height
   ob_rectangle(
+    fill = NA,
     center = ob_point(
       cx + dx * cos(theta) - dy * sin(theta),
       cy + dx * sin(theta) + dy * cos(theta)

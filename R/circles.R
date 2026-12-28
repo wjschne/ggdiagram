@@ -43,6 +43,7 @@ cr_props <- list(
     }),
     bounding_box = S7::new_property(getter = function(self) {
       ob_rectangle(
+        fill = NA,
         southwest = ob_point(
           x = min(self@center@x - self@radius),
           y = min(self@center@y - self@radius)
@@ -334,7 +335,7 @@ ob_circle <- S7::new_class(
       center <- box$center
       radius <- sqrt(box$width^2 + box$height^2) / 2
     }
-    c_style <- style +
+    c_style <- over_default_style(style) +
       ob_style(
         alpha = alpha,
         color = color,
@@ -422,7 +423,7 @@ S7::method(get_tibble, ob_circle) <- function(x) {
 S7::method(get_tibble_defaults, ob_circle) <- function(x) {
   sp <- ob_style(
     alpha = replace_na(as.double(ggforce::GeomCircle$default_aes$alpha), 1),
-    color = replace_na(ggforce::GeomCircle$default_aes$colour, "black"),
+    color = ink_or(ggforce::GeomCircle$default_aes$colour),
     fill = geom_default_fill(ggforce::GeomCircle),
     lineend = "butt",
     linejoin = "round",

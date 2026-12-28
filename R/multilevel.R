@@ -261,7 +261,7 @@ multilevel_diagram <- function(
   betas <- make(latent, "latent")
   if (!is.null(betas) && length(betas@fill) == 0) {
     # hides the path it is on
-    betas@fill <- "white"
+    betas@fill <- paper_color()
   }
 
   # Error nodes: the random effects and the level-1 residual

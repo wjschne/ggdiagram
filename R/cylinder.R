@@ -138,6 +138,7 @@ ob_cylinder_props <- list(
       hx <- yc * abs(sa) + sqrt((a * ca)^2 + (ry * sa)^2)
       hy <- yc * abs(ca) + sqrt((a * sa)^2 + (ry * ca)^2)
       ob_rectangle(
+        fill = NA,
         southwest = ob_point(
           min(self@center@x - hx),
           min(self@center@y - hy)
@@ -425,8 +426,7 @@ ob_cylinder <- S7::new_class(
       center <- ob_point(x = x, y = y)
     }
 
-    cy_style <- ob_style() +
-      center@style +
+    cy_style <- over_default_style(center@style) +
       style +
       ob_style(
         alpha = alpha,

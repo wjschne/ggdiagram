@@ -455,8 +455,7 @@ ob_cloud <- S7::new_class(
       center <- ob_point(x = x, y = y)
     }
 
-    cl_style <- ob_style() +
-      center@style +
+    cl_style <- over_default_style(center@style) +
       style +
       ob_style(
         alpha = alpha,

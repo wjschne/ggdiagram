@@ -363,7 +363,7 @@ S7::method(get_tibble, ob_line) <- function(x) {
 S7::method(get_tibble_defaults, ob_line) <- function(x) {
   sp <- ob_style(
     alpha = 1,
-    color = "black",
+    color = diagram_option("ink"),
     lineend = "butt",
     linejoin = "round",
     linewidth = 0.5,

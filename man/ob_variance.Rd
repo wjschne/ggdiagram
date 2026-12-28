@@ -12,7 +12,7 @@ ob_variance(
   looseness = 1,
   arrow_head = diagram_option("arrowhead"),
   arrow_fins = diagram_option("arrowhead"),
-  resect = 2,
+  resect = diagram_option("resect"),
   style = S7::class_missing,
   ...,
   width = NULL
@@ -27,7 +27,7 @@ ob_variance(
   looseness = 1,
   arrow_head = diagram_option("arrowhead"),
   arrow_fins = diagram_option("arrowhead"),
-  resect = 2,
+  resect = diagram_option("resect"),
   style = S7::class_missing,
   ...,
   width = NULL

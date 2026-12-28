@@ -240,7 +240,7 @@ label_tibble_on_curve <- function(label) {
 default_style_geom_shape <- function() {
   ob_style(
     alpha = replace_na(as.double(ggforce::GeomShape$default_aes$alpha), 1),
-    color = replace_na(ggforce::GeomShape$default_aes$colour, "black"),
+    color = ink_or(ggforce::GeomShape$default_aes$colour),
     fill = geom_default_fill(ggforce::GeomShape),
     lineend = "butt",
     linewidth = replace_na(ggforce::GeomShape$default_aes$linewidth, 0.5),
@@ -284,8 +284,8 @@ default_style_geom_arrow <- function() {
     alpha = replace_na(as.double(ggarrow::GeomArrow$default_aes$alpha), 1),
     arrow_head = ggarrow::arrow_head_minimal(90),
     arrow_fins = ggarrow::arrow_fins_minimal(90),
-    color = replace_na(ggarrow::GeomArrow$default_aes$colour, "black"),
-    stroke_color = replace_na(ggarrow::GeomArrow$default_aes$colour, "black"),
+    color = ink_or(ggarrow::GeomArrow$default_aes$colour),
+    stroke_color = ink_or(ggarrow::GeomArrow$default_aes$colour),
     stroke_width = replace_na(
       ggarrow::GeomArrow$default_aes$stroke_width,
       0.25

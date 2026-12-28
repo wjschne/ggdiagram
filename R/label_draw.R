@@ -334,7 +334,7 @@ textpath_label_names <- function(d) {
   }
   if ("text.color" %in% nms && !("textcolour" %in% nms)) {
     tc <- d$text.color
-    fallback <- if ("color" %in% nms) d$color else rep("black", nrow(d))
+    fallback <- if ("color" %in% nms) d$color else rep(diagram_option("ink"), nrow(d))
     tc[is.na(tc)] <- fallback[is.na(tc)]
     d$textcolour <- tc
     d$text.color <- NULL
@@ -376,11 +376,14 @@ label_shape_color <- function(d, x, shape) {
   no_outline <- length(shape@color) > 0 & !seen(each(shape@color))
   # (binding shapes turns an `NA` color into "transparent")
   inherits_none <- !seen(own) & (is.na(own) | no_outline)
-  if (!any(inherits_none)) {
+  # (a label has the user's ink from its shape's outline)
+  ink <- given_ink()
+  has_ink <- !is.null(ink) & (inherits_none | own %in% ink)
+  if (!any(inherits_none, has_ink)) {
     return(d)
   }
-  color <- if ("color" %in% names(d)) as.character(d$color) else rep("black", n)
-  color[inherits_none & !seen(color)] <- "black"
+  color <- if ("color" %in% names(d)) as.character(d$color) else rep(diagram_option("ink"), n)
+  color[inherits_none & !seen(color)] <- diagram_option("ink")
 
   # What is behind the text: its own box, if that is filled, or the shape's
   # fill, if the text is in the middle of it
@@ -399,6 +402,16 @@ label_shape_color <- function(d, x, shape) {
     dark[i] <- is_dark(behind[i], alpha[i])
   }
   color[dark] <- "white"
+  # the user's ink where it can be read, or else black or white
+  for (i in which(has_ink & seen(behind) & !(behind %in% label_page_fill))) {
+    color[i] <- if (contrast_ratio(ink, behind[i]) >= readable_contrast) {
+      ink
+    } else if (is_dark(behind[i], alpha[i])) {
+      "white"
+    } else {
+      "black"
+    }
+  }
   d$color <- color
   d
 }
@@ -533,7 +546,7 @@ page_label_layers <- function(layers, x) {
       lab@fill <- fill
     }
     color <- label_line_color(lab, character(0), x@color, x@gradient, x@length)@color
-    rep_len(if (length(color) == 0) "black" else as.character(color), max(lab@length, 1))
+    rep_len(if (length(color) == 0) diagram_option("ink") else as.character(color), max(lab@length, 1))
   }
   on_box <- taken(NULL)
   of_line <- taken(NA_character_)
@@ -546,7 +559,7 @@ page_label_layers <- function(layers, x) {
       return(layer)
     }
     fill <- as.character(d$fill)
-    color <- rep_len(if (is.null(d[["color"]])) "black" else as.character(d[["color"]]), nrow(d))
+    color <- rep_len(if (is.null(d[["color"]])) diagram_option("ink") else as.character(d[["color"]]), nrow(d))
     d$label_of_line <- of_line[match(color, on_box)]
     no_box <- !vapply(fill, is_seen, logical(1), USE.NAMES = FALSE)
     d$label_on_page <- fill %in% label_page_fill | (no_box & !is.na(d$label_of_line))
@@ -580,6 +593,39 @@ geom_on_page <- function(geom) {
       data[setdiff(names(data), label_page_columns)]
     }
   )
+}
+
+#' Give labels that are not on lines boxes with the color of the plot's paper
+#'
+#' As in `ggplot2::geom_label()`, but boxes stay white if the theme's `paper`
+#' can be seen through (as that of `theme_void()` is unless it is given). The
+#' boxes of labels on lines are left for label_match_page().
+#' @param layer a layer of labels, or a list of them
+#' @keywords internal
+#' @noRd
+label_on_paper <- function(layer) {
+  if (is.list(layer) && !inherits(layer, "Layer")) {
+    return(lapply(layer, label_on_paper))
+  }
+  if (!inherits(layer, "Layer") || !any(as.character(layer$data[["fill"]]) %in% label_page_fill)) {
+    return(layer)
+  }
+  geom <- layer$geom
+  layer$geom <- ggplot2::ggproto(
+    NULL,
+    geom,
+    use_defaults = function(self, data, ..., theme = NULL) {
+      data <- ggplot2::ggproto_parent(geom, self)$use_defaults(data, ..., theme = theme)
+      paper <- if (!is.null(theme)) ggplot2::calc_element("geom", theme)@paper
+      if (is.null(data$label_on_page) && length(paper) == 1 && is_opaque(paper, NULL)) {
+        fill <- as.character(data$fill)
+        fill[fill %in% label_page_fill] <- paper
+        data$fill <- fill
+      }
+      data
+    }
+  )
+  layer
 }
 
 #' Match the boxes and text of labels to what is behind them

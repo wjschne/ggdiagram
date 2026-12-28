@@ -359,8 +359,7 @@ ob_star <- S7::new_class(
       center <- ob_point(x = x, y = y)
     }
 
-    star_style <- ob_style() +
-      center@style +
+    star_style <- over_default_style(center@style) +
       style +
       ob_style(
         alpha = alpha,

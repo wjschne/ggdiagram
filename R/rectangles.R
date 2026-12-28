@@ -214,6 +214,7 @@ rc_props <- list(
         )
 
       ob_rectangle(
+        fill = NA,
         southwest = ob_point(d_rect$xmin, d_rect$ymin),
         northeast = ob_point(d_rect$xmax, d_rect$ymax)
       )
@@ -583,7 +584,10 @@ ob_rectangle <- S7::new_class(
       center <- ob_point(h$mid, v$mid)
     }
 
-    rc_style <- ob_style(fill = NA_character_, color = "black") +
+    rc_style <- ob_style(
+      fill = diagram_option("fill") %||% NA_character_,
+      color = diagram_option("ink")
+    ) +
       style +
       ob_style(
         alpha = alpha,

@@ -149,7 +149,7 @@ path_layout <- function(
         half <- along[pair] / 2
         missing <- is.na(half)
         half[missing] <- (default_half[match(pair, vars)])[missing]
-        gaps[i] <- max(gaps[i], sum(half) + (layer_sep %||% path_default_layer_sep))
+        gaps[i] <- max(gaps[i], sum(half) + (layer_sep %||% diagram_option("layer_sep")))
       }
     }
     gaps
@@ -559,9 +559,6 @@ path_observed_half <- 1
 # the least gap between the nodes of neighboring variables, when `node_sep` (or
 # `layer_sep`) is not given
 path_min_sep <- 0.2
-# the defaults of `node_sep` and `layer_sep` in ob_path_diagram(), for `NULL`
-path_default_node_sep <- 0.4
-path_default_layer_sep <- 2.55
 # the most that a wide row of indicators moves away from its latent variables,
 # between centers. Farther, the labels of 12 loadings run together
 path_most_layer_gap <- 10

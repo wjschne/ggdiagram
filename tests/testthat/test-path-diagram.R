@@ -611,7 +611,7 @@ test_that("a wide row of indicators is further from its latent variable", {
   # only the layers with a wide row are moved apart
   dg <- ob_path_diagram(paste0(model(7), "\nA =~ a1 + a2 + a3\nG =~ F + A"))
   y <- dg@latent@center@y
-  expect_equal(sort(unique(round(diff(sort(unique(c(0, y)))), 6))), round(c(2 * path_latent_half + path_default_layer_sep, 7.2), 6))
+  expect_equal(sort(unique(round(diff(sort(unique(c(0, y)))), 6))), round(c(2 * path_latent_half + diagram_option("layer_sep"), 7.2), 6))
   # a loading that is aimed at the middle of the side does not count, however
   # far it reaches
   far <- "A =~ a1 + a2 + a3\nB =~ b1 + b2 + b3\nC =~ c1 + c2 + c3 + a1"

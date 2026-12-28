@@ -1227,10 +1227,11 @@ path_estimate_labels <- function(
     )
   }
   x <- pt[[estimates]]
+  accuracy <- 10^-diagram_option("decimals")
   out <- if (estimates == "est") {
     # a parameter fixed in the model (lavaan's `free` is 0) shows the value
     # it was fixed to, as it would be written (`1`, `0.5`, `1.25`), so that
-    # set and estimated values can be told apart; estimates keep two
+    # set and estimated values can be told apart; estimates keep their
     # decimals (`1.00`). Floating-point noise is rounded away first.
     fixed <- if ("free" %in% names(pt)) {
       !is.na(pt$free) & pt$free == 0
@@ -1239,8 +1240,8 @@ path_estimate_labels <- function(
     }
     ifelse(
       fixed,
-      scales::number(round(x, 10), accuracy = 0.01, drop0trailing = TRUE),
-      scales::number(x, accuracy = 0.01)
+      scales::number(round(x, 10), accuracy = min(accuracy, 0.01), drop0trailing = TRUE),
+      scales::number(x, accuracy = accuracy)
     ) |>
       # a true minus sign, as for standardized estimates
       sub(pattern = "^-", replacement = "\u2212")
@@ -1249,7 +1250,7 @@ path_estimate_labels <- function(
     # that round to them keep them (`1.00`). Floating-point noise is
     # rounded away first, because lavaan can give a value fixed at 1 as
     # 0.99999999999999989.
-    round_probability(round(x, 10), accuracy = 0.01, round_zero_one = TRUE)
+    round_probability(round(x, 10), accuracy = accuracy, round_zero_one = TRUE)
   }
   out[is.na(x)] <- ""
   if (isTRUE(signif) && "pvalue" %in% names(pt)) {

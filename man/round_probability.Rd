@@ -6,10 +6,10 @@
 \usage{
 round_probability(
   p,
-  accuracy = 0.01,
+  accuracy = 10^-diagram_option("decimals"),
   digits = NULL,
   max_digits = NULL,
-  remove_leading_zero = TRUE,
+  remove_leading_zero = !diagram_option("leading_zero"),
   round_zero_one = TRUE,
   phantom_text = NULL,
   phantom_color = NULL

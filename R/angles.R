@@ -455,7 +455,7 @@ S7::method(as.character, ob_angle) <- function(
     if (is.null(digits)) {
       digits <- 2
     }
-    x <- round_probability(x@turn, accuracy = 10^(-1 * digits))
+    x <- round_probability(x@turn, accuracy = 10^(-1 * digits), remove_leading_zero = TRUE)
   }
 
   if (inherits(x, "ggdiagram::ob_angle") || inherits(x, "ggdiagram::degree")) {

@@ -710,7 +710,10 @@ whatever is given in the code beats.** They are listed in
 and read with `diagram_option()`, never `getOption()`. *Checked:* the help
 page `?ggdiagram_options` lists all of them (`test-options.R`). An option that
 ggplot2's themes have too takes the name it has there (e.g., `paper`), and
-gives its value to the plot's theme. *Why:* a value given in the code must
+gives its value to the plot's theme. A default that is black is written
+`diagram_option("ink")`, or `ink_or()` if it is a geom's, and a closed shape
+puts its style over `over_default_style()`, so that `ggdiagram.ink` and
+`ggdiagram.fill` reach every shape (`test-options.R` lists the shapes). *Why:* a value given in the code must
 always win, or a script would draw differently on another computer with no way
 to prevent it.
 
