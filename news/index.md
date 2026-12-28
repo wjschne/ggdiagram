@@ -64,6 +64,12 @@
   center, and arrowheads could collide between neighboring indicators.
 - In
   [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
+  the factors of a growth model with up to six waves are as far apart as
+  the waves, centered above them, and have the same area. Their
+  loadings’ labels are evenly spaced on one line, where before many were
+  on other arrows. Giving `node_sep` or `layer_sep` turns this off.
+- In
+  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
   the mediators of a serial mediation model with two are raised above
   the predictor and outcome, so that every path is straight. Of other
   paths that curve over variables in a line, longer ones rise higher.
