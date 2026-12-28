@@ -62,7 +62,7 @@ by role, bottom to top.
 | Verbs | `connect.R`, `intersections.R`, `inside.R`, `distances.R`, `rotate.R`, `rescale.R`, `reflect.R`, `stretch.R`, `equations.R` | Functions of shapes that return other objects or numbers |
 | Assemblies | `group.R`, `parts.R`, `outline.R` | Several objects that behave as one |
 | Diagram builders | `path_diagram.R` (the class and constructor) with `path_layout.R`, `path_waves.R`, `path_build.R`, `path_restyle.R`, `path_select.R`, `path_place.R`, `path_align.R`, and its satellites (`residual_style.R`, `moderators.R`, `path_groups.R`, `path_loops.R`, `multilevel.R`, `variance_shares.R`); `graph.R` (the class) with `graph_layout.R`, `graph_dag.R`, `graph_routes.R`, `graph_self_loops.R`, `graph_build.R`, and `graph_restyle.R`; `diagram_helpers.R` (what both share) | Whole diagrams built from a lavaan model or an edge list |
-| Tools | `check_diagram.R`, `data_plots.R`, `zzz.R` | Checking a drawn plot, objects on data plots, install-time slimming |
+| Tools | `check_diagram.R`, `data_plots.R`, `zzz.R` | Checking a drawn plot (`check_diagram()`) and finding a size for it (`suggest_size()`, from the plot's table of grobs), objects on data plots, install-time slimming |
 
 The largest files are `connect.R` and `polygons.R` (about 1,800 and 1,700
 lines). `R/helpers.R` (about 800 lines) holds

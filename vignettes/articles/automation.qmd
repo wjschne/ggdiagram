@@ -525,6 +525,13 @@ check_diagram(p, width = 6, height = 3)
 p
 ```
 
+The scales of a diagram are equal, so a figure that is too tall or too wide for it has empty space. `suggest_size()` finds the shape of figure that a diagram fills, and the smallest size with the fewest problems:
+
+```{r}
+#| label: suggest-size
+suggest_size(p, width = 6)
+```
+
 This is also a way for an AI assistant, which often cannot see the figure it writes code for, to find and fix its own mistakes. When an overlap is intended, leave its check out (e.g., `ignore = "overlap"`). Check a plot right after making it, because `ggdiagram()` sets the default font for the plots drawn after it.
 
 # Path diagrams

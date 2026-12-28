@@ -22,6 +22,7 @@
 
 ## New features
 
+* `suggest_size()` finds the shape of figure that a diagram fills, and the smallest figure of that shape in which `check_diagram()` finds the fewest problems. `check_diagram()` mentions a better size when the figure is much too tall or too wide for the diagram.
 * New options change ggdiagram's defaults: the font, font size, line width, point size, and background of `ggdiagram()` plots; the color of lines and text (`ggdiagram.ink`) and the fill of shapes; the arrowhead, its size, and its gap from nodes; which labels are level on segments; the number of decimals and the leading zero of estimates; and the residuals, spacing, alignment of loadings, stars, and groups of `ob_path_diagram()` (e.g., `options(ggdiagram.font_family = "serif", ggdiagram.residuals = "lisrel")`). `?ggdiagram_options` lists them all. What is given in the code is used instead of an option, and a value that cannot be used is reported by the option's name. `set_default_arrowhead()` and `set_default_arrowhead_length()` now set the matching option.
 * New `choose_options()` asks about ggdiagram's options one at a time, shows the effect of each change on a sample diagram, and gives the code that sets what you chose. New `diagram_settings()` lists the options, their values, and which differ from the defaults.
 * `ggdiagram()` has a `paper` argument, the color of the background, named as in ggplot2's themes (e.g., `ggdiagram(paper = "#FFF2E8")`). The white box of a label on its own takes that color.

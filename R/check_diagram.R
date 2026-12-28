@@ -37,6 +37,12 @@
 #' Shapes have no names in a plot, so a shape is described by the text in it,
 #' and an arrow by what is at its ends.
 #'
+#' The scales of a diagram are equal, so a figure of another shape than the
+#' diagram's has empty space, and may make the diagram smaller than it could
+#' be. When the figure is much too tall or too wide, the printed result
+#' mentions a size that the diagram would fill. [suggest_size()] looks for a
+#' size with fewer problems.
+#'
 #' No list of problems is complete. Text centered on an arrow or on the edge
 #' of a shape is taken for its label. The lines of [ob_line()] and
 #' [ob_brace()] and layers from other packages are not checked.
@@ -50,7 +56,7 @@
 #'   `with` (what the problem is about), `x` and `y` (where it is, in the
 #'   plot's units), `panel` (the panel of a plot with facets), and `message`.
 #'   It has no rows when no problems are found.
-#' @seealso [ggdiagram()]
+#' @seealso [suggest_size()], [ggdiagram()]
 #' @export
 #' @examples
 #' box <- redefault(ob_rectangle, width = 2, height = 1)
@@ -68,12 +74,7 @@ check_diagram <- function(
   height = 5,
   ignore = character(0)
 ) {
-  if (!ggplot2::is_ggplot(plot)) {
-    cli::cli_abort(c(
-      "{.arg plot} must be a plot made with {.fn ggdiagram}, not {.obj_type_friendly {plot}}.",
-      i = "Add objects to a plot first (e.g., {.code ggdiagram() + ob_circle()})."
-    ))
-  }
+  check_diagram_plot(plot)
   check_figure_size(width, "width")
   check_figure_size(height, "height")
   if (length(ignore) > 0) {
@@ -95,7 +96,8 @@ check_diagram <- function(
     found,
     nrow = nrow(found),
     class = "ggdiagram_check",
-    figure = c(width, height)
+    figure = c(width, height),
+    fills = attr(panels, "fills")
   )
 }
 
@@ -107,6 +109,20 @@ diagram_checks <- c(
 # The least contrast of text and what is behind it that is not reported. Colors
 # just under `readable_contrast` are common, and the user has chosen them.
 checked_contrast <- 3
+
+#' @keywords internal
+#' @noRd
+check_diagram_plot <- function(plot, call = rlang::caller_env()) {
+  if (!ggplot2::is_ggplot(plot)) {
+    cli::cli_abort(
+      c(
+        "{.arg plot} must be a plot made with {.fn ggdiagram}, not {.obj_type_friendly {plot}}.",
+        i = "Add objects to a plot first (e.g., {.code ggdiagram() + ob_circle()})."
+      ),
+      call = call
+    )
+  }
+}
 
 #' @keywords internal
 #' @noRd
@@ -158,7 +174,179 @@ print.ggdiagram_check <- function(x, n = 20, ...) {
   if (count > n) {
     cat("... and ", count - n, " more\n", sep = "")
   }
+  cat(better_shape(figure, attr(x, "fills")))
   invisible(x)
+}
+
+# A figure is said to have a poor shape if the diagram fills less than this
+# share of it
+least_filled <- 2 / 3
+# the longest side of a suggested figure (inches), which fits on a page
+longest_side <- 10
+
+#' A sentence about a figure whose shape is far from the diagram's
+#' @param figure its width and height
+#' @param fills the size the diagram would fill, from `filled_size()`
+#' @returns a line of text, empty if the shape is good enough
+#' @keywords internal
+#' @noRd
+better_shape <- function(figure, fills) {
+  if (is.null(figure) || is.null(fills)) {
+    return("")
+  }
+  shape <- (fills[2] / fills[1]) / (figure[2] / figure[1])
+  if (min(shape, 1 / shape) >= least_filled) {
+    return("")
+  }
+  paste0(
+    "The diagram would ",
+    if (any(fills > figure + 0.05)) "be larger" else "have less empty space around it",
+    " in a figure of about ", size_text(fills), " inches\n"
+  )
+}
+
+#' @keywords internal
+#' @noRd
+size_text <- function(size) {
+  paste(format(round(size, 1), trim = TRUE, drop0trailing = TRUE)[1:2], collapse = " x ")
+}
+
+# suggest_size ----
+
+#' Suggest a size for the figure of a diagram
+#'
+#' Finds the shape of figure that a diagram fills, with no empty space at its
+#' sides or above and below it, and then the smallest figure of that shape in
+#' which [check_diagram()] finds the fewest problems. Text has the same size in
+#' a small figure as in a large one, so a larger figure has more room for it.
+#'
+#' The figure starts at `width` and is made larger, in steps of about 15%,
+#' until there are no problems or a side is `max_size` inches long. The plot is
+#' laid out for each size, which can take a few seconds for a large diagram.
+#'
+#' Some problems do not depend on the size (e.g., an arrow that goes through a
+#' shape). If they remain, the diagram itself needs a change.
+#' @param width the least width of the figure in inches (e.g., that of the
+#'   page). The suggested figure is narrower only if it would otherwise be taller
+#'   than `max_size`.
+#' @param max_size the longest that the width or height can be, in inches
+#' @inheritParams check_diagram
+#' @returns a tibble with one row for each size that was tried, which prints as
+#'   a sentence. The suggested size is in the first row. Its columns are
+#'   `width`, `height`, and `problems` (how many were found).
+#' @seealso [check_diagram()]
+#' @export
+#' @examples
+#' p <- ggdiagram() + ob_path_diagram("m ~ .5 * x\ny ~ .4 * m + .2 * x")
+#' size <- suggest_size(p, width = 6)
+#' size
+#'
+#' # To save the figure at that size
+#' # ggplot2::ggsave("diagram.pdf", p, width = size$width[1], height = size$height[1])
+suggest_size <- function(
+  plot = ggplot2::last_plot(),
+  width = 7,
+  max_size = 10,
+  ignore = character(0)
+) {
+  check_diagram_plot(plot)
+  check_figure_size(width, "width")
+  check_figure_size(max_size, "max_size")
+  if (max_size < width) {
+    cli::cli_abort(
+      "{.arg max_size} ({max_size}) must be at least as large as {.arg width} ({width})."
+    )
+  }
+  tried <- list()
+  height <- min(width, max_size)
+  repeat {
+    size <- c(width, height)
+    # the room that labels need depends on the size, so the shape does, too
+    for (i in 1:4) {
+      fills <- filled_size(plot, size, max_size)
+      if (is.null(fills)) {
+        cli::cli_abort(c(
+          "The scales of {.arg plot} are not equal, so it fills a figure of any shape.",
+          i = "Use {.fn check_diagram} to compare sizes."
+        ))
+      }
+      done <- max(abs(fills - size)) < 0.05
+      size <- fills
+      if (done) {
+        break
+      }
+    }
+    # (so that nothing is lost at the edges)
+    size <- pmin(ceiling(size * 10 - 1e-6) / 10, max_size)
+    found <- nrow(check_diagram(plot, size[1], size[2], ignore = ignore))
+    tried <- c(tried, list(data.frame(width = size[1], height = size[2], problems = found)))
+    if (found == 0 || max(size) >= max_size - 0.05) {
+      break
+    }
+    larger <- min(1.15, max_size / max(size))
+    width <- size[1] * larger
+    height <- size[2] * larger
+  }
+  tried <- dplyr::bind_rows(tried)
+  tried <- tried[order(tried$problems, tried$width), ]
+  tibble::new_tibble(tried, nrow = nrow(tried), class = "ggdiagram_size")
+}
+
+#' @noRd
+#' @export
+print.ggdiagram_size <- function(x, ...) {
+  if (nrow(x) == 0 || !all(c("width", "height", "problems") %in% names(x))) {
+    # columns were taken away
+    print(tibble::as_tibble(unclass(x)), ...)
+    return(invisible(x))
+  }
+  count <- \(n) if (n == 0) "no problems" else paste(n, if (n == 1) "problem" else "problems")
+  cat(size_text(c(x$width[1], x$height[1])), " inches: ", count(x$problems[1]), " found\n", sep = "")
+  others <- x[-1, ]
+  others <- others[order(others$width), ]
+  cat(sprintf(
+    "* %s: %s\n",
+    purrr::map2_chr(others$width, others$height, \(w, h) size_text(c(w, h))),
+    purrr::map_chr(others$problems, count)
+  ), sep = "")
+  invisible(x)
+}
+
+#' The size of figure that a diagram fills, laid out in one of `size`
+#' @param max_size the longest side. A taller figure is made narrower.
+#' @returns a width (that of `size`, if the height is not too much) and height,
+#'   or `NULL` if the plot's scales are not equal
+#' @keywords internal
+#' @noRd
+filled_size <- function(plot, size, max_size = longest_side) {
+  in_figure(size[1], size[2], {
+    table_fills(ggplot2::ggplot_gtable(ggplot2::ggplot_build(plot)), size, max_size)
+  })
+}
+
+#' @param table a plot's table of grobs, while a device of its size is open
+#' @rdname filled_size
+#' @noRd
+table_fills <- function(table, size, max_size = longest_side) {
+  if (!any(as.logical(table$respect))) {
+    return(NULL)
+  }
+  # the panels share what the margins, titles, and legends leave (their sizes
+  # are "null" units, in proportion to the ranges of the scales)
+  panels <- \(x) sum(as.numeric(x)[grid::unitType(x) == "null"])
+  fixed <- c(
+    grid::convertWidth(sum(table$widths), "in", valueOnly = TRUE),
+    grid::convertHeight(sum(table$heights), "in", valueOnly = TRUE)
+  )
+  share <- c(panels(table$widths), panels(table$heights))
+  if (any(share <= 0) || size[1] <= fixed[1]) {
+    return(NULL)
+  }
+  out <- fixed + share * (size[1] - fixed[1]) / share[1]
+  if (out[2] > max_size && max_size > fixed[2]) {
+    out <- fixed + share * (max_size - fixed[2]) / share[2]
+  }
+  out
 }
 
 # Reading a plot ----
@@ -174,6 +362,16 @@ print.ggdiagram_check <- function(x, n = 20, ...) {
 #' @keywords internal
 #' @noRd
 read_diagram <- function(plot, width, height) {
+  in_figure(width, height, read_panels(plot, width, height))
+}
+
+#' Evaluate code while a device of a figure's size is open
+#'
+#' No file is kept, and the device that was open before is the current one
+#' again afterward.
+#' @keywords internal
+#' @noRd
+in_figure <- function(width, height, code) {
   before <- grDevices::dev.cur()
   file <- tempfile(fileext = ".png")
   if (rlang::is_installed("ragg")) {
@@ -191,9 +389,15 @@ read_diagram <- function(plot, width, height) {
     label_overflow$text <- notes
     the$short_arrows <- NULL
   })
+  force(code)
+}
 
+#' @rdname read_diagram
+#' @noRd
+read_panels <- function(plot, width, height) {
   built <- ggplot2::ggplot_build(plot)
   table <- ggplot2::ggplot_gtable(built)
+  fills <- table_fills(table, c(width, height), max(longest_side, width, height))
   # the panels' places are needed, but not what is drawn in them
   table$grobs[] <- list(grid::nullGrob())
   grid::grid.draw(table)
@@ -204,7 +408,7 @@ read_diagram <- function(plot, width, height) {
   # panels are named by their place among the facets
   panel_rows <- panel_rows[order(panel_rows$t, panel_rows$l), ]
   places <- places[order(places$ROW, places$COL), ]
-  purrr::map(sort(as.integer(places$PANEL)), \(i) {
+  panels <- purrr::map(sort(as.integer(places$PANEL)), \(i) {
     r <- panel_rows[match(i, as.integer(places$PANEL)), ]
     grid::seekViewport(
       paste0(r$name, ".", r$t, "-", r$r, "-", r$b, "-", r$l)
@@ -212,6 +416,7 @@ read_diagram <- function(plot, width, height) {
     on.exit(grid::upViewport(0))
     read_panel(built, i, c(width, height) * 25.4)
   })
+  structure(panels, fills = fills)
 }
 
 #' Read one panel, whose viewport is the current one

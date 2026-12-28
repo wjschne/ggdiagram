@@ -265,3 +265,65 @@ test_that("labels that follow lines are measured", {
   expect_equal(check_diagram(plot + fixed + on_line, width = 6, height = 4)$problem, "off_figure")
   expect_equal(nrow(check_diagram(plot + under + label_room(), width = 6, height = 4)), 0)
 })
+
+test_that("a better shape of figure is mentioned if the figure's is far off", {
+  skip_on_cran()
+  p <- ggdiagram() + box(x = c(0, 3, 6), label = c("A", "B", "C"))
+  wide <- check_diagram(p, width = 6, height = 5)
+  expect_equal(nrow(wide), 0)
+  expect_output(print(wide), "less empty space around it in a figure of about 6 x ")
+  fills <- attr(wide, "fills")
+  expect_equal(fills[1], 6)
+  expect_no_match(capture.output(print(check_diagram(p, 6, fills[2]))), "empty space")
+  # too wide, for a diagram that is limited by its height
+  tall <- check_diagram(ggdiagram() + box(y = c(0, 3, 6), label = c("A", "B", "C")), width = 6, height = 3)
+  expect_output(print(tall), "be larger in a figure of about")
+  expect_lte(max(attr(tall, "fills")), longest_side + 1e-6)
+  # scales that are not equal fill any figure
+  data_plot <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
+  expect_null(attr(check_diagram(data_plot, width = 9, height = 2), "fills"))
+})
+
+test_that("suggest_size() finds the shape a diagram fills, and a size without problems", {
+  skip_on_cran()
+  p <- ggdiagram() + box(x = c(0, 3, 6), label = c("A", "B", "C"))
+  devices <- grDevices::dev.list()
+  s <- suggest_size(p, width = 6)
+  expect_identical(grDevices::dev.list(), devices)
+  expect_equal(s$width, 6)
+  expect_equal(s$problems, 0)
+  # the panel fills the width and height
+  fills <- filled_size(p, c(s$width, s$height))
+  expect_equal(fills[2], s$height, tolerance = 0.1)
+  expect_output(print(s), "^6 x [0-9.]+ inches: no problems found")
+  # room for a title
+  expect_gt(suggest_size(p + ggplot2::labs(title = "Title"), width = 6)$height, s$height + 0.2)
+
+  # text too long for its shape needs a larger figure
+  long <- ggdiagram() + box(x = c(0, 3), label = c("A much longer label", "B"))
+  z <- suggest_size(long, width = 2)
+  expect_equal(z$problems[1], 0)
+  expect_gt(z$width[1], 2)
+  expect_true(all(z$problems[-1] > 0))
+  expect_equal(nrow(check_diagram(long, z$width[1], z$height[1])), 0)
+  expect_output(print(z), "[*] 2 x [0-9.]+: [0-9]+ problems?")
+  # no size helps: the smallest is suggested
+  overlapping <- ggdiagram() + box(x = c(0, 1), label = c("A", "B"))
+  o <- suggest_size(overlapping, width = 6, max_size = 8)
+  expect_gt(nrow(o), 1)
+  expect_equal(o$width[1], 6)
+  expect_equal(suggest_size(overlapping, width = 6, ignore = "overlap")$problems[1], 0)
+  # a tall diagram is no taller than the most
+  high <- suggest_size(ggdiagram() + box(y = 0:4 * 3, label = "A"), width = 7, max_size = 8)
+  expect_lte(high$height[1], 8)
+  expect_lt(high$width[1], 7)
+})
+
+test_that("suggest_size() stops for what has no size to suggest", {
+  p <- ggdiagram() + box(label = "A")
+  expect_error(suggest_size(1), "must be a plot")
+  expect_error(suggest_size(p, width = -1), "positive number")
+  expect_error(suggest_size(p, width = 12), "max_size")
+  data_plot <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
+  expect_error(suggest_size(data_plot), "not equal")
+})

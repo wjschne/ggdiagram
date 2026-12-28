@@ -65,6 +65,12 @@ neither starts nor ends at.
 Shapes have no names in a plot, so a shape is described by the text in it,
 and an arrow by what is at its ends.
 
+The scales of a diagram are equal, so a figure of another shape than the
+diagram's has empty space, and may make the diagram smaller than it could
+be. When the figure is much too tall or too wide, the printed result
+mentions a size that the diagram would fill. \code{\link[=suggest_size]{suggest_size()}} looks for a
+size with fewer problems.
+
 No list of problems is complete. Text centered on an arrow or on the edge
 of a shape is taken for its label. The lines of \code{\link[=ob_line]{ob_line()}} and
 \code{\link[=ob_brace]{ob_brace()}} and layers from other packages are not checked.
@@ -81,5 +87,5 @@ check_diagram(p, width = 6, height = 3)
 check_diagram(p, width = 6, height = 3, ignore = "arrow_through_shape")
 }
 \seealso{
-\code{\link[=ggdiagram]{ggdiagram()}}
+\code{\link[=suggest_size]{suggest_size()}}, \code{\link[=ggdiagram]{ggdiagram()}}
 }
