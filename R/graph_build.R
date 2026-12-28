@@ -364,6 +364,8 @@ graph_make_loop <- function(r, id, node, args, edge, square) {
   }
   if (S7::S7_inherits(label, ob_label)) {
     label@center <- ob_point(top[1], top[2])
+    # over the middle of the loop, also when only one end has a head
+    label@position[is.na(label@position)] <- 0.5
   }
   if (!square) {
     return(ob_arc(

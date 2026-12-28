@@ -204,7 +204,8 @@ bz_props <- list(
           })
 
           self@label_sloped = FALSE
-          self@label@position = NA_real_
+          # (not `NA`, with which it would be moved when it is drawn)
+          self@label@position = 0.5
           self@label@center <- lc
           self
         }
@@ -234,7 +235,8 @@ bz_props <- list(
           })
 
           self@label_sloped = FALSE
-          self@label@position = NA_real_
+          # (not `NA`, with which it would be moved when it is drawn)
+          self@label@position = 0.5
           self@label@center <- lc
 
           self
@@ -565,7 +567,8 @@ S7::method(get_tibble_defaults, ob_bezier) <- function(x) {
 
 
 S7::method(as.geom, ob_bezier) <- function(x, ...) {
-  d <- label_end_data(get_tibble_defaults(x))
+  middle <- label_middle_rows(x)
+  d <- label_end_data(get_tibble_defaults(x), always = !is.null(middle))
   if ("arrowhead_length" %in% colnames(d)) {
     d <- dplyr::rename(d, length = arrowhead_length)
   }
@@ -593,7 +596,8 @@ S7::method(as.geom, ob_bezier) <- function(x, ...) {
     if (all(x@label_sloped)) {
       d_label <- tidyr::nest(dplyr::select(d, p_unnest, group), .by = group) |>
         dplyr::bind_cols(
-          dplyr::select(label_tibble_on_curve(x@label), -c(x, y))
+          dplyr::select(label_tibble_on_curve(x@label), -c(x, y)),
+          label_middle_row = middle
         ) |>
         tidyr::unnest(data)
 
@@ -627,9 +631,11 @@ S7::method(as.geom, ob_bezier) <- function(x, ...) {
         d_label,
         aesthetics = gtextcurve_aes,
         user_overrides = NULL
-      )
+      ) |>
+        label_middle_layers(gc)
     } else {
       d_label <- label_tibble_on_curve(x@label)
+      d_label$label_middle_row <- middle
       d_label <- d_label[!is.na(d_label$label), , drop = FALSE]
 
       if ("size" %in% colnames(d_label)) {
@@ -640,7 +646,8 @@ S7::method(as.geom, ob_bezier) <- function(x, ...) {
         d = d_label,
         aesthetics = x@label@aesthetics,
         user_overrides = NULL
-      )
+      ) |>
+        label_middle_layers(gc)
     }
 
     gc <- list(gc, page_label_layers(gl, x))

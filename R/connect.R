@@ -1168,9 +1168,9 @@ label_end_box <- function(lab) {
 #' label
 #' @keywords internal
 #' @noRd
-label_end_data <- function(d) {
+label_end_data <- function(d, always = FALSE) {
   ends <- intersect(c("from_label", "to_label"), colnames(d))
-  if (length(ends) == 0) {
+  if (length(ends) == 0 && !always) {
     return(d)
   }
   d[ends] <- NULL

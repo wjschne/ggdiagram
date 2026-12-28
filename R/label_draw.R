@@ -92,8 +92,9 @@ GeomLabelText <- ggplot2::ggproto(
       }
       g
     }
-    grobs <- lapply(seq_len(nrow(data)), \(i) {
-      d <- data[i, , drop = FALSE]
+    arrows <- data[["label_arrow"]]
+    data$label_arrow <- NULL
+    place_label <- function(d) {
       if (!is.null(d$xmin) && !is.na(d$xmin)) {
         # a label that slopes with a line is turned when it is drawn
         ends <- d[c("xmin", "ymin", "xmax", "ymax")]
@@ -132,6 +133,14 @@ GeomLabelText <- ggplot2::ggproto(
         ))
       }
       draw_label(d)
+    }
+    grobs <- lapply(seq_len(nrow(data)), \(i) {
+      g <- place_label(data[i, , drop = FALSE])
+      arrow <- label_arrow_grob(arrows[[i]], panel_params, coord)
+      if (is.null(arrow)) {
+        return(g)
+      }
+      grid::gTree(label = g, arrow = arrow, cl = "ggdiagram_middle_label")
     })
     if (length(grobs) == 1) {
       # as it is, so that connectors can measure it

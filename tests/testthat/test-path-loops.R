@@ -96,7 +96,7 @@ test_that("a path left alone by omit() goes back to the middle", {
   dg <- omit(ob_path_diagram(reciprocal), "y1 ~ y2")
   b <- dg@paths["y2 ~ y1"]
   expect_equal(b@p1@x, where(dg, "y1")[1], tolerance = 1e-6)
-  expect_equal(b@label@position, 0.5)
+  expect_true(is.na(b@label@position))
 })
 
 test_that("a longer loop closes with an arc that misses the variances", {

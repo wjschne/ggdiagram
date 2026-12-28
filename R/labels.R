@@ -67,7 +67,7 @@ gtextcurve_aes <- class_aesthetics_list(
     "straight"
   ),
   required_aes = c("x", "y", "label"),
-  omit_names = c("position", "id", "label.margin"),
+  omit_names = c("position", "id", "label.margin", "label_middle_row"),
   inherit.aes = FALSE,
   style = lb_styles
 )
@@ -240,7 +240,7 @@ lb_props <- list(
 #' @param style a style list
 #' @param plot_point plot center [ob_point] (default = FALSE)
 #' @param spacing letter spacing for labels used with ob_path and ob_bezier
-#' @param position position (0 to 1). Used to position a label on an [ob_segment], [ob_arc], [ob_path], or [ob_bezier] that is not given a `center`. `NA` means the middle (0.5).
+#' @param position position (0 to 1). Used to position a label on an [ob_segment], [ob_arc], [ob_path], or [ob_bezier] that is not given a `center`. `NA` (the default) means the middle of what is seen of it: if it has an arrowhead at one end, the label is moved away from the head when the figure is drawn, by half of the head's length. Use 0.5 for the middle of the whole arrow, head included.
 #' @param sloped If `TRUE`, the label of a line (an [ob_segment], [ob_arc], [ob_path], [ob_bezier], or [ob_function]) slopes with it; if `FALSE`, it is level. `NA`, or no value, leaves it to the line's `label_sloped`. It has no effect on other labels.
 #' @param same_width,same_height If `TRUE`, the boxes of the labels are all as wide (or as tall) as the largest of them, so that a column of boxes lines up. The size is worked out when the plot is drawn, connectors end at the edges of the boxes, and `halign` sets where the text goes in the extra width. A label taken from the others (e.g., `x[1]`) keeps the size it has among them. To give labels made separately the same size, bind them: `bind(list(a, b))`. Labels with a `text_width` are left as they are.
 #' @param size_group The labels that each label shares its size with, set when labels are taken from an `ob_label` with `[`. It is not meant to be set by hand.
@@ -306,7 +306,7 @@ ob_label <- S7::new_class(
     center = S7::class_missing,
     angle = numeric(0),
     plot_point = FALSE,
-    position = 0.5,
+    position = NA_real_,
     sloped = logical(0),
     spacing = numeric(0),
     same_width = FALSE,
@@ -721,13 +721,20 @@ S7::method(get_tibble_defaults, ob_label) <- function(x) {
 # `label_shape` is the shape that holds the label, which a label with a
 # `text_width` of `Inf` fills. `label_line` has the ends of the segments that
 # labels slope with, a data frame with a row for each label.
-S7::method(as.geom, ob_label) <- function(x, ..., label_shape = NULL, label_line = NULL) {
+S7::method(as.geom, ob_label) <- function(
+  x,
+  ...,
+  label_shape = NULL,
+  label_line = NULL,
+  label_middle = NULL
+) {
   overides <- get_non_empty_props(quiet_style(...))
   if ("size" %in% names(overides)) {
     overides$size <- overides$size / ggplot2::.pt
   }
 
   d <- get_tibble_defaults(x)
+  d$label_middle_row <- label_middle
   # NA labels are placeholders for unlabeled objects (e.g., from binding
   # labeled and unlabeled segments); drawing them would only make ggplot2
   # warn about missing values

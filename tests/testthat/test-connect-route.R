@@ -74,7 +74,7 @@ test_that("elbow connectors are vectorized and styled like other connectors", {
   r1 <- ob_rectangle(ob_point(-2, 1))
   r2 <- ob_rectangle(ob_point(2, -1))
   up <- ggdiagram() + connect(r1, r2, route = "vhv", label = "x")
-  expect_equal(class(up$layers[[2]]$geom)[1], "GeomRichText")
+  expect_s3_class(up$layers[[2]]$geom, "GeomRichText")
   d_up <- ggplot2::ggplot_build(up)$data[[2]]
   expect_equal(c(d_up$x, d_up$y), c(0, 0))
   # the default color, as for other connectors

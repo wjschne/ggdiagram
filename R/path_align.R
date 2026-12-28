@@ -215,9 +215,8 @@ path_align <- function(x, a, warn = FALSE, call) {
       if (!S7::S7_inherits(o, ob_segment)) {
         o@label_sloped <- FALSE
       }
-      if (S7::S7_inherits(o, ob_bezier)) {
-        o@label@position <- NA_real_
-      }
+      # (not `NA`, with which it would leave the line when it is drawn)
+      o@label@position <- 0.5
       o@label@center <- p
       objects[[i]] <- o
     }
@@ -380,7 +379,7 @@ path_slide_labels <- function(x) {
   drawn_at <- vapply(lines, \(l) l$position, numeric(1))
   kept_at <- vapply(ids, \(id) {
     p <- if (isTRUE(can_slide[id])) recipes[[id]]$args$label@position
-    if (length(p) == 1) p else NA_real_
+    if (length(p) != 1) NA_real_ else if (is.na(p)) 0.5 else p
   }, numeric(1))
   # (the maker of a path, or path_beside(), may have put its label elsewhere)
   movable <- which(!is.na(kept_at) & !is.na(drawn_at) & abs(kept_at - drawn_at) < 1e-9)
@@ -405,11 +404,13 @@ path_slide_labels <- function(x) {
   # (paths come first in `lines`)
   for (i in moved) {
     o <- paths[[i]]
-    o@label@position <- position[i]
+    # (back at the middle, it is centered on what is seen of its path)
+    kept <- if (position[i] == 0.5) NA_real_ else position[i]
+    o@label@position <- kept
     p <- o@midpoint(position[i])
     o@label@center <- ob_point(p@x, p@y)
     paths[[i]] <- o
-    x@recipes[[ids[i]]]$args$label@position <- position[i]
+    x@recipes[[ids[i]]]$args$label@position <- kept
   }
   x@paths <- bind_or_null(paths)
   x
@@ -472,6 +473,7 @@ path_label_lines <- function(part, em) {
       ifelse(is.na(j), 0.5, j)
     })
     position <- rep_len(as.numeric(lb@position), n)
+    position[is.na(position)] <- 0.5
     cx <- rep_len(lb@center@x, n)
     cy <- rep_len(lb@center@y, n)
     sloped <- S7::S7_inherits(o, ob_arc) & rep_len(o@label_sloped, n)

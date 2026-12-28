@@ -197,6 +197,7 @@ sg_props <- list(
               x <- self[1]@midpoint(position)@x
             }
           }
+          self@label@position <- 0.5
           self@label@center <- self@line@point_at_x(x)
           self
         }
@@ -216,6 +217,7 @@ sg_props <- list(
               y <- self[1]@midpoint(position)@y
             }
           }
+          self@label@position <- 0.5
           self@label@center <- self@line@point_at_y(y)
           self
         }
@@ -713,7 +715,8 @@ S7::method(get_tibble_defaults, ob_segment) <- function(x) {
 
 
 S7::method(as.geom, ob_segment) <- function(x, ...) {
-  d <- label_end_data(get_tibble_defaults(x))
+  middle <- label_middle_rows(x)
+  d <- label_end_data(get_tibble_defaults(x), always = !is.null(middle))
   if ("arrowhead_length" %in% colnames(d)) {
     d <- dplyr::rename(d, length = arrowhead_length)
   }
@@ -732,7 +735,8 @@ S7::method(as.geom, ob_segment) <- function(x, ...) {
   gs <- label_end_layers(gs, x)
 
   if (S7::S7_inherits(x@label, ob_label)) {
-    gl <- as.geom(x@label, label_line = segment_label_line(x))
+    gl <- as.geom(x@label, label_line = segment_label_line(x), label_middle = middle) |>
+      label_middle_layers(gs)
     gs <- list(gs, page_label_layers(gl, x))
   }
   gs

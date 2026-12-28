@@ -9,7 +9,7 @@ ob_label(
   center = S7::class_missing,
   angle = numeric(0),
   plot_point = FALSE,
-  position = 0.5,
+  position = NA_real_,
   sloped = logical(0),
   spacing = numeric(0),
   same_width = FALSE,
@@ -53,7 +53,7 @@ ob_label(
 
 \item{plot_point}{plot center \link{ob_point} (default = FALSE)}
 
-\item{position}{position (0 to 1). Used to position a label on an \link{ob_segment}, \link{ob_arc}, \link{ob_path}, or \link{ob_bezier} that is not given a \code{center}. \code{NA} means the middle (0.5).}
+\item{position}{position (0 to 1). Used to position a label on an \link{ob_segment}, \link{ob_arc}, \link{ob_path}, or \link{ob_bezier} that is not given a \code{center}. \code{NA} (the default) means the middle of what is seen of it: if it has an arrowhead at one end, the label is moved away from the head when the figure is drawn, by half of the head's length. Use 0.5 for the middle of the whole arrow, head included.}
 
 \item{sloped}{If \code{TRUE}, the label of a line (an \link{ob_segment}, \link{ob_arc}, \link{ob_path}, \link{ob_bezier}, or \link{ob_function}) slopes with it; if \code{FALSE}, it is level. \code{NA}, or no value, leaves it to the line's \code{label_sloped}. It has no effect on other labels.}
 

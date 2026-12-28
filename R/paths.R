@@ -439,7 +439,8 @@ S7::method(get_tibble_defaults, ob_path) <- function(x) {
 }
 
 S7::method(as.geom, ob_path) <- function(x, ...) {
-  d <- label_end_data(get_tibble_defaults(x))
+  middle <- label_middle_rows(x)
+  d <- label_end_data(get_tibble_defaults(x), always = !is.null(middle))
   if ("arrowhead_length" %in% colnames(d)) {
     d <- dplyr::rename(d, length = arrowhead_length)
   }
@@ -461,12 +462,13 @@ S7::method(as.geom, ob_path) <- function(x, ...) {
   }
 
   if (S7::S7_inherits(x@label, ob_label) && !all(x@label_sloped)) {
-    return(list(gc, page_label_layers(path_label_level(x), x)))
+    return(list(gc, page_label_layers(label_middle_layers(path_label_level(x, middle), gc), x)))
   }
 
   if (S7::S7_inherits(x@label, ob_label)) {
     d <- tidyr::nest(d |> dplyr::select(x, y, group), .by = group) |>
       dplyr::bind_cols(label_tibble_on_curve(x@label) |> dplyr::select(-c(x, y)))
+    d$label_middle_row <- middle
     if (!("hjust" %in% colnames(d))) {
       pos <- x@label@position
       pos[is.na(pos)] <- 0.5
@@ -500,7 +502,8 @@ S7::method(as.geom, ob_path) <- function(x, ...) {
       d,
       aesthetics = gtextcurve_aes,
       user_overrides = NULL
-    )
+    ) |>
+      label_middle_layers(gc)
     gc <- list(gc, page_label_layers(gl, x))
   }
   gc
@@ -514,10 +517,11 @@ S7::method(as.geom, ob_path) <- function(x, ...) {
 #' rather than when it is made, because connectors (e.g., elbow connectors
 #' from `connect(route = )`) are trimmed after their paths are made.
 #' @param x an [`ob_path`] with an [`ob_label`]
+#' @param middle from label_middle_rows()
 #' @returns a geom for the labels, or `NULL` if none has text
 #' @keywords internal
 #' @noRd
-path_label_level <- function(x) {
+path_label_level <- function(x, middle = NULL) {
   lab <- x@label
   if (all(lab@center == ob_point(0, 0))) {
     pos <- lab@position
@@ -525,6 +529,7 @@ path_label_level <- function(x) {
     lab@center <- midpoint(x, position = rep_len(pos, x@length))
   }
   d_label <- label_tibble_on_curve(lab)
+  d_label$label_middle_row <- middle
   if (!("label" %in% colnames(d_label))) {
     return(NULL)
   }

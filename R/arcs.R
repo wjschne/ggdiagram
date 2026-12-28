@@ -413,6 +413,7 @@ arc_props <- list(
             }
           }
           self@label_sloped = FALSE
+          self@label@position <- 0.5
           self@label@center <- intersection(self, ob_line(xintercept = x))
           self
         }
@@ -433,6 +434,7 @@ arc_props <- list(
             }
           }
           self@label_sloped = FALSE
+          self@label@position <- 0.5
           self@label@center <- intersection(self, ob_line(intercept = y))
           self
         }
@@ -860,7 +862,8 @@ S7::method(as.geom, ob_arc) <- function(x, ...) {
     tidyr::unnest(xy) |>
     dplyr::select(-c(x0, y0, r, start, end, n))
   sweeps <- page_sweeps(x)
-  d <- label_end_data(d)
+  middle <- if (all(x@type == "arc")) label_middle_rows(x)
+  d <- label_end_data(d, always = !is.null(middle))
   d$bend_on_page <- NULL
 
   overrides <- get_non_empty_props(quiet_style(...))
@@ -893,6 +896,7 @@ S7::method(as.geom, ob_arc) <- function(x, ...) {
           label_tibble_on_curve(x@label) |>
             dplyr::select(-c(x, y))
         )
+      d$label_middle_row <- middle
 
       if (!("hjust" %in% colnames(d))) {
         pos <- x@label@position
@@ -925,9 +929,11 @@ S7::method(as.geom, ob_arc) <- function(x, ...) {
         aesthetics = gtextcurve_aes,
         user_overrides = NULL
       ) |>
-        page_bend_layers(sweeps)
+        page_bend_layers(sweeps) |>
+        label_middle_layers(gc)
     } else {
-      gl <- as.geom(x@label, label_line = arc_label_line(x, sweeps))
+      gl <- as.geom(x@label, label_line = arc_label_line(x, sweeps), label_middle = middle) |>
+        label_middle_layers(gc)
     }
 
     gc <- list(gc, page_label_layers(gl, x))

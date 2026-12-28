@@ -2625,13 +2625,13 @@ test_that("labels of crossing regressions slide clear of each other", {
   }
   # the two that would meet in the middle do not
   crossing <- c("b2 ~ a1", "a2 ~ b1")
-  expect_true(all(vapply(crossing, \(id) at(dg, id), 0) != 0.5))
+  expect_true(all(vapply(crossing, \(id) at(dg, id), 0) %in% c(NA, 0.5) == FALSE))
   apart <- abs(center(dg, crossing[1]) - center(dg, crossing[2]))
   size <- unlist(label_size_estimate(".2", em = path_em(dg@layout)))
   expect_true(any(apart > size))
   # the ones that nothing crosses stay in the middle
-  expect_equal(at(dg, "a2 ~ a1"), 0.5)
-  expect_equal(at(dg, "b2 ~ b1"), 0.5)
+  expect_true(is.na(at(dg, "a2 ~ a1")))
+  expect_true(is.na(at(dg, "b2 ~ b1")))
   # each label is on its path, and stays there when it is drawn again
   again <- path_rebuild(dg, names(dg@recipes))
   for (id in crossing) {
@@ -2658,8 +2658,8 @@ test_that("labels slide when nodes move, and paths keep their changes", {
   # with b2 above a2, the paths that crossed do not, and the others do
   dg <- place(dg, "b2", from = "a2", where = "above", sep = 1)
   at <- \(id) path_of(dg, id)@label@position
-  expect_equal(at("b2 ~ a1"), 0.5)
-  expect_true(at("a2 ~ a1") != 0.5 || at("b2 ~ b1") != 0.5)
+  expect_true(is.na(at("b2 ~ a1")))
+  expect_false(is.na(at("a2 ~ a1")) && is.na(at("b2 ~ b1")))
   # a1's path to a2 is not drawn again, but its label may slide
   expect_equal(path_of(dg, "a2 ~ a1")@color, "red")
 })
@@ -2670,14 +2670,14 @@ test_that("a label goes back when what it slid away from is gone", {
   dg <- ob_path_diagram("
     a2 ~ .4*a1 + .2*b1
     b2 ~ .1*a1 + .5*b1", direction = "right")
-  expect_true(at(dg, "b2 ~ a1") != 0.5)
-  expect_equal(at(omit(dg, "a2 ~ b1"), "b2 ~ a1"), 0.5)
+  expect_false(is.na(at(dg, "b2 ~ a1")))
+  expect_true(is.na(at(omit(dg, "a2 ~ b1"), "b2 ~ a1")))
   # a loop that restyle() moves out of the way
   up <- ob_path_diagram("y ~ .5*x\ny ~~ .7*y", direction = "right") |>
     place("x", from = "y", where = "above", sep = 3) |>
     restyle("y ~~ y", where = "above")
-  expect_true(at(up, "y ~ x") != 0.5)
-  expect_equal(at(restyle(up, "y ~~ y", where = "right"), "y ~ x"), 0.5)
+  expect_false(is.na(at(up, "y ~ x")))
+  expect_true(is.na(at(restyle(up, "y ~~ y", where = "right"), "y ~ x")))
 })
 
 test_that("a label does not slide onto an arrowhead", {

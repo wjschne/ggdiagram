@@ -102,6 +102,7 @@ Collate:
     'label_text.R'
     'label_fit.R'
     'label_draw.R'
+    'label_middle.R'
     'label_sizes.R'
     'label_coord.R'
     'labels.R'

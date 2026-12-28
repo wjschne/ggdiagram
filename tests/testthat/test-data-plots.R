@@ -111,7 +111,7 @@ square_plot <- function(...) {
 # the angles of the labels in a layer
 drawn_angles <- function(p, layer) {
   angles <- function(g) {
-    if (inherits(g, "ggdiagram_sloped_label")) {
+    if (inherits(g, c("ggdiagram_sloped_label", "ggdiagram_middle_label"))) {
       g <- grid::makeContent(g)
     }
     # gridtext turns the viewport of each label

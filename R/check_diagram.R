@@ -267,7 +267,12 @@ read_panel <- function(built, panel, figure) {
       groups <- unname(split(d, d$group))
       lines <- bend_panel_lines(purrr::map(groups, \(g) to_mm(g$x, g$y)), layer)
       for (i in seq_along(groups)) {
-        labels <- c(labels, read_curve_label(groups[[i]], lines[[i]], order = k))
+        seen <- label_middle_seen(label_arrow_grob(
+          groups[[i]]$label_arrow[[1]], layout$panel_params[[panel]], layout$coord
+        ))
+        labels <- c(labels, read_curve_label(
+          groups[[i]], lines[[i]], order = k, moved = seen$along - 0.5
+        ))
       }
     } else if ("GeomRichText" %in% kind) {
       labels <- c(labels, read_labels(d, layer, draw, layout, panel, to_mm, order = k))
@@ -441,6 +446,11 @@ read_labels <- function(d, layer, draw, layout, panel, to_mm, order) {
     line <- r
     follows <- !is.na(r$xmin %||% NA)
     r[c("xmin", "ymin", "xmax", "ymax")] <- NULL
+    # and so is one at the middle of what is seen of its arrow
+    seen <- label_middle_seen(label_arrow_grob(
+      r$label_arrow[[1]], layout$panel_params[[panel]], layout$coord
+    ))
+    r$label_arrow <- NULL
     g <- layer$draw_geom(r, layout)[[panel]]
     # text that fills its shape is compared with it when it is drawn
     label_overflow$text <- character(0)
@@ -470,6 +480,7 @@ read_labels <- function(d, layer, draw, layout, panel, to_mm, order) {
         vj <- placed$just[["v"]]
       }
     }
+    at <- at + seen$shift
     # the corners, inside the margin and perhaps the padding
     corners <- function(...) {
       x <- c(
@@ -504,14 +515,14 @@ read_labels <- function(d, layer, draw, layout, panel, to_mm, order) {
 #' Text along a curve, as a straight box at its place on the curve
 #' @keywords internal
 #' @noRd
-read_curve_label <- function(g, line, order) {
+read_curve_label <- function(g, line, order, moved = 0) {
   text <- plain_label(g$label[1])
   if (is.na(text) || !nzchar(text) || nrow(g) < 2) {
     return(list())
   }
   path <- walk_path(line)
   n <- nrow(path)
-  i <- min(n - 1, max(2, round(1 + just_number(g$hjust[1]) * (n - 1))))
+  i <- min(n - 1, max(2, round(1 + (just_number(g$hjust[1]) + moved) * (n - 1))))
   if (n < 3) {
     return(list())
   }

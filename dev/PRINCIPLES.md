@@ -49,7 +49,7 @@ A familiar convention saves the reader work, so changing one has a cost.
 | **DRAW-11** | **Things of the same kind are aligned and evenly spaced.** | Steps, waves, groups, and indicators each form a straight row or column. A gap or a step out of line means something (DRAW-2). |
 | **DRAW-24** | **Space shows what belongs together.** Gaps within a set are smaller than gaps between sets. | Nearness is seen before lines or boxes are. Leave more room between the indicators of two latent variables, or between two stages, than within each. Within a set, spacing stays even (DRAW-11). |
 | **DRAW-20** | **Figures meant to be compared share one layout.** The same variable is in the same place in every group, wave, or model. | The reader can then see what changed, not search for it. Leave an empty place, or a faded node, for what one of them lacks. Use the same size, scale, and limits in each. |
-| **DRAW-12** | **Nodes are arranged so that as few arrows cross as possible.** Order that carries meaning, such as time, level, or causal direction, comes first. | Crossings hurt understanding more than bends or a lack of symmetry do (Purchase, 1997). Where they cannot be avoided, as in a cross-lagged model, arrows cross at wide angles, which are faster to trace (Huang et al., 2008), and labels stay clear of the crossings. If many remain, show less (DRAW-7). Do not trade a crossing for a long detour or an arrow through a node. |
+| **DRAW-12** | **Nodes are arranged so that as few arrows cross as possible.** Order that carries meaning, such as time, level, or causal direction, comes first. | Many crossings hurt understanding more than bends or a lack of symmetry do (Purchase, 1997), and the crossings that slow a reader are those on the path being traced (Ware et al., 2002). So clear the paths that matter most first. Where crossings cannot be avoided, as in a cross-lagged model, arrows cross at wide angles where they can (Huang, 2008; Huang et al., 2008; but Ware et al. found no reliable effect of the angle), and labels stay clear of the crossings. If many remain, show less (DRAW-7). Do not trade a crossing for a long detour, a zigzag, or an arrow through a node: a chain of arrows is easier to follow when it runs nearly straight, and one crossing cost about as much time as 38° of bending (Ware et al., 2002). These studies used abstract networks, most of them larger than a path diagram, so expect smaller effects in small diagrams. |
 
 ### Arrows
 
@@ -132,7 +132,6 @@ A path diagram is both a statement of a model and a display of its results. The 
 | `connect()` leaves no gap by default, so a diagram made by hand with `connect()` and `ob_covariance()` has two different gaps | DRAW-13 | Set `resect` in the examples that combine them, or change the default, which would alter existing plots |
 | `check_diagram()` does not report arrowheads that touch, which can happen in diagrams made by hand | DRAW-14 | A new check |
 | `ob_path_diagram()` aims loadings at the centers of indicators, unless several latent variables share them. A wide row is further from its latent variable, so that the arrows clear the corners up to about nine indicators at 6 by 4 inches. With more, the distance stops at 10 units, and the outer heads are close to the neighboring indicators | PATH-11, DRAW-14 | A larger figure, smaller text, or two rows. Aiming at the middle of the side did not help |
-| Labels start at the exact middle of an arrow, with no allowance for the arrowhead | DRAW-16 | Work out the shift when the figure is drawn (on the roadmap). For now, set `position` by hand |
 | `ob_path_diagram()` slides the label of a regression off a crossing, but only to the nearest place that covers the least, which can be close to the crossing | DRAW-17 | Try the middle of the longest uncrossed section first (on the roadmap) |
 | The fill of labels is white by default, so it shows as a patch on a colored background or in a filled box | DRAW-19 | Match what is behind the label (on the roadmap). For now, set `fill` by hand |
 | `ob_path_diagram()` puts upright labels in rectangles, which cut slanted paths at a slant | DRAW-19 | Turn the rectangle, but not the text, to the angle of the path (on the roadmap) |
@@ -160,8 +159,10 @@ These support the principles that cite them. The other principles are judgments,
 
 - Cleveland, W. S., & McGill, R. (1984). Graphical perception: Theory, experimentation, and application to the development of graphical methods. *Journal of the American Statistical Association, 79*(387), 531–554. <https://doi.org/10.1080/01621459.1984.10478080>
 - Gelman, A., & Stern, H. (2006). The difference between "significant" and "not significant" is not itself statistically significant. *The American Statistician, 60*(4), 328–331. <https://doi.org/10.1198/000313006X152649>
+- Huang, W. (2008). *An eye tracking study into the effects of graph layout*. arXiv. <https://doi.org/10.48550/arXiv.0810.4431>
 - Huang, W., Hong, S.-H., & Eades, P. (2008). Effects of crossing angles. In *2008 IEEE Pacific Visualization Symposium* (pp. 41–46). IEEE. <https://doi.org/10.1109/PACIFICVIS.2008.4475457>
 - Purchase, H. (1997). Which aesthetic has the greatest effect on human understanding? In G. Di Battista (Ed.), *Graph drawing* (pp. 248–261). Springer. <https://doi.org/10.1007/3-540-63938-1_67>
+- Ware, C., Purchase, H., Colpoys, L., & McGill, M. (2002). Cognitive measurements of graph aesthetics. *Information Visualization, 1*(2), 103–110. <https://doi.org/10.1057/palgrave.ivs.9500013>
 
 ---
 
