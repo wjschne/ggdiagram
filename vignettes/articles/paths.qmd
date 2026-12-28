@@ -46,9 +46,14 @@ library(ggplot2)
 
 my_colors <- c("#2B748E", "#A41E35", "#AD7422")
 
-bp <- ggdiagram(font_family = my_font, font_size = 16, theme_function = theme_minimal) +
+bp <- ggdiagram(
+  font_family = my_font,
+  font_size = 16,
+  theme_function = theme_minimal
+) +
   scale_x_continuous(limits = c(-4, 4)) +
   scale_y_continuous(limits = c(-4, 4))
+
 ```
 
 # Making paths
@@ -400,7 +405,11 @@ bp +
     depth = 0.6,
     pointed = c(TRUE, FALSE, FALSE),
     curvature = c(0.5, 0.5, 0),
-    label = c("pointed", "not pointed, curvature = 0.5", "not pointed, curvature = 0"),
+    label = c(
+      "pointed",
+      "not pointed, curvature = 0.5",
+      "not pointed, curvature = 0"
+    ),
     color = my_colors[2]
   )
 ```
@@ -513,6 +522,10 @@ bp +
     color = my_colors[1]
   ) +
   # each density's axis, from x = -3 to 3 in the function's units
-  ob_segment(ob_point(x0, y0 - 1.2), ob_point(x0, y0 + 1.2), linetype = "dotted") +
+  ob_segment(
+    ob_point(x0, y0 - 1.2),
+    ob_point(x0, y0 + 1.2),
+    linetype = "dotted"
+  ) +
   ob_point(x0, y0, color = my_colors[2])
 ```
