@@ -248,14 +248,30 @@ default_style_geom_shape <- function() {
   )
 }
 
-#' A black outline for shapes whose color is not set, as rectangles and
-#' circles have. ggforce::geom_shape() draws none.
+#' No fill, and a black outline, for shapes that are not given them, as
+#' rectangles and circles have. The defaults of ggforce::geom_shape() are a
+#' dark fill, on which labels cannot be read, and no outline.
 #' @param d a tibble of drawing data
+#' @param outline `"always"`, or `"unfilled"` for the kinds of shapes that have
+#'   no outline when they have a fill, unless they are given a `color`
 #' @keywords internal
 #' @noRd
-default_outline <- function(d) {
+default_outline <- function(d, outline = c("always", "unfilled")) {
+  outline <- rlang::arg_match(outline)
+  if (!("fill" %in% colnames(d))) {
+    d$fill <- rep(NA_character_, nrow(d))
+  }
   if (!("color" %in% colnames(d))) {
-    d$color <- rep(default_style_geom_shape()@color, nrow(d))
+    black <- default_style_geom_shape()@color
+    if (outline == "always") {
+      d$color <- rep(black, nrow(d))
+    } else {
+      # a shade fills the shape
+      empty <- is.na(d$fill) & !("shade" %in% colnames(d))
+      if (any(empty)) {
+        d$color <- ifelse(empty, black, NA_character_)
+      }
+    }
   }
   d
 }

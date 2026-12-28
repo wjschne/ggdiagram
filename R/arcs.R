@@ -967,11 +967,16 @@ S7::method(get_tibble_defaults, ob_arc) <- function(x) {
     linetype = replace_na(ggarrow::GeomArrow$default_aes$linetype, 1),
     n = 360L
   )
-  get_tibble_defaults_helper(
+  d <- get_tibble_defaults_helper(
     x,
     sp,
     required_aes = c("x0", "y0", "r", "start", "end", "group")
   )
+  # wedges and circular segments are closed shapes (ARG-2c)
+  if (all(x@type != "arc")) {
+    d <- default_outline(d, "unfilled")
+  }
+  d
 }
 
 S7::method(midpoint, list(ob_arc, S7::class_missing)) <- function(
@@ -1002,16 +1007,11 @@ S7::method(`[`, ob_arc) <- function(x, i) {
 #' ob_wedge
 #' @rdname ob_arc
 #' @export
-ob_wedge <- redefault(ob_arc, type = "wedge", color = NA, fill = "black")
+ob_wedge <- redefault(ob_arc, type = "wedge")
 
 # ob_circular_segment ----
 
 #' ob_circular_segment
 #' @rdname ob_arc
 #' @export
-ob_circular_segment <- redefault(
-  ob_arc,
-  type = "segment",
-  color = NA,
-  fill = "black"
-)
+ob_circular_segment <- redefault(ob_arc, type = "segment")

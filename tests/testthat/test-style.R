@@ -320,7 +320,9 @@ test_that("supplied arguments win over style, and style wins over defaults", {
   expect_equal(ob_segment(p0, p1)@arrowhead_length, 7)
   # defaults set with redefault() also yield to the style
   expect_equal(ob_wedge(end = 90, style = ob_style(color = "red"))@color, "red")
-  expect_true(is.na(ob_wedge(end = 90)@color))
+  red_circle <- redefault(ob_circle, color = "red")
+  expect_equal(red_circle()@color, "red")
+  expect_equal(red_circle(style = ob_style(color = "blue"))@color, "blue")
   # geometry arguments named like style properties are not moved
   expect_equal(ob_ngon(n = 5)@n, 5)
   expect_equal(ob_ellipse(angle = 30)@angle@degree, 30)
@@ -589,4 +591,36 @@ test_that("class_margin() returns a plain list of margins as it is", {
   expect_identical(class_margin(list(m, m)), list(m, m))
   expect_identical(class_margin(list(a = m)), list(a = m))
   expect_identical(class_margin(list(ggplot2::margin(2, 2, 2, 2))), list(class_margin(ggplot2::margin(2, 2, 2, 2))))
+})
+
+test_that("shapes that are not given a fill have none, and an outline", {
+  skip_on_cran()
+  drawn <- function(o) {
+    d <- ggplot2::ggplot_build(ggdiagram() + o)@data[[1]]
+    list(fill = unique(as.character(d$fill)), color = unique(as.character(d$colour)))
+  }
+  makers <- list(
+    ob_circle, ob_ellipse, ob_rectangle, ob_ngon, ob_intercept, ob_star,
+    ob_reuleaux, ob_trapezoid, ob_cylinder, ob_cloud, ob_callout, ob_block_arrow,
+    \(...) ob_polygon(ob_point(c(0, 2, 1), c(0, 0, 2)), ...),
+    \(...) ob_wedge(end = 120, ...), \(...) ob_circular_segment(end = 120, ...)
+  )
+  for (f in makers) {
+    expect_identical(drawn(f()), list(fill = NA_character_, color = "black"))
+    expect_identical(drawn(f(fill = NA)), list(fill = NA_character_, color = "black"))
+    expect_identical(drawn(f(color = "red")), list(fill = NA_character_, color = "red"))
+    expect_identical(drawn(f(fill = "gold"))$fill, "gold")
+    # the label can be read
+    expect_equal(nrow(check_diagram(ggdiagram() + f(label = "a"), ignore = "text_fit")), 0)
+  }
+  # these have no outline when they have a fill or a shade
+  for (f in makers[c(4:6, 13:15)]) {
+    expect_identical(drawn(f(fill = "gold"))$color, NA_character_)
+    expect_identical(drawn(f(shade = shade_linear(c("white", "gold"))))$color, NA_character_)
+  }
+  # beside others with a fill
+  expect_identical(
+    drawn(bind(ob_ngon(fill = "gold"), ob_ngon(ob_point(3, 0)))),
+    list(fill = c("gold", NA), color = c(NA, "black"))
+  )
 })

@@ -49,6 +49,10 @@ test_that("connectors match the outline as it is drawn", {
   for (shape in list(ob_ngon, ob_star, ob_intercept)) {
     expect_equal(ends(shape, fill = "blue"), rep("blue", 3))
   }
+  expect_equal(connect_end_color(ob_wedge(end = 90, fill = "blue"), 1), "blue")
+  expect_equal(connect_end_color(ob_circular_segment(end = 90, fill = "blue"), 1), "blue")
+  expect_equal(connect_end_color(ob_wedge(end = 90), 1), "black")
+  expect_equal(connect_end_color(ob_arc(end = 90), 1), "black")
   # NA beside colors that are set is not set; none is "transparent" once bound
   some <- ob_circle(ob_point(c(0, 3), 0), color = c(NA, "red"), fill = "blue")
   expect_equal(connect_end_color(some, 2), c("black", "red"))

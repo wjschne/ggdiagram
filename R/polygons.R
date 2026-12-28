@@ -312,10 +312,10 @@ ob_polygon <- S7::new_class(
           length(label@fill) == 0 ||
             all(label@fill %in% label_page_fill)
         ) {
-          label@fill <- d[["fill"]] %||% fill
+          label@fill <- d[["fill"]] %||% NA_character_
         }
       } else {
-        label <- ob_label(label, center, fill = d[["fill"]] %||% fill)
+        label <- ob_label(label, center, fill = d[["fill"]] %||% NA_character_)
       }
     }
 
@@ -529,7 +529,8 @@ S7::method(get_tibble_defaults, ob_polygon) <- function(x) {
     x = x,
     default_style = default_style_geom_shape(),
     required_aes = c("x", "y", "group")
-  )
+  ) |>
+    default_outline("unfilled")
 }
 
 S7::method(as.geom, ob_polygon) <- function(x, ...) {
@@ -1072,7 +1073,8 @@ S7::method(get_tibble_defaults, ob_ngon) <- function(x) {
     x = x,
     default_style = default_style_geom_shape(),
     required_aes = c("x", "y", "group")
-  )
+  ) |>
+    default_outline("unfilled")
 }
 
 S7::method(as.geom, ob_ngon) <- function(x, ...) {
@@ -1721,7 +1723,8 @@ S7::method(get_tibble_defaults, ob_reuleaux) <- function(x) {
     x = x,
     default_style = default_style_geom_shape(),
     required_aes = c("x", "y", "group")
-  )
+  ) |>
+    default_outline()
 }
 
 S7::method(as.geom, ob_reuleaux) <- function(x, ...) {

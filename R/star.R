@@ -475,7 +475,8 @@ S7::method(get_tibble_defaults, ob_star) <- function(x) {
     x = x,
     default_style = default_style_geom_shape(),
     required_aes = c("x", "y", "group")
-  )
+  ) |>
+    default_outline("unfilled")
 }
 
 S7::method(as.geom, ob_star) <- function(x, ...) {

@@ -247,7 +247,7 @@ test_that("ob_arc length", {
 test_that("ob_wedge", {
   w <- ob_wedge()
   expect_equal(w@type, "wedge")
-  expect_equal(w@fill, "black")
+  expect_length(w@fill, 0)
   w60 <- ob_wedge(end = degree(60), fill = "steelblue")
   expect_equal(w60@fill, "steelblue")
   expect_equal(w60@end@degree, 60)
@@ -479,7 +479,7 @@ test_that("Arc type length == 1", {
 
 test_that("wedge", {
   w <- ob_wedge(end = 60)
-  expect_equal(c(w@type, w@fill), c("wedge", "black"))
+  expect_equal(w@type, "wedge")
   expect_equal(w@end@degree, 60)
   expect_equal(ob_wedge(start = 10, end = 20)@bounding_box@southwest@x, 0)
 })

@@ -382,15 +382,18 @@ Every `[` method slices with `slice_styles()`. *Why:* until 2026-12,
 `bind(c(ob_circle(color = NA), ob_circle(color = "red")))` drew the first
 circle with a black border, and a slice of an unset color drew none.
 
-**ARG-2c: A closed shape whose `color` is not set has a black outline.**
-`ggforce::geom_shape()` draws none, so the `get_tibble_defaults()` method of
+**ARG-2c: A closed shape whose `fill` is not set has none, and one whose
+`color` is not set has a black outline.**
+`ggforce::geom_shape()` has a dark fill and no outline, so the `get_tibble_defaults()` method of
 a shape drawn with it ends with `default_outline()` (decided 2026-12-22 for
 the shapes that were new then). *Why:* a white cylinder on a pale background
-nearly vanished, while a rectangle given the same `fill` had a border.
+nearly vanished, while a rectangle given the same `fill` had a border. The
+fill was decided 2026-12-27: black labels on the dark fill had a contrast of
+1.7 to 1 (DRAW-18), and circles, ellipses, and rectangles never had one.
 Exceptions: `ob_polygon`, `ob_ngon`, `ob_star`, `ob_intercept`, `ob_wedge`,
-and `ob_circular_segment` have no outline when `color` is not set. They were
-on CRAN before the rule, and an outline would change how existing diagrams
-look. Connectors, covariances, and variances take the color of the outline as
+and `ob_circular_segment` have no outline when they have a `fill` or a `shade` and `color` is not set
+(`default_outline("unfilled")`). They were on CRAN before the rule, and an
+outline would change how existing diagrams look. Connectors, covariances, and variances take the color of the outline as
 it is drawn, or the fill where none is (`connect_end_color()`). The label of a
 shape with `color = NA` is black, or white in the middle of a dark fill
 (`label_shape_color()`); the fill's color could not be read on it.

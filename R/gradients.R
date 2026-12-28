@@ -857,7 +857,8 @@ connect_end_color <- function(x, n) {
     unset <- if (length(color) == 0) TRUE else is.na(color)
     color <- if (length(color) == 0) NA_character_ else color
     bare <- list(ob_polygon, ob_ngon, ob_star, ob_intercept)
-    if (!any(vapply(bare, \(cl) S7::S7_inherits(x, cl), logical(1)))) {
+    closed_arc <- S7::S7_inherits(x, ob_arc) && all(x@type != "arc")
+    if (!closed_arc && !any(vapply(bare, \(cl) S7::S7_inherits(x, cl), logical(1)))) {
       color[unset] <- "black"
     }
   }
