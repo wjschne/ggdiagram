@@ -58,6 +58,7 @@
 
 ## Bug fixes
 
+* In `ob_path_diagram()`, names of variables that are too wide for their nodes (e.g., `parental_education`) are broken into lines as equal in width as they can be, at spaces, after underscores and other punctuation, and before capitals. An underscore where a line ends is left out. Before, they ran over their neighbors.
 * In `ob_path_diagram()`, variances that standardized model syntax leaves out have no label if the syntax gives any other variance (e.g., the variance of `x` in `y ~ .5*x` with `y ~~ .6*y`). Before, they were labeled 0.
 * `ob_path_diagram()` no longer stops with "missing value where TRUE/FALSE needed" for some models with a wide layer far to the side of the next, such as a growth model with predictors of its factors and time-varying covariates.
 * `restyle()` takes a function, a formula, or `NA` as the `label` of paths, variances, covariances, and variables, as it did for label keywords: `restyle(dg, "loadings", label = \(x) paste0(x, "*"))`. Before, a function was an error, and `NA` made the text missing instead of keeping it. The text of a label that was given as an `ob_label()` can be changed, too.

@@ -266,7 +266,7 @@ test_that("labels, node makers, and path makers can be changed", {
     latent = redefault(ob_latent, fill = "gray90"),
     path = redefault(connect, color = "gray40")
   )
-  expect_equal(dg@observed["x1"]@label@label, "Visual Perception")
+  expect_equal(dg@observed["x1"]@label@label, "Visual<br>Perception")
   expect_equal(dg@observed["x2"]@label@label, "x2")
   expect_equal(dg@latent["visual"]@label@label, "*Gv*")
   expect_equal(dg@latent@fill, rep("gray90", 2))
@@ -2771,4 +2771,38 @@ test_that("the direction of a layout is that of its layers", {
   ")
   expect_equal(dg@direction, "up")
   expect_equal(dg@outward[["t1"]], 270)
+})
+
+test_that("names too wide for their nodes are wrapped", {
+  wrap <- \(x) path_wrap_names(x, width = 2, em = 0.4)
+  expect_equal(
+    wrap(c("parental_education", "Visual Perception", "readingSpeed", "WISC.V.Matrix.Reasoning")),
+    c("parental<br>education", "Visual<br>Perception", "reading<br>Speed", "WISC.V.<br>Matrix.<br>Reasoning")
+  )
+  # lines are about as wide as one another, not filled from the first
+  expect_equal(path_wrap_names("a_bb_cc_dd_ee", 2.2, 0.4), "a_bb_cc<br>dd_ee")
+  # only underscores where a line ends are left out
+  expect_equal(wrap("academic_self-efficacy_"), "academic<br>self-<br>efficacy_")
+  expect_equal(wrap("_hidden__variable"), "_hidden<br>variable")
+  # short names, single words, and labels with their own lines are kept
+  kept <- c("x_1", "mathematics", "IQ", "one<br>line_that_is_long", "", NA)
+  expect_equal(wrap(kept), kept)
+  expect_equal(wrap(character(0)), character(0))
+
+  m <- "
+    SES =~ .7*parental_education + .7*household_income + .7*occupational_prestige
+    Achievement =~ .7*reading_fluency + .7*math + .7*science_knowledge
+    Achievement ~ .5*SES
+  "
+  dg <- ob_path_diagram(m)
+  expect_equal(dg@observed["parental_education"]@label@label, "parental<br>education")
+  expect_equal(dg@observed["math"]@label@label, "math")
+  # ids are the names in the model
+  expect_true("SES =~ parental_education" %in% names(dg@recipes))
+  # labels that are given are wrapped, too
+  dg <- ob_path_diagram(m, labels = c(math = "Mathematics Achievement"))
+  expect_equal(dg@observed["math"]@label@label, "Mathematics<br>Achievement")
+  skip_on_cran()
+  problems <- check_diagram(ggdiagram(font_size = 11) + ob_path_diagram(m), 7, 5.6)
+  expect_equal(nrow(problems), 0)
 })

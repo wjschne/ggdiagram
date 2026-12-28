@@ -297,7 +297,13 @@ path_variable_roles <- function(x) {
 #'   that is given the names of all variables, observed and latent, and
 #'   returns their labels (e.g., `\(x) gsub("_", " ", x)` or `~ toupper(.x)`).
 #'   A function returning `NA` for a variable keeps its name. Labels can use
-#'   markdown, as in [ob_label()].
+#'   markdown, as in [ob_label()]. A name or label that is too wide for its
+#'   node is broken into lines, at spaces, after underscores, periods, hyphens,
+#'   slashes, and colons, and before capitals (e.g., `readingSpeed`), unless it
+#'   has a tag (e.g., `<br>`). An underscore where a line ends is left out. Whether it is too wide is estimated for text of
+#'   11 points in a figure 7 inches wide. If a single word is too wide, use a
+#'   larger figure or smaller text (e.g.,
+#'   `restyle(dg, "observed labels", size = 9)`).
 #' @param path_labels `NULL`, or a function (or a formula) that is given
 #'   the text of the labels of all paths, variances, covariances,
 #'   intercepts, and error nodes, as they would be shown (estimates such as
@@ -866,10 +872,17 @@ ob_path_diagram <- S7::new_class(
         return(NULL)
       }
       ids <- c(d$id, extra)
+      # (those outside the layout are as wide as the widest of the rest)
+      width <- node_sizes$width[match(ids, node_sizes$id)]
+      width[is.na(width)] <- max(node_sizes$width)
       none <- rep(0, length(extra))
       fn(
         center = ob_point(c(d$x, none), c(d$y, none)),
-        label = node_label(ids),
+        label = path_wrap_names(
+          node_label(ids),
+          width = width,
+          em = path_layout_side(lay) * path_label_share
+        ),
         id = ids
       )
     }

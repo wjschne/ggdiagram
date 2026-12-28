@@ -1350,6 +1350,58 @@ path_node_labels <- function(labels, vars, call = rlang::caller_env()) {
   labels
 }
 
+#' Break names that are too wide for their nodes into lines
+#'
+#' A name is broken after an underscore, a period, a hyphen, a slash, or a
+#' colon, at a space, or before a capital letter in the middle of it (e.g.,
+#' `readingSpeed`), into as few lines as fit, as equal in width as they can be
+#' (as `apa7::str_wrap_equal()` does with words). An underscore where a line ends
+#' is left out, as the break separates the words. One with no such place stays on
+#' one line. So does one that has tags (e.g., `<br>`) or an equation, which has
+#' its lines as they were meant.
+#' @param text the names
+#' @param width the width of the node of each, or one width for all
+#' @param em the size of the text, in the same units
+#' @returns `text`, with `<br>` where lines end
+#' @keywords internal
+#' @noRd
+path_wrap_names <- function(text, width, em) {
+  room <- rep_len(0.92 * width, length(text))
+  wide <- \(x) label_size_estimate(x, em = em)$width - 0.25 * em
+  line_end <- \(x) sub("(?<=[^_])_+$", "", trimws(x), perl = TRUE)
+  too_wide <- which(!is.na(text) & nzchar(text) & !grepl("[<$\n]", text))
+  too_wide <- too_wide[wide(text[too_wide]) > room[too_wide]]
+  text[too_wide] <- vapply(too_wide, \(i) {
+    parts <- strsplit(
+      gsub("([_.:/-]+| +|(?<=[a-z])(?=[A-Z]))(?=[^_.:/ -])", "\\1\r", text[i], perl = TRUE),
+      "\r",
+      fixed = TRUE
+    )[[1]]
+    fill <- function(room) {
+      lines <- parts[1]
+      for (p in parts[-1]) {
+        k <- length(lines)
+        longer <- paste0(lines[k], p)
+        if (wide(line_end(longer)) <= room) lines[k] <- longer else lines <- c(lines, p)
+      }
+      # the last line ends as the name does
+      k <- length(lines)
+      c(line_end(lines[-k]), trimws(lines[k]))
+    }
+    # the narrowest that takes no more lines
+    lines <- fill(room[i])
+    for (narrower in seq(0.95, 0.3, by = -0.05) * room[i]) {
+      tried <- fill(narrower)
+      if (length(tried) > length(lines)) {
+        break
+      }
+      lines <- tried
+    }
+    paste(lines, collapse = "<br>")
+  }, character(1))
+  text
+}
+
 #' The width and height of each variable's node, made at the origin with
 #' its maker and label
 #' @returns a data frame: `id`, `width`, `height`

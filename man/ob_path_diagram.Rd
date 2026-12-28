@@ -84,7 +84,13 @@ their names, or a function (or a formula, as in \code{\link[rlang:as_function]{r
 that is given the names of all variables, observed and latent, and
 returns their labels (e.g., \verb{\\(x) gsub("_", " ", x)} or \code{~ toupper(.x)}).
 A function returning \code{NA} for a variable keeps its name. Labels can use
-markdown, as in \code{\link[=ob_label]{ob_label()}}.}
+markdown, as in \code{\link[=ob_label]{ob_label()}}. A name or label that is too wide for its
+node is broken into lines, at spaces, after underscores, periods, hyphens,
+slashes, and colons, and before capitals (e.g., \code{readingSpeed}), unless it
+has a tag (e.g., \verb{<br>}). An underscore where a line ends is left out. Whether it is too wide is estimated for text of
+11 points in a figure 7 inches wide. If a single word is too wide, use a
+larger figure or smaller text (e.g.,
+\code{restyle(dg, "observed labels", size = 9)}).}
 
 \item{path_labels}{\code{NULL}, or a function (or a formula) that is given
 the text of the labels of all paths, variances, covariances,
