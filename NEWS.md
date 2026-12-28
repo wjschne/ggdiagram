@@ -61,6 +61,7 @@
 
 ## Bug fixes
 
+* In `ob_path_diagram()`, growth factors are in order of the power of time (intercept, slope, acceleration), and waves are in order. Before, their places depended on the sizes of the loadings, so the acceleration could be between the intercept and slope, and waves could be out of order.
 * In `ob_path_diagram()`, observed variables in the same row as latent variables (e.g., an observed mediator between them) have room for the path to a neighbor, and its label. Before, there was little.
 * In `ob_path_diagram()`, names of variables that are too wide for their nodes (e.g., `parental_education`) are broken into lines as equal in width as they can be, at spaces, after underscores and other punctuation, and before capitals. An underscore where a line ends is left out. Before, they ran over their neighbors.
 * In `ob_path_diagram()`, variances that standardized model syntax leaves out have no label if the syntax gives any other variance (e.g., the variance of `x` in `y ~ .5*x` with `y ~~ .6*y`). Before, they were labeled 0.

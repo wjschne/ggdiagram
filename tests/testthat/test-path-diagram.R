@@ -2962,3 +2962,54 @@ test_that("of paths that curve over variables in a line, longer ones rise higher
   sem <- ob_path_diagram("X =~ a + b\nM =~ c + d\nN =~ e + f\nY =~ g + h\nM ~ X\nN ~ M + X\nY ~ N + X")
   expect_gt(height(sem, "Y ~ X"), height(sem, "N ~ X") + 1)
 })
+
+test_that("growth factors are in order of the power of time, and waves in order", {
+  row <- \(m, r = 2) {
+    l <- ob_path_diagram(m)@layout
+    l$id[l$rank == r]
+  }
+  i <- "i =~ 1*t1 + 1*t2 + 1*t3 + 1*t4\n"
+  s <- "s =~ 0*t1 + 1*t2 + 2*t3 + 3*t4\n"
+  q <- "q =~ 0*t1 + 1*t2 + 4*t3 + 9*t4\n"
+  k <- "k =~ 0*t1 + 1*t2 + 8*t3 + 27*t4\n"
+  waves <- paste0("t", 1:4)
+  expect_equal(row(paste0(i, s, q)), c("i", "s", "q"))
+  # whatever their order in the syntax
+  expect_equal(row(paste0(q, s, i)), c("i", "s", "q"))
+  expect_equal(row(paste0(q, s, i), 1), waves)
+  expect_equal(row(paste0(k, q, i, s)), c("i", "s", "q", "k"))
+  expect_equal(row(paste0(s, i), 1), waves)
+  # time centered, and orthogonal contrasts
+  centered <- paste0("q =~ 9*t1 + 1*t2 + 1*t3 + 9*t4\ns =~ -3*t1 + -1*t2 + 1*t3 + 3*t4\n", i)
+  expect_equal(row(centered), c("i", "s", "q"))
+  expect_equal(row(centered, 1), waves)
+  contrasts <- "i =~ 1*t1 + 1*t2 + 1*t3\nq =~ 1*t1 + -2*t2 + 1*t3\ns =~ -1*t1 + 0*t2 + 1*t3"
+  expect_equal(row(contrasts), c("i", "s", "q"))
+  # loadings that are estimated, and piecewise growth, as written
+  expect_equal(row(paste0("s =~ 0*t1 + 1*t2 + t3 + t4\n", i)), c("i", "s"))
+  piecewise <- paste0("s1 =~ 0*t1 + 1*t2 + 1*t3 + 1*t4\ns2 =~ 0*t1 + 0*t2 + 1*t3 + 2*t4\n", i)
+  expect_equal(row(piecewise), c("i", "s1", "s2"))
+  # a predictor is before its outcome
+  expect_equal(row(paste0(i, s, "i ~ s")), c("s", "i"))
+  # each process has its own
+  other <- gsub("t([1-4])", "u\\1", paste0("b", substring(s, 2), "a", substring(i, 2)))
+  expect_equal(row(paste0(i, s, other)), c("i", "s", "a", "b"))
+  # centered over the waves
+  l <- ob_path_diagram(paste0(i, s, q))@layout
+  expect_equal(l$x[l$id == "s"], mean(l$x[l$rank == 1]))
+
+  # a fit in which the acceleration has no variance
+  skip_if_not_installed("lavaan")
+  skip_on_cran()
+  fit <- suppressWarnings(lavaan::growth(
+    paste0(i, s, q, "q ~~ 0*q + 0*i + 0*s"),
+    data = lavaan::Demo.growth
+  ))
+  expect_equal(row(fit), c("i", "s", "q"))
+
+  # factors that share their indicators, but are not growth factors
+  growth <- \(m) path_growth_factors(path_partable(m))
+  expect_length(growth("A =~ .7*a + .6*b + .1*c\nB =~ .1*a + .2*b + .8*c"), 0)
+  expect_length(growth("A =~ a + b + c\nB =~ a + b + c"), 0)
+  expect_length(growth("A =~ .5*a + .5*b\nB =~ .5*c + .5*d"), 0)
+})

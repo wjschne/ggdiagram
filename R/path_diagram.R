@@ -131,6 +131,11 @@ path_variable_roles <- function(x) {
 #' variable, or if a higher-order latent variable is in the way. With
 #' `direction = "left"`, causes are on the left and indicators on the right.
 #'
+#' Growth factors are in order of the power of time (intercept, slope,
+#' acceleration), whatever their order in the syntax, with the waves in order
+#' below them. They are recognized by their fixed loadings: they load on the
+#' same variables, and those of the intercept are all the same.
+#'
 #' The general factor of a bifactor model is across from the group factors, on
 #' the other side of the indicators, so that their loadings do not cross. A
 #' general factor loads on every indicator of all the other latent variables,

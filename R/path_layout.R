@@ -42,6 +42,81 @@ path_serial_mediators <- function(rnk, regressions) {
   names(sort(rnk))[2:3]
 }
 
+#' The growth factors of a model, in order (PATH-19 in `dev/PRINCIPLES.md`)
+#'
+#' Growth factors load on the same indicators, and one of them, the intercept,
+#' has loadings that are all fixed at the same number. The rest are in order of
+#' the power of time (slope, acceleration, ...), read from their fixed loadings.
+#' Those that are not powers of one another (e.g., the slopes of piecewise
+#' growth, or loadings that are estimated) are in the order of the syntax.
+#' @param pt a parameter table
+#' @returns a list with the names of the factors of each process, in order
+#' @keywords internal
+#' @noRd
+path_growth_factors <- function(pt) {
+  ld <- pt[pt$op == "=~", , drop = FALSE]
+  none <- rep(NA_real_, nrow(ld))
+  # as fixed in the model, not standardized
+  value <- as.numeric(ld[["est"]] %||% none)
+  value <- ifelse(is.na(value), as.numeric(ld[["ustart"]] %||% none), value)
+  value[(ld[["free"]] %||% rep(0, nrow(ld))) %in% setdiff(ld[["free"]], c(0, NA))] <- NA
+  factors <- unique(ld$lhs)
+  on <- lapply(stats::setNames(factors, factors), \(f) {
+    k <- which(ld$lhs == f & !duplicated(paste(ld$lhs, ld$rhs)))
+    stats::setNames(value[k], ld$rhs[k])
+  })
+  sets <- vapply(on, \(z) paste(sort(names(z)), collapse = "\r"), character(1))
+  out <- lapply(unique(sets[duplicated(sets)]), \(set) {
+    z <- on[sets == set]
+    waves <- names(z[[1]])
+    z <- lapply(z, \(i) i[waves])
+    constant <- vapply(z, \(i) !anyNA(i) && i[1] != 0 && all(near_equal(i, i[1])), logical(1))
+    if (length(waves) < 2 || sum(constant) != 1) {
+      return(NULL)
+    }
+    rest <- names(z)[!constant]
+    # the slope is the one that the others are powers of
+    powers <- lapply(rest, \(s) {
+      vapply(rest, \(f) if (f == s) 1 else path_time_power(z[[f]], z[[s]]), numeric(1))
+    })
+    known <- which(vapply(powers, \(p) all(is.finite(p)), logical(1)))
+    if (length(known) > 0) {
+      total <- vapply(powers[known], sum, numeric(1))
+      rest <- rest[order(powers[[known[which.min(total)]]])]
+    }
+    c(names(z)[constant], rest)
+  })
+  Filter(Negate(is.null), out)
+}
+
+#' Which power of time the loadings of a growth factor are
+#'
+#' @param loadings the loadings of the factor
+#' @param time those of the slope
+#' @returns 2 or more if they are proportional to that power of `time`, or,
+#'   just above it, if they are a polynomial of that degree (e.g., orthogonal
+#'   contrasts); `NA` if neither
+#' @keywords internal
+#' @noRd
+path_time_power <- function(loadings, time) {
+  if (anyNA(loadings) || anyNA(time)) {
+    return(NA_real_)
+  }
+  fits <- \(x) max(abs(stats::lm.fit(x, loadings)$residuals)) < 1e-4 * max(abs(loadings), 1e-8)
+  degrees <- seq_len(length(unique(time)) - 1)[-1]
+  for (p in degrees) {
+    if (fits(cbind(time^p))) {
+      return(p)
+    }
+  }
+  for (p in degrees) {
+    if (fits(outer(time, 0:p, `^`))) {
+      return(p + 0.5)
+    }
+  }
+  NA_real_
+}
+
 #' The general factor of a bifactor model
 #'
 #' It loads on every indicator of all the other latent variables, of which
@@ -92,7 +167,8 @@ path_general_factor <- function(pt) {
 #' Within the first layer, each latent variable's indicators are kept
 #' together, in the order of their latent variables. Each later variable is
 #' centered over its anchors: a latent variable over its primary indicators
-#' (those that load most on it), causes in the last layer over their outcomes,
+#' (those that load most on it), growth factors over their part of the waves,
+#' causes in the last layer over their outcomes,
 #' other variables over their placed predictors, or else beside their neighbors
 #' in the layer. Variables that would overlap are spread apart.
 #' @param model character, lavaan fit object, or lavaan parameter table
@@ -204,7 +280,15 @@ path_layout <- function(
   )
   # place in reading order: structural order, then the syntax, with the
   # variables of a loop together
-  in_order <- vars[order(sr, loop, seq_along(vars))]
+  # (growth factors by the power of time, whatever their order in the syntax,
+  # unless one predicts another)
+  growth <- lapply(path_growth_factors(pt), \(g) g[order(sr[match(g, vars)])])
+  written <- seq_along(vars)
+  for (g in growth) {
+    k <- match(g, vars)
+    written[k] <- sort(k)
+  }
+  in_order <- vars[order(sr, stats::ave(written, loop, FUN = min), written)]
   for (l in unique(loop[duplicated(loop)])) {
     k <- loop[in_order] == l
     in_order[k] <- path_loop_order(in_order[k], regressions)
@@ -273,7 +357,21 @@ path_layout <- function(
   pos_of <- \(v) rank_pos[[as.character(rnk[[v]])]]
 
   primary <- path_primary_parents(pt[!(pt$op == "=~" & pt$lhs %in% general), , drop = FALSE], vars)
+  # growth factors share their indicators, which stay in the order of the
+  # waves. Each is over its part of them, from the first factor to the last
+  shared_by <- list()
+  for (g in growth) {
+    waves <- unique(loadings$from[loadings$to == g[1]])
+    primary[waves] <- g[1]
+    part <- length(waves) / length(g)
+    for (k in seq_along(g)) {
+      shared_by[[g[k]]] <- waves[seq(floor((k - 1) * part) + 1, ceiling(k * part))]
+    }
+  }
   anchors <- lapply(stats::setNames(vars, vars), \(v) {
+    if (v %in% names(shared_by)) {
+      return(shared_by[[v]])
+    }
     if (v %in% latents) {
       a <- names(primary)[!is.na(primary) & primary == v]
       if (length(a) > 0) {

@@ -343,6 +343,7 @@ path_layout()                        rank (layer) and order of each variable, th
    │   node_ranks(), path_primary_parents(), path_spread(),
    │   path_general_factor()          (layer 0, across from the group factors)
    │   path_serial_mediators()        (two mediators, raised so that paths are straight)
+   │   path_growth_factors()          (in order of the power of time)
    ▼
 nodes from makers                    observed / latent / error  (ob_observed, ob_latent, ob_error)
    │
