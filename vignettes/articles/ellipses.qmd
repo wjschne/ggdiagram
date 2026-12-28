@@ -4,7 +4,7 @@ knitr:
   opts_chunk: 
     collapse: true
     comment: '#>'
-    dev: "svglite"
+    dev: ragg_png
 format: 
   html:
     toc: true
@@ -28,7 +28,9 @@ theme_set(
   theme_minimal(base_size = 16, base_family = my_font) +
     theme(
       axis.title.x = element_text(face = "italic"),
-      axis.title.y = element_text(face = "italic", angle = 0, vjust = 0.5)
+      axis.title.y = element_text(face = "italic", 
+                                  angle = 0, 
+                                  vjust = 0.5)
     )
 )
 ```
@@ -44,7 +46,9 @@ As in the [points](points.html) article, the plots keep a grid:
 library(ggdiagram)
 library(ggplot2)
 
-bp <- ggdiagram(font_family = my_font, font_size = 16, theme_function = theme_minimal) +
+bp <- ggdiagram(font_family = my_font, 
+                font_size = 16, 
+                theme_function = theme_minimal) +
   scale_x_continuous(limits = c(-4, 4)) +
   scale_y_continuous(limits = c(-4, 4))
 ```
@@ -145,7 +149,9 @@ foci <- bind(c(e1@focus_1, e1@focus_2))
 
 bp +
   e1 +
-  ob_segment(foci, P, label = round(distance(foci, P), 2), label_sloped = FALSE) +
+  ob_segment(foci, P, 
+             label = round(distance(foci, P), 2), 
+             label_sloped = FALSE) +
   foci@label(c("*F*~1~", "*F*~2~"), plot_point = TRUE, vjust = 1.3) +
   P@label("*P*", plot_point = TRUE, vjust = -0.4)
 ```
@@ -164,7 +170,8 @@ As `m1` grows past 2, the shape fills out toward the corners of a rectangle. Wit
 #| label: fig-super
 #| fig-cap: Superellipses with *m*~1~ = 2 (an ellipse), 4, and 10
 #| fig-alt: Three shapes in a row, each 2 units wide and 2 tall; the first is a circle, the second a rounded square, and the third a square with small rounded corners.
-#| fig-height: 3
+#| fig-height: 1.5
+#| fig-width: 6
 ggdiagram(font_family = my_font, font_size = 16) +
   ob_ellipse(
     x = c(-3, 0, 3),

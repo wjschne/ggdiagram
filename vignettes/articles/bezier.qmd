@@ -24,6 +24,7 @@ library(ggdiagram)
 library(ggplot2)
 
 my_font <- "Roboto Condensed"
+
 theme_set(
   theme_minimal(base_size = 16, base_family = my_font) +
     theme(
@@ -31,6 +32,14 @@ theme_set(
       axis.title.y = element_text(face = "italic", angle = 0, vjust = 0.5)
     )
 )
+
+bp <- ggdiagram(
+  font_family = my_font,
+  font_size = 16,
+  theme_function = theme_minimal
+) +
+  scale_x_continuous(limits = c(-4, 4)) +
+  scale_y_continuous(limits = c(-4, 4))
 ```
 
 A Bézier curve is a smooth curve shaped by a few *control points*. It starts at the first point and ends at the last, and the points in between pull it toward them without the curve passing through them. In diagrams, Bézier curves make S-shaped and looping arrows that an [arc](arcwedges.html) cannot, such as an arrow that leaves one shape downward and enters another from the side.
@@ -41,12 +50,8 @@ As in the [points](points.html) article, the plots keep a grid:
 
 ```{r}
 #| label: setup
-library(ggdiagram)
-library(ggplot2)
-
-bp <- ggdiagram(font_family = my_font, font_size = 16, theme_function = theme_minimal) +
-  scale_x_continuous(limits = c(-4, 4)) +
-  scale_y_continuous(limits = c(-4, 4))
+#| eval: false
+<<presetup>>
 ```
 
 # Making a Bézier curve
@@ -141,7 +146,8 @@ A gradient changes color along the straight line from the start of a curve to it
 #| fig-cap: Straight connectors between neighbors and a curved connector that leaves A downward and enters C from the left
 #| fig-alt: A square A at the upper left, an octagon B below and to its right, and a circle C below and to the right of B, joined by straight arrows; a curved arrow leaves the bottom of A, swings down, and enters C from the left.
 A <- ob_rectangle(width = 1.8, height = 1.8, label = "A")
-B <- ob_ngon(n = 8, radius = 1.1, label = "B", fill = NA, color = "black") |> place(A, "southeast")
+B <- ob_ngon(n = 8, radius = 1.1, label = "B", fill = NA, color = "black") |>
+  place(A, "southeast")
 C <- ob_circle(label = "C") |> place(B, "southeast")
 
 ggdiagram(font_family = my_font, font_size = 16) +
@@ -166,7 +172,16 @@ To end a curve somewhere other than where the line to the center crosses the edg
 #| label: fig-connect2
 #| fig-cap: A curved connector from the bottom of a triangle to the lower left of a circle
 #| fig-alt: A triangle at the upper left and a circle at the lower right; a curved arrow leaves the bottom of the triangle heading down and enters the circle at its lower left, heading up and to the right.
-tri <- ob_ngon(n = 3, radius = 1.4, angle = 90, label = "A", fill = NA, color = "black")
+#| fig-height: 4
+#| fig-width: 6
+tri <- ob_ngon(
+  n = 3,
+  radius = 1.4,
+  angle = 90,
+  label = "A",
+  fill = NA,
+  color = "black"
+)
 circ <- ob_circle(x = 4.5, y = -2, radius = 1.4, label = "B")
 
 ggdiagram(font_family = my_font, font_size = 16) +

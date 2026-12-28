@@ -63,7 +63,7 @@ l@angle
 
 bp +
   l +
-  l@point_at_y(-1)@label(l@equation(), angle = l@angle)
+  l@point_at_y(-1)@label(l@equation(), angle = l@angle, vjust = 0)
 ```
 
 `@point_at_y()` finds the point on the line at a given *y* (here, -1), so the label sits on the line and turns with it. `@point_at_x()` does the same for a given *x*.
@@ -80,8 +80,8 @@ v <- ob_line(xintercept = -2, color = "#A41E35")
 bp +
   h +
   v +
-  h@point_at_x(1.5)@label(h@equation()) +
-  v@point_at_y(-1.5)@label(v@equation(), angle = 90)
+  h@point_at_x(1.5)@label(h@equation(), vjust = 0) +
+  v@point_at_y(-1.5)@label(v@equation(), angle = 90, vjust = 0)
 ```
 
 Any line can also be made from the coefficients of its general form, $ax + by + c = 0$, with `a`, `b`, and `c`. The slope is $-a/b$, the *y*-intercept $-c/b$, and the *x*-intercept $-c/a$:
@@ -153,7 +153,13 @@ distance(p, l)
 
 bp +
   l +
-  ob_segment(p_on_l, p, linetype = "dashed", label = round(distance(p, l), 2)) +
+  ob_segment(
+    p_on_l,
+    p,
+    linetype = "dashed",
+    label = round(distance(p, l), 2),
+    label_sloped = TRUE
+  ) +
   p +
   p_on_l
 ```
