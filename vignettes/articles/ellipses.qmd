@@ -195,7 +195,11 @@ With `fit`, an ellipse is drawn around other shapes. It keeps the proportions of
 #| fig-cap: An ellipse (gray) and superellipses with *m*~1~ = 4 (blue) and 10 (red) fitted around three rectangles; the dashed rectangle is their bounding box, grown by `fit_sep`
 #| fig-alt: Three small rectangles in a row, the middle one a little higher, inside a dashed bounding box; an ellipse passes through the box's corners, and two superellipses hug the box more closely.
 #| fig-height: 4.5
-x <- ob_rectangle(ob_point(c(-1.5, 0, 1.5), c(0, 0.5, 0)), width = 1, height = 0.75)
+x <- ob_rectangle(
+  ob_point(c(-1.5, 0, 1.5), c(0, 0.5, 0)),
+  width = 1,
+  height = 0.75
+)
 
 bp +
   x +

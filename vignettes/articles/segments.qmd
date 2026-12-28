@@ -274,7 +274,12 @@ bp +
     ob_point(-3, 2:-1),
     ob_point(3, 2:-1),
     arrow_head = arrowhead(),
-    distort = c("snake", "zigzag", "coil", wave_coil(length = 3, width = 6, lead = 5)),
+    distort = c(
+      "snake",
+      "zigzag",
+      "coil",
+      wave_coil(length = 3, width = 6, lead = 5)
+    ),
     label = c(NA, NA, NA, "spring")
   )
 ```

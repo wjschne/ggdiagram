@@ -235,6 +235,38 @@ test_that("DOC-5: every exported function is listed in _pkgdown.yml", {
   expect_equal(unlisted, character(0))
 })
 
+# Lines of R code in the chunks of a Quarto document that are too wide, as
+# file:line (width). Chunk options (`#|`) are not shown, so they may be wider.
+wide_code_lines <- function(file, most = 80) {
+  lines <- readLines(file, encoding = "UTF-8", warn = FALSE)
+  fence <- grepl("^\\s*```", lines)
+  starts <- fence & grepl("^\\s*```+\\s*(\\{r\\b|r\\s*$)", lines)
+  # a chunk runs from its fence to the next one
+  chunk <- cumsum(fence)
+  in_code <- !fence & chunk %in% chunk[starts] & !grepl("^\\s*#\\|", lines)
+  width <- nchar(lines, type = "width")
+  wide <- which(in_code & width > most)
+  sprintf("%s:%d (%d)", rep(basename(file), length(wide)), wide, width[wide])
+}
+
+test_that("DOC-7: code in the articles is no wider than 80 characters", {
+  code <- strrep("x", 81)
+  file <- withr::local_tempfile(
+    lines = c(code, "```{r}", paste("#|", code), "x", code, "```", code),
+    fileext = ".qmd"
+  )
+  expect_equal(wide_code_lines(file), paste0(basename(file), ":5 (81)"))
+
+  articles <- file.path(source_root, "vignettes", "articles")
+  skip_if_not(has_source && dir.exists(articles), "needs the articles")
+  # names that begin with _ are the maintainer's scratch articles
+  files <- c(
+    file.path(source_root, "README.qmd"),
+    list.files(articles, "^[^_].*\\.qmd$", full.names = TRUE)
+  )
+  expect_equal(unlist(lapply(files, wide_code_lines)), character(0))
+})
+
 # CODE-1, CODE-2, and ARG-5 ----
 
 calls_in_source <- function(fun_names) {

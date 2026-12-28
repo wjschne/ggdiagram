@@ -144,7 +144,13 @@ row <- ob_array(
   sep = 0.5
 )
 grid <- ob_array(
-  ob_rectangle(ob_point(0, -1.5), width = 0.8, height = 0.8, fill = my_colors[2], color = NA),
+  ob_rectangle(
+    ob_point(0, -1.5),
+    width = 0.8,
+    height = 0.8,
+    fill = my_colors[2],
+    color = NA
+  ),
   k = c(3, 5),
   sep = 0.25
 )

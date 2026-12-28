@@ -109,7 +109,14 @@ ggdiagram(font_family = my_font, font_size = 12) +
     direction = "down",
     node = redefault(ob_ellipse, a = 1.7, b = 1, fill = "#2B748E", color = NA),
     edge = redefault(connect, resect = 2, color = "gray30"),
-    node_label = redefault(ob_label, text_width = Inf, color = "white", fill = NA, size = 12, lineheight = .95)
+    node_label = redefault(
+      ob_label,
+      text_width = Inf,
+      color = "white",
+      fill = NA,
+      size = 12,
+      lineheight = .95
+    )
   )
 ```
 

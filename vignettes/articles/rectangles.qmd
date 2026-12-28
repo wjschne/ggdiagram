@@ -197,7 +197,17 @@ A rectangle has named points at its center, its four corners, and the middles of
 #| label: fig-points
 #| fig-cap: The named points of a rectangle, and the point at 60°
 #| fig-alt: The rectangle with its nine named points marked and labeled center, north, northeast, east, southeast, south, southwest, west, and northwest, and a red point on its top edge at 60 degrees from the center.
-compass <- c("center", "north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest")
+compass <- c(
+  "center",
+  "north",
+  "northeast",
+  "east",
+  "southeast",
+  "south",
+  "southwest",
+  "west",
+  "northwest"
+)
 pts <- bind(lapply(compass, \(n) S7::prop(r1, n)))
 
 bp +

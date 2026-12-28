@@ -22,7 +22,7 @@ that each fact has one home.
   finds with the known ones, listed under [Open
   inconsistencies](#open-inconsistencies), so a new departure fails it, and
   so does fixing a known one until it is taken off the list in the test.
-  Checks of the source files (CODE-1, CODE-2, ARG-5, DOC-5) are skipped
+  Checks of the source files (CODE-1, CODE-2, ARG-5, DOC-5, DOC-7) are skipped
   where the source is not available, as in `R CMD check`.
 * Before each CRAN release, review this file against the code (see
   `dev/priorities.md`).
@@ -564,6 +564,13 @@ such as `centerpoint`, lists its classes with `generic_classes()`
 combination of classes, or a class users cannot make. Its arguments then
 refer to the "Methods" section. When some of the pairs have no method, the
 details say which.
+
+**DOC-7: Code in the articles and `README.qmd` is no wider than 80
+characters** (*Checked:* every line of the R chunks, except chunk options,
+`#|`). Break a call that is wider so that each argument has its own line.
+*Why:* wider lines run past the edge of the code box on the website, so
+readers must scroll to see them. The scratch articles (`_*.qmd`) are not
+checked.
 
 ## Tests
 
