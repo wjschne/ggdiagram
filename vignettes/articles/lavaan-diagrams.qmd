@@ -300,6 +300,64 @@ ggdiagram(font_family = my_font, font_size = 16) +
 
 Here scores start at `r scales::number(coef(fit_growth)[["i~1"]], accuracy = 0.01)` on average and rise by `r scales::number(coef(fit_growth)[["s~1"]], accuracy = 0.01)` per occasion. The intercepts that lavaan adds to the observed variables (fixed at 0 in a growth model) are not drawn, because they are not in the syntax; `intercepts = TRUE` draws them too, and `intercepts = FALSE` draws none. The intercept triangles are made by `ob_intercept()`, and can be styled with the `intercept` argument, as the nodes are.
 
+## Panel models
+
+In a panel model, the same variables are measured in several waves. With `waves = TRUE`, each wave is a column and each variable keeps its row. Here is a random-intercept cross-lagged panel model of two variables. Each observed score is the sum of a stable part, which is the same in every wave (`RA` and `RB`), and a part that belongs to the wave (e.g., `wa1`).
+
+```{r}
+#| label: fig-panel
+#| fig-cap: A random-intercept cross-lagged panel model, laid out by wave
+#| fig-alt: Three columns, one for each wave. The two rows in the middle are the parts of each variable that belong to a wave, joined by lagged and cross-lagged paths. The observed scores are above and below them, and the random intercepts are at the top and bottom.
+#| fig-width: 8
+#| fig-height: 8
+m_panel <- "
+# stable parts
+RA =~ 1*a1 + 1*a2 + 1*a3
+RB =~ 1*b1 + 1*b2 + 1*b3
+RA ~~ RB
+# parts that belong to a wave
+wa1 =~ 1*a1
+wa2 =~ 1*a2
+wa3 =~ 1*a3
+wb1 =~ 1*b1
+wb2 =~ 1*b2
+wb3 =~ 1*b3
+# paths from each wave to the next
+wa2 + wb2 ~ wa1 + wb1
+wa3 + wb3 ~ wa2 + wb2
+wa1 ~~ wb1
+wa2 ~~ wb2
+wa3 ~~ wb3
+# nothing is left over in the observed scores
+a1 ~~ 0*a1
+a2 ~~ 0*a2
+a3 ~~ 0*a3
+b1 ~~ 0*b1
+b2 ~~ 0*b2
+b3 ~~ 0*b3
+"
+dg_panel <- ob_path_diagram(
+  m_panel,
+  estimates = "none",
+  waves = TRUE, 
+  variance = redefault(ob_variance, arrowhead_length = 4)
+)
+
+# headings above the first row, at the places of the waves
+top <- max(dg_panel@latent@center@y) + 3
+headings <- ob_label(
+  paste("Wave", 1:3),
+  ob_point(dg_panel@latent[c("wa1", "wa2", "wa3")]@center@x, top),
+  color = "gray35"
+)
+
+ggdiagram(font_family = my_font, font_size = 14) +
+  dg_panel +
+  headings
+```
+
+The waves are found from the regressions, and the rows from the names of the variables. If they are not what you want, name the variables of each wave: `waves = list(c("wa1", "wb1"), c("wa2", "wb2"), c("wa3", "wb3"))`. Variances and covariances that are fixed at 0 are not drawn, so say in a note to the figure that they are 0. For now, a model can have one or two variables in each wave.
+
 ## Multilevel models
 
 `ob_path_diagram()` also draws multilevel models fitted with `lmer()` from the lme4 package, in the style of [Curran and Bauer (2007)](https://doi.org/10.1037/1082-989X.12.3.283). Suppose that students are in classrooms, and that the effect of a student's effort on reading differs among classrooms, partly because class sizes differ:

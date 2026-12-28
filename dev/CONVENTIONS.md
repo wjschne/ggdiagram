@@ -327,7 +327,7 @@ connectors. Exceptions: it is `FALSE` for arcs, because labels along a curve
 read better upright, and for elbow connectors (`connect(route = )`), whose
 labels would bend around the corners. For segments and straight connectors it
 is empty, which means that text decides (`text_slopes()`): up to 5 characters
-(`short_label_length`) are level on the line, and longer text slopes beside
+(the option `ggdiagram.short_label`) are level on the line, and longer text slopes beside
 it. Labels given together are treated alike, by the longest. An `ob_label`
 slopes, as before. Decided 2026-12-26.
 

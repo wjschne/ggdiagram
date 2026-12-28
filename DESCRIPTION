@@ -134,6 +134,7 @@ Collate:
     'path_groups.R'
     'path_loops.R'
     'path_layout.R'
+    'path_waves.R'
     'path_diagram.R'
     'path_build.R'
     'path_restyle.R'

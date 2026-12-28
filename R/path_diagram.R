@@ -167,6 +167,33 @@ path_variable_roles <- function(x) {
 #' anything else in the model than predict. So does a product computed in the
 #' data (e.g., a column `xw`).
 #'
+#' @section Panel models:
+#' With `waves = TRUE`, a model of one or two variables measured repeatedly is
+#' laid out by wave: each wave is a column, from left to right, and each
+#' variable has a row. The variables can be latent or observed. The indicators
+#' of a latent variable are on the outer side of its row, and a latent variable
+#' that spans the waves (e.g., a random intercept) is beyond them. This suits
+#' cross-lagged panel models, with or without random intercepts, and
+#' autoregressive models.
+#'
+#' The waves are found from the regressions: the variables with no predictors
+#' are the first wave, those they predict are the next, and so on. Variables of
+#' neighboring waves with the most similar names (e.g., `anx1` and `anx2`) are in
+#' the same row. If this does not suit the model, `waves` is a list with the
+#' names of the variables in each wave, in the order of the rows (e.g.,
+#' `list(c("anx1", "dep1"), c("anx2", "dep2"))`), with `NA` for a variable that
+#' was not measured in a wave.
+#'
+#' Variances and covariances fixed at 0 are not drawn. Random-intercept models
+#' have many (e.g., the residual variances of the observed variables), so a note
+#' to the figure should say that they are 0. Covariances of residuals join the
+#' variables, even with `residuals = "error"`. `layer_sep` is also the gap
+#' between waves and between the two rows (3.5, or more for long labels, if it is
+#' not given). A model with random intercepts is about as tall as it is
+#' wide, and its labels need a large figure (e.g., 9 by 8 inches).
+#'
+#' Models with three or more variables in each wave, with moderators, or with
+#' other variables (e.g., covariates) are an error.
 #' @section Several groups:
 #' A model fitted to several groups (e.g., `lavaan::cfa(model, data, group =
 #' "school")`) has a diagram for each group, all with the same layout, in
@@ -348,6 +375,10 @@ path_variable_roles <- function(x) {
 #'   moderator), `FALSE` (each product is an observed variable), or the
 #'   names of variables that are moderators wherever they are in a product
 #'   (e.g., `"x"`). See the section Moderators.
+#' @param waves whether a model of variables measured repeatedly (e.g., a
+#'   cross-lagged panel model) is laid out by wave, with a column for each wave
+#'   and a row for each variable: `FALSE` (the default), `TRUE`, or a list with
+#'   the names of the variables in each wave. See the section Panel models.
 #' @param groups for a model with several groups: `"separate"` (the default)
 #'   for a diagram of each group, in facets, or `"combined"` for one diagram
 #'   with the estimates of every group. See the section Several groups.
@@ -410,6 +441,15 @@ path_variable_roles <- function(x) {
 #' dg@paths@color <- "gray40"
 #' dg@latent["visual"]@fill <- "gray90"
 #' ggdiagram(font_size = 14) + dg
+#'
+#' # a cross-lagged panel model, laid out by wave
+#' ggdiagram(font_size = 14) +
+#'   ob_path_diagram(
+#'     "anx1 ~~ .3*dep1
+#'      anx2 + dep2 ~ .5*anx1 + .2*dep1
+#'      anx3 + dep3 ~ .5*anx2 + .2*dep2",
+#'     waves = TRUE
+#'   )
 #'
 #' # a model written as standardized syntax, in which w moderates the path
 #' # from x to y
@@ -484,6 +524,7 @@ ob_path_diagram <- S7::new_class(
     error_sep = 0.75,
     error_spacing = NULL,
     moderators = TRUE,
+    waves = FALSE,
     groups = c("separate", "combined")
   ) {
     call <- rlang::current_env()
@@ -502,6 +543,19 @@ ob_path_diagram <- S7::new_class(
       }
     }
     is_multilevel <- inherits(model, "merMod")
+    by_wave <- !isFALSE(waves)
+    if (by_wave && !isTRUE(waves) && !rlang::is_bare_list(waves)) {
+      cli::cli_abort(
+        "{.arg waves} must be {.code TRUE}, {.code FALSE}, or a list with the variables of each wave, not {.obj_type_friendly {waves}}.",
+        call = call
+      )
+    }
+    if (by_wave && !is.null(direction) && !identical(direction, "right")) {
+      cli::cli_abort(
+        "{.arg direction} must be {.val right} (or {.code NULL}) with {.arg waves}: time runs to the right.",
+        call = call
+      )
+    }
     given_sep <- list(
       node = if (!missing(node_sep)) node_sep,
       layer = if (!missing(layer_sep)) layer_sep,
@@ -557,7 +611,8 @@ ob_path_diagram <- S7::new_class(
         residuals = !(identical(style, residual_style("error")) || identical(style, residual_style("none"))),
         intercepts = isFALSE(intercepts),
         signif = !missing(signif) && isTRUE(signif),
-        moderators = !isTRUE(moderators)
+        moderators = !isTRUE(moderators),
+        waves = !isFALSE(waves)
       )
       if (any(unused)) {
         bad <- names(unused)[unused]
@@ -636,11 +691,23 @@ ob_path_diagram <- S7::new_class(
     # they are left out of the layout, and their variances and covariances
     # out of the diagram.
     mods <- path_moderations(pt, moderators, call = call)
+    if (by_wave && nrow(mods) > 0) {
+      cli::cli_abort(
+        c(
+          "{.arg waves} cannot lay out a model with moderators.",
+          i = "With {.code moderators = FALSE}, products are variables."
+        ),
+        call = call
+      )
+    }
     outside <- path_outside_moderators(pt, mods)
     mods$label <- est[mods$row]
     full <- pt
     gone <- pt$lhs %in% mods$product | pt$rhs %in% mods$product |
       (pt$op == "~~" & (pt$lhs %in% outside | pt$rhs %in% outside))
+    if (by_wave) {
+      gone <- gone | path_fixed_zero(if (is.null(shared)) pt else lapply(shared$tables, path_partable))
+    }
     if (any(gone)) {
       pt <- pt[!gone, , drop = FALSE]
       est <- est[!gone]
@@ -734,8 +801,26 @@ ob_path_diagram <- S7::new_class(
     # laid out once without regard to labels, to estimate the size of text, and
     # again if a row of indicators is so wide that it needs to be further from
     # its latent variables
-    plain <- lay_out()
-    layer_gaps <- if (is.null(given_sep$layer) && is.null(given_spacing$layer)) {
+    by_wave_layout <- if (by_wave) {
+      own_sep <- is.null(given_sep$layer) && is_default_option("layer_sep")
+      # labels on the paths between waves run along them, so longer ones (e.g.,
+      # of several groups) need longer paths
+      longer <- max(0, label_size_estimate(room[pt$op == "~"])$width) - label_size_estimate(".00")$width
+      members <- path_wave_members(pt, waves, call = call)
+      path_wave_layout(
+        pt,
+        members,
+        node_sizes,
+        node_sep = node_sep,
+        layer_sep = layer_sep,
+        node_spacing = node_spacing,
+        layer_spacing = layer_spacing,
+        wave_sep = if (own_sep) path_wave_sep + max(0, longer) else layer_sep,
+        call = call
+      )
+    }
+    plain <- if (by_wave) by_wave_layout$lay else lay_out()
+    layer_gaps <- if (!by_wave && is.null(given_sep$layer) && is.null(given_spacing$layer)) {
       path_layer_gaps(pt, plain, node_sizes)
     }
     if (!is.null(layer_gaps)) {
@@ -753,7 +838,8 @@ ob_path_diagram <- S7::new_class(
     movable <- isTRUE(align_loadings) && any(is_loading)
     sizes <- path_label_sizes(pt, room, plain)
     loading_position <- 0.5
-    repeat {
+    lay <- plain
+    while (!by_wave) {
       sizes$position <- ifelse(is_loading, loading_position, 0.5)
       lay <- lay_out(
         path_labels = sizes,
@@ -765,8 +851,9 @@ ob_path_diagram <- S7::new_class(
       }
       loading_position <- round(loading_position + 0.05, 2)
     }
-    direction <- path_direction(lay)
-    outward <- path_outward(lay, direction)
+    # (the rows of a diagram by wave are its layers)
+    direction <- if (by_wave) "up" else path_direction(lay)
+    outward <- if (by_wave) by_wave_layout$outward else path_outward(lay, direction)
     for (a in c("widened", "direction", "arced")) {
       attr(lay, a) <- NULL
     }
@@ -877,7 +964,8 @@ ob_path_diagram <- S7::new_class(
       shares = data.frame(),
       share_fill = character(0),
       corner_text = corner_text,
-      residual_covariances = style@covariances
+      # (between error nodes, they would cross the paths that arrive there)
+      residual_covariances = if (by_wave) "variables" else style@covariances
     )
     x@error_labels <- path_error_labels(x)
 
@@ -984,7 +1072,9 @@ ob_path_diagram <- S7::new_class(
       )
     }
     x@recipes <- recipes
-    if (residuals != "none") {
+    if (by_wave) {
+      x <- path_wave_connectors(x, members, by_wave_layout$spanning)
+    } else if (residuals != "none") {
       x <- path_clear_sides(x)
     }
     x <- path_place_moderators(x, mods, outside, split(main$lhs, main$rhs))

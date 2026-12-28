@@ -475,6 +475,13 @@ path_cov_ends <- function(x, r) {
     v <- -v
   }
   # a variable moved with place() or nudge() is in no layer (`NA`)
+  if (!is.null(r$first) && a != r$first) {
+    # (its side is set: path_wave_connectors())
+    tmp <- a
+    a <- b
+    b <- tmp
+    v <- -v
+  }
   same_rank <- isTRUE(lay$rank[lay$id == a] == lay$rank[lay$id == b])
   # the side the curve bulges toward, and whether a variance or error node
   # of either variable is there

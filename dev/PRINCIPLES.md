@@ -109,6 +109,7 @@ A path diagram is both a statement of a model and a display of its results. The 
 - `ob_graph()` puts nodes in an order in which few arrows cross (DRAW-12).
 - `ob_path_diagram()`, `ob_graph()`, `ob_variance()`, and `ob_covariance()` leave the same gap of 2 mm (DRAW-13).
 - `ob_path_diagram()` and `ob_graph()` keep the heads of paths to one node apart, by curving the outer arrows where needed. In a figure of 5 by 5 inches, none touched with nine predictors in a path diagram, or with six in a graph (DRAW-14). The ends of covariances are spread between the variance and the corner; with three on one side, at 6 by 4 inches, their heads were close but separate. Heads at neighboring nodes can still touch (see the table below).
+- `ob_path_diagram(waves = TRUE)` makes waves columns and keeps each variable in its row, with one or two variables in each wave (PATH-2).
 - `ob_path_diagram()` keeps its labels upright (DRAW-23).
 - In three models with the same latent variables and indicators but different regressions, `ob_path_diagram()` put every variable in the same place (DRAW-20). Models with different variables were not tested.
 - `ob_path_diagram()` put variances and residual covariances on the outside in the diagrams drawn while writing this file (PATH-15).
@@ -126,6 +127,8 @@ A path diagram is both a statement of a model and a display of its results. The 
 | No way to show intervals on paths except by hand | DRAW-5, PATH-3 | Idea 17 in `figure-ideas.md`, on the roadmap |
 | There is no diagram of a model at chosen values of a moderator | PATH-5 | Idea 16, on the roadmap as an alternative. The arrow to an arrow stays the default (decided 2026-12-25) |
 | `ob_path_diagram()` leaves out some variances and covariances (e.g., of moderators) without a message | PATH-7 | A function that writes a sentence for the figure's note |
+| `ob_path_diagram(waves = TRUE)` leaves out variances and covariances fixed at 0 without a message, though its help page says so | PATH-7 | Part of the same function |
+| With `waves = TRUE`, a covariance within a wave is a straight arrow with two heads, because a curve would run into the crossed paths beside it | PATH-14 | None planned: the two heads tell it apart, and only covariances are vertical |
 | The roadmap has keywords for paths by significance | DRAW-5, PATH-3 | Intervals come first. The keywords are a convenience at most |
 | `check_diagram()` does not warn about text that is too small, or color as the only difference | DRAW-7, DRAW-10 | New checks. Small text is the easier to measure |
 | `check_diagram()` does not count the arrows that cross | DRAW-12 | Report the number as information, not as a problem, because some models cannot avoid crossings |
