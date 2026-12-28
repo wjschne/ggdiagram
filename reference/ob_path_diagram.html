@@ -124,6 +124,7 @@ use <code><a href="restyle.html">restyle()</a></code>, <code><a href="omit.html"
 <span>  error_sep <span class="op">=</span> <span class="fl">0.75</span>,</span>
 <span>  error_spacing <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  moderators <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  waves <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  groups <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"separate"</span>, <span class="st">"combined"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -301,6 +302,13 @@ names of variables that are moderators wherever they are in a product
 (e.g., <code>"x"</code>). See the section Moderators.</p></dd>
 
 
+<dt id="arg-waves">waves<a class="anchor" aria-label="anchor" href="#arg-waves"></a></dt>
+<dd><p>whether a model of variables measured repeatedly (e.g., a
+cross-lagged panel model) is laid out by wave, with a column for each wave
+and a row for each variable: <code>FALSE</code> (the default), <code>TRUE</code>, or a list with
+the names of the variables in each wave. See the section Panel models.</p></dd>
+
+
 <dt id="arg-groups">groups<a class="anchor" aria-label="anchor" href="#arg-groups"></a></dt>
 <dd><p>for a model with several groups: <code>"separate"</code> (the default)
 for a diagram of each group, in facets, or <code>"combined"</code> for one diagram
@@ -364,6 +372,34 @@ a conceptual diagram.</p>
 if its first variable does not predict the same outcomes, or if it does
 anything else in the model than predict. So does a product computed in the
 data (e.g., a column <code>xw</code>).</p>
+    </div>
+    <div class="section level2">
+    <h2 id="panel-models">Panel models<a class="anchor" aria-label="anchor" href="#panel-models"></a></h2>
+
+
+<p>With <code>waves = TRUE</code>, a model of one or two variables measured repeatedly is
+laid out by wave: each wave is a column, from left to right, and each
+variable has a row. The variables can be latent or observed. The indicators
+of a latent variable are on the outer side of its row, and a latent variable
+that spans the waves (e.g., a random intercept) is beyond them. This suits
+cross-lagged panel models, with or without random intercepts, and
+autoregressive models.</p>
+<p>The waves are found from the regressions: the variables with no predictors
+are the first wave, those they predict are the next, and so on. Variables of
+neighboring waves with the most similar names (e.g., <code>anx1</code> and <code>anx2</code>) are in
+the same row. If this does not suit the model, <code>waves</code> is a list with the
+names of the variables in each wave, in the order of the rows (e.g.,
+<code>list(c("anx1", "dep1"), c("anx2", "dep2"))</code>), with <code>NA</code> for a variable that
+was not measured in a wave.</p>
+<p>Variances and covariances fixed at 0 are not drawn. Random-intercept models
+have many (e.g., the residual variances of the observed variables), so a note
+to the figure should say that they are 0. Covariances of residuals join the
+variables, even with <code>residuals = "error"</code>. <code>layer_sep</code> is also the gap
+between waves and between the two rows (3.5, or more for long labels, if it is
+not given). A model with random intercepts is about as tall as it is
+wide, and its labels need a large figure (e.g., 9 by 8 inches).</p>
+<p>Models with three or more variables in each wave, with moderators, or with
+other variables (e.g., covariates) are an error.</p>
     </div>
     <div class="section level2">
     <h2 id="several-groups">Several groups<a class="anchor" aria-label="anchor" href="#several-groups"></a></h2>
@@ -561,6 +597,16 @@ settings from <code><a href="restyle.html">restyle()</a></code>, <code><a href="
 <span class="r-in"><span><span class="va">dg</span><span class="op">@</span><span class="va">latent</span><span class="op">[</span><span class="st">"visual"</span><span class="op">]</span><span class="op">@</span><span class="va">fill</span> <span class="op">&lt;-</span> <span class="st">"gray90"</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_size <span class="op">=</span> <span class="fl">14</span><span class="op">)</span> <span class="op">+</span> <span class="va">dg</span></span></span>
 <span class="r-plt img"><img src="ob_path_diagram-1.svg" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># a cross-lagged panel model, laid out by wave</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_size <span class="op">=</span> <span class="fl">14</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>  <span class="fu">ob_path_diagram</span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="st">"anx1 ~~ .3*dep1</span></span></span>
+<span class="r-in"><span><span class="st">     anx2 + dep2 ~ .5*anx1 + .2*dep1</span></span></span>
+<span class="r-in"><span><span class="st">     anx3 + dep3 ~ .5*anx2 + .2*dep2"</span>,</span></span>
+<span class="r-in"><span>    waves <span class="op">=</span> <span class="cn">TRUE</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-plt img"><img src="ob_path_diagram-2.svg" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># a model written as standardized syntax, in which w moderates the path</span></span></span>
 <span class="r-in"><span><span class="co"># from x to y</span></span></span>

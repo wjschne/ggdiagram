@@ -176,6 +176,11 @@
   where along it, from 0 to 1 (the middle by default). For example,
   `connect(moderator, connect(x, y), to_position = 0.6)`.
 - [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
+  lays out panel models by wave with `waves = TRUE`: a column for each
+  wave and a row for each variable, with indicators and random
+  intercepts outside. It takes one or two variables in each wave, latent
+  or observed. `waves` can also be a list of the variables in each wave.
+- [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
   draws models with feedback loops (nonrecursive models), such as
   `y1 ~ x1 + y2` with `y2 ~ x2 + y1`. Before, they were an error. The
   variables of a loop share a layer, two paths between the same two

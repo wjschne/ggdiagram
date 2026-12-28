@@ -45,6 +45,7 @@ ob_path_diagram(
   error_sep = 0.75,
   error_spacing = NULL,
   moderators = TRUE,
+  waves = FALSE,
   groups = c("separate", "combined")
 )
 ```
@@ -249,6 +250,13 @@ ob_path_diagram(
   moderators wherever they are in a product (e.g., `"x"`). See the
   section Moderators.
 
+- waves:
+
+  whether a model of variables measured repeatedly (e.g., a cross-lagged
+  panel model) is laid out by wave, with a column for each wave and a
+  row for each variable: `FALSE` (the default), `TRUE`, or a list with
+  the names of the variables in each wave. See the section Panel models.
+
 - groups:
 
   for a model with several groups: `"separate"` (the default) for a
@@ -320,6 +328,36 @@ A product stays an ordinary variable if it has three or more variables,
 if its first variable does not predict the same outcomes, or if it does
 anything else in the model than predict. So does a product computed in
 the data (e.g., a column `xw`).
+
+## Panel models
+
+With `waves = TRUE`, a model of one or two variables measured repeatedly
+is laid out by wave: each wave is a column, from left to right, and each
+variable has a row. The variables can be latent or observed. The
+indicators of a latent variable are on the outer side of its row, and a
+latent variable that spans the waves (e.g., a random intercept) is
+beyond them. This suits cross-lagged panel models, with or without
+random intercepts, and autoregressive models.
+
+The waves are found from the regressions: the variables with no
+predictors are the first wave, those they predict are the next, and so
+on. Variables of neighboring waves with the most similar names (e.g.,
+`anx1` and `anx2`) are in the same row. If this does not suit the model,
+`waves` is a list with the names of the variables in each wave, in the
+order of the rows (e.g., `list(c("anx1", "dep1"), c("anx2", "dep2"))`),
+with `NA` for a variable that was not measured in a wave.
+
+Variances and covariances fixed at 0 are not drawn. Random-intercept
+models have many (e.g., the residual variances of the observed
+variables), so a note to the figure should say that they are 0.
+Covariances of residuals join the variables, even with
+`residuals = "error"`. `layer_sep` is also the gap between waves and
+between the two rows (3.5, or more for long labels, if it is not given).
+A model with random intercepts is about as tall as it is wide, and its
+labels need a large figure (e.g., 9 by 8 inches).
+
+Models with three or more variables in each wave, with moderators, or
+with other variables (e.g., covariates) are an error.
 
 ## Several groups
 
@@ -548,6 +586,16 @@ dg@variables
 dg@paths@color <- "gray40"
 dg@latent["visual"]@fill <- "gray90"
 ggdiagram(font_size = 14) + dg
+
+
+# a cross-lagged panel model, laid out by wave
+ggdiagram(font_size = 14) +
+  ob_path_diagram(
+    "anx1 ~~ .3*dep1
+     anx2 + dep2 ~ .5*anx1 + .2*dep1
+     anx3 + dep3 ~ .5*anx2 + .2*dep2",
+    waves = TRUE
+  )
 
 
 # a model written as standardized syntax, in which w moderates the path
