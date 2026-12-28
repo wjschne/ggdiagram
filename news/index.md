@@ -500,6 +500,13 @@
 
 - In
   [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
+  names of variables that are too wide for their nodes (e.g.,
+  `parental_education`) are broken into lines as equal in width as they
+  can be, at spaces, after underscores and other punctuation, and before
+  capitals. An underscore where a line ends is left out. Before, they
+  ran over their neighbors.
+- In
+  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
   variances that standardized model syntax leaves out have no label if
   the syntax gives any other variance (e.g., the variance of `x` in
   `y ~ .5*x` with `y ~~ .6*y`). Before, they were labeled 0.

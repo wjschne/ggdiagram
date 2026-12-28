@@ -196,7 +196,13 @@ their names, or a function (or a formula, as in <code><a href="https://rlang.r-l
 that is given the names of all variables, observed and latent, and
 returns their labels (e.g., <code>\(x) gsub("_", " ", x)</code> or <code>~ toupper(.x)</code>).
 A function returning <code>NA</code> for a variable keeps its name. Labels can use
-markdown, as in <code><a href="ob_label.html">ob_label()</a></code>.</p></dd>
+markdown, as in <code><a href="ob_label.html">ob_label()</a></code>. A name or label that is too wide for its
+node is broken into lines, at spaces, after underscores, periods, hyphens,
+slashes, and colons, and before capitals (e.g., <code>readingSpeed</code>), unless it
+has a tag (e.g., <code>&lt;br&gt;</code>). An underscore where a line ends is left out. Whether it is too wide is estimated for text of
+11 points in a figure 7 inches wide. If a single word is too wide, use a
+larger figure or smaller text (e.g.,
+<code>restyle(dg, "observed labels", size = 9)</code>).</p></dd>
 
 
 <dt id="arg-path-labels">path_labels<a class="anchor" aria-label="anchor" href="#arg-path-labels"></a></dt>

@@ -142,7 +142,8 @@
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
-<ul><li>In <code><a href="../reference/ob_path_diagram.html">ob_path_diagram()</a></code>, variances that standardized model syntax leaves out have no label if the syntax gives any other variance (e.g., the variance of <code>x</code> in <code>y ~ .5*x</code> with <code>y ~~ .6*y</code>). Before, they were labeled 0.</li>
+<ul><li>In <code><a href="../reference/ob_path_diagram.html">ob_path_diagram()</a></code>, names of variables that are too wide for their nodes (e.g., <code>parental_education</code>) are broken into lines as equal in width as they can be, at spaces, after underscores and other punctuation, and before capitals. An underscore where a line ends is left out. Before, they ran over their neighbors.</li>
+<li>In <code><a href="../reference/ob_path_diagram.html">ob_path_diagram()</a></code>, variances that standardized model syntax leaves out have no label if the syntax gives any other variance (e.g., the variance of <code>x</code> in <code>y ~ .5*x</code> with <code>y ~~ .6*y</code>). Before, they were labeled 0.</li>
 <li>
 <code><a href="../reference/ob_path_diagram.html">ob_path_diagram()</a></code> no longer stops with “missing value where TRUE/FALSE needed” for some models with a wide layer far to the side of the next, such as a growth model with predictors of its factors and time-varying covariates.</li>
 <li>

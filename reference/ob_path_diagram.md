@@ -122,6 +122,13 @@ ob_path_diagram(
   `~ toupper(.x)`). A function returning `NA` for a variable keeps its
   name. Labels can use markdown, as in
   [`ob_label()`](https://wjschne.github.io/ggdiagram/reference/ob_label.md).
+  A name or label that is too wide for its node is broken into lines, at
+  spaces, after underscores, periods, hyphens, slashes, and colons, and
+  before capitals (e.g., `readingSpeed`), unless it has a tag (e.g.,
+  `<br>`). An underscore where a line ends is left out. Whether it is
+  too wide is estimated for text of 11 points in a figure 7 inches wide.
+  If a single word is too wide, use a larger figure or smaller text
+  (e.g., `restyle(dg, "observed labels", size = 9)`).
 
 - path_labels:
 
