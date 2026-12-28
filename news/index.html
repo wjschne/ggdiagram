@@ -43,12 +43,12 @@
     <li><a class="dropdown-item" href="../articles/styles.html">Styles</a></li>
     <li><a class="dropdown-item" href="../articles/equations.html">Equations with LaTeX</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>AI assistants</h6></li>
-    <li><a class="dropdown-item" href="../articles/ai-guide.html">A Guide for AI Assistants</a></li>
-    <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Path diagrams</h6></li>
     <li><a class="dropdown-item" href="../articles/causalpaths.html">Path Diagrams</a></li>
     <li><a class="dropdown-item" href="../articles/lavaan-diagrams.html">Path Diagrams from lavaan Models</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>AI assistants</h6></li>
+    <li><a class="dropdown-item" href="../articles/ai-guide.html">A Guide for AI Assistants</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -78,6 +78,7 @@
 <li>All the variances of an <code><a href="../reference/ob_path_diagram.html">ob_path_diagram()</a></code> have the same size and shape. Before, the size of each depended on its variable, so those of latent variables were larger, those of flat boxes were tiny, and the arrowheads of those on boxes leaned outward. <code>variance = redefault(ob_variance, width = 1)</code> sets another size, and <code>variance = \(...) ob_variance(...)</code> draws them as before.</li>
 <li>In <code><a href="../reference/ob_path_diagram.html">ob_path_diagram()</a></code>, a covariance between neighboring observed variables that show variances or errors is a shallow curve, with its label just beyond it. Before, it was taller than it was wide. Covariances meet each variable between its variance and its corner, so that fewer arrowheads touch. To draw one as before, set its angle: <code>restyle(dg, "x1 ~~ x2", theta = 55)</code>.</li>
 <li>In <code><a href="../reference/ob_path_diagram.html">ob_path_diagram()</a></code>, the loadings of an indicator that several latent variables share meet the middle of its side, spread apart. Before, they pointed at its center, and arrowheads could collide between neighboring indicators.</li>
+<li>In <code><a href="../reference/ob_path_diagram.html">ob_path_diagram()</a></code>, observed causes of latent variables (e.g., in a MIMIC model, or predictors of growth factors) are in a layer of their own, across from the indicators and centered over their outcomes. Before, they were in the row of the latent variables, and many of their paths curved over it.</li>
 <li>In <code><a href="../reference/ob_path_diagram.html">ob_path_diagram()</a></code>, a wide row of indicators (six or more of one latent variable, with the default nodes) is further from its latent variables, so that the outer arrows do not meet the corners of their boxes. In a figure of the same size, such a diagram can be drawn smaller. Give <code>layer_spacing = 5</code> for the distance before.</li>
 <li>The label of a line, which takes the line’s color, is darker (or lighter, on a dark label box) than the line if it would be hard to read, just enough for a contrast of 4.5 to 1. For example, the label of a <code>"gold"</code> arrow is dark gold. Before, labels of light lines, such as faded paths, were hard to read. Give the label a <code>color</code> to choose it (e.g., <code>label = ob_label("a", color = "gold")</code>). For a label with no box, such as text beside a segment, what counts is the filled shape that it is on, or the background of the plot’s theme.</li>
 <li>Short labels of segments and straight connectors are level and on the line, which they interrupt. Before, all text was beside the line and turned with it, which made short labels (e.g., <code>.45</code>) hard to read on steep lines. Text of more than 5 characters is still beside the line, and so is a set of labels in which any is that long. For the former placement, use <code>label_sloped = TRUE</code>. An <code><a href="../reference/ob_label.html">ob_label()</a></code>, and labels of arcs, paths, and curves, are placed as before.</li>
@@ -142,7 +143,8 @@
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
-<ul><li>In <code><a href="../reference/ob_path_diagram.html">ob_path_diagram()</a></code>, names of variables that are too wide for their nodes (e.g., <code>parental_education</code>) are broken into lines as equal in width as they can be, at spaces, after underscores and other punctuation, and before capitals. An underscore where a line ends is left out. Before, they ran over their neighbors.</li>
+<ul><li>In <code><a href="../reference/ob_path_diagram.html">ob_path_diagram()</a></code>, observed variables in the same row as latent variables (e.g., an observed mediator between them) have room for the path to a neighbor, and its label. Before, there was little.</li>
+<li>In <code><a href="../reference/ob_path_diagram.html">ob_path_diagram()</a></code>, names of variables that are too wide for their nodes (e.g., <code>parental_education</code>) are broken into lines as equal in width as they can be, at spaces, after underscores and other punctuation, and before capitals. An underscore where a line ends is left out. Before, they ran over their neighbors.</li>
 <li>In <code><a href="../reference/ob_path_diagram.html">ob_path_diagram()</a></code>, variances that standardized model syntax leaves out have no label if the syntax gives any other variance (e.g., the variance of <code>x</code> in <code>y ~ .5*x</code> with <code>y ~~ .6*y</code>). Before, they were labeled 0.</li>
 <li>
 <code><a href="../reference/ob_path_diagram.html">ob_path_diagram()</a></code> no longer stops with “missing value where TRUE/FALSE needed” for some models with a wide layer far to the side of the next, such as a growth model with predictors of its factors and time-varying covariates.</li>

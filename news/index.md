@@ -64,6 +64,13 @@
   center, and arrowheads could collide between neighboring indicators.
 - In
   [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
+  observed causes of latent variables (e.g., in a MIMIC model, or
+  predictors of growth factors) are in a layer of their own, across from
+  the indicators and centered over their outcomes. Before, they were in
+  the row of the latent variables, and many of their paths curved over
+  it.
+- In
+  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
   a wide row of indicators (six or more of one latent variable, with the
   default nodes) is further from its latent variables, so that the outer
   arrows do not meet the corners of their boxes. In a figure of the same
@@ -498,6 +505,11 @@
 
 ### Bug fixes
 
+- In
+  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
+  observed variables in the same row as latent variables (e.g., an
+  observed mediator between them) have room for the path to a neighbor,
+  and its label. Before, there was little.
 - In
   [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
   names of variables that are too wide for their nodes (e.g.,
