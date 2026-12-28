@@ -376,7 +376,14 @@ Figure 7: A group, the group turned, and the group at half its size
 <span><span class="va">other</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">1.4</span><span class="op">)</span>, radius <span class="op">=</span> <span class="fl">0.4</span>, fill <span class="op">=</span> <span class="st">"#AD7422"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">hull</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_outline.html">ob_outline</a></span><span class="op">(</span><span class="va">a</span>, <span class="va">b</span>, <span class="va">d</span>, avoid <span class="op">=</span> <span class="va">other</span>, fill <span class="op">=</span> <span class="st">"#DEEFEC"</span><span class="op">)</span></span>
-<span><span class="va">contour</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_outline.html">ob_outline</a></span><span class="op">(</span><span class="va">a</span>, <span class="va">b</span>, <span class="va">d</span>, avoid <span class="op">=</span> <span class="va">other</span>, fill <span class="op">=</span> <span class="st">"#DEEFEC"</span>, type <span class="op">=</span> <span class="st">"contour"</span><span class="op">)</span></span>
+<span><span class="va">contour</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_outline.html">ob_outline</a></span><span class="op">(</span></span>
+<span>  <span class="va">a</span>,</span>
+<span>  <span class="va">b</span>,</span>
+<span>  <span class="va">d</span>,</span>
+<span>  avoid <span class="op">=</span> <span class="va">other</span>,</span>
+<span>  fill <span class="op">=</span> <span class="st">"#DEEFEC"</span>,</span>
+<span>  type <span class="op">=</span> <span class="st">"contour"</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">14</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/ob_group.html">ob_group</a></span><span class="op">(</span><span class="va">hull</span>, <span class="va">a</span>, <span class="va">b</span>, <span class="va">d</span>, <span class="va">other</span><span class="op">)</span> <span class="op">+</span></span>
@@ -396,7 +403,10 @@ Figure 8: A hull (left) and a contour (right) around three shapes, avoiding a f
 <p>In a graph or a path diagram, nodes are chosen by name:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">dg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_graph.html">ob_graph</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>from <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span><span class="op">)</span>, to <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"b"</span>, <span class="st">"c"</span>, <span class="st">"d"</span>, <span class="st">"d"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">dg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_graph.html">ob_graph</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  from <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span><span class="op">)</span>,</span>
+<span>  to <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"b"</span>, <span class="st">"c"</span>, <span class="st">"d"</span>, <span class="st">"d"</span><span class="op">)</span></span>
+<span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">mediators</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_outline.html">ob_outline</a></span><span class="op">(</span><span class="va">dg</span>, <span class="st">"b"</span>, <span class="st">"c"</span>, fill <span class="op">=</span> <span class="st">"#FFF2E8"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">14</span><span class="op">)</span> <span class="op">+</span></span>
@@ -540,7 +550,7 @@ Figure 11: Each circle on the left connected to every circle on the right
 <span>      .default <span class="op">=</span> <span class="va">x</span></span>
 <span>    <span class="op">)</span>,</span>
 <span>    width <span class="op">=</span> <span class="fl">3.6</span>,</span>
-<span>    height <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/if_else.html" class="external-link">if_else</a></span><span class="op">(</span><span class="va">id</span> <span class="op">==</span> <span class="st">"excluded"</span>, <span class="fl">2</span>, <span class="fl">1.3</span><span class="op">)</span></span>
+<span>    height <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/if_else.html" class="external-link">if_else</a></span><span class="op">(</span><span class="va">id</span> <span class="op">==</span> <span class="st">"excluded"</span>, <span class="fl">1.8</span>, <span class="fl">1.2</span><span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="op">-</span><span class="va">arm</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/data2shape.html">data2shape</a></span><span class="op">(</span><span class="va">ob_rectangle</span><span class="op">)</span></span>
@@ -564,7 +574,7 @@ Figure 11: Each circle on the left connected to every circle on the right
 <div class="cell-output-display">
 <div id="fig-flow" class="quarto-float quarto-figure quarto-figure-center" alt="Boxes from top to bottom; Enrolled leads to Randomly assigned, with a branch to an Excluded box that lists the reasons; Randomly assigned splits into two groups, Tutoring and Comparison, each leading to a Completed box. Each box shows its count.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-flow-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="automation_files/figure-html/fig-flow-1.png" alt="Boxes from top to bottom; Enrolled leads to Randomly assigned, with a branch to an Excluded box that lists the reasons; Randomly assigned splits into two groups, Tutoring and Comparison, each leading to a Completed box. Each box shows its count." width="672">
+<img src="automation_files/figure-html/fig-flow-1.png" alt="Boxes from top to bottom; Enrolled leads to Randomly assigned, with a branch to an Excluded box that lists the reasons; Randomly assigned splits into two groups, Tutoring and Comparison, each leading to a Completed box. Each box shows its count." width="864">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-flow-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure 12: A participant flow diagram whose counts are computed from (simulated) data
@@ -634,80 +644,11 @@ Figure 13: Correlations among six cognitive tests, as ellipses that narrow as t
 </div>
 </div>
 <p>The labels are placed at <code>ellipses@center</code> rather than made with the ellipses, so that they stay level instead of tilting with them.</p>
-</section><section class="level2"><h3 id="a-project-timeline">A project timeline<a class="anchor" aria-label="anchor" href="#a-project-timeline"></a>
-</h3>
-<p>In a timeline, each phase’s bar starts at its start date and is as long as the phase lasts, so the positions and widths are date arithmetic, which is easy in a data frame. Which phase must wait for which is a second table, and its rows become elbow connectors from the end of one bar to the start of the next.</p>
-<div class="cell">
-<div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">phases</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
-<span>  <span class="op">~</span><span class="va">id</span>,               <span class="op">~</span><span class="va">team</span>,        <span class="op">~</span><span class="va">start</span>,       <span class="op">~</span><span class="va">end</span>,</span>
-<span>  <span class="st">"Recruit schools"</span>, <span class="st">"Outreach"</span>,   <span class="st">"2027-01-11"</span>, <span class="st">"2027-03-05"</span>,</span>
-<span>  <span class="st">"Train tutors"</span>,    <span class="st">"Program"</span>,    <span class="st">"2027-02-15"</span>, <span class="st">"2027-03-26"</span>,</span>
-<span>  <span class="st">"Pretest"</span>,         <span class="st">"Assessment"</span>, <span class="st">"2027-03-29"</span>, <span class="st">"2027-04-09"</span>,</span>
-<span>  <span class="st">"Tutoring"</span>,        <span class="st">"Program"</span>,    <span class="st">"2027-04-12"</span>, <span class="st">"2027-06-04"</span>,</span>
-<span>  <span class="st">"Posttest"</span>,        <span class="st">"Assessment"</span>, <span class="st">"2027-06-07"</span>, <span class="st">"2027-06-18"</span>,</span>
-<span>  <span class="st">"Analysis"</span>,        <span class="st">"Assessment"</span>, <span class="st">"2027-06-21"</span>, <span class="st">"2027-08-13"</span></span>
-<span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
-<span>    start <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="va">start</span><span class="op">)</span>,</span>
-<span>    end <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="va">end</span><span class="op">)</span>,</span>
-<span>    <span class="co"># one unit is one week</span></span>
-<span>    width <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">end</span> <span class="op">-</span> <span class="va">start</span><span class="op">)</span> <span class="op">/</span> <span class="fl">7</span>,</span>
-<span>    x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">start</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">start</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">7</span> <span class="op">+</span> <span class="va">width</span> <span class="op">/</span> <span class="fl">2</span>,</span>
-<span>    y <span class="op">=</span> <span class="op">-</span><span class="fl">1.6</span> <span class="op">*</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/row_number.html" class="external-link">row_number</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>    height <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>    fill <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Outreach <span class="op">=</span> <span class="st">"#8CC5C0"</span>, Program <span class="op">=</span> <span class="st">"#E8B98A"</span>, Assessment <span class="op">=</span> <span class="st">"#D98A97"</span><span class="op">)</span><span class="op">[</span><span class="va">team</span><span class="op">]</span>,</span>
-<span>    color <span class="op">=</span> <span class="cn">NA</span></span>
-<span>  <span class="op">)</span></span>
-<span></span>
-<span><span class="va">bars</span> <span class="op">&lt;-</span> <span class="va">phases</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">x</span>, <span class="va">y</span>, <span class="va">width</span>, <span class="va">height</span>, <span class="va">fill</span>, <span class="va">color</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/data2shape.html">data2shape</a></span><span class="op">(</span><span class="va">ob_rectangle</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">waits_for</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html" class="external-link">tribble</a></span><span class="op">(</span></span>
-<span>  <span class="op">~</span><span class="va">from</span>,             <span class="op">~</span><span class="va">to</span>,</span>
-<span>  <span class="st">"Recruit schools"</span>, <span class="st">"Pretest"</span>,</span>
-<span>  <span class="st">"Train tutors"</span>,    <span class="st">"Tutoring"</span>,</span>
-<span>  <span class="st">"Pretest"</span>,         <span class="st">"Tutoring"</span>,</span>
-<span>  <span class="st">"Tutoring"</span>,        <span class="st">"Posttest"</span>,</span>
-<span>  <span class="st">"Posttest"</span>,        <span class="st">"Analysis"</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">12</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="va">bars</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/connect.html">connect</a></span><span class="op">(</span></span>
-<span>    <span class="va">bars</span><span class="op">[</span><span class="va">waits_for</span><span class="op">$</span><span class="va">from</span><span class="op">]</span><span class="op">@</span><span class="va">east</span>,</span>
-<span>    <span class="va">bars</span><span class="op">[</span><span class="va">waits_for</span><span class="op">$</span><span class="va">to</span><span class="op">]</span><span class="op">@</span><span class="va">west</span>,</span>
-<span>    route <span class="op">=</span> <span class="st">"hvh"</span>,</span>
-<span>    resect <span class="op">=</span> <span class="fl">0.5</span>,</span>
-<span>    color <span class="op">=</span> <span class="st">"gray30"</span></span>
-<span>  <span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/ob_label.html">ob_label</a></span><span class="op">(</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span></span>
-<span>      <span class="st">"**"</span>, <span class="va">phases</span><span class="op">$</span><span class="va">id</span>, <span class="st">"**&lt;br&gt;"</span>,</span>
-<span>      <span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">phases</span><span class="op">$</span><span class="va">start</span>, <span class="st">"%b %d"</span><span class="op">)</span>, <span class="st">"–"</span>, <span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">phases</span><span class="op">$</span><span class="va">end</span>, <span class="st">"%b %d"</span><span class="op">)</span></span>
-<span>    <span class="op">)</span>,</span>
-<span>    center <span class="op">=</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.5</span>, <span class="va">phases</span><span class="op">$</span><span class="va">y</span><span class="op">)</span>,</span>
-<span>    hjust <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>    fill <span class="op">=</span> <span class="cn">NA</span></span>
-<span>  <span class="op">)</span></span></code></pre></div>
-<div class="cell-output-display">
-<div id="fig-timeline" class="quarto-float quarto-figure quarto-figure-center" alt="Six horizontal bars, one per row, for Recruit schools, Train tutors, Pretest, Tutoring, Posttest, and Analysis, each labeled on the left with its dates and colored by team; arrows run from the end of each phase to the start of the phases that wait for it.">
-<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-timeline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="automation_files/figure-html/fig-timeline-1.png" alt="Six horizontal bars, one per row, for Recruit schools, Train tutors, Pretest, Tutoring, Posttest, and Analysis, each labeled on the left with its dates and colored by team; arrows run from the end of each phase to the start of the phases that wait for it." width="960">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-timeline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 14: A project timeline, with each phase’s bar placed and sized by its dates
-</figcaption></figure>
-</div>
-</div>
-</div>
-<p>Points on a shape, such as <code>bars@east</code>, carry the shape’s style, so the connectors are given a <code>color</code> of their own here; otherwise they would take the bars’ <code>color = NA</code> and not be drawn.</p>
 </section></section><section class="section level2"><h2 id="checking-a-diagram">Checking a diagram<a class="anchor" aria-label="anchor" href="#checking-a-diagram"></a>
 </h2>
 <p>A diagram made by a loop or from data is easy to get wrong in ways that show only when it is drawn. <code><a href="../reference/check_diagram.html">check_diagram()</a></code> lays a plot out for a figure of a given size and lists its problems in words:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">box</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/redefault.html">redefault</a></span><span class="op">(</span><span class="va">ob_rectangle</span>, width <span class="op">=</span> <span class="fl">2</span>, height <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/box.html" class="external-link">box</a></span><span class="op">(</span>label <span class="op">=</span> <span class="st">"Start"</span><span class="op">)</span></span>
 <span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/box.html" class="external-link">box</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fl">3</span>, label <span class="op">=</span> <span class="st">"Review by the committee"</span><span class="op">)</span></span>
@@ -723,7 +664,7 @@ Figure 14: A project timeline, with each phase’s bar placed and sized by its 
 </div>
 <p>Here, the text needs to wrap (with <code>text_width</code>), and the arrows should go through the middle step rather than past it:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/box.html" class="external-link">box</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fl">3</span>, label <span class="op">=</span> <span class="fu"><a href="../reference/ob_label.html">ob_label</a></span><span class="op">(</span><span class="st">"Review by the committee"</span>, text_width <span class="op">=</span> <span class="cn">Inf</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">14</span><span class="op">)</span> <span class="op">+</span></span>
@@ -739,7 +680,7 @@ Figure 14: A project timeline, with each phase’s bar placed and sized by its 
 <img src="automation_files/figure-html/fig-checked-1.png" alt="Three boxes in a row, labeled Start, Review by the committee (on two lines), and Done, with an arrow from each to the next." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-checked-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 15: The same diagram without its problems
+Figure 14: The same diagram without its problems
 </figcaption></figure>
 </div>
 </div>

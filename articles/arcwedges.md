@@ -19,7 +19,9 @@ article, the plots keep a grid:
 library(ggdiagram)
 library(ggplot2)
 
-bp <- ggdiagram(font_family = my_font, font_size = 16, theme_function = theme_minimal) +
+bp <- ggdiagram(font_family = my_font, 
+                font_size = 16, 
+                theme_function = theme_minimal) +
   scale_x_continuous(limits = c(-4, 4)) +
   scale_y_continuous(limits = c(-4, 4))
 ```
@@ -38,7 +40,11 @@ also work.
 
 ``` r
 
-a1 <- ob_arc(center = ob_point(0, 0), radius = 3, start = 25, end = 120)
+a1 <- ob_arc(center = ob_point(0, 0), 
+             radius = 3, 
+             start = 25, 
+             end = 120)
+
 arc_ends <- a1@midpoint(c(0, 1))
 
 bp +
@@ -78,8 +84,19 @@ do this:
 p <- ob_point(0, 0)
 
 bp +
-  ob_arc(start = -45, end = 45, radius = 2, start_point = p, color = "#A41E35") +
-  ob_arc(start = -45, end = 45, radius = 2, end_point = p, color = "#2B748E") +
+  ob_arc(
+    start = -45,
+    end = 45,
+    radius = 2,
+    start_point = p,
+    color = "#A41E35"
+  ) +
+  ob_arc(
+    start = -45, 
+    end = 45, 
+    radius = 2, 
+    end_point = p, 
+    color = "#2B748E") +
   p
 ```
 
@@ -129,7 +146,11 @@ bp +
     radius = 3,
     start = 25,
     end = 120,
-    label = ob_label(c("Start", "Middle", "End"), position = positions, plot_point = TRUE)
+    label = ob_label(
+      c("Start", "Middle", "End"),
+      position = positions,
+      plot_point = TRUE
+    )
   )
 ```
 
@@ -322,9 +343,19 @@ bp +
   a2@center +
   set_props(a2@sagitta, color = "#A41E35", linewidth = 1) +
   set_props(a2@apothem, color = "#2B748E", linewidth = 1) +
-  a2@sagitta@midpoint()@label("sagitta", color = "#A41E35", hjust = 0, nudge_x = 0.15) +
-  a2@apothem@midpoint()@label("apothem", color = "#2B748E", hjust = 0, nudge_x = 0.15) +
-  a2@chord@midpoint(0.8)@label("chord", vjust = 1.3)
+  a2@sagitta@midpoint()@label(
+    "sagitta",
+    color = "#A41E35",
+    hjust = 0,
+    nudge_x = 0.15
+  ) +
+  a2@apothem@midpoint()@label(
+    "apothem",
+    color = "#2B748E",
+    hjust = 0,
+    nudge_x = 0.15
+  ) +
+  a2@chord@midpoint(0.75)@label("chord", vjust = 1.3)
 ```
 
 ![An arc of radius 3 over the top of a circle, with its chord as a
@@ -356,7 +387,10 @@ long, and each angle is 1 radian:
 little_r <- 1 / (2 * pi - 1)
 p1 <- ob_point(0, 0)
 p2 <- ob_point(1, 0)
-side2 <- ob_arc(start = 0, end = radian(1), radius = 1 + little_r, start_point = p2)
+side2 <- ob_arc(start = 0, 
+                end = radian(1), 
+                radius = 1 + little_r, 
+                start_point = p2)
 p3 <- side2@midpoint(1)
 p4 <- side2@normal_at(radian(1), distance = -1)
 
@@ -364,7 +398,10 @@ ggdiagram() +
   ob_segment(p1, p2) +
   side2 +
   ob_segment(p3, p4) +
-  ob_arc(start_point = p4, radius = little_r, start = radian(1), end = turn(1))
+  ob_arc(start_point = p4, 
+         radius = little_r, 
+         start = radian(1), 
+         end = turn(1))
 ```
 
 ![A closed figure made of a straight segment of length 1, an arc,

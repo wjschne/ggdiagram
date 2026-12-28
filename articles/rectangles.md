@@ -19,7 +19,9 @@ article, the plots keep a grid:
 library(ggdiagram)
 library(ggplot2)
 
-bp <- ggdiagram(font_family = my_font, font_size = 16, theme_function = theme_minimal) +
+bp <- ggdiagram(font_family = my_font, 
+                font_size = 16, 
+                theme_function = theme_minimal) +
   scale_x_continuous(limits = c(-4, 4)) +
   scale_y_continuous(limits = c(-4, 4))
 ```
@@ -107,9 +109,23 @@ step <- "Send the *revised* form to the **review** committee"
 wrapped <- redefault(ob_label, text_width = 2.6, fill = NA)
 
 ggdiagram(font_family = my_font, font_size = 14) +
-  ob_rectangle(ob_point(0, 0), width = 3, height = 2, label = wrapped(step, halign = 0)) +
-  ob_rectangle(ob_point(3.5, 0), width = 3, height = 2, label = wrapped(step)) +
-  ob_rectangle(ob_point(7, 0), width = 3, height = 2, label = wrapped(step, halign = 1))
+  ob_rectangle(
+    ob_point(0, 0),
+    width = 3,
+    height = 2,
+    label = wrapped(step, halign = 0)
+  ) +
+  ob_rectangle(
+    ob_point(3.5, 0), 
+    width = 3, 
+    height = 2, 
+    label = wrapped(step)) +
+  ob_rectangle(
+    ob_point(7, 0),
+    width = 3,
+    height = 2,
+    label = wrapped(step, halign = 1)
+  )
 ```
 
 ![Three boxes in a row, each with the text Send the revised form to the
@@ -128,9 +144,21 @@ and other closed shapes, too:
 filled <- redefault(ob_label, text_width = Inf, fill = NA)
 
 ggdiagram(font_family = my_font, font_size = 14) +
-  ob_rectangle(ob_point(0, 0), width = 4, height = 2.4, label = filled(step)) +
-  ob_rectangle(ob_point(3.75, 0), width = 2.5, height = 2.4, label = filled(step)) +
-  ob_circle(ob_point(7, 0), radius = 1.5, label = filled(step))
+  ob_rectangle(
+    ob_point(0, 0), 
+    width = 4, 
+    height = 2.4, 
+    label = filled(step)) +
+  ob_rectangle(
+    ob_point(3.75, 0),
+    width = 2.5,
+    height = 2.4,
+    label = filled(step)
+  ) +
+  ob_circle(
+    ob_point(7, 0), 
+    radius = 1.5,
+    label = filled(step))
 ```
 
 ![A wide box, a narrow box, and a circle, each with the text Send the
@@ -183,7 +211,12 @@ pts <- bind(lapply(compass, \(n) S7::prop(r1, n)))
 
 bp +
   r1 +
-  pts@label(compass, plot_point = TRUE, size = 11, polar_just = ob_polar((pts - r1@center)@theta, 1.4)) +
+  pts@label(
+    compass,
+    plot_point = TRUE,
+    size = 11,
+    polar_just = ob_polar((pts - r1@center)@theta, 1.4)
+  ) +
   set_props(r1@point_at(degree(60)), color = "#A41E35", size = 3)
 ```
 
@@ -315,8 +348,18 @@ a number in plot units. Rounding does not move the corner points.
 ``` r
 
 bp +
-  ob_rectangle(ob_point(0, 2), width = 5, height = 1.5, vertex_radius = 0.4) +
-  ob_rectangle(ob_point(0, -1.5), width = 5, height = 1.5, vertex_radius = 0.4, angle = 30)
+  ob_rectangle(
+    ob_point(0, 2), 
+    width = 5, 
+    height = 1.5, 
+    vertex_radius = 0.4) +
+  ob_rectangle(
+    ob_point(0, -1.5),
+    width = 5,
+    height = 1.5,
+    vertex_radius = 0.4,
+    angle = 30
+  )
 ```
 
 ![Two rectangles with rounded corners, one level at the top of the plot
@@ -465,8 +508,10 @@ records <- ob_cylinder(
   color = "#2B748E",
   linewidth = 0.8
 )
-collect <- box(label = "Collect", color = "black") |> place(records, where = "left", sep = 0.8)
-report <- box(label = "Report", color = "black") |> place(records, where = "right", sep = 0.8)
+collect <- box(label = "Collect", color = "black") |>
+  place(records, where = "left", sep = 0.8)
+report <- box(label = "Report", color = "black") |>
+  place(records, where = "right", sep = 0.8)
 
 ggdiagram(font_family = my_font, font_size = 16) +
   collect +

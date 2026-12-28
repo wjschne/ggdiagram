@@ -93,6 +93,15 @@
   of a label that is not given one is now `"grey100"`, R’s other name
   for white. The box stays white if the label has a `color` of its own
   that would be hard to read otherwise.
+- Polygons, regular polygons, intercepts, stars, Reuleaux polygons,
+  trapezoids, cylinders, clouds, callouts, block arrows, wedges, and
+  circular segments that are not given a `fill` have none, and a black
+  outline, as circles, ellipses, and rectangles have. Before, they were
+  black or nearly black, so that black labels on them could not be read.
+  Those with a `fill` are drawn as before. For the former look, use
+  `fill = "gray20"` (`fill = "black"` for wedges and circular segments).
+  A label that was made white for the dark fill needs a `fill` behind
+  it, or another color.
 - The label of an arrow is centered on the line that can be seen, not
   counting the arrowhead, at any figure size. Before, it was halfway
   along the whole arrow, which put it too close to the arrowhead, above
@@ -279,9 +288,10 @@
   lists the problems in a drawn diagram in words, for anyone who writes
   a diagram without looking at each version of it, including AI
   assistants. For a figure of a given size, it finds shapes that overlap
-  or hide others, text that does not fit its shape, cannot be seen, or
-  is on another shape, text, or arrow, arrows that run through shapes or
-  are too short to draw, and anything past the edge of the figure.
+  or hide others, text that does not fit its shape, text that is hard to
+  read on what is behind it (a contrast under 3 to 1), cannot be seen,
+  or is on another shape, text, or arrow, arrows that run through shapes
+  or are too short to draw, and anything past the edge of the figure.
   `ignore` leaves out chosen checks.
 - New
   [`ob_group()`](https://wjschne.github.io/ggdiagram/reference/ob_group.md)

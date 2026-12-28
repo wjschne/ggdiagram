@@ -75,8 +75,8 @@ ob_wedge(
   gradient = list(),
   length_head = numeric(0),
   length_fins = numeric(0),
-  color = NA,
-  fill = "black",
+  color = character(0),
+  fill = character(0),
   lineend = numeric(0),
   linejoin = numeric(0),
   linewidth = numeric(0),
@@ -122,8 +122,8 @@ ob_circular_segment(
   gradient = list(),
   length_head = numeric(0),
   length_fins = numeric(0),
-  color = NA,
-  fill = "black",
+  color = character(0),
+  fill = character(0),
   lineend = numeric(0),
   linejoin = numeric(0),
   linewidth = numeric(0),
@@ -552,14 +552,14 @@ ob_arc(start = degree(0), end = degree(60))
 #> 1     0     0      1     0    60                7   360 arc  
 ob_circular_segment(start = degree(120), end = degree(180))
 #> ── <ob_arc> 
-#> # A tibble: 1 × 9
-#>       x     y radius start   end color fill      n type   
-#>   <dbl> <dbl>  <dbl> <dbl> <dbl> <chr> <chr> <int> <chr>  
-#> 1     0     0      1   120   180 NA    black   360 segment
+#> # A tibble: 1 × 7
+#>       x     y radius start   end     n type   
+#>   <dbl> <dbl>  <dbl> <dbl> <dbl> <int> <chr>  
+#> 1     0     0      1   120   180   360 segment
 ob_wedge(start = degree(240), end = degree(300))
 #> ── <ob_arc> 
-#> # A tibble: 1 × 9
-#>       x     y radius start   end color fill      n type 
-#>   <dbl> <dbl>  <dbl> <dbl> <dbl> <chr> <chr> <int> <chr>
-#> 1     0     0      1   240   300 NA    black   360 wedge
+#> # A tibble: 1 × 7
+#>       x     y radius start   end     n type 
+#>   <dbl> <dbl>  <dbl> <dbl> <dbl> <int> <chr>
+#> 1     0     0      1   240   300   360 wedge
 ```

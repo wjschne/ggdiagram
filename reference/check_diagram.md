@@ -56,6 +56,12 @@ The checks, by the names used in `problem` and `ignore`:
   it, or text cannot be seen because it has no color or the color of
   what is behind it.
 
+- `"low_contrast"`: text is hard to read on what is behind it, because
+  the contrast of their colors is under 3 to 1. What is behind the text
+  is its box, the shapes that it is on, or the background of the plot's
+  theme. For text that is not large, 4.5 to 1 or more is better (level
+  AA of the Web Content Accessibility Guidelines).
+
 - `"text_fit"`: text sticks out of the shape it is in.
 
 - `"text_on_shape"`: text is partly on a shape that it is not in.

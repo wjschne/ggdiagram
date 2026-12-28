@@ -131,7 +131,7 @@
 <span></span>
 <span><span class="va">bp</span> <span class="op">+</span></span>
 <span>  <span class="va">l</span> <span class="op">+</span></span>
-<span>  <span class="va">l</span><span class="op">@</span><span class="va">point_at_y</span><span class="op">(</span><span class="op">-</span><span class="fl">1</span><span class="op">)</span><span class="op">@</span><span class="va">label</span><span class="op">(</span><span class="va">l</span><span class="op">@</span><span class="va">equation</span><span class="op">(</span><span class="op">)</span>, angle <span class="op">=</span> <span class="va">l</span><span class="op">@</span><span class="va">angle</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="va">l</span><span class="op">@</span><span class="va">point_at_y</span><span class="op">(</span><span class="op">-</span><span class="fl">1</span><span class="op">)</span><span class="op">@</span><span class="va">label</span><span class="op">(</span><span class="va">l</span><span class="op">@</span><span class="va">equation</span><span class="op">(</span><span class="op">)</span>, angle <span class="op">=</span> <span class="va">l</span><span class="op">@</span><span class="va">angle</span>, vjust <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div id="fig-slope" class="quarto-float quarto-figure quarto-figure-center" alt="A rising line crossing the y-axis at 1, labeled y = 2x + 1 along its length.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-slope-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -153,8 +153,8 @@ Figure 1: A line with a slope of 2 and an intercept of 1
 <span><span class="va">bp</span> <span class="op">+</span></span>
 <span>  <span class="va">h</span> <span class="op">+</span></span>
 <span>  <span class="va">v</span> <span class="op">+</span></span>
-<span>  <span class="va">h</span><span class="op">@</span><span class="va">point_at_x</span><span class="op">(</span><span class="fl">1.5</span><span class="op">)</span><span class="op">@</span><span class="va">label</span><span class="op">(</span><span class="va">h</span><span class="op">@</span><span class="va">equation</span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="va">v</span><span class="op">@</span><span class="va">point_at_y</span><span class="op">(</span><span class="op">-</span><span class="fl">1.5</span><span class="op">)</span><span class="op">@</span><span class="va">label</span><span class="op">(</span><span class="va">v</span><span class="op">@</span><span class="va">equation</span><span class="op">(</span><span class="op">)</span>, angle <span class="op">=</span> <span class="fl">90</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="va">h</span><span class="op">@</span><span class="va">point_at_x</span><span class="op">(</span><span class="fl">1.5</span><span class="op">)</span><span class="op">@</span><span class="va">label</span><span class="op">(</span><span class="va">h</span><span class="op">@</span><span class="va">equation</span><span class="op">(</span><span class="op">)</span>, vjust <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="va">v</span><span class="op">@</span><span class="va">point_at_y</span><span class="op">(</span><span class="op">-</span><span class="fl">1.5</span><span class="op">)</span><span class="op">@</span><span class="va">label</span><span class="op">(</span><span class="va">v</span><span class="op">@</span><span class="va">equation</span><span class="op">(</span><span class="op">)</span>, angle <span class="op">=</span> <span class="fl">90</span>, vjust <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div id="fig-hv" class="quarto-float quarto-figure quarto-figure-center" alt="A horizontal line at y = 2 and a vertical line at x = -2, each labeled with its equation.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-hv-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -245,7 +245,13 @@ Figure 4: Where two lines cross each other and a circle
 <span></span>
 <span><span class="va">bp</span> <span class="op">+</span></span>
 <span>  <span class="va">l</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/ob_segment.html">ob_segment</a></span><span class="op">(</span><span class="va">p_on_l</span>, <span class="va">p</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="../reference/distance.html">distance</a></span><span class="op">(</span><span class="va">p</span>, <span class="va">l</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/ob_segment.html">ob_segment</a></span><span class="op">(</span></span>
+<span>    <span class="va">p_on_l</span>,</span>
+<span>    <span class="va">p</span>,</span>
+<span>    linetype <span class="op">=</span> <span class="st">"dashed"</span>,</span>
+<span>    label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="../reference/distance.html">distance</a></span><span class="op">(</span><span class="va">p</span>, <span class="va">l</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>    label_sloped <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="va">p</span> <span class="op">+</span></span>
 <span>  <span class="va">p_on_l</span></span></code></pre></div>
 <div class="cell-output-display">

@@ -114,7 +114,9 @@
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/wjschne/ggdiagram" class="external-link">ggdiagram</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">bp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">16</span>, theme_function <span class="op">=</span> <span class="va">theme_minimal</span><span class="op">)</span> <span class="op">+</span></span>
+<span><span class="va">bp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, </span>
+<span>                font_size <span class="op">=</span> <span class="fl">16</span>, </span>
+<span>                theme_function <span class="op">=</span> <span class="va">theme_minimal</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_continuous</a></span><span class="op">(</span>limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">4</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_y_continuous</a></span><span class="op">(</span>limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">4</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -139,7 +141,7 @@
 <div class="cell-output-display">
 <div id="fig-ab" class="quarto-float quarto-figure quarto-figure-center" alt="An ellipse centered on the origin, 6 units wide and 4 tall, with segments from the center to its right and top edges labeled a = 3 and b = 2.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-ab-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="ellipses_files/figure-html/fig-ab-1.svg" alt="An ellipse centered on the origin, 6 units wide and 4 tall, with segments from the center to its right and top edges labeled a = 3 and b = 2." width="576">
+<img src="ellipses_files/figure-html/fig-ab-1.png" alt="An ellipse centered on the origin, 6 units wide and 4 tall, with segments from the center to its right and top edges labeled a = 3 and b = 2." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ab-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure 1: An ellipse with <em>a</em> = 3 and <em>b</em> = 2
@@ -155,7 +157,7 @@ Figure 1: An ellipse with <em>a</em> = 3 and <em>b</em> = 2
 <div class="cell-output-display">
 <div id="fig-angle" class="quarto-float quarto-figure quarto-figure-center" alt="An ellipse 6 units wide and 4 tall, tilted up 30 degrees to the right.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-angle-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="ellipses_files/figure-html/fig-angle-1.svg" alt="An ellipse 6 units wide and 4 tall, tilted up 30 degrees to the right." width="576">
+<img src="ellipses_files/figure-html/fig-angle-1.png" alt="An ellipse 6 units wide and 4 tall, tilted up 30 degrees to the right." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-angle-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure 2: An ellipse turned 30°
@@ -180,7 +182,7 @@ Figure 2: An ellipse turned 30°
 <div class="cell-output-display">
 <div id="fig-pointat" class="quarto-float quarto-figure quarto-figure-center" alt="An ellipse with a segment from its center to the point on its edge at 60 degrees; an arc near the center marks the angle.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-pointat-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="ellipses_files/figure-html/fig-pointat-1.svg" alt="An ellipse with a segment from its center to the point on its edge at 60 degrees; an arc near the center marks the angle." width="576">
+<img src="ellipses_files/figure-html/fig-pointat-1.png" alt="An ellipse with a segment from its center to the point on its edge at 60 degrees; an arc near the center marks the angle." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pointat-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure 3: The point on an ellipse at 60°
@@ -200,7 +202,7 @@ Figure 3: The point on an ellipse at 60°
 <div class="cell-output-display">
 <div id="fig-definitional" class="quarto-float quarto-figure quarto-figure-center" alt="An ellipse with red points at 30, 60, 120, and 150 degrees from its center and blue points at the same values of t, which lie closer to the ends of the ellipse.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-definitional-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="ellipses_files/figure-html/fig-definitional-1.svg" alt="An ellipse with red points at 30, 60, 120, and 150 degrees from its center and blue points at the same values of t, which lie closer to the ends of the ellipse." width="576">
+<img src="ellipses_files/figure-html/fig-definitional-1.png" alt="An ellipse with red points at 30, 60, 120, and 150 degrees from its center and blue points at the same values of t, which lie closer to the ends of the ellipse." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-definitional-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure 4: Points at true angles (red) and at the same values of the parameter <em>t</em> (blue)
@@ -221,7 +223,7 @@ Figure 4: Points at true angles (red) and at the same values of the parameter <
 <div class="cell-output-display">
 <div id="fig-tangent" class="quarto-float quarto-figure quarto-figure-center" alt="An ellipse, a red point outside it at the upper right, the nearest point on the ellipse to it, and the line that touches the ellipse there.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-tangent-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="ellipses_files/figure-html/fig-tangent-1.svg" alt="An ellipse, a red point outside it at the upper right, the nearest point on the ellipse to it, and the line that touches the ellipse there." width="576">
+<img src="ellipses_files/figure-html/fig-tangent-1.png" alt="An ellipse, a red point outside it at the upper right, the nearest point on the ellipse to it, and the line that touches the ellipse there." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-tangent-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure 5: The tangent line at the point on an ellipse nearest to another point
@@ -239,13 +241,15 @@ Figure 5: The tangent line at the point on an ellipse nearest to another point
 <span></span>
 <span><span class="va">bp</span> <span class="op">+</span></span>
 <span>  <span class="va">e1</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/ob_segment.html">ob_segment</a></span><span class="op">(</span><span class="va">foci</span>, <span class="va">P</span>, label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="../reference/distance.html">distance</a></span><span class="op">(</span><span class="va">foci</span>, <span class="va">P</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span>, label_sloped <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/ob_segment.html">ob_segment</a></span><span class="op">(</span><span class="va">foci</span>, <span class="va">P</span>, </span>
+<span>             label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="../reference/distance.html">distance</a></span><span class="op">(</span><span class="va">foci</span>, <span class="va">P</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span>, </span>
+<span>             label_sloped <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="va">foci</span><span class="op">@</span><span class="va">label</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"*F*~1~"</span>, <span class="st">"*F*~2~"</span><span class="op">)</span>, plot_point <span class="op">=</span> <span class="cn">TRUE</span>, vjust <span class="op">=</span> <span class="fl">1.3</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="va">P</span><span class="op">@</span><span class="va">label</span><span class="op">(</span><span class="st">"*P*"</span>, plot_point <span class="op">=</span> <span class="cn">TRUE</span>, vjust <span class="op">=</span> <span class="op">-</span><span class="fl">0.4</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div id="fig-foci" class="quarto-float quarto-figure quarto-figure-center" alt="An ellipse with its two foci marked F1 and F2 on its long axis, and segments from each focus to a point P on the upper edge, labeled with their lengths, which add up to 6.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-foci-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="ellipses_files/figure-html/fig-foci-1.svg" alt="An ellipse with its two foci marked F1 and F2 on its long axis, and segments from each focus to a point P on the upper edge, labeled with their lengths, which add up to 6." width="576">
+<img src="ellipses_files/figure-html/fig-foci-1.png" alt="An ellipse with its two foci marked F1 and F2 on its long axis, and segments from each focus to a point P on the upper edge, labeled with their lengths, which add up to 6." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-foci-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure 6: The distances from a point on an ellipse to its foci add up to 2<em>a</em>
@@ -275,7 +279,7 @@ Figure 6: The distances from a point on an ellipse to its foci add up to 2<em>a
 <div class="cell-output-display">
 <div id="fig-super" class="quarto-float quarto-figure quarto-figure-center" alt="Three shapes in a row, each 2 units wide and 2 tall; the first is a circle, the second a rounded square, and the third a square with small rounded corners.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-super-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="ellipses_files/figure-html/fig-super-1.svg" alt="Three shapes in a row, each 2 units wide and 2 tall; the first is a circle, the second a rounded square, and the third a square with small rounded corners." width="576">
+<img src="ellipses_files/figure-html/fig-super-1.png" alt="Three shapes in a row, each 2 units wide and 2 tall; the first is a circle, the second a rounded square, and the third a square with small rounded corners." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-super-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure 7: Superellipses with <em>m</em><sub>1</sub> = 2 (an ellipse), 4, and 10
@@ -300,7 +304,7 @@ Figure 7: Superellipses with <em>m</em><sub>1</sub> = 2 (an ellipse), 4, and 10
 <div class="cell-output-display">
 <div id="fig-fit" class="quarto-float quarto-figure quarto-figure-center" alt="Three small rectangles in a row, the middle one a little higher, inside a dashed bounding box; an ellipse passes through the box's corners, and two superellipses hug the box more closely.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-fit-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="ellipses_files/figure-html/fig-fit-1.svg" alt="Three small rectangles in a row, the middle one a little higher, inside a dashed bounding box; an ellipse passes through the box's corners, and two superellipses hug the box more closely." width="576">
+<img src="ellipses_files/figure-html/fig-fit-1.png" alt="Three small rectangles in a row, the middle one a little higher, inside a dashed bounding box; an ellipse passes through the box's corners, and two superellipses hug the box more closely." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fit-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure 8: An ellipse (gray) and superellipses with <em>m</em><sub>1</sub> = 4 (blue) and 10 (red) fitted around three rectangles; the dashed rectangle is their bounding box, grown by <code>fit_sep</code>
@@ -327,7 +331,7 @@ Figure 8: An ellipse (gray) and superellipses with <em>m</em><sub>1</sub> = 4 (
 <div class="cell-output-display">
 <div id="fig-place" class="quarto-float quarto-figure quarto-figure-center" alt="A wide ellipse at the lower left and a tall ellipse at the upper right; a dashed arrow labeled 2 runs between their edges along the line joining their centers, which rises at 30 degrees.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-place-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="ellipses_files/figure-html/fig-place-1.svg" alt="A wide ellipse at the lower left and a tall ellipse at the upper right; a dashed arrow labeled 2 runs between their edges along the line joining their centers, which rises at 30 degrees." width="576">
+<img src="ellipses_files/figure-html/fig-place-1.png" alt="A wide ellipse at the lower left and a tall ellipse at the upper right; a dashed arrow labeled 2 runs between their edges along the line joining their centers, which rises at 30 degrees." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-place-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure 9: An ellipse placed at 30° from another, 2 units from its edge along the line between their centers
@@ -367,7 +371,7 @@ Figure 9: An ellipse placed at 30° from another, 2 units from its edge along t
 <div class="cell-output-display">
 <div id="fig-many" class="quarto-float quarto-figure quarto-figure-center" alt="A dark rounded square labeled e0 in the center, with twelve smaller rounded squares in shades of the same few colors around it, labeled e1 to e12, each joined to the center by an arrow.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-many-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="ellipses_files/figure-html/fig-many-1.svg" alt="A dark rounded square labeled e0 in the center, with twelve smaller rounded squares in shades of the same few colors around it, labeled e1 to e12, each joined to the center by an arrow." width="576">
+<img src="ellipses_files/figure-html/fig-many-1.png" alt="A dark rounded square labeled e0 in the center, with twelve smaller rounded squares in shades of the same few colors around it, labeled e1 to e12, each joined to the center by an arrow." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-many-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure 10: Twelve superellipses placed around a central one and connected to it

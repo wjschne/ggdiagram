@@ -39,7 +39,7 @@ l@angle
 
 bp +
   l +
-  l@point_at_y(-1)@label(l@equation(), angle = l@angle)
+  l@point_at_y(-1)@label(l@equation(), angle = l@angle, vjust = 0)
 ```
 
 ![A rising line crossing the y-axis at 1, labeled y = 2x + 1 along its
@@ -62,8 +62,8 @@ v <- ob_line(xintercept = -2, color = "#A41E35")
 bp +
   h +
   v +
-  h@point_at_x(1.5)@label(h@equation()) +
-  v@point_at_y(-1.5)@label(v@equation(), angle = 90)
+  h@point_at_x(1.5)@label(h@equation(), vjust = 0) +
+  v@point_at_y(-1.5)@label(v@equation(), angle = 90, vjust = 0)
 ```
 
 ![A horizontal line at y = 2 and a vertical line at x = -2, each labeled
@@ -161,7 +161,13 @@ distance(p, l)
 
 bp +
   l +
-  ob_segment(p_on_l, p, linetype = "dashed", label = round(distance(p, l), 2)) +
+  ob_segment(
+    p_on_l,
+    p,
+    linetype = "dashed",
+    label = round(distance(p, l), 2),
+    label_sloped = TRUE
+  ) +
   p +
   p_on_l
 ```

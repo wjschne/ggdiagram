@@ -19,7 +19,9 @@ article, the plots keep a grid:
 library(ggdiagram)
 library(ggplot2)
 
-bp <- ggdiagram(font_family = my_font, font_size = 16, theme_function = theme_minimal) +
+bp <- ggdiagram(font_family = my_font, 
+                font_size = 16, 
+                theme_function = theme_minimal) +
   scale_x_continuous(limits = c(-4, 4)) +
   scale_y_continuous(limits = c(-4, 4))
 ```
@@ -52,7 +54,7 @@ bp +
 
 ![An ellipse centered on the origin, 6 units wide and 4 tall, with
 segments from the center to its right and top edges labeled a = 3 and b
-= 2.](ellipses_files/figure-html/fig-ab-1.svg)
+= 2.](ellipses_files/figure-html/fig-ab-1.png)
 
 Figure 1: An ellipse with *a* = 3 and *b* = 2
 
@@ -70,7 +72,7 @@ bp +
 ```
 
 ![An ellipse 6 units wide and 4 tall, tilted up 30 degrees to the
-right.](ellipses_files/figure-html/fig-angle-1.svg)
+right.](ellipses_files/figure-html/fig-angle-1.png)
 
 Figure 2: An ellipse turned 30°
 
@@ -101,7 +103,7 @@ bp +
 
 ![An ellipse with a segment from its center to the point on its edge at
 60 degrees; an arc near the center marks the
-angle.](ellipses_files/figure-html/fig-pointat-1.svg)
+angle.](ellipses_files/figure-html/fig-pointat-1.png)
 
 Figure 3: The point on an ellipse at 60°
 
@@ -123,7 +125,7 @@ bp +
 
 ![An ellipse with red points at 30, 60, 120, and 150 degrees from its
 center and blue points at the same values of t, which lie closer to the
-ends of the ellipse.](ellipses_files/figure-html/fig-definitional-1.svg)
+ends of the ellipse.](ellipses_files/figure-html/fig-definitional-1.png)
 
 Figure 4: Points at true angles (red) and at the same values of the
 parameter *t* (blue)
@@ -146,7 +148,7 @@ bp +
 
 ![An ellipse, a red point outside it at the upper right, the nearest
 point on the ellipse to it, and the line that touches the ellipse
-there.](ellipses_files/figure-html/fig-tangent-1.svg)
+there.](ellipses_files/figure-html/fig-tangent-1.png)
 
 Figure 5: The tangent line at the point on an ellipse nearest to another
 point
@@ -164,7 +166,9 @@ foci <- bind(c(e1@focus_1, e1@focus_2))
 
 bp +
   e1 +
-  ob_segment(foci, P, label = round(distance(foci, P), 2), label_sloped = FALSE) +
+  ob_segment(foci, P, 
+             label = round(distance(foci, P), 2), 
+             label_sloped = FALSE) +
   foci@label(c("*F*~1~", "*F*~2~"), plot_point = TRUE, vjust = 1.3) +
   P@label("*P*", plot_point = TRUE, vjust = -0.4)
 ```
@@ -172,7 +176,7 @@ bp +
 ![An ellipse with its two foci marked F1 and F2 on its long axis, and
 segments from each focus to a point P on the upper edge, labeled with
 their lengths, which add up to
-6.](ellipses_files/figure-html/fig-foci-1.svg)
+6.](ellipses_files/figure-html/fig-foci-1.png)
 
 Figure 6: The distances from a point on an ellipse to its foci add up to
 2*a*
@@ -208,7 +212,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 
 ![Three shapes in a row, each 2 units wide and 2 tall; the first is a
 circle, the second a rounded square, and the third a square with small
-rounded corners.](ellipses_files/figure-html/fig-super-1.svg)
+rounded corners.](ellipses_files/figure-html/fig-super-1.png)
 
 Figure 7: Superellipses with *m*₁ = 2 (an ellipse), 4, and 10
 
@@ -236,7 +240,7 @@ bp +
 ![Three small rectangles in a row, the middle one a little higher,
 inside a dashed bounding box; an ellipse passes through the box's
 corners, and two superellipses hug the box more
-closely.](ellipses_files/figure-html/fig-fit-1.svg)
+closely.](ellipses_files/figure-html/fig-fit-1.png)
 
 Figure 8: An ellipse (gray) and superellipses with *m*₁ = 4 (blue) and
 10 (red) fitted around three rectangles; the dashed rectangle is their
@@ -269,7 +273,7 @@ bp +
 ![A wide ellipse at the lower left and a tall ellipse at the upper
 right; a dashed arrow labeled 2 runs between their edges along the line
 joining their centers, which rises at 30
-degrees.](ellipses_files/figure-html/fig-place-1.svg)
+degrees.](ellipses_files/figure-html/fig-place-1.png)
 
 Figure 9: An ellipse placed at 30° from another, 2 units from its edge
 along the line between their centers
@@ -310,7 +314,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 ![A dark rounded square labeled e0 in the center, with twelve smaller
 rounded squares in shades of the same few colors around it, labeled e1
 to e12, each joined to the center by an
-arrow.](ellipses_files/figure-html/fig-many-1.svg)
+arrow.](ellipses_files/figure-html/fig-many-1.png)
 
 Figure 10: Twelve superellipses placed around a central one and
 connected to it

@@ -106,7 +106,10 @@
 
 
     <p>The <code><a href="../reference/ob_path_diagram.html">ob_path_diagram()</a></code> function makes a path diagram of a model fitted with the <a href="https://lavaan.ugent.be/" class="external-link">lavaan</a> package. The function is intended to find the right balance between competing needs:</p>
-<p>A. The software should reduce the number of choices the user must make. B. The software should not box the user in once choices have been made.</p>
+<ul>
+<li>The software should reduce the number of choices the user must make.</li>
+<li>The software should not box the user in once choices have been made.</li>
+</ul>
 <p>Because of these design goals, <code><a href="../reference/ob_path_diagram.html">ob_path_diagram()</a></code> does not return a finished, uneditable picture. It returns ordinary ggdiagram objects (nodes, paths, variances, and covariances) laid out and labeled with sensible defaults. Should those defaults fall short of what is needed, any part can be moved, restyled, removed, or combined with other objects, usually in one chain of steps:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1126,7 +1129,7 @@ Figure 29: Where the variance of each variable began
 <span><span class="va">region</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">factor</span>, <span class="va">fill</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="../reference/ob_outline.html">ob_outline</a></span><span class="op">(</span></span>
 <span>    <span class="va">dg_regions</span>, <span class="va">factor</span>, <span class="fu"><a href="../reference/path_selectors.html">indicators_of</a></span><span class="op">(</span><span class="va">factor</span><span class="op">)</span>,</span>
-<span>    type <span class="op">=</span> <span class="st">"contour"</span>, fit_sep <span class="op">=</span> <span class="fl">0.15</span>, fill <span class="op">=</span> <span class="va">fill</span></span>
+<span>    type <span class="op">=</span> <span class="st">"hull"</span>, fit_sep <span class="op">=</span> <span class="fl">0.2</span>, fill <span class="op">=</span> <span class="va">fill</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
@@ -1135,7 +1138,10 @@ Figure 29: Where the variance of each variable began
 <span>  <span class="fu">region</span><span class="op">(</span><span class="st">"Textual"</span>, <span class="st">"#FFF2E8"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">region</span><span class="op">(</span><span class="st">"Speed"</span>, <span class="st">"gray92"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="va">dg_regions</span> <span class="op">|&gt;</span> </span>
-<span>  <span class="fu"><a href="../reference/omit.html">omit</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="../reference/path_selectors.html">labels_of</a></span><span class="op">(</span><span class="st">"loadings"</span><span class="op">)</span>, <span class="st">"variances"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu"><a href="../reference/omit.html">omit</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="../reference/path_selectors.html">labels_of</a></span><span class="op">(</span><span class="st">"loadings"</span><span class="op">)</span>, </span>
+<span>    <span class="fu"><a href="../reference/path_selectors.html">labels_of</a></span><span class="op">(</span><span class="st">"covariances"</span><span class="op">)</span>,</span>
+<span>    <span class="st">"variances"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div id="fig-outline" class="quarto-float quarto-figure quarto-figure-center" alt="The three-factor model with a pale region behind each factor and its three indicators.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-outline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">

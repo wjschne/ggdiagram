@@ -326,7 +326,14 @@ d <- ob_ellipse(ob_point(2, 3.5), a = 1, b = 0.5)
 other <- ob_circle(ob_point(2, 1.4), radius = 0.4, fill = "#AD7422")
 
 hull <- ob_outline(a, b, d, avoid = other, fill = "#DEEFEC")
-contour <- ob_outline(a, b, d, avoid = other, fill = "#DEEFEC", type = "contour")
+contour <- ob_outline(
+  a,
+  b,
+  d,
+  avoid = other,
+  fill = "#DEEFEC",
+  type = "contour"
+)
 
 ggdiagram(font_family = my_font, font_size = 14) +
   ob_group(hull, a, b, d, other) +
@@ -351,7 +358,10 @@ In a graph or a path diagram, nodes are chosen by name:
 
 ``` r
 
-dg <- ob_graph(data.frame(from = c("a", "a", "b", "c"), to = c("b", "c", "d", "d")))
+dg <- ob_graph(data.frame(
+  from = c("a", "a", "b", "c"),
+  to = c("b", "c", "d", "d")
+))
 mediators <- ob_outline(dg, "b", "c", fill = "#FFF2E8")
 
 ggdiagram(font_family = my_font, font_size = 14) +
@@ -532,7 +542,7 @@ boxes <- bind_rows(
       .default = x
     ),
     width = 3.6,
-    height = if_else(id == "excluded", 2, 1.3)
+    height = if_else(id == "excluded", 1.8, 1.2)
   ) |>
   select(-arm) |>
   data2shape(ob_rectangle)
@@ -635,83 +645,6 @@ narrow as the correlations grow
 The labels are placed at `ellipses@center` rather than made with the
 ellipses, so that they stay level instead of tilting with them.
 
-### A project timeline
-
-In a timeline, each phase’s bar starts at its start date and is as long
-as the phase lasts, so the positions and widths are date arithmetic,
-which is easy in a data frame. Which phase must wait for which is a
-second table, and its rows become elbow connectors from the end of one
-bar to the start of the next.
-
-``` r
-
-phases <- tribble(
-  ~id,               ~team,        ~start,       ~end,
-  "Recruit schools", "Outreach",   "2027-01-11", "2027-03-05",
-  "Train tutors",    "Program",    "2027-02-15", "2027-03-26",
-  "Pretest",         "Assessment", "2027-03-29", "2027-04-09",
-  "Tutoring",        "Program",    "2027-04-12", "2027-06-04",
-  "Posttest",        "Assessment", "2027-06-07", "2027-06-18",
-  "Analysis",        "Assessment", "2027-06-21", "2027-08-13"
-) |>
-  mutate(
-    start = as.Date(start),
-    end = as.Date(end),
-    # one unit is one week
-    width = as.numeric(end - start) / 7,
-    x = as.numeric(start - min(start)) / 7 + width / 2,
-    y = -1.6 * row_number(),
-    height = 1,
-    fill = c(Outreach = "#8CC5C0", Program = "#E8B98A", Assessment = "#D98A97")[team],
-    color = NA
-  )
-
-bars <- phases |>
-  select(id, x, y, width, height, fill, color) |>
-  data2shape(ob_rectangle)
-
-waits_for <- tribble(
-  ~from,             ~to,
-  "Recruit schools", "Pretest",
-  "Train tutors",    "Tutoring",
-  "Pretest",         "Tutoring",
-  "Tutoring",        "Posttest",
-  "Posttest",        "Analysis"
-)
-
-ggdiagram(font_family = my_font, font_size = 12) +
-  bars +
-  connect(
-    bars[waits_for$from]@east,
-    bars[waits_for$to]@west,
-    route = "hvh",
-    resect = 0.5,
-    color = "gray30"
-  ) +
-  ob_label(
-    paste0(
-      "**", phases$id, "**<br>",
-      format(phases$start, "%b %d"), "–", format(phases$end, "%b %d")
-    ),
-    center = ob_point(-0.5, phases$y),
-    hjust = 1,
-    fill = NA
-  )
-```
-
-![Six horizontal bars, one per row, for Recruit schools, Train tutors,
-Pretest, Tutoring, Posttest, and Analysis, each labeled on the left with
-its dates and colored by team; arrows run from the end of each phase to
-the start of the phases that wait for
-it.](automation_files/figure-html/fig-timeline-1.png)
-
-Figure 14: A project timeline, with each phase’s bar placed and sized by
-its dates
-
-Points on a shape, such as `bars@east`, carry the shape’s style, so the
-connectors are given a `color` of their own here; otherwise they would
-take the bars’ `color = NA` and not be drawn.
-
 ## Checking a diagram
 
 A diagram made by a loop or from data is easy to get wrong in ways that
@@ -756,7 +689,7 @@ p
 lines), and Done, with an arrow from each to the
 next.](automation_files/figure-html/fig-checked-1.png)
 
-Figure 15: The same diagram without its problems
+Figure 14: The same diagram without its problems
 
 This is also a way for an AI assistant, which often cannot see the
 figure it writes code for, to find and fix its own mistakes. When an

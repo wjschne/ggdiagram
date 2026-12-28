@@ -20,7 +20,8 @@ functions. A plain-text index of every help page and article is at
     [`ggdiagram()`](https://wjschne.github.io/ggdiagram/reference/ggdiagram.md).
 3.  Run `check_diagram(p, width, height)` right after making the plot,
     with the size the figure will have. It lists overlaps, text that
-    does not fit or cannot be seen, and arrows through shapes, in words.
+    does not fit, cannot be seen, or is hard to read, and arrows through
+    shapes, in words.
 4.  Fix what it lists and run it again. Look at the picture as well, if
     you can: the check does not judge whether the diagram is clear.
 5.  Save the plot with

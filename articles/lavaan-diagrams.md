@@ -6,8 +6,8 @@ function makes a path diagram of a model fitted with the
 [lavaan](https://lavaan.ugent.be/) package. The function is intended to
 find the right balance between competing needs:
 
-A. The software should reduce the number of choices the user must make.
-B. The software should not box the user in once choices have been made.
+- The software should reduce the number of choices the user must make.
+- The software should not box the user in once choices have been made.
 
 Because of these design goals,
 [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
@@ -1187,7 +1187,7 @@ dg_regions <- ob_path_diagram(fit, labels = replace_subscript_text)
 region <- function(factor, fill) {
   ob_outline(
     dg_regions, factor, indicators_of(factor),
-    type = "contour", fit_sep = 0.15, fill = fill
+    type = "hull", fit_sep = 0.2, fill = fill
   )
 }
 
@@ -1196,7 +1196,10 @@ ggdiagram(font_family = my_font, font_size = 16) +
   region("Textual", "#FFF2E8") +
   region("Speed", "gray92") +
   dg_regions |> 
-  omit(c(labels_of("loadings"), "variances"))
+  omit(c(
+    labels_of("loadings"), 
+    labels_of("covariances"),
+    "variances"))
 ```
 
 ![The three-factor model with a pale region behind each factor and its

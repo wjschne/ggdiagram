@@ -16,7 +16,11 @@ article, the plots keep a grid:
 library(ggdiagram)
 library(ggplot2)
 
-bp <- ggdiagram(font_family = my_font, font_size = 16, theme_function = theme_minimal) +
+bp <- ggdiagram(
+  font_family = my_font,
+  font_size = 16,
+  theme_function = theme_minimal
+) +
   scale_x_continuous(limits = c(-4, 4)) +
   scale_y_continuous(limits = c(-4, 4))
 ```
@@ -33,7 +37,12 @@ c1 <- ob_circle(center = ob_point(0, 0), radius = 3)
 bp +
   c1 +
   c1@center +
-  ob_segment(c1@center, c1@east, label = paste0("*r* = ", c1@radius), label_sloped = FALSE)
+  ob_segment(
+    c1@center,
+    c1@east,
+    label = paste0("*r* = ", c1@radius),
+    label_sloped = FALSE
+  )
 ```
 
 ![A circle of radius 3 centered on the origin, with its center marked
@@ -142,7 +151,13 @@ points also have their own properties, such as `@north` and
 
 ``` r
 
-positions <- c("top", "bottom", "left", "right", "northeast", "north-northeast")
+positions <- c("top", 
+               "bottom", 
+               "left", 
+               "right", 
+               "northeast", 
+               "north-northeast")
+
 p <- c1@point_at(positions)
 
 bp +

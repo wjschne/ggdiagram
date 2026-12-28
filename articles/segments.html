@@ -105,7 +105,7 @@
 
 
 
-    <p>A segment is the part of a line between two points. It is the shape behind most arrows in ggdiagram: <code><a href="../reference/connect.html">connect()</a></code> makes a segment from the edge of one shape to the edge of another, and segments carry arrowheads, labels, and color gradients. This article shows how to make segments, find points along them, and dress them up as arrows.</p>
+    <p>A segment is a part of a line between two points. It is the shape behind most arrows in ggdiagram: <code><a href="../reference/connect.html">connect()</a></code> makes a segment from the edge of one shape to the edge of another, and segments carry arrowheads, labels, and color gradients. This article shows how to make segments, find points along them, and dress them up as arrows.</p>
 <section class="section level2"><h2 id="setup">Setup<a class="anchor" aria-label="anchor" href="#setup"></a>
 </h2>
 <p>As in the <a href="points.html">points</a> and <a href="lines.html">lines</a> articles, the plots keep a grid:</p>
@@ -114,7 +114,11 @@
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/wjschne/ggdiagram" class="external-link">ggdiagram</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">bp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">16</span>, theme_function <span class="op">=</span> <span class="va">theme_minimal</span><span class="op">)</span> <span class="op">+</span></span>
+<span><span class="va">bp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span></span>
+<span>  font_family <span class="op">=</span> <span class="va">my_font</span>,</span>
+<span>  font_size <span class="op">=</span> <span class="fl">16</span>,</span>
+<span>  theme_function <span class="op">=</span> <span class="va">theme_minimal</span></span>
+<span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_continuous</a></span><span class="op">(</span>limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">4</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_y_continuous</a></span><span class="op">(</span>limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">4</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>

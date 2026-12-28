@@ -1,7 +1,7 @@
 # Segments
 
-A segment is the part of a line between two points. It is the shape
-behind most arrows in ggdiagram:
+A segment is a part of a line between two points. It is the shape behind
+most arrows in ggdiagram:
 [`connect()`](https://wjschne.github.io/ggdiagram/reference/connect.md)
 makes a segment from the edge of one shape to the edge of another, and
 segments carry arrowheads, labels, and color gradients. This article
@@ -20,7 +20,11 @@ the plots keep a grid:
 library(ggdiagram)
 library(ggplot2)
 
-bp <- ggdiagram(font_family = my_font, font_size = 16, theme_function = theme_minimal) +
+bp <- ggdiagram(
+  font_family = my_font,
+  font_size = 16,
+  theme_function = theme_minimal
+) +
   scale_x_continuous(limits = c(-4, 4)) +
   scale_y_continuous(limits = c(-4, 4))
 ```

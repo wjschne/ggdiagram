@@ -395,4 +395,117 @@ put LaTeX in plot titles, subtitles, and captions, as well as anywhere
 on the plot. It gets the typography right as well.
 
 Of course, you can use ggdiagram functions to place LaTeX snippets but
-use xdvir functions to render them.
+use xdvir functions to render them. Every ggdiagram point has a
+`@tibble` property, which is a data frame with `x` and `y` columns. That
+is all that
+[`xdvir::geom_latex`](https://rdrr.io/pkg/xdvir/man/geom_latex.html)
+needs to know where to put a label.
+
+Here is the variance symbol from [Figure 1](#fig-latent) again, this
+time rendered by xdvir:
+
+``` r
+
+ggdiagram(font_family = "Roboto Condensed") +
+  {l <- ob_circle(label = ob_label("*e*", size = 48))} +
+  {lv <- ob_variance(l)} +
+  {bg <- ob_circle(lv@midpoint(), 
+                   radius = 0.28, 
+                   fill = "white", 
+                   color = NA)} +
+  xdvir::geom_latex(
+    aes(x, y, label = r"($\sigma_e^2$)"),
+    data = bg@center@tibble,
+    size = 24 / .pt
+  )
+#> tlmgr update --all --self
+```
+
+![A circle labeled e with a curved, double-headed variance arrow above
+it. The symbol sigma sub e squared sits in a gap at the top of the
+arrow.](equations_files/figure-html/fig-xdvirlatent-1.svg)
+
+Figure 12: Latent variable with variance rendered by xdvir
+
+Some things work differently than they do in `ob_latex`:
+
+- The label is ordinary LaTeX text, so math needs dollar signs around
+  it.
+- The size is a font size, not a width in the plot’s units. As in
+  `geom_text`, `size` is in millimeters, so divide points by `.pt`. The
+  text stays the same size when the figure’s dimensions change, but the
+  shapes around it do not.
+- The label has no background fill. Here, a white circle with no outline
+  hides the arrow behind the symbol.
+- ggplot2 does not make room for the text, so a label near the edge of
+  the plot can be cut off. The white circle helps here, too, because
+  ggplot2 does make room for shapes.
+
+To place several labels at once, start with an object that has several
+points, and then add a column of LaTeX snippets to its tibble. Here, the
+midpoints of three arrows give the positions of three loadings:
+
+``` r
+
+latent <- ob_circle(label = ob_label("*&eta;*", size = 36))
+observed <- ob_rectangle(
+  center = ob_point(c(-3, 0, 3), -4),
+  width = 1.6,
+  height = 1.6,
+  label = ob_label(paste0("*y*~", 1:3, "~"), size = 24)
+)
+loadings <- connect(latent, observed, resect = 2)
+bg <- ob_circle(loadings@midpoint(), 
+                radius = 0.42, 
+                fill = "white", 
+                color = NA)
+d_loadings <- bg@center@tibble |>
+  mutate(tex = paste0("$\\lambda_", 1:3, "$"))
+
+ggdiagram(font_family = "Roboto Condensed") +
+  latent +
+  observed +
+  loadings +
+  bg +
+  xdvir::geom_latex(
+    aes(x, y, label = tex), 
+    data = d_loadings, 
+    size = 24 / .pt
+  )
+```
+
+![A circle labeled eta with arrows to three squares labeled y1, y2, and
+y3. The arrows are labeled lambda 1, lambda 2, and lambda 3 at their
+midpoints.](equations_files/figure-html/fig-xdvirloadings-1.svg)
+
+Figure 13: Several xdvir labels placed at the midpoints of arrows
+
+To rotate a label, set `angle` to a number of degrees, which any
+ggdiagram angle gives with `@degree`. As in `geom_text`, `hjust` and
+`vjust` move the label relative to its point:
+
+``` r
+
+s <- connect(ob_point(), ob_point(3, 4))
+
+ggdiagram(theme_function = ggplot2::theme_minimal, font_size = 20) +
+  s +
+  xdvir::geom_latex(
+    aes(x, y, label = r"($\left\lVert\vec{x}\right\rVert=5$)"),
+    data = s@midpoint()@tibble,
+    angle = s@line@angle@degree,
+    vjust = -0.5,
+    size = 24 / .pt
+  )
+```
+
+![An arrow from the origin to the point (3, 4). An equation saying that
+the length of vector x is 5 runs along the arrow, just above
+it.](equations_files/figure-html/fig-xdvirrotated-1.svg)
+
+Figure 14: An xdvir label rotated to match a segment
+
+By default, xdvir runs LaTeX separately for each label every time the
+plot is drawn, which can take several seconds per label. If a diagram
+has many equations, `ob_latex` might be more convenient while you are
+still working on it.

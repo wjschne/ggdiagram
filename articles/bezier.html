@@ -114,7 +114,21 @@
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/wjschne/ggdiagram" class="external-link">ggdiagram</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">bp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">16</span>, theme_function <span class="op">=</span> <span class="va">theme_minimal</span><span class="op">)</span> <span class="op">+</span></span>
+<span><span class="va">my_font</span> <span class="op">&lt;-</span> <span class="st">"Roboto Condensed"</span></span>
+<span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/get_theme.html" class="external-link">theme_set</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">16</span>, base_family <span class="op">=</span> <span class="va">my_font</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span></span>
+<span>      axis.title.x <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>face <span class="op">=</span> <span class="st">"italic"</span><span class="op">)</span>,</span>
+<span>      axis.title.y <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>face <span class="op">=</span> <span class="st">"italic"</span>, angle <span class="op">=</span> <span class="fl">0</span>, vjust <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
+<span>    <span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">bp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span></span>
+<span>  font_family <span class="op">=</span> <span class="va">my_font</span>,</span>
+<span>  font_size <span class="op">=</span> <span class="fl">16</span>,</span>
+<span>  theme_function <span class="op">=</span> <span class="va">theme_minimal</span></span>
+<span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_continuous</a></span><span class="op">(</span>limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">4</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_y_continuous</a></span><span class="op">(</span>limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">4</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -229,7 +243,8 @@ Figure 4: Bézier curves with arrowheads and a color gradient
 <div class="cell">
 <div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">A</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_rectangle.html">ob_rectangle</a></span><span class="op">(</span>width <span class="op">=</span> <span class="fl">1.8</span>, height <span class="op">=</span> <span class="fl">1.8</span>, label <span class="op">=</span> <span class="st">"A"</span><span class="op">)</span></span>
-<span><span class="va">B</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_ngon.html">ob_ngon</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">8</span>, radius <span class="op">=</span> <span class="fl">1.1</span>, label <span class="op">=</span> <span class="st">"B"</span>, fill <span class="op">=</span> <span class="cn">NA</span>, color <span class="op">=</span> <span class="st">"black"</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/place.html">place</a></span><span class="op">(</span><span class="va">A</span>, <span class="st">"southeast"</span><span class="op">)</span></span>
+<span><span class="va">B</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_ngon.html">ob_ngon</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">8</span>, radius <span class="op">=</span> <span class="fl">1.1</span>, label <span class="op">=</span> <span class="st">"B"</span>, fill <span class="op">=</span> <span class="cn">NA</span>, color <span class="op">=</span> <span class="st">"black"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/place.html">place</a></span><span class="op">(</span><span class="va">A</span>, <span class="st">"southeast"</span><span class="op">)</span></span>
 <span><span class="va">C</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span>label <span class="op">=</span> <span class="st">"C"</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/place.html">place</a></span><span class="op">(</span><span class="va">B</span>, <span class="st">"southeast"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">16</span><span class="op">)</span> <span class="op">+</span></span>
@@ -260,7 +275,14 @@ Figure 5: Straight connectors between neighbors and a curved connector that lea
 <p>To end a curve somewhere other than where the line to the center crosses the edge, connect named points such as <code>A@south</code> or <code>C@southwest</code>; the offsets then usually point the same way, so the curve leaves and enters straight out from the edges:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">tri</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_ngon.html">ob_ngon</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">3</span>, radius <span class="op">=</span> <span class="fl">1.4</span>, angle <span class="op">=</span> <span class="fl">90</span>, label <span class="op">=</span> <span class="st">"A"</span>, fill <span class="op">=</span> <span class="cn">NA</span>, color <span class="op">=</span> <span class="st">"black"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">tri</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_ngon.html">ob_ngon</a></span><span class="op">(</span></span>
+<span>  n <span class="op">=</span> <span class="fl">3</span>,</span>
+<span>  radius <span class="op">=</span> <span class="fl">1.4</span>,</span>
+<span>  angle <span class="op">=</span> <span class="fl">90</span>,</span>
+<span>  label <span class="op">=</span> <span class="st">"A"</span>,</span>
+<span>  fill <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  color <span class="op">=</span> <span class="st">"black"</span></span>
+<span><span class="op">)</span></span>
 <span><span class="va">circ</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fl">4.5</span>, y <span class="op">=</span> <span class="op">-</span><span class="fl">2</span>, radius <span class="op">=</span> <span class="fl">1.4</span>, label <span class="op">=</span> <span class="st">"B"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">16</span><span class="op">)</span> <span class="op">+</span></span>
@@ -276,7 +298,7 @@ Figure 5: Straight connectors between neighbors and a curved connector that lea
 <div class="cell-output-display">
 <div id="fig-connect2" class="quarto-float quarto-figure quarto-figure-center" alt="A triangle at the upper left and a circle at the lower right; a curved arrow leaves the bottom of the triangle heading down and enters the circle at its lower left, heading up and to the right.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-connect2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="bezier_files/figure-html/fig-connect2-1.png" alt="A triangle at the upper left and a circle at the lower right; a curved arrow leaves the bottom of the triangle heading down and enters the circle at its lower left, heading up and to the right." width="672">
+<img src="bezier_files/figure-html/fig-connect2-1.png" alt="A triangle at the upper left and a circle at the lower right; a curved arrow leaves the bottom of the triangle heading down and enters the circle at its lower left, heading up and to the right." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-connect2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure 6: A curved connector from the bottom of a triangle to the lower left of a circle

@@ -114,7 +114,9 @@
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/wjschne/ggdiagram" class="external-link">ggdiagram</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">bp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">16</span>, theme_function <span class="op">=</span> <span class="va">theme_minimal</span><span class="op">)</span> <span class="op">+</span></span>
+<span><span class="va">bp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, </span>
+<span>                font_size <span class="op">=</span> <span class="fl">16</span>, </span>
+<span>                theme_function <span class="op">=</span> <span class="va">theme_minimal</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_continuous</a></span><span class="op">(</span>limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">4</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_y_continuous</a></span><span class="op">(</span>limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">4</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -198,9 +200,23 @@ Figure 2: Three labeled rectangles made with one call
 <span><span class="va">wrapped</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/redefault.html">redefault</a></span><span class="op">(</span><span class="va">ob_label</span>, text_width <span class="op">=</span> <span class="fl">2.6</span>, fill <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">14</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/ob_rectangle.html">ob_rectangle</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>, width <span class="op">=</span> <span class="fl">3</span>, height <span class="op">=</span> <span class="fl">2</span>, label <span class="op">=</span> <span class="fu">wrapped</span><span class="op">(</span><span class="va">step</span>, halign <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/ob_rectangle.html">ob_rectangle</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">3.5</span>, <span class="fl">0</span><span class="op">)</span>, width <span class="op">=</span> <span class="fl">3</span>, height <span class="op">=</span> <span class="fl">2</span>, label <span class="op">=</span> <span class="fu">wrapped</span><span class="op">(</span><span class="va">step</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/ob_rectangle.html">ob_rectangle</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">7</span>, <span class="fl">0</span><span class="op">)</span>, width <span class="op">=</span> <span class="fl">3</span>, height <span class="op">=</span> <span class="fl">2</span>, label <span class="op">=</span> <span class="fu">wrapped</span><span class="op">(</span><span class="va">step</span>, halign <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu"><a href="../reference/ob_rectangle.html">ob_rectangle</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>,</span>
+<span>    width <span class="op">=</span> <span class="fl">3</span>,</span>
+<span>    height <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>    label <span class="op">=</span> <span class="fu">wrapped</span><span class="op">(</span><span class="va">step</span>, halign <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/ob_rectangle.html">ob_rectangle</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">3.5</span>, <span class="fl">0</span><span class="op">)</span>, </span>
+<span>    width <span class="op">=</span> <span class="fl">3</span>, </span>
+<span>    height <span class="op">=</span> <span class="fl">2</span>, </span>
+<span>    label <span class="op">=</span> <span class="fu">wrapped</span><span class="op">(</span><span class="va">step</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/ob_rectangle.html">ob_rectangle</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">7</span>, <span class="fl">0</span><span class="op">)</span>,</span>
+<span>    width <span class="op">=</span> <span class="fl">3</span>,</span>
+<span>    height <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>    label <span class="op">=</span> <span class="fu">wrapped</span><span class="op">(</span><span class="va">step</span>, halign <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div id="fig-wrap" class="quarto-float quarto-figure quarto-figure-center" alt="Three boxes in a row, each with the text Send the revised form to the review committee on several lines, aligned to the left in the first box, centered in the second, and to the right in the third.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-wrap-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -218,9 +234,21 @@ Figure 3: Text wrapped to a width and aligned left, center, and right
 <code class="sourceCode R"><span><span class="va">filled</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/redefault.html">redefault</a></span><span class="op">(</span><span class="va">ob_label</span>, text_width <span class="op">=</span> <span class="cn">Inf</span>, fill <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">14</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/ob_rectangle.html">ob_rectangle</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>, width <span class="op">=</span> <span class="fl">4</span>, height <span class="op">=</span> <span class="fl">2.4</span>, label <span class="op">=</span> <span class="fu">filled</span><span class="op">(</span><span class="va">step</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/ob_rectangle.html">ob_rectangle</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">3.75</span>, <span class="fl">0</span><span class="op">)</span>, width <span class="op">=</span> <span class="fl">2.5</span>, height <span class="op">=</span> <span class="fl">2.4</span>, label <span class="op">=</span> <span class="fu">filled</span><span class="op">(</span><span class="va">step</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">7</span>, <span class="fl">0</span><span class="op">)</span>, radius <span class="op">=</span> <span class="fl">1.5</span>, label <span class="op">=</span> <span class="fu">filled</span><span class="op">(</span><span class="va">step</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu"><a href="../reference/ob_rectangle.html">ob_rectangle</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>, </span>
+<span>    width <span class="op">=</span> <span class="fl">4</span>, </span>
+<span>    height <span class="op">=</span> <span class="fl">2.4</span>, </span>
+<span>    label <span class="op">=</span> <span class="fu">filled</span><span class="op">(</span><span class="va">step</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/ob_rectangle.html">ob_rectangle</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">3.75</span>, <span class="fl">0</span><span class="op">)</span>,</span>
+<span>    width <span class="op">=</span> <span class="fl">2.5</span>,</span>
+<span>    height <span class="op">=</span> <span class="fl">2.4</span>,</span>
+<span>    label <span class="op">=</span> <span class="fu">filled</span><span class="op">(</span><span class="va">step</span><span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">7</span>, <span class="fl">0</span><span class="op">)</span>, </span>
+<span>    radius <span class="op">=</span> <span class="fl">1.5</span>,</span>
+<span>    label <span class="op">=</span> <span class="fu">filled</span><span class="op">(</span><span class="va">step</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div id="fig-wrapfit" class="quarto-float quarto-figure quarto-figure-center" alt="A wide box, a narrow box, and a circle, each with the text Send the revised form to the review committee wrapped to fit inside it.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-wrapfit-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -268,7 +296,12 @@ Figure 5: Labels with boxes of the same width
 <span></span>
 <span><span class="va">bp</span> <span class="op">+</span></span>
 <span>  <span class="va">r1</span> <span class="op">+</span></span>
-<span>  <span class="va">pts</span><span class="op">@</span><span class="va">label</span><span class="op">(</span><span class="va">compass</span>, plot_point <span class="op">=</span> <span class="cn">TRUE</span>, size <span class="op">=</span> <span class="fl">11</span>, polar_just <span class="op">=</span> <span class="fu"><a href="../reference/ob_point.html">ob_polar</a></span><span class="op">(</span><span class="op">(</span><span class="va">pts</span> <span class="op">-</span> <span class="va">r1</span><span class="op">@</span><span class="va">center</span><span class="op">)</span><span class="op">@</span><span class="va">theta</span>, <span class="fl">1.4</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="va">pts</span><span class="op">@</span><span class="va">label</span><span class="op">(</span></span>
+<span>    <span class="va">compass</span>,</span>
+<span>    plot_point <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>    size <span class="op">=</span> <span class="fl">11</span>,</span>
+<span>    polar_just <span class="op">=</span> <span class="fu"><a href="../reference/ob_point.html">ob_polar</a></span><span class="op">(</span><span class="op">(</span><span class="va">pts</span> <span class="op">-</span> <span class="va">r1</span><span class="op">@</span><span class="va">center</span><span class="op">)</span><span class="op">@</span><span class="va">theta</span>, <span class="fl">1.4</span><span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://rconsortium.github.io/S7/reference/props.html" class="external-link">set_props</a></span><span class="op">(</span><span class="va">r1</span><span class="op">@</span><span class="va">point_at</span><span class="op">(</span><span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="fl">60</span><span class="op">)</span><span class="op">)</span>, color <span class="op">=</span> <span class="st">"#A41E35"</span>, size <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div id="fig-points" class="quarto-float quarto-figure quarto-figure-center" alt="The rectangle with its nine named points marked and labeled center, north, northeast, east, southeast, south, southwest, west, and northwest, and a red point on its top edge at 60 degrees from the center.">
@@ -387,8 +420,18 @@ Figure 9: Two tables, with an arrow from a row of one to a row of the other
 <div class="cell">
 <div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bp</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/ob_rectangle.html">ob_rectangle</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">2</span><span class="op">)</span>, width <span class="op">=</span> <span class="fl">5</span>, height <span class="op">=</span> <span class="fl">1.5</span>, vertex_radius <span class="op">=</span> <span class="fl">0.4</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/ob_rectangle.html">ob_rectangle</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">0</span>, <span class="op">-</span><span class="fl">1.5</span><span class="op">)</span>, width <span class="op">=</span> <span class="fl">5</span>, height <span class="op">=</span> <span class="fl">1.5</span>, vertex_radius <span class="op">=</span> <span class="fl">0.4</span>, angle <span class="op">=</span> <span class="fl">30</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu"><a href="../reference/ob_rectangle.html">ob_rectangle</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">2</span><span class="op">)</span>, </span>
+<span>    width <span class="op">=</span> <span class="fl">5</span>, </span>
+<span>    height <span class="op">=</span> <span class="fl">1.5</span>, </span>
+<span>    vertex_radius <span class="op">=</span> <span class="fl">0.4</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/ob_rectangle.html">ob_rectangle</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">0</span>, <span class="op">-</span><span class="fl">1.5</span><span class="op">)</span>,</span>
+<span>    width <span class="op">=</span> <span class="fl">5</span>,</span>
+<span>    height <span class="op">=</span> <span class="fl">1.5</span>,</span>
+<span>    vertex_radius <span class="op">=</span> <span class="fl">0.4</span>,</span>
+<span>    angle <span class="op">=</span> <span class="fl">30</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div id="fig-round" class="quarto-float quarto-figure quarto-figure-center" alt="Two rectangles with rounded corners, one level at the top of the plot and one tilted up 30 degrees below it.">
 <figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-round-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -518,8 +561,10 @@ Figure 14: Boxes placed beside one another and connected, with an elbow connect
 <span>  color <span class="op">=</span> <span class="st">"#2B748E"</span>,</span>
 <span>  linewidth <span class="op">=</span> <span class="fl">0.8</span></span>
 <span><span class="op">)</span></span>
-<span><span class="va">collect</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/box.html" class="external-link">box</a></span><span class="op">(</span>label <span class="op">=</span> <span class="st">"Collect"</span>, color <span class="op">=</span> <span class="st">"black"</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/place.html">place</a></span><span class="op">(</span><span class="va">records</span>, where <span class="op">=</span> <span class="st">"left"</span>, sep <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span></span>
-<span><span class="va">report</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/box.html" class="external-link">box</a></span><span class="op">(</span>label <span class="op">=</span> <span class="st">"Report"</span>, color <span class="op">=</span> <span class="st">"black"</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/place.html">place</a></span><span class="op">(</span><span class="va">records</span>, where <span class="op">=</span> <span class="st">"right"</span>, sep <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span></span>
+<span><span class="va">collect</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/box.html" class="external-link">box</a></span><span class="op">(</span>label <span class="op">=</span> <span class="st">"Collect"</span>, color <span class="op">=</span> <span class="st">"black"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/place.html">place</a></span><span class="op">(</span><span class="va">records</span>, where <span class="op">=</span> <span class="st">"left"</span>, sep <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span></span>
+<span><span class="va">report</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/box.html" class="external-link">box</a></span><span class="op">(</span>label <span class="op">=</span> <span class="st">"Report"</span>, color <span class="op">=</span> <span class="st">"black"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/place.html">place</a></span><span class="op">(</span><span class="va">records</span>, where <span class="op">=</span> <span class="st">"right"</span>, sep <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">16</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="va">collect</span> <span class="op">+</span></span>

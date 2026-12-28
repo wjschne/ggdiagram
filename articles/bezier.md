@@ -19,7 +19,21 @@ article, the plots keep a grid:
 library(ggdiagram)
 library(ggplot2)
 
-bp <- ggdiagram(font_family = my_font, font_size = 16, theme_function = theme_minimal) +
+my_font <- "Roboto Condensed"
+
+theme_set(
+  theme_minimal(base_size = 16, base_family = my_font) +
+    theme(
+      axis.title.x = element_text(face = "italic"),
+      axis.title.y = element_text(face = "italic", angle = 0, vjust = 0.5)
+    )
+)
+
+bp <- ggdiagram(
+  font_family = my_font,
+  font_size = 16,
+  theme_function = theme_minimal
+) +
   scale_x_continuous(limits = c(-4, 4)) +
   scale_y_continuous(limits = c(-4, 4))
 ```
@@ -154,7 +168,8 @@ the shapes’ centers and cut where it crosses their edges:
 ``` r
 
 A <- ob_rectangle(width = 1.8, height = 1.8, label = "A")
-B <- ob_ngon(n = 8, radius = 1.1, label = "B", fill = NA, color = "black") |> place(A, "southeast")
+B <- ob_ngon(n = 8, radius = 1.1, label = "B", fill = NA, color = "black") |>
+  place(A, "southeast")
 C <- ob_circle(label = "C") |> place(B, "southeast")
 
 ggdiagram(font_family = my_font, font_size = 16) +
@@ -188,7 +203,14 @@ straight out from the edges:
 
 ``` r
 
-tri <- ob_ngon(n = 3, radius = 1.4, angle = 90, label = "A", fill = NA, color = "black")
+tri <- ob_ngon(
+  n = 3,
+  radius = 1.4,
+  angle = 90,
+  label = "A",
+  fill = NA,
+  color = "black"
+)
 circ <- ob_circle(x = 4.5, y = -2, radius = 1.4, label = "B")
 
 ggdiagram(font_family = my_font, font_size = 16) +
