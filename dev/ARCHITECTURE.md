@@ -342,6 +342,7 @@ lavaan fit │ syntax │ parameter table
 path_layout()                        rank (layer) and order of each variable, then x, y
    │   node_ranks(), path_primary_parents(), path_spread(),
    │   path_general_factor()          (layer 0, across from the group factors)
+   │   path_serial_mediators()        (two mediators, raised so that paths are straight)
    ▼
 nodes from makers                    observed / latent / error  (ob_observed, ob_latent, ob_error)
    │

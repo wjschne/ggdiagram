@@ -19,6 +19,29 @@ path_corner_turn_error <- 5
 path_corner_label <- 40
 path_corner_aim <- 0.5
 
+# How far from a raised mediator the path that skips it is, along the layer
+path_raised_clear <- 1.1
+
+#' The mediators of a serial mediation model with two
+#'
+#' One predictor, two mediators, and one outcome, each in its own layer, with
+#' a path that skips a layer. (A chain without one has only straight paths. With
+#' more mediators, some paths would go through others.)
+#' @param rnk the layer of each variable
+#' @param regressions data frame with `from` and `to`
+#' @returns the names of the mediators, or `NULL` for other models
+#' @keywords internal
+#' @noRd
+path_serial_mediators <- function(rnk, regressions) {
+  if (!identical(sort(as.integer(rnk)), 1:4)) {
+    return(NULL)
+  }
+  if (!any(rnk[regressions$to] - rnk[regressions$from] > 1)) {
+    return(NULL)
+  }
+  names(sort(rnk))[2:3]
+}
+
 #' The general factor of a bifactor model
 #'
 #' It loads on every indicator of all the other latent variables, of which
@@ -393,6 +416,14 @@ path_layout <- function(
     u[layer] <- path_spread(wanted, gaps)
   }
 
+  # the two mediators of serial mediation are beside the line from the
+  # predictor to the outcome, so that every path is straight
+  raised <- if (length(latents) == 0) path_serial_mediators(rnk, regressions)
+  if (length(raised) > 0) {
+    half <- ifelse(is.na(along[raised]), across[raised], along[raised]) / 2
+    u[raised] <- u[raised] - 2 * (max(half) + path_raised_clear)
+  }
+
   # order within each layer, and center the whole diagram on 0
   ord <- stats::ave(u, rnk, FUN = \(z) rank(z, ties.method = "first"))
   u <- u - mean(range(u))
@@ -420,7 +451,12 @@ path_layout <- function(
     attr(lay, "direction") <- direction
   }
   if (length(latents) == 0) {
-    attr(lay, "arced") <- path_arced(lay, regressions)
+    attr(lay, "arced") <- if (length(raised) > 0) {
+      # (their variances are on the side away from the paths)
+      list(first = raised, last = character(0))
+    } else {
+      path_arced(lay, regressions)
+    }
   }
   lay
 }

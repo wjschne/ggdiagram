@@ -2913,3 +2913,52 @@ test_that("a general factor needs group factors, and no other relationships", {
   # a higher-order factor
   expect_null(general("s =~ x1 + x2\nt =~ x3 + x4\ng =~ s + t"))
 })
+
+test_that("two mediators in a series are raised, so that every path is straight", {
+  m <- "m1 ~ .5*x\nm2 ~ .4*m1 + .2*x\ny ~ .4*m2 + .2*x + .2*m1"
+  at <- \(dg, column) stats::setNames(dg@layout[[column]], dg@layout$id)
+  regressions <- \(dg) dg@recipes[vapply(dg@recipes, \(r) r$role == "regression", logical(1))]
+  dg <- ob_path_diagram(m)
+  y <- at(dg, "y")
+  expect_equal(y[["x"]], y[["y"]])
+  expect_equal(y[["m1"]], y[["m2"]])
+  expect_gt(y[["m1"]], y[["x"]] + 2)
+  expect_equal(names(sort(at(dg, "x"))), c("x", "m1", "m2", "y"))
+  for (r in regressions(dg)) expect_null(path_bend(dg, r))
+  # variances away from the paths
+  expect_equal(unlist(dg@outward[c("m1", "m2")], use.names = FALSE), c(90, 90))
+  # in a column, to the left
+  up <- ob_path_diagram(m, direction = "up")
+  expect_lt(at(up, "x")[["m1"]], at(up, "x")[["x"]])
+  # tall boxes are cleared, too
+  tall <- ob_path_diagram(m, observed = redefault(ob_rectangle, width = 2, height = 4))
+  for (r in regressions(tall)) expect_null(path_bend(tall, r))
+  # a chain with no path that skips a variable is a line
+  expect_length(unique(at(ob_path_diagram("m1 ~ x\nm2 ~ m1\ny ~ m2"), "y")), 1)
+  # so is one with a single mediator, or three
+  expect_length(unique(at(ob_path_diagram("m ~ x\ny ~ m + x"), "y")), 1)
+  expect_length(unique(at(ob_path_diagram("m1 ~ x\nm2 ~ m1\nm3 ~ m2\ny ~ m3 + x"), "y")), 1)
+})
+
+test_that("of paths that curve over variables in a line, longer ones rise higher", {
+  # the height of each arc, about its bend times half its length
+  height <- function(dg, id) {
+    r <- dg@recipes[[id]]
+    k <- match(r$vars, dg@layout$id)
+    abs(path_bend(dg, r)) * sqrt(diff(dg@layout$x[k])^2 + diff(dg@layout$y[k])^2) / 2
+  }
+  dg <- ob_path_diagram("m1 ~ x\nm2 ~ m1 + x\nm3 ~ m2 + m1 + x\ny ~ m3 + m2 + m1 + x")
+  expect_gt(height(dg, "m3 ~ x"), height(dg, "m2 ~ x") + 1)
+  expect_gt(height(dg, "y ~ x"), height(dg, "m3 ~ x") + 1)
+  # those that end at the same variable arrive at different angles
+  bend <- \(id) abs(path_bend(dg, dg@recipes[[id]]))
+  expect_gte(bend("y ~ x"), bend("y ~ m1") + path_over_apart - 1e-9)
+  expect_gte(bend("y ~ m1"), bend("y ~ m2") + path_over_apart - 1e-9)
+  # paths of the same length, when variables are at the same place
+  same <- place(dg, "m1", from = "x", where = "right", sep = -2)
+  expect_equal(same@layout$x[same@layout$id == "m1"], same@layout$x[same@layout$id == "x"])
+  expect_equal(abs(path_bend(same, same@recipes[["y ~ x"]])), abs(path_bend(same, same@recipes[["y ~ m1"]])))
+  # latent variables in a row
+  sem <- ob_path_diagram("X =~ a + b\nM =~ c + d\nN =~ e + f\nY =~ g + h\nM ~ X\nN ~ M + X\nY ~ N + X")
+  expect_gt(height(sem, "Y ~ X"), height(sem, "N ~ X") + 1)
+})

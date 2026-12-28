@@ -90,14 +90,75 @@ path_bend <- function(x, r, reach = NULL) {
   }
   skip <- path_skip_bend(x, r$vars[1], r$vars[2])
   if (is.null(skip)) {
-    return(path_cross_bend(x, r$vars[1], r$vars[2], reach = reach, around = isTRUE(r$around)))
+    bend <- path_cross_bend(x, r$vars[1], r$vars[2], reach = reach, around = isTRUE(r$around))
+    return(path_bend_over(x, r, bend, reach = reach, apart = path_over_apart))
   }
+  skip <- path_bend_over(x, r, skip, reach = reach)
   # of two that arc over the same variables, one is outside the other
   k <- match(r$vars, x@layout$id)
   if (k[1] > k[2] && !is.null(path_way_back(x, r))) {
     skip <- skip * 1.4
   }
   skip
+}
+
+# How much higher an arc is than a shorter one beneath it, so that neither is
+# on the label of the other
+path_over_clear <- 1
+# and how much more it is bent (`arc_bend`) than one that shares an end with it,
+# so that their arrowheads are apart. (In a row, the variances above the
+# variables leave no room for that.)
+path_over_apart <- 0.15
+
+#' Bend a path enough to clear the shorter ones beneath it
+#'
+#' Paths that skip variables in a line would otherwise have about the same
+#' height, whatever their length, and lie on one another.
+#' @param r the path's recipe
+#' @param bend its `arc_bend`, or `NULL` if it is straight
+#' @param apart how much more it is bent than a shorter one with the same end
+#' @returns `bend`, larger if it needs to be
+#' @keywords internal
+#' @noRd
+path_bend_over <- function(x, r, bend, reach = NULL, apart = 0) {
+  if (is.null(bend)) {
+    return(NULL)
+  }
+  lay <- x@layout
+  at <- \(v) unlist(lay[match(v, lay$id), c("x", "y")])
+  from <- at(r$vars[1])
+  span <- sqrt(sum((at(r$vars[2]) - from)^2))
+  along <- (at(r$vars[2]) - from) / span
+  right <- c(along[[2]], -along[[1]])
+  size <- abs(bend)
+  for (q in x@recipes) {
+    if (!(q$role %in% c("loading", "regression")) || setequal(q$vars, r$vars) || !all(q$vars %in% lay$id)) {
+      next
+    }
+    ends <- rbind(at(q$vars[1]) - from, at(q$vars[2]) - from)
+    pos <- drop(ends %*% along) / span
+    if (any(abs(ends %*% right) > 1e-6) || any(pos < -1e-6 | pos > 1 + 1e-6)) {
+      next
+    }
+    # (only shorter ones, so that this ends)
+    if (abs(diff(pos)) > 1 - 1e-6) {
+      next
+    }
+    under <- path_bend(x, q, reach = reach)
+    # on the same side, seen from the path's start
+    if (is.null(under) || sign(under) * sign(diff(pos)) != sign(bend)) {
+      next
+    }
+    # an arc's height is about `arc_bend` times half its length, and at
+    # position p, 4 * p * (1 - p) times that
+    middle <- mean(pos)
+    height <- abs(under) * abs(diff(pos)) * span / 2 + path_over_clear
+    size <- max(size, 2 * height / (4 * middle * (1 - middle)) / span)
+    if (any(q$vars %in% r$vars)) {
+      size <- max(size, abs(under) + apart)
+    }
+  }
+  sign(bend) * min(size, 1)
 }
 
 #' The size of text in a diagram, in its units (see label_size_estimate())
