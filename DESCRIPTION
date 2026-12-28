@@ -68,7 +68,8 @@ Suggests:
     tidyverse,
     vdiffr,
     viridis,
-    withr
+    withr,
+    xdvir
 VignetteBuilder: 
     knitr,
     quarto
