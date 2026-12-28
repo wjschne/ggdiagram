@@ -104,6 +104,7 @@ A path diagram is both a statement of a model and a display of its results. The 
 **Follows them now**
 
 - `ob_path_diagram()` puts the indicators of a latent variable in a row or a column (PATH-9), and lines up the labels of their loadings, closer to the indicators when they would crowd (PATH-10).
+- `ob_path_diagram()` puts growth factors in order, as far apart as the waves (up to six), with their loadings on one line (PATH-19).
 - `ob_path_diagram()` shows standardized estimates, and has no significance stars unless they are asked for with `signif = TRUE` (PATH-3, PATH-4).
 - Fixed unstandardized values are written as they were set (`1`, not `1.00`) (PATH-6).
 - `ob_graph()` puts nodes in an order in which few arrows cross (DRAW-12).
@@ -146,7 +147,6 @@ A path diagram is both a statement of a model and a display of its results. The 
 | Labels in `connect()` turn with the line | DRAW-23 | For the maintainer to decide |
 | `ob_path_diagram()` keeps variances and their labels black when nodes have colors | PATH-17 | Pass the color of the node (on the roadmap). For now, `restyle()` with `variances_of()` |
 | A variance made with `ob_variance()` on a flat side (e.g., of an observed variable) is as tall as it is wide (0.99), and its heads seem to point slightly outward. On a circle, it is 0.82 as tall as wide, and they point inward. (Those of `ob_path_diagram()` are all alike since 2026-12-25.) | PATH-13 | Give `ob_variance()` a `width`, which has the round shape on every object |
-| In growth models with three factors, `ob_path_diagram()` puts the loadings on three lines, some of them on other arrows, and squeezes the covariances of neighboring factors | PATH-19, PATH-10, DRAW-17 | Factors as far apart as the waves, with the area of the indicators (on the roadmap) |
 | No bands for levels, stages, or waves | DRAW-3, PATH-2 | Idea 18, on the roadmap |
 | `ob_path_diagram()` puts latent variables that predict others in one row, so one effect can be a long arc and another a straight arrow | PATH-2, PATH-14, DRAW-2 | Columns of latent variables, with their indicators on the outside (figure 2 in `dev/redraws/README.md`; on the roadmap) |
 

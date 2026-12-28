@@ -40,8 +40,8 @@ path, whether the path is straight or curved.
 
 Where labels of paths from different nodes would overlap at the shared
 coordinate, as where the loadings of the intercept and slope of a growth
-model cross on their way to the same indicators, each node's labels get a
-coordinate of their own, a label apart and centered on the shared one.
+model with many waves cross on their way to the same indicators, each node's
+labels get a coordinate of their own, a label apart and centered on the shared one.
 The node first in reading order (leftmost, or topmost) has its labels
 nearest the nodes.
 

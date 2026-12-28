@@ -745,7 +745,8 @@ test_that("align_labels() chooses paths by id and works sideways", {
 test_that("align_labels() stacks crossing labels of different factors", {
   skip_on_cran()
   m <- "i =~ 1*t1 + 1*t2 + 1*t3 + 1*t4\ns =~ 0*t1 + 1*t2 + 2*t3 + 3*t4"
-  dg <- ob_path_diagram(m)
+  # (with the distances given, growth factors are not spaced like the waves)
+  dg <- ob_path_diagram(m, node_sep = 0.4)
   ids <- dg@paths@id
   y <- dg@paths@label@center@y
   yi <- unique(round(y[startsWith(ids, "i =~")], 6))
@@ -761,7 +762,7 @@ test_that("align_labels() stacks crossing labels of different factors", {
     expect_equal(on_segment(o)[["d"]], 0, tolerance = 1e-8)
   }
   # side by side, they are stacked in x, i's nearer the factors
-  side <- ob_path_diagram(m, direction = "right")
+  side <- ob_path_diagram(m, direction = "right", node_sep = 0.4)
   x <- side@paths@label@center@x
   xi <- unique(round(x[startsWith(ids, "i =~")], 6))
   xs <- unique(round(x[startsWith(ids, "s =~")], 6))
@@ -3012,4 +3013,64 @@ test_that("growth factors are in order of the power of time, and waves in order"
   expect_length(growth("A =~ .7*a + .6*b + .1*c\nB =~ .1*a + .2*b + .8*c"), 0)
   expect_length(growth("A =~ a + b + c\nB =~ a + b + c"), 0)
   expect_length(growth("A =~ .5*a + .5*b\nB =~ .5*c + .5*d"), 0)
+})
+
+test_that("growth factors are as far apart as the waves, with loadings on one line", {
+  syntax <- function(waves, power) {
+    f <- c("i", "s", "q")
+    paste(vapply(0:power, \(p) {
+      paste(f[p + 1], "=~", paste0((seq_len(waves) - 1)^p, "*t", seq_len(waves), collapse = " + "))
+    }, character(1)), collapse = "\n")
+  }
+  centers <- \(dg, on = "x") stats::setNames(dg@layout[[on]], dg@layout$id)
+  label_at <- function(dg, on = "y", id = "loading") {
+    keep <- names(Filter(\(r) r$role == id, dg@recipes))
+    paths <- Filter(\(o) o@id %in% keep, part_objects(dg@paths))
+    vapply(paths, \(o) S7::prop(o@label@center, on), numeric(1))
+  }
+  for (power in 1:2) {
+    dg <- ob_path_diagram(paste0(syntax(5, power), "\ni ~~ .3*s"))
+    x <- centers(dg)
+    factors <- c("i", "s", "q")[0:power + 1]
+    step <- x[["t2"]] - x[["t1"]]
+    expect_equal(unname(diff(x[factors])), rep(step, power))
+    expect_equal(mean(x[factors]), x[["t3"]])
+    # one line, evenly spaced
+    expect_length(unique(round(label_at(dg), 6)), 1)
+    at <- sort(label_at(dg, "x"))
+    expect_equal(unname(diff(at)), rep(step / (power + 2), length(at) - 1), tolerance = 1e-5)
+    # above the arrowheads
+    expect_gt(label_at(dg)[1], centers(dg, "y")[["t1"]] + path_observed_half + path_growth_clear)
+    # the area of the waves
+    expect_equal(dg@latent["i"]@radius, 2 / sqrt(pi))
+  }
+  # the line stays when the diagram changes
+  moved <- place(dg, "i", from = "s", where = "left", sep = 2)
+  expect_length(unique(round(label_at(moved), 6)), 1)
+  styled <- restyle(dg, "s =~ t2", color = "red")
+  expect_equal(label_at(styled), label_at(dg))
+  # and can be given up
+  expect_gt(length(unique(round(label_at(align_labels(dg, "loadings", position = NULL)), 3))), 1)
+
+  # in columns
+  side <- ob_path_diagram(syntax(4, 2), direction = "right")
+  y <- centers(side, "y")
+  expect_equal(y[["i"]] - y[["s"]], y[["t1"]] - y[["t2"]])
+  expect_length(unique(round(label_at(side, "x"), 6)), 1)
+
+  # distances, nodes, and labels as given
+  own <- ob_path_diagram(syntax(5, 2), node_sep = 0.4)
+  expect_equal(unname(diff(centers(own)[c("t1", "t2")])), 2.4)
+  expect_equal(own@latent["i"]@radius, path_latent_half)
+  big <- ob_path_diagram(syntax(4, 1), latent = redefault(ob_latent, radius = 2))
+  expect_equal(big@latent["i"]@radius, 2)
+  expect_gt(diff(centers(big)[c("i", "s")]), 4)
+  # names that need larger circles, other latent variables, and many waves
+  long <- ob_path_diagram(syntax(4, 2), labels = c(q = "Acceleration"))
+  expect_equal(long@latent["i"]@radius, path_latent_half)
+  mixed <- ob_path_diagram(paste0(syntax(4, 1), "\nf =~ .7*a + .6*b + .8*c"))
+  expect_equal(mixed@latent["i"]@radius, path_latent_half)
+  expect_equal(diff(centers(mixed)[c("i", "s")]), diff(centers(mixed)[c("t1", "t2")]), ignore_attr = TRUE)
+  many <- ob_path_diagram(syntax(8, 1))
+  expect_gt(diff(centers(many)[c("i", "s")]), 2 * diff(centers(many)[c("t1", "t2")]))
 })

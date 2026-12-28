@@ -134,7 +134,12 @@ path_variable_roles <- function(x) {
 #' Growth factors are in order of the power of time (intercept, slope,
 #' acceleration), whatever their order in the syntax, with the waves in order
 #' below them. They are recognized by their fixed loadings: they load on the
-#' same variables, and those of the intercept are all the same.
+#' same variables, and those of the intercept are all the same. With up to
+#' six waves, the factors are as far apart as the waves are, with circles of
+#' the same area as the waves (if their names fit), and the labels of their
+#' loadings are evenly spaced on one line above the waves. Giving `node_sep`,
+#' `layer_sep`, `node_spacing`, or `layer_spacing`, or `align_loadings =
+#' FALSE`, turns this off.
 #'
 #' The general factor of a bifactor model is across from the group factors, on
 #' the other side of the indicators, so that their loadings do not cross. A
@@ -815,6 +820,27 @@ ob_path_diagram <- S7::new_class(
     # the sizes of the nodes, made once with their makers, so that the layout
     # keeps them from overlapping
     node_sizes <- path_node_sizes(pt, observed, latent, node_label)
+    # growth factors are as far apart as their waves, unless distances are given
+    growth <- if (!by_wave && isTRUE(align_loadings) && is.null(path_general_factor(pt)) &&
+      all(lengths(c(given_sep[c("node", "layer")], given_spacing[c("node", "layer")])) == 0) &&
+      is_default_option("node_sep") && is_default_option("layer_sep")) {
+      path_growth_factors(pt)
+    }
+    waves_of <- \(g) length(unique(pt$rhs[pt$op == "=~" & pt$lhs %in% g]))
+    if (any(vapply(growth, waves_of, numeric(1)) > path_growth_waves)) {
+      growth <- NULL
+    }
+    if (length(growth) > 0 && missing(latent) && setequal(unlist(growth), pt$lhs[pt$op == "=~"])) {
+      # with the area of the waves, if their names fit
+      waves <- node_sizes[node_sizes$id %in% pt$rhs[pt$op == "=~"], ]
+      radius <- sqrt(max(waves$width * waves$height) / pi)
+      names_of <- label_size_estimate(node_label(unlist(growth)))
+      if (radius < path_latent_half && all(names_of$width < 1.7 * radius)) {
+        latent <- redefault(ob_latent, radius = radius)
+        node_sizes <- path_node_sizes(pt, observed, latent, node_label)
+      }
+    }
+    growth_step <- NULL
     lay_out <- function(...) {
       path_layout(
         pt,
@@ -827,6 +853,7 @@ ob_path_diagram <- S7::new_class(
         sizes = node_sizes,
         node_sep = node_sep,
         layer_sep = layer_sep,
+        growth_step = growth_step,
         ...
       )
     }
@@ -852,8 +879,20 @@ ob_path_diagram <- S7::new_class(
       )
     }
     plain <- if (by_wave) by_wave_layout$lay else lay_out()
+    # (a second time for the size of text in the wider layout)
+    for (i in seq_len(if (length(growth) > 0) 2 else 0)) {
+      rows <- path_direction(plain) %in% c("up", "down")
+      growth_step <- path_growth_step(pt, growth, node_sizes, room, path_em(plain), rows, side_room)
+      plain <- lay_out()
+    }
     layer_gaps <- if (!by_wave && is.null(given_sep$layer) && is.null(given_spacing$layer)) {
       path_layer_gaps(pt, plain, node_sizes)
+    }
+    if (length(growth) > 0) {
+      layer_gaps <- pmax(
+        layer_gaps %||% 0,
+        path_growth_gaps(pt, growth, plain, node_sizes, room, path_em(plain))
+      )
     }
     if (!is.null(layer_gaps)) {
       plain <- lay_out(layer_gaps = layer_gaps)
@@ -1167,6 +1206,21 @@ ob_path_diagram <- S7::new_class(
     has_loadings <- any(vapply(recipes, \(r) r$role == "loading", logical(1)))
     if (align_loadings && has_loadings) {
       x <- align_labels(x, "loadings", position = loading_position)
+      # those of growth factors are evenly spaced nearer the waves
+      for (g in growth) {
+        ids <- names(Filter(\(r) r$role == "loading" && r$vars[1] %in% g, x@recipes))
+        x@alignments <- c(
+          lapply(x@alignments, \(a) {
+            a$ids <- setdiff(a$ids, ids)
+            a
+          }),
+          list(list(ids = ids, position = loading_position, value = NULL, share = 1 / (length(g) + 1)))
+        )
+      }
+      if (length(growth) > 0) {
+        x@alignments <- Filter(\(a) length(a$ids) > 0, x@alignments)
+        x <- path_slide_labels(path_realign(x, call = call))
+      }
     }
     x
   }

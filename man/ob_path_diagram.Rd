@@ -223,7 +223,11 @@ variable, or if a higher-order latent variable is in the way. With
 Growth factors are in order of the power of time (intercept, slope,
 acceleration), whatever their order in the syntax, with the waves in order
 below them. They are recognized by their fixed loadings: they load on the
-same variables, and those of the intercept are all the same.
+same variables, and those of the intercept are all the same. With up to
+six waves, the factors are as far apart as the waves are, with circles of
+the same area as the waves (if their names fit), and the labels of their
+loadings are evenly spaced on one line above the waves. Giving \code{node_sep},
+\code{layer_sep}, \code{node_spacing}, or \code{layer_spacing}, or \code{align_loadings = FALSE}, turns this off.
 
 The general factor of a bifactor model is across from the group factors, on
 the other side of the indicators, so that their loadings do not cross. A

@@ -12,8 +12,8 @@
 #'
 #' Where labels of paths from different nodes would overlap at the shared
 #' coordinate, as where the loadings of the intercept and slope of a growth
-#' model cross on their way to the same indicators, each node's labels get a
-#' coordinate of their own, a label apart and centered on the shared one.
+#' model with many waves cross on their way to the same indicators, each node's
+#' labels get a coordinate of their own, a label apart and centered on the shared one.
 #' The node first in reading order (leftmost, or topmost) has its labels
 #' nearest the nodes.
 #'
@@ -201,6 +201,15 @@ path_align <- function(x, a, warn = FALSE, call) {
       ))
     }
     targets <- path_stack_targets(x, objects[kg], ids[kg], axis, target)
+    # the line of a growth model's loadings, a share of the way from the
+    # centers of the waves to those of the factors, if they fit there
+    if (!is.null(a$share)) {
+      e <- unlist(ends[!across][which(k == kg[1])])
+      line <- path_stack_targets(x, objects[kg], ids[kg], axis, e[2] + a$share * (e[1] - e[2]))
+      if (length(unique(line)) == 1) {
+        targets <- line
+      }
+    }
     for (j in seq_along(kg)) {
       i <- kg[j]
       o <- objects[[i]]

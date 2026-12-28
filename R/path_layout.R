@@ -117,6 +117,86 @@ path_time_power <- function(loadings, time) {
   NA_real_
 }
 
+#' How far apart the waves of a growth model are, as are its factors (PATH-19)
+#'
+#' There is room between neighboring factors for their covariance and its
+#' label, and in the line of labels above the waves for all the loadings,
+#' which are evenly spaced there.
+#' @param pt a parameter table
+#' @param growth a list of growth factors from `path_growth_factors()`
+#' @param sizes the sizes of the nodes, as in `path_layout()`
+#' @param text the labels of the parameters in `pt`
+#' @param em the size of the text, in the units of the layout
+#' @param rows whether the layers are rows
+#' @param side_room the room between neighbors in a middle layer, as in
+#'   `path_layout()`
+#' @returns a distance between centers
+#' @keywords internal
+#' @noRd
+path_growth_step <- function(pt, growth, sizes, text, em, rows, side_room) {
+  extent <- \(k) {
+    z <- label_size_estimate(text[k], em = em)
+    max(0, if (rows) z$width else z$height)
+  }
+  node <- if (rows) sizes$width else sizes$height
+  steps <- vapply(growth, \(g) {
+    of <- pt$lhs %in% g & pt$rhs %in% g & pt$lhs != pt$rhs
+    near <- of & abs(match(pt$lhs, g) - match(pt$rhs, g)) == 1
+    k <- near & pt$op == "~~"
+    room <- max(
+      path_min_sep,
+      if (any(k)) path_growth_heads + extent(k),
+      if (any(near & pt$op == "~")) path_joined_sep,
+      # (their variances are between them if they have causes)
+      if (length(g) > 2 && any(pt$op == "~" & pt$lhs %in% g)) side_room + path_min_sep
+    )
+    labels <- (length(g) + 1) * (extent(pt$op == "=~" & pt$lhs %in% g) + path_label_margin)
+    max(max(node[sizes$id %in% g]) + room, min(labels, path_growth_most))
+  }, numeric(1))
+  max(steps)
+}
+
+# the room for the arrowheads of a short covariance beside its label, the most
+# that the labels of loadings can spread the waves, and the height of the line
+# of labels above the waves, with room for the arrowheads
+path_growth_heads <- 0.7
+path_growth_most <- 4
+path_growth_clear <- 0.8
+# with more waves than this, the row would be so wide that all is drawn small
+path_growth_waves <- 6
+
+#' The least distances between layers for growth factors
+#'
+#' The labels of their loadings are on one line, `1 / (1 + n)` of the way from
+#' the waves to the `n` factors, where they are evenly spaced. It has to clear
+#' the arrowheads. The loadings of many waves need more, or they are too flat.
+#' @param lay a layout from `path_layout()`
+#' @returns distances between the centers of each layer and the next
+#' @inheritParams path_growth_step
+#' @keywords internal
+#' @noRd
+path_growth_gaps <- function(pt, growth, lay, sizes, text, em) {
+  rows <- path_direction(lay) %in% c("up", "down")
+  ranks <- sort(unique(lay$rank))
+  out <- numeric(length(ranks) - 1)
+  at <- if (rows) lay$x else lay$y
+  for (g in growth) {
+    k <- pt$op == "=~" & pt$lhs %in% g
+    waves <- match(pt$rhs[k], lay$id)
+    factors <- match(pt$lhs[k], lay$id)
+    label <- label_size_estimate(text[k], em = em)
+    half <- max((if (rows) sizes$height else sizes$width)[match(lay$id[waves], sizes$id)]) / 2
+    line <- half + path_growth_clear + max(if (rows) label$height else label$width) / 2
+    r <- match(lay$rank[waves[1]], ranks)
+    out[r] <- max(
+      out[r],
+      (length(g) + 1) * line,
+      min(max(abs(at[waves] - at[factors])), path_most_layer_gap)
+    )
+  }
+  out
+}
+
 #' The general factor of a bifactor model
 #'
 #' It loads on every indicator of all the other latent variables, of which
@@ -204,6 +284,9 @@ path_general_factor <- function(pt) {
 #'   `path_min_sep`.
 #' @param layer_gaps `NULL`, or the least distance between the centers of each
 #'   layer and the next (see `path_layer_gaps()`)
+#' @param growth_step `NULL`, or the least distance between the centers of the
+#'   waves of a growth model, whose factors are then as far apart as the waves
+#'   are (see `path_growth_step()`)
 #' @returns a tibble with one row per variable: `id` (name), `type`
 #'   (`"observed"` or `"latent"`), `rank` (layer, from 1), `order` (place in
 #'   its layer, from 1), and `x` and `y` (center)
@@ -222,7 +305,8 @@ path_layout <- function(
   sizes = NULL,
   node_sep = NULL,
   layer_sep = NULL,
-  layer_gaps = NULL
+  layer_gaps = NULL,
+  growth_step = NULL
 ) {
   call <- rlang::current_env()
   pt <- path_partable(model, call = call)
@@ -446,6 +530,9 @@ path_layout <- function(
     rep(max(base, min(max(need), max_spacing)), length(layer) - 1)
   }
   widened <- FALSE
+  # (the labels of growth factors' loadings have a line of their own)
+  spaced <- if (!is.null(growth_step)) growth
+  path_labels <- path_labels[!(path_labels$from %in% unlist(spaced) & path_labels$to %in% indicators), , drop = FALSE]
   # the spacing of a layer before labels: fitted to its nodes, with room
   # for intercepts beside variances, and `extra` for the variances of a
   # middle layer
@@ -464,7 +551,13 @@ path_layout <- function(
   } else {
     path_corner_room
   }
-  u[first] <- cumsum(c(0, joined_gap(first, label_gap(first, base_spacing(first, node_spacing, corner_room)))))
+  first_gaps <- joined_gap(first, label_gap(first, base_spacing(first, node_spacing, corner_room)))
+  for (g in spaced) {
+    waves <- first %in% loadings$from[loadings$to == g[1]]
+    within <- waves[-1] & waves[-length(waves)]
+    first_gaps[within] <- max(first_gaps[within], growth_step)
+  }
+  u[first] <- cumsum(c(0, first_gaps))
   if (!is.null(general)) {
     u[general] <- mean(range(u[first]))
   }
@@ -477,6 +570,15 @@ path_layout <- function(
       a <- a[!is.na(u[a])]
       if (length(a) == 0) NA_real_ else mean(u[a])
     }, numeric(1))
+    # growth factors are as far apart as their waves, and centered over them
+    # (PATH-19 in `dev/PRINCIPLES.md`)
+    for (g in spaced) {
+      if (all(g %in% layer)) {
+        waves <- sort(u[loadings$from[loadings$to == g[1]]])
+        wanted[match(g, layer)] <- mean(range(waves)) +
+          (seq_along(g) - (length(g) + 1) / 2) * min(diff(waves))
+      }
+    }
     # variables with no placed anchors go beside their neighbors in reading
     # order, far enough that those with anchors keep their places
     step <- joined_gap(layer, rep(fit_layer(layer, node_spacing), length(layer) - 1))
@@ -511,6 +613,11 @@ path_layout <- function(
     }
     o <- order(wanted)
     gaps <- joined_gap(layer[o], label_gap(layer[o], base_spacing(layer, node_spacing, extra)))
+    for (g in spaced) {
+      own <- layer[o] %in% g
+      own <- own[-1] & own[-length(own)]
+      gaps[own] <- pmin(gaps[own], diff(sort(wanted[layer %in% g]))[1])
+    }
     u[layer] <- path_spread(wanted, gaps)
   }
 
