@@ -10,7 +10,7 @@ ob_label(
   center = S7::class_missing,
   angle = numeric(0),
   plot_point = FALSE,
-  position = 0.5,
+  position = NA_real_,
   sloped = logical(0),
   spacing = numeric(0),
   same_width = FALSE,
@@ -75,7 +75,11 @@ ob_label(
   [ob_path](https://wjschne.github.io/ggdiagram/reference/ob_path.md),
   or
   [ob_bezier](https://wjschne.github.io/ggdiagram/reference/ob_bezier.md)
-  that is not given a `center`. `NA` means the middle (0.5).
+  that is not given a `center`. `NA` (the default) means the middle of
+  what is seen of it: if it has an arrowhead at one end, the label is
+  moved away from the head when the figure is drawn, by half of the
+  head's length. Use 0.5 for the middle of the whole arrow, head
+  included.
 
 - sloped:
 

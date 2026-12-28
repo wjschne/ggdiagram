@@ -93,6 +93,17 @@
   of a label that is not given one is now `"grey100"`, R’s other name
   for white. The box stays white if the label has a `color` of its own
   that would be hard to read otherwise.
+- The label of an arrow is centered on the line that can be seen, not
+  counting the arrowhead, at any figure size. Before, it was halfway
+  along the whole arrow, which put it too close to the arrowhead, above
+  all on short arrows. This moves labels slightly toward the start of
+  arrows with a head at one end; those of lines without heads, or with
+  the same head at both ends, stay. Labels that are given a position,
+  that are lined up (such as those of loadings), or that slide to avoid
+  something also stay. For the exact middle, as before, use
+  `ob_label("a", position = 0.5)`. The default `position` of an
+  [`ob_label()`](https://wjschne.github.io/ggdiagram/reference/ob_label.md)
+  is now `NA` instead of `0.5`.
 
 ### New features
 

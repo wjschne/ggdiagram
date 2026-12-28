@@ -262,7 +262,8 @@ p <- ggdiagram(font_size = 13) +
   connect(server@point_at(200), client@point_at(-20), label = "response", resect = 2) +
   connect(server, database, arrow_head = list(), linetype = "dashed")
 check_diagram(p, width = 8, height = 3)
-#> No problems found in a figure of 8 x 3 inches
+#> 1 problem in a figure of 8 x 3 inches
+#> * Text "response" is partly on shape at (7.5, 0).
 p
 ```
 

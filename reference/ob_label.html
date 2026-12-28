@@ -77,7 +77,7 @@
 <span>  center <span class="op">=</span> <span class="fu">S7</span><span class="fu">::</span><span class="va"><a href="https://rconsortium.github.io/S7/reference/class_missing.html" class="external-link">class_missing</a></span>,</span>
 <span>  angle <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
 <span>  plot_point <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  position <span class="op">=</span> <span class="fl">0.5</span>,</span>
+<span>  position <span class="op">=</span> <span class="cn">NA_real_</span>,</span>
 <span>  sloped <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/logical.html" class="external-link">logical</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
 <span>  spacing <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
 <span>  same_width <span class="op">=</span> <span class="cn">FALSE</span>,</span>
@@ -134,7 +134,7 @@
 
 
 <dt id="arg-position">position<a class="anchor" aria-label="anchor" href="#arg-position"></a></dt>
-<dd><p>position (0 to 1). Used to position a label on an <a href="ob_segment.html">ob_segment</a>, <a href="ob_arc.html">ob_arc</a>, <a href="ob_path.html">ob_path</a>, or <a href="ob_bezier.html">ob_bezier</a> that is not given a <code>center</code>. <code>NA</code> means the middle (0.5).</p></dd>
+<dd><p>position (0 to 1). Used to position a label on an <a href="ob_segment.html">ob_segment</a>, <a href="ob_arc.html">ob_arc</a>, <a href="ob_path.html">ob_path</a>, or <a href="ob_bezier.html">ob_bezier</a> that is not given a <code>center</code>. <code>NA</code> (the default) means the middle of what is seen of it: if it has an arrowhead at one end, the label is moved away from the head when the figure is drawn, by half of the head's length. Use 0.5 for the middle of the whole arrow, head included.</p></dd>
 
 
 <dt id="arg-sloped">sloped<a class="anchor" aria-label="anchor" href="#arg-sloped"></a></dt>
