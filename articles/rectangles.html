@@ -291,7 +291,17 @@ Figure 5: Labels with boxes of the same width
 <p>A rectangle has named points at its center, its four corners, and the middles of its four sides. <code>@point_at()</code> finds the point on its edge at any angle from the center:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">compass</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"center"</span>, <span class="st">"north"</span>, <span class="st">"northeast"</span>, <span class="st">"east"</span>, <span class="st">"southeast"</span>, <span class="st">"south"</span>, <span class="st">"southwest"</span>, <span class="st">"west"</span>, <span class="st">"northwest"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">compass</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  <span class="st">"center"</span>,</span>
+<span>  <span class="st">"north"</span>,</span>
+<span>  <span class="st">"northeast"</span>,</span>
+<span>  <span class="st">"east"</span>,</span>
+<span>  <span class="st">"southeast"</span>,</span>
+<span>  <span class="st">"south"</span>,</span>
+<span>  <span class="st">"southwest"</span>,</span>
+<span>  <span class="st">"west"</span>,</span>
+<span>  <span class="st">"northwest"</span></span>
+<span><span class="op">)</span></span>
 <span><span class="va">pts</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bind.html">bind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">compass</span>, \<span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="fu">S7</span><span class="fu">::</span><span class="fu"><a href="https://rconsortium.github.io/S7/reference/prop.html" class="external-link">prop</a></span><span class="op">(</span><span class="va">r1</span>, <span class="va">n</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">bp</span> <span class="op">+</span></span>

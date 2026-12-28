@@ -314,7 +314,8 @@ Figure 5: Friends who influence each other
 <span><span class="op">)</span></span>
 <span><span class="va">d_moderated</span><span class="op">$</span><span class="va">turnover</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span></span>
 <span>  <span class="va">d_moderated</span>,</span>
-<span>  <span class="fl">0.4</span> <span class="op">*</span> <span class="va">burnout</span> <span class="op">+</span> <span class="fl">0.2</span> <span class="op">*</span> <span class="va">stress</span> <span class="op">-</span> <span class="fl">0.1</span> <span class="op">*</span> <span class="va">support</span> <span class="op">-</span> <span class="fl">0.2</span> <span class="op">*</span> <span class="va">burnout</span> <span class="op">*</span> <span class="va">support</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
+<span>  <span class="fl">0.4</span> <span class="op">*</span> <span class="va">burnout</span> <span class="op">+</span> <span class="fl">0.2</span> <span class="op">*</span> <span class="va">stress</span> <span class="op">-</span> <span class="fl">0.1</span> <span class="op">*</span> <span class="va">support</span> <span class="op">-</span> <span class="fl">0.2</span> <span class="op">*</span> <span class="va">burnout</span> <span class="op">*</span> <span class="va">support</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">fit_moderated</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/lavaan/man/sem.html" class="external-link">sem</a></span><span class="op">(</span></span>
@@ -439,7 +440,12 @@ Figure 9: A multilevel model with a random slope and a cross-level interaction
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">14</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/ob_path_diagram.html">ob_path_diagram</a></span><span class="op">(</span></span>
 <span>    <span class="va">fit_multilevel</span>,</span>
-<span>    labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>size <span class="op">=</span> <span class="st">"Class&lt;br&gt;Size"</span>, effort <span class="op">=</span> <span class="st">"Effort"</span>, age <span class="op">=</span> <span class="st">"Age"</span>, reading <span class="op">=</span> <span class="st">"Reading"</span><span class="op">)</span></span>
+<span>    labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>      size <span class="op">=</span> <span class="st">"Class&lt;br&gt;Size"</span>,</span>
+<span>      effort <span class="op">=</span> <span class="st">"Effort"</span>,</span>
+<span>      age <span class="op">=</span> <span class="st">"Age"</span>,</span>
+<span>      reading <span class="op">=</span> <span class="st">"Reading"</span></span>
+<span>    <span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/restyle.html">restyle</a></span><span class="op">(</span><span class="st">"latent"</span>, fill <span class="op">=</span> <span class="st">"dodgerblue1"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/restyle.html">restyle</a></span><span class="op">(</span><span class="fu"><a href="../reference/path_selectors.html">paths_from</a></span><span class="op">(</span><span class="st">"size"</span><span class="op">)</span>, color <span class="op">=</span> <span class="st">"orchid4"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1084,10 +1090,19 @@ Figure 28: Explained variance in the hierarchical model
 <div class="cell">
 <div class="sourceCode cell-code" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">16</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="op">{</span><span class="va">dg_origin</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_path_diagram.html">ob_path_diagram</a></span><span class="op">(</span><span class="va">fit_g</span>, labels <span class="op">=</span> <span class="va">replace_subscript_text</span>, residuals <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="op">{</span><span class="va">dg_origin</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_path_diagram.html">ob_path_diagram</a></span><span class="op">(</span></span>
+<span>    <span class="va">fit_g</span>,</span>
+<span>    labels <span class="op">=</span> <span class="va">replace_subscript_text</span>,</span>
+<span>    residuals <span class="op">=</span> <span class="st">"none"</span></span>
+<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu"><a href="../reference/show_variance.html">show_variance</a></span><span class="op">(</span></span>
 <span>      by <span class="op">=</span> <span class="st">"origin"</span>,</span>
-<span>      fill <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>g <span class="op">=</span> <span class="st">"#D3A9CF"</span>, Visual <span class="op">=</span> <span class="st">"#8DB7CF"</span>, Textual <span class="op">=</span> <span class="st">"#F2B880"</span>, Speed <span class="op">=</span> <span class="st">"#A8CF9A"</span><span class="op">)</span></span>
+<span>      fill <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>        g <span class="op">=</span> <span class="st">"#D3A9CF"</span>,</span>
+<span>        Visual <span class="op">=</span> <span class="st">"#8DB7CF"</span>,</span>
+<span>        Textual <span class="op">=</span> <span class="st">"#F2B880"</span>,</span>
+<span>        Speed <span class="op">=</span> <span class="st">"#A8CF9A"</span></span>
+<span>      <span class="op">)</span></span>
 <span>    <span class="op">)</span><span class="op">}</span></span></code></pre></div>
 <div class="cell-output-display">
 <div id="fig-origin" class="quarto-float quarto-figure quarto-figure-center" alt="The hierarchical model with each factor and indicator divided into colored parts for g and for its own factor.">
@@ -1385,7 +1400,11 @@ Figure 34: A hierarchical model of cognitive abilities, styled in one chain
 <div class="cell">
 <div class="sourceCode cell-code" id="cb39"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dg</span><span class="op">@</span><span class="va">latent</span><span class="op">[</span><span class="st">"Speed"</span><span class="op">]</span><span class="op">@</span><span class="va">fill</span> <span class="op">&lt;-</span> <span class="st">"gray90"</span></span>
-<span><span class="va">dg</span><span class="op">@</span><span class="va">paths</span><span class="op">@</span><span class="va">color</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/startsWith.html" class="external-link">startsWith</a></span><span class="op">(</span><span class="va">dg</span><span class="op">@</span><span class="va">paths</span><span class="op">@</span><span class="va">id</span>, <span class="st">"Speed =~"</span><span class="op">)</span>, <span class="st">"#A41E35"</span>, <span class="st">"gray75"</span><span class="op">)</span></span>
+<span><span class="va">dg</span><span class="op">@</span><span class="va">paths</span><span class="op">@</span><span class="va">color</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/startsWith.html" class="external-link">startsWith</a></span><span class="op">(</span><span class="va">dg</span><span class="op">@</span><span class="va">paths</span><span class="op">@</span><span class="va">id</span>, <span class="st">"Speed =~"</span><span class="op">)</span>,</span>
+<span>  <span class="st">"#A41E35"</span>,</span>
+<span>  <span class="st">"gray75"</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">16</span><span class="op">)</span> <span class="op">+</span> <span class="va">dg</span></span></code></pre></div>
 <div class="cell-output-display">

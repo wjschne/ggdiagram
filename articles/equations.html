@@ -389,7 +389,10 @@ Figure 8: Rotated equation
 <div class="cell">
 <div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">eq</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_latex.html">ob_latex</a></span><span class="op">(</span></span>
-<span>  <span class="st">r"(\eqmark[#A41E35]{obs}{X_i} = \eqmark[#2B748E]{true}{T_i} + \eqmark[#AD7422]{err}{E_i})"</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span></span>
+<span>    <span class="st">r"(\eqmark[#A41E35]{obs}{X_i} = )"</span>,</span>
+<span>    <span class="st">r"(\eqmark[#2B748E]{true}{T_i} + \eqmark[#AD7422]{err}{E_i})"</span></span>
+<span>  <span class="op">)</span>,</span>
 <span>  width <span class="op">=</span> <span class="fl">5</span>,</span>
 <span>  filename <span class="op">=</span> <span class="st">"annotated"</span>,</span>
 <span>  density <span class="op">=</span> <span class="fl">900</span> </span>

@@ -57,7 +57,12 @@ ggdiagram(
   background color, as in ggplot2's themes. `NULL` leaves the background
   of the theme, which is empty in
   [ggplot2::theme_void](https://ggplot2.tidyverse.org/reference/ggtheme.html).
-  The labels of lines take the color of what is behind them.
+  The labels of lines take the color of what is behind them. As in any
+  ggplot with equal scales, the background covers the diagram, not the
+  strips left beside it in a figure of another shape.
+  [`ggplot2::ggsave()`](https://ggplot2.tidyverse.org/reference/ggsave.html)
+  fills those too; with knitr, set the chunk option
+  `dev.args = list(bg = "ivory")`, or choose a figure size that fits.
 
 - ...:
 

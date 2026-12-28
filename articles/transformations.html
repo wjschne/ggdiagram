@@ -263,7 +263,13 @@ Figure 2: Shapes placed beside a rectangle
 <span>  sep <span class="op">=</span> <span class="fl">0.5</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">grid</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_array.html">ob_array</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="../reference/ob_rectangle.html">ob_rectangle</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">0</span>, <span class="op">-</span><span class="fl">1.5</span><span class="op">)</span>, width <span class="op">=</span> <span class="fl">0.8</span>, height <span class="op">=</span> <span class="fl">0.8</span>, fill <span class="op">=</span> <span class="va">my_colors</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>, color <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="../reference/ob_rectangle.html">ob_rectangle</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">0</span>, <span class="op">-</span><span class="fl">1.5</span><span class="op">)</span>,</span>
+<span>    width <span class="op">=</span> <span class="fl">0.8</span>,</span>
+<span>    height <span class="op">=</span> <span class="fl">0.8</span>,</span>
+<span>    fill <span class="op">=</span> <span class="va">my_colors</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>,</span>
+<span>    color <span class="op">=</span> <span class="cn">NA</span></span>
+<span>  <span class="op">)</span>,</span>
 <span>  k <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">5</span><span class="op">)</span>,</span>
 <span>  sep <span class="op">=</span> <span class="fl">0.25</span></span>
 <span><span class="op">)</span></span>
@@ -297,7 +303,13 @@ Figure 3: A row of circles and a grid of squares
 <span><span class="va">bp</span> <span class="op">+</span></span>
 <span>  <span class="va">r</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/rotate.html">rotate</a></span><span class="op">(</span><span class="va">r</span>, theta <span class="op">=</span> <span class="fl">90</span>, fill <span class="op">=</span> <span class="va">my_colors</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/rotate.html">rotate</a></span><span class="op">(</span><span class="va">r</span>, theta <span class="op">=</span> <span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="op">-</span><span class="fl">45</span><span class="op">)</span>, origin <span class="op">=</span> <span class="va">r</span><span class="op">@</span><span class="va">center</span>, fill <span class="op">=</span> <span class="va">my_colors</span><span class="op">[</span><span class="fl">3</span><span class="op">]</span>, alpha <span class="op">=</span> <span class="fl">.5</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/rotate.html">rotate</a></span><span class="op">(</span></span>
+<span>    <span class="va">r</span>,</span>
+<span>    theta <span class="op">=</span> <span class="fu"><a href="../reference/ob_angle.html">degree</a></span><span class="op">(</span><span class="op">-</span><span class="fl">45</span><span class="op">)</span>,</span>
+<span>    origin <span class="op">=</span> <span class="va">r</span><span class="op">@</span><span class="va">center</span>,</span>
+<span>    fill <span class="op">=</span> <span class="va">my_colors</span><span class="op">[</span><span class="fl">3</span><span class="op">]</span>,</span>
+<span>    alpha <span class="op">=</span> <span class="fl">.5</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <div id="fig-rotate" class="quarto-float quarto-figure quarto-figure-center">

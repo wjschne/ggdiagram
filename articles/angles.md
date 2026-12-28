@@ -327,7 +327,14 @@ Code
 
 o <- ob_point(0, 0)
 p <- ob_polar(theta, 1)
-trig_colors <- c("#A41E35", "#2B748E", "#AD7422", "#5B6236", "#9E9597", "#000000")
+trig_colors <- c(
+  "#A41E35",
+  "#2B748E",
+  "#AD7422",
+  "#5B6236",
+  "#9E9597",
+  "#000000"
+)
 trig_label <- \(fn, value) paste0(fn, "(", theta, ") = ", round(value, 2))
 
 ggdiagram(font_family = my_font, font_size = 14) +

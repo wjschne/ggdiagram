@@ -17,7 +17,11 @@ starts the plot, with a theme and fixed limits:
 library(ggdiagram)
 library(ggplot2)
 
-bp <- ggdiagram(font_family = my_font, font_size = 16, theme_function = theme_minimal) +
+bp <- ggdiagram(
+  font_family = my_font,
+  font_size = 16,
+  theme_function = theme_minimal
+) +
   scale_x_continuous(limits = c(-4, 4)) +
   scale_y_continuous(limits = c(-4, 4))
 ```

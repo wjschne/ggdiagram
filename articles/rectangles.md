@@ -206,7 +206,17 @@ any angle from the center:
 
 ``` r
 
-compass <- c("center", "north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest")
+compass <- c(
+  "center",
+  "north",
+  "northeast",
+  "east",
+  "southeast",
+  "south",
+  "southwest",
+  "west",
+  "northwest"
+)
 pts <- bind(lapply(compass, \(n) S7::prop(r1, n)))
 
 bp +

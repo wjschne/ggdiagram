@@ -428,7 +428,11 @@ k <- 5
 clr <- colorRampPalette(c("#2B748E", "#AD7422", "#A41E35"))(k)
 
 t1 <- ob_array(ob_circle(), k = k, where = "north", fill = clr, color = clr)
-t2 <- ob_circle(fill = clr, color = clr)@place(from = t1, where = "right", sep = 10)
+t2 <- ob_circle(fill = clr, color = clr)@place(
+  from = t1,
+  where = "right",
+  sep = 10
+)
 
 ggdiagram(font_family = my_font) +
   t1 +
@@ -527,7 +531,12 @@ boxes <- bind_rows(
     y = 3
   ),
   eligible |>
-    summarise(id = "assigned", label = n_box("Randomly assigned", n()), x = 0, y = 2),
+    summarise(
+      id = "assigned",
+      label = n_box("Randomly assigned", n()),
+      x = 0,
+      y = 2
+    ),
   eligible |>
     summarise(label = n_box(paste("Assigned to", arm[1]), n()), .by = arm) |>
     mutate(id = paste0("assigned_", arm), y = 0),
@@ -612,7 +621,9 @@ cells <- as_tibble(r, rownames = "row") |>
     a = 0.45,
     b = 0.45 * sqrt(1 - abs(r)),
     angle = if_else(r > 0, 45, -45),
-    fill = colorRampPalette(c("#2B748E", "white", "#A41E35"))(201)[round(r * 100) + 101],
+    fill = colorRampPalette(c("#2B748E", "white", "#A41E35"))(201)[
+      round(r * 100) + 101
+    ],
     color = NA
   )
 

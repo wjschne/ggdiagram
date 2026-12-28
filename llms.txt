@@ -367,6 +367,10 @@ Functions for plotting
 - [`ggdiagram_options`](https://wjschne.github.io/ggdiagram/reference/ggdiagram_options.md)
   [`ggdiagram-options`](https://wjschne.github.io/ggdiagram/reference/ggdiagram_options.md)
   : Options of ggdiagram
+- [`choose_options()`](https://wjschne.github.io/ggdiagram/reference/choose_options.md)
+  : Choose ggdiagram's options one at a time
+- [`diagram_settings()`](https://wjschne.github.io/ggdiagram/reference/diagram_settings.md)
+  : List the options of ggdiagram and their values
 - [`label_room()`](https://wjschne.github.io/ggdiagram/reference/label_room.md)
   : Make room for labels in a plot
 - [`category_at()`](https://wjschne.github.io/ggdiagram/reference/category_at.md)

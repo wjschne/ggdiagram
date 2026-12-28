@@ -15,7 +15,7 @@ ob_covariance(
   arc_bend = NULL,
   arrow_head = diagram_option("arrowhead"),
   arrowhead_length = diagram_option("arrowhead_length"),
-  resect = 2,
+  resect = diagram_option("resect"),
   style = S7::class_missing,
   ...
 )
@@ -31,7 +31,7 @@ ob_covariance(
   arc_bend = NULL,
   arrow_head = diagram_option("arrowhead"),
   arrowhead_length = diagram_option("arrowhead_length"),
-  resect = 2,
+  resect = diagram_option("resect"),
   style = S7::class_missing,
   ...
 )

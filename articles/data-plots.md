@@ -29,7 +29,10 @@ arrow does not cover the data point:
 
 best <- mtcars[which.max(mtcars$mpg), ]
 target <- ob_point(best$wt, best$mpg)
-note <- ob_label(paste0(rownames(best), ", ", best$mpg, " mpg"), ob_point(3.6, 32))
+note <- ob_label(
+  paste0(rownames(best), ", ", best$mpg, " mpg"),
+  ob_point(3.6, 32)
+)
 
 cars + note + connect(note, target, resect = 2)
 ```
@@ -179,7 +182,13 @@ cars +
     xlim = range(mtcars$wt),
     color = "steelblue",
     label = ob_label(
-      paste0("mpg = ", round(b[1], 1), " \u2212 ", abs(round(b[2], 1)), " \u00d7 weight"),
+      paste0(
+        "mpg = ",
+        round(b[1], 1),
+        " \u2212 ",
+        abs(round(b[2], 1)),
+        " \u00d7 weight"
+      ),
       position = 0.97,
       vjust = 1.2,
       fill = NA

@@ -289,7 +289,10 @@ it and connected to it like any other shape.
 ``` r
 
 eq <- ob_latex(
-  r"(\eqmark[#A41E35]{obs}{X_i} = \eqmark[#2B748E]{true}{T_i} + \eqmark[#AD7422]{err}{E_i})",
+  paste0(
+    r"(\eqmark[#A41E35]{obs}{X_i} = )",
+    r"(\eqmark[#2B748E]{true}{T_i} + \eqmark[#AD7422]{err}{E_i})"
+  ),
   width = 5,
   filename = "annotated",
   density = 900 

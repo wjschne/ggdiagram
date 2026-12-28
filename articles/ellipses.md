@@ -227,7 +227,11 @@ same, so the higher its `m1`, the closer it hugs the shapes:
 
 ``` r
 
-x <- ob_rectangle(ob_point(c(-1.5, 0, 1.5), c(0, 0.5, 0)), width = 1, height = 0.75)
+x <- ob_rectangle(
+  ob_point(c(-1.5, 0, 1.5), c(0, 0.5, 0)),
+  width = 1,
+  height = 0.75
+)
 
 bp +
   x +

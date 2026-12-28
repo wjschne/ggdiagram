@@ -132,7 +132,13 @@ row <- ob_array(
   sep = 0.5
 )
 grid <- ob_array(
-  ob_rectangle(ob_point(0, -1.5), width = 0.8, height = 0.8, fill = my_colors[2], color = NA),
+  ob_rectangle(
+    ob_point(0, -1.5),
+    width = 0.8,
+    height = 0.8,
+    fill = my_colors[2],
+    color = NA
+  ),
   k = c(3, 5),
   sep = 0.25
 )
@@ -166,7 +172,13 @@ r <- ob_rectangle(
 bp +
   r +
   rotate(r, theta = 90, fill = my_colors[2]) +
-  rotate(r, theta = degree(-45), origin = r@center, fill = my_colors[3], alpha = .5) +
+  rotate(
+    r,
+    theta = degree(-45),
+    origin = r@center,
+    fill = my_colors[3],
+    alpha = .5
+  ) +
   ob_point(0, 0)
 ```
 

@@ -30,10 +30,11 @@ show_variance(x, by = c("r2", "origin", "none"), fill = NULL)
 - fill:
 
   colors. With `by = "r2"`, one color for the explained part (`"gray75"`
-  if not given). With `by = "origin"`, the `fill` of the variables that
-  others depend on: a named vector (e.g., `c(visual = "gold")`), or one
-  color for each in the order of `x@variables`. If not given, those that
-  have no fill yet, or a white one, are given different colors.
+  if not given, or as light a mix of the options `ggdiagram.ink` and
+  `ggdiagram.paper`). With `by = "origin"`, the `fill` of the variables
+  that others depend on: a named vector (e.g., `c(visual = "gold")`), or
+  one color for each in the order of `x@variables`. If not given, those
+  that have no fill yet, or a white one, are given different colors.
 
 ## Value
 

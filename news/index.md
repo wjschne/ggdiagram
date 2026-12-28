@@ -119,9 +119,13 @@
 - New options change ggdiagram’s defaults: the font, font size, line
   width, point size, and background of
   [`ggdiagram()`](https://wjschne.github.io/ggdiagram/reference/ggdiagram.md)
-  plots, the arrowhead and its size, and how
+  plots; the color of lines and text (`ggdiagram.ink`) and the fill of
+  shapes; the arrowhead, its size, and its gap from nodes; which labels
+  are level on segments; the number of decimals and the leading zero of
+  estimates; and the residuals, spacing, alignment of loadings, stars,
+  and groups of
   [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
-  draws residuals (e.g.,
+  (e.g.,
   `options(ggdiagram.font_family = "serif", ggdiagram.residuals = "lisrel")`).
   [`?ggdiagram_options`](https://wjschne.github.io/ggdiagram/reference/ggdiagram_options.md)
   lists them all. What is given in the code is used instead of an
@@ -131,9 +135,17 @@
   and
   [`set_default_arrowhead_length()`](https://wjschne.github.io/ggdiagram/reference/arrowhead_length.md)
   now set the matching option.
+- New
+  [`choose_options()`](https://wjschne.github.io/ggdiagram/reference/choose_options.md)
+  asks about ggdiagram’s options one at a time, shows the effect of each
+  change on a sample diagram, and gives the code that sets what you
+  chose. New
+  [`diagram_settings()`](https://wjschne.github.io/ggdiagram/reference/diagram_settings.md)
+  lists the options, their values, and which differ from the defaults.
 - [`ggdiagram()`](https://wjschne.github.io/ggdiagram/reference/ggdiagram.md)
   has a `paper` argument, the color of the background, named as in
-  ggplot2’s themes (e.g., `ggdiagram(paper = "#FFF2E8")`).
+  ggplot2’s themes (e.g., `ggdiagram(paper = "#FFF2E8")`). The white box
+  of a label on its own takes that color.
 - [`ob_variance()`](https://wjschne.github.io/ggdiagram/reference/ob_variance.md)
   has a `width`, the distance between its two ends. Variances with the
   same `width` have the same size and shape on every object.

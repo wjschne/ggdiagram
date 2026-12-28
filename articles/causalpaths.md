@@ -59,7 +59,12 @@ ggdiagram(font_family = my_font, font_size = 16) +
     place(this, "below")} +
   {B <- that |> 
     place(that, "below")} +
-  ob_covariance(A, B, label = ob_label("Correlates with", vjust = 0), arrowhead_length = 7) 
+  ob_covariance(
+    A,
+    B,
+    label = ob_label("Correlates with", vjust = 0),
+    arrowhead_length = 7
+  )
 ```
 
 ![](causalpaths_files/figure-html/fig-pathtype-1.png)
@@ -511,7 +516,11 @@ Code
 ggdiagram(font_family = my_font) +
   # observed variables
   {o <- ob_observed(m1 = 10, a = 0.6, color = NA) |>
-      ob_array(5, sep = 0.2, fill = class_color(my_fills[2])@lighten(seq(0.4, 0.1, length.out = 5)))} +
+      ob_array(
+        5,
+        sep = 0.2,
+        fill = class_color(my_fills[2])@lighten(seq(0.4, 0.1, length.out = 5))
+      )} +
   # principal components
   {pc <- ob_circle(fill = my_fills[c(1,3)], color = NA) |> 
     place(o[c(2, 4)], "above", 2)} +
@@ -880,7 +889,12 @@ ggdiagram(font_family = my_font, font_size = 13) +
     
     r <- sqrt(error_variance / pi)
     
-    error <- ob_circle(r_unique@south - ob_point(0, r + 0.45), radius = r, color = NA, fill = error_color)
+    error <- ob_circle(
+      r_unique@south - ob_point(0, r + 0.45),
+      radius = r,
+      color = NA,
+      fill = error_color
+    )
     
     error2observed <- direct(error, r_unique, resect = 1, color = error_color)
     
@@ -1135,7 +1149,8 @@ ggdiagram(font_family = my_serif_font, font_size = 16) +
     ob_label(
       label = strsplit(str_specifics, split = character(0))[[1]],
       center = specifics[seq(nchar(str_specifics)) + x]@center,
-      angle = specifics[seq(nchar(str_specifics)) + x]@center@theta + degree(90),
+      angle = specifics[seq(nchar(str_specifics)) + x]@center@theta +
+        degree(90),
       fill = NA,
       family = my_serif_font,
       size = 9,
@@ -1146,7 +1161,8 @@ ggdiagram(font_family = my_serif_font, font_size = 16) +
     ob_label(
       label = rev(strsplit(str_specifics, split = character(0))[[1]]),
       center = specifics[seq(nchar(str_specifics)) + x]@center,
-      angle = specifics[seq(nchar(str_specifics)) + x]@center@theta - degree(90),
+      angle = specifics[seq(nchar(str_specifics)) + x]@center@theta -
+        degree(90),
       fill = NA,
       family = my_serif_font,
       size = 9,
@@ -1282,7 +1298,11 @@ ggdiagram(font_family = my_font, font_size = 13) +
     label = lb_slope("*&beta;*~2*j*~")
   )} +
   {i2 <- ob_intercept(width = 2,
-    rotate(latent_slope_line, degree(90), origin = b0j@center)@point_at_x(b1j@center@x),
+    rotate(
+      latent_slope_line,
+      degree(90),
+      origin = b0j@center
+    )@point_at_x(b1j@center@x),
     label = lb_observed("1~2~"),
     fill = clr[1], 
     vertex_radius = unit(0.6, "mm")
@@ -1371,10 +1391,23 @@ ggdiagram(font_family = my_font, font_size = 13) +
     ),
     theta = 60
   ) +
-  {e <- ob_circle(radius = 0.6, fill = y@fill, color = NA, label = lb_observed("*e~ij~*")) |> place(y, "right", 0.9)} +
+  {e <- ob_circle(
+    radius = 0.6,
+    fill = y@fill,
+    color = NA,
+    label = lb_observed("*e~ij~*")
+  ) |>
+    place(y, "right", 0.9)} +
   connect(e, y, color = y@fill, resect = 2) +
   {e_var <- ob_variance(e, "east", color = e@fill, looseness = 1.7)} +
-  ob_latex(r"(\text{\emph{σ}}^{\text{2}}_{\mkern-1.5mu\text{\emph{e}}})", e_var@midpoint(), width = 0.45, family = "Roboto Condensed", filename = "sigma_e_2", color = e@fill)
+  ob_latex(
+    r"(\text{\emph{σ}}^{\text{2}}_{\mkern-1.5mu\text{\emph{e}}})",
+    e_var@midpoint(),
+    width = 0.45,
+    family = "Roboto Condensed",
+    filename = "sigma_e_2",
+    color = e@fill
+  )
   
   
 ```
@@ -1449,14 +1482,24 @@ ggdiagram(font_family = my_font, font_size = 24) +
   {e_y <- my_error(radius = 0.5, 
                    fill = color_y@lighten(0.3)) |> 
     place(y, "left", sep = e_sep)} +
-  {ee_x <- my_error(fill = color_x@lighten(0.45)) |> place(e_x[-1], "right", sep = e_sep)} +
-  {ee_y <- my_error(fill = color_y@lighten(0.45)) |> place(e_y[-1], "left", sep = e_sep)} +
+  {ee_x <- my_error(fill = color_x@lighten(0.45)) |>
+    place(e_x[-1], "right", sep = e_sep)} +
+  {ee_y <- my_error(fill = color_y@lighten(0.45)) |>
+    place(e_y[-1], "left", sep = e_sep)} +
   {lxx <- my_connect(e_x[-k], e_x[-1], color = color_x@lighten(0.3))} +
   ob_label("*b~XX~*", lxx@midpoint(0.47), size = 14) +
   {lxy <- my_connect(e_x[-k], e_y[-1], color = color_x@lighten(0.3))} +
-  ob_label("*b~XY~*", lxy@midpoint(0.27, color = color_x@lighten(0.3)), size = 14) +
+  ob_label(
+    "*b~XY~*",
+    lxy@midpoint(0.27, color = color_x@lighten(0.3)),
+    size = 14
+  ) +
   {lyx <- my_connect(e_y[-k], e_x[-1], color = color_y)} +
-  ob_label("*b~YX~*", lyx@midpoint(0.27, color = color_y@lighten(0.3)), size = 14) +
+  ob_label(
+    "*b~YX~*",
+    lyx@midpoint(0.27, color = color_y@lighten(0.3)),
+    size = 14
+  ) +
   {lyy <- my_connect(e_y[-k], e_y[-1], color = color_y@lighten(0.3))} + 
   ob_label("*b~YY~*", lyy@midpoint(0.47), size = 14) +
   my_connect2(e_x, x, color = color_x@lighten(0.3)) + 
@@ -1485,7 +1528,11 @@ ggdiagram(font_family = my_font, font_size = 24) +
   {sy <- my_latent(label = my_label("*s*~*Y*~"), fill = color_y) |> 
     place(y[3]@point_at("right"), "right", sep = my_sep)} + 
   {lx <- my_connect(ix, x@point_at(degree(175)))} +
-  {ly <- my_connect(iy, y@point_at(degree(5)), color = color_y@lighten(0.15))} + 
+  {ly <- my_connect(
+    iy,
+    y@point_at(degree(5)),
+    color = color_y@lighten(0.15)
+  )} +
   ob_label("1",
            center = lx@line@point_at_x(lx[2]@midpoint(l_dist)@x),
            size = 12) +

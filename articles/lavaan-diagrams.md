@@ -253,7 +253,8 @@ d_moderated$burnout <- with(
 )
 d_moderated$turnover <- with(
   d_moderated,
-  0.4 * burnout + 0.2 * stress - 0.1 * support - 0.2 * burnout * support + rnorm(n)
+  0.4 * burnout + 0.2 * stress - 0.1 * support - 0.2 * burnout * support +
+    rnorm(n)
 )
 
 fit_moderated <- sem(
@@ -422,7 +423,12 @@ stay on their paths when variables move.
 ggdiagram(font_family = my_font, font_size = 14) +
   ob_path_diagram(
     fit_multilevel,
-    labels = c(size = "Class<br>Size", effort = "Effort", age = "Age", reading = "Reading")
+    labels = c(
+      size = "Class<br>Size",
+      effort = "Effort",
+      age = "Age",
+      reading = "Reading"
+    )
   ) |>
   restyle("latent", fill = "dodgerblue1") |>
   restyle(paths_from("size"), color = "orchid4") |>
@@ -1136,10 +1142,19 @@ share from *g* and a share from what is unique to its own factor:
 ``` r
 
 ggdiagram(font_family = my_font, font_size = 16) +
-  {dg_origin <- ob_path_diagram(fit_g, labels = replace_subscript_text, residuals = "none") |>
+  {dg_origin <- ob_path_diagram(
+    fit_g,
+    labels = replace_subscript_text,
+    residuals = "none"
+  ) |>
     show_variance(
       by = "origin",
-      fill = c(g = "#D3A9CF", Visual = "#8DB7CF", Textual = "#F2B880", Speed = "#A8CF9A")
+      fill = c(
+        g = "#D3A9CF",
+        Visual = "#8DB7CF",
+        Textual = "#F2B880",
+        Speed = "#A8CF9A"
+      )
     )}
 ```
 
@@ -1410,7 +1425,11 @@ dg@paths@id
 ``` r
 
 dg@latent["Speed"]@fill <- "gray90"
-dg@paths@color <- ifelse(startsWith(dg@paths@id, "Speed =~"), "#A41E35", "gray75")
+dg@paths@color <- ifelse(
+  startsWith(dg@paths@id, "Speed =~"),
+  "#A41E35",
+  "gray75"
+)
 
 ggdiagram(font_family = my_font, font_size = 16) + dg
 ```

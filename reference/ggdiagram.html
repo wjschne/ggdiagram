@@ -118,7 +118,7 @@ and background color, its default can be changed with an option (see
 
 
 <dt id="arg-paper">paper<a class="anchor" aria-label="anchor" href="#arg-paper"></a></dt>
-<dd><p>background color, as in ggplot2's themes. <code>NULL</code> leaves the background of the theme, which is empty in <a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">ggplot2::theme_void</a>. The labels of lines take the color of what is behind them.</p></dd>
+<dd><p>background color, as in ggplot2's themes. <code>NULL</code> leaves the background of the theme, which is empty in <a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">ggplot2::theme_void</a>. The labels of lines take the color of what is behind them. As in any ggplot with equal scales, the background covers the diagram, not the strips left beside it in a figure of another shape. <code><a href="https://ggplot2.tidyverse.org/reference/ggsave.html" class="external-link">ggplot2::ggsave()</a></code> fills those too; with knitr, set the chunk option <code>dev.args = list(bg = "ivory")</code>, or choose a figure size that fits.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>

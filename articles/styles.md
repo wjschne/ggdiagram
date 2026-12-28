@@ -159,11 +159,10 @@ set_default_arrowhead() (right)
 
 ## Changing other defaults
 
-Options change other defaults, such as the font, line width, and
-background of
-[`ggdiagram()`](https://wjschne.github.io/ggdiagram/reference/ggdiagram.md)
-plots, and how path diagrams draw residuals. Set them at the top of a
-script, so that anyone who runs it gets the same diagrams:
+Options change other defaults, such as the font, line width, and colors
+of diagrams, the number of decimals, and how path diagrams draw
+residuals. Set them at the top of a script, so that anyone who runs it
+gets the same diagrams:
 
 ``` r
 
@@ -174,6 +173,16 @@ options(
 )
 ```
 
+For a dark slide, two options are enough:
+`options(ggdiagram.ink = "ivory", ggdiagram.paper = "navy")`.
+
 Anything given in the code, such as `ggdiagram(font_family = "sans")`,
 is used instead. All the options are listed in
 [`ggdiagram_options`](https://wjschne.github.io/ggdiagram/reference/ggdiagram_options.md).
+
+To be asked about each option, run
+[`choose_options()`](https://wjschne.github.io/ggdiagram/reference/choose_options.md)
+in the console. It shows the effect of each change on a sample diagram,
+and gives the code to put in your script.
+[`diagram_settings()`](https://wjschne.github.io/ggdiagram/reference/diagram_settings.md)
+lists the options and shows which have been changed.
