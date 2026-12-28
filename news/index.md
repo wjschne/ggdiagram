@@ -64,6 +64,12 @@
   center, and arrowheads could collide between neighboring indicators.
 - In
   [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
+  the mediators of a serial mediation model with two are raised above
+  the predictor and outcome, so that every path is straight. Of other
+  paths that curve over variables in a line, longer ones rise higher.
+  Before, their curves had about the same height and lay on one another.
+- In
+  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
   the general factor of a bifactor model is across from the group
   factors, on the other side of the indicators. Before, it was beside
   them, so its loadings crossed theirs. The indicators are in the order

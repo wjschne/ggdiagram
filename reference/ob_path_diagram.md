@@ -284,9 +284,12 @@ order their row, predictors before outcomes, as in most published SEM
 figures. A regression or covariance between variables that are not
 neighbors in their row curves over the ones in between. In a model
 without latent variables, the layers run from the variables with no
-predictors to the last outcome. Each latent variable is centered over
-the indicators that load on it most, and each indicator group stays
-together.
+predictors to the last outcome. In serial mediation with two mediators
+and a path that skips one, the mediators are raised (or, in a column, to
+the left), so that every path is straight. Of other paths that curve
+over variables in a line, longer ones rise higher. Each latent variable
+is centered over the indicators that load on it most, and each indicator
+group stays together.
 
 Observed causes of latent variables (e.g., in a MIMIC model) are one
 layer beyond them, across from the indicators, and centered over their
