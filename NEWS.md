@@ -58,6 +58,8 @@
 
 ## Bug fixes
 
+* In `ob_path_diagram()`, variances that standardized model syntax leaves out have no label if the syntax gives any other variance (e.g., the variance of `x` in `y ~ .5*x` with `y ~~ .6*y`). Before, they were labeled 0.
+* `ob_path_diagram()` no longer stops with "missing value where TRUE/FALSE needed" for some models with a wide layer far to the side of the next, such as a growth model with predictors of its factors and time-varying covariates.
 * `restyle()` takes a function, a formula, or `NA` as the `label` of paths, variances, covariances, and variables, as it did for label keywords: `restyle(dg, "loadings", label = \(x) paste0(x, "*"))`. Before, a function was an error, and `NA` made the text missing instead of keeping it. The text of a label that was given as an `ob_label()` can be changed, too.
 * Labels that markdown reads as a list, heading, quotation, rule, table, block of code, or link are drawn as typed: `"+"`, `"1. Consent"`, `"# trials"`, `"> 5"`, `"***"`, `"www.temple.edu"`. They stopped the plot with an error from gridtext.
 * A nonbreaking space beside italic or bold text (`"*n*&nbsp;= 62"`) is no longer lost. A line can still break at it.

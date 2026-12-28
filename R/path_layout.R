@@ -437,10 +437,13 @@ path_syntax_partable <- function(model, call = rlang::caller_env()) {
     attr(pt, "fixed_coefficients") <- TRUE
     return(pt)
   }
-  # syntax that sets its own variances is already complete
+  # Syntax that sets its own variances is not completed. Those it does not
+  # write are unknown (lavaan's table has 0 for them).
   own_variances <- pt$op == "~~" & pt$lhs == pt$rhs & pt$user == 1 &
     !is.na(pt$ustart)
   if (any(own_variances)) {
+    unwritten <- pt$op == "~~" & pt$lhs == pt$rhs & pt$user != 1
+    pt$ustart[unwritten] <- NA_real_
     pt$est <- pt$ustart
     pt$std.all <- pt$ustart
     return(pt)

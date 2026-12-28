@@ -2734,3 +2734,41 @@ test_that("variances have one size and shape", {
   plain <- widths(ob_path_diagram(m, variance = \(...) ob_variance(...)))
   expect_equal(plain, by_node, tolerance = 1e-3)
 })
+
+test_that("variances that syntax does not write have no label", {
+  text <- function(dg, id) dg@recipes[[id]]$args$label
+  dg <- ob_path_diagram("y ~ .5*x\ny ~~ .6*y")
+  expect_equal(text(dg, "y ~~ y"), ".60")
+  expect_equal(text(dg, "x ~~ x"), "")
+  # one written as 0 is 0
+  expect_equal(text(ob_path_diagram("y ~ .5*x\nx ~~ 1*x\ny ~~ 0*y"), "y ~~ y"), "0")
+  # with none written, the model is completed
+  expect_equal(text(ob_path_diagram("y ~ .5*x"), "y ~~ y"), ".75")
+})
+
+test_that("the direction of a layout is that of its layers", {
+  lay <- tibble::tibble(
+    id = letters[1:5],
+    rank = c(1, 1, 2, 2, 2),
+    x = c(10, 12, -9, -6, -3),
+    y = c(0, 0, 5, 5, 5)
+  )
+  expect_equal(path_direction(lay), "up")
+  expect_equal(path_direction(transform(lay, y = -y)), "down")
+  expect_equal(path_direction(transform(lay, x = y, y = x)), "right")
+  expect_equal(path_direction(transform(lay, x = -y, y = x)), "left")
+  # one variable in each layer
+  expect_equal(path_direction(lay[c(1, 3), ]), "left")
+
+  # a growth model whose covariates start far to the left of the waves
+  dg <- ob_path_diagram("
+    i =~ 1*t1 + 1*t2 + 1*t3 + 1*t4
+    s =~ 0*t1 + 1*t2 + 2*t3 + 3*t4
+    i ~ x1
+    s ~ x1
+    t1 ~ c1
+    t2 ~ c2
+  ")
+  expect_equal(dg@direction, "up")
+  expect_equal(dg@outward[["t1"]], 270)
+})

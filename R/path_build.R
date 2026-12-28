@@ -1137,6 +1137,10 @@ path_bare <- function(o) {
 }
 
 #' Direction of a layout, read back from its coordinates
+#'
+#' The variables of a layer are in a line, across the direction. How far the
+#' layers are from one another decides only if no layer has two variables: a
+#' wide layer can have its middle far to the side of the next.
 #' @keywords internal
 #' @noRd
 path_direction <- function(lay) {
@@ -1150,7 +1154,11 @@ path_direction <- function(lay) {
   last <- lay[lay$rank == max(lay$rank), ]
   dx <- mean(last$x) - mean(first$x)
   dy <- mean(last$y) - mean(first$y)
-  if (abs(dy) >= abs(dx)) {
+  extent <- \(z) sum(tapply(z, lay$rank, \(i) diff(range(i))))
+  wide <- extent(lay$x)
+  tall <- extent(lay$y)
+  level <- if (near_equal(wide, tall)) abs(dy) >= abs(dx) else wide > tall
+  if (level) {
     if (dy > 0) "up" else "down"
   } else {
     if (dx > 0) "right" else "left"
