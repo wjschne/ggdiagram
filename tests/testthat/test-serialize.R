@@ -117,3 +117,15 @@ test_that("methods with small signatures print and are found", {
   withr::defer(rm(list = setdiff(ls(methods), before), envir = methods))
   expect_identical(inter(mine(r = 1), ob_circle()), "own")
 })
+
+test_that("a source file that cannot be read does not stop the package from loading", {
+  sf <- structure(new.env(), class = c("srcfilecopy", "srcfile"))
+  delayedAssign("lines", stop("cannot open file"), assign.env = sf)
+  f <- eval(parse(text = "function(x) x", keep.source = TRUE))
+  ref <- attr(f, "srcref")
+  attr(ref, "srcfile") <- sf
+  attr(f, "srcref") <- ref
+  ns <- new.env()
+  ns$path_layout <- f
+  expect_true(force_srcfile_bindings(ns))
+})

@@ -2806,6 +2806,8 @@ test_that("names too wide for their nodes are wrapped", {
   dg <- ob_path_diagram(m, labels = c(math = "Mathematics Achievement"))
   expect_equal(dg@observed["math"]@label@label, "Mathematics<br>Achievement")
   skip_on_cran()
+  # (the text is measured with the system's font, which is wider on Linux)
+  skip_on_os(c("mac", "linux", "solaris"))
   problems <- check_diagram(ggdiagram(font_size = 11) + ob_path_diagram(m), 7, 5.6)
   expect_equal(nrow(problems), 0)
 })

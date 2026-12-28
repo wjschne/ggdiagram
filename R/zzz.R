@@ -27,7 +27,9 @@ force_srcfile_bindings <- function(ns) {
     for (e in seen) if (identical(e, sf)) return()
     seen[[length(seen) + 1L]] <<- sf
     for (b in ls(sf, all.names = TRUE)) {
-      v <- get(b, envir = sf, inherits = FALSE)
+      # (a binding that came from another package's lazy-load database cannot
+      # be read if that package is no longer where it was at installation)
+      v <- tryCatch(get(b, envir = sf, inherits = FALSE), error = \(e) NULL)
       if (inherits(v, "srcfile")) force_srcfile(v)
     }
   }
