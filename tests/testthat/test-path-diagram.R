@@ -621,7 +621,7 @@ test_that("a wide row of indicators is further from its latent variable", {
   expect_equal(gap(ob_path_diagram(far)), usual)
   # those of a general factor do
   bifactor <- "G =~ x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8\nS =~ x1 + x2 + x3 + x4\nT =~ x5 + x6 + x7 + x8"
-  expect_equal(gap(ob_path_diagram(bifactor)), 8.4)
+  expect_equal(gap(ob_path_diagram(bifactor)), path_most_layer_gap)
 })
 
 test_that("variances leave room where covariances crowd a side", {
@@ -2853,4 +2853,61 @@ test_that("observed causes of latent variables have a layer of their own", {
   higher <- "a =~ a1 + a2\nb =~ b1 + b2\ng =~ a + b"
   expect_equal(place_of(ob_path_diagram(paste0(higher, "\na ~ x")), "x", "rank"), 2)
   expect_equal(place_of(ob_path_diagram(paste0(higher, "\ng ~ x")), "x", "rank"), 4)
+})
+
+test_that("the general factor of a bifactor model is across from the group factors", {
+  m <- "g =~ .3*x1 + .7*x2 + .6*x3 + .7*x4 + .2*x5 + .7*x6
+    s =~ .6*x1 + .3*x2 + .5*x3
+    t =~ .4*x4 + .7*x5 + .2*x6"
+  at <- \(dg, v, column) dg@layout[[column]][match(v, dg@layout$id)]
+  dg <- ob_path_diagram(m)
+  expect_equal(at(dg, c("g", "x1", "s", "t"), "rank"), c(0, 1, 2, 2))
+  expect_lt(at(dg, "g", "y"), at(dg, "x1", "y"))
+  expect_gt(at(dg, "s", "y"), at(dg, "x1", "y"))
+  # indicators in order, whatever they load on most
+  expect_equal(dg@layout$id[dg@layout$rank == 1], paste0("x", 1:6))
+  expect_equal(at(dg, "g", "x"), mean(at(dg, paste0("x", 1:6), "x")))
+  expect_equal(at(dg, "s", "x"), at(dg, "x2", "x"))
+  top <- ob_path_diagram(m, direction = "down")
+  expect_gt(at(top, "g", "y"), at(top, "x1", "y"))
+
+  # variances are turned away from the general factor, and its loadings end on
+  # the other side of the middle
+  expect_lt(dg@outward[["x1"]], 270)
+  expect_gt(dg@outward[["x6"]], 270)
+  end <- \(dg, id) dg@paths[id]@p2@x
+  expect_gt(end(dg, "g =~ x1"), at(dg, "x1", "x"))
+  expect_lt(end(dg, "g =~ x6"), at(dg, "x6", "x"))
+
+  # covariances fixed at 0 are not drawn; others are
+  zero <- ob_path_diagram(paste0(m, "\ng ~~ 0*s + 0*t\ns ~~ 0*t\nx1 ~~ .2*x2"))
+  expect_equal(at(zero, "g", "rank"), 0)
+  expect_equal(zero@covariances@id, "x1 ~~ x2")
+
+  # an indicator of the general factor alone is with the others
+  only <- ob_path_diagram("g =~ a + x1 + x2 + x3 + x4\ns =~ x1 + x2\nt =~ x3 + x4")
+  expect_equal(at(only, c("a", "x1"), "rank"), c(1, 1))
+
+  # residuals of each kind, intercepts, and columns
+  for (r in c("variance", "error", "none", "lisrel")) {
+    expect_no_error(ob_path_diagram(m, residuals = r))
+  }
+  expect_no_error(ob_path_diagram(paste0(m, "\nx1 + x4 ~ .5*1"), direction = "right"))
+})
+
+test_that("a general factor needs group factors, and no other relationships", {
+  general <- \(m) path_general_factor(path_partable(m))
+  m <- "g =~ x1 + x2 + x3 + x4\ns =~ x1 + x2\nt =~ x3 + x4"
+  expect_equal(general(m), "g")
+  expect_equal(general(paste0(m, "\ns ~ age")), "g")
+  # its path would cross the indicators
+  expect_null(general(paste0(m, "\ny ~ g")))
+  expect_null(general(paste0(m, "\ng ~~ s")))
+  # one other factor (e.g., an intercept and slope)
+  expect_null(general("i =~ t1 + t2 + t3\ns =~ t1 + t2 + t3"))
+  expect_null(general("i =~ t1 + t2 + t3\ns =~ t1 + t2 + t3\nq =~ t1 + t2 + t3"))
+  # not all the indicators
+  expect_null(general("g =~ x1 + x2 + x3\ns =~ x1 + x2\nt =~ x3 + x4"))
+  # a higher-order factor
+  expect_null(general("s =~ x1 + x2\nt =~ x3 + x4\ng =~ s + t"))
 })

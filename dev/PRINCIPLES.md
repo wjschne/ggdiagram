@@ -110,6 +110,7 @@ A path diagram is both a statement of a model and a display of its results. The 
 - `ob_path_diagram()`, `ob_graph()`, `ob_variance()`, and `ob_covariance()` leave the same gap of 2 mm (DRAW-13).
 - `ob_path_diagram()` and `ob_graph()` keep the heads of paths to one node apart, by curving the outer arrows where needed. In a figure of 5 by 5 inches, none touched with nine predictors in a path diagram, or with six in a graph (DRAW-14). The ends of covariances are spread between the variance and the corner; with three on one side, at 6 by 4 inches, their heads were close but separate. Heads at neighboring nodes can still touch (see the table below).
 - `ob_path_diagram(waves = TRUE)` makes waves columns and keeps each variable in its row, with one or two variables in each wave (PATH-2).
+- `ob_path_diagram()` puts the general factor of a bifactor model across from the group factors, so that their loadings do not cross (DRAW-12).
 - `ob_path_diagram()` keeps its labels upright (DRAW-23).
 - `ob_path_diagram()` wraps names that are too wide for their nodes (DRAW-21).
 - In three models with the same latent variables and indicators but different regressions, `ob_path_diagram()` put every variable in the same place (DRAW-20). Models with different variables were not tested.

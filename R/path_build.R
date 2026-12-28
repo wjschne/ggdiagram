@@ -121,7 +121,14 @@ path_geometry <- function(x, r, reach = NULL, width = NULL, call = rlang::caller
     if (path_shares_width(x, r)) {
       args$width <- width
     }
-    args$label <- edge_label(args$label, outward = where@degree)
+    toward <- where@degree
+    g <- which(x@layout$rank == 0)
+    if (length(g) == 1 && is.null(r$settings$where) && isTRUE(x@layout$rank[match(v, x@layout$id)] == 1)) {
+      # turned back, away from the general factor's loading on the next one
+      back <- x@outward[[x@layout$id[g]]]
+      toward <- toward - path_corner_label * path_corner_side(x, v, back)
+    }
+    args$label <- edge_label(args$label, outward = toward)
   } else if (r$role == "covariance" && isTRUE(r$on_error)) {
     ends <- multilevel_covariance(x, r)
     args[names(ends)] <- ends
@@ -234,6 +241,20 @@ path_loading_end <- function(x, r) {
   }
   lay <- x@layout
   v <- r$vars[2]
+  # that of the general factor of a bifactor model is beside the variance
+  if (isTRUE(lay$rank[match(r$vars[1], lay$id)] == 0)) {
+    node <- path_node(x, v)
+    middle <- node@point_at(degree(side))
+    drawn <- \(role) any(vapply(x@recipes, \(q) q$role == role && q$vars[1] == v, logical(1)))
+    turn <- if (drawn("variance") || drawn("error")) path_corner_side(x, v, side) else 0
+    # (that of the middle indicator less, as the next one's leans toward it,
+    # unless it would go through an error node)
+    away <- unlist(lay[match(v, lay$id), c("x", "y")]) - unlist(lay[match(r$vars[1], lay$id), c("x", "y")])
+    aim <- path_corner_aim / if (min(abs(away)) < 1e-6 && !drawn("error")) 2 else 1
+    corner <- node@point_at(degree(side - 45 * turn))
+    target <- middle + (corner - middle) * aim
+    return(node@point_at((target - node@center)@theta))
+  }
   shared <- Filter(
     \(q) q$role == "loading" && q$vars[2] == v && identical(path_loading_side(x, q), side),
     x@recipes
@@ -254,6 +275,15 @@ path_loading_end <- function(x, r) {
   offset <- (at - (n + 1) / 2) * extent * min(0.25, 0.8 / n)
   target <- middle + ob_point(offset * t[1], offset * t[2])
   node@point_at((target - node@center)@theta)
+}
+
+#' Which way the variance of an indicator of a general factor is turned from
+#' `side` (degrees): 1 counterclockwise, -1 clockwise, or 0 if it is not
+#' @keywords internal
+#' @noRd
+path_corner_side <- function(x, v, side) {
+  turned <- ((x@outward[[v]] %||% side) - side + 180) %% 360 - 180
+  if (abs(turned) < 90) sign(round(turned, 6)) else 0
 }
 
 #' Whether a latent variable shares every one of its indicators with another
@@ -1170,9 +1200,12 @@ path_direction <- function(lay) {
 #' layer, the variables at its ends point away from it (`start` for the
 #' first, `side` for the last), and those between them to the side. So do
 #' the first and last variables of a layer in which a path arcs over others.
+#' Indicators between a general factor (layer 0) and group factors have
+#' loadings on both sides, so theirs are turned `turn` degrees away from the
+#' general factor.
 #' @keywords internal
 #' @noRd
-path_outward <- function(lay, direction) {
+path_outward <- function(lay, direction, turn = path_corner_turn) {
   angles <- switch(
     direction,
     up = c(back = 270, forward = 90, side = 0, start = 180),
@@ -1183,7 +1216,7 @@ path_outward <- function(lay, direction) {
   last <- max(lay$rank)
   n_in_rank <- stats::ave(lay$order, lay$rank, FUN = length)
   a <- ifelse(
-    lay$rank == 1,
+    lay$rank <= 1,
     angles[["back"]],
     ifelse(
       lay$rank == last,
@@ -1192,6 +1225,17 @@ path_outward <- function(lay, direction) {
     )
   )
   out <- stats::setNames(as.list(a), lay$id)
+  if (any(lay$rank == 0)) {
+    g <- lay[lay$rank == 0, ]
+    corners <- angles[["back"]] + c(-1, 1) * turn
+    # (in the middle, on the usual side of a middle layer)
+    corners <- corners[order(-round(cos((corners - angles[["side"]]) * pi / 180), 6))]
+    for (k in which(lay$rank == 1)) {
+      away <- c(lay$x[k] - g$x, lay$y[k] - g$y)
+      along <- round(cos(corners * pi / 180) * away[1] + sin(corners * pi / 180) * away[2], 6)
+      out[[lay$id[k]]] <- corners[which.max(along)] %% 360
+    }
+  }
   arced <- attr(lay, "arced")
   out[arced$first] <- angles[["start"]]
   out[arced$last] <- angles[["side"]]

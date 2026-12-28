@@ -128,6 +128,14 @@ path_variable_roles <- function(x) {
 #' variable, or if a higher-order latent variable is in the way. With
 #' `direction = "left"`, causes are on the left and indicators on the right.
 #'
+#' The general factor of a bifactor model is across from the group factors, on
+#' the other side of the indicators, so that their loadings do not cross. A
+#' general factor loads on every indicator of all the other latent variables,
+#' of which there are at least two, and has no regressions or covariances.
+#' Covariances fixed at 0 (e.g., with `orthogonal = TRUE` in lavaan) are not
+#' drawn in these models. With `direction = "down"`, the general factor is on
+#' top.
+#'
 #' In a model with feedback loops (a nonrecursive model, such as `y1 ~ y2`
 #' with `y2 ~ y1`), the variables of a loop share a layer. Two paths between
 #' the same two variables are drawn side by side.
@@ -717,8 +725,12 @@ ob_path_diagram <- S7::new_class(
     full <- pt
     gone <- pt$lhs %in% mods$product | pt$rhs %in% mods$product |
       (pt$op == "~~" & (pt$lhs %in% outside | pt$rhs %in% outside))
+    fixed_zero <- \() path_fixed_zero(if (is.null(shared)) pt else lapply(shared$tables, path_partable))
     if (by_wave) {
-      gone <- gone | path_fixed_zero(if (is.null(shared)) pt else lapply(shared$tables, path_partable))
+      gone <- gone | fixed_zero()
+    } else if (!is.null(path_general_factor(pt))) {
+      # the factors of a bifactor model are uncorrelated
+      gone <- gone | (fixed_zero() & pt$lhs != pt$rhs)
     }
     if (any(gone)) {
       pt <- pt[!gone, , drop = FALSE]
@@ -865,7 +877,11 @@ ob_path_diagram <- S7::new_class(
     }
     # (the rows of a diagram by wave are its layers)
     direction <- if (by_wave) "up" else path_direction(lay)
-    outward <- if (by_wave) by_wave_layout$outward else path_outward(lay, direction)
+    outward <- if (by_wave) {
+      by_wave_layout$outward
+    } else {
+      path_outward(lay, direction, turn = if (residuals == "error") path_corner_turn_error else path_corner_turn)
+    }
     for (a in c("widened", "direction", "arced")) {
       attr(lay, a) <- NULL
     }

@@ -5,12 +5,59 @@
 # that those stay over their indicators
 path_joined_sep <- 1.9
 
+# Between loadings on both sides, the variances of a bifactor model's
+# indicators are in the wedge between the general factor's loading on each
+# indicator and that on the next. These are the room for them along the row; how
+# far each is turned from the middle of the side, away from the general factor
+# (degrees), less for error nodes, which are further out; how far its label is
+# turned back (degrees); and how far the loading ends from the middle on the
+# other side (a share of half of the side). Intercepts there need more room.
+path_corner_room <- 0.5
+path_corner_room_intercept <- 1.75
+path_corner_turn <- 20
+path_corner_turn_error <- 5
+path_corner_label <- 40
+path_corner_aim <- 0.5
+
+#' The general factor of a bifactor model
+#'
+#' It loads on every indicator of all the other latent variables, of which
+#' there are at least two. Its size in the sample does not matter, so that the
+#' layout follows the model (PATH-2 in `dev/PRINCIPLES.md`). It has no other
+#' relationships: across from the other variables, their paths would cross the
+#' indicators.
+#' @param pt a parameter table
+#' @returns the name of the general factor, or `NULL` if there is none
+#' @keywords internal
+#' @noRd
+path_general_factor <- function(pt) {
+  ld <- pt[pt$op == "=~", , drop = FALSE]
+  by <- split(ld$rhs, factor(ld$lhs, unique(ld$lhs)))
+  # (indicators that are latent variables make a higher-order model)
+  if (length(by) < 3 || any(ld$rhs %in% ld$lhs)) {
+    return(NULL)
+  }
+  general <- names(by)[vapply(names(by), \(g) {
+    all(unlist(by[names(by) != g]) %in% by[[g]])
+  }, logical(1))]
+  if (length(general) != 1) {
+    return(NULL)
+  }
+  related <- pt$op != "=~" & pt$lhs != pt$rhs & !path_fixed_zero(pt)
+  if (any(related & (pt$lhs == general | pt$rhs == general))) {
+    return(NULL)
+  }
+  general
+}
+
 #' Positions of the variables of a lavaan model in a path diagram
 #'
 #' Variables are placed in layers (ranks). In a model with latent variables,
 #' the layers follow the measurement model: indicators form the first layer,
 #' each latent variable is one layer beyond its indicators, and observed
 #' variables that are not indicators join the first-order latent variables.
+#' The general factor of a bifactor model is before the first layer (layer 0),
+#' centered under its indicators.
 #' Those that only predict latent variables of the last layer are one layer
 #' beyond it, so that causes and indicators are on opposite sides.
 #' Regressions do not add layers; they order each layer, predictors before
@@ -89,6 +136,11 @@ path_layout <- function(
     from = pt$rhs[pt$op == "=~"],
     to = pt$lhs[pt$op == "=~"]
   )
+  # the general factor of a bifactor model is placed after the rest, on the
+  # other side of the indicators
+  indicators <- unique(loadings$from)
+  general <- path_general_factor(pt)
+  loadings <- loadings[!(loadings$to %in% general), , drop = FALSE]
   regressions <- data.frame(
     from = pt$rhs[pt$op == "~"],
     to = pt$lhs[pt$op == "~"]
@@ -100,7 +152,7 @@ path_layout <- function(
   loop <- edge_loops(vars, regressions)
   if (length(latents) > 0) {
     rnk <- node_ranks(vars, loadings, loops = FALSE, call = call)
-    indicators <- unique(loadings$from)
+    rnk[vars %in% general] <- 0L
     rnk[!(vars %in% c(latents, indicators))] <- 2L
     # observed causes of the last latent variables are beyond them, across from
     # the indicators. Beyond latent variables with a later layer, their paths
@@ -197,7 +249,7 @@ path_layout <- function(
   rank_pos <- stats::setNames(cumsum(c(0, rank_gap)), ranks)
   pos_of <- \(v) rank_pos[[as.character(rnk[[v]])]]
 
-  primary <- path_primary_parents(pt, vars)
+  primary <- path_primary_parents(pt[!(pt$op == "=~" & pt$lhs %in% general), , drop = FALSE], vars)
   anchors <- lapply(stats::setNames(vars, vars), \(v) {
     if (v %in% latents) {
       a <- names(primary)[!is.na(primary) & primary == v]
@@ -283,7 +335,18 @@ path_layout <- function(
     }
     if (is.null(node_sep)) max(fitted, roomy_spacing) else fitted + (roomy_spacing - node_spacing)
   }
-  u[first] <- cumsum(c(0, joined_gap(first, label_gap(first, base_spacing(first, node_spacing)))))
+  # (for the variances between the general factor's loadings)
+  corner_room <- if (is.null(general) || side_room == 0) {
+    0
+  } else if (any(first %in% roomy)) {
+    path_corner_room_intercept
+  } else {
+    path_corner_room
+  }
+  u[first] <- cumsum(c(0, joined_gap(first, label_gap(first, base_spacing(first, node_spacing, corner_room)))))
+  if (!is.null(general)) {
+    u[general] <- mean(range(u[first]))
+  }
   last_rank <- max(rnk)
   for (r in sort(unique(rnk[rnk > 1]))) {
     layer <- vars[rnk == r]
@@ -623,7 +686,10 @@ path_layer_gaps <- function(pt, lay, sizes) {
   j <- match(f, lay$id)
   ranks <- sort(unique(lay$rank))
   from <- match(lay$rank[i], ranks)
-  use <- centered & lay$type[i] == "observed" & match(lay$rank[j], ranks) == from + 1
+  to <- match(lay$rank[j], ranks)
+  # (the general factor of a bifactor model is before its indicators)
+  use <- centered & lay$type[i] == "observed" & abs(to - from) == 1
+  from <- pmin(from, to)
   if (!any(use)) {
     return(NULL)
   }

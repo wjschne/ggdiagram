@@ -340,7 +340,8 @@ lavaan fit │ syntax │ parameter table
    │ path_partable()                 one table of parameters
    ▼
 path_layout()                        rank (layer) and order of each variable, then x, y
-   │   node_ranks(), path_primary_parents(), path_spread()
+   │   node_ranks(), path_primary_parents(), path_spread(),
+   │   path_general_factor()          (layer 0, across from the group factors)
    ▼
 nodes from makers                    observed / latent / error  (ob_observed, ob_latent, ob_error)
    │
