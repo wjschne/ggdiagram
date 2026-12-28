@@ -498,6 +498,15 @@
 
 ### Bug fixes
 
+- In
+  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
+  variances that standardized model syntax leaves out have no label if
+  the syntax gives any other variance (e.g., the variance of `x` in
+  `y ~ .5*x` with `y ~~ .6*y`). Before, they were labeled 0.
+- [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
+  no longer stops with “missing value where TRUE/FALSE needed” for some
+  models with a wide layer far to the side of the next, such as a growth
+  model with predictors of its factors and time-varying covariates.
 - [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
   takes a function, a formula, or `NA` as the `label` of paths,
   variances, covariances, and variables, as it did for label keywords:
