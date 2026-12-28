@@ -616,7 +616,7 @@ group_style_unset <- function(m, nm) {
     nm,
     color = all(v %in% "black"),
     fill = S7::S7_inherits(m, ob_rectangle) && all(is.na(v)),
-    arrowhead_length = is.numeric(v) && all(v %in% the$arrowhead_length),
+    arrowhead_length = is.numeric(v) && all(v %in% diagram_option("arrowhead_length")),
     FALSE
   )
 }

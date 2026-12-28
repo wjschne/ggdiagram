@@ -222,7 +222,7 @@ label_middle_seen <- function(x) {
       short <- find_short_arrows(x)
       if (length(short$which) > 0) {
         # it is drawn with a smaller head, or not at all
-        if (!isTRUE(getOption("ggdiagram.shrink_arrowheads", TRUE))) {
+        if (!diagram_option("shrink_arrowheads")) {
           return(whole)
         }
         fitted <- shrink_short_arrows(x, short)

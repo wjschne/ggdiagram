@@ -578,7 +578,7 @@ ob_arc <- S7::new_class(
     alpha = numeric(0),
     arrow_head = list(),
     arrow_fins = list(),
-    arrowhead_length = the$arrowhead_length,
+    arrowhead_length = diagram_option("arrowhead_length"),
     distort = character(0),
     force_arrow = logical(0),
     gradient = list(),

@@ -148,6 +148,7 @@ reference:
     contents:
       - ggdiagram
       - check_diagram
+      - ggdiagram_options
       - label_room
       - category_at
       - as.geom

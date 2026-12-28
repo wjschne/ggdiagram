@@ -18,7 +18,7 @@ set_default_arrowhead(m = NULL)
 previous default arrowhead
 }
 \description{
-The arrowhead function returns the default arrowhead. The set_default_arrowhead function will change the default arrowhead in the current R session. For details about making arrowheads, see the \href{https://teunbrand.github.io/ggarrow/articles/customisation.html}{ggarrow} and \href{https://wjschne.github.io/arrowheadr/}{arrowheadr} packages.
+The arrowhead function returns the default arrowhead. The set_default_arrowhead function will change the default arrowhead in the current R session, by setting the option \code{ggdiagram.arrowhead} (see \link{ggdiagram_options}). For details about making arrowheads, see the \href{https://teunbrand.github.io/ggarrow/articles/customisation.html}{ggarrow} and \href{https://wjschne.github.io/arrowheadr/}{arrowheadr} packages.
 }
 \examples{
 arrowhead()

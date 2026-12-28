@@ -14,7 +14,7 @@ ob_segment(
   alpha = numeric(0),
   arrow_head = class_arrowhead(ggarrow::arrow_head_minimal(90)),
   arrow_fins = list(),
-  arrowhead_length = the$arrowhead_length,
+  arrowhead_length = diagram_option("arrowhead_length"),
   distort = character(0),
   force_arrow = logical(0),
   gradient = list(),

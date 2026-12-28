@@ -341,14 +341,13 @@ default_arrowhead <- function() {
   m
 }
 
+# the package's own arrowhead; the option may set another (diagram_option())
 the$arrow_head <- class_arrowhead(default_arrowhead())
-
-the$arrowhead_length <- 7
 
 
 #' Return default arrowhead
 #'
-#' The arrowhead function returns the default arrowhead. The set_default_arrowhead function will change the default arrowhead in the current R session. For details about making arrowheads, see the [ggarrow](https://teunbrand.github.io/ggarrow/articles/customisation.html) and [arrowheadr](https://wjschne.github.io/arrowheadr/) packages.
+#' The arrowhead function returns the default arrowhead. The set_default_arrowhead function will change the default arrowhead in the current R session, by setting the option `ggdiagram.arrowhead` (see [ggdiagram_options]). For details about making arrowheads, see the [ggarrow](https://teunbrand.github.io/ggarrow/articles/customisation.html) and [arrowheadr](https://wjschne.github.io/arrowheadr/) packages.
 #' @param m A matrix used to make a ggarrow arrowhead
 #' @export
 #' @returns 2-column matrix
@@ -361,18 +360,15 @@ the$arrowhead_length <- 7
 #' set_default_arrowhead()
 #' arrowhead()
 arrowhead <- function() {
-  the$arrow_head
+  diagram_option("arrowhead")
 }
 
 #' @rdname arrowhead
 #' @export
 #' @returns previous default arrowhead
 set_default_arrowhead <- function(m = NULL) {
-  if (is.null(m)) {
-    m <- default_arrowhead()
-  }
-  old <- the$arrow_head
-  the$arrow_head <- class_arrowhead(m)
+  old <- diagram_option("arrowhead")
+  options(ggdiagram.arrowhead = if (!is.null(m)) class_arrowhead(m))
   invisible(old)
 }
 
@@ -380,7 +376,8 @@ set_default_arrowhead <- function(m = NULL) {
 #'
 #' `arrowhead_length()` returns the size that arrows are drawn with when
 #' `arrowhead_length` is not given (as an argument or in a style), and
-#' `set_default_arrowhead_length()` changes it for the current R session.
+#' `set_default_arrowhead_length()` changes it for the current R session, by
+#' setting the option `ggdiagram.arrowhead_length` (see [ggdiagram_options]).
 #' It is 7 unless changed. Objects keep the size they were made with, so
 #' set it before making them. Smaller arrowheads fit tight curves, such as
 #' the loops of small variances, better.
@@ -405,25 +402,19 @@ set_default_arrowhead <- function(m = NULL) {
 #' # restore the previous default
 #' set_default_arrowhead_length(old)
 arrowhead_length <- function() {
-  the$arrowhead_length
+  diagram_option("arrowhead_length")
 }
 
 #' @rdname arrowhead_length
 #' @export
 set_default_arrowhead_length <- function(length = NULL) {
-  length <- length %||% 7
-  if (
-    !((is.numeric(length) || grid::is.unit(length)) &&
-      base::length(length) == 1 &&
-      !is.na(length) &&
-      (grid::is.unit(length) || length > 0))
-  ) {
+  if (!is.null(length) && !diagram_options$arrowhead_length$check(length)) {
     cli::cli_abort(
       "{.arg length} must be one positive number or a {.cls unit}, not {.obj_type_friendly {length}}."
     )
   }
-  old <- the$arrowhead_length
-  the$arrowhead_length <- length
+  old <- diagram_option("arrowhead_length")
+  options(ggdiagram.arrowhead_length = length)
   invisible(old)
 }
 
@@ -805,12 +796,15 @@ xy <- S7::new_class(
 #' crowd it. Limits set with `coord_equal(xlim = , ylim = )` are kept, and
 #' another coordinate system added to the plot replaces this one.
 #'
-#' @param font_family font family
-#' @param font_size font size in points
-#' @param point_size point size
-#' @param linewidth line width
+#' @param font_family font family. Like the font size, line width, point size,
+#'   and background color, its default can be changed with an option (see
+#'   [ggdiagram_options]). It is `"sans"` unless changed.
+#' @param font_size font size in points (11 unless changed)
+#' @param point_size point size (1.5 unless changed)
+#' @param linewidth line width (0.5 unless changed)
 #' @param rect_linewidth line width of rectangles
 #' @param theme_function A complete [ggplot2 theme][ggplot2::theme_minimal] function (e.g., [ggplot2::theme_minimal]). Defaults to [ggplot2::theme_void]
+#' @param paper background color, as in ggplot2's themes. `NULL` leaves the background of the theme, which is empty in [ggplot2::theme_void]. The labels of lines take the color of what is behind them.
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> Arguments sent to [ggplot2::theme]
 #' @returns ggplot function
 #' @export
@@ -820,21 +814,38 @@ xy <- S7::new_class(
 #'    ob_circle(label = "Circle") +
 #'    ob_rectangle(label = "Rectangle", x = 3, width = 3)
 ggdiagram <- function(
-  font_family = "sans",
-  font_size = 11,
-  linewidth = 0.5,
-  point_size = 1.5,
+  font_family = diagram_option("font_family"),
+  font_size = diagram_option("font_size"),
+  linewidth = diagram_option("linewidth"),
+  point_size = diagram_option("point_size"),
   rect_linewidth = linewidth,
   theme_function = ggplot2::theme_void,
+  paper = diagram_option("paper"),
   ...
 ) {
+  if (!is.null(paper) && !is_one_color(paper)) {
+    cli::cli_abort(
+      "{.arg paper} must be {.code NULL} or one color, not {.obj_type_friendly {paper}}."
+    )
+  }
+  # a theme that does not know `paper` (one from before ggplot2 4.0, or a
+  # wrapper) is given the background it would make
+  takes_paper <- "paper" %in% names(formals(theme_function))
   p <- ggplot2::ggplot() +
-    theme_function(
+    rlang::exec(
+      theme_function,
       base_family = font_family,
       base_size = font_size,
       base_line_size = linewidth,
-      base_rect_size = rect_linewidth
+      base_rect_size = rect_linewidth,
+      !!!(if (takes_paper && !is.null(paper)) list(paper = paper))
     ) +
+    (if (!takes_paper && !is.null(paper)) {
+      ggplot2::theme(
+        plot.background = ggplot2::element_rect(fill = paper, colour = NA),
+        geom = ggplot2::element_geom(paper = paper)
+      )
+    }) +
     coord_diagram(clip = "off") +
     ggplot2::theme(...)
 

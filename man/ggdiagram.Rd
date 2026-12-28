@@ -5,27 +5,32 @@
 \title{ggdiagram function}
 \usage{
 ggdiagram(
-  font_family = "sans",
-  font_size = 11,
-  linewidth = 0.5,
-  point_size = 1.5,
+  font_family = diagram_option("font_family"),
+  font_size = diagram_option("font_size"),
+  linewidth = diagram_option("linewidth"),
+  point_size = diagram_option("point_size"),
   rect_linewidth = linewidth,
   theme_function = ggplot2::theme_void,
+  paper = diagram_option("paper"),
   ...
 )
 }
 \arguments{
-\item{font_family}{font family}
+\item{font_family}{font family. Like the font size, line width, point size,
+and background color, its default can be changed with an option (see
+\link{ggdiagram_options}). It is \code{"sans"} unless changed.}
 
-\item{font_size}{font size in points}
+\item{font_size}{font size in points (11 unless changed)}
 
-\item{linewidth}{line width}
+\item{linewidth}{line width (0.5 unless changed)}
 
-\item{point_size}{point size}
+\item{point_size}{point size (1.5 unless changed)}
 
 \item{rect_linewidth}{line width of rectangles}
 
 \item{theme_function}{A complete \link[ggplot2:theme_minimal]{ggplot2 theme} function (e.g., \link[ggplot2:theme_minimal]{ggplot2::theme_minimal}). Defaults to \link[ggplot2:theme_void]{ggplot2::theme_void}}
+
+\item{paper}{background color, as in ggplot2's themes. \code{NULL} leaves the background of the theme, which is empty in \link[ggplot2:theme_void]{ggplot2::theme_void}. The labels of lines take the color of what is behind them.}
 
 \item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> Arguments sent to \link[ggplot2:theme]{ggplot2::theme}}
 }

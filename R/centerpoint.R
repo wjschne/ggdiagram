@@ -148,8 +148,8 @@ S7::method(ob_variance, centerpoint) <- function(
   theta = 50,
   bend = 0,
   looseness = 1,
-  arrow_head = the$arrow_head,
-  arrow_fins = the$arrow_head,
+  arrow_head = diagram_option("arrowhead"),
+  arrow_fins = diagram_option("arrowhead"),
   resect = 2,
   style = S7::class_missing,
   ...,
@@ -243,7 +243,7 @@ S7::method(ob_variance, centerpoint) <- function(
   style <- ob_style(
     color = connect_end_color(x, length(p)),
     linewidth = 0.5,
-    arrowhead_length = the$arrowhead_length
+    arrowhead_length = diagram_option("arrowhead_length")
   ) +
     style
 
@@ -457,8 +457,8 @@ S7::method(ob_covariance, list(centerpoint, centerpoint)) <- function(
   bend = 0,
   looseness = 1,
   arc_bend = NULL,
-  arrow_head = the$arrow_head,
-  arrowhead_length = the$arrowhead_length,
+  arrow_head = diagram_option("arrowhead"),
+  arrowhead_length = diagram_option("arrowhead_length"),
   resect = 2,
   style = S7::class_missing,
   ...

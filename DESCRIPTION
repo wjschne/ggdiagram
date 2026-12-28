@@ -84,6 +84,7 @@ Collate:
     'ggdiagram-package.R'
     'utils-pipe.R'
     'a_early.R'
+    'options.R'
     'helpers.R'
     'gradients.R'
     'format.R'

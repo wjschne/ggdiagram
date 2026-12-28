@@ -256,6 +256,8 @@ path_variable_roles <- function(x) {
 #'   variables with no predictors get variance arrows unless `residuals =
 #'   "none"`. Or a notation: `"ram"`, `"lisrel"`, or `"amos"`. The names,
 #'   numbers, and other details of a style are set with [residual_style()].
+#'   The option `ggdiagram.residuals` changes the default (see
+#'   [ggdiagram_options]).
 #' @param intercepts which intercepts (`~1`) are drawn: `NULL` (the default)
 #'   draws those written in the model syntax (e.g., `i ~ 1` in a growth
 #'   model), not those lavaan adds (e.g., with `meanstructure = TRUE`);
@@ -539,8 +541,8 @@ ob_path_diagram <- S7::new_class(
       layer_sep <- layer_sep %||% path_default_layer_sep
       layer_spacing <- layer_sep + path_observed_half + path_latent_half
     }
-    if (is_multilevel && missing(residuals)) {
-      residuals <- "error"
+    if (missing(residuals)) {
+      residuals <- if (is_multilevel) "error" else diagram_option("residuals")
     }
     style <- path_residual_style(residuals, call = call)
     # a short arrow is the path of an error node that is not drawn

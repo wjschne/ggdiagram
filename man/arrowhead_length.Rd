@@ -21,7 +21,8 @@ invisibly, so that it can be restored
 \description{
 \code{arrowhead_length()} returns the size that arrows are drawn with when
 \code{arrowhead_length} is not given (as an argument or in a style), and
-\code{set_default_arrowhead_length()} changes it for the current R session.
+\code{set_default_arrowhead_length()} changes it for the current R session, by
+setting the option \code{ggdiagram.arrowhead_length} (see \link{ggdiagram_options}).
 It is 7 unless changed. Objects keep the size they were made with, so
 set it before making them. Smaller arrowheads fit tight curves, such as
 the loops of small variances, better.

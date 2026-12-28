@@ -702,8 +702,17 @@ segment, arc, or Bezier curve, lists the arguments itself. A new argument of
 16 methods repeated the generic's 28 arguments twice.
 
 **CODE-5: Shared state lives in `the`**, the package environment in
-`R/a_early.R` (e.g., `the$arrow_head`), and options are named
-`ggdiagram.<name>` (e.g., `ggdiagram.gradient_space`).
+`R/a_early.R` (e.g., `the$short_arrows`).
+
+**CODE-6: Options are named `ggdiagram.<name>`, and each sets a default, which
+whatever is given in the code beats.** They are listed in
+`diagram_options` (`R/options.R`), with a default and a check of the value,
+and read with `diagram_option()`, never `getOption()`. *Checked:* the help
+page `?ggdiagram_options` lists all of them (`test-options.R`). An option that
+ggplot2's themes have too takes the name it has there (e.g., `paper`), and
+gives its value to the plot's theme. *Why:* a value given in the code must
+always win, or a script would draw differently on another computer with no way
+to prevent it.
 
 ## NEWS and versions
 

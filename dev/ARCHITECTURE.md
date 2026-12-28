@@ -54,7 +54,7 @@ by role, bottom to top.
 
 | Layer | Files | What it is |
 |---|---|---|
-| Foundations | `a_early.R`, `helpers.R`, `generics.R`, `style.R`, `colors.R`, `angles.R`, `str.R` | Abstract classes, `the`, `ggdiagram()`, `ob_style`, angles, colors, the generics, `make_geom_helper()`, fast tibble helpers |
+| Foundations | `a_early.R`, `options.R`, `helpers.R`, `generics.R`, `style.R`, `colors.R`, `angles.R`, `str.R` | Abstract classes, `the`, `ggdiagram()`, `ob_style`, angles, colors, the generics, `make_geom_helper()`, fast tibble helpers |
 | Helpers | `gradients.R`, `format.R`, `shape_helpers.R`, `lavaan.R` (all loaded right after `helpers.R`) | Arrow gradients and connector colors; formatting text and numbers; arrays, fitting, and making shapes from data; reading a lavaan model's parameters and depths |
 | Decorations | `shade.R`, `pattern.R`, `shadow.R`, `mark.R`, `wave.R` | Style values that need draw-time work (`class_shade`, `class_pattern`, `class_shadow`, `class_mark`, waves) |
 | Points, lines, labels | `points.R`, `lines.R`, `labels.R` (with `label_text.R`, `label_fit.R`, `label_draw.R`, `label_middle.R`, `label_sizes.R`, `label_coord.R`), `centerpoint.R`, `segments.R`, `paths.R`, `bezier.R`, `arcs.R`, `brace.R`, `function.R` | Things without an interior, and `ob_label`, which every shape can carry |
@@ -425,15 +425,17 @@ method or a coord finish it once the device is known. When something
 | Marks on lines | `mark_lines()`, `makeContent.ggdiagram_marked` (`mark.R`) | Reads the line's mm geometry from ggarrow's grob |
 | Wavy lines | `wave_lines()`, `makeContent.ggdiagram_wave` (`wave.R`) | Same |
 | Rounded corners | `GeomShapeDiagram` | Number → fraction of panel width |
-| Arrowhead shrinking | `the$arrowhead_length`, option `ggdiagram.shrink_arrowheads` | Arrows too short for their heads draw smaller heads |
+| Arrowhead shrinking | Options `ggdiagram.arrowhead_length` and `ggdiagram.shrink_arrowheads` | Arrows too short for their heads draw smaller heads |
 | Connectors cut to a label's box | `label_end_info()` (`connect.R`) | See Labels |
 
 ## Shared state and install-time machinery
 
-- **`the`** (`a_early.R`) holds session defaults: `the$arrow_head` and
-  `the$arrowhead_length`, changed with `set_default_arrowhead()` and
-  `set_default_arrowhead_length()`. Options are named `ggdiagram.<name>`
-  (CODE-5). `.ggd_cache` holds private caches.
+- **Options** (`options.R`) hold the defaults that users can change (CODE-6):
+  `diagram_options` lists each with its default and a check, and
+  `diagram_option()` reads one, when an object or plot is made.
+  `set_default_arrowhead()` and `set_default_arrowhead_length()` set theirs.
+- **`the`** (`a_early.R`) holds the package's own state (e.g.,
+  `the$arrow_head`, its arrowhead). `.ggd_cache` holds private caches.
 - **State that lasts for one call** is in environments too, so that functions
   deep in a call can see it:
 

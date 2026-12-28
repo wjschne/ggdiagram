@@ -65,7 +65,9 @@ path to each variable that has predictors or is an indicator, labeled
 with the residual variance just beyond it), \code{"arrow"} (a short arrow
 from the residual variance), or \code{"none"} (or \code{FALSE}). With these,
 variables with no predictors get variance arrows unless \code{residuals = "none"}. Or a notation: \code{"ram"}, \code{"lisrel"}, or \code{"amos"}. The names,
-numbers, and other details of a style are set with \code{\link[=residual_style]{residual_style()}}.}
+numbers, and other details of a style are set with \code{\link[=residual_style]{residual_style()}}.
+The option \code{ggdiagram.residuals} changes the default (see
+\link{ggdiagram_options}).}
 
 \item{intercepts}{which intercepts (\code{~1}) are drawn: \code{NULL} (the default)
 draws those written in the model syntax (e.g., \code{i ~ 1} in a growth

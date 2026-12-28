@@ -323,7 +323,7 @@ makeContent.ggdiagram_marked <- function(x) {
         gradient$stops,
         (at$position * at$total - shaft[["start"]]) /
           max(at$total - sum(shaft), 1e-6),
-        gradient$space %||% getOption("ggdiagram.gradient_space", "oklab")
+        gradient$space %||% diagram_option("gradient_space")
       )
     } else {
       fill[i]

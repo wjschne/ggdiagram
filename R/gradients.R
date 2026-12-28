@@ -142,7 +142,7 @@ geom_arrow_segment_maybe_gradient <- function(..., gradient = NULL, mark = NULL)
 #' @keywords internal
 #' @noRd
 expand_gradient <- function(colors, stops, space = NULL, n = 32L) {
-  space <- space %||% getOption("ggdiagram.gradient_space", "oklab")
+  space <- space %||% diagram_option("gradient_space")
   space <- rlang::arg_match(space, c("oklab", "oklch", "lab", "lch", "rgb"))
   if (space == "rgb" || length(colors) < 2L) {
     return(list(colours = colors, stops = stops))
@@ -222,7 +222,7 @@ path_gradient_stops <- function(
   start = 0,
   end = 0
 ) {
-  space <- space %||% getOption("ggdiagram.gradient_space", "oklab")
+  space <- space %||% diagram_option("gradient_space")
   space <- rlang::arg_match(space, c("oklab", "oklch", "lab", "lch", "rgb"))
   np <- length(x)
   if (np < 2L || length(colors) < 2L) {
@@ -568,7 +568,7 @@ shrink_short_arrows <- function(x, short) {
 makeContent.ggdiagram_arrow_check <- function(x) {
   short <- find_short_arrows(x)
   left <- short$which
-  if (length(left) > 0 && isTRUE(getOption("ggdiagram.shrink_arrowheads", TRUE))) {
+  if (length(left) > 0 && diagram_option("shrink_arrowheads")) {
     fitted <- tryCatch(
       shrink_short_arrows(x, short),
       error = function(e) list(x = x, left = left)
@@ -951,7 +951,7 @@ label_line_color <- function(label, own, color, gradient, n) {
     position <- label@position
     position[is.na(position)] <- 0.5
     position <- rep_len(if (length(position) == 0) 0.5 else position, k)
-    space <- getOption("ggdiagram.gradient_space", "oklab")
+    space <- diagram_option("gradient_space")
     for (l in which(lengths(gradient) > 1)) {
       g <- gradient[[l]]
       line_color[l] <- gradient_colours_at(
