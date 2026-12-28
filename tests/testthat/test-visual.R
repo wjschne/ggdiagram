@@ -11,10 +11,15 @@ skip_on_cran()
 
 # Plots with label boxes that are sized to their text depend on the system's
 # fonts, so they are compared only on Windows, where the snapshots are made
-# (TEST-5).
-vis <- function(title, p, text_sized = FALSE) {
+# (TEST-5). Shapes that polyclip combines can have the same outline with its
+# points listed in another order, or chosen a little differently, on a Mac, so
+# plots with `combined` shapes are not compared there.
+vis <- function(title, p, text_sized = FALSE, combined = FALSE) {
   if (text_sized) {
     skip_on_os(c("mac", "linux", "solaris"))
+  }
+  if (combined) {
+    skip_on_os("mac")
   }
   vdiffr::expect_doppelganger(title, p)
 }
@@ -235,7 +240,8 @@ test_that("waves are drawn along lines", {
         distort = c("snake", "zigzag", wave_coil(3, 5, 4)),
         label = c(NA, NA, "spring")
       ) +
-      ob_bezier(ob_point(c(0, 2.5, 5), c(-1, 1, -1)), distort = "coil")
+      ob_bezier(ob_point(c(0, 2.5, 5), c(-1, 1, -1)), distort = "coil"),
+    combined = TRUE
   )
 })
 
@@ -659,7 +665,8 @@ test_that("outlines follow objects", {
   }
   vis(
     "outline",
-    ggdiagram() + one("hull", 0) + one("contour", 7, fill = "gray90", color = "gray50")
+    ggdiagram() + one("hull", 0) + one("contour", 7, fill = "gray90", color = "gray50"),
+    combined = TRUE
   )
 })
 
