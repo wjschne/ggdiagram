@@ -58,6 +58,7 @@ ob_style(
   text.color = character(0),
   vjust = numeric(0),
   halign = numeric(0),
+  valign = numeric(0),
   text_width = numeric(0),
   center_letters = logical(0),
   ...
@@ -358,6 +359,16 @@ ob_style(
   Alignment of the lines of a label's text within its box: 0 (or
   `"left"`), 0.5 (or `"center"`), or 1 (or `"right"`). If not set, it
   follows `hjust`.
+
+- valign:
+
+  Where the text of a shape's label goes: 1 (or `"top"`), 0.5 (or
+  `"middle"`), or 0 (or `"bottom"`). The text starts just inside the top
+  (or bottom) edge of the shape, or as near to it as the shape has room
+  for text that wide (e.g., in a circle). With a `text_width` of `Inf`,
+  `halign` puts it in a corner. For labels with the `same_height`, it
+  sets where the text goes in the extra height. If not set, the text is
+  centered on the label's position. It has no effect on other labels.
 
 - text_width:
 

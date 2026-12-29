@@ -103,6 +103,7 @@
 <span>  text.color <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
 <span>  vjust <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
 <span>  halign <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
+<span>  valign <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
 <span>  text_width <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
 <span>  center_letters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/logical.html" class="external-link">logical</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
 <span>  style <span class="op">=</span> <span class="fu">S7</span><span class="fu">::</span><span class="va"><a href="https://rconsortium.github.io/S7/reference/class_missing.html" class="external-link">class_missing</a></span>,</span>
@@ -233,6 +234,10 @@
 <dd><p>Alignment of the lines of a label's text within its box: 0 (or <code>"left"</code>), 0.5 (or <code>"center"</code>), or 1 (or <code>"right"</code>). If not set, it follows <code>hjust</code>.</p></dd>
 
 
+<dt id="arg-valign">valign<a class="anchor" aria-label="anchor" href="#arg-valign"></a></dt>
+<dd><p>Where the text of a shape's label goes: 1 (or <code>"top"</code>), 0.5 (or <code>"middle"</code>), or 0 (or <code>"bottom"</code>). The text starts just inside the top (or bottom) edge of the shape, or as near to it as the shape has room for text that wide (e.g., in a circle). With a <code>text_width</code> of <code>Inf</code>, <code>halign</code> puts it in a corner. For labels with the <code>same_height</code>, it sets where the text goes in the extra height. If not set, the text is centered on the label's position. It has no effect on other labels.</p></dd>
+
+
 <dt id="arg-text-width">text_width<a class="anchor" aria-label="anchor" href="#arg-text-width"></a></dt>
 <dd><p>Width of a label's text in plot units. Longer text wraps to more lines, at spaces, and the padding is added around it. The font size does not depend on the size of the figure, so the same text takes more lines in a smaller figure. If not set (or <code>NA</code>), text is not wrapped. <code>Inf</code> makes the label of a shape as wide as the shape has room for: its box, with its padding and margin, is the widest that fits inside the outline around the label's position, at about 70% (<code>sqrt(0.5)</code>) of the shape's height there. That is the whole width of a rectangle and the square inside a circle. For a turned shape, give the label the same <code>angle</code>. A label that is not inside a closed shape (e.g., on a segment or an arc, or on its own) is not wrapped by <code>Inf</code>. Not used by text set along a curve. In a plot made with <code><a href="ggdiagram.html">ggdiagram()</a></code>, there is a warning when the plot is drawn if text with a <code>text_width</code> of <code>Inf</code> does not fit inside its shape.</p></dd>
 
@@ -332,6 +337,19 @@ read, except those marked <em>Settable.</em></p>
 <span class="r-in"><span>    label <span class="op">=</span> <span class="fu">ob_label</span><span class="op">(</span><span class="st">"Send the form to the review committee"</span>, text_width <span class="op">=</span> <span class="cn">Inf</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="op">)</span></span></span>
 <span class="r-plt img"><img src="ob_label-4.svg" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="co"># Headings that line up at the tops of their shapes</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="ggdiagram.html">ggdiagram</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="ob_rectangle.html">ob_rectangle</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>    center <span class="op">=</span> <span class="fu"><a href="ob_point.html">ob_point</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">3.5</span><span class="op">)</span>, <span class="fl">0</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    width <span class="op">=</span> <span class="fl">3</span>,</span></span>
+<span class="r-in"><span>    height <span class="op">=</span> <span class="fl">2</span>,</span></span>
+<span class="r-in"><span>    label <span class="op">=</span> <span class="fu">ob_label</span><span class="op">(</span></span></span>
+<span class="r-in"><span>      <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"**Screen**&lt;br&gt;By phone"</span>, <span class="st">"**Assess**&lt;br&gt;In two sessions, a week apart"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>      text_width <span class="op">=</span> <span class="cn">Inf</span>,</span></span>
+<span class="r-in"><span>      valign <span class="op">=</span> <span class="st">"top"</span></span></span>
+<span class="r-in"><span>    <span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-plt img"><img src="ob_label-5.svg" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="co"># Boxes with the same width</span></span></span>
 <span class="r-in"><span><span class="va">steps</span> <span class="op">&lt;-</span> <span class="fu">ob_label</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Start"</span>, <span class="st">"A much longer step"</span>, <span class="st">"Done"</span><span class="op">)</span>,</span></span>
@@ -340,7 +358,7 @@ read, except those marked <em>Settable.</em></p>
 <span class="r-in"><span>  same_width <span class="op">=</span> <span class="cn">TRUE</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="ggdiagram.html">ggdiagram</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="va">steps</span> <span class="op">+</span> <span class="fu"><a href="connect.html">connect</a></span><span class="op">(</span><span class="va">steps</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span>, <span class="va">steps</span><span class="op">[</span><span class="fl">2</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="ob_label-5.svg" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="ob_label-6.svg" alt="" width="700" height="433"></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

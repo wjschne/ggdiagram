@@ -36,6 +36,7 @@ ob_label(
   text.color = character(0),
   vjust = numeric(0),
   halign = numeric(0),
+  valign = numeric(0),
   text_width = numeric(0),
   center_letters = logical(0),
   style = S7::class_missing,
@@ -203,6 +204,16 @@ ob_label(
   `"left"`), 0.5 (or `"center"`), or 1 (or `"right"`). If not set, it
   follows `hjust`.
 
+- valign:
+
+  Where the text of a shape's label goes: 1 (or `"top"`), 0.5 (or
+  `"middle"`), or 0 (or `"bottom"`). The text starts just inside the top
+  (or bottom) edge of the shape, or as near to it as the shape has room
+  for text that wide (e.g., in a circle). With a `text_width` of `Inf`,
+  `halign` puts it in a corner. For labels with the `same_height`, it
+  sets where the text goes in the extra height. If not set, the text is
+  centered on the label's position. It has no effect on other labels.
+
 - text_width:
 
   Width of a label's text in plot units. Longer text wraps to more
@@ -323,6 +334,19 @@ ggdiagram() +
   ob_circle(
     radius = 1.5,
     label = ob_label("Send the form to the review committee", text_width = Inf)
+  )
+
+# Headings that line up at the tops of their shapes
+ggdiagram() +
+  ob_rectangle(
+    center = ob_point(c(0, 3.5), 0),
+    width = 3,
+    height = 2,
+    label = ob_label(
+      c("**Screen**<br>By phone", "**Assess**<br>In two sessions, a week apart"),
+      text_width = Inf,
+      valign = "top"
+    )
   )
 
 # Boxes with the same width

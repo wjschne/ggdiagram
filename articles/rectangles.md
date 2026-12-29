@@ -171,6 +171,55 @@ The width follows the plot, but the font size does not. If the figure is
 made smaller, the same text takes more lines, so check that it still
 fits its box.
 
+Text is in the middle of its shape unless `valign` says otherwise. With
+`valign = "top"`, the headings of a row of boxes line up, however much
+text is below them. `"bottom"` puts text at the bottom, and with
+`halign`, text that fills its shape can go in a corner. The distance
+from the edge is the label’s `label.padding`.
+
+``` r
+
+at_edge <- redefault(
+  ob_label,
+  text_width = Inf,
+  fill = NA,
+  label.padding = margin(6, 6, 6, 6)
+)
+card <- redefault(ob_rectangle, width = 3.2, height = 2.2)
+
+ggdiagram(font_family = my_font, font_size = 14) +
+  card(
+    ob_point(c(0, 3.6, 7.2), 0),
+    label = at_edge(
+      c(
+        "**Screen**<br>By phone",
+        "**Assess**<br>Two sessions, a week apart",
+        "**Assign**<br>At random, by someone who has not seen the scores"
+      ),
+      valign = "top"
+    )
+  ) +
+  card(
+    ob_point(0, -2.7),
+    label = at_edge("*N* = 120", valign = "bottom", halign = "right")
+  ) +
+  card(ob_point(3.6, -2.7), label = at_edge("Notes", valign = "bottom")) +
+  ob_circle(
+    ob_point(7.2, -2.7),
+    radius = 1.1,
+    label = at_edge("Start", valign = "top")
+  )
+```
+
+![Above, three boxes with the headings Screen, Assess, and Assign, all
+at the same height, with one to three lines of text below each. Below, a
+box with N = 120 in its bottom right corner, a box with the word Notes
+at its bottom, and a circle with the word Start at its
+top.](rectangles_files/figure-html/fig-valign-1.png)
+
+Figure 5: Text at the top of its boxes (above), and in a corner, at the
+bottom, and at the top of a circle (below)
+
 When the box should follow its text instead, use a filled
 [`ob_label()`](https://wjschne.github.io/ggdiagram/reference/ob_label.md)
 without a rectangle. With `same_width = TRUE`, the boxes of its labels
@@ -196,7 +245,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 Review by the committee, and Done, joined from top to bottom by
 arrows.](rectangles_files/figure-html/fig-samewidth-1.png)
 
-Figure 5: Labels with boxes of the same width
+Figure 6: Labels with boxes of the same width
 
 ## Points and sides
 
@@ -235,7 +284,7 @@ north, northeast, east, southeast, south, southwest, west, and
 northwest, and a red point on its top edge at 60 degrees from the
 center.](rectangles_files/figure-html/fig-points-1.png)
 
-Figure 6: The named points of a rectangle, and the point at 60°
+Figure 7: The named points of a rectangle, and the point at 60°
 
 `@side` holds the four sides as
 [segments](https://wjschne.github.io/ggdiagram/articles/segments.md):
@@ -257,7 +306,7 @@ bp +
 ![The rectangle with its top side drawn as a thick red
 segment.](rectangles_files/figure-html/fig-side-1.png)
 
-Figure 7: The north side of a rectangle
+Figure 8: The north side of a rectangle
 
 ## Boxes divided into parts
 
@@ -292,7 +341,7 @@ arrow from Dog up to Animal. Each box has a shaded heading with the name
 of the class, a part that lists its fields, and a part that lists its
 methods.](rectangles_files/figure-html/fig-parts-1.png)
 
-Figure 8: A class diagram made of boxes with three parts
+Figure 9: A class diagram made of boxes with three parts
 
 Each row is as tall as its lines of text. Only lines broken with `<br>`
 are counted, so give the box a `height` when longer text wraps by
@@ -345,7 +394,7 @@ name and type of a column. An arrow runs from the animal row of visits
 to the animal row of
 animals.](rectangles_files/figure-html/fig-parts-table-1.png)
 
-Figure 9: Two tables, with an arrow from a row of one to a row of the
+Figure 10: Two tables, with an arrow from a row of one to a row of the
 other
 
 ## Rounded corners and rotation
@@ -376,7 +425,7 @@ bp +
 and one tilted up 30 degrees below
 it.](rectangles_files/figure-html/fig-round-1.png)
 
-Figure 10: A rectangle with rounded corners, and the same rectangle
+Figure 11: A rectangle with rounded corners, and the same rectangle
 turned 30°
 
 To round some corners and not others, name them. A side stands for both
@@ -397,7 +446,7 @@ corners, the second at its upper left and lower right corners, and the
 third on its whole right side, which is a half
 circle.](rectangles_files/figure-html/fig-corners-1.png)
 
-Figure 11: Rectangles with a radius for each corner
+Figure 12: Rectangles with a radius for each corner
 
 Angles can differ from one rectangle to the next. Here 72 thin
 rectangles, each turned to point away from the center, make a starburst:
@@ -423,7 +472,7 @@ ggdiagram() +
 from red through gold to blue around the
 circle.](rectangles_files/figure-html/fig-starburst-1.png)
 
-Figure 12: Many rectangles, each turned to its own angle
+Figure 13: Many rectangles, each turned to its own angle
 
 ## Fitting a rectangle around other shapes
 
@@ -451,7 +500,7 @@ bp +
 rounded corners, with the label Stage 1 just above the
 rectangle.](rectangles_files/figure-html/fig-fit-1.png)
 
-Figure 13: A labeled frame around a circle, a square, and a segment
+Figure 14: A labeled frame around a circle, a square, and a segment
 
 ## Placing and connecting rectangles
 
@@ -488,7 +537,7 @@ to its right; below Check is a box labeled Done with an arrow down to
 it, and an elbow arrow runs from the bottom of Start down and across to
 the left side of Done.](rectangles_files/figure-html/fig-connect-1.png)
 
-Figure 14: Boxes placed beside one another and connected, with an elbow
+Figure 15: Boxes placed beside one another and connected, with an elbow
 connector from the side of one to the top of another
 
 See the [Getting
@@ -535,7 +584,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 labeled Records in the middle, which has an arrow to a box labeled
 Report at the right.](rectangles_files/figure-html/fig-cylinder-1.png)
 
-Figure 15: A cylinder for stored data, connected to boxes
+Figure 16: A cylinder for stored data, connected to boxes
 
 ## Callouts
 
@@ -583,7 +632,7 @@ cream note above the first box reads Week 1 and points down to its top
 edge, and a blue ellipse above the second reads Week 12 and points down
 to its top edge.](rectangles_files/figure-html/fig-callout-1.png)
 
-Figure 16: Callouts pointing at the edges of two shapes
+Figure 17: Callouts pointing at the edges of two shapes
 
 Because `pointer` is a point of the diagram,
 [`place()`](https://wjschne.github.io/ggdiagram/reference/place.md)
@@ -637,7 +686,7 @@ Internet to a box labeled Server. Above the client, a cream cloud
 reading Is it up? trails three small bubbles down to the client
 box.](rectangles_files/figure-html/fig-cloud-1.png)
 
-Figure 17: A cloud between two boxes, and a cloud callout
+Figure 18: A cloud between two boxes, and a cloud callout
 
 A cloud’s edge follows its puffs, so connectors and
 [`intersection()`](https://wjschne.github.io/ggdiagram/reference/intersection.md)

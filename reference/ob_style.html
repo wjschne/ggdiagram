@@ -125,6 +125,7 @@
 <span>  text.color <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
 <span>  vjust <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
 <span>  halign <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
+<span>  valign <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
 <span>  text_width <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
 <span>  center_letters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/logical.html" class="external-link">logical</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>,</span>
 <span>  <span class="va">...</span></span>
@@ -341,6 +342,10 @@
 
 <dt id="arg-halign">halign<a class="anchor" aria-label="anchor" href="#arg-halign"></a></dt>
 <dd><p>Alignment of the lines of a label's text within its box: 0 (or <code>"left"</code>), 0.5 (or <code>"center"</code>), or 1 (or <code>"right"</code>). If not set, it follows <code>hjust</code>.</p></dd>
+
+
+<dt id="arg-valign">valign<a class="anchor" aria-label="anchor" href="#arg-valign"></a></dt>
+<dd><p>Where the text of a shape's label goes: 1 (or <code>"top"</code>), 0.5 (or <code>"middle"</code>), or 0 (or <code>"bottom"</code>). The text starts just inside the top (or bottom) edge of the shape, or as near to it as the shape has room for text that wide (e.g., in a circle). With a <code>text_width</code> of <code>Inf</code>, <code>halign</code> puts it in a corner. For labels with the <code>same_height</code>, it sets where the text goes in the extra height. If not set, the text is centered on the label's position. It has no effect on other labels.</p></dd>
 
 
 <dt id="arg-text-width">text_width<a class="anchor" aria-label="anchor" href="#arg-text-width"></a></dt>

@@ -321,6 +321,15 @@
   there is a warning when the plot is drawn. Labels that use neither are
   drawn as before.
 - [`ob_label()`](https://wjschne.github.io/ggdiagram/reference/ob_label.md)
+  and
+  [`ob_style()`](https://wjschne.github.io/ggdiagram/reference/ob_style.md)
+  gain `valign` (`"top"`, `"middle"`, `"bottom"`, or a number from 0 to
+  1), which puts the text of a shape’s label at the top or bottom of the
+  shape, so that headings line up across a row of boxes. With
+  `text_width = Inf` and `halign`, text can go in a corner. In round
+  shapes, it goes as near to the edge as it fits. In boxes with the
+  `same_height`, it sets where the text goes in the extra height.
+- [`ob_label()`](https://wjschne.github.io/ggdiagram/reference/ob_label.md)
   gains `same_width` and `same_height`: the boxes of its labels are all
   as wide (or as tall) as the largest, so that a column of boxes lines
   up ([\#4](https://github.com/wjschne/ggdiagram/issues/4)). For
