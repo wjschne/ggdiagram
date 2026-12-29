@@ -636,6 +636,7 @@ read_heads <- function(grob) {
     return(purrr::list_flatten(purrr::map(unname(as.list(parts)), read_heads)))
   }
   mm <- \(u) if (grid::is.unit(u)) grid::convertWidth(u, "mm", valueOnly = TRUE) else as.numeric(u)
+  grob <- fit_heads_to_legs(grob)
   short <- find_short_arrows(grob)$which
   n_points <- vctrs::field(grob$id_rle, "length")
   line <- cbind(

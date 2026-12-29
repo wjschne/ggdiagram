@@ -29,7 +29,9 @@ the loops of small variances, better.
 }
 \details{
 Arrows too short for their arrowheads are drawn with smaller arrowheads
-and fins, so that they are not left out. Only those arrows change, and
+and fins, so that they are not left out. So are arrows with corners (e.g.,
+\code{connect(route = "vhv")}) whose last leg is shorter than the arrowhead,
+so that the head stays on that leg. Only those arrows change, and
 how much depends on the size of the figure. Arrows that still do not fit
 (e.g., because \code{resect} leaves no room) are left out with a warning. To
 leave short arrows out instead of shrinking their heads, set

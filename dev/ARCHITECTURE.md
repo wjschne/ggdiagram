@@ -438,7 +438,7 @@ method or a coord finish it once the device is known. When something
 | Marks on lines | `mark_lines()`, `makeContent.ggdiagram_marked` (`mark.R`) | Reads the line's mm geometry from ggarrow's grob |
 | Wavy lines | `wave_lines()`, `makeContent.ggdiagram_wave` (`wave.R`) | Same |
 | Rounded corners | `GeomShapeDiagram` | Number → fraction of panel width |
-| Arrowhead shrinking | Options `ggdiagram.arrowhead_length` and `ggdiagram.shrink_arrowheads` | Arrows too short for their heads draw smaller heads |
+| Arrowhead shrinking | Options `ggdiagram.arrowhead_length` and `ggdiagram.shrink_arrowheads` | Arrows too short for their heads draw smaller heads (`shrink_short_arrows()`), and so do elbow connectors whose last leg is (`fit_heads_to_legs()`; both in `gradients.R`). Code that measures a drawn arrow calls both |
 | Connectors cut to a label's box | `label_end_info()` (`connect.R`) | See Labels |
 
 ## Shared state and install-time machinery

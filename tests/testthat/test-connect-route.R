@@ -169,3 +169,60 @@ test_that("vertex_radius gives clear errors", {
   expect_error(connect(a, b, route = "hv", vertex_radius = -1), "non-negative")
   expect_error(connect(a, b, route = "hv", vertex_radius = grid::unit(2, "mm")), "plot units")
 })
+
+test_that("the last leg of a line runs from its last corner", {
+  # a corner 3 from the end, and repeated points
+  expect_equal(last_leg(c(0, 0, 5, 5, 5), c(9, 3, 3, 3, 0)), 3)
+  expect_equal(last_leg(c(0, 4, 4, 4), c(0, 0, 1, 2)), 2)
+  # straight lines and curves have no corners
+  expect_equal(last_leg(c(0, 1, 2), c(0, 0, 0)), Inf)
+  t <- seq(0, pi, length.out = 30)
+  expect_equal(last_leg(cos(t), sin(t)), Inf)
+  expect_equal(last_leg(c(0, 0), c(0, 0)), Inf)
+})
+
+test_that("arrowheads stay on the last leg of elbow connectors", {
+  skip_on_cran()
+  # `leg` is how far down the last leg runs, in a figure of 4 by 4 inches
+  # with one unit to the inch
+  heads <- function(leg, ...) {
+    line <- ob_path(
+      ob_point(c(-1, -1, 1, 1), c(1, 0, 0, -leg)),
+      arrow_head = arrowhead(),
+      arrowhead_length = 7,
+      linewidth = 0.5,
+      ...
+    )
+    p <- ggdiagram() +
+      line +
+      ggplot2::coord_equal(xlim = c(-2, 2), ylim = c(-2, 2), expand = FALSE)
+    panel <- read_diagram(p, 4, 4)[[1]]
+    # the tip is at the end of the line
+    end <- utils::tail(panel$arrows[[1]], 1)
+    purrr::map(panel$heads, \(h) c(h, list(end = end)))
+  }
+  size <- \(h) c(diff(range(h$xy[, 1])), diff(range(h$xy[, 2])))
+  # how far the tip is from the middle of the head, 0 if it points down
+  tilt <- \(h) {
+    abs(h$end[1] - mean(range(h$xy[, 1])))
+  }
+  long <- size(heads(1)[[1]])
+  # a leg with room leaves the head as it is
+  expect_equal(size(heads(0.5)[[1]]), long, tolerance = 1e-6)
+  # the head still points down, with the same shape, and fits on the leg
+  short <- size(heads(0.1)[[1]])
+  expect_lt(tilt(heads(0.05)[[1]]), 0.01)
+  expect_lt(short[2], 0.1 * 25.4)
+  expect_equal(short[1] / short[2], long[1] / long[2], tolerance = 1e-3)
+  # `resect` takes some of the leg
+  expect_lt(size(heads(0.1, resect_head = 1)[[1]])[2], short[2])
+  # fins are fitted to the first leg, apart from the head
+  both <- heads(0.1, arrow_fins = arrowhead())
+  expect_length(both, 2)
+  expect_equal(size(both[[1]]), short, tolerance = 1e-6)
+  expect_equal(size(both[[2]]), long, tolerance = 1e-6)
+  # the option for short arrows turns it off
+  withr::with_options(list(ggdiagram.shrink_arrowheads = FALSE), {
+    expect_gt(tilt(heads(0.05)[[1]]), 0.3)
+  })
+})

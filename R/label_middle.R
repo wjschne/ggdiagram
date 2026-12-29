@@ -219,6 +219,7 @@ label_middle_seen <- function(x) {
   }
   tryCatch(
     {
+      x <- fit_heads_to_legs(x)
       short <- find_short_arrows(x)
       if (length(short$which) > 0) {
         # it is drawn with a smaller head, or not at all

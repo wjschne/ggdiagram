@@ -556,16 +556,144 @@ shrink_short_arrows <- function(x, short) {
   list(x = x, left = left)
 }
 
+#' How long an arrow ornament is, from its tip to the back of its barbs
+#'
+#' The shaft ends where the ornament is notched (ornament_setback()), and the
+#' barbs of a swept-back head reach farther back than that.
+#' @inheritParams ornament_setback
+#' @returns length in mm
+#' @keywords internal
+#' @noRd
+ornament_extent <- function(ornament, length, width, resect, i = 1L) {
+  setback <- ornament_setback(ornament, length, width, resect, i)
+  if (is.list(ornament) && !is.matrix(ornament)) {
+    ornament <- ornament[[min(i, length(ornament))]]
+  }
+  if (!is.matrix(ornament)) {
+    return(setback)
+  }
+  scale <- length[min(i, length(length))] * (attr(ornament, "length") %||% 1)
+  max(setback, scale * (max(ornament[, 1]) - min(ornament[, 1])))
+}
+
+#' How long the last leg of a line is
+#'
+#' @param x,y the points of one line, in mm
+#' @param sharp the least turn (in degrees) that is a corner. The points of a
+#'   curve, or of a rounded corner, turn less than this at each point.
+#' @returns the distance from the last corner to the end, in mm, or `Inf` if
+#'   the line has no corners
+#' @keywords internal
+#' @noRd
+last_leg <- function(x, y, sharp = 30) {
+  dx <- diff(x)
+  dy <- diff(y)
+  keep <- which(sqrt(dx^2 + dy^2) > 1e-8)
+  if (length(keep) < 2L) {
+    return(Inf)
+  }
+  dx <- dx[keep]
+  dy <- dy[keep]
+  n <- length(dx)
+  turn <- atan2(
+    dx[-n] * dy[-1] - dy[-n] * dx[-1],
+    dx[-n] * dx[-1] + dy[-n] * dy[-1]
+  )
+  corner <- which(abs(turn) * 180 / pi >= sharp)
+  if (length(corner) == 0L) {
+    return(Inf)
+  }
+  leg <- seq(max(corner) + 1L, n)
+  sum(sqrt(dx[leg]^2 + dy[leg]^2))
+}
+
+#' Make arrowheads and fins smaller to fit the legs they are on
+#'
+#' ggarrow cuts a line back from its end in a straight line, and turns the
+#' head toward the cut. A head longer than the last leg of an elbow connector
+#' is then turned toward the leg before, which is drawn thinner and thinner up
+#' to it. So that the head stays on its own leg, it is made just small enough
+#' that its barbs clear the corner by the width of the line. Fins are fitted
+#' to the first leg in the same way. Curves have no legs, and are left alone,
+#' as are heads for which `resect` leaves no room.
+#' @param x an `arrow_path` grob, in the viewport it is drawn in
+#' @returns `x`, with other `length_head` and `length_fins` if needed
+#' @keywords internal
+#' @noRd
+fit_heads_to_legs <- function(x) {
+  if (
+    !diagram_option("shrink_arrowheads") ||
+      isTRUE(any(x$force_arrow)) ||
+      (is.null(x$arrow_head) && is.null(x$arrow_fins)) ||
+      # a wave leaves room for its heads
+      !is.null(x$ggdiagram_wave)
+  ) {
+    return(x)
+  }
+  tryCatch(
+    {
+      len <- vctrs::field(x$id_rle, "length")
+      if (all(len < 3L)) {
+        return(x)
+      }
+      n <- length(len)
+      last <- cumsum(len)
+      first <- last - len + 1L
+      px <- grid::convertX(x$x, "mm", valueOnly = TRUE)
+      py <- grid::convertY(x$y, "mm", valueOnly = TRUE)
+      mm <- \(u) if (grid::is.unit(u)) grid::convertWidth(u, "mm", valueOnly = TRUE) else as.numeric(u)
+      pick <- \(v, i) if (length(v) == 0L) 0 else v[min(i, length(v))]
+      width <- mm(x$shaft_width)
+      justify <- x$justify %||% 0
+      for (end in c("head", "fins")) {
+        ornament <- x[[paste0("arrow_", end)]]
+        size <- mm(x[[paste0("length_", end)]])
+        if (is.null(ornament) || length(size) == 0L) {
+          next
+        }
+        size <- rep_len(size, n)
+        resect <- mm(x$resect[[end]])
+        fitted <- size
+        for (i in which(len >= 3L)) {
+          j <- first[i]:last[i]
+          if (end == "fins") {
+            j <- rev(j)
+          }
+          leg <- last_leg(px[j], py[j])
+          if (!is.finite(leg)) {
+            next
+          }
+          w <- pick(width, j[length(j)])
+          needs <- ornament_extent(ornament, size, w, pick(resect, i), i) *
+            (1 - pick(justify, i))
+          # half the width of the leg before, and a line's width to spare
+          room <- leg - pick(resect, i) - 1.5 * w
+          if (room > 0 && needs > room) {
+            fitted[i] <- size[i] * room / needs
+          }
+        }
+        if (any(fitted != size)) {
+          x[[paste0("length_", end)]] <- grid::unit(fitted, "mm")
+        }
+      }
+      x
+    },
+    error = function(e) x
+  )
+}
+
 #' Fit arrowheads to short arrows, and warn about arrows that still cannot
 #' be drawn, then let ggarrow draw them
 #'
-#' Arrowheads are made smaller to fit short arrows unless
+#' Arrowheads are made smaller to fit short arrows, and the last legs of elbow
+#' connectors (fit_heads_to_legs()), unless
 #' `options(ggdiagram.shrink_arrowheads = FALSE)`.
 #' @param x an `arrow_path` grob marked by check_short_arrows()
 #' @keywords internal
 #' @noRd
 #' @exportS3Method grid::makeContent
 makeContent.ggdiagram_arrow_check <- function(x) {
+  x <- fit_heads_to_legs(x)
   short <- find_short_arrows(x)
   left <- short$which
   if (length(left) > 0 && diagram_option("shrink_arrowheads")) {

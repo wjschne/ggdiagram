@@ -65,6 +65,7 @@
 
 ## Bug fixes
 
+* Arrows with corners (e.g., `connect(route = "vhv")`) are drawn well if their last leg is shorter than their arrowhead: the head is made small enough to stay on that leg. Before, the head was turned toward the leg before it, which thinned to nothing. Fins are fitted to the first leg in the same way. `options(ggdiagram.shrink_arrowheads = FALSE)` turns this off, as for other short arrows.
 * In `ob_path_diagram()`, growth factors are in order of the power of time (intercept, slope, acceleration), and waves are in order. Before, their places depended on the sizes of the loadings, so the acceleration could be between the intercept and slope, and waves could be out of order.
 * In `ob_path_diagram()`, observed variables in the same row as latent variables (e.g., an observed mediator between them) have room for the path to a neighbor, and its label. Before, there was little.
 * In `ob_path_diagram()`, names of variables that are too wide for their nodes (e.g., `parental_education`) are broken into lines as equal in width as they can be, at spaces, after underscores and other punctuation, and before capitals. An underscore where a line ends is left out. Before, they ran over their neighbors.
