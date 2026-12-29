@@ -430,6 +430,169 @@ ggdiagram(font_family = my_font, font_size = 14) +
 
 Because `boxes` has an `id` for each box, `boxes[edges$from]` and `boxes[edges$to]` pick out the ends of every connection at once, and `route = "vhv"` makes the elbows where the groups split.
 
+## A study selection chart
+
+Systematic reviews report how many records were found, screened, and left out at each step, in a chart that the PRISMA guidelines describe. As in the participant flow diagram, the counts should come from the data. Here the data are simulated: one row per record, with the source it came from and the reason it was left out, if it was.
+
+```{r}
+#| label: selection-data
+set.seed(2026)
+records <- tibble(
+  source = sample(
+    c("PsycINFO", "ERIC", "Other sources"),
+    size = 1200,
+    replace = TRUE,
+    prob = c(0.55, 0.35, 0.10)
+  ),
+  # why each record was left out, or that it was not
+  outcome = sample(
+    c(
+      "Duplicate",
+      "Other topic",
+      "Not retrieved",
+      "No comparison group",
+      "Outcome not measured",
+      "No usable statistics",
+      "Included"
+    ),
+    size = 1200,
+    replace = TRUE,
+    prob = c(0.30, 0.52, 0.02, 0.05, 0.04, 0.03, 0.04)
+  )
+)
+
+# the steps, and what was left out at each
+steps <- list(
+  `Records identified` = "Duplicate",
+  `Records screened` = "Other topic",
+  `Reports sought` = "Not retrieved",
+  `Reports assessed` = c(
+    "No comparison group",
+    "Outcome not measured",
+    "No usable statistics"
+  ),
+  `Studies included` = character(0)
+)
+
+n_text <- \(text, n) {
+  paste0(text, " (*n* = ", format(n, big.mark = ",", trim = TRUE), ")")
+}
+
+# a heading, with a line for each kind of record below it
+n_list <- \(text, x) {
+  n <- sort(table(x), decreasing = TRUE)
+  paste(
+    c(n_text(text, length(x)), 
+      n_text(paste("&bull;", names(n)), n)),
+    collapse = "<br>"
+  )
+}
+
+out <- lapply(steps, \(s) records$outcome[records$outcome %in% s])
+n_out <- lengths(out)
+n_in <- nrow(records) - cumsum(c(0, head(n_out, -1)))
+
+kept <- n_text(names(steps), n_in)
+kept[1] <- n_list(names(steps)[1], records$source)
+left_out <- c(
+  n_text("Duplicates removed", n_out[1]),
+  n_text("Records excluded", n_out[2]),
+  n_text("Reports not retrieved", n_out[3]),
+  n_list("Reports excluded", out[[4]])
+)
+```
+
+The boxes are labels with a border, so each is as tall as its text needs. With `same_width = TRUE`, the boxes of a column are as wide as the widest of them. Connectors end at the edges of the boxes.
+
+```{r}
+#| label: fig-selection
+#| fig-cap: A study selection chart whose counts are computed from (simulated) data
+#| fig-alt: Five boxes from top to bottom, from Records identified to Studies included, each with its count and an arrow to the next. An arrow from each of the first four leads to a box on the right with the number left out, and the last of these lists three reasons. Bands on the left mark the phases Identification, Screening, and Included.
+#| fig-width: 8
+#| fig-height: 7
+y <- c(0, -2, -3.5, -5, -6.8)
+box <- redefault(
+  ob_label,
+  halign = 0,
+  same_width = TRUE,
+  fill = "white",
+  label.color = "gray30",
+  label.padding = margin(6, 8, 6, 8)
+)
+main <- box(kept, center = ob_point(0, y))
+side <- box(left_out, center = ob_point(5, y[1:4]))
+
+phases <- ob_rectangle(
+  center = ob_point(-2.9, c(0, -3.5, -6.8)),
+  width = 0.5,
+  height = c(1.5, 4.5, 1.3),
+  fill = "#2B748E",
+  color = NA,
+  label = ob_label(
+    c("Identification", "Screening", "Included"),
+    angle = 90,
+    color = "white",
+    fill = NA
+  )
+)
+
+ggdiagram(font_family = my_font, font_size = 14) +
+  phases +
+  main +
+  side +
+  connect(main[1:4], main[2:5], resect = 1) +
+  connect(main[1:4], side, resect = 1)
+```
+
+In that chart, a box for 850 records is as large as a box for 55. When the question is where most of the records were lost, draw the same counts to scale:
+
+```{r}
+#| label: fig-selection-scale
+#| fig-cap: The same counts, drawn to scale
+#| fig-alt: Five horizontal bars from top to bottom, for 1,200, 850, 222, 194, and 55 records, joined by pale wedges that narrow from each bar to the next. The largest loss, 628 records on other topics, is at the second step.
+#| fig-width: 8
+#| fig-height: 4.5
+# plot units per record
+per_record <- 8 / max(n_in)
+bar_y <- -1.6 * seq_along(n_in)
+bars <- ob_rectangle(
+  center = ob_point(n_in * per_record / 2, bar_y),
+  width = n_in * per_record,
+  height = 0.7,
+  fill = "#A41E35",
+  color = NA
+)
+# what is lost from each bar to the next
+wedges <- map_ob(1:4, \(i) {
+  ob_polygon(
+    ob_point(
+      x = c(0, n_in[i], n_in[i + 1], 0) * per_record,
+      y = rep(bar_y[c(i, i + 1)] + c(-0.35, 0.35), each = 2)
+    ),
+    fill = "#EBCBD0",
+    color = NA
+  )
+})
+plain <- redefault(ob_label, fill = NA, hjust = 0)
+ggdiagram(font_family = my_font, font_size = 14) +
+  wedges +
+  bars +
+  plain(names(steps), center = ob_point(-0.2, bar_y), hjust = 1) +
+  plain(
+    format(n_in, big.mark = ",", trim = TRUE),
+    center = ob_point(n_in * per_record + 0.1, bar_y)
+  ) +
+  plain(
+    paste0("\u2212", n_out[1:4], c(
+      " duplicates", " on other topics", " not retrieved",
+      " that could not be used"
+    )),
+    center = ob_point(n_in[1:4] * per_record + 0.1, bar_y[1:4] - 0.8),
+    color = "gray35",
+    size = 12
+  )
+```
+
 ## A correlation matrix drawn as ellipses
 
 A correlation can be drawn as an ellipse that narrows as the correlation grows, tilted up for positive correlations and down for negative ones. Every property of the ellipses (position, width, tilt, and color) is computed from the correlation matrix, after it is reshaped into one row per pair of variables.
