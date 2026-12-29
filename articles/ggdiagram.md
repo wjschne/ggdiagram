@@ -234,7 +234,7 @@ Figure 5: Asking for midpoints, points on edges, and intersections.
 Labels are written in markdown and HTML (rendered by
 [ggtext](https://wilkelab.org/ggtext/)), so `<br>` breaks a line,
 `*italic*` makes italic, and `x~1~` and `x^2^` make subscripts and
-superscripts.
+superscripts. Backticks make code, and `~~old~~` is struck out.
 
 ## Style it
 
