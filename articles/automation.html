@@ -592,11 +592,180 @@ Figure 12: A participant flow diagram whose counts are computed from (simulated
 </div>
 </div>
 <p>Because <code>boxes</code> has an <code>id</code> for each box, <code>boxes[edges$from]</code> and <code>boxes[edges$to]</code> pick out the ends of every connection at once, and <code>route = "vhv"</code> makes the elbows where the groups split.</p>
+</section><section class="level2"><h3 id="a-study-selection-chart">A study selection chart<a class="anchor" aria-label="anchor" href="#a-study-selection-chart"></a>
+</h3>
+<p>Systematic reviews report how many records were found, screened, and left out at each step, in a chart that the PRISMA guidelines describe. As in the participant flow diagram, the counts should come from the data. Here the data are simulated: one row per record, with the source it came from and the reason it was left out, if it was.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2026</span><span class="op">)</span></span>
+<span><span class="va">records</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
+<span>  source <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"PsycINFO"</span>, <span class="st">"ERIC"</span>, <span class="st">"Other sources"</span><span class="op">)</span>,</span>
+<span>    size <span class="op">=</span> <span class="fl">1200</span>,</span>
+<span>    replace <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>    prob <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.55</span>, <span class="fl">0.35</span>, <span class="fl">0.10</span><span class="op">)</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  <span class="co"># why each record was left out, or that it was not</span></span>
+<span>  outcome <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>      <span class="st">"Duplicate"</span>,</span>
+<span>      <span class="st">"Other topic"</span>,</span>
+<span>      <span class="st">"Not retrieved"</span>,</span>
+<span>      <span class="st">"No comparison group"</span>,</span>
+<span>      <span class="st">"Outcome not measured"</span>,</span>
+<span>      <span class="st">"No usable statistics"</span>,</span>
+<span>      <span class="st">"Included"</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    size <span class="op">=</span> <span class="fl">1200</span>,</span>
+<span>    replace <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>    prob <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.30</span>, <span class="fl">0.52</span>, <span class="fl">0.02</span>, <span class="fl">0.05</span>, <span class="fl">0.04</span>, <span class="fl">0.03</span>, <span class="fl">0.04</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># the steps, and what was left out at each</span></span>
+<span><span class="va">steps</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>  `Records identified` <span class="op">=</span> <span class="st">"Duplicate"</span>,</span>
+<span>  `Records screened` <span class="op">=</span> <span class="st">"Other topic"</span>,</span>
+<span>  `Reports sought` <span class="op">=</span> <span class="st">"Not retrieved"</span>,</span>
+<span>  `Reports assessed` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    <span class="st">"No comparison group"</span>,</span>
+<span>    <span class="st">"Outcome not measured"</span>,</span>
+<span>    <span class="st">"No usable statistics"</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  `Studies included` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">n_text</span> <span class="op">&lt;-</span> \<span class="op">(</span><span class="va">text</span>, <span class="va">n</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">text</span>, <span class="st">" (*n* = "</span>, <span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">n</span>, big.mark <span class="op">=</span> <span class="st">","</span>, trim <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, <span class="st">")"</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="co"># a heading, with a line for each kind of record below it</span></span>
+<span><span class="va">n_list</span> <span class="op">&lt;-</span> \<span class="op">(</span><span class="va">text</span>, <span class="va">x</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">n</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, decreasing <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu">n_text</span><span class="op">(</span><span class="va">text</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span>, </span>
+<span>      <span class="fu">n_text</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"&amp;bull;"</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span><span class="op">)</span>, <span class="va">n</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    collapse <span class="op">=</span> <span class="st">"&lt;br&gt;"</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">steps</span>, \<span class="op">(</span><span class="va">s</span><span class="op">)</span> <span class="va">records</span><span class="op">$</span><span class="va">outcome</span><span class="op">[</span><span class="va">records</span><span class="op">$</span><span class="va">outcome</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">s</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">n_out</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lengths.html" class="external-link">lengths</a></span><span class="op">(</span><span class="va">out</span><span class="op">)</span></span>
+<span><span class="va">n_in</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">records</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/cumsum.html" class="external-link">cumsum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">n_out</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">kept</span> <span class="op">&lt;-</span> <span class="fu">n_text</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">steps</span><span class="op">)</span>, <span class="va">n_in</span><span class="op">)</span></span>
+<span><span class="va">kept</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu">n_list</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">steps</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="va">records</span><span class="op">$</span><span class="va">source</span><span class="op">)</span></span>
+<span><span class="va">left_out</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  <span class="fu">n_text</span><span class="op">(</span><span class="st">"Duplicates removed"</span>, <span class="va">n_out</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>  <span class="fu">n_text</span><span class="op">(</span><span class="st">"Records excluded"</span>, <span class="va">n_out</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>  <span class="fu">n_text</span><span class="op">(</span><span class="st">"Reports not retrieved"</span>, <span class="va">n_out</span><span class="op">[</span><span class="fl">3</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>  <span class="fu">n_list</span><span class="op">(</span><span class="st">"Reports excluded"</span>, <span class="va">out</span><span class="op">[[</span><span class="fl">4</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+</div>
+<p>The boxes are labels with a border, so each is as tall as its text needs. With <code>same_width = TRUE</code>, the boxes of a column are as wide as the widest of them. Connectors end at the edges of the boxes.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="op">-</span><span class="fl">2</span>, <span class="op">-</span><span class="fl">3.5</span>, <span class="op">-</span><span class="fl">5</span>, <span class="op">-</span><span class="fl">6.8</span><span class="op">)</span></span>
+<span><span class="va">box</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/redefault.html">redefault</a></span><span class="op">(</span></span>
+<span>  <span class="va">ob_label</span>,</span>
+<span>  halign <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  same_width <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  fill <span class="op">=</span> <span class="st">"white"</span>,</span>
+<span>  label.color <span class="op">=</span> <span class="st">"gray30"</span>,</span>
+<span>  label.padding <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">margin</a></span><span class="op">(</span><span class="fl">6</span>, <span class="fl">8</span>, <span class="fl">6</span>, <span class="fl">8</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">main</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/box.html" class="external-link">box</a></span><span class="op">(</span><span class="va">kept</span>, center <span class="op">=</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">y</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">side</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/box.html" class="external-link">box</a></span><span class="op">(</span><span class="va">left_out</span>, center <span class="op">=</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">5</span>, <span class="va">y</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">phases</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_rectangle.html">ob_rectangle</a></span><span class="op">(</span></span>
+<span>  center <span class="op">=</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="op">-</span><span class="fl">2.9</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="op">-</span><span class="fl">3.5</span>, <span class="op">-</span><span class="fl">6.8</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  width <span class="op">=</span> <span class="fl">0.5</span>,</span>
+<span>  height <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.5</span>, <span class="fl">4.5</span>, <span class="fl">1.3</span><span class="op">)</span>,</span>
+<span>  fill <span class="op">=</span> <span class="st">"#2B748E"</span>,</span>
+<span>  color <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  label <span class="op">=</span> <span class="fu"><a href="../reference/ob_label.html">ob_label</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Identification"</span>, <span class="st">"Screening"</span>, <span class="st">"Included"</span><span class="op">)</span>,</span>
+<span>    angle <span class="op">=</span> <span class="fl">90</span>,</span>
+<span>    color <span class="op">=</span> <span class="st">"white"</span>,</span>
+<span>    fill <span class="op">=</span> <span class="cn">NA</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">14</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="va">phases</span> <span class="op">+</span></span>
+<span>  <span class="va">main</span> <span class="op">+</span></span>
+<span>  <span class="va">side</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/connect.html">connect</a></span><span class="op">(</span><span class="va">main</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span>, <span class="va">main</span><span class="op">[</span><span class="fl">2</span><span class="op">:</span><span class="fl">5</span><span class="op">]</span>, resect <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/connect.html">connect</a></span><span class="op">(</span><span class="va">main</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span>, <span class="va">side</span>, resect <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div id="fig-selection" class="quarto-float quarto-figure quarto-figure-center" alt="Five boxes from top to bottom, from Records identified to Studies included, each with its count and an arrow to the next. An arrow from each of the first four leads to a box on the right with the number left out, and the last of these lists three reasons. Bands on the left mark the phases Identification, Screening, and Included.">
+<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-selection-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="automation_files/figure-html/fig-selection-1.png" alt="Five boxes from top to bottom, from Records identified to Studies included, each with its count and an arrow to the next. An arrow from each of the first four leads to a box on the right with the number left out, and the last of these lists three reasons. Bands on the left mark the phases Identification, Screening, and Included." width="768">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-selection-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 13: A study selection chart whose counts are computed from (simulated) data
+</figcaption></figure>
+</div>
+</div>
+</div>
+<p>In that chart, a box for 850 records is as large as a box for 55. When the question is where most of the records were lost, draw the same counts to scale:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># plot units per record</span></span>
+<span><span class="va">per_record</span> <span class="op">&lt;-</span> <span class="fl">8</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">n_in</span><span class="op">)</span></span>
+<span><span class="va">bar_y</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="fl">1.6</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">n_in</span><span class="op">)</span></span>
+<span><span class="va">bars</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_rectangle.html">ob_rectangle</a></span><span class="op">(</span></span>
+<span>  center <span class="op">=</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="va">n_in</span> <span class="op">*</span> <span class="va">per_record</span> <span class="op">/</span> <span class="fl">2</span>, <span class="va">bar_y</span><span class="op">)</span>,</span>
+<span>  width <span class="op">=</span> <span class="va">n_in</span> <span class="op">*</span> <span class="va">per_record</span>,</span>
+<span>  height <span class="op">=</span> <span class="fl">0.7</span>,</span>
+<span>  fill <span class="op">=</span> <span class="st">"#A41E35"</span>,</span>
+<span>  color <span class="op">=</span> <span class="cn">NA</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co"># what is lost from each bar to the next</span></span>
+<span><span class="va">wedges</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/map_ob.html">map_ob</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, \<span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="../reference/ob_polygon.html">ob_polygon</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span></span>
+<span>      x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">n_in</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, <span class="va">n_in</span><span class="op">[</span><span class="va">i</span> <span class="op">+</span> <span class="fl">1</span><span class="op">]</span>, <span class="fl">0</span><span class="op">)</span> <span class="op">*</span> <span class="va">per_record</span>,</span>
+<span>      y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="va">bar_y</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">i</span>, <span class="va">i</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span><span class="op">]</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.35</span>, <span class="fl">0.35</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    fill <span class="op">=</span> <span class="st">"#EBCBD0"</span>,</span>
+<span>    color <span class="op">=</span> <span class="cn">NA</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span>
+<span><span class="va">plain</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/redefault.html">redefault</a></span><span class="op">(</span><span class="va">ob_label</span>, fill <span class="op">=</span> <span class="cn">NA</span>, hjust <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">14</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="va">wedges</span> <span class="op">+</span></span>
+<span>  <span class="va">bars</span> <span class="op">+</span></span>
+<span>  <span class="fu">plain</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">steps</span><span class="op">)</span>, center <span class="op">=</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.2</span>, <span class="va">bar_y</span><span class="op">)</span>, hjust <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">plain</span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">n_in</span>, big.mark <span class="op">=</span> <span class="st">","</span>, trim <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>    center <span class="op">=</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="va">n_in</span> <span class="op">*</span> <span class="va">per_record</span> <span class="op">+</span> <span class="fl">0.1</span>, <span class="va">bar_y</span><span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">plain</span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"\u2212"</span>, <span class="va">n_out</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>      <span class="st">" duplicates"</span>, <span class="st">" on other topics"</span>, <span class="st">" not retrieved"</span>,</span>
+<span>      <span class="st">" that could not be used"</span></span>
+<span>    <span class="op">)</span><span class="op">)</span>,</span>
+<span>    center <span class="op">=</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="va">n_in</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span> <span class="op">*</span> <span class="va">per_record</span> <span class="op">+</span> <span class="fl">0.1</span>, <span class="va">bar_y</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span> <span class="op">-</span> <span class="fl">0.8</span><span class="op">)</span>,</span>
+<span>    color <span class="op">=</span> <span class="st">"gray35"</span>,</span>
+<span>    size <span class="op">=</span> <span class="fl">12</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div id="fig-selection-scale" class="quarto-float quarto-figure quarto-figure-center" alt="Five horizontal bars from top to bottom, for 1,200, 850, 222, 194, and 55 records, joined by pale wedges that narrow from each bar to the next. The largest loss, 628 records on other topics, is at the second step.">
+<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-selection-scale-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="automation_files/figure-html/fig-selection-scale-1.png" alt="Five horizontal bars from top to bottom, for 1,200, 850, 222, 194, and 55 records, joined by pale wedges that narrow from each bar to the next. The largest loss, 628 records on other topics, is at the second step." width="768">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-selection-scale-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 14: The same counts, drawn to scale
+</figcaption></figure>
+</div>
+</div>
+</div>
 </section><section class="level2"><h3 id="a-correlation-matrix-drawn-as-ellipses">A correlation matrix drawn as ellipses<a class="anchor" aria-label="anchor" href="#a-correlation-matrix-drawn-as-ellipses"></a>
 </h3>
 <p>A correlation can be drawn as an ellipse that narrows as the correlation grows, tilted up for positive correlations and down for negative ones. Every property of the ellipses (position, width, tilt, and color) is computed from the correlation matrix, after it is reshaped into one row per pair of variables.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tests</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  x1 <span class="op">=</span> <span class="st">"Visual"</span>,</span>
 <span>  x2 <span class="op">=</span> <span class="st">"Cubes"</span>,</span>
@@ -649,7 +818,7 @@ Figure 12: A participant flow diagram whose counts are computed from (simulated
 <img src="automation_files/figure-html/fig-corellipse-1.png" alt="A lower-triangular matrix of ellipses below the names of six tests; ellipses for the three verbal tests, which correlate about .7, are narrow and dark red, and the others are rounder and paler." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-corellipse-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 13: Correlations among six cognitive tests, as ellipses that narrow as the correlations grow
+Figure 15: Correlations among six cognitive tests, as ellipses that narrow as the correlations grow
 </figcaption></figure>
 </div>
 </div>
@@ -659,7 +828,7 @@ Figure 13: Correlations among six cognitive tests, as ellipses that narrow as t
 </h2>
 <p>A diagram made by a loop or from data is easy to get wrong in ways that show only when it is drawn. <code><a href="../reference/check_diagram.html">check_diagram()</a></code> lays a plot out for a figure of a given size and lists its problems in words:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">box</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/redefault.html">redefault</a></span><span class="op">(</span><span class="va">ob_rectangle</span>, width <span class="op">=</span> <span class="fl">2</span>, height <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/box.html" class="external-link">box</a></span><span class="op">(</span>label <span class="op">=</span> <span class="st">"Start"</span><span class="op">)</span></span>
 <span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/box.html" class="external-link">box</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fl">3</span>, label <span class="op">=</span> <span class="st">"Review by the committee"</span><span class="op">)</span></span>
@@ -676,7 +845,7 @@ Figure 13: Correlations among six cognitive tests, as ellipses that narrow as t
 </div>
 <p>Here, the text needs to wrap (with <code>text_width</code>), and the arrows should go through the middle step rather than past it:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/box.html" class="external-link">box</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fl">3</span>, label <span class="op">=</span> <span class="fu"><a href="../reference/ob_label.html">ob_label</a></span><span class="op">(</span><span class="st">"Review by the committee"</span>, text_width <span class="op">=</span> <span class="cn">Inf</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">14</span><span class="op">)</span> <span class="op">+</span></span>
@@ -693,14 +862,14 @@ Figure 13: Correlations among six cognitive tests, as ellipses that narrow as t
 <img src="automation_files/figure-html/fig-checked-1.png" alt="Three boxes in a row, labeled Start, Review by the committee (on two lines), and Done, with an arrow from each to the next." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-checked-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 14: The same diagram without its problems
+Figure 16: The same diagram without its problems
 </figcaption></figure>
 </div>
 </div>
 </div>
 <p>The scales of a diagram are equal, so a figure that is too tall or too wide for it has empty space. <code><a href="../reference/suggest_size.html">suggest_size()</a></code> finds the shape of figure that a diagram fills, and the smallest size with the fewest problems:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/suggest_size.html">suggest_size</a></span><span class="op">(</span><span class="va">p</span>, width <span class="op">=</span> <span class="fl">6</span><span class="op">)</span></span>
 <span><span class="co">#&gt; 6 x 0.8 inches: no problems found</span></span></code></pre></div>
 </div>
