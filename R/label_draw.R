@@ -63,7 +63,10 @@ GeomLabelText <- ggplot2::ggproto(
           rot = d$angle,
           !!!args
         ))
-        return(if (on_letters) center_on_letters(g, label.padding, label.margin) else g)
+        if (on_letters) {
+          g <- center_on_letters(g, label.padding, label.margin)
+        }
+        return(strike_out(g, d$label))
       }
       g <- rlang::inject(wrapped_label_grob(
         d$label,
@@ -90,7 +93,7 @@ GeomLabelText <- ggplot2::ggproto(
         g$text <- d$label
         class(g) <- c("ggdiagram_label_check", class(g))
       }
-      g
+      strike_out(g, d$label)
     }
     arrows <- data[["label_arrow"]]
     data$label_arrow <- NULL
@@ -151,8 +154,8 @@ GeomLabelText <- ggplot2::ggproto(
   }
 )
 
-#' `ggtext::geom_richtext()`, with `text_width`, `halign`, and
-#' `center_letters`
+#' `ggtext::geom_richtext()`, with `text_width`, `halign`,
+#' `center_letters`, and struck text
 #' @keywords internal
 #' @noRd
 geom_label_text <- function(
@@ -196,8 +199,9 @@ geom_label_text <- function(
     }
   }
   on_letters <- isTRUE(set_or_null(center_letters))
+  is_struck <- any(grepl(strikeout_span, layer$data[["label"]], fixed = TRUE))
   if (
-    !on_letters &&
+    !on_letters && !is_struck &&
       all(purrr::map_lgl(list(text_width, halign, box_width), \(v) is.null(set_or_null(v))))
   ) {
     return(layer)
@@ -240,6 +244,111 @@ makeContent.ggdiagram_sloped_label <- function(x) {
     ))
   }
   grid::setChildren(x, grid::gList(label))
+}
+
+# Struck text ----
+
+# gridtext draws a label as a text grob for each of its words, and has no lines
+# to put through them. The lines are added when the label is drawn, once its
+# words have their places.
+
+#' Have lines drawn through the struck text of a label
+#' @param g a `richtext_grob` or a `textbox_grob`
+#' @param text what it was made from, after label_markdown()
+#' @keywords internal
+#' @noRd
+strike_out <- function(g, text) {
+  if (!isTRUE(grepl(strikeout_span, text, fixed = TRUE))) {
+    return(g)
+  }
+  words <- struck_words(text)
+  mark <- function(o) {
+    o$struck <- words
+    class(o) <- c("ggdiagram_strikeout", class(o))
+    o
+  }
+  if (inherits(g, "richtext_grob")) {
+    g$children[] <- lapply(g$children, mark)
+    return(g)
+  }
+  mark(g)
+}
+
+#' Which words of a label are struck
+#'
+#' gridtext says nothing of the spans its words come from, but it colors them.
+#' So the label is made again, with a color of its own for each struck span and
+#' no other colors.
+#' @returns a data frame with each `word`, and the number of the span it is in
+#'   (`NA` for none)
+#' @keywords internal
+#' @noRd
+struck_words <- function(text) {
+  text <- gsub("(?<![\\w-])color\\s*:[^;\"'>]*;?", "", text, perl = TRUE)
+  at <- gregexpr(strikeout_span, text, fixed = TRUE)
+  n <- length(at[[1]])
+  colors <- sprintf("#%06X", seq_len(n))
+  regmatches(text, at) <- list(paste0("<span style=\"color:", colors, "\">"))
+  words <- label_words(gridtext::richtext_grob(text)$children[[1]])
+  data.frame(
+    word = vapply(words, \(w) w$label, ""),
+    span = match(vapply(words, \(w) as.character(w$gp$col), ""), colors)
+  )
+}
+
+#' The text grobs of a label
+#' @keywords internal
+#' @noRd
+label_words <- function(x) {
+  unname(Filter(\(g) inherits(g, "text") && nzchar(trimws(g$label)), as.list(x$children)))
+}
+
+#' @noRd
+#' @exportS3Method grid::makeContent
+makeContent.ggdiagram_strikeout <- function(x) {
+  x <- NextMethod()
+  # a problem with the lines must not keep the label from being drawn
+  lines <- tryCatch(strikeout_lines(label_words(x), x$struck), error = function(e) NULL)
+  if (is.null(lines)) x else grid::addGrob(x, lines)
+}
+
+#' The lines through a label's struck text
+#' @param words its text grobs
+#' @param struck from struck_words()
+#' @returns a grob, or `NULL`
+#' @keywords internal
+#' @noRd
+strikeout_lines <- function(words, struck) {
+  if (!identical(vapply(words, \(w) w$label, ""), struck$word)) {
+    return(NULL)
+  }
+  words <- words[!is.na(struck$span)]
+  span <- struck$span[!is.na(struck$span)]
+  if (length(words) == 0) {
+    return(NULL)
+  }
+  left <- vapply(words, \(w) grid::convertX(w$x, "pt", valueOnly = TRUE), 1)
+  right <- left +
+    vapply(words, \(w) grid::convertWidth(grid::grobWidth(w), "pt", valueOnly = TRUE), 1)
+  base <- vapply(words, \(w) grid::convertY(w$y, "pt", valueOnly = TRUE), 1)
+  size <- vapply(words, \(w) w$gp$fontsize, 1)
+  # one line through each span, or through its part of each line of text
+  run <- cumsum(c(TRUE, diff(span) != 0 | diff(left) < 0))
+  # at the height of its largest text, so that it is level through subscripts
+  main <- vapply(split(seq_along(run), run), \(i) i[which.max(size[i])], 1L)
+  y <- base[main] + 0.27 * size[main]
+  grid::segmentsGrob(
+    x0 = tapply(left, run, min),
+    x1 = tapply(right, run, max),
+    y0 = y,
+    y1 = y,
+    default.units = "pt",
+    gp = grid::gpar(
+      col = vapply(words[main], \(w) as.character(w$gp$col), ""),
+      lwd = 0.06 * size[main] * 96 / 72,
+      lineend = "butt"
+    )
+  )
 }
 
 # Text centered on its letters ----
@@ -350,6 +459,16 @@ textpath_label_names <- function(d) {
   }
   if ("label" %in% nms) {
     d$label <- label_markdown(d$label)
+    if (any(grepl(strikeout_span, d$label, fixed = TRUE))) {
+      cli::cli_warn(
+        c(
+          "Text along a curve is drawn without its strikeout.",
+          i = "Strikeout is drawn in level labels ({.code label_sloped = FALSE})."
+        ),
+        class = "ggdiagram_strikeout",
+        call = NULL
+      )
+    }
   }
   d
 }

@@ -648,6 +648,7 @@ fill_label_sloped <- function(label, label_sloped) {
 text_slopes <- function(label) {
   text <- as.character(label)
   text <- gsub("<[^>]+>", "", gsub("<br ?/?>", " ", text))
+  text <- gsub("~~(\\S|\\S.*?\\S)~~", "\\1", text, perl = TRUE)
   text <- gsub("&#?[[:alnum:]]+;", "x", text)
   # subscripts and superscripts (`x~1~`, `x^2^`)
   text <- gsub("([~^])([^~^[:space:]]+)\\1", "\\2", text)

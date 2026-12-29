@@ -270,7 +270,7 @@ makeContent.ggdiagram_label_overflow <- function(x) {
   n <- length(text)
   if (x$when == "end" && n > 0) {
     text <- gsub("<[^>]+>", "", gsub("<br ?/?>", " ", text))
-    text <- trimws(gsub("\\s+", " ", text))
+    text <- entities_as_marks(trimws(gsub("\\s+", " ", text)))
     text <- cli::cli_vec(unique(text), list("vec-trunc" = 5))
     cli::cli_warn(
       c(

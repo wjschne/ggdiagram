@@ -520,7 +520,11 @@ the others do not.
 - **gridtext.** The boxes and words in its grobs, which `move_to_letters()`
   and `makeContent.ggdiagram_label_check()` read (`xext` and `yext` of a
   `richtext_grob`'s children, the box and text grobs of a `textbox_grob`);
-  that their sizes include padding; and the few tags it draws.
+  that their sizes include padding; and the few tags it draws. It has no
+  strikeout, so `strike_out()` marks such labels, and
+  `makeContent.ggdiagram_strikeout()` adds the lines when they are drawn. It
+  finds the struck words by making the label again with colors for its spans
+  (`struck_words()`).
 - **S7 (>= 1.0.1).** Every argument reaches a method as "supplied"
   (hence ARG-2a's rule on generics); `S7_class_ref` and method-signature
   attributes are rewritten in `zzz.R`; a method table is an environment

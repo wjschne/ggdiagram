@@ -19,7 +19,7 @@ test_that("subscripts and superscripts can begin with punctuation", {
 test_that("other text is left as it is", {
   same <- c(
     NA, "", "a &lt; b", "x&nbsp;y", "&#60;b&#62;", "&notathing;", "&#0;",
-    "about ~5 or ~6", "~~*gone*~~", "x~~*a*~~", "x\\~*a*~", "*X*~1*ij*~", "2^3", "a & b; c"
+    "about ~5 or ~6", "x ~~ y", "x~~y", "\\~~a~~", "\\`a\\`", "x\\~*a*~", "*X*~1*ij*~", "2^3", "a & b; c"
   )
   expect_identical(label_markdown(same), same)
   expect_identical(label_markdown(NA), NA)
@@ -133,4 +133,87 @@ test_that("a nonbreaking space beside italics is drawn", {
     expect_equal(gap(text), usual, tolerance = 0.01)
     expect_equal(gap(text, text_width = 4), usual, tolerance = 0.01)
   }
+})
+
+test_that("code is monospaced and as typed", {
+  skip_if_not_installed("markdown")
+  mono <- \(x) paste0("<span style=\"font-family:mono\">", x, "</span>")
+  expect_equal(html("`a*b_c*`"), mono("a*b_c*"))
+  expect_equal(html("Use `x~1~` *now*"), paste("Use", mono("x~1~"), "<em>now</em>"))
+  expect_equal(html("`&beta;` and `<b>`"), paste(mono("&amp;beta;"), "and", mono("&lt;b&gt;")))
+  # backticks in code, and in none
+  expect_equal(html("`` a`b ``"), mono("a`b"))
+  expect_equal(html("\\`a\\` and `b"), "`a` and `b")
+  expect_equal(html("`- 2` `www.temple.edu`"), paste(mono("- 2"), mono("www.temple.edu")))
+  expect_equal(html("<code>x</code>"), mono("x"))
+  for (x in c("`a*b`", "`` a`b ``", "~~a~~ `~~b~~`", "`&beta;`")) {
+    once <- label_markdown(x)
+    expect_equal(label_markdown(once), once)
+  }
+  # messages show it as typed
+  expect_equal(plain_label(label_markdown("Use `x_1 * 2`")), "Use x_1 * 2")
+})
+
+test_that("struck text becomes a span", {
+  skip_if_not_installed("markdown")
+  struck <- \(x) paste0("<span class=\"strikeout\">", x, "</span>")
+  expect_equal(html("~~*a* b~~ c"), paste(struck("<em>a</em> b"), "c"))
+  expect_equal(html("~~a~~b~~c~~"), paste0(struck("a"), "b", struck("c")))
+  expect_equal(html("~~x~1~~~ y~2~"), html("<del>x~1~</del> y~2~"))
+  expect_equal(html("<s>a</s> <sub>b</sub>"), paste(struck("a"), "<sub>b</sub>"))
+  # its marks are not counted as text
+  expect_false(text_slopes("~~12345~~"))
+  expect_warning(
+    textpath_label_names(data.frame(label = "~~a~~")),
+    class = "ggdiagram_strikeout"
+  )
+})
+
+test_that("lines go through struck text", {
+  skip_on_cran()
+  skip_if_not_installed("ragg")
+  ragg::agg_png(withr::local_tempfile(fileext = ".png"), 600, 400)
+  withr::defer(grDevices::dev.off())
+  lines_of <- function(o) {
+    grid::grid.newpage()
+    g <- ggplot2::layer_grob(ggdiagram() + o)[[1]]
+    if (inherits(g, "richtext_grob")) {
+      g <- g$children[[1]]
+    }
+    g <- grid::makeContent(grid::makeContext(g))
+    lines <- Filter(\(k) inherits(k, "segments"), as.list(g$children))
+    if (length(lines) == 0) {
+      return(NULL)
+    }
+    pt <- \(u) grid::convertUnit(u, "pt", valueOnly = TRUE)
+    l <- lines[[1]]
+    list(
+      from = pt(l$x0), to = pt(l$x1), y = as.numeric(l$y0), color = l$gp$col,
+      words = label_words(g)
+    )
+  }
+  at <- ob_point(0, 0)
+  expect_null(lines_of(ob_label("a b", at)))
+  # one line from the first struck word to the end of the last
+  l <- lines_of(ob_label("a ~~b *c*~1~~~ d", at))
+  x <- vapply(l$words, \(w) as.numeric(w$x), 1)
+  expect_length(l$from, 1)
+  expect_equal(l$from, x[2])
+  expect_gt(l$to, x[4])
+  expect_lt(l$to, x[5])
+  # above the baseline, and below the top of the letters
+  up <- l$y - as.numeric(l$words[[2]]$y)
+  expect_gt(up, 0)
+  expect_lt(up, l$words[[2]]$gp$fontsize / 2)
+  # in the color of the text
+  l <- lines_of(ob_label("~~a~~ b ~~<span style='color:red'>c</span>~~", at, color = "blue"))
+  expect_length(l$from, 2)
+  expect_equal(unname(l$color[2]), "red")
+  expect_equal(grDevices::col2rgb(l$color[[1]])[, 1], grDevices::col2rgb("blue")[, 1])
+  # wrapped text has a line for each of its lines
+  long <- paste0("~~", strrep("word ", 80), "end~~")
+  l <- lines_of(ob_label(long, at, text_width = 0.2))
+  expect_gt(length(unique(round(l$y, 3))), 1)
+  # with other work on the label
+  expect_length(lines_of(ob_label("~~a~~", at, center_letters = TRUE))$from, 1)
 })

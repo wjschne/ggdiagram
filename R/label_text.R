@@ -3,7 +3,8 @@
 #' Label text as markdown reads it best
 #'
 #' Text that markdown reads as something the drawing packages have no way to
-#' draw is escaped, so that it is drawn as typed (label_as_typed()).
+#' draw is escaped, so that it is drawn as typed (label_as_typed()). Code and
+#' strikeout become spans, which they can (label_spans()).
 #'
 #' Two kinds of label that people write are shown with their asterisks and
 #' tildes, because of the rules for where emphasis can begin and end:
@@ -20,7 +21,7 @@ label_markdown <- function(text) {
   if (!is.character(text)) {
     return(text)
   }
-  text <- label_as_typed(text)
+  text <- label_as_typed(label_spans(text))
   if (!any(grepl("[&~^]", text))) {
     return(text)
   }
@@ -46,6 +47,66 @@ label_markdown <- function(text) {
     )
   }
   text
+}
+
+#' Code and strikeout as spans
+#'
+#' gridtext and geomtextpath stop at the tags for these (`<code>`, `<del>`),
+#' but draw spans. Code is in the device's monospaced font. Its marks become
+#' entities, so that it is drawn as typed, and doing this twice is the same as
+#' doing it once. gridtext draws struck text as any other, and strike_out()
+#' adds the lines.
+#' @keywords internal
+#' @noRd
+label_spans <- function(text) {
+  i <- which(grepl("`|~~|<(code|kbd|tt|del|s|strike)\\b", text))
+  if (length(i) == 0) {
+    return(text)
+  }
+  x <- text[i]
+  code <- "<span style=\"font-family:mono\">"
+  # as many backticks after the code as before it
+  at <- gregexpr("(?s)(?<![`\\\\])(`+)(?!`)(.+?)(?<!`)\\1(?!`)", x, perl = TRUE)
+  regmatches(x, at) <- lapply(regmatches(x, at), \(m) {
+    m <- gsub("^`+|`+$", "", m)
+    # a space at each end is for code that begins or ends with a backtick
+    m <- gsub("(?s)^ (.*\\S.*) $", "\\1", gsub("\n", " ", m), perl = TRUE)
+    paste0(rep(code, length(m)), vapply(m, marks_as_entities, ""), rep("</span>", length(m)))
+  })
+  x <- gsub("<(code|kbd|tt)\\b[^>]*>", code, x, perl = TRUE)
+  x <- gsub("<(del|s|strike)\\b[^>]*>", strikeout_span, x, perl = TRUE)
+  x <- gsub("</(code|kbd|tt|del|s|strike)>", "</span>", x, perl = TRUE)
+  # (struck text can end in a subscript: `~~x~1~~~`)
+  text[i] <- gsub(
+    "(?s)(?<![~\\\\])~~(?![~\\s])((?:~[^~\\s]+~|(?!~~).)*?(?:[^~\\s\\\\]|~[^~\\s]+~))~~(?!~)",
+    paste0(strikeout_span, "\\1</span>"),
+    x,
+    perl = TRUE
+  )
+  text
+}
+
+strikeout_span <- "<span class=\"strikeout\">"
+
+#' Punctuation as HTML entities, so that markdown leaves it alone, and back
+#' @param x one string
+#' @keywords internal
+#' @noRd
+marks_as_entities <- function(x) {
+  each <- strsplit(x, "")[[1]]
+  marks <- grepl("^[!-/:-@\\[-`{-~]$", each, perl = TRUE)
+  each[marks] <- paste0("&#", vapply(each[marks], utf8ToInt, 1L), ";")
+  paste(each, collapse = "")
+}
+
+#' @keywords internal
+#' @noRd
+entities_as_marks <- function(x) {
+  at <- gregexpr("&#(3[3-9]|4[0-7]|5[89]|6[0-4]|9[1-6]|12[3-6]);", x)
+  regmatches(x, at) <- lapply(regmatches(x, at), \(m) {
+    vapply(as.integer(gsub("[^0-9]", "", m)), intToUtf8, "")
+  })
+  x
 }
 
 #' Escape what markdown reads as a list, heading, quotation, rule, table,

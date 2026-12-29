@@ -743,3 +743,20 @@ test_that("gridtext reads the text ggdiagram gives it", {
     "gridtext", "that `&#32;` beside italic text is drawn as a space", used_by
   )
 })
+
+test_that("gridtext draws spans, and says which color their words have", {
+  local_null_device()
+  words <- words_of(rich_grob(
+    text = "a <span class=\"strikeout\">*b* c</span> <span style=\"color:#000002;font-family:mono\">d</span>"
+  )$children[[1]])
+  used_by <- "label_spans() and struck_words()"
+  expect_canary(
+    identical(unname(vapply(words, \(k) k$label, "")), c("a", "b", "c", "d")),
+    "gridtext", "that spans with a class are drawn, and words are in order", used_by
+  )
+  expect_canary(
+    identical(as.character(words[[4]]$gp$col), "#000002") &&
+      identical(words[[4]]$gp$fontfamily, "mono"),
+    "gridtext", "that the text grob of a word has the color and font of its span", used_by
+  )
+})
