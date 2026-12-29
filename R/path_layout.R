@@ -900,6 +900,46 @@ path_default_error_sep <- 0.75
 path_error_radius <- 0.5
 path_latent_half <- sqrt(.5 + sqrt(5) / 2) * sqrt(4 / pi)
 
+#' The distances between layers that leave room on loadings for their labels
+#'
+#' Text and arrowheads have the same size on the page in any diagram, so the
+#' wider a row of indicators is, the longer its loadings have to be, in the units
+#' of the layout, to have room for a label and an arrowhead. The nearer the
+#' labels are to the indicators, the less of each loading is beyond them.
+#' @param pt,lay,sizes as in `path_layer_gaps()`
+#' @param text the labels of the parameters in `pt`
+#' @param em the size of the text, in the units of the layout
+#' @param position where the labels are along the loadings, from the latent
+#'   variables (0) to the indicators (1)
+#' @returns the least distance between the centers of each layer and the next.
+#'   Only that of the observed indicators and their latent variables can be over
+#'   0, as the layers after it have few variables.
+#' @keywords internal
+#' @noRd
+path_label_gaps <- function(pt, lay, sizes, text, em, position) {
+  ranks <- sort(unique(lay$rank))
+  out <- numeric(length(ranks) - 1)
+  i <- match(pt$rhs, lay$id)
+  j <- match(pt$lhs, lay$id)
+  use <- which(pt$op == "=~" & lay$type[i] == "observed" & lay$rank[j] == lay$rank[i] + 1)
+  # (the default distance is enough in a diagram that does not shrink)
+  if (length(use) == 0 || em <= diagram_label_em) {
+    return(out)
+  }
+  rows <- path_direction(lay) %in% c("up", "down")
+  along <- \(z) if (rows) z$height else z$width
+  label <- max(along(label_size_estimate(text[use], em = em)))
+  half <- \(k) max(along(sizes)[match(lay$id[k], sizes$id)]) / 2
+  beyond <- label / 2 + path_loading_clear * em
+  r <- match(lay$rank[i[use[1]]], ranks)
+  out[r] <- half(i[use]) + half(j[use]) + beyond / (1 - position)
+  out
+}
+
+# the room for an arrowhead, some of the line before it, and the gap after it,
+# relative to the size of the text
+path_loading_clear <- 1.85
+
 #' The distances between layers that keep loadings off the corners of indicators
 #'
 #' The loadings of a wide row of indicators arrive so flat that they meet the

@@ -377,7 +377,8 @@ path_variable_roles <- function(x) {
 #' @param node_sep,layer_sep the distance between the edges of neighboring nodes
 #'   in a layer (`node_sep`, 0.4), and between neighboring layers at their
 #'   tallest nodes (`layer_sep`, 2.55, or 3.4 in a model with moderators and
-#'   no latent variables), as in [ob_array()]. If `layer_sep` and
+#'   no latent variables, or more above a wide row of indicators, so that their
+#'   loadings have room for labels), as in [ob_array()]. If `layer_sep` and
 #'   `layer_spacing` are not given, a wide row of indicators (six or more of
 #'   one latent variable, with the default nodes) is further from its latent
 #'   variables, up to 10 between centers, so that the outer arrows do not meet
@@ -909,13 +910,22 @@ ob_path_diagram <- S7::new_class(
     movable <- isTRUE(align_loadings) && any(is_loading)
     sizes <- path_label_sizes(pt, room, plain)
     loading_position <- 0.5
+    long_loadings <- !by_wave && any(is_loading) && is.null(given_sep$layer) &&
+      is.null(given_spacing$layer) && is_default_option("layer_sep")
     lay <- plain
     while (!by_wave) {
       sizes$position <- ifelse(is_loading, loading_position, 0.5)
       lay <- lay_out(
         path_labels = sizes,
         max_spacing = 1.5 * max(node_spacing, if (length(roomy) > 0) roomy_spacing),
-        layer_gaps = layer_gaps
+        layer_gaps = if (long_loadings) {
+          pmax(
+            layer_gaps %||% 0,
+            path_label_gaps(pt, plain, node_sizes, room, path_em(plain), loading_position)
+          )
+        } else {
+          layer_gaps
+        }
       )
       if (!movable || !isTRUE(attr(lay, "widened")) || loading_position >= 0.7) {
         break

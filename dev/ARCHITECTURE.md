@@ -386,6 +386,8 @@ ob_path_diagram                      parts: covariances, variances, paths, error
 - A wide row of indicators is further from its latent variables, unless
   `layer_sep` or `layer_spacing` is given: `path_layer_gaps()` measures a first
   layout, and `path_layout()` takes the result as its least distances.
+  `path_label_gaps()` does the same for the labels of the loadings, which need
+  more of a wider diagram, as text does not shrink with it.
 - Loadings of an indicator that several latent variables share are spread over
   its side (`path_loading_end()`), so `path_rebuild()` and `omit()` redraw them
   together.

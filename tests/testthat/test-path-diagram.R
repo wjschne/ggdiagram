@@ -3074,3 +3074,37 @@ test_that("growth factors are as far apart as the waves, with loadings on one li
   many <- ob_path_diagram(syntax(8, 1))
   expect_gt(diff(centers(many)[c("i", "s")]), 2 * diff(centers(many)[c("t1", "t2")]))
 })
+
+test_that("the loadings of a wide row of indicators have room for their labels", {
+  skip_on_cran()
+  model <- \(f, k = 3) paste(vapply(seq_len(f), \(j) {
+    paste0("F", j, " =~ ", paste0(".7*x", (j - 1) * k + seq_len(k), collapse = " + "))
+  }, character(1)), collapse = "\n")
+  gap <- \(d, on = "y") {
+    z <- d@layout[[on]]
+    abs(z[d@layout$id == "F1"] - z[d@layout$id == "x1"])
+  }
+  usual <- 2.55 + path_observed_half + path_latent_half
+  # a row that does not make the diagram smaller is as it was
+  expect_equal(gap(ob_path_diagram(model(2))), usual)
+  expect_equal(gap(ob_path_diagram(model(3))), usual)
+  # the wider the row, the longer the loadings
+  five <- ob_path_diagram(model(5))
+  expect_gt(gap(ob_path_diagram(model(4))), usual + 0.5)
+  expect_gt(gap(five), gap(ob_path_diagram(model(4))) + 0.5)
+  expect_equal(nrow(check_diagram(ggdiagram() + five, width = 7, height = 5)), 0)
+  # in columns
+  expect_gt(gap(ob_path_diagram(model(5), direction = "right"), "x"), usual + 1)
+  # a distance that is given is kept
+  expect_equal(gap(ob_path_diagram(model(5), layer_sep = 2.55)), usual)
+  expect_equal(gap(ob_path_diagram(model(5), layer_spacing = 5)), 5)
+  old <- options(ggdiagram.layer_sep = 2)
+  on.exit(options(old))
+  expect_equal(gap(ob_path_diagram(model(5))), usual - 0.55)
+  options(old)
+  # only the row of indicators
+  high <- ob_path_diagram(paste0(model(4), "\nA =~ .7*F1 + .7*F2\nB =~ .7*F3 + .7*F4"))
+  y <- sort(unique(round(high@layout$y, 6)))
+  expect_gt(y[2] - y[1], usual + 0.5)
+  expect_equal(y[3] - y[2], 2.55 + 2 * path_latent_half, tolerance = 1e-6)
+})
