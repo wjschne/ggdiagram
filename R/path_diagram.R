@@ -386,7 +386,10 @@ path_variable_roles <- function(x) {
 #'   spaced by its widest node plus `node_sep`, so larger shapes from `observed`
 #'   or `latent` keep the same gaps. A middle layer with three or more
 #'   variables gets more room (1.75 with variances, 2.25 with error nodes),
-#'   so that the variances of those between its ends fit between them, and
+#'   so that the variances of those between its ends fit between them, one that
+#'   two or more paths pass through on their way to a later layer (e.g., two
+#'   mediators with direct paths from two predictors) has its nodes at least 2
+#'   apart, and
 #'   a layer whose path labels would crowd (e.g., estimates with stars) gets
 #'   up to half again as much; see `align_loadings`.
 #' @param node_spacing,layer_spacing `NULL`, or distances between centers instead:
@@ -842,6 +845,7 @@ ob_path_diagram <- S7::new_class(
       }
     }
     growth_step <- NULL
+    passed <- character(0)
     lay_out <- function(...) {
       path_layout(
         pt,
@@ -855,6 +859,7 @@ ob_path_diagram <- S7::new_class(
         node_sep = node_sep,
         layer_sep = layer_sep,
         growth_step = growth_step,
+        passed = passed,
         ...
       )
     }
@@ -880,6 +885,14 @@ ob_path_diagram <- S7::new_class(
       )
     }
     plain <- if (by_wave) by_wave_layout$lay else lay_out()
+    # room for paths that skip a layer to pass between its variables
+    if (!by_wave && !any(pt$op == "=~") && is.null(given_sep$node) &&
+      is.null(given_spacing$node) && is_default_option("node_sep")) {
+      passed <- path_passed(plain, data.frame(from = pt$rhs, to = pt$lhs)[pt$op == "~", ])
+      if (length(passed) > 0) {
+        plain <- lay_out()
+      }
+    }
     # (a second time for the size of text in the wider layout)
     for (i in seq_len(if (length(growth) > 0) 2 else 0)) {
       rows <- path_direction(plain) %in% c("up", "down")

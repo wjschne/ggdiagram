@@ -287,6 +287,8 @@ path_general_factor <- function(pt) {
 #' @param growth_step `NULL`, or the least distance between the centers of the
 #'   waves of a growth model, whose factors are then as far apart as the waves
 #'   are (see `path_growth_step()`)
+#' @param passed variables whose layers are spaced so that their nodes are at
+#'   least `path_passed_sep` apart (see `path_passed()`)
 #' @returns a tibble with one row per variable: `id` (name), `type`
 #'   (`"observed"` or `"latent"`), `rank` (layer, from 1), `order` (place in
 #'   its layer, from 1), and `x` and `y` (center)
@@ -306,7 +308,8 @@ path_layout <- function(
   node_sep = NULL,
   layer_sep = NULL,
   layer_gaps = NULL,
-  growth_step = NULL
+  growth_step = NULL,
+  passed = character(0)
 ) {
   call <- rlang::current_env()
   pt <- path_partable(model, call = call)
@@ -538,6 +541,10 @@ path_layout <- function(
   # middle layer
   base_spacing <- function(layer, s, extra = 0) {
     fitted <- fit_layer(layer, s) + extra
+    if (any(layer %in% passed)) {
+      widest <- max(ifelse(is.na(along[layer]), across[layer], along[layer]))
+      fitted <- max(fitted, widest + path_passed_sep)
+    }
     if (!any(layer %in% roomy)) {
       return(fitted)
     }
@@ -665,6 +672,44 @@ path_layout <- function(
   }
   lay
 }
+
+#' The variables that paths pass between on their way to a later layer
+#'
+#' A path that skips a layer curves away from the variables it would go
+#' through. Two or more need room between those variables, or their curves cut
+#' the corners of the nodes, and cross where their labels are.
+#' @param lay as made by `path_layout()`
+#' @param regressions a data frame of paths: `from` and `to`
+#' @returns the names of the variables in the layers that need more room
+#' @keywords internal
+#' @noRd
+path_passed <- function(lay, regressions) {
+  u <- stats::setNames(if (path_direction(lay) %in% c("up", "down")) lay$x else lay$y, lay$id)
+  r <- stats::setNames(lay$rank, lay$id)
+  from <- r[regressions$from]
+  to <- r[regressions$to]
+  out <- character(0)
+  for (i in unique(lay$rank)) {
+    layer <- sort(u[r == i])
+    skips <- which(pmin(from, to) < i & pmax(from, to) > i)
+    if (length(layer) < 2 || length(skips) < 2) {
+      next
+    }
+    # where a straight path would be at this layer
+    share <- (i - from[skips]) / (to[skips] - from[skips])
+    at <- (1 - share) * u[regressions$from[skips]] + share * u[regressions$to[skips]]
+    # (paths beyond the first or last variable go around the layer)
+    beyond <- mean(diff(layer)) / 2
+    if (sum(at > min(layer) - beyond & at < max(layer) + beyond) > 1) {
+      out <- c(out, names(layer))
+    }
+  }
+  out
+}
+
+# the distance between the edges of variables that paths pass between, with
+# which the paths from two variables to one are straight
+path_passed_sep <- 2
 
 #' The parameter table a path diagram is drawn from
 #'

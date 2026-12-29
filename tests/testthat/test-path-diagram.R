@@ -3110,3 +3110,35 @@ test_that("the loadings of a wide row of indicators have room for their labels",
   expect_gt(y[2] - y[1], usual + 0.5)
   expect_equal(y[3] - y[2], 2.55 + 2 * path_latent_half, tolerance = 1e-6)
 })
+
+test_that("direct paths have room to pass between mediators", {
+  skip_on_cran()
+  model <- "M1 ~ .4*A + .3*B\nM2 ~ .2*A + .5*B\nY ~ .3*M1 + .4*M2 + .2*A + .1*B"
+  at <- \(d, id, on = "y") d@layout[[on]][match(id, d@layout$id)]
+  apart <- \(d, ids = c("M1", "M2"), ...) abs(diff(at(d, ids, ...)))
+  wide <- 2 * path_observed_half + path_passed_sep
+  d <- ob_path_diagram(model)
+  expect_equal(apart(d), wide)
+  expect_equal(nrow(check_diagram(ggdiagram() + d, width = 6, height = 4)), 0)
+  # the other layers are as they were
+  expect_lt(apart(d, c("A", "B")), 3)
+  expect_equal(apart(ob_path_diagram(model, direction = "down"), on = "x"), wide)
+  # three predictors, or two outcomes
+  three <- "M1 ~ A + B + C\nM2 ~ A + B + C\nY ~ M1 + M2 + A + B + C"
+  outcomes <- "M1 ~ A + B\nM2 ~ A + B\nY1 ~ M1 + M2 + A + B\nY2 ~ M1 + M2 + A + B"
+  for (m in c(three, outcomes)) {
+    d <- ob_path_diagram(m)
+    expect_equal(apart(d), wide)
+    expect_false("arrow_through_shape" %in% check_diagram(ggdiagram() + d, width = 6, height = 4)$problem)
+  }
+  # one direct path goes between them as it is, and so do none
+  one <- "M1 ~ X\nM2 ~ X\nY ~ M1 + M2 + X"
+  expect_lt(apart(ob_path_diagram(one)), 3)
+  expect_lt(apart(ob_path_diagram("M1 ~ A + B\nM2 ~ A + B\nY ~ M1 + M2")), 3)
+  # a distance that is given is kept
+  expect_equal(apart(ob_path_diagram(model, node_sep = 1)), 2 * path_observed_half + 1)
+  expect_equal(apart(ob_path_diagram(model, node_spacing = 3)), 3)
+  old <- options(ggdiagram.node_sep = 0.5)
+  on.exit(options(old))
+  expect_equal(apart(ob_path_diagram(model)), 2 * path_observed_half + 0.5)
+})
