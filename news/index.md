@@ -64,6 +64,13 @@
   center, and arrowheads could collide between neighboring indicators.
 - In
   [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
+  the variables of a middle layer are further apart if two or more paths
+  pass through it to a later one. Before, with two predictors and two
+  mediators, the direct paths cut the corners of the mediators, and
+  their labels were on the boxes. Giving `node_sep` or `node_spacing`
+  turns this off.
+- In
+  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
   the loadings of a wide row of indicators (about 10 or more) are
   longer, so that there is room for their labels and arrowheads. Before,
   the labels of five factors with three indicators each covered their

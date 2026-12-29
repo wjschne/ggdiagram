@@ -225,9 +225,11 @@ ob_path_diagram(
   from `observed` or `latent` keep the same gaps. A middle layer with
   three or more variables gets more room (1.75 with variances, 2.25 with
   error nodes), so that the variances of those between its ends fit
-  between them, and a layer whose path labels would crowd (e.g.,
-  estimates with stars) gets up to half again as much; see
-  `align_loadings`.
+  between them, one that two or more paths pass through on their way to
+  a later layer (e.g., two mediators with direct paths from two
+  predictors) has its nodes at least 2 apart, and a layer whose path
+  labels would crowd (e.g., estimates with stars) gets up to half again
+  as much; see `align_loadings`.
 
 - node_spacing, layer_spacing:
 
