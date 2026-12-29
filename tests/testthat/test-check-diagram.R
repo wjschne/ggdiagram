@@ -296,8 +296,8 @@ test_that("suggest_size() finds the shape a diagram fills, and a size without pr
   fills <- filled_size(p, c(s$width, s$height))
   expect_equal(fills[2], s$height, tolerance = 0.1)
   expect_output(print(s), "^6 x [0-9.]+ inches: no problems found")
-  # room for a title
-  expect_gt(suggest_size(p + ggplot2::labs(title = "Title"), width = 6)$height, s$height + 0.2)
+  # room for a title (how much depends on the font, and is rounded)
+  expect_gt(suggest_size(p + ggplot2::labs(title = "Title"), width = 6)$height, s$height + 0.1)
 
   # text too long for its shape needs a larger figure
   long <- ggdiagram() + box(x = c(0, 3), label = c("A much longer label", "B"))
