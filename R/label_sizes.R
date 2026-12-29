@@ -109,6 +109,7 @@ label_share_size <- function(d, set = list()) {
   group <- label_size_group(d)
   key <- rlang::hash(group)
   just <- d[["halign"]] %||% d[["hjust"]] %||% rep(0.5, nrow(d))
+  up <- d[["valign"]] %||% rep(0.5, nrow(d))
   for (k in seq_len(nrow(own))) {
     i <- own$row[k]
     gap <- grid::grob(
@@ -125,8 +126,9 @@ label_share_size <- function(d, set = list()) {
       p[4] <- p[4] + h * grid::unit(1, "grobwidth", gap)
     }
     if (own$height[k]) {
-      p[1] <- p[1] + 0.5 * grid::unit(1, "grobheight", gap)
-      p[3] <- p[3] + 0.5 * grid::unit(1, "grobheight", gap)
+      v <- if (is.na(up[[i]])) 0.5 else just_number(up[[i]])
+      p[1] <- p[1] + (1 - v) * grid::unit(1, "grobheight", gap)
+      p[3] <- p[3] + v * grid::unit(1, "grobheight", gap)
     }
     d$label.padding[[i]] <- p
   }

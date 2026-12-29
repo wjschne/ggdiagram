@@ -157,7 +157,7 @@ property names. `make_geom_helper()` reads it:
 | `ob_brace` | `ggplot2::geom_path` |
 | `ob_point` | `ggplot2::geom_point` |
 | `ob_line` | `geom_vline` / `geom_abline` |
-| `ob_label` | `geom_label_text()`: `ggtext::geom_richtext` with `text_width`, `halign`, `center_letters`; text on a curve uses geomtextpath's `GeomLabelpath` (and `GeomBentLabelpath` for arcs bent on the page) |
+| `ob_label` | `geom_label_text()`: `ggtext::geom_richtext` with `text_width`, `halign`, `valign`, `center_letters`; text on a curve uses geomtextpath's `GeomLabelpath` (and `GeomBentLabelpath` for arcs bent on the page) |
 
 The newer closed shapes (`ob_star`, `ob_trapezoid`, `ob_block_arrow`,
 `ob_cylinder`, `ob_cloud`, `ob_callout`, `ob_function`) each have their own
@@ -273,6 +273,10 @@ It is also the label of other shapes. Things to know:
 - **A connector can be cut back to its label.** `connect()` gives each layer
   `label_end_info()` so that `resect` can be measured from a label's box,
   which is known only at draw time.
+- **`valign` is worked out when drawn.** `label_shape_room()` gives a label the
+  outline of its shape, and `makeContent.ggdiagram_valign_label()` moves its
+  box up or down to the edge once its size is known. `check_diagram()` does the
+  same with `label_valign_shift()`.
 - **Boxes are measured on the device.** `ggdiagram()` draws with
   `CoordDiagram`, a `CoordCartesian` with a fixed ratio that, in
   `setup_params()`, measures every label box in mm and, in

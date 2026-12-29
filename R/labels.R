@@ -27,6 +27,7 @@ lb_styles <- c(
   "text.color",
   "vjust",
   "halign",
+  "valign",
   "text_width",
   "center_letters",
   "id"
@@ -132,6 +133,7 @@ lb_props <- list(
         text.color = self@text.color,
         vjust = self@vjust,
         halign = self@halign,
+        valign = self@valign,
         text_width = self@text_width,
         center_letters = self@center_letters,
         same_width = if (any(self@same_width, na.rm = TRUE)) self@same_width,
@@ -280,6 +282,18 @@ lb_props <- list(
 #'     radius = 1.5,
 #'     label = ob_label("Send the form to the review committee", text_width = Inf)
 #'   )
+#' # Headings that line up at the tops of their shapes
+#' ggdiagram() +
+#'   ob_rectangle(
+#'     center = ob_point(c(0, 3.5), 0),
+#'     width = 3,
+#'     height = 2,
+#'     label = ob_label(
+#'       c("**Screen**<br>By phone", "**Assess**<br>In two sessions, a week apart"),
+#'       text_width = Inf,
+#'       valign = "top"
+#'     )
+#'   )
 #' # Boxes with the same width
 #' steps <- ob_label(
 #'   c("Start", "A much longer step", "Done"),
@@ -332,6 +346,7 @@ ob_label <- S7::new_class(
     text.color = character(0),
     vjust = numeric(0),
     halign = numeric(0),
+    valign = numeric(0),
     text_width = numeric(0),
     center_letters = logical(0),
     style = S7::class_missing,
@@ -455,6 +470,7 @@ ob_label <- S7::new_class(
         text.color = as.character(text.color),
         vjust = vjust,
         halign = halign,
+        valign = valign,
         text_width = text_width,
         center_letters = center_letters,
         id = id,
@@ -530,6 +546,7 @@ ob_label <- S7::new_class(
       text.color = d[["text.color"]] %||% text.color,
       vjust = d[["vjust"]] %||% vjust,
       halign = d[["halign"]] %||% halign,
+      valign = d[["valign"]] %||% valign,
       text_width = d[["text_width"]] %||% text_width,
       center_letters = d[["center_letters"]] %||% center_letters,
       plot_point = plot_point,
@@ -714,7 +731,8 @@ S7::method(get_tibble_defaults, ob_label) <- function(x) {
 
 
 # `label_shape` is the shape that holds the label, which a label with a
-# `text_width` of `Inf` fills. `label_line` has the ends of the segments that
+# `text_width` of `Inf` fills, and whose top or bottom `valign` puts text at.
+# `label_line` has the ends of the segments that
 # labels slope with, a data frame with a row for each label.
 S7::method(as.geom, ob_label) <- function(
   x,
@@ -738,10 +756,10 @@ S7::method(as.geom, ob_label) <- function(
   if (!("label" %in% names(d))) {
     return(list())
   }
+  if (!is.null(label_shape)) {
+    d <- label_shape_room(d, label_shape)
+  }
   if (any(is.infinite(d[["text_width"]]))) {
-    if (!is.null(label_shape)) {
-      d <- label_shape_room(d, label_shape)
-    }
     d$text_width[is.infinite(d$text_width)] <- NA
   }
   if (!is.null(label_line) && nrow(label_line) == nrow(d)) {

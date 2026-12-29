@@ -8,7 +8,7 @@
 
 # columns of a label layer's data that carry what its box is measured with
 label_line_columns <- c("label_line_x", "label_line_y", "label_line_xend", "label_line_yend", "label_line_reach", "label_line_sweep", "label_line_position", "label_line_just")
-label_box_columns <- c(label_line_columns, "label_middle_row", "label_box_padding", "label_box_margin", "label_box_text_width", "label_box_width", "label_box_outline")
+label_box_columns <- c(label_line_columns, "label_middle_row", "label_box_padding", "label_box_margin", "label_box_text_width", "label_box_width", "label_box_valign", "label_box_outline")
 
 #' The boxes (mm) of the labels in a plot's layers, measured on the current
 #' device, beside their points
@@ -321,7 +321,7 @@ CoordDiagram <- ggplot2::ggproto(
   },
   draw_panel = function(self, panel, params, theme) {
     checks <- \(g) {
-      inherits(g, "ggdiagram_label_check") ||
+      inherits(g, c("ggdiagram_label_check", "ggdiagram_valign_label")) ||
         (inherits(g, "gTree") && any(purrr::map_lgl(as.list(g$children), checks)))
     }
     if (any(purrr::map_lgl(panel, checks))) {

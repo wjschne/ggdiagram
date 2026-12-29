@@ -169,6 +169,45 @@ ggdiagram(font_family = my_font, font_size = 14) +
 
 The width follows the plot, but the font size does not. If the figure is made smaller, the same text takes more lines, so check that it still fits its box.
 
+Text is in the middle of its shape unless `valign` says otherwise. With `valign = "top"`, the headings of a row of boxes line up, however much text is below them. `"bottom"` puts text at the bottom, and with `halign`, text that fills its shape can go in a corner. The distance from the edge is the label's `label.padding`.
+
+```{r}
+#| label: fig-valign
+#| fig-cap: Text at the top of its boxes (above), and in a corner, at the bottom, and at the top of a circle (below)
+#| fig-alt: Above, three boxes with the headings Screen, Assess, and Assign, all at the same height, with one to three lines of text below each. Below, a box with N = 120 in its bottom right corner, a box with the word Notes at its bottom, and a circle with the word Start at its top.
+#| fig-height: 4.5
+at_edge <- redefault(
+  ob_label,
+  text_width = Inf,
+  fill = NA,
+  label.padding = margin(6, 6, 6, 6)
+)
+card <- redefault(ob_rectangle, width = 3.2, height = 2.2)
+
+ggdiagram(font_family = my_font, font_size = 14) +
+  card(
+    ob_point(c(0, 3.6, 7.2), 0),
+    label = at_edge(
+      c(
+        "**Screen**<br>By phone",
+        "**Assess**<br>Two sessions, a week apart",
+        "**Assign**<br>At random, by someone who has not seen the scores"
+      ),
+      valign = "top"
+    )
+  ) +
+  card(
+    ob_point(0, -2.7),
+    label = at_edge("*N* = 120", valign = "bottom", halign = "right")
+  ) +
+  card(ob_point(3.6, -2.7), label = at_edge("Notes", valign = "bottom")) +
+  ob_circle(
+    ob_point(7.2, -2.7),
+    radius = 1.1,
+    label = at_edge("Start", valign = "top")
+  )
+```
+
 When the box should follow its text instead, use a filled `ob_label()` without a rectangle. With `same_width = TRUE`, the boxes of its labels are all as wide as the widest (`same_height = TRUE` does the same for height):
 
 ```{r}

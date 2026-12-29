@@ -133,15 +133,23 @@ label_room_width <- function(xy, x, y, angle = 0, hjust = 0.5, vjust = 0.5) {
 #' The width each label's box can have in its shape, and the shape's outline
 #' @param d the labels' drawing data
 #' @param shape the shape that holds them
-#' @returns `d` with the columns `box_width` (`NA` for a label that does not
-#'   fill its shape) and `label_box_outline`: the outline from the label's
-#'   point, as a matrix with `u` along the text and `v` up it (`NULL` without
-#'   a `box_width`)
+#' @returns `d`, as it is if no label fills its shape or has a `valign`, or
+#'   with the columns `box_width` (`NA` for a label that does not fill its
+#'   shape), `label_box_valign` (a number, or `NA` for text in the middle), and
+#'   `label_box_outline`: the outline from the label's point, as a matrix with
+#'   `u` along the text and `v` up it (`NULL` for a label with neither)
 #' @keywords internal
 #' @noRd
 label_shape_room <- function(d, shape) {
-  outlines <- label_outlines(shape)
   n <- nrow(d)
+  fills <- is.infinite(rep_len(d[["text_width"]] %||% NA_real_, n))
+  valign <- rep_len(d[["valign"]] %||% NA_real_, n)
+  valign <- ifelse(is.na(valign), 0.5, purrr::map_dbl(valign, just_number))
+  valign[valign == 0.5 | is.na(d$label)] <- NA
+  if (!any(fills, !is.na(valign))) {
+    return(d)
+  }
+  outlines <- label_outlines(shape)
   if (length(outlines) == 0) {
     d$box_width <- rep(NA_real_, n)
     return(d)
@@ -153,15 +161,21 @@ label_shape_room <- function(d, shape) {
   vjust <- purrr::map_dbl(col("vjust", 0.5), just_number)
   shape_of <- rep_len(seq_along(outlines), n)
   d$box_width <- purrr::map_dbl(seq_len(n), \(i) {
-    if (!is.infinite(d$text_width[i]) || is.na(d$label[i])) {
+    if (!fills[i] || is.na(d$label[i])) {
       return(NA_real_)
     }
     label_room_width(
       outlines[[shape_of[i]]], d$x[i], d$y[i], angle[i], hjust[i], vjust[i]
     )
   })
+  if (!any(fills)) {
+    d$box_width <- NULL
+  }
+  if (!all(is.na(valign))) {
+    d$label_box_valign <- valign
+  }
   d$label_box_outline <- purrr::map(seq_len(n), \(i) {
-    if (is.na(d$box_width[i])) {
+    if (is.na(valign[i]) && is.na(d[["box_width"]][i] %||% NA)) {
       return(NULL)
     }
     dx <- outlines[[shape_of[i]]][, 1] - d$x[i]
@@ -170,6 +184,86 @@ label_shape_room <- function(d, shape) {
     cbind(u = dx * cospi(a) + dy * sinpi(a), v = dy * cospi(a) - dx * sinpi(a))
   })
   d
+}
+
+# Text at the top or bottom of its shape ----
+
+#' How far up a label moves from its point for its `valign`
+#'
+#' The label is centered on its point. At the top, it is moved up until the
+#' outline above it is in the way of its box, and at the bottom, down.
+#' @param xy the outline from the label's point, a two-column matrix
+#' @param width,height of the label's box, in the units of `xy`
+#' @param valign from 0 (bottom) to 1 (top)
+#' @returns the distance, negative for down
+#' @keywords internal
+#' @noRd
+label_valign_shift <- function(xy, width, height, hjust = 0.5, valign = 0.5) {
+  toward <- sign(valign - 0.5)
+  u <- xy[, 1]
+  v <- xy[, 2] * toward
+  nxt <- c(seq_along(u)[-1], 1)
+  eps <- 1e-6 * max(diff(range(u)), diff(range(v)))
+  left <- -hjust * width + eps
+  right <- (1 - hjust) * width - eps
+  # where the sides of the box meet the outline
+  meets <- function(u0) {
+    crosses <- (u <= u0) != (u[nxt] <= u0)
+    (v + (u0 - u) / (u[nxt] - u) * (v[nxt] - v))[crosses]
+  }
+  above <- c(meets(left), meets(right), meets(0), v[u > left & u < right])
+  above <- above[above > eps]
+  if (toward == 0 || length(above) == 0) {
+    return(0)
+  }
+  # text with no room to move stays in the middle
+  toward * abs(2 * valign - 1) * max(0, min(above) - height / 2)
+}
+
+#' @param draw a function of how far up the label is moved (in plot units)
+#'   that gives its grob
+#' @param unit how much of the panel's width and height a plot unit is
+#' @param ... `outline`, `hjust`, and `valign`
+#' @keywords internal
+#' @noRd
+label_valign_grob <- function(draw, unit, ...) {
+  grid::gTree(draw = draw, unit = unit, ..., cl = "ggdiagram_valign_label")
+}
+
+#' @noRd
+#' @exportS3Method grid::makeContent
+makeContent.ggdiagram_valign_label <- function(x) {
+  # a plot unit in mm
+  mm <- x$unit * c(
+    grid::convertWidth(grid::unit(1, "npc"), "mm", valueOnly = TRUE),
+    grid::convertHeight(grid::unit(1, "npc"), "mm", valueOnly = TRUE)
+  )
+  # (measuring the text in the middle must not note that it does not fit there)
+  noted <- label_overflow$text
+  g <- x$draw(0)
+  shift <- label_valign_shift(
+    x$outline,
+    grid::convertWidth(grid::grobWidth(g), "mm", valueOnly = TRUE) / mm[1],
+    grid::convertHeight(grid::grobHeight(g), "mm", valueOnly = TRUE) / mm[2],
+    x$hjust,
+    x$valign
+  )
+  label_overflow$text <- noted
+  grid::setChildren(x, grid::gList(if (shift == 0) g else x$draw(shift)))
+}
+
+# Its size is that of its box, wherever that is
+
+#' @noRd
+#' @exportS3Method grid::widthDetails
+widthDetails.ggdiagram_valign_label <- function(x) {
+  grid::grobWidth(x$draw(0))
+}
+
+#' @noRd
+#' @exportS3Method grid::heightDetails
+heightDetails.ggdiagram_valign_label <- function(x) {
+  grid::grobHeight(x$draw(0))
 }
 
 # Text too big for its shape ----

@@ -748,6 +748,15 @@ read_labels <- function(d, layer, draw, layout, panel, to_mm, order) {
       }
     }
     at <- at + seen$shift
+    # and one at the top or bottom of its shape
+    if (isTRUE(!is.na(r$label_box_valign)) && !is.null(r$label_outline)) {
+      vj <- 0.5
+      unit <- abs(diff(to_mm(c(0, 1), c(0, 1)))[1, ])
+      up <- label_valign_shift(
+        params$outlines[[r$label_outline]], w / unit[1], h / unit[2], hj, r$label_box_valign
+      )
+      at <- at + up * unit * c(-sin(angle), cos(angle))
+    }
     # the corners, inside the margin and perhaps the padding
     corners <- function(...) {
       x <- c(

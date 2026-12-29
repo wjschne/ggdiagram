@@ -9,7 +9,7 @@ prop_vjust <- S7::new_property(
 # Fast construction ----
 #
 # Building S7 objects validates every property, which makes the constructors
-# of classes with many properties (e.g., ob_style has 49) slow. The helpers
+# of classes with many properties (e.g., ob_style has 50) slow. The helpers
 # below build objects by copying a previously constructed (and therefore
 # valid) template and overwriting its stored property values. They only do
 # so when each new value has a base type that the property's class accepts
@@ -269,6 +269,7 @@ pr_spec_list <- function(name) {
 #' @param vjust vertical justification. 0 means bottom aligned, 1 means top aligned, 0.5 means vertically centered
 #' @param linetype type of lines
 #' @param halign Alignment of the lines of a label's text within its box: 0 (or `"left"`), 0.5 (or `"center"`), or 1 (or `"right"`). If not set, it follows `hjust`.
+#' @param valign Where the text of a shape's label goes: 1 (or `"top"`), 0.5 (or `"middle"`), or 0 (or `"bottom"`). The text starts just inside the top (or bottom) edge of the shape, or as near to it as the shape has room for text that wide (e.g., in a circle). With a `text_width` of `Inf`, `halign` puts it in a corner. For labels with the `same_height`, it sets where the text goes in the extra height. If not set, the text is centered on the label's position. It has no effect on other labels.
 #' @param text_width Width of a label's text in plot units. Longer text wraps to more lines, at spaces, and the padding is added around it. The font size does not depend on the size of the figure, so the same text takes more lines in a smaller figure. If not set (or `NA`), text is not wrapped. `Inf` makes the label of a shape as wide as the shape has room for: its box, with its padding and margin, is the widest that fits inside the outline around the label's position, at about 70% (`sqrt(0.5)`) of the shape's height there. That is the whole width of a rectangle and the square inside a circle. For a turned shape, give the label the same `angle`. A label that is not inside a closed shape (e.g., on a segment or an arc, or on its own) is not wrapped by `Inf`. Not used by text set along a curve. In a plot made with [ggdiagram()], there is a warning when the plot is drawn if text with a `text_width` of `Inf` does not fit inside its shape.
 #' @param center_letters If `TRUE`, a label's text is centered up and down on the letters it has, subscripts and superscripts included. If not set, it is centered on the height of the font, whatever its letters, so numbers and capitals sit a little high, and text with letters or subscripts below the line (e.g., "age") a little low. It suits symbols and numbers in small shapes. Labels in a row (e.g., "Home" and "age") no longer share a baseline with it. The label's box stays where it is. Not used by text set along a curve.
 #' @param ... <[`dynamic-dots`][rlang::dyn-dots]> `colour`, `label.colour`,
@@ -389,6 +390,18 @@ ob_style <- S7::new_class(
         }
       }
     ),
+    valign = S7::new_property(
+      class_numeric_or_character,
+      validator = function(value) {
+        if (is.character(value)) {
+          if (!all(value %in% c("top", "middle", "center", "bottom", NA))) {
+            return('must be numbers from 0 to 1, or "top", "middle", or "bottom".')
+          }
+        } else if (any(value < 0 | value > 1, na.rm = TRUE)) {
+          return('must be numbers from 0 to 1, or "top", "middle", or "bottom".')
+        }
+      }
+    ),
     text_width = S7::new_property(
       S7::class_numeric,
       validator = function(value) {
@@ -452,6 +465,7 @@ ob_style <- S7::new_class(
     text.color = character(0),
     vjust = numeric(0),
     halign = numeric(0),
+    valign = numeric(0),
     text_width = numeric(0),
     center_letters = logical(0),
     ...
@@ -572,6 +586,7 @@ ob_style <- S7::new_class(
       text.color = as.character(text.color),
       vjust = vjust,
       halign = halign,
+      valign = valign,
       text_width = text_width,
       center_letters = center_letters
     )
@@ -643,6 +658,7 @@ ob_style <- S7::new_class(
       text.color = as.character(text.color),
       vjust = vjust,
       halign = halign,
+      valign = valign,
       text_width = text_width,
       center_letters = center_letters
     )

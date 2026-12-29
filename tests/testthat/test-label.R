@@ -925,3 +925,109 @@ test_that("the boxes of labels on lines match what is behind them", {
   two <- ob_segment(ob_point(0, c(0, 9)), ob_point(4, c(0, 9)), label = c("a", "b"))
   expect_setequal(drawn(navy, two), c(hex("navy"), "white", readable_color("black", hex("navy")), "black"))
 })
+
+# valign ----
+
+test_that("valign is a label style", {
+  l <- ob_label(c("a", "b"), ob_point(1:2, 0), valign = c("top", "bottom"))
+  expect_equal(l@valign, c("top", "bottom"))
+  expect_equal(l[2]@valign, "bottom")
+  expect_equal(ob_label("a", style = ob_style(valign = 1))@valign, 1)
+  expect_equal(ob_label("a", style = ob_style(valign = 1), valign = 0)@valign, 0)
+  expect_error(ob_label("a", valign = 2), "must be numbers from 0 to 1")
+  expect_error(ob_label("a", valign = "left"), "must be numbers from 0 to 1")
+})
+
+test_that("a label moves up until its shape is in the way", {
+  square <- cbind(c(1, -1, -1, 1), c(1, 1, -1, -1))
+  shift <- \(...) label_valign_shift(square, 1, 0.4, ...)
+  expect_equal(shift(valign = 1), 0.8)
+  expect_equal(shift(valign = 0), -0.8)
+  expect_equal(shift(valign = 0.75), 0.4)
+  expect_equal(shift(valign = 0.5), 0)
+  # as wide as the shape, or wider
+  expect_equal(label_valign_shift(square, 2, 0.4, valign = 1), 0.8)
+  expect_equal(label_valign_shift(square, 3, 0.4, valign = 1), 0.8)
+  # no room to move
+  expect_equal(label_valign_shift(square, 1, 3, valign = 1), 0)
+  # in a circle, the corners of the box meet the outline
+  t <- seq(0, 2 * pi, length.out = 721)[-1]
+  up <- label_valign_shift(cbind(cos(t), sin(t)), 1.2, 0.4, valign = 1)
+  expect_equal(up + 0.2, 0.8, tolerance = 1e-3)
+  # text that starts at the label's point has another part of the circle
+  up <- label_valign_shift(cbind(cos(t), sin(t)), 0.6, 0.4, hjust = 0, valign = 1)
+  expect_equal(up + 0.2, 0.8, tolerance = 1e-3)
+})
+
+test_that("valign puts text at the top or bottom of its shape", {
+  skip_on_cran()
+  # the edges of a label's box, in plot units from the middle of its shape,
+  # as it is drawn (4 plot units wide and high in 4 inches)
+  box_of <- function(shape) {
+    p <- ggdiagram() + shape +
+      ggplot2::coord_equal(xlim = c(-2, 2), ylim = c(-2, 2), expand = FALSE) +
+      ggplot2::theme_void()
+    f <- withr::local_tempfile(fileext = ".pdf")
+    grDevices::pdf(f, 4, 4)
+    withr::defer(grDevices::dev.off())
+    xy <- read_diagram(p, 4, 4)[[1]]$labels[[1]]$xy
+    range(xy[, 2]) / 25.4 - 2
+  }
+  box <- redefault(ob_rectangle, width = 3, height = 2)
+  margin <- 3 / 72
+  top <- box_of(box(label = ob_label("a", valign = "top")))
+  bottom <- box_of(box(label = ob_label("a", valign = "bottom")))
+  middle <- box_of(box(label = ob_label("a")))
+  expect_equal(top[2], 1 - margin, tolerance = 0.01)
+  expect_equal(bottom[1], -1 + margin, tolerance = 0.01)
+  expect_equal(diff(top), diff(middle), tolerance = 1e-6)
+  expect_equal(box_of(box(label = ob_label("a", valign = "middle"))), middle)
+  # headings line up, however long the text is
+  long <- paste(rep("word", 20), collapse = " ")
+  filled <- box_of(box(label = ob_label(long, valign = "top", text_width = Inf)))
+  expect_equal(filled[2], top[2], tolerance = 1e-6)
+  expect_lt(filled[1], top[1] - 0.1)
+  # lower in a circle than in a square
+  round <- box_of(ob_circle(radius = 1, label = ob_label("word", valign = "top")))
+  expect_lt(round[2], top[2])
+  expect_gt(round[2], 0.5)
+})
+
+test_that("valign has no effect on labels that are not in a shape", {
+  geom_of <- \(x) class(as.geom(x)[[1]]$geom)[1]
+  expect_equal(geom_of(ob_label("a", valign = "top")), "GeomRichText")
+})
+
+test_that("text at the top of a shape is still checked for fit", {
+  skip_on_cran()
+  f <- withr::local_tempfile(fileext = ".pdf")
+  grDevices::pdf(f, 3, 3)
+  withr::defer(grDevices::dev.off())
+  long <- paste(rep("word", 15), collapse = " ")
+  draw <- \(h) print(
+    ggdiagram(font_size = 14) +
+      ob_rectangle(
+        width = 3,
+        height = h,
+        label = ob_label(long, valign = "top", text_width = Inf)
+      )
+  )
+  expect_warning(draw(0.5), class = "ggdiagram_label_overflow")
+  expect_no_warning(draw(6), class = "ggdiagram_label_overflow")
+})
+
+test_that("valign sets where text goes in boxes that share a height", {
+  l <- ob_label(
+    c("a<br>b<br>c", "d", "e"), ob_point(1:3, 0),
+    same_height = TRUE, valign = c("middle", "top", "bottom")
+  )
+  f <- withr::local_tempfile(fileext = ".pdf")
+  grDevices::pdf(f)
+  withr::defer(grDevices::dev.off())
+  p <- label_share_size(get_tibble_defaults(l))$label.padding
+  pt <- \(u) grid::convertHeight(u[c(1, 3)], "pt", valueOnly = TRUE)
+  top <- pt(p[[2]])
+  bottom <- pt(p[[3]])
+  expect_lt(top[1], top[2])
+  expect_equal(rev(bottom), top)
+})

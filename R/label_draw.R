@@ -32,7 +32,29 @@ GeomLabelText <- ggplot2::ggproto(
     if (!is.null(text_width) && !is.null(x_range)) {
       text_width <- text_width / abs(diff(x_range))
     }
+    y_range <- panel_params$y.range
     draw_label <- function(d) {
+      outline <- if (!is.null(d$label_outline)) outlines[[d$label_outline]]
+      valign <- d$label_box_valign
+      if (!is.null(outline) && isTRUE(!is.na(valign)) && !is.null(x_range)) {
+        # how far it moves depends on its size, known when it is drawn
+        d$label_box_valign <- NA
+        d$vjust <- 0.5
+        angle <- (d$angle %||% 0) / 180
+        unit <- 1 / abs(c(diff(x_range), diff(y_range)))
+        return(label_valign_grob(
+          \(shift) {
+            d$x <- d$x - sinpi(angle) * shift * unit[1]
+            d$y <- d$y + cospi(angle) * shift * unit[2]
+            outlines[[d$label_outline]] <<- outline - rep(c(0, shift), each = nrow(outline))
+            draw_label(d)
+          },
+          unit = unit,
+          outline = outline,
+          hjust = just_number(d$hjust),
+          valign = valign
+        ))
+      }
       hjust <- if (is.character(d$hjust)) just_number(d$hjust) else d$hjust
       vjust <- if (is.character(d$vjust)) just_number(d$vjust) else d$vjust
       args <- list(
@@ -86,7 +108,6 @@ GeomLabelText <- ggplot2::ggproto(
       if (on_letters) {
         g <- center_on_letters(g, label.padding, label.margin)
       }
-      outline <- if (!is.null(d$label_outline)) outlines[[d$label_outline]]
       if (is_box && !is.null(outline)) {
         g$outline <- outline
         g$box_width <- box_width[[1]]
@@ -199,9 +220,11 @@ geom_label_text <- function(
     }
   }
   on_letters <- isTRUE(set_or_null(center_letters))
+  outlines <- layer$data[["label_box_outline"]]
+  moves <- !is.null(outlines) && "label_box_valign" %in% names(layer$data)
   is_struck <- any(grepl(strikeout_span, layer$data[["label"]], fixed = TRUE))
   if (
-    !on_letters && !is_struck &&
+    !on_letters && !is_struck && !moves &&
       all(purrr::map_lgl(list(text_width, halign, box_width), \(v) is.null(set_or_null(v))))
   ) {
     return(layer)
@@ -213,8 +236,10 @@ geom_label_text <- function(
   layer$geom_params$box_width <- box_width
   # Layers drop columns that are not aesthetics, so the outlines are a
   # parameter, and each label carries the number of its own.
-  outlines <- layer$data[["label_box_outline"]]
-  if (!is.null(set_or_null(box_width)) && !is.null(outlines)) {
+  if (moves) {
+    layer$mapping$label_box_valign <- quote(label_box_valign)
+  }
+  if (!is.null(outlines) && (moves || !is.null(set_or_null(box_width)))) {
     layer$geom_params$outlines <- outlines
     layer$data$label_outline <- seq_along(outlines)
     layer$mapping$label_outline <- quote(label_outline)
