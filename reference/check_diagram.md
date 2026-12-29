@@ -83,6 +83,13 @@ The checks, by the names used in `problem` and `ignore`:
 Shapes have no names in a plot, so a shape is described by the text in
 it, and an arrow by what is at its ends.
 
+The scales of a diagram are equal, so a figure of another shape than the
+diagram's has empty space, and may make the diagram smaller than it
+could be. When the figure is much too tall or too wide, the printed
+result mentions a size that the diagram would fill.
+[`suggest_size()`](https://wjschne.github.io/ggdiagram/reference/suggest_size.md)
+looks for a size with fewer problems.
+
 No list of problems is complete. Text centered on an arrow or on the
 edge of a shape is taken for its label. The lines of
 [`ob_line()`](https://wjschne.github.io/ggdiagram/reference/ob_line.md)
@@ -92,6 +99,7 @@ and layers from other packages are not checked.
 
 ## See also
 
+[`suggest_size()`](https://wjschne.github.io/ggdiagram/reference/suggest_size.md),
 [`ggdiagram()`](https://wjschne.github.io/ggdiagram/reference/ggdiagram.md)
 
 ## Examples
@@ -106,9 +114,11 @@ check_diagram(p, width = 6, height = 3)
 #> 2 problems in a figure of 6 x 3 inches
 #> * Text "Review by the committee" does not fit in its shape (text 50 x 4 mm, shape 35 x 17 mm).
 #> * Arrow from "Start" to "Done" runs through shape "Review by the committee".
+#> The diagram would have less empty space around it in a figure of about 6 x 0.8 inches
 
 # Leave out a check
 check_diagram(p, width = 6, height = 3, ignore = "arrow_through_shape")
 #> 1 problem in a figure of 6 x 3 inches
 #> * Text "Review by the committee" does not fit in its shape (text 50 x 4 mm, shape 35 x 17 mm).
+#> The diagram would have less empty space around it in a figure of about 6 x 0.8 inches
 ```

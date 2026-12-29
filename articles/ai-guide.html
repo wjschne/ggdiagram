@@ -113,7 +113,7 @@
 <li>Pick the approach that fits (<a href="#which-function-to-start-from">below</a>). A diagram that is mostly boxes and arrows rarely needs coordinates.</li>
 <li>Write the code, starting the plot with <code><a href="../reference/ggdiagram.html">ggdiagram()</a></code>.</li>
 <li>Run <code>check_diagram(p, width, height)</code> right after making the plot, with the size the figure will have. It lists overlaps, text that does not fit, cannot be seen, or is hard to read, and arrows through shapes, in words.</li>
-<li>Fix what it lists and run it again. Look at the picture as well, if you can: the check does not judge whether the diagram is clear.</li>
+<li>Fix what it lists and run it again. Look at the picture as well, if you can: the check does not judge whether the diagram is clear. <code>suggest_size(p)</code> finds a width and height that suit the diagram.</li>
 <li>Save the plot with <code><a href="https://ggplot2.tidyverse.org/reference/ggsave.html" class="external-link">ggplot2::ggsave()</a></code> at the same size.</li>
 </ol>
 <p>Do not guess the name of an argument. Unknown arguments are ignored with a warning, so read warnings, and look at the help page (e.g., <code><a href="../reference/ob_rectangle.html">?ob_rectangle</a></code>).</p>
@@ -141,6 +141,7 @@
 <span></span>
 <span><span class="fu"><a href="../reference/check_diagram.html">check_diagram</a></span><span class="op">(</span><span class="va">p</span>, width <span class="op">=</span> <span class="fl">7</span>, height <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt; No problems found in a figure of 7 x 3 inches</span></span>
+<span><span class="co">#&gt; The diagram would have less empty space around it in a figure of about 7 x 0.8 inches</span></span>
 <span><span class="va">p</span></span></code></pre></div>
 <div class="cell-output-display">
 <div id="fig-basics" class="quarto-float quarto-figure quarto-figure-center" alt="Three light blue boxes in a row, labeled Recruit, Assign at random, and Test, with an arrow from each to the next. The second arrow is labeled 6 weeks.">
@@ -346,6 +347,7 @@ Figure 2: Five circles and four arrows from two objects
 <span>  <span class="fu"><a href="../reference/ob_graph.html">ob_graph</a></span><span class="op">(</span><span class="va">edges</span>, node <span class="op">=</span> <span class="fu"><a href="../reference/redefault.html">redefault</a></span><span class="op">(</span><span class="va">ob_rectangle</span>, width <span class="op">=</span> <span class="fl">2.8</span>, height <span class="op">=</span> <span class="fl">1.2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/check_diagram.html">check_diagram</a></span><span class="op">(</span><span class="va">p</span>, width <span class="op">=</span> <span class="fl">7</span>, height <span class="op">=</span> <span class="fl">3.5</span><span class="op">)</span></span>
 <span><span class="co">#&gt; No problems found in a figure of 7 x 3.5 inches</span></span>
+<span><span class="co">#&gt; The diagram would have less empty space around it in a figure of about 7 x 1.9 inches</span></span>
 <span><span class="va">p</span></span></code></pre></div>
 <div class="cell-output-display">
 <div id="fig-graph" class="quarto-float quarto-figure quarto-figure-center" alt="Four boxes from left to right. Screen leads to Eligible, which leads to Enroll and to Refer, one above the other.">

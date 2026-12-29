@@ -64,6 +64,12 @@
   center, and arrowheads could collide between neighboring indicators.
 - In
   [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
+  the loadings of a wide row of indicators (about 10 or more) are
+  longer, so that there is room for their labels and arrowheads. Before,
+  the labels of five factors with three indicators each covered their
+  loadings. Giving `layer_sep` or `layer_spacing` turns this off.
+- In
+  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
   the factors of a growth model with up to six waves are as far apart as
   the waves, centered above them, and have the same area. Their
   loadings’ labels are evenly spaced on one line, where before many were
@@ -141,6 +147,14 @@
 
 ### New features
 
+- [`suggest_size()`](https://wjschne.github.io/ggdiagram/reference/suggest_size.md)
+  finds the shape of figure that a diagram fills, and the smallest
+  figure of that shape in which
+  [`check_diagram()`](https://wjschne.github.io/ggdiagram/reference/check_diagram.md)
+  finds the fewest problems.
+  [`check_diagram()`](https://wjschne.github.io/ggdiagram/reference/check_diagram.md)
+  mentions a better size when the figure is much too tall or too wide
+  for the diagram.
 - New options change ggdiagram’s defaults: the font, font size, line
   width, point size, and background of
   [`ggdiagram()`](https://wjschne.github.io/ggdiagram/reference/ggdiagram.md)

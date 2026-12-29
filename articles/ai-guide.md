@@ -24,6 +24,7 @@ functions. A plain-text index of every help page and article is at
     shapes, in words.
 4.  Fix what it lists and run it again. Look at the picture as well, if
     you can: the check does not judge whether the diagram is clear.
+    `suggest_size(p)` finds a width and height that suit the diagram.
 5.  Save the plot with
     [`ggplot2::ggsave()`](https://ggplot2.tidyverse.org/reference/ggsave.html)
     at the same size.
@@ -57,6 +58,7 @@ p <- ggdiagram(font_size = 14) +
 
 check_diagram(p, width = 7, height = 3)
 #> No problems found in a figure of 7 x 3 inches
+#> The diagram would have less empty space around it in a figure of about 7 x 0.8 inches
 p
 ```
 
@@ -168,6 +170,7 @@ p <- ggdiagram(font_size = 13) +
   ob_graph(edges, node = redefault(ob_rectangle, width = 2.8, height = 1.2))
 check_diagram(p, width = 7, height = 3.5)
 #> No problems found in a figure of 7 x 3.5 inches
+#> The diagram would have less empty space around it in a figure of about 7 x 1.9 inches
 p
 ```
 

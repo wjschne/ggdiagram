@@ -678,6 +678,7 @@ check_diagram(p, width = 6, height = 3)
 #> 2 problems in a figure of 6 x 3 inches
 #> * Text "Review by the committee" does not fit in its shape (text 49 x 5 mm, shape 35 x 17 mm).
 #> * Arrow from "Start" to "Done" runs through shape "Review by the committee".
+#> The diagram would have less empty space around it in a figure of about 6 x 0.8 inches
 ```
 
 Here, the text needs to wrap (with `text_width`), and the arrows should
@@ -693,6 +694,7 @@ p <- ggdiagram(font_family = my_font, font_size = 14) +
   connect(b, d, resect = 2)
 check_diagram(p, width = 6, height = 3)
 #> No problems found in a figure of 6 x 3 inches
+#> The diagram would have less empty space around it in a figure of about 6 x 0.8 inches
 p
 ```
 
@@ -701,6 +703,18 @@ lines), and Done, with an arrow from each to the
 next.](automation_files/figure-html/fig-checked-1.png)
 
 Figure 14: The same diagram without its problems
+
+The scales of a diagram are equal, so a figure that is too tall or too
+wide for it has empty space.
+[`suggest_size()`](https://wjschne.github.io/ggdiagram/reference/suggest_size.md)
+finds the shape of figure that a diagram fills, and the smallest size
+with the fewest problems:
+
+``` r
+
+suggest_size(p, width = 6)
+#> 6 x 0.8 inches: no problems found
+```
 
 This is also a way for an AI assistant, which often cannot see the
 figure it writes code for, to find and fix its own mistakes. When an

@@ -364,6 +364,8 @@ Functions for plotting
   : ggdiagram function
 - [`check_diagram()`](https://wjschne.github.io/ggdiagram/reference/check_diagram.md)
   : List the problems in a drawn diagram
+- [`suggest_size()`](https://wjschne.github.io/ggdiagram/reference/suggest_size.md)
+  : Suggest a size for the figure of a diagram
 - [`ggdiagram_options`](https://wjschne.github.io/ggdiagram/reference/ggdiagram_options.md)
   [`ggdiagram-options`](https://wjschne.github.io/ggdiagram/reference/ggdiagram_options.md)
   : Options of ggdiagram

@@ -142,13 +142,18 @@ neither starts nor ends at.</p></li>
 <li><p><code>"off_figure"</code>: a shape or text runs past the edge of the figure.</p></li>
 </ul><p>Shapes have no names in a plot, so a shape is described by the text in it,
 and an arrow by what is at its ends.</p>
+<p>The scales of a diagram are equal, so a figure of another shape than the
+diagram's has empty space, and may make the diagram smaller than it could
+be. When the figure is much too tall or too wide, the printed result
+mentions a size that the diagram would fill. <code><a href="suggest_size.html">suggest_size()</a></code> looks for a
+size with fewer problems.</p>
 <p>No list of problems is complete. Text centered on an arrow or on the edge
 of a shape is taken for its label. The lines of <code><a href="ob_line.html">ob_line()</a></code> and
 <code><a href="ob_brace.html">ob_brace()</a></code> and layers from other packages are not checked.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="ggdiagram.html">ggdiagram()</a></code></p></div>
+    <div class="dont-index"><p><code><a href="suggest_size.html">suggest_size()</a></code>, <code><a href="ggdiagram.html">ggdiagram()</a></code></p></div>
     </div>
 
     <div class="section level2">
@@ -162,11 +167,13 @@ of a shape is taken for its label. The lines of <code><a href="ob_line.html">ob_
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2 problems in a figure of 6 x 3 inches</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> * Text "Review by the committee" does not fit in its shape (text 50 x 4 mm, shape 35 x 17 mm).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> * Arrow from "Start" to "Done" runs through shape "Review by the committee".</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> The diagram would have less empty space around it in a figure of about 6 x 0.8 inches</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Leave out a check</span></span></span>
 <span class="r-in"><span><span class="fu">check_diagram</span><span class="op">(</span><span class="va">p</span>, width <span class="op">=</span> <span class="fl">6</span>, height <span class="op">=</span> <span class="fl">3</span>, ignore <span class="op">=</span> <span class="st">"arrow_through_shape"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1 problem in a figure of 6 x 3 inches</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> * Text "Review by the committee" does not fit in its shape (text 50 x 4 mm, shape 35 x 17 mm).</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> The diagram would have less empty space around it in a figure of about 6 x 0.8 inches</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

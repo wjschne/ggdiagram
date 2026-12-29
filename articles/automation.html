@@ -671,7 +671,8 @@ Figure 13: Correlations among six cognitive tests, as ellipses that narrow as t
 <span><span class="fu"><a href="../reference/check_diagram.html">check_diagram</a></span><span class="op">(</span><span class="va">p</span>, width <span class="op">=</span> <span class="fl">6</span>, height <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt; 2 problems in a figure of 6 x 3 inches</span></span>
 <span><span class="co">#&gt; * Text "Review by the committee" does not fit in its shape (text 49 x 5 mm, shape 35 x 17 mm).</span></span>
-<span><span class="co">#&gt; * Arrow from "Start" to "Done" runs through shape "Review by the committee".</span></span></code></pre></div>
+<span><span class="co">#&gt; * Arrow from "Start" to "Done" runs through shape "Review by the committee".</span></span>
+<span><span class="co">#&gt; The diagram would have less empty space around it in a figure of about 6 x 0.8 inches</span></span></code></pre></div>
 </div>
 <p>Here, the text needs to wrap (with <code>text_width</code>), and the arrows should go through the middle step rather than past it:</p>
 <div class="cell">
@@ -684,6 +685,7 @@ Figure 13: Correlations among six cognitive tests, as ellipses that narrow as t
 <span>  <span class="fu"><a href="../reference/connect.html">connect</a></span><span class="op">(</span><span class="va">b</span>, <span class="va">d</span>, resect <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/check_diagram.html">check_diagram</a></span><span class="op">(</span><span class="va">p</span>, width <span class="op">=</span> <span class="fl">6</span>, height <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt; No problems found in a figure of 6 x 3 inches</span></span>
+<span><span class="co">#&gt; The diagram would have less empty space around it in a figure of about 6 x 0.8 inches</span></span>
 <span><span class="va">p</span></span></code></pre></div>
 <div class="cell-output-display">
 <div id="fig-checked" class="quarto-float quarto-figure quarto-figure-center" alt="Three boxes in a row, labeled Start, Review by the committee (on two lines), and Done, with an arrow from each to the next.">
@@ -695,6 +697,12 @@ Figure 14: The same diagram without its problems
 </figcaption></figure>
 </div>
 </div>
+</div>
+<p>The scales of a diagram are equal, so a figure that is too tall or too wide for it has empty space. <code><a href="../reference/suggest_size.html">suggest_size()</a></code> finds the shape of figure that a diagram fills, and the smallest size with the fewest problems:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/suggest_size.html">suggest_size</a></span><span class="op">(</span><span class="va">p</span>, width <span class="op">=</span> <span class="fl">6</span><span class="op">)</span></span>
+<span><span class="co">#&gt; 6 x 0.8 inches: no problems found</span></span></code></pre></div>
 </div>
 <p>This is also a way for an AI assistant, which often cannot see the figure it writes code for, to find and fix its own mistakes. When an overlap is intended, leave its check out (e.g., <code>ignore = "overlap"</code>). Check a plot right after making it, because <code><a href="../reference/ggdiagram.html">ggdiagram()</a></code> sets the default font for the plots drawn after it.</p>
 </section><section class="section level2"><h2 id="path-diagrams">Path diagrams<a class="anchor" aria-label="anchor" href="#path-diagrams"></a>

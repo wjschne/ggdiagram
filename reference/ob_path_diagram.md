@@ -214,7 +214,8 @@ ob_path_diagram(
   the distance between the edges of neighboring nodes in a layer
   (`node_sep`, 0.4), and between neighboring layers at their tallest
   nodes (`layer_sep`, 2.55, or 3.4 in a model with moderators and no
-  latent variables), as in
+  latent variables, or more above a wide row of indicators, so that
+  their loadings have room for labels), as in
   [`ob_array()`](https://wjschne.github.io/ggdiagram/reference/ob_array.md).
   If `layer_sep` and `layer_spacing` are not given, a wide row of
   indicators (six or more of one latent variable, with the default
