@@ -544,6 +544,12 @@
 
 ### Bug fixes
 
+- Arrows with corners (e.g., `connect(route = "vhv")`) are drawn well if
+  their last leg is shorter than their arrowhead: the head is made small
+  enough to stay on that leg. Before, the head was turned toward the leg
+  before it, which thinned to nothing. Fins are fitted to the first leg
+  in the same way. `options(ggdiagram.shrink_arrowheads = FALSE)` turns
+  this off, as for other short arrows.
 - In
   [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
   growth factors are in order of the power of time (intercept, slope,

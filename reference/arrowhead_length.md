@@ -34,10 +34,12 @@ invisibly, so that it can be restored
 ## Details
 
 Arrows too short for their arrowheads are drawn with smaller arrowheads
-and fins, so that they are not left out. Only those arrows change, and
-how much depends on the size of the figure. Arrows that still do not fit
-(e.g., because `resect` leaves no room) are left out with a warning. To
-leave short arrows out instead of shrinking their heads, set
+and fins, so that they are not left out. So are arrows with corners
+(e.g., `connect(route = "vhv")`) whose last leg is shorter than the
+arrowhead, so that the head stays on that leg. Only those arrows change,
+and how much depends on the size of the figure. Arrows that still do not
+fit (e.g., because `resect` leaves no room) are left out with a warning.
+To leave short arrows out instead of shrinking their heads, set
 `options(ggdiagram.shrink_arrowheads = FALSE)`.
 
 ## See also
