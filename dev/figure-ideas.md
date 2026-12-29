@@ -580,6 +580,156 @@ ggdiagram(font_size = 14) +
 | Silva Díaz | 2025-07-21 | [10.1080/10705511.2025.2526028](https://doi.org/10.1080/10705511.2025.2526028) | Figs. 1, 4, and 5: models with covariate effects fixed and freed |
 | Lee | 2025-04-11 | [10.1080/10705511.2025.2478587](https://doi.org/10.1080/10705511.2025.2478587) | Fig. 1: event-history mediation, shortened |
 
+## Round 6: *Journal of Personality and Social Psychology*, Attitudes and Social Cognition (2026-12-28, draft)
+
+### Sample and its limits
+
+38 articles chosen by the maintainer, all from one section of the journal (DOIs that begin with 10.1037/pspa), in issues from January to December 2026. 25 have a diagram worth noting. The rest have plots of data or pictures of stimuli. Pages with a figure caption were found by a text search and viewed small, and the main diagrams were viewed larger. Counts were made once, by eye.
+
+This is experimental social psychology, with several studies in each article, so the diagrams differ from those of other rounds: small mediation models, drawn again for each study, and pictures of procedures. Latent variables are rare (one article, Axt).
+
+"Tried" means built with invented values in the development version (a155ed2, with another session's uncommitted changes to arrowheads). The weaknesses are judgments.
+
+### What the figures are for, and how to do it better
+
+| Purpose | Articles | Weakness of the usual drawing | Better, and what ggdiagram needs |
+|---|---|---|---|
+| **27. Indirect effects** | 14 with estimates: Choi, Mayiwar, Reich, Olivett, Speer, Wang, Lisnek, Raveendhran, Kim, Teas, Kundro, Catapano, Yin, Onyeador | The indirect effect is the point of the figure, but it is not an arrow, so it has no place. Seven leave it out of the figure. Six put it in text or a table near the diagram, where the reader has to match it to a chain of arrows (Lisnek's tables have up to four rows for each diagram). One puts it on the direct arrow (Speer) | Beside its mediator, in the color of its chain. In parallel mediation each indirect effect goes through one mediator, so the place is clear. Mayiwar does this with one mediator. Tried by hand: works (below). **`ob_path_diagram()` leaves out effects defined with `:=`** (documented), so the user has to take them from lavaan and place them. In serial mediation, an effect goes through several mediators, so it needs another place (not tried) |
+| **28. The same model in several studies, or for several outcomes** | 7: Choi, Olivett, Wang, Lisnek, Raveendhran, Kundro, Yin | The same boxes are drawn up to six times in a figure (Raveendhran), or in one figure for each study (Kundro, four), and only the numbers change. To compare studies, the reader has to remember numbers from page to page | One diagram with a number for each study on each path. **`ob_path_diagram()` does this now** for one lavaan model with `group = "study"`: `groups = "combined"`. Tried: works. Not covered: separate fits, and a different outcome in each. The list of models on the roadmap ("How models differ") could take both. Choi also gives a forest plot of the indirect effects over all studies, which is better than any diagram for that comparison |
+| **29. What participants did** (procedures) | 5: Mayiwar, Speer, Atir, Tracy, Schöne | Atir's timelines slope down the page, so the text of a condition is far from its name, and it is hard to see which steps are shared. Icons repeat what the words say. Mayiwar's flowcharts split and join again at random assignment, and are clear | Time from left to right, a row for each condition, steps for everyone as tall as all of the rows, and braces for sessions. Tried by hand: works (below). `ob_graph()` draws Mayiwar's with no positions given. An example, not a function |
+| **30. An experiment with three conditions** (two indicator variables) | 2: Lisnek, Yin | Two causes, two mediators, and all of the direct paths: eight paths, many crossing, with sloped labels on them. Lisnek draws it twice for each outcome, to change the reference group | One panel for each comparison, in the same places. The paths from the mediators to the outcome are the same in both, and the note should say so. Close to "One panel for each outcome" on the roadmap. Tried: two calls of `ob_path_diagram()` and `nudge()`. The usual drawing showed a problem (below) |
+| **31. Means on one scale, with what they are** | 2: Kardas (nine figures), Rodriguez-Mincey | Little. Kardas puts the means of self and partner on one number line, with names beside the points and braces over each person. Rodriguez-Mincey uses numbers and a key for 18 targets | Kardas's figures do in one line what bars would do in six. Tried: works by hand, and `ob_brace()` can be added to a ggplot2 plot. An example for `data-plots.qmd` |
+
+What came back from other rounds:
+
+- **An effect that depends on something else (16):** Kim, Catapano, Goksel, Yin, Waldfogel, and Contractor. Kim and Catapano give the effect at each value of the moderator, as text beside the arrow. This supports "A model at chosen values of a moderator" on the roadmap.
+- **Dashes (2 and 17):** Kundro dashes paths that have three stars, and neither the note nor the text says what dashes mean. Yin dashes paths that are not significant. The same mark has two meanings in two articles of one journal, which supports labels over codes.
+- **Strength shown by fading (17):** Axt fades the weak paths and their numbers, so the smallest estimates are the hardest to read. In ggdiagram, labels of light lines were made readable on 2026-12-26.
+- **Total and direct effects on one arrow (c and c′):** Mayiwar, Olivett, Lisnek, Teas, Choi, Wang, and Yin. The total effect belongs to a model without the mediators, so its number on this arrow has to be explained. It could go with the indirect effects (27).
+- **A direct path under the row, with square corners (4):** Reich and Teas, for serial mediation. `ob_path_diagram()` raises the mediators instead.
+- **Lists in boxes (14):** Tracy (measures at each wave) and Wang.
+
+Seen once: paths of two speakers through a plane, with an area for novelty (Speer); a map of ideas on two axes (Lim).
+
+### Order suggested
+
+1. **Indirect effects (27).** New, and the most common diagram of this round. It may be small work, since lavaan has the numbers.
+2. **An example of a procedure (29).** No code in the package. It goes with the trial sequence and study selection examples that are planned.
+3. **Separate studies and outcomes (28), and one panel for each comparison (30).** Add to the two items on the roadmap, rather than making new ones.
+
+These, an example for idea 31, and the problem below (backlog) were added to `dev/priorities.md` on 2026-12-28.
+
+### Cautions
+
+- **Idea 27:** products are easy to match to a mediator only when each goes through one. A defined parameter can be anything (a total, a difference, a ratio), so ggdiagram cannot always tell where it belongs. Color alone should not carry the match.
+- **Idea 28:** several numbers on each path crowd it after two or three studies.
+- **Mediation:** a clear drawing can make a weak causal claim look stronger than it is. That is about the design of the study, not the diagram, but examples in the documentation should use a design that supports the arrows.
+
+### To reproduce ideas 27, 29, and 30
+
+``` r
+# Ideas 27 and 28: indirect effects beside their mediators, two studies
+box <- redefault(ob_rectangle, width = 3.6, height = 1.1, fill = "white")
+hue <- c("#A41E35", "#2B6C8A")
+two <- function(first, second, color = "black") {
+  ob_label(paste0(first, "<br>", second), color = color)
+}
+cause <- box(ob_point(0, 0), label = "Mindset")
+effect <- box(ob_point(11, 0), label = "Behavior")
+via <- box(
+  ob_point(5.5, c(2.6, -2.6)),
+  label = c("Time as limited", "Time as expandable"),
+  color = hue
+)
+ggdiagram(font_size = 11) +
+  cause + effect + via +
+  connect(cause, via, color = hue, resect = 2, label_sloped = FALSE,
+    label = two(c(".40", "−.20"), c(".30", "−.25"), hue)) +
+  connect(via, effect, color = hue, resect = 2, label_sloped = FALSE,
+    label = two(c("−.30", ".15"), c("−.20", ".20"), hue)) +
+  connect(cause, effect, resect = 2, label = two("−.35", "−.20")) +
+  ob_label(
+    c(
+      "Indirect effect<br>Study 1: −.12 [−.18, −.06]<br>Study 2: −.06 [−.11, −.01]",
+      "Indirect effect<br>Study 1: −.03 [−.07, .01]<br>Study 2: −.05 [−.09, −.01]"
+    ),
+    center = ob_point(5.5, c(4.3, -4.3)),
+    color = hue,
+    size = 10
+  )
+
+# Idea 29: a procedure. Steps for everyone are as tall as all of the rows
+everyone <- redefault(ob_rectangle, width = 2.5, height = 3.4, fill = "#DEEFEC")
+some <- redefault(ob_rectangle, width = 2.5, height = 1.2, fill = "white")
+at <- c(0, 3.2, 6.4, 9.6, 14.4, 17.6)
+row <- c(1.1, -1.1)
+all <- everyone(
+  ob_point(at[c(1, 4, 5, 6)], 0),
+  label = c("Consent and<br>random<br>assignment", "Expectations", "Second<br>conversation", "Report")
+)
+first <- some(ob_point(at[2], row), label = c("Conversation", "Break"))
+then <- some(ob_point(at[3], row), label = "Report")
+ggdiagram(font_size = 10) +
+  all + first + then +
+  connect(all[1]@east + ob_point(0, row), first@west, resect = 1) +
+  connect(first, then, resect = 1) +
+  connect(then@east, all[2]@west + ob_point(0, row), resect = 1) +
+  connect(all[2], all[3], label = "2 weeks", resect = 1) +
+  connect(all[3], all[4], resect = 1) +
+  ob_brace(
+    ob_point(c(10.85, 18.85), -2.1),
+    ob_point(c(-1.25, 13.15), -2.1),
+    label = c("Session 1", "Session 2")
+  )
+
+# Idea 30: two conditions, with arrows through the mediators
+ggdiagram(font_size = 11) +
+  ob_path_diagram(
+    "M1 ~ A + B
+     M2 ~ A + B
+     Y ~ M1 + M2 + A + B",
+    residuals = "none"
+  )
+```
+
+For idea 28, with a lavaan fit made with `group = "study"`: `ob_path_diagram(fit, groups = "combined", residuals = "none")`.
+
+### Possible problem in ggdiagram found while testing
+
+- [ ] With two predictors, two mediators, and all of the direct paths (the last code above), the direct paths pass through the corners of the mediators. `check_diagram()` reports it (`arrow_through_shape`, 2). `node_sep = 1` avoids it, so the default could move the mediators apart.
+
+### Articles
+
+The date is the issue, from Crossref.
+
+| First author | Issue | DOI | Diagrams |
+|---|---|---|---|
+| Onyeador | 2026-12 | [10.1037/pspa0000498](https://doi.org/10.1037/pspa0000498) | Fig. 3: mediation with three mediators and two outcomes |
+| Vrantsidis | 2026-11 | [10.1037/pspa0000495](https://doi.org/10.1037/pspa0000495) | Fig. 3: overview of the method |
+| Raveendhran | 2026-11 | [10.1037/pspa0000494](https://doi.org/10.1037/pspa0000494) | Figs. 2 and 4 to 9: mediation, repeated for outcomes and samples |
+| Waldfogel | 2026-11 | [10.1037/pspa0000492](https://doi.org/10.1037/pspa0000492) | Fig. 1: conceptual model with a moderator |
+| Yin | 2026-10 | [10.1037/pspa0000493](https://doi.org/10.1037/pspa0000493) | Figs. 1, 3 to 6, and 8: serial, parallel, and moderated mediation |
+| Rodriguez-Mincey | 2026-09 | [10.1037/pspa0000488](https://doi.org/10.1037/pspa0000488) | Figs. 1 and 5: people placed on a scale of moral concern |
+| Atir | 2026-09 | [10.1037/pspa0000483](https://doi.org/10.1037/pspa0000483) | Figs. 1, 4, and 7: procedures as sloped timelines |
+| Kim | 2026-08 | [10.1037/pspa0000490](https://doi.org/10.1037/pspa0000490) | Fig. 1: serial and moderated mediation |
+| Teas | 2026-08 | [10.1037/pspa0000489](https://doi.org/10.1037/pspa0000489) | Figs. 2, 5, 7, and 12: mediation |
+| Choi | 2026-08 | [10.1037/pspa0000487](https://doi.org/10.1037/pspa0000487) | Figs. 1 to 3: parallel mediation in several studies; Fig. 5: forest plot of indirect effects |
+| Tracy | 2026-07 | [10.1037/pspa0000486](https://doi.org/10.1037/pspa0000486) | Fig. 5: measures at each wave |
+| Speer | 2026-07 | [10.1037/pspa0000484](https://doi.org/10.1037/pspa0000484) | Fig. 1: paths in a plane; Figs. 2 and 3: procedure; Fig. 9: mediation |
+| Lim | 2026-06 | [10.1037/pspa0000485](https://doi.org/10.1037/pspa0000485) | Fig. 7: ideas placed on two axes |
+| Axt | 2026-06 | [10.1037/pspa0000480](https://doi.org/10.1037/pspa0000480) | Fig. 3: structural equation model with intervals |
+| Goksel | 2026-06 | [10.1037/pspa0000477](https://doi.org/10.1037/pspa0000477) | Fig. 8: conceptual moderated mediation |
+| Contractor | 2026-05 | [10.1037/pspa0000476](https://doi.org/10.1037/pspa0000476) | Fig. 1: conceptual model with moderators; Fig. 2: decisions in the studies |
+| Olivett | 2026-05 | [10.1037/pspa0000461](https://doi.org/10.1037/pspa0000461) | Figs. 1 and 2: mediation in two studies |
+| Catapano | 2026-04 | [10.1037/pspa0000473](https://doi.org/10.1037/pspa0000473) | Fig. 5: moderated mediation with conditional effects |
+| Kundro | 2026-04 | [10.1037/pspa0000457](https://doi.org/10.1037/pspa0000457) | Figs. 2 to 5: one mediation model in four studies |
+| Wang | 2026-04 | [10.1037/pspa0000452](https://doi.org/10.1037/pspa0000452) | Fig. 1: framework; Fig. 3: mediation for two outcomes; Fig. 9: panel model |
+| Schöne | 2026-03 | [10.1037/pspa0000458](https://doi.org/10.1037/pspa0000458) | Figs. 1, 3, and 6: procedures with icons |
+| Reich | 2026-03 | [10.1037/pspa0000450](https://doi.org/10.1037/pspa0000450) | Fig. 1: serial mediation |
+| Kardas | 2026-02 | [10.1037/pspa0000469](https://doi.org/10.1037/pspa0000469) | Figs. 1 to 3 and 5 to 10: means on a number line |
+| Mayiwar | 2026-01 | [10.1037/pspa0000444](https://doi.org/10.1037/pspa0000444) | Figs. 1 and 3: procedures as flowcharts; Fig. 6: mediation |
+| Lisnek | 2026-01 | [10.1037/pspa0000440](https://doi.org/10.1037/pspa0000440) | Figs. 1, 3, 5, 7, 9, 12, and 13: parallel mediation with tables of indirect effects |
+
 ---
 
 Drafted with AI assistance (Claude Opus 5.6, Anthropic). Reviewed and edited by [name and title, after review], CEHD, Temple University.
