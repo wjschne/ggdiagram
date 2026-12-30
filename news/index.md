@@ -602,6 +602,8 @@
   as typed, and strikeout (`"~~old~~ new"`). Both stopped the plot with
   an error from gridtext. Text along a curve is drawn without its
   strikeout, with a warning.
+- The space between two styled pieces of a label (`"**a** *b*"`) is as
+  wide as any other. Before, it was twice as wide.
 - A nonbreaking space beside italic or bold text (`"*n*&nbsp;= 62"`) is
   no longer lost. A line can still break at it.
 - [`length()`](https://rdrr.io/r/base/length.html) of an
