@@ -685,7 +685,7 @@ that would show its marks (`*&beta;*~0~`, `x~*i*~`), escapes text that
 would become a tag they cannot draw (`+`, `1. Consent`, `# trials`), and makes
 code and strikeout spans, which they can (`label_spans()`). Text for
 gridtext and ggtext goes through `label_richtext()`, which does that and
-keeps nonbreaking spaces. The object keeps the text as written.
+keeps the width of spaces beside styled text. The object keeps the text as written.
 
 **CODE-3: Other packages are called with `pkg::fun()`.** Packages used
 unconditionally are in Imports; packages used only in articles or tests are

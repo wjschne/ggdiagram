@@ -102,6 +102,8 @@ marks_as_entities <- function(x) {
 #' @keywords internal
 #' @noRd
 entities_as_marks <- function(x) {
+  # (a nonbreaking space from label_richtext())
+  x <- gsub("\u00a0 ?", " ", x)
   at <- gregexpr("&#(3[3-9]|4[0-7]|5[89]|6[0-4]|9[1-6]|12[3-6]);", x)
   regmatches(x, at) <- lapply(regmatches(x, at), \(m) {
     vapply(as.integer(gsub("[^0-9]", "", m)), intToUtf8, "")
@@ -157,6 +159,13 @@ label_as_typed <- function(text) {
 #' gridtext breaks lines at a nonbreaking space as at any other, but loses it
 #' at either end of a piece of text (`*n*&nbsp;= 3`), where it looks for
 #' ordinary spaces. So it gets those, as entities, which markdown keeps.
+#'
+#' A space with styled text on both sides (`**a** *b*`) is a piece of text of
+#' its own, and gridtext draws it twice: before the piece, because it begins
+#' with a space, and after, because it ends with one. So it becomes a piece
+#' that only ends with one (`one_space`): gridtext drops its nonbreaking
+#' space, but does not take it for a space at the beginning. Doing this twice
+#' is the same as doing it once.
 #' @keywords internal
 #' @noRd
 label_richtext <- function(text) {
@@ -164,8 +173,19 @@ label_richtext <- function(text) {
   if (!is.character(text)) {
     return(text)
   }
-  gsub("&nbsp;|&#160;|&#[xX]0*[aA]0;|\u00a0", "&#32;", text)
+  text <- gsub(one_space, " ", text, fixed = TRUE)
+  text <- gsub("&nbsp;|&#160;|&#[xX]0*[aA]0;|\u00a0", "&#32;", text)
+  # between marks or tags, but not after an escaped mark or at the start of a
+  # line
+  gsub(
+    "(?<=[^\\s\\\\][*_~^>])(?<!<br>|<br/>|<br />)(?:\n(?: |&#32;)*|(?: |&#32;)+)(?=[*_~^<][^\\s])",
+    one_space,
+    text,
+    perl = TRUE
+  )
 }
+
+one_space <- "<span>\u00a0 </span>"
 
 #' The letter an HTML entity stands for, or the entity itself if it is not a
 #' letter

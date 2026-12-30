@@ -742,6 +742,10 @@ test_that("gridtext reads the text ggdiagram gives it", {
     width("*n*&#32;= 3") > width("*n*= 3") + 0.5,
     "gridtext", "that `&#32;` beside italic text is drawn as a space", used_by
   )
+  expect_canary(
+    abs(width("<b>a</b><span>\u00a0 </span><i>b</i>") - width("<b>a</b><i>b</i>") - width("a b") + width("ab")) < 0.01,
+    "gridtext", "that a nonbreaking space and a space in a tag are drawn as one space", used_by
+  )
 })
 
 test_that("gridtext draws spans, and says which color their words have", {

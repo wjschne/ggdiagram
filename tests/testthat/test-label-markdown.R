@@ -217,3 +217,44 @@ test_that("lines go through struck text", {
   # with other work on the label
   expect_length(lines_of(ob_label("~~a~~", at, center_letters = TRUE))$from, 1)
 })
+
+test_that("a space between two styled pieces of text is as wide as others", {
+  skip_on_cran()
+  skip_if_not_installed("ragg")
+  ragg::agg_png(withr::local_tempfile(fileext = ".png"))
+  withr::defer(grDevices::dev.off())
+  width <- \(x) {
+    g <- gridtext::richtext_grob(label_richtext(x))
+    grid::convertWidth(grid::grobWidth(g), "pt", valueOnly = TRUE)
+  }
+  space <- width("a b") - width("ab")
+  one <- list(
+    c("**a** *b*", "**a***b*"),
+    c("<b>a</b> <i>b</i>", "<b>a</b><i>b</i>"),
+    c("x~1~ y~2~", "x~1~y~2~"),
+    c("`a` *b*", "`a`*b*"),
+    c("~~a~~ ~~b~~", "~~ab~~"),
+    c("**a**\n*b*", "**a***b*"),
+    c("<b>a</b>&nbsp;<i>b</i>", "<b>a</b><i>b</i>"),
+    # and beside plain text, as before
+    c("**a** b", "**a**b"),
+    c("2 \\* *b*", "2 \\**b*"),
+    c("**a** *b", "**a**\\*b"),
+    c("**(a)** *(b)*", "<b>(a)</b><i>(b)</i>")
+  )
+  for (x in one) {
+    expect_equal(width(x[1]) - width(x[2]), space, tolerance = 1e-3, info = x[1])
+    # labels are prepared again to be measured
+    once <- label_richtext(x[1])
+    expect_equal(label_richtext(once), once)
+    expect_no_match(plain_label(once), "\u00a0", fixed = TRUE)
+  }
+  # none is added at the start of a line
+  expect_equal(width("**aa**<br> *b*"), width("**aa**<br>*b*"))
+  expect_equal(width("**a**<br> *bb*"), width("**a**<br>*bb*"))
+  # what markdown reads as emphasis does not change
+  marked <- \(x) gsub("</?span>|\u00a0", "", markdown::mark(text = x))
+  for (x in c("**(a)** *(b)*", "2 * *x* * 3", "a* *b", "_a_ __b__", "*a* **b *c* d**")) {
+    expect_equal(marked(label_richtext(x)), marked(x))
+  }
+})
