@@ -166,6 +166,54 @@ bp +
   mark@auto_label()
 ```
 
+# Marking angles
+
+`ob_angle_mark()` finds the angle for you. Give it three points, with the vertex in the middle, or two segments. Right angles get a small square instead of an arc, and `label = TRUE` writes the size of the other angles. Here, one call marks all the angles of a triangle, each between the corners before and after it:
+
+```{r}
+#| label: fig-triangle
+#| fig-cap: The angles of a right triangle
+#| fig-alt: A right triangle with a small square in its right angle, and arcs in its other two angles labeled 59° and 31°.
+corners <- ob_point(c(-3, 3, -3), c(-1.8, -1.8, 1.8))
+
+bp +
+  ob_polygon(corners, fill = NA) +
+  ob_angle_mark(
+    p1 = corners[c(3, 1, 2)],
+    vertex = corners,
+    p2 = corners[c(2, 3, 1)],
+    label = TRUE
+  )
+```
+
+In geometry, equal angles have the same number of ticks. Where two lines cross, the angles across from each other are equal:
+
+```{r}
+#| label: fig-crossing
+#| fig-cap: Equal angles, marked with ticks
+#| fig-alt: Two crossing lines. The narrow angles on the left and right each have an arc with one tick, and the wide angles above and below each have an arc with two.
+#| fig-height: 3
+o <- ob_point(0, 0)
+ends <- ob_point(c(3, -3, -3, 3), c(1.2, 1.2, -1.2, -1.2))
+
+bp +
+  ob_segment(ends[1:2], ends[3:4]) +
+  ob_angle_mark(
+    p1 = ends[c(4, 2)],
+    vertex = o,
+    p2 = ends[c(1, 3)],
+    radius = 1,
+    mark = mark_ticks(1)
+  ) +
+  ob_angle_mark(
+    p1 = ends[c(1, 3)],
+    vertex = o,
+    p2 = ends[c(2, 4)],
+    radius = 0.6,
+    mark = mark_ticks(2)
+  )
+```
+
 # Arrows
 
 An arc can have arrowheads, like a segment, with `arrow_head`, `arrow_fins`, and `length_head`:

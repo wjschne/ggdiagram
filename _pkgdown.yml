@@ -16,6 +16,7 @@ reference:
   - title: "Shapes"
     desc: "Functions for creating shape objects"
     contents:
+      - ob_angle_mark
       - ob_arc
       - ob_bezier
       - ob_block_arrow

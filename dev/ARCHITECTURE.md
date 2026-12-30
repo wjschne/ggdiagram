@@ -1,7 +1,7 @@
 # ggdiagram architecture
 
 How ggdiagram turns `ob_circle(...)` into a picture, written so that a
-maintainer or an AI assistant can find the right file without reading all 68
+maintainer or an AI assistant can find the right file without reading all 69
 of them. `dev/CONVENTIONS.md` says what to do; this file says how the package
 works. A rule there that depends on a fact here links to it, and this file
 links to rules by ID (e.g., CLASS-2) rather than repeating them. When this
@@ -57,7 +57,7 @@ by role, bottom to top.
 | Foundations | `a_early.R`, `options.R`, `helpers.R`, `generics.R`, `style.R`, `colors.R`, `angles.R`, `str.R` | Abstract classes, `the`, `ggdiagram()`, `ob_style`, angles, colors, the generics, `make_geom_helper()`, fast tibble helpers |
 | Helpers | `gradients.R`, `format.R`, `shape_helpers.R`, `lavaan.R` (all loaded right after `helpers.R`) | Arrow gradients and connector colors; formatting text and numbers; arrays, fitting, and making shapes from data; reading a lavaan model's parameters and depths |
 | Decorations | `shade.R`, `pattern.R`, `shadow.R`, `mark.R`, `wave.R` | Style values that need draw-time work (`class_shade`, `class_pattern`, `class_shadow`, `class_mark`, waves) |
-| Points, lines, labels | `points.R`, `lines.R`, `labels.R` (with `label_text.R`, `label_fit.R`, `label_draw.R`, `label_middle.R`, `label_sizes.R`, `label_coord.R`), `centerpoint.R`, `segments.R`, `paths.R`, `bezier.R`, `arcs.R`, `brace.R`, `function.R` | Things without an interior, and `ob_label`, which every shape can carry |
+| Points, lines, labels | `points.R`, `lines.R`, `labels.R` (with `label_text.R`, `label_fit.R`, `label_draw.R`, `label_middle.R`, `label_sizes.R`, `label_coord.R`), `centerpoint.R`, `segments.R`, `paths.R`, `bezier.R`, `arcs.R`, `angle_mark.R` (a function that makes an `ob_path`), `brace.R`, `function.R` | Things without an interior, and `ob_label`, which every shape can carry |
 | Closed shapes | `circles.R`, `ellipses.R`, `rectangles.R`, `polygons.R` (also `ob_ngon`, `ob_reuleaux`, `ob_intercept`), `star.R`, `trapezoid.R`, `block_arrow.R`, `cylinder.R`, `cloud.R`, `callout.R`, `sem.R` | Shapes with an area; `sem.R` is three `redefault()` presets |
 | Verbs | `connect.R`, `intersections.R`, `inside.R`, `distances.R`, `rotate.R`, `rescale.R`, `reflect.R`, `stretch.R`, `equations.R` | Functions of shapes that return other objects or numbers |
 | Assemblies | `group.R`, `parts.R`, `outline.R` | Several objects that behave as one |

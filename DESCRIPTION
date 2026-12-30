@@ -117,6 +117,7 @@ Collate:
     'sem.R'
     'arcs.R'
     'bezier.R'
+    'angle_mark.R'
     'brace.R'
     'rectangles.R'
     'polygons.R'
