@@ -227,6 +227,71 @@ test_that("arrowheads stay on the last leg of elbow connectors", {
   })
 })
 
+test_that("a rounded corner is found where a line has one", {
+  # down 2, a corner of radius 0.5, and across to 3
+  route <- \(r) {
+    p <- round_route_corners(list(ob_point(c(0, 0, 3), c(2, 0, 0))), r)[[1]]
+    last_round_corner(p@x, p@y)
+  }
+  k <- route(0.5)
+  expect_equal(k$at, c(0, 0), ignore_attr = TRUE)
+  expect_equal(k$radius, 0.5)
+  expect_equal(k$leg, 3)
+  expect_equal(k$into, c(0, -1), ignore_attr = TRUE)
+  expect_equal(k$out, c(1, 0), ignore_attr = TRUE)
+  # one that takes the whole last leg
+  p <- round_route_corners(list(ob_point(c(0, 0, 1), c(2, 0, 0))), 1)[[1]]
+  k <- last_round_corner(p@x, p@y)
+  expect_equal(c(k$radius, k$leg), c(1, 1))
+  expect_lt(max(k$i), p@length)
+  # with a smaller radius, the corner is as round_route_corners() draws it
+  p <- round_route_corners(list(ob_point(c(0, 0, 3), c(2, 0, 0))), 0.2)[[1]]
+  expect_equal(redraw_corner(route(0.5), 0.2), p@xy[2:17, ], ignore_attr = TRUE)
+  # square corners, straight lines, arcs, and other curves have none
+  expect_null(route(0))
+  expect_null(last_round_corner(0:9, 0:9))
+  for (end in c(60, 90, 180, 300)) {
+    a <- ob_arc(end = end)@polygon
+    expect_null(last_round_corner(a$x, a$y))
+  }
+  b <- ob_bezier(ob_point(c(0, 0, 3), c(2, 0, 0)))
+  b <- midpoint(b, position = seq(0, 1, length.out = 50))
+  expect_null(last_round_corner(b@x, b@y))
+})
+
+test_that("arrowheads stay on the last leg after a rounded corner", {
+  skip_on_cran()
+  # as above: a figure of 4 by 4 inches with one unit to the inch
+  drawn <- function(leg, radius, ...) {
+    line <- connect(
+      ob_point(-1, leg), ob_point(1, -leg),
+      route = "vhv", vertex_radius = radius, arrowhead_length = 7, linewidth = 0.5, ...
+    )
+    p <- ggdiagram() +
+      line +
+      ggplot2::coord_equal(xlim = c(-2, 2), ylim = c(-2, 2), expand = FALSE)
+    read_diagram(p, 4, 4)[[1]]
+  }
+  size <- \(h) c(diff(range(h$xy[, 1])), diff(range(h$xy[, 2])))
+  middle <- \(h) mean(range(h$xy[, 1])) / 25.4 - 2
+  full <- size(drawn(1, 0)$heads[[1]])
+  for (radius in c(0.05, 0.1, 0.25, 1)) {
+    # the corner makes room for the whole head, which points down
+    h <- drawn(0.25, radius)$heads[[1]]
+    expect_equal(middle(h), 1, tolerance = 1e-3)
+    expect_equal(size(h), full, tolerance = 1e-3)
+    # its tip is at the end of the line
+    expect_equal(min(h$xy[, 2]) / 25.4 - 2, -0.25, tolerance = 0.01)
+    # too short a leg has the head that a square corner would
+    h <- drawn(0.1, radius)$heads[[1]]
+    expect_equal(middle(h), 1, tolerance = 1e-3)
+    expect_equal(size(h), size(drawn(0.1, 0)$heads[[1]]), tolerance = 1e-3)
+  }
+  # heads at both ends
+  h <- drawn(0.25, 0.25, arrow_fins = arrowhead())$heads
+  expect_equal(sort(purrr::map_dbl(h, middle)), c(-1, 1), tolerance = 1e-3)
+})
+
 # trunks ----
 
 trunk_shapes <- function() {

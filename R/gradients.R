@@ -607,6 +607,76 @@ last_leg <- function(x, y, sharp = 30) {
   sum(sqrt(dx[leg]^2 + dy[leg]^2))
 }
 
+#' The rounded corner nearest the end of a line
+#'
+#' `round_route_corners()` draws a corner as a quarter circle: steps of one
+#' length that turn by one angle. A line that is all one arc, or a curve whose
+#' steps differ, has no corner.
+#' @param x,y the points of one line, in mm
+#' @returns `NULL` if there is none, or a list: `i`, the points of the corner;
+#'   `at`, where it would be if it were square; `into` and `out`, the
+#'   directions of the legs before and after it; its `radius`; and `leg`, how
+#'   far it is from `at` to the end of the line
+#' @keywords internal
+#' @noRd
+last_round_corner <- function(x, y) {
+  xy <- cbind(x, y)
+  step <- diff(xy)
+  size <- sqrt(rowSums(step^2))
+  n <- length(size)
+  if (n < 6L || any(size < 1e-8)) {
+    return(NULL)
+  }
+  k <- seq_len(n - 1L)
+  turn <- atan2(
+    step[k, 1] * step[k + 1L, 2] - step[k, 2] * step[k + 1L, 1],
+    step[k, 1] * step[k + 1L, 1] + step[k, 2] * step[k + 1L, 2]
+  )
+  alike <- \(a, b) abs(a - b) <= 1e-3 * abs(b)
+  # the last step of the corner: that of the line, if there is no leg after it
+  e <- if (alike(size[n], size[n - 1L])) n else n - 1L
+  angle <- turn[e - 1L]
+  steps <- round(pi / 2 / abs(angle))
+  if (!is.finite(steps) || steps < 4 || steps > e || abs(steps * abs(angle) - pi / 2) > 0.02) {
+    return(NULL)
+  }
+  same <- \(from) {
+    all(alike(size[from:e], size[e])) && all(alike(turn[from:(e - 1L)], angle))
+  }
+  s <- e - steps + 1L
+  if (!same(s) || same(1L)) {
+    return(NULL)
+  }
+  rotate_by <- \(v, a) c(v[1] * cos(a) - v[2] * sin(a), v[1] * sin(a) + v[2] * cos(a))
+  into <- rotate_by(step[s, ] / size[s], -angle / 2)
+  out <- rotate_by(step[e, ] / size[e], angle / 2)
+  radius <- size[e] / 2 / sin(abs(angle) / 2)
+  end <- xy[e + 1L, ]
+  list(
+    # the line still ends where it did if the corner has the whole leg
+    i = s:min(e + 1L, n),
+    at = end - radius * out,
+    into = into,
+    out = out,
+    radius = radius,
+    leg = radius + sqrt(sum((xy[n + 1L, ] - end)^2))
+  )
+}
+
+#' The points of a rounded corner drawn with another radius
+#' @param corner from last_round_corner()
+#' @returns a matrix with as many points
+#' @keywords internal
+#' @noRd
+redraw_corner <- function(corner, radius) {
+  a <- seq(0, pi / 2, length.out = length(corner$i))
+  center <- corner$at - radius * corner$into + radius * corner$out
+  cbind(
+    center[1] - radius * cos(a) * corner$out[1] + radius * sin(a) * corner$into[1],
+    center[2] - radius * cos(a) * corner$out[2] + radius * sin(a) * corner$into[2]
+  )
+}
+
 #' Make arrowheads and fins smaller to fit the legs they are on
 #'
 #' ggarrow cuts a line back from its end in a straight line, and turns the
@@ -616,8 +686,11 @@ last_leg <- function(x, y, sharp = 30) {
 #' that its barbs clear the corner by the width of the line. Fins are fitted
 #' to the first leg in the same way. Curves have no legs, and are left alone,
 #' as are heads for which `resect` leaves no room.
+#'
+#' A rounded corner takes part of the leg. It is drawn tighter first, and the
+#' head is made smaller only if a square corner would not leave it enough room.
 #' @param x an `arrow_path` grob, in the viewport it is drawn in
-#' @returns `x`, with other `length_head` and `length_fins` if needed
+#' @returns `x`, with other `length_head`, `length_fins`, and corners if needed
 #' @keywords internal
 #' @noRd
 fit_heads_to_legs <- function(x) {
@@ -645,6 +718,7 @@ fit_heads_to_legs <- function(x) {
       pick <- \(v, i) if (length(v) == 0L) 0 else v[min(i, length(v))]
       width <- mm(x$shaft_width)
       justify <- x$justify %||% 0
+      tightened <- FALSE
       for (end in c("head", "fins")) {
         ornament <- x[[paste0("arrow_", end)]]
         size <- mm(x[[paste0("length_", end)]])
@@ -659,7 +733,8 @@ fit_heads_to_legs <- function(x) {
           if (end == "fins") {
             j <- rev(j)
           }
-          leg <- last_leg(px[j], py[j])
+          corner <- last_round_corner(px[j], py[j])
+          leg <- if (is.null(corner)) last_leg(px[j], py[j]) else corner$leg
           if (!is.finite(leg)) {
             next
           }
@@ -671,10 +746,24 @@ fit_heads_to_legs <- function(x) {
           if (room > 0 && needs > room) {
             fitted[i] <- size[i] * room / needs
           }
+          if (!is.null(corner) && room > 0) {
+            # (not 0, which would put all of its points in one place)
+            radius <- max(0.01, leg - pick(resect, i) - min(needs, room) - 0.5 * w)
+            if (radius < corner$radius) {
+              xy <- redraw_corner(corner, radius)
+              px[j[corner$i]] <- xy[, 1]
+              py[j[corner$i]] <- xy[, 2]
+              tightened <- TRUE
+            }
+          }
         }
         if (any(fitted != size)) {
           x[[paste0("length_", end)]] <- grid::unit(fitted, "mm")
         }
+      }
+      if (tightened) {
+        x$x <- grid::unit(px, "mm")
+        x$y <- grid::unit(py, "mm")
       }
       x
     },
