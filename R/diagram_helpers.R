@@ -210,10 +210,11 @@ along_line <- function(p, position) {
 #' @param head how long the arrowheads are, so that no part of one is covered;
 #'   if 0, only its tip counts
 #' @param two_headed numbers of the lines with an arrowhead at each end
+#' @param gap how far the labels of other lines are kept from those
 #' @returns `position`, with new values for the movable labels
 #' @keywords internal
 #' @noRd
-slide_labels <- function(lines, size, boxes, position, movable, center, head = 0, two_headed = integer(0)) {
+slide_labels <- function(lines, size, boxes, position, movable, center, head = 0, two_headed = integer(0), gap = 0) {
   known <- !vapply(lines, is.null, logical(1))
   shown <- known & size[, 1] > 0 & !is.na(center[, 1])
   # steps of 0.05, nearest the middle first
@@ -243,10 +244,10 @@ slide_labels <- function(lines, size, boxes, position, movable, center, head = 0
     at <- spots[[e]]
     # 1 where a line runs through the middle of the label, falling to 0 near
     # its edge, because sizes are estimates
-    on_line <- \(p) {
+    on_line <- \(p, gap = 0) {
       off <- pmax(
-        abs(outer(at[, 1], p[, 1], `-`)) / half[1],
-        abs(outer(at[, 2], p[, 2], `-`)) / half[2]
+        abs(outer(at[, 1], p[, 1], `-`)) / (half[1] + gap),
+        abs(outer(at[, 2], p[, 2], `-`)) / (half[2] + gap)
       )
       pmin(pmax((0.9 - apply(off, 1, min)) / 0.4, 0), 1)
     }
@@ -263,7 +264,9 @@ slide_labels <- function(lines, size, boxes, position, movable, center, head = 0
     others <- setdiff(which(known), e)
     fixed_cost <- rowSums(cbind(
       0,
-      vapply(points[others], on_line, numeric(length(tried)))
+      vapply(others, \(k) {
+        on_line(points[[k]], gap = if (k %in% two_headed && !(e %in% two_headed)) gap else 0)
+      }, numeric(length(tried)))
     )) +
       6 * on_box(boxes$box_x, boxes$box_y, boxes$width, boxes$height) +
       # its own end, and above all its head

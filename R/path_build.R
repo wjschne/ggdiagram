@@ -1176,7 +1176,102 @@ path_cross_bend <- function(x, f, t, reach = NULL, around = FALSE) {
   # a circular arc's distance from its chord at position p is about
   # 4 * p * (1 - p) times its sagitta
   sagitta <- max((hits$reach - abs(hits$d)) / (4 * hits$pos * (1 - hits$pos)))
-  side * min(2 * sagitta / span, 1)
+  bend <- side * min(2 * sagitta / span, 1)
+  # the arc may go through nodes that the straight line misses
+  path_clear_bend(x, f, t, bend) %||% bend
+}
+
+#' The least bend with which an arc clears every node
+#'
+#' For an arc that bends around some nodes and meets others, such as the next
+#' layer's. It may bulge to either side, and goes around the residuals, too.
+#' @param bend the `arc_bend` it would have
+#' @returns the `arc_bend`, or `NULL` if `bend` is clear or no other is
+#' @keywords internal
+#' @noRd
+path_clear_bend <- function(x, f, t, bend) {
+  lay <- x@layout
+  pf <- unlist(lay[lay$id == f, c("x", "y")])
+  v <- unlist(lay[lay$id == t, c("x", "y")]) - pf
+  span <- sqrt(sum(v^2))
+  along <- v / span
+  right <- c(along[[2]], -along[[1]])
+  others <- lay[!(lay$id %in% c(f, t)), ]
+  half <- path_half_sizes(x)
+  boxes <- data.frame(
+    x = others$x,
+    y = others$y,
+    w = half$w[match(others$id, half$id)],
+    h = half$h[match(others$id, half$id)],
+    round = others$type == "latent"
+  )
+  boxes <- boxes[!is.na(boxes$w), ]
+  # points of the arc, whose bulge is `bend` times half the span
+  arc <- function(b) {
+    a <- 2 * atan(b)
+    s <- seq(-1, 1, length.out = 100)
+    r <- span / 2 / sin(abs(a))
+    u <- span / 2 + r * sin(s * abs(a))
+    off <- sign(b) * r * (cos(s * abs(a)) - cos(a))
+    cbind(pf[[1]] + u * along[[1]] + off * right[[1]], pf[[2]] + u * along[[2]] + off * right[[2]])
+  }
+  clear <- function(b, boxes, margin) {
+    p <- arc(b)
+    !any(vapply(seq_len(nrow(boxes)), \(i) {
+      dx <- pmax(abs(p[, 1] - boxes$x[i]) - if (boxes$round[i]) 0 else boxes$w[i], 0)
+      dy <- pmax(abs(p[, 2] - boxes$y[i]) - if (boxes$round[i]) 0 else boxes$h[i], 0)
+      min(sqrt(dx^2 + dy^2)) <= margin + if (boxes$round[i]) boxes$w[i] else 0
+    }, logical(1)))
+  }
+  if (nrow(boxes) == 0 || clear(bend, boxes, 0)) {
+    return(NULL)
+  }
+  residuals <- path_residual_boxes(x, others$id, half)
+  # the smallest first, and first on the side it is on
+  sizes <- seq(0.1, 1.2, by = 0.05)
+  for (b in c(rbind(sizes, -sizes)) * sign(bend)) {
+    if (clear(b, rbind(boxes, residuals), path_clear_margin)) {
+      return(b)
+    }
+  }
+  NULL
+}
+
+# the room between an arc and the nodes it goes around
+path_clear_margin <- 0.4
+
+#' Half the width and height of each variable of a path diagram
+#' @keywords internal
+#' @noRd
+path_half_sizes <- function(x) {
+  do.call(rbind, lapply(list(x@observed, x@latent), \(nodes) {
+    if (is.null(nodes) || length(nodes@id) == 0) {
+      return(NULL)
+    }
+    data.frame(
+      id = nodes@id,
+      w = (nodes@point_at(degree(0)) - nodes@center)@r,
+      h = (nodes@point_at(degree(90)) - nodes@center)@r
+    )
+  }))
+}
+
+#' About where the variances or error nodes of variables are, as circles
+#' @keywords internal
+#' @noRd
+path_residual_boxes <- function(x, ids, half) {
+  ids <- ids[!vapply(ids, \(v) is.null(path_residual_side(x, v)), logical(1))]
+  if (length(ids) == 0) {
+    return(NULL)
+  }
+  lay <- x@layout
+  k <- match(ids, lay$id)
+  angle <- vapply(ids, \(v) path_residual_side(x, v), numeric(1)) * pi / 180
+  # how far they reach (see path_cross_bend())
+  r <- if (is.null(x@errors)) 1.1 else 1.4
+  h <- half[match(ids, half$id), ]
+  out <- pmax(h$w, h$h) + r
+  data.frame(x = lay$x[k] + out * cos(angle), y = lay$y[k] + out * sin(angle), w = r, h = r, round = TRUE)
 }
 
 #' A copy of a node with its geometry but none of its style, for making

@@ -54,8 +54,9 @@ Content Accessibility Guidelines).
 \item \code{"text_on_shape"}: text is partly on a shape that it is not in.
 \item \code{"text_on_text"}: two texts overlap, or the filled box of one covers part
 of the other.
-\item \code{"text_on_arrow"}: text is on an arrow or a line that it does not label, or
-text and an arrowhead (even of the arrow it labels) cover each other.
+\item \code{"text_on_arrow"}: text is on an arrow or a line that it does not label,
+or nearly touches it (within a quarter of the text's height), or text and
+an arrowhead (even of the arrow it labels) cover each other.
 \item \code{"arrow_through_shape"}: an arrow or a line crosses a shape that it
 neither starts nor ends at.
 \item \code{"short_arrow"}: an arrow is too short to be drawn.

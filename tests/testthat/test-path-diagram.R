@@ -3165,3 +3165,25 @@ test_that("direct paths have room to pass between mediators", {
   on.exit(options(old))
   expect_equal(apart(ob_path_diagram(model)), 2 * path_observed_half + 0.5)
 })
+
+test_that("a path around one variable is clear of those after it (#10)", {
+  skip_on_cran()
+  m <- "tut ~ prior\neff ~ tut + prior\nanx ~ tut + prior\nmath ~ eff + anx + cp*tut + prior"
+  through <- function(model, ...) {
+    p <- ggdiagram() + ob_path_diagram(model, ...)
+    sum(as.data.frame(check_diagram(p, width = 8, height = 5))$problem == "arrow_through_shape")
+  }
+  with_cov <- paste0(m, "\neff ~~ anx")
+  expect_equal(through(with_cov, residuals = "none"), 0)
+  expect_equal(through(with_cov, residuals = "variance"), 0)
+  expect_equal(through(m, residuals = "none", direction = "down"), 0)
+  dg <- ob_path_diagram(with_cov, residuals = "none")
+  bend <- path_cross_bend(dg, "prior", "math")
+  # around eff, which is above, or anx, below
+  expect_gt(abs(bend), .5)
+  # an arc that is clear stays as it was
+  expect_null(path_clear_bend(dg, "prior", "math", bend))
+  # the label is not beside the covariance, which crosses its path
+  cp <- dg@paths["math ~ tut"]
+  expect_lt(cp@label@center@x, dg@observed["eff"]@center@x - .4)
+})

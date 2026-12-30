@@ -327,3 +327,19 @@ test_that("suggest_size() stops for what has no size to suggest", {
   data_plot <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
   expect_error(suggest_size(data_plot), "not equal")
 })
+
+test_that("text that nearly touches another arrow is reported (#10)", {
+  skip_on_cran()
+  # a labeled line with another that crosses it `x` from the label's center
+  near <- function(x) {
+    p <- ggdiagram(font_size = 12) +
+      ob_segment(ob_point(0, 0), ob_point(8, 0), label = ob_label("cp", position = .5)) +
+      ob_segment(ob_point(4 + x, -2), ob_point(4 + x, 2))
+    as.data.frame(check_diagram(p, width = 8, height = 5))
+  }
+  # 8 units are about 193 mm, and the text is about 5 mm wide
+  close <- near(.1)
+  expect_equal(close$problem, "text_on_arrow")
+  expect_match(close$message, "nearly touches")
+  expect_equal(nrow(near(.4)), 0)
+})

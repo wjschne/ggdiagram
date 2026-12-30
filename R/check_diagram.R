@@ -27,8 +27,9 @@
 #' * `"text_on_shape"`: text is partly on a shape that it is not in.
 #' * `"text_on_text"`: two texts overlap, or the filled box of one covers part
 #'   of the other.
-#' * `"text_on_arrow"`: text is on an arrow or a line that it does not label, or
-#'   text and an arrowhead (even of the arrow it labels) cover each other.
+#' * `"text_on_arrow"`: text is on an arrow or a line that it does not label,
+#'   or nearly touches it (within a quarter of the text's height), or text and
+#'   an arrowhead (even of the arrow it labels) cover each other.
 #' * `"arrow_through_shape"`: an arrow or a line crosses a shape that it
 #'   neither starts nor ends at.
 #' * `"short_arrow"`: an arrow is too short to be drawn.
@@ -934,6 +935,39 @@ gap_to <- function(xy, point, closed = TRUE) {
   ))
 }
 
+# text this close to an arrow it does not label, as a share of its height, is
+# reported. (The labels of clean path diagrams are at least 0.35 away.)
+text_near_share <- 0.25
+
+#' The height of a box of text, which may be turned
+#' @keywords internal
+#' @noRd
+text_height <- function(xy) {
+  min(sqrt(sum((xy[2, ] - xy[1, ])^2)), sqrt(sum((xy[3, ] - xy[2, ])^2)))
+}
+
+#' Whether an arrow passes within `gap` of an outline, not counting its ends,
+#' which may point at it
+#' @keywords internal
+#' @noRd
+nearly_touches <- function(path, xy, gap) {
+  around <- rbind(apply(xy, 2, min) - gap, apply(xy, 2, max) + gap)
+  if (!ranges_meet(path, around)) {
+    return(FALSE)
+  }
+  w <- walk_path(path)
+  from <- \(p) sqrt((w[, 1] - p[1])^2 + (w[, 2] - p[2])^2)
+  w <- w[pmin(from(w[1, ]), from(w[nrow(w), ])) > 2 * gap, , drop = FALSE]
+  w <- w[
+    w[, 1] > around[1, 1] & w[, 1] < around[2, 1] &
+      w[, 2] > around[1, 2] & w[, 2] < around[2, 2],
+    ,
+    drop = FALSE
+  ]
+  nrow(w) > 0 &&
+    any(apply(w, 1, \(p) gap_to(xy, p)) < gap | within_outline(w, xy))
+}
+
 #' The length of a path inside an outline
 #' @keywords internal
 #' @noRd
@@ -1093,6 +1127,17 @@ diagram_problems <- function(p) {
       }
     }
     ink <- text_ink(l$xy)
+    # beside its own arrow, text that nearly touches another can be taken for
+    # that one's. (The nearest is its own, whether it is on it or beside it.)
+    for (k in setdiff(seq_along(arrows), c(on, if (length(near) > 0) which.min(near)))) {
+      if (nearly_touches(arrows[[k]], ink, text_near_share * text_height(l$xy))) {
+        on <- c(on, k)
+        add(
+          "text_on_arrow", name, names$arrows[k], where,
+          paste0(name, " nearly touches the ", names$arrows[k], ".")
+        )
+      }
+    }
     for (h in p$heads) {
       covers <- !is.null(l$box) && l$order > h$order &&
         shared_area(l$box, h$xy) > 0.1 * outline_area(h$xy)

@@ -404,7 +404,10 @@ path_slide_labels <- function(x) {
   position <- slide_labels(
     points, size, path_boxes(x), rep(0.5, length(lines)), movable, center,
     head = em,
-    two_headed = which(vapply(recipes[ids], \(r) r$role == "covariance", logical(1)))
+    two_headed = which(vapply(recipes[ids], \(r) r$role == "covariance", logical(1))),
+    # beside a covariance, the label of a path could be taken for the
+    # covariance's own
+    gap = em
   )
   moved <- movable[abs(position[movable] - drawn_at[movable]) > 1e-9]
   if (length(moved) == 0) {

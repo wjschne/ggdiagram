@@ -78,6 +78,8 @@
 
 ## Bug fixes
 
+* In `ob_path_diagram()`, a path that curves around a variable no longer goes through one in a later layer. For example, with a covariate that predicts everything in a parallel mediation model, its path to the outcome goes around the outer mediator, and its variance. Labels of paths also stay clear of the arrows of covariances ([#10](https://github.com/wjschne/ggdiagram/issues/10)).
+* `check_diagram()` reports text that nearly touches an arrow it does not label ([#10](https://github.com/wjschne/ggdiagram/issues/10)).
 * Several lines or arrows with an arrowhead of an absolute size (e.g., `length_head = grid::unit(2, "mm")`) can also differ in settings such as `resect`. Before, adding them to a plot together was an error.
 * In `ob_path_diagram()`, the label of a curved path that is moved clear of other lines is drawn where it was moved. Before, it was still drawn in the middle.
 * `ob_path_diagram()` no longer takes a defined effect (e.g., `ind := a*b`) in model syntax with standardized coefficients for a variable named `ind`.
