@@ -179,6 +179,8 @@ Functions for drawing and changing path diagrams of lavaan models
   [`paths_from()`](https://wjschne.github.io/ggdiagram/reference/path_selectors.md)
   [`covariances_of()`](https://wjschne.github.io/ggdiagram/reference/path_selectors.md)
   [`variances_of()`](https://wjschne.github.io/ggdiagram/reference/path_selectors.md)
+  [`significant_paths()`](https://wjschne.github.io/ggdiagram/reference/path_selectors.md)
+  [`nonsignificant_paths()`](https://wjschne.github.io/ggdiagram/reference/path_selectors.md)
   [`errors_of()`](https://wjschne.github.io/ggdiagram/reference/path_selectors.md)
   [`labels_of()`](https://wjschne.github.io/ggdiagram/reference/path_selectors.md)
   : Choose parts of a path diagram by how they are related in the model

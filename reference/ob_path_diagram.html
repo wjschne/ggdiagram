@@ -187,7 +187,8 @@ model), not those lavaan adds (e.g., with <code>meanstructure = TRUE</code>);
 
 <dt id="arg-signif">signif<a class="anchor" aria-label="anchor" href="#arg-signif"></a></dt>
 <dd><p>if <code>TRUE</code>, stars mark estimates by their p-values (<code>*</code>
-below .05, <code>**</code> below .01, <code>***</code> below .001).</p></dd>
+below .05, <code>**</code> below .01, <code>***</code> below .001). To style paths by
+their p-values, see <code><a href="path_selectors.html">nonsignificant_paths()</a></code>.</p></dd>
 
 
 <dt id="arg-labels">labels<a class="anchor" aria-label="anchor" href="#arg-labels"></a></dt>
@@ -257,7 +258,11 @@ clear their variances at a <code>looseness</code> of 1, and the <code>looseness<
 <code>covariance</code> (e.g., <code>redefault(ob_covariance, looseness = 0.4)</code>) makes
 it looser or tighter in proportion. To set one covariance exactly, use
 <code><a href="restyle.html">restyle()</a></code>. A covariance between neighboring observed variables is a
-shallow curve beside their variances, with its label just beyond it. All
+shallow curve beside their variances, with its label just beyond it.
+That of two mediators side by side is drawn between their facing sides, if
+no variance is there, and that of two mediators with others between them
+passes close to those, on the side of the outcome. To make room, the
+variance of a mediator between others is at its corner. All
 variances have the same size and shape: a <code>width</code> (see
 <code><a href="ob_variance.html">ob_variance()</a></code>) that suits the typical variable. <code>variance = redefault(ob_variance, width = 1)</code> sets another. With a <code>theta</code> other than
 its default, or a function with no <code>width</code> argument, the size of each

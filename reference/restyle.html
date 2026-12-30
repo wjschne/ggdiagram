@@ -99,7 +99,9 @@ error node, or <code>"1_x1"</code> for an intercept triangle);</p></li>
 and paths from error nodes and moderators), <code>"loadings"</code>,
 <code>"regressions"</code>, <code>"moderations"</code> (the arrows of moderators), <code>"error paths"</code>, <code>"intercepts"</code> (the paths from intercept triangles),
 <code>"variances"</code>, <code>"latent variances"</code>, <code>"observed variances"</code>,
-<code>"covariances"</code>; for variables, <code>"latent"</code>, <code>"observed"</code>, <code>"error nodes"</code>, <code>"intercept nodes"</code>, and <code>"nodes"</code> (all of them); and for
+<code>"covariances"</code>, <code>"significant"</code>, <code>"nonsignificant"</code> (loadings,
+regressions, and moderations by their p-values at the .05 level; see
+<code><a href="path_selectors.html">nonsignificant_paths()</a></code>); for variables, <code>"latent"</code>, <code>"observed"</code>, <code>"error nodes"</code>, <code>"intercept nodes"</code>, and <code>"nodes"</code> (all of them); and for
 labels, the label keywords below, or the label of one part, its <code>id</code>
 followed by <code>" label"</code> (e.g., <code>"visual =~ x1 label"</code>, <code>"visual label"</code>, or <code>"e_x1 label"</code> for the residual variance beside an error
 node). Keywords can be mixed with <code>id</code>s
@@ -165,7 +167,7 @@ redraw the paths, variances, and covariances attached to them. Variables
 are moved with <code><a href="place.html">place()</a></code>, not with <code>restyle()</code>. When variables and other
 parts are chosen together, every setting must be a property of the
 variables.</p>
-<p>Labels are chosen with label keywords: <code>"latent labels"</code>, <code>"observed labels"</code>, and <code>"node labels"</code> for the names of variables; <code>"path labels"</code>, <code>"loading labels"</code>, <code>"regression labels"</code>, <code>"intercept labels"</code>, <code>"variance labels"</code>, and <code>"covariance labels"</code> for estimates;
+<p>Labels are chosen with label keywords: <code>"latent labels"</code>, <code>"observed labels"</code>, and <code>"node labels"</code> for the names of variables; <code>"path labels"</code>, <code>"loading labels"</code>, <code>"regression labels"</code>, <code>"intercept labels"</code>, <code>"variance labels"</code>, <code>"covariance labels"</code>, <code>"significant labels"</code>, and <code>"nonsignificant labels"</code> for estimates;
 and <code>"error labels"</code> for the residual variances beside error nodes. Their
 settings are properties of <code><a href="ob_label.html">ob_label()</a></code> (e.g., <code>color</code>, <code>size</code>, <code>fill</code>,
 or <code>fontface</code>), and are kept when the parts are redrawn (e.g., by

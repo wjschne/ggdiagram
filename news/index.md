@@ -157,9 +157,39 @@
   `ob_label("a", position = 0.5)`. The default `position` of an
   [`ob_label()`](https://wjschne.github.io/ggdiagram/reference/ob_label.md)
   is now `NA` instead of `0.5`.
+- In
+  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
+  the covariance of two mediators side by side is between them, and they
+  are further apart, so that its label has room. Before, it left where
+  the paths to the outcome do, and its label could be on the direct
+  path. Giving `node_sep` or `node_spacing` turns off the extra room.
+- In
+  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
+  the covariance of two mediators with others between them passes close
+  to those, and the variance of a mediator between others is at its
+  corner, out of the way of the covariances. The layers beside such
+  mediators are further apart, unless `layer_sep` or `layer_spacing` is
+  given. Before, the covariance of the outer two of three mediators
+  could run through the outcome.
+- In
+  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
+  covariances are drawn again when
+  [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
+  moves a variance beside them (`where`), so that they keep out of its
+  way.
 
 ### New features
 
+- Paths of a path diagram can be chosen by their p-values:
+  `restyle(dg, "nonsignificant", color = "gray65")` draws the paths that
+  are not significant at the .05 level in gray, and
+  `omit(dg, "nonsignificant")` leaves them out. `"significant"` chooses
+  the others, and `"nonsignificant labels"` their labels. New
+  [`nonsignificant_paths()`](https://wjschne.github.io/ggdiagram/reference/path_selectors.md)
+  and
+  [`significant_paths()`](https://wjschne.github.io/ggdiagram/reference/path_selectors.md)
+  do the same at another `level`, and can include covariances. Each
+  group of a model uses its own p-values.
 - [`connect()`](https://wjschne.github.io/ggdiagram/reference/connect.md)
   draws one line that branches to several shapes, or several lines that
   merge into one arrowhead:
@@ -604,6 +634,10 @@
 
 ### Bug fixes
 
+- In
+  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
+  the label of a curved path that is moved clear of other lines is drawn
+  where it was moved. Before, it was still drawn in the middle.
 - [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
   no longer takes a defined effect (e.g., `ind := a*b`) in model syntax
   with standardized coefficients for a variable named `ind`.

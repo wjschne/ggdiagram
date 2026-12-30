@@ -97,8 +97,8 @@ to try the themes
 
 ``` r
 old <- options(ggdiagram.theme = "ocean")
-model <- "F =~ .8*x1 + .7*x2 + .6*x3
-          G =~ .7*x4 + .8*x5 + .6*x6
+model <- "F =~ .8*x1 + .7*x2
+          G =~ .7*x3 + .8*x4
           G ~ .5*F"
 ggdiagram(font_size = 14) + ob_path_diagram(model)
 

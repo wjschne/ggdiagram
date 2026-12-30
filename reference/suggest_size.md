@@ -64,10 +64,10 @@ through a shape). If they remain, the diagram itself needs a change.
 ## Examples
 
 ``` r
-p <- ggdiagram() + ob_path_diagram("m ~ .5 * x\ny ~ .4 * m + .2 * x")
+p <- ggdiagram() + ob_path_diagram("m ~ .5 * x\ny ~ .4 * m")
 size <- suggest_size(p, width = 6)
 size
-#> 6 x 1.7 inches: no problems found
+#> 6 x 1.6 inches: no problems found
 
 # To save the figure at that size
 # ggplot2::ggsave("diagram.pdf", p, width = size$width[1], height = size$height[1])

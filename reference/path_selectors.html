@@ -24,6 +24,9 @@ covariances_of(x): the covariances of x (not their variances).
 variances_of(x): the variances of x. residual = TRUE chooses
 residual variances only (of variables with predictors: indicators and
 outcomes), and residual = FALSE the variances of the others.
+significant_paths(), nonsignificant_paths(): the loadings,
+regressions, and arrows of moderators with a p-value below level, or
+not below it. See the section on significance.
 
 
 Error nodes (with residuals = &quot;error&quot; in ob_path_diagram()):
@@ -92,6 +95,9 @@ covariances_of(x): the covariances of x (not their variances).
 variances_of(x): the variances of x. residual = TRUE chooses
 residual variances only (of variables with predictors: indicators and
 outcomes), and residual = FALSE the variances of the others.
+significant_paths(), nonsignificant_paths(): the loadings,
+regressions, and arrows of moderators with a p-value below level, or
+not below it. See the section on significance.
 
 
 Error nodes (with residuals = &quot;error&quot; in ob_path_diagram()):
@@ -224,6 +230,9 @@ moderator <code>x</code> start at it, but point to a path, not to a variable.</p
 <li><p><code>variances_of(x)</code>: the variances of <code>x</code>. <code>residual = TRUE</code> chooses
 residual variances only (of variables with predictors: indicators and
 outcomes), and <code>residual = FALSE</code> the variances of the others.</p></li>
+<li><p><code>significant_paths()</code>, <code>nonsignificant_paths()</code>: the loadings,
+regressions, and arrows of moderators with a p-value below <code>level</code>, or
+not below it. See the section on significance.</p></li>
 </ul><p>Error nodes (with <code>residuals = "error"</code> in <code><a href="ob_path_diagram.html">ob_path_diagram()</a></code>):</p><ul><li><p><code>errors_of(x)</code>: the error nodes of <code>x</code> (e.g., <code>"e_x1"</code>).</p></li>
 </ul><p>An error node stands for its variable's residual, and every selector
 takes error nodes as well as variables:</p><ul><li><p><code>paths_from(errors_of(x))</code>: the paths from the error nodes to <code>x</code>
@@ -279,6 +288,10 @@ chooses primary loadings only, and <code>primary = FALSE</code> cross-loadings o
 <span></span>
 <span><span class="fu">variances_of</span><span class="op">(</span>x <span class="op">=</span> <span class="cn">NULL</span>, residual <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
 <span></span>
+<span><span class="fu">significant_paths</span><span class="op">(</span>level <span class="op">=</span> <span class="fl">0.05</span>, covariances <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">nonsignificant_paths</span><span class="op">(</span>level <span class="op">=</span> <span class="fl">0.05</span>, covariances <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span></span>
 <span><span class="fu">errors_of</span><span class="op">(</span>x <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">labels_of</span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span></code></pre></div>
@@ -306,12 +319,43 @@ loadings only, or <code>FALSE</code> for cross-loadings only</p></dd>
 residual variances only, or <code>FALSE</code> for the variances of variables
 without predictors only</p></dd>
 
+
+<dt id="arg-level">level<a class="anchor" aria-label="anchor" href="#arg-level"></a></dt>
+<dd><p>a number between 0 and 1. Paths with p-values below it are
+significant.</p></dd>
+
+
+<dt id="arg-covariances">covariances<a class="anchor" aria-label="anchor" href="#arg-covariances"></a></dt>
+<dd><p>if <code>TRUE</code>, covariances are chosen too</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>In the <code>id</code> of the functions above, the names of variables or
 the ids of connectors, in the order of the diagram. Elsewhere, an
 error.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="significance">Significance<a class="anchor" aria-label="anchor" href="#significance"></a></h2>
+
+
+<p>The keywords <code>"significant"</code> and <code>"nonsignificant"</code> of <code><a href="restyle.html">restyle()</a></code> and
+<code><a href="omit.html">omit()</a></code> choose the same paths as <code>significant_paths()</code> and
+<code>nonsignificant_paths()</code> with a <code>level</code> of .05, and <code>"nonsignificant labels"</code> chooses their labels. The p-values are those in the model's
+parameter table, which are the ones that <code>signif = TRUE</code> marks with stars
+in <code><a href="ob_path_diagram.html">ob_path_diagram()</a></code>. In a lavaan fit, they are those of the
+unstandardized estimates. A parameter without one (e.g., a loading fixed
+at 1) is in neither set. In a diagram with several groups, paths are chosen
+in each group by its own p-values. It is an error to choose by
+significance if the diagram has no p-values, as with model syntax, a
+model fitted with lme4, or <code>groups = "combined"</code>.</p>
+<p>Paths on different sides of .05 may not differ from each other (Gelman &amp;
+Stern, 2006), so the estimates and their precision say more than two kinds
+of lines do. If nonsignificant paths are styled or left out, say so in the
+figure's note.</p>
+<p>Gelman, A., &amp; Stern, H. (2006). The difference between "significant" and
+"not significant" is not itself statistically significant. <em>The American
+Statistician, 60</em>(4), 328–331. <a href="https://doi.org/10.1198/000313006X152649" class="external-link">doi:10.1198/000313006X152649</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

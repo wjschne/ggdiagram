@@ -41,6 +41,10 @@ Connectors:
   residual variances only (of variables with predictors: indicators and
   outcomes), and `residual = FALSE` the variances of the others.
 
+- `significant_paths()`, `nonsignificant_paths()`: the loadings,
+  regressions, and arrows of moderators with a p-value below `level`, or
+  not below it. See the section on significance.
+
 Error nodes (with `residuals = "error"` in
 [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)):
 
@@ -121,6 +125,10 @@ covariances_of(x = NULL)
 
 variances_of(x = NULL, residual = NULL)
 
+significant_paths(level = 0.05, covariances = FALSE)
+
+nonsignificant_paths(level = 0.05, covariances = FALSE)
+
 errors_of(x = NULL)
 
 labels_of(x)
@@ -147,10 +155,47 @@ labels_of(x)
   only, or `FALSE` for the variances of variables without predictors
   only
 
+- level:
+
+  a number between 0 and 1. Paths with p-values below it are
+  significant.
+
+- covariances:
+
+  if `TRUE`, covariances are chosen too
+
 ## Value
 
 In the `id` of the functions above, the names of variables or the ids of
 connectors, in the order of the diagram. Elsewhere, an error.
+
+## Significance
+
+The keywords `"significant"` and `"nonsignificant"` of
+[`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
+and [`omit()`](https://wjschne.github.io/ggdiagram/reference/omit.md)
+choose the same paths as `significant_paths()` and
+`nonsignificant_paths()` with a `level` of .05, and
+`"nonsignificant labels"` chooses their labels. The p-values are those
+in the model's parameter table, which are the ones that `signif = TRUE`
+marks with stars in
+[`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md).
+In a lavaan fit, they are those of the unstandardized estimates. A
+parameter without one (e.g., a loading fixed at 1) is in neither set. In
+a diagram with several groups, paths are chosen in each group by its own
+p-values. It is an error to choose by significance if the diagram has no
+p-values, as with model syntax, a model fitted with lme4, or
+`groups = "combined"`.
+
+Paths on different sides of .05 may not differ from each other (Gelman &
+Stern, 2006), so the estimates and their precision say more than two
+kinds of lines do. If nonsignificant paths are styled or left out, say
+so in the figure's note.
+
+Gelman, A., & Stern, H. (2006). The difference between "significant" and
+"not significant" is not itself statistically significant. *The American
+Statistician, 60*(4), 328–331.
+[doi:10.1198/000313006X152649](https://doi.org/10.1198/000313006X152649)
 
 ## See also
 

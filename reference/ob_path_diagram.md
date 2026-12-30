@@ -110,7 +110,8 @@ ob_path_diagram(
 - signif:
 
   if `TRUE`, stars mark estimates by their p-values (`*` below .05, `**`
-  below .01, `***` below .001).
+  below .01, `***` below .001). To style paths by their p-values, see
+  [`nonsignificant_paths()`](https://wjschne.github.io/ggdiagram/reference/path_selectors.md).
 
 - labels:
 
@@ -202,7 +203,11 @@ ob_path_diagram(
   tighter in proportion. To set one covariance exactly, use
   [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md).
   A covariance between neighboring observed variables is a shallow curve
-  beside their variances, with its label just beyond it. All variances
+  beside their variances, with its label just beyond it. That of two
+  mediators side by side is drawn between their facing sides, if no
+  variance is there, and that of two mediators with others between them
+  passes close to those, on the side of the outcome. To make room, the
+  variance of a mediator between others is at its corner. All variances
   have the same size and shape: a `width` (see
   [`ob_variance()`](https://wjschne.github.io/ggdiagram/reference/ob_variance.md))
   that suits the typical variable.
