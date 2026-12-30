@@ -365,5 +365,3 @@ ggdiagram(font_family = my_font, font_size = 14) +
 * The size of a node does not follow its text. Choose sizes in `node` that suit the longest label.
 * Elbow arrows can overlap when many of them run between the same two layers. `trunk = TRUE` keeps them apart if `layer_sep` leaves enough room, and `route = "direct"` is clearer if there are many.
 * Edges without arrowheads, as in some graphs from dagitty (`a -- b`), cannot be drawn.
-
-*Drafted with AI assistance (Claude Opus 5.6, Anthropic). Reviewed and edited by W. Joel Schneider, CEHD, Temple University.*
