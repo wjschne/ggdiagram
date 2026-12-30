@@ -28,6 +28,7 @@
 
 ## New features
 
+* Paths of a path diagram can be chosen by their p-values: `restyle(dg, "nonsignificant", color = "gray65")` draws the paths that are not significant at the .05 level in gray, and `omit(dg, "nonsignificant")` leaves them out. `"significant"` chooses the others, and `"nonsignificant labels"` their labels. New `nonsignificant_paths()` and `significant_paths()` do the same at another `level`, and can include covariances. Each group of a model uses its own p-values.
 * `connect()` draws one line that branches to several shapes, or several lines that merge into one arrowhead: `connect(a, b, route = "vhv", trunk = TRUE)`, where `a` or `b` is one shape and the other holds several. All of the lines turn at the same place, and what they share is drawn once. A number (e.g., `trunk = 0.25`) moves the crossbar. Given the arrows of a tree, it draws a trunk for each parent.
 * `ob_graph(route = "elbow", trunk = TRUE)` has arrows share lines, as `connect(trunk = TRUE)` does: the arrows from a node to several in the next layer are one line that branches, and arrows from several nodes merge into one arrowhead. A node that the trunks of several nodes reach has an arrowhead for each, side by side. Arrows that skip a layer or run backward have lines of their own.
 * `suggest_size()` finds the shape of figure that a diagram fills, and the smallest figure of that shape in which `check_diagram()` finds the fewest problems. `check_diagram()` mentions a better size when the figure is much too tall or too wide for the diagram.

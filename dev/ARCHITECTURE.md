@@ -493,7 +493,7 @@ method or a coord finish it once the device is known. When something
   | Environment | Set by | Holds |
   |---|---|---|
   | `path_node_cache`, `path_defer` | `path_build.R` | The bare nodes, and the connectors still to rebuild, while a path diagram is rebuilt |
-  | `path_known` | `path_groups.R` | The diagram parts are chosen from while each group is changed |
+  | `path_known` | `path_groups.R` | The diagram parts are chosen from while each group is changed, and the parameter tables whose p-values choose paths by significance |
   | `path_riding` | `multilevel.R` | Whether nodes are being moved by the package rather than by hand |
   | `the$page_view`, `the$page_view_building` | `page_view()` (`connect.R`) | The last plot asked about and its view (kept after the call) |
   | `the$short_arrows`, `label_overflow` | drawing; read by `check_diagram()` | Arrows and label text that did not fit |

@@ -280,6 +280,7 @@ path_prune <- function(x, table, present) {
 # Changing every group ----
 
 # the diagram that parts are chosen from while a group's diagram is changed
+# (`base`), and the parameter tables that say which are significant (`tables`)
 path_known <- new.env(parent = emptyenv())
 
 #' Do `f` to a diagram, or to the diagrams of its groups
@@ -311,11 +312,17 @@ path_in_groups <- function(x, f, group = NULL, removes = FALSE, call = rlang::ca
     return(f(x))
   }
   once <- path_warn_once()
-  run <- \(d) once(f(d))
+  outer_tables <- path_known$tables
+  on.exit(path_known$tables <- outer_tables, add = TRUE)
+  run <- \(d, tables = list(d@data)) {
+    path_known$tables <- tables
+    once(f(d))
+  }
   x@groups <- list()
   base <- x
   if (is.null(group) || all(names(groups) %in% group) || (!removes && names(groups)[1] %in% group)) {
-    x <- run(x)
+    # (a path that is not significant in only some groups is not removed)
+    x <- run(x, if (removes) lapply(groups, \(g) g@data) else list(x@data))
   }
   outer <- path_known$base
   path_known$base <- base

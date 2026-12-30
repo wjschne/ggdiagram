@@ -11,6 +11,8 @@
 \alias{paths_from}
 \alias{covariances_of}
 \alias{variances_of}
+\alias{significant_paths}
+\alias{nonsignificant_paths}
 \alias{errors_of}
 \alias{labels_of}
 \title{Choose parts of a path diagram by how they are related in the model}
@@ -33,6 +35,10 @@ covariances_of(x = NULL)
 
 variances_of(x = NULL, residual = NULL)
 
+significant_paths(level = 0.05, covariances = FALSE)
+
+nonsignificant_paths(level = 0.05, covariances = FALSE)
+
 errors_of(x = NULL)
 
 labels_of(x)
@@ -50,6 +56,11 @@ loadings only, or \code{FALSE} for cross-loadings only}
 \item{residual}{\code{NULL} (the default) for all variances, \code{TRUE} for
 residual variances only, or \code{FALSE} for the variances of variables
 without predictors only}
+
+\item{level}{a number between 0 and 1. Paths with p-values below it are
+significant.}
+
+\item{covariances}{if \code{TRUE}, covariances are chosen too}
 }
 \value{
 In the \code{id} of the functions above, the names of variables or
@@ -85,6 +96,9 @@ moderator \code{x} start at it, but point to a path, not to a variable.
 \item \code{variances_of(x)}: the variances of \code{x}. \code{residual = TRUE} chooses
 residual variances only (of variables with predictors: indicators and
 outcomes), and \code{residual = FALSE} the variances of the others.
+\item \code{significant_paths()}, \code{nonsignificant_paths()}: the loadings,
+regressions, and arrows of moderators with a p-value below \code{level}, or
+not below it. See the section on significance.
 }
 
 Error nodes (with \code{residuals = "error"} in \code{\link[=ob_path_diagram]{ob_path_diagram()}}):
@@ -135,6 +149,29 @@ its first latent variable in the syntax), the same one that places it in
 the layout. Its other loadings are cross-loadings. \code{primary = TRUE}
 chooses primary loadings only, and \code{primary = FALSE} cross-loadings only.
 }
+\section{Significance}{
+
+The keywords \code{"significant"} and \code{"nonsignificant"} of \code{\link[=restyle]{restyle()}} and
+\code{\link[=omit]{omit()}} choose the same paths as \code{significant_paths()} and
+\code{nonsignificant_paths()} with a \code{level} of .05, and \code{"nonsignificant labels"} chooses their labels. The p-values are those in the model's
+parameter table, which are the ones that \code{signif = TRUE} marks with stars
+in \code{\link[=ob_path_diagram]{ob_path_diagram()}}. In a lavaan fit, they are those of the
+unstandardized estimates. A parameter without one (e.g., a loading fixed
+at 1) is in neither set. In a diagram with several groups, paths are chosen
+in each group by its own p-values. It is an error to choose by
+significance if the diagram has no p-values, as with model syntax, a
+model fitted with lme4, or \code{groups = "combined"}.
+
+Paths on different sides of .05 may not differ from each other (Gelman &
+Stern, 2006), so the estimates and their precision say more than two kinds
+of lines do. If nonsignificant paths are styled or left out, say so in the
+figure's note.
+
+Gelman, A., & Stern, H. (2006). The difference between "significant" and
+"not significant" is not itself statistically significant. \emph{The American
+Statistician, 60}(4), 328--331. \doi{10.1198/000313006X152649}
+}
+
 \examples{
 model <- "
 visual =~ .8*x1 + .7*x2 + .3*x3

@@ -77,7 +77,8 @@ model), not those lavaan adds (e.g., with \code{meanstructure = TRUE});
 \code{TRUE} draws all of them, and \code{FALSE} none.}
 
 \item{signif}{if \code{TRUE}, stars mark estimates by their p-values (\code{*}
-below .05, \verb{**} below .01, \verb{***} below .001).}
+below .05, \verb{**} below .01, \verb{***} below .001). To style paths by
+their p-values, see \code{\link[=nonsignificant_paths]{nonsignificant_paths()}}.}
 
 \item{labels}{node labels: a named character vector (e.g.,
 \code{c(x1 = "Visual<br>Perception")}), in which variables not named keep

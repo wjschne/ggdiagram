@@ -342,7 +342,8 @@ path_variable_roles <- function(x) {
 #'   model), not those lavaan adds (e.g., with `meanstructure = TRUE`);
 #'   `TRUE` draws all of them, and `FALSE` none.
 #' @param signif if `TRUE`, stars mark estimates by their p-values (`*`
-#'   below .05, `**` below .01, `***` below .001).
+#'   below .05, `**` below .01, `***` below .001). To style paths by
+#'   their p-values, see [nonsignificant_paths()].
 #' @param labels node labels: a named character vector (e.g.,
 #'   `c(x1 = "Visual<br>Perception")`), in which variables not named keep
 #'   their names, or a function (or a formula, as in [rlang::as_function()])

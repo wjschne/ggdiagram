@@ -486,6 +486,33 @@ Other coefficients (e.g., values above 1) label their paths as given, without co
 
 By default, the labels are standardized estimates (`estimates = "std.all"`). Use `estimates = "est"` for unstandardized estimates, `"std.lv"` for estimates with standardized latent variables, or `"none"` for no labels. With `signif = TRUE`, stars mark estimates by their p-values.
 
+The keyword `"nonsignificant"` chooses the loadings, regressions, and arrows of moderators with p-values of .05 or more, so that they can be drawn in gray (@fig-nonsignificant), or left out with `omit(dg, "nonsignificant")`. `"significant"` chooses the others, and `nonsignificant_paths()` and `significant_paths()` do the same at another `level`. A parameter without a p-value, such as a fixed loading, is in neither set.
+
+```{r}
+#| label: fig-nonsignificant
+#| fig-cap: Standardized estimates. Gray paths have p-values of .05 or more
+#| fig-alt: Three visual tests predict a verbal test and a speeded test. The paths from the second and third visual tests to the verbal test are gray, with small estimates, and so are the paths from the second visual test and the verbal test to the speeded test. The other three paths are black.
+#| fig-width: 7
+#| fig-height: 5
+fit_tests <- sem(
+  "
+  T_1 ~ V_1 + V_2 + V_3
+  S_3 ~ V_1 + V_2 + V_3 + T_1
+  ",
+  data = d
+)
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  (ob_path_diagram(
+    fit_tests,
+    residuals = "none",
+    labels = replace_subscript_text
+  ) |>
+    restyle("nonsignificant", color = "gray65"))
+```
+
+Two paths on different sides of .05 may not differ from each other, so keep the estimates on the gray paths, and say in the figure's note what gray means. If paths are left out, the note should say that, too.
+
 ## Residuals
 
 Residual variances are drawn as double-headed arrows by default. With `residuals = "error"`, each variable with a residual gets an error node instead, labeled with the residual variance. With `residuals = "none"`, residuals are left out. More ways to draw them are in the next section.
@@ -736,7 +763,7 @@ The functions that change a diagram choose its parts with `id`, in any of these 
 | A path, variance, or covariance | its id, in lavaan syntax | `"Speed =~ S_1"`, `"Visual ~~ Textual"` |
 | A variable | its name | `"Speed"`, `"S_1"` |
 | The label of one part | its id or name, then `" label"` | `"Speed =~ S_1 label"`, `"Speed label"` |
-| A kind of part | a keyword | `"loadings"`, `"regressions"`, `"latent variances"`, `"covariances"`, `"latent"`, `"observed"` |
+| A kind of part | a keyword | `"loadings"`, `"regressions"`, `"nonsignificant"`, `"latent variances"`, `"covariances"`, `"latent"`, `"observed"` |
 | A kind of label | a label keyword | `"latent labels"`, `"loading labels"`, `"variance labels"` |
 | Parts by their place in the model | a relationship selector | `loadings_of("Speed")`, `indicators_of("Speed")`, `paths_to("S_1")`, `variances_of(residual = FALSE)`, `loadings_of(primary = FALSE)` |
 | The labels of parts chosen by a selector | `labels_of()` | `labels_of(loadings_of("Speed"))`, `labels_of(indicators_of("Speed"))` |

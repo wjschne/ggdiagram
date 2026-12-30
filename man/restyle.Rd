@@ -20,7 +20,9 @@ error node, or \code{"1_x1"} for an intercept triangle);
 and paths from error nodes and moderators), \code{"loadings"},
 \code{"regressions"}, \code{"moderations"} (the arrows of moderators), \code{"error paths"}, \code{"intercepts"} (the paths from intercept triangles),
 \code{"variances"}, \code{"latent variances"}, \code{"observed variances"},
-\code{"covariances"}; for variables, \code{"latent"}, \code{"observed"}, \code{"error nodes"}, \code{"intercept nodes"}, and \code{"nodes"} (all of them); and for
+\code{"covariances"}, \code{"significant"}, \code{"nonsignificant"} (loadings,
+regressions, and moderations by their p-values at the .05 level; see
+\code{\link[=nonsignificant_paths]{nonsignificant_paths()}}); for variables, \code{"latent"}, \code{"observed"}, \code{"error nodes"}, \code{"intercept nodes"}, and \code{"nodes"} (all of them); and for
 labels, the label keywords below, or the label of one part, its \code{id}
 followed by \code{" label"} (e.g., \code{"visual =~ x1 label"}, \code{"visual label"}, or \code{"e_x1 label"} for the residual variance beside an error
 node). Keywords can be mixed with \code{id}s
@@ -88,7 +90,7 @@ are moved with \code{\link[=place]{place()}}, not with \code{restyle()}. When va
 parts are chosen together, every setting must be a property of the
 variables.
 
-Labels are chosen with label keywords: \code{"latent labels"}, \code{"observed labels"}, and \code{"node labels"} for the names of variables; \code{"path labels"}, \code{"loading labels"}, \code{"regression labels"}, \code{"intercept labels"}, \code{"variance labels"}, and \code{"covariance labels"} for estimates;
+Labels are chosen with label keywords: \code{"latent labels"}, \code{"observed labels"}, and \code{"node labels"} for the names of variables; \code{"path labels"}, \code{"loading labels"}, \code{"regression labels"}, \code{"intercept labels"}, \code{"variance labels"}, \code{"covariance labels"}, \code{"significant labels"}, and \code{"nonsignificant labels"} for estimates;
 and \code{"error labels"} for the residual variances beside error nodes. Their
 settings are properties of \code{\link[=ob_label]{ob_label()}} (e.g., \code{color}, \code{size}, \code{fill},
 or \code{fontface}), and are kept when the parts are redrawn (e.g., by

@@ -30,6 +30,9 @@
 #' * `variances_of(x)`: the variances of `x`. `residual = TRUE` chooses
 #'   residual variances only (of variables with predictors: indicators and
 #'   outcomes), and `residual = FALSE` the variances of the others.
+#' * `significant_paths()`, `nonsignificant_paths()`: the loadings,
+#'   regressions, and arrows of moderators with a p-value below `level`, or
+#'   not below it. See the section on significance.
 #'
 #' Error nodes (with `residuals = "error"` in [ob_path_diagram()]):
 #'
@@ -75,6 +78,28 @@
 #' its first latent variable in the syntax), the same one that places it in
 #' the layout. Its other loadings are cross-loadings. `primary = TRUE`
 #' chooses primary loadings only, and `primary = FALSE` cross-loadings only.
+#'
+#' @section Significance:
+#' The keywords `"significant"` and `"nonsignificant"` of [restyle()] and
+#' [omit()] choose the same paths as `significant_paths()` and
+#' `nonsignificant_paths()` with a `level` of .05, and `"nonsignificant
+#' labels"` chooses their labels. The p-values are those in the model's
+#' parameter table, which are the ones that `signif = TRUE` marks with stars
+#' in [ob_path_diagram()]. In a lavaan fit, they are those of the
+#' unstandardized estimates. A parameter without one (e.g., a loading fixed
+#' at 1) is in neither set. In a diagram with several groups, paths are chosen
+#' in each group by its own p-values. It is an error to choose by
+#' significance if the diagram has no p-values, as with model syntax, a
+#' model fitted with lme4, or `groups = "combined"`.
+#'
+#' Paths on different sides of .05 may not differ from each other (Gelman &
+#' Stern, 2006), so the estimates and their precision say more than two kinds
+#' of lines do. If nonsignificant paths are styled or left out, say so in the
+#' figure's note.
+#'
+#' Gelman, A., & Stern, H. (2006). The difference between "significant" and
+#' "not significant" is not itself statistically significant. *The American
+#' Statistician, 60*(4), 328--331. \doi{10.1198/000313006X152649}
 #' @param x names of variables or error nodes in the diagram, the keywords
 #'   `"latent"`, `"observed"`, `"error nodes"`, and `"nodes"` (variables and
 #'   error nodes), or `NULL` (the default) for all variables. For
@@ -85,6 +110,9 @@
 #' @param residual `NULL` (the default) for all variances, `TRUE` for
 #'   residual variances only, or `FALSE` for the variances of variables
 #'   without predictors only
+#' @param level a number between 0 and 1. Paths with p-values below it are
+#'   significant.
+#' @param covariances if `TRUE`, covariances are chosen too
 #' @returns In the `id` of the functions above, the names of variables or
 #'   the ids of connectors, in the order of the diagram. Elsewhere, an
 #'   error.
@@ -172,6 +200,18 @@ covariances_of <- function(x = NULL) {
 #' @export
 variances_of <- function(x = NULL, residual = NULL) {
   path_selector_outside("variances_of")
+}
+
+#' @rdname path_selectors
+#' @export
+significant_paths <- function(level = 0.05, covariances = FALSE) {
+  path_selector_outside("significant_paths")
+}
+
+#' @rdname path_selectors
+#' @export
+nonsignificant_paths <- function(level = 0.05, covariances = FALSE) {
+  path_selector_outside("nonsignificant_paths")
 }
 
 #' @rdname path_selectors
@@ -331,6 +371,12 @@ path_selector_mask <- function(x) {
         if (length(beside) > 0) paste0(beside, one_label_mark)
       )
     },
+    significant_paths = function(level = 0.05, covariances = FALSE) {
+      path_by_significance(x_diagram, TRUE, level, covariances, rlang::call2("significant_paths"))
+    },
+    nonsignificant_paths = function(level = 0.05, covariances = FALSE) {
+      path_by_significance(x_diagram, FALSE, level, covariances, rlang::call2("nonsignificant_paths"))
+    },
     errors_of = function(x = NULL) {
       x <- check(x, "errors_of")
       errors[errors %in% c(paste0("e_", x), x)]
@@ -349,6 +395,7 @@ path_selector_mask <- function(x) {
           "labels_of"
         )
       }
+      path_check_significance(x_diagram, x, rlang::call2("labels_of"))
       # the keywords of restyle(), also those of connectors
       node_ids <- path_node_ids(x_diagram)
       x <- expand_keywords(x, c(
@@ -478,7 +525,91 @@ path_connector_keywords <- function(x) {
     "observed variances" = names(recipes)[roles == "variance" & !(first_var %in% latent)],
     covariances = names(recipes)[roles == "covariance"]
   ) |>
-    c(path_across_keywords(x))
+    c(path_across_keywords(x), path_significance_keywords(x))
+}
+
+#' The ids chosen by the keywords for significance, in a diagram with p-values
+#' @keywords internal
+#' @noRd
+path_significance_keywords <- function(x) {
+  if (!path_has_p(x)) {
+    return(list())
+  }
+  list(
+    significant = path_by_significance(x, TRUE),
+    nonsignificant = path_by_significance(x, FALSE)
+  )
+}
+
+#' The parameter tables whose p-values choose paths: the diagram's own, or
+#' that of the group whose diagram is being changed (path_in_groups())
+#' @keywords internal
+#' @noRd
+path_p_tables <- function(x) {
+  path_known$tables %||% list(x@data)
+}
+
+path_has_p <- function(x) {
+  any(vapply(path_p_tables(x), \(d) !all(is.na(d[["pvalue"]])), logical(1)))
+}
+
+#' Stop if parts are chosen by significance in a diagram without p-values
+#' @param id what was chosen: only the keywords for significance matter
+#' @keywords internal
+#' @noRd
+path_check_significance <- function(x, id, call) {
+  keys <- c("significant", "nonsignificant")
+  if (any(id %in% c(keys, paste(keys, "labels"))) && !path_has_p(x)) {
+    path_abort_no_p(call)
+  }
+}
+
+path_abort_no_p <- function(call) {
+  cli::cli_abort(
+    c(
+      "Paths cannot be chosen by significance, because the diagram has no p-values.",
+      i = "They come from a fitted lavaan model, or from the column {.field pvalue} of a parameter table. Model syntax, models fitted with lme4, and diagrams with {.code groups = \"combined\"} have none."
+    ),
+    class = "ggdiagram_selector_error",
+    call = call
+  )
+}
+
+#' The ids of the paths that are significant, or are not
+#'
+#' With several tables, these are the paths that are so in every table that
+#' has a p-value for them.
+#' @keywords internal
+#' @noRd
+path_by_significance <- function(x, significant, level = 0.05, covariances = FALSE, call = NULL) {
+  if (!is.numeric(level) || length(level) != 1 || is.na(level) || level <= 0 || level >= 1) {
+    cli::cli_abort(
+      "{.arg level} must be a number between 0 and 1, not {.obj_type_friendly {level}}.",
+      class = "ggdiagram_selector_error",
+      call = call
+    )
+  }
+  if (!rlang::is_bool(covariances)) {
+    cli::cli_abort(
+      "{.arg covariances} must be {.code TRUE} or {.code FALSE}.",
+      class = "ggdiagram_selector_error",
+      call = call
+    )
+  }
+  if (!path_has_p(x)) {
+    path_abort_no_p(call)
+  }
+  roles <- c("loading", "regression", "moderation", if (covariances) "covariance")
+  ids <- names(Filter(\(r) r$role %in% roles, x@recipes))
+  each <- lapply(path_p_tables(x), \(d) {
+    # (a covariance can be written in either order)
+    k <- match(ids, paste(d$lhs, d$op, d$rhs))
+    k <- ifelse(is.na(k), match(ids, paste(d$rhs, d$op, d$lhs)), k)
+    p <- (d[["pvalue"]] %||% rep(NA_real_, nrow(d)))[k]
+    if (significant) p < level else p >= level
+  })
+  so <- matrix(unlist(each), nrow = length(ids))
+  ids[rowSums(!is.na(so)) > 0 & rowSums(!so, na.rm = TRUE) == 0]
 }
 
 #' The connectors of parameters held `"equal"` across groups, `"fixed"` in
@@ -511,6 +642,7 @@ path_restyle_ids <- function(
   omitting = FALSE,
   call = rlang::caller_env()
 ) {
+  path_check_significance(x, id, call)
   recipes <- x@recipes
   keywords <- path_connector_keywords(x)
   node_ids <- path_node_ids(x)
@@ -542,6 +674,9 @@ path_restyle_ids <- function(
         lab(keywords[[k]]),
         paste0(path_error_label_mark, error_lab[own %in% k], recycle0 = TRUE)
       )
+    }
+    for (k in intersect(c("significant", "nonsignificant"), names(keywords))) {
+      label_keywords[[paste(k, "labels")]] <- lab(keywords[[k]])
     }
     if (nodes) {
       label_keywords <- c(node_label_keywords, label_keywords)
