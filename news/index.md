@@ -767,6 +767,11 @@
   Labels given these in other units now have the size asked for, which
   is larger for mm, cm, inches, and lines; for the old look, give the
   same numbers in points.
+- A shape with a center (e.g., a circle or rectangle) warns when its
+  label is given another `center`, as in
+  `ob_circle(label = ob_label("a", center = ob_point(1, 1)))`. The label
+  goes at the center of the shape, as before, when nothing said so. The
+  warning names the arguments that move text within a shape.
 - [`ob_label()`](https://wjschne.github.io/ggdiagram/reference/ob_label.md)
   now uses its `...`: `colour`, `label.colour`, and `text.colour` work
   as other spellings, and an unknown name (e.g., a misspelled argument)

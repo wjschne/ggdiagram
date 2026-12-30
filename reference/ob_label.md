@@ -56,7 +56,11 @@ ob_label(
 - center:
 
   [ob_point](https://wjschne.github.io/ggdiagram/reference/ob_point.md)
-  indicating the center of the label
+  indicating the center of the label. The label of a shape with a center
+  (e.g., the `label` of
+  [`ob_rectangle()`](https://wjschne.github.io/ggdiagram/reference/ob_rectangle.md))
+  goes at the center of the shape, with a warning if it has another
+  `center` of its own.
 
 - angle:
 
