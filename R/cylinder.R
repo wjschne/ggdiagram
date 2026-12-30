@@ -114,7 +114,7 @@ ob_cylinder_props <- list(
   ),
   ## extra ----
   extra = list(
-    label = label_or_character_or_angle,
+    label = pr_label,
     n = S7::class_numeric
   ),
   ## derived ----

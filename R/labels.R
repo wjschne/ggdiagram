@@ -77,7 +77,16 @@ lb_props <- list(
   # primary ----
   primary = list(
     label = S7::new_property(class = S7::class_character),
-    center = S7::new_property(class = ob_point)
+    # a label given a center, or moved, is no longer one without a place
+    # (label_unplaced())
+    center = S7::new_property(
+      class = ob_point,
+      setter = function(self, value) {
+        self@center <- value
+        attr(self, "unplaced") <- NULL
+        self
+      }
+    )
   ),
   styles = ob_style@properties[lb_styles],
   # derived ----
@@ -362,6 +371,8 @@ ob_label <- S7::new_class(
     same_width <- label_same(same_width, "same_width")
     same_height <- label_same(same_height, "same_height")
 
+    unplaced <- missing(center) && length(x) == 0 && length(y) == 0
+
     # If center is missing, assign x and y
     if (missing(center)) {
       if (length(x) == 0) {
@@ -523,7 +534,7 @@ ob_label <- S7::new_class(
     center@x <- d$x
     center@y <- d$y
 
-    S7::new_object(
+    lb <- S7::new_object(
       S7::S7_object(),
       label = d[["label"]],
       center = center,
@@ -560,6 +571,10 @@ ob_label <- S7::new_class(
       size_group = size_group,
       id = d[["id"]] %||% id
     )
+    if (unplaced) {
+      attr(lb, "unplaced") <- TRUE
+    }
+    lb
   }
 )
 
@@ -586,6 +601,67 @@ label_or_character_or_angle <- S7::new_union(
   ob_label,
   S7::class_character,
   ob_angle
+)
+
+# Labels of shapes ----
+
+#' Was the label made without a center, and not placed since?
+#'
+#' It is at (0, 0) until a shape places it. The mark is cleared when the label
+#' is given a center or becomes a shape's (`place_new_label()`), so a label
+#' put at (0, 0) on purpose stays there.
+#' @keywords internal
+#' @noRd
+label_unplaced <- function(x) {
+  S7::S7_inherits(x, ob_label) && isTRUE(attr(x, "unplaced"))
+}
+
+#' Place a label set on a shape after it was made
+#'
+#' Text, numbers, angles, and an `ob_label` without a center go where the
+#' shape's constructor would put them, and look the same. So the constructor
+#' does it: the shape is made again with the label, and the label is taken.
+#' @param self the shape
+#' @param value the label
+#' @returns the label, as it was if it has a center or the shape is still
+#'   being made (constructors place their labels themselves)
+#' @keywords internal
+#' @noRd
+place_new_label <- function(self, value) {
+  # (no label yet, not even an empty one)
+  is_new <- is.null(attr(self, "label", exact = TRUE))
+  is_text <- (is.character(value) && length(value) > 0) ||
+    S7::S7_inherits(value, ob_angle) ||
+    is.numeric(value)
+  if (
+    is_new ||
+      !(is_text || label_unplaced(value)) ||
+      self@length == 0
+  ) {
+    # a label in a shape has been placed, or is when it is drawn (on paths),
+    # so later changes to it do not place it again
+    attr(value, "unplaced") <- NULL
+    return(value)
+  }
+  cls <- rebuild_class(self)
+  l <- collapse_vertex_radius(self@tibble)
+  l <- l[usable_arg_names(names(l), cls)]
+  l$label <- value
+  if (S7::prop_exists(self, "label_sloped")) {
+    l$label_sloped <- pick_label_sloped(self)
+  }
+  rlang::inject(cls(!!!l))@label
+}
+
+#' The `label` property of shapes
+#' @keywords internal
+#' @noRd
+pr_label <- S7::new_property(
+  label_or_character_or_angle,
+  setter = function(self, value) {
+    self@label <- place_new_label(self, value)
+    self
+  }
 )
 
 # Labels that slope with their lines ----
@@ -837,9 +913,13 @@ label_rows <- function(x, i, past_end = FALSE, call = rlang::caller_env()) {
     return(character(0))
   }
 
-  as.list(d) |>
+  l <- as.list(d) |>
     get_non_empty_tibble() |>
     data2shape(ob_label)
+  if (label_unplaced(x)) {
+    attr(l, "unplaced") <- TRUE
+  }
+  l
 }
 
 #' @export

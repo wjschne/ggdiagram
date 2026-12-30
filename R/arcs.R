@@ -680,7 +680,7 @@ ob_arc <- S7::new_class(
 
     own_color <- label_own_color(label)
     if (length(label) > 0) {
-      if (is.character(label) || S7::S7_inherits(label, ob_angle)) {
+      if (is.character(label) || is.numeric(label) || S7::S7_inherits(label, ob_angle)) {
         label <- ob_label(label = label)
       }
     }

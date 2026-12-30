@@ -228,7 +228,9 @@ one shape per label. A label given with no `center` is placed at its
 shape is made, and that center is stored
 in `@label@center` (segments, arcs, Bézier curves), so the label can be read
 and moved like any other. Later changes to the shape or to `position` do not
-move it. Text set along a curve (paths, and sloped labels on arcs and
+move it. A label set later (`x@label <- "a"`) is placed the same way, so a
+class with a label uses the shared property `pr_label`, or, if it needs its
+own setter, calls `place_new_label()` in it. Text set along a curve (paths, and sloped labels on arcs and
 Bézier curves) starts its run at the same `position`. A `position` (in
 labels and in `midpoint()`) is a fraction of the shape's length. Exception:
 a brace's label goes beyond its tip, and the brace's own `position` (also a

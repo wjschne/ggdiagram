@@ -74,7 +74,7 @@ ob_polygon_props <- list(
   ),
   # extra ----
   extra = list(
-    label = label_or_character_or_angle,
+    label = pr_label,
     vertex_radius = S7::new_property(
       class = class_numeric_or_unit,
       validator = function(value) {
@@ -1329,7 +1329,7 @@ ob_reuleaux <- S7::new_class(
     n = S7::class_integer,
     radius = S7::class_numeric,
     angle = angle_property(),
-    label = label_or_character_or_angle,
+    label = pr_label,
     vertex_radius = S7::new_property(
       class = class_numeric_or_unit,
       validator = function(value) {

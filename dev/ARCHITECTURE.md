@@ -262,8 +262,10 @@ It is also the label of other shapes. Things to know:
   `centerpoint_label()`, which puts an `ob_label` at the shape's center and
   warns if it has another (`check_label_center()`), so code that gives a new
   shape the label of an old one centers the label first (as `@circle` of an
-  arc does); `place_text_label()` does the same when `@label` is
-  set later (`centerpoint.R`). Text goes through `label_markdown()` before it
+  arc does); a label set
+  later is placed by the shape's constructor, too (`place_new_label()`, in the
+  setter of `pr_label`, `labels.R`). An `ob_label` made without a center is
+  marked until it gets one (`label_unplaced()`). Text goes through `label_markdown()` before it
   reaches ggtext (CODE-2a).
 - **Placement is fixed when the shape is made.** A segment's, arc's, or
   Bézier's label stores its center at construction; later changes to the

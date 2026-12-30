@@ -224,7 +224,7 @@ ob_callout_props <- list(
   ),
   ## extra ----
   extra = list(
-    label = label_or_character_or_angle,
+    label = pr_label,
     type = S7::class_character,
     puffs = S7::class_numeric,
     puff_arc = S7::class_numeric,

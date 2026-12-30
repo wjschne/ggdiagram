@@ -50,7 +50,7 @@ path_props <- list(
     )
   ),
   extra = list(
-    label = label_or_character_or_angle,
+    label = pr_label,
     label_sloped = pr_label_sloped
   ),
   styles = ob_style@properties[path_styles],

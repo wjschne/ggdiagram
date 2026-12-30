@@ -71,7 +71,7 @@ bz_props <- list(
     p = path_props$primary$p
   ),
   extra = list(
-    label = label_or_character_or_angle,
+    label = pr_label,
     label_sloped = pr_label_sloped
   ),
   styles = ob_style@properties[bz_styles],

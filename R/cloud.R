@@ -278,7 +278,7 @@ ob_cloud_props <- list(
   ),
   ## extra ----
   extra = list(
-    label = label_or_character_or_angle
+    label = pr_label
   ),
   ## derived ----
   derived = rlang::list2(

@@ -132,7 +132,7 @@ brace_props <- list(
     radius = S7::new_property(class = S7::class_numeric)
   ),
   extra = list(
-    label = S7::new_property(label_or_character_or_angle)
+    label = pr_label
   ),
   styles = ob_style@properties[brace_styles],
   # derived ----

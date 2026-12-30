@@ -1095,3 +1095,92 @@ test_that("moving, copying, and cutting shapes gives no warning of centers", {
   })
   expect_equal(a@circle@label@center@xy, a@center@xy)
 })
+
+# labels set later ----
+
+shape_makers <- function() {
+  p <- ob_point(3, 3)
+  corners <- ob_point(c(1, 2, 3), c(1, 3, 1))
+  centered <- list(
+    block_arrow = ob_block_arrow, callout = ob_callout, circle = ob_circle,
+    cloud = ob_cloud, cylinder = ob_cylinder, ellipse = ob_ellipse,
+    intercept = ob_intercept, ngon = ob_ngon, rectangle = ob_rectangle,
+    reuleaux = ob_reuleaux, star = ob_star, trapezoid = ob_trapezoid
+  )
+  c(
+    purrr::map(centered, \(f) \(...) f(p, color = "navy", ...)),
+    list(
+      turned = \(...) ob_rectangle(p, angle = 30, ...),
+      arc = \(...) ob_arc(p, end = 90, color = "navy", ...),
+      wedge = \(...) ob_wedge(p, end = 90, fill = "navy", ...),
+      segment = \(...) ob_segment(ob_point(1, 1), p, color = "navy", ...),
+      level = \(...) ob_segment(ob_point(1, 1), p, label_sloped = FALSE, ...),
+      bezier = \(...) ob_bezier(corners, color = "navy", ...),
+      path = \(...) ob_path(corners, color = "navy", ...),
+      polygon = \(...) ob_polygon(corners, fill = "navy", ...),
+      brace = \(...) ob_brace(ob_point(1, 1), p, ...),
+      fun = \(...) ob_function(\(x) x^2, xlim = c(1, 3), color = "navy", ...),
+      three = \(...) ob_circle(ob_point(1:3, 1), ...)
+    )
+  )
+}
+
+test_that("a label set later is like one given when the shape is made", {
+  labels <- list(
+    "a", "longer text", 1.5, ob_label("a"), ob_label("a", color = "red"),
+    ob_label("a", position = 0.25), ob_label(c("a", "b"))[2]
+  )
+  makers <- shape_makers()
+  for (nm in names(makers)) {
+    for (l in labels) {
+      later <- makers[[nm]]()
+      later@label <- l
+      expect_equal(later@label@tibble, makers[[nm]](label = l)@label@tibble, info = nm)
+      # and when it replaces another
+      other <- makers[[nm]](label = "other")
+      other@label <- l
+      expect_equal(other@label@tibble, later@label@tibble, info = nm)
+    }
+  }
+})
+
+test_that("a label set later keeps a center of its own", {
+  makers <- shape_makers()
+  for (nm in setdiff(names(makers), "three")) {
+    for (p in list(ob_point(5, 6), ob_point(0, 0))) {
+      s <- makers[[nm]]()
+      expect_no_warning(s@label <- ob_label("a", center = p))
+      expect_equal(s@label@center@xy, p@xy, info = nm)
+    }
+  }
+})
+
+test_that("a shape's label can be moved to (0, 0), and changed there", {
+  s <- ob_circle(ob_point(3, 3), label = ob_label("a"))
+  s@label@center <- ob_point(0, 0)
+  s@label@color <- "red"
+  s@label@label <- "b"
+  expect_equal(s@label@center@xy, ob_point(0, 0)@xy)
+  expect_equal(nudge(s, 1, 0)@label@center@xy, ob_point(1, 0)@xy)
+  expect_equal(bind(c(s, s))[1]@label@center@xy, ob_point(0, 0)@xy)
+  # changes to the label of a path keep the rest of it
+  s <- ob_path(ob_point(0:2, c(0, 1, 0)), color = "navy", label = ob_label("a"))
+  s@label@color <- "red"
+  s@label@fill <- "white"
+  expect_equal(c(s@label@color, s@label@fill), c("red", "white"))
+  # a label can be moved there with its shape
+  s <- nudge(ob_circle(ob_point(3, 3), label = "a"), -3, -3)
+  expect_equal(s@label@center@xy, ob_point(0, 0)@xy)
+  l <- nudge(ob_label("a"), 1, 1) - ob_point(1, 1)
+  s <- ob_circle(ob_point(3, 3))
+  s@label <- l
+  expect_equal(s@label@center@xy, ob_point(0, 0)@xy)
+})
+
+test_that("labels can be taken off, and set on shapes that are not there", {
+  s <- ob_star(label = "a")
+  s@label <- character(0)
+  expect_identical(s@label, character(0))
+  none <- ob_circle(ob_point(1:2, 0))[0]
+  expect_no_error(none@label <- "a")
+})

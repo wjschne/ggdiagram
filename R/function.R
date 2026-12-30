@@ -480,7 +480,7 @@ fn_props <- list(
     angle = S7::new_property(ob_angle_or_numeric)
   ),
   extra = list(
-    label = label_or_character_or_angle,
+    label = pr_label,
     label_sloped = pr_label_sloped
   ),
   styles = ob_style@properties[fn_styles],
