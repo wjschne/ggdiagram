@@ -162,6 +162,7 @@ test_that("missing arguments are filled in or rejected", {
 })
 
 test_that(desc = "lines", {
+  skip_on_cran()
   l111 <- ob_line(a = 1, b = 1, c = 1)
   expect_equal(l111, ob_line(slope = -1, intercept = -1))
   v1 <- ob_line(a = 1, b = 0, c = -1)

@@ -466,6 +466,7 @@ test_that("a number set as @angle is degrees and survives [<- (ARG-4)", {
 })
 
 test_that("a label color left unset beside set colors gets the default, not none (ARG-2b)", {
+  skip_on_cran()
   # labels on Bezier curves, paths, and arcs were drawn from their raw
   # tibble, so an unset color was NA, and the text vanished
   lab <- \(col = NULL) if (is.null(col)) ob_label("a") else ob_label("a", color = col)

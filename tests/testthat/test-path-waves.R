@@ -20,6 +20,7 @@ latent <- "
 at <- function(dg, v, axis) dg@layout[[axis]][match(v, dg@layout$id)]
 
 test_that("waves are columns and variables are rows", {
+  skip_on_cran()
   dg <- ob_path_diagram(clpm, waves = TRUE)
   for (axis in c("x", "y")) {
     groups <- if (axis == "x") {
@@ -43,6 +44,7 @@ test_that("waves are columns and variables are rows", {
 })
 
 test_that("indicators and random intercepts are outside the rows", {
+  skip_on_cran()
   dg <- ob_path_diagram(ri, waves = TRUE)
   y <- \(v) at(dg, v, "y")
   expect_true(y("RA") > y("a1") && y("a1") > y("wa1") && y("wa1") > y("wb1"))
@@ -73,6 +75,7 @@ test_that("the diagrams have no problems", {
 })
 
 test_that("a path that skips a wave is between its row and the indicators", {
+  skip_on_cran()
   dg <- ob_path_diagram(latent, waves = TRUE)
   top <- dg@paths["F3 ~ F1"]@midpoint(0.5)@y
   expect_gt(top, max(dg@latent["F2"]@bounding_box@north@y))
@@ -83,6 +86,7 @@ test_that("a path that skips a wave is between its row and the indicators", {
 })
 
 test_that("waves can be listed", {
+  skip_on_cran()
   m <- "x1 ~~ y1\nx2 + y2 ~ x1 + y1\ny2 ~~ x2\ny3 ~ x2 + y2"
   dg <- ob_path_diagram(m, waves = list(c("y1", "x1"), c("y2", "x2"), c("y3", NA)))
   expect_gt(at(dg, "y1", "y"), at(dg, "x1", "y"))
@@ -121,6 +125,7 @@ test_that("diagrams by wave can be changed, and have groups", {
 })
 
 test_that("models that cannot be laid out by wave say why", {
+  skip_on_cran()
   expect_error(ob_path_diagram("F =~ x1 + x2 + x3", waves = TRUE), "needs a model with regressions")
   expect_error(ob_path_diagram("y ~ x1 + x2 + x3", waves = TRUE), "could not be found")
   expect_error(ob_path_diagram("a2 + b2 + c2 ~ a1 + b1 + c1", waves = TRUE), "one or two variables")

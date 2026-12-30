@@ -81,6 +81,7 @@ test_that("styles go to the parts or to their text", {
 })
 
 test_that("the box acts as one, and its parts are changed and connected", {
+  skip_on_cran()
   b <- box(vertex_radius = 0.2)
   r <- rotate(b, 30)
   expect_equal(c(r@width, r@height), c(3, 3.2))

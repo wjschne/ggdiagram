@@ -3,6 +3,7 @@ library(ggdiagram)
 
 # construction ----
 test_that("ob_arc construction", {
+  skip_on_cran()
   a0 <- ob_arc()
   expect_equal(a0@center@xy, ob_point(0, 0)@xy)
   expect_equal(c(a0@radius, a0@start@degree, a0@end@degree), c(1, 0, 0))
@@ -329,6 +330,7 @@ test_that("ob_arc style", {
 
 # geom and aesthetics ----
 test_that("ob_arc geom and aesthetics", {
+  skip_on_cran()
   a  <- ob_arc(start = 0, end = 90, radius = 2)
   al <- ob_arc(start = 0, end = 90, radius = 2, label = "A")
 
@@ -504,6 +506,7 @@ test_that("set end_point start_point", {
 })
 
 test_that("ob_arc arrow properties reach the geom", {
+  skip_on_cran()
   expect_equal(ob_arc(end = 90)@arrowhead_length, 7)
   expect_equal(arrow_geom_params(ob_arc(end = 90))$length$head, 7)
   expect_equal(

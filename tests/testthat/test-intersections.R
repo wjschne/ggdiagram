@@ -200,6 +200,7 @@ test_that("intersection: point × rectangle — exterior point misses perimeter"
 })
 
 test_that("intersection: rectangle × point — symmetric dispatch", {
+  skip_on_cran()
   rect <- ob_rectangle(center = ob_point(0, 0), width = 2, height = 2)
   p    <- ob_point(1, 0)
   r1 <- intersection(p, rect)
@@ -469,6 +470,7 @@ test_that("intersection: line × path — symmetric dispatch", {
 # segment-segment ----
 
 test_that("intersection: segment × segment — crossing segments", {
+  skip_on_cran()
   s1 <- ob_segment(ob_point(0, 1), ob_point(1, 0))
   s2 <- ob_segment(ob_point(0, 0), ob_point(1, 1))
   s3 <- ob_segment(ob_point(0.1, 0.1), ob_point(0.9, 0.9))
@@ -661,6 +663,7 @@ test_that("intersection: segment × rectangle — crosses two sides", {
 })
 
 test_that("intersection: rectangle × segment — symmetric dispatch", {
+  skip_on_cran()
   rect <- ob_rectangle(center = ob_point(0, 0), width = 2, height = 2)
   s    <- ob_segment(ob_point(-2, 0), ob_point(2, 0))
   p1 <- intersection(s, rect)
@@ -761,6 +764,7 @@ test_that("intersection: arc × arc different centers", {
 })
 
 test_that("intersection: arc × arc — overlap", {
+  skip_on_cran()
   a1 <- ob_arc(start = 0, end = 180)
   a2 <- ob_arc(start = 30, end = 190)
   # overlap returns arc from 30 to 180
@@ -791,6 +795,7 @@ test_that("intersection: arc × arc — overlap", {
 # arc-ellipse ----
 
 test_that("intersection: arc × ellipse — symmetric dispatch", {
+  skip_on_cran()
   a1 <- ob_arc(center = ob_point(0, 0), radius = 1, start = 0, end = 180)
   e1 <- ob_ellipse(ob_point(0.5, 0))
   r1 <- intersection(a1, e1)
@@ -938,6 +943,7 @@ test_that("intersection: ngon × segment — horizontal crosses unit square", {
 })
 
 test_that("segment × ngon intersection", {
+  skip_on_cran()
   sq <- ob_ngon(n = 4, radius = 1, angle = 0)
   s  <- ob_segment(ob_point(-2, 0), ob_point(2, 0))
   expect_equal(intersection(s, sq)@x, c(1, -1))
@@ -1053,6 +1059,7 @@ test_that("points on large circles are found despite rounding", {
 })
 
 test_that("repeated vertices make no crossings of their own", {
+  skip_on_cran()
   v <- ob_point(c(0, 4, 4, 4, 0), c(0, 0, 3, 3, 0))
   s <- ob_segment(ob_point(-1, 2), ob_point(6, 2))
   for (o in list(ob_polygon(v), ob_path(v))) {

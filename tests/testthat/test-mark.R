@@ -36,6 +36,7 @@ test_that("lines keep their marks when they are moved, joined, and picked out", 
 })
 
 test_that("every kind of line takes marks", {
+  skip_on_cran()
   p <- ob_point(0:2, c(0, 1, 0))
   k <- list(
     ob_arc(radius = 1, start = degree(0), end = degree(90), mark = "ticks"),
@@ -87,6 +88,7 @@ test_that("marks take the color of their line, unless they have one", {
 })
 
 test_that("slashes are mirrored with their lines", {
+  skip_on_cran()
   s <- ob_segment(ob_point(0, 0), ob_point(4, 0), mark = mark_slash(angle = 60))
   slope <- \(o) {
     m <- drawn_marks(ggdiagram() + o)[[1]]

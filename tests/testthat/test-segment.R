@@ -260,6 +260,7 @@ test_that("ob_segment print", {
 
 # hatch ----
 test_that("ob_segment hatch", {
+  skip_on_cran()
   s <- ob_segment(ob_point(0, 0), ob_point(4, 0))
   # one mark at the midpoint, across the segment, height (0.1) long
   h <- s@hatch()

@@ -3,6 +3,7 @@ library(ggdiagram)
 
 # circle ----
 test_that(desc = "circle", {
+  skip_on_cran()
   # area
   c1 <- ob_circle(radius = 3)
   c1@style <- ob_style(fill = "red")

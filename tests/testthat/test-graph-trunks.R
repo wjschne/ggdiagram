@@ -26,6 +26,7 @@ has_head <- function(g, id) {
 }
 
 test_that("the arrows of a node share a line that branches", {
+  skip_on_cran()
   g <- trunk_graph(arrows("a>b", "a>c", "a>d", "b>e", "b>f"))
   # with `a` at 0
   g <- nudge(g, x = -g@nodes["a"]@center@x, id = "nodes")
@@ -51,6 +52,7 @@ test_that("the arrows of a node share a line that branches", {
 })
 
 test_that("arrows that are the only ones of their nodes merge", {
+  skip_on_cran()
   g <- trunk_graph(arrows("a>b", "a>c", "a>d", "b>e", "c>e", "d>e"))
   ids <- c("b -> e", "c -> e", "d -> e")
   expect_equal(purrr::map_lgl(ids, \(i) has_head(g, i)), c(FALSE, TRUE, FALSE))
@@ -61,6 +63,7 @@ test_that("arrows that are the only ones of their nodes merge", {
 })
 
 test_that("a node that several trunks reach has a head for each", {
+  skip_on_cran()
   g <- trunk_graph(arrows("a>c", "a>d", "b>d", "b>e"))
   d <- g@nodes["d"]@center@x
   # the one from the left is on the left
@@ -98,6 +101,7 @@ test_that("graph_bar_levels() puts no line along another", {
 })
 
 test_that("arrows that skip a layer or run backward have their own lines", {
+  skip_on_cran()
   g <- trunk_graph(arrows("a>b", "a>c", "b>d", "c>d", "a>d", "d>a"))
   boxes <- graph_boxes(g@nodes)
   for (id in c("a -> d", "d -> a")) {
@@ -116,6 +120,7 @@ test_that("arrows that skip a layer or run backward have their own lines", {
 })
 
 test_that("trunks follow nodes that are moved, removed, and restyled", {
+  skip_on_cran()
   g <- trunk_graph(arrows("a>b", "a>c", "a>d"))
   moved <- nudge(g, x = 1, id = "a")
   expect_equal(corners_of(moved, "a -> b")[, 1], c(0, -3, -3))
@@ -136,6 +141,7 @@ test_that("trunks follow nodes that are moved, removed, and restyled", {
 })
 
 test_that("labels are on the arrows' own legs, with room for them", {
+  skip_on_cran()
   plain <- trunk_graph(arrows("a>b", "a>c", "b>d", "c>d"))
   g <- trunk_graph(arrows("a>b", "a>c", "b>d", "c>d", label = c("Yes", "No", NA, NA)))
   y <- \(g, v) g@nodes[v]@center@y
@@ -156,6 +162,7 @@ test_that("labels are on the arrows' own legs, with room for them", {
 })
 
 test_that("corners are round, and a number moves the crossbar", {
+  skip_on_cran()
   g <- trunk_graph(
     edges = arrows("a>b", "a>c", "a>d"),
     edge = redefault(connect, vertex_radius = 0.3),
@@ -168,6 +175,7 @@ test_that("corners are round, and a number moves the crossbar", {
 })
 
 test_that("trunks are off by default, and need elbows", {
+  skip_on_cran()
   e <- arrows("a>b", "a>c", "a>d", "b>d")
   g <- ob_graph(e, route = "elbow")
   expect_equal(

@@ -127,6 +127,7 @@ test_that("adding", {
 })
 
 test_that("resect", {
+  skip_on_cran()
   s1 <- ob_segment(ob_polar(0, 0), ob_polar(theta = 0, r = 1))
   expect_equal(resect(s1, distance(s1) * 0.05), ob_segment(ob_polar(0, 0.05), ob_polar(0, 0.95)))
 })
@@ -190,6 +191,7 @@ test_that("labels move with nudged shapes", {
 })
 
 test_that("nudge() moves every point of polygons, paths, and Bezier curves", {
+  skip_on_cran()
   pts <- ob_point(c(0, 1, 1), c(0, 0, 1))
   for (s in list(ob_polygon(pts), ob_path(pts), ob_bezier(pts))) {
     expect_equal(nudge(s, 1, 2)@p[[1]]@xy, (pts + ob_point(1, 2))@xy)

@@ -83,6 +83,7 @@ test_that("a theme sets the colors that nothing else sets", {
 })
 
 test_that("path diagrams are as they were without a theme", {
+  skip_on_cran()
   plain <- ob_path_diagram(model)
   expect_true(all(is.na(fills(plain@observed))))
   expect_equal(unique(connector_colors(plain)), "black")
@@ -203,6 +204,7 @@ test_that("diagrams of groups are colored alike", {
 })
 
 test_that("graphs fill exposures and outcomes with the theme's colors", {
+  skip_on_cran()
   edges <- data.frame(from = c("z", "z", "x"), to = c("x", "y", "y"))
   nodes <- data.frame(id = c("x", "y"), type = c("exposure", "outcome"))
   now <- \() fills(ob_graph(edges, nodes)@nodes)

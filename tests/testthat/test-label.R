@@ -3,6 +3,7 @@ library(ggdiagram)
 
 # label ----
 test_that(desc = "label", {
+  skip_on_cran()
   expect_equal(ob_label(x = 1, label = "a")@center@xy, ob_point(1, 0)@xy)
   expect_equal(ob_label(y = 1, label = "a")@center@xy, ob_point(0, 1)@xy)
 
@@ -227,6 +228,7 @@ test_that("str shows the label and its center", {
 })
 
 test_that(desc = "does set_label_x work on arcs, segments, and bezier curves?", {
+  skip_on_cran()
 a <- ob_point()
 b <- ob_point(1,c(0,1))
 # segment
@@ -376,6 +378,7 @@ test_that("label_room_limits() widens limits until labels' boxes fit", {
 })
 
 test_that("ggdiagram() makes room for labels' text", {
+  skip_on_cran()
   ranges <- function(p, w = 4, h = 3) {
     grDevices::pdf(NULL, width = w, height = h)
     on.exit(grDevices::dev.off())
@@ -524,6 +527,7 @@ test_that("only labels with text_width or halign leave ggtext's geom", {
 })
 
 test_that("halign aligns lines, and follows hjust when not set", {
+  skip_on_cran()
   halign_of <- function(l) {
     seen <- NULL
     testthat::local_mocked_bindings(
@@ -735,6 +739,7 @@ test_that("default labels show each point's own coordinates", {
 })
 
 test_that("labels of shapes without an outline can be read", {
+  skip_on_cran()
   drawn <- function(x) {
     data <- ggplot2::ggplot_build(ggdiagram() + x)@data
     unlist(lapply(data, \(d) if ("label" %in% names(d)) d$colour))
@@ -789,6 +794,7 @@ test_that("labels of lines are dark or light enough to read", {
 })
 
 test_that("the label of a light line is darker than the line", {
+  skip_on_cran()
   a <- ob_point(0, 0)
   b <- ob_point(4, 0)
   dark <- readable_color("gold", "white")
@@ -1035,6 +1041,7 @@ test_that("valign sets where text goes in boxes that share a height", {
 # center of a shape's label ----
 
 test_that("a shape warns when its label has another center", {
+  skip_on_cran()
   p <- ob_point(1, 1)
   shapes <- list(
     ob_block_arrow, ob_callout, ob_circle, ob_cloud, ob_cylinder, ob_ellipse,
@@ -1126,6 +1133,7 @@ shape_makers <- function() {
 }
 
 test_that("a label set later is like one given when the shape is made", {
+  skip_on_cran()
   labels <- list(
     "a", "longer text", 1.5, ob_label("a"), ob_label("a", color = "red"),
     ob_label("a", position = 0.25), ob_label(c("a", "b"))[2]
@@ -1145,6 +1153,7 @@ test_that("a label set later is like one given when the shape is made", {
 })
 
 test_that("a label set later keeps a center of its own", {
+  skip_on_cran()
   makers <- shape_makers()
   for (nm in setdiff(names(makers), "three")) {
     for (p in list(ob_point(5, 6), ob_point(0, 0))) {

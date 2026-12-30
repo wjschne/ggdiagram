@@ -155,8 +155,16 @@ path_color_nodes <- function(x, ids, fill, color, call, over = NULL) {
 #' @noRd
 path_color_connectors <- function(x, color, call, which) {
   ids <- names(Filter(which, x@recipes))
+  # (taken apart once, not for each connector)
+  objects <- unlist(
+    lapply(c("paths", "variances", "covariances"), \(part) part_objects(S7::prop(x, part))),
+    recursive = FALSE
+  )
   plain <- Filter(\(i) {
-    o <- path_connector_object(x, i)
+    o <- Find(\(o) i %in% o@id, objects)
+    if (!is.null(o) && length(o@id) > 1) {
+      o <- o[i]
+    }
     !is.null(o) && length(unlist(o@gradient)) == 0 && all(o@color %in% diagram_option("ink"))
   }, ids)
   if (length(plain) == 0) {

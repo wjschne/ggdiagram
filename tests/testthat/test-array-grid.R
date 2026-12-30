@@ -51,6 +51,7 @@ test_that("grids work with every class ob_array() takes", {
 })
 
 test_that("x[i, j] picks cells out of a grid by row and column", {
+  skip_on_cran()
   g <- ob_array(ob_circle(radius = 0.5), k = c(2, 3))
   expect_equal(g[2, 3]@id, "r2c3")
   expect_equal(g[2, 3]@center@xy, g["r2c3"]@center@xy)

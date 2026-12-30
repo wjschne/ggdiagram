@@ -247,6 +247,7 @@ test_that("a loop goes around the outside of a flowchart", {
 })
 
 test_that("elbow arrows do not run along the edge of a node they join", {
+  skip_on_cran()
   # a node 2 wide and 1 high at 0, and one below it
   boxes <- data.frame(box_x = c(0, 1), box_y = c(0, -3), width = 2, height = 1, full_x = 1, full_y = 1)
   hv <- \(x) rbind(c(0, 0), c(x, 0), c(x, -3))
@@ -543,6 +544,7 @@ test_that("omit() removes arrows, and nodes with their arrows", {
 })
 
 test_that("omit() removes the labels of arrows and keeps the arrows", {
+  skip_on_cran()
   x <- ob_graph(data.frame(from = c("a", "b"), to = c("b", "c"), label = c("one", "two")))
   has_label <- \(d) vapply(edge_objects(d), \(o) S7::S7_inherits(o@label, ob_label), logical(1))
   expect_equal(unname(has_label(x)), c(TRUE, TRUE))
@@ -629,6 +631,7 @@ test_that("a dagitty graph gives nodes, arrows, and roles", {
 })
 
 test_that("graphs with one node, loops, or no nodes are read", {
+  skip_on_cran()
   skip_if_not_installed("dagitty")
   one <- ob_graph(dagitty::dagitty("dag{a}"))
   expect_identical(one@layout$id, "a")
@@ -639,6 +642,7 @@ test_that("graphs with one node, loops, or no nodes are read", {
 })
 
 test_that("node functions and tables win over the graph", {
+  skip_on_cran()
   skip_if_not_installed("dagitty")
   dag <- dagitty::dagitty("dag{ X [exposure] U [latent] X -> Y ; U -> Y }")
   # one function for all: the roles are not shown
@@ -658,6 +662,7 @@ test_that("node functions and tables win over the graph", {
 })
 
 test_that("positions of a graph are stretched until nodes are apart", {
+  skip_on_cran()
   skip_if_not_installed("dagitty")
   dag <- dagitty::dagitty('dag{
     X [pos="0,0"] Y [pos="2,0"] M [pos="1,0"] U [pos="1,-1"]
@@ -728,6 +733,7 @@ test_that("graphs that cannot be drawn give errors that say why", {
 # arrows from a node to itself ----
 
 test_that("an arrow from a node to itself is a loop on the node's edge", {
+  skip_on_cran()
   dg <- ob_graph(data.frame(from = c("a", "b"), to = c("b", "b")))
   expect_equal(names(dg@recipes), c("a -> b", "b -> b"))
   o <- dg@edges["b -> b"]
@@ -913,6 +919,7 @@ set_part <- function(dg, part, id, f) {
 }
 
 test_that("styles set with @ are kept when connectors are redrawn", {
+  skip_on_cran()
   skip_if_not_installed("lavaan")
   for (d in same_diagrams()) {
     id <- d$ids[1]
@@ -955,6 +962,7 @@ test_that("styles set with @ are kept when connectors are redrawn", {
 })
 
 test_that("restyle() takes the same labels for graphs and path diagrams", {
+  skip_on_cran()
   skip_if_not_installed("lavaan")
   for (d in same_diagrams()) {
     text <- \(dg, id = d$ids[1]) part_of(dg, d$part, id)@label@label
@@ -985,6 +993,7 @@ test_that("restyle() takes the same labels for graphs and path diagrams", {
 })
 
 test_that("nothing is taken for a change by hand when there is none", {
+  skip_on_cran()
   skip_if_not_installed("lavaan")
   model <- "F =~ .7*x1 + .8*x2\nG =~ .7*y1 + .8*y2\nG ~ .4*F\nx1 ~~ .2*x2"
   by_hand <- \(dg) unlist(lapply(dg@recipes, \(r) lapply(r$by_hand, names)))

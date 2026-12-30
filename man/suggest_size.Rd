@@ -44,7 +44,7 @@ Some problems do not depend on the size (e.g., an arrow that goes through a
 shape). If they remain, the diagram itself needs a change.
 }
 \examples{
-p <- ggdiagram() + ob_path_diagram("m ~ .5 * x\ny ~ .4 * m + .2 * x")
+p <- ggdiagram() + ob_path_diagram("m ~ .5 * x\ny ~ .4 * m")
 size <- suggest_size(p, width = 6)
 size
 

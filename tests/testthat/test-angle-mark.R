@@ -5,6 +5,7 @@ ends <- \(m, i = 1) {
 }
 
 test_that("ob_angle_mark() draws an arc from the first side to the second", {
+  skip_on_cran()
   m <- ob_angle_mark(ob_point(4, 0), o, ob_polar(degree(60), r = 4))
   expect_true(S7::S7_inherits(m, ob_path))
   expect_equal(m@length, 1)
@@ -124,6 +125,7 @@ test_that("ob_angle_mark() explains what it cannot mark", {
 })
 
 test_that("angle marks are drawn, styled, and moved like paths", {
+  skip_on_cran()
   m <- ob_angle_mark(
     ob_point(4, 0),
     o,

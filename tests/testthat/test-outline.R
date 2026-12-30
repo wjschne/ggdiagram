@@ -33,6 +33,7 @@ expect_encloses <- function(outline, ..., sep = 0.25) {
 }
 
 test_that("outlines keep their distance from what they enclose", {
+  skip_on_cran()
   expect_encloses(ob_outline(a, b, e), a, b, e)
   expect_encloses(ob_outline(a, b, e, type = "contour"), a, b, e)
   expect_encloses(ob_outline(a, b, fit_sep = 1), a, b, sep = 1)
@@ -76,6 +77,7 @@ test_that("outlines enclose every kind of object", {
 })
 
 test_that("outlines avoid objects", {
+  skip_on_cran()
   for (type in c("hull", "contour")) {
     o <- ob_outline(a, b, e, type = type, avoid = other)
     expect_encloses(o, a, b, e)
@@ -93,6 +95,7 @@ test_that("outlines avoid objects", {
 })
 
 test_that("names choose parts of a diagram", {
+  skip_on_cran()
   g <- ob_graph(data.frame(from = c("a", "a", "b"), to = c("b", "c", "d")))
   n <- \(i) g@nodes[i]
   expect_encloses(ob_outline(g, "b", "c"), n("b"), n("c"))

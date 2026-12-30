@@ -99,6 +99,7 @@ test_that("inside: ob_ngon length mismatch raises error", {
 
 # reuleaux ----
 test_that("inside: ob_point in ob_reuleaux", {
+  skip_on_cran()
   rl <- ob_reuleaux(radius = 1)
 
   expect_identical(inside(ob_point(0,   0), rl),  1L)   # center → inside

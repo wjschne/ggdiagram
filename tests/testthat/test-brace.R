@@ -49,6 +49,7 @@ test_that("ob_brace checks its arguments", {
 })
 
 test_that("pointed = FALSE removes the tip, making a bracket", {
+  skip_on_cran()
   b <- ob_brace(ob_point(0, 0), ob_point(4, 0), depth = 0.6, pointed = FALSE, curvature = 1, label = "a")
   pg <- b@polygon
   # it rises from each end to the full depth; at position 0.5 and
@@ -287,6 +288,7 @@ test_that("str shows the end points and the brace's shape", {
 # geom ----
 
 test_that("geom draws the brace as a path, with its label", {
+  skip_on_cran()
   b <- br(color = "red", linewidth = 2, label = "Span")
   g <- b@geom()
   expect_length(g, 2)

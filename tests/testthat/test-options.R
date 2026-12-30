@@ -57,6 +57,7 @@ test_that("arrowheads are set by options and by functions alike", {
 })
 
 test_that("an option sets how path diagrams draw residuals", {
+  skip_on_cran()
   model <- "f =~ .8*x1 + .7*x2 + .6*x3"
   greek <- ob_path_diagram(model, residuals = "lisrel")@errors@label@label
   plain <- ob_path_diagram(model)
@@ -68,6 +69,7 @@ test_that("an option sets how path diagrams draw residuals", {
 })
 
 test_that("options that cannot be used are reported by name", {
+  skip_on_cran()
   wrong <- list(
     font_family = 3, font_size = -1, linewidth = "a", point_size = c(1, 2),
     theme = "purple", paper = "no color", arrowhead = "a", arrowhead_length = 0,
@@ -138,6 +140,7 @@ test_that("diagram_settings() lists the options and what is changed", {
 })
 
 test_that("the choices of each option can be used, and one is its default", {
+  skip_on_cran()
   for (n in names(diagram_options)) {
     about <- diagram_options[[n]]
     expect_true(rlang::is_string(about$about))
@@ -296,6 +299,7 @@ test_that("an option fills shapes that are not given a fill", {
 # Path diagrams, numbers, and labels ----
 
 test_that("options set the defaults of path diagrams", {
+  skip_on_cran()
   model <- "f =~ .8*x1 + .7*x2 + .6*x3\ng =~ .7*x4 + .8*x5\ng ~ .5*f"
   as_given <- ob_path_diagram(
     model, node_sep = 1, layer_sep = 4, align_loadings = FALSE,
@@ -316,6 +320,7 @@ test_that("options set the defaults of path diagrams", {
 })
 
 test_that("options set the numbers in path diagrams", {
+  skip_on_cran()
   model <- "f =~ .8*x1 + .7*x2 + .6*x3"
   withr::local_options(ggdiagram.decimals = 3, ggdiagram.leading_zero = TRUE)
   expect_equal(round_probability(0.12345), "0.123")

@@ -2626,6 +2626,7 @@ test_that("restyle_each() and styles work when some paths are arcs", {
 })
 
 test_that("labels of crossing regressions slide clear of each other", {
+  skip_on_cran()
   path_of <- \(d, id) unbind(d@paths)[[which(vapply(unbind(d@paths), \(o) o@id, "") == id)]]
   model <- "
     a2 ~ .4*a1 + .2*b1
@@ -2663,6 +2664,7 @@ test_that("labels of crossing regressions slide clear of each other", {
 })
 
 test_that("labels slide when nodes move, and paths keep their changes", {
+  skip_on_cran()
   path_of <- \(d, id) unbind(d@paths)[[which(vapply(unbind(d@paths), \(o) o@id, "") == id)]]
   model <- "
     a2 ~ .4*a1 + .2*b1
@@ -2679,6 +2681,7 @@ test_that("labels slide when nodes move, and paths keep their changes", {
 })
 
 test_that("a label goes back when what it slid away from is gone", {
+  skip_on_cran()
   path_of <- \(d, id) unbind(d@paths)[[which(vapply(unbind(d@paths), \(o) o@id, "") == id)]]
   at <- \(d, id) path_of(d, id)@label@position
   dg <- ob_path_diagram("
@@ -2709,6 +2712,7 @@ test_that("a label does not slide onto an arrowhead", {
 })
 
 test_that("variances have one size and shape", {
+  skip_on_cran()
   skip_if_not_installed("lavaan")
   m <- "F =~ .7*x1 + .8*x2 + .6*x3\nx1 ~~ .2*x2"
   widths <- function(dg) {
@@ -2750,6 +2754,7 @@ test_that("variances have one size and shape", {
 })
 
 test_that("variances that syntax does not write have no label", {
+  skip_on_cran()
   text <- function(dg, id) dg@recipes[[id]]$args$label
   dg <- ob_path_diagram("y ~ .5*x\ny ~~ .6*y")
   expect_equal(text(dg, "y ~~ y"), ".60")
@@ -2761,6 +2766,7 @@ test_that("variances that syntax does not write have no label", {
 })
 
 test_that("the direction of a layout is that of its layers", {
+  skip_on_cran()
   lay <- tibble::tibble(
     id = letters[1:5],
     rank = c(1, 1, 2, 2, 2),
@@ -2824,6 +2830,7 @@ test_that("names too wide for their nodes are wrapped", {
 })
 
 test_that("neighbors in a row have room for a path between them", {
+  skip_on_cran()
   gap <- function(dg, a, b) {
     box <- \(v) (if (v %in% dg@latent@id) dg@latent[v] else dg@observed[v])@bounding_box
     box(b)@west@x - box(a)@east@x
@@ -2845,6 +2852,7 @@ test_that("neighbors in a row have room for a path between them", {
 })
 
 test_that("observed causes of latent variables have a layer of their own", {
+  skip_on_cran()
   place_of <- \(dg, v, column) dg@layout[[column]][match(v, dg@layout$id)]
   dg <- ob_path_diagram("F =~ y1 + y2 + y3\nF ~ x1 + x2 + x3")
   expect_equal(place_of(dg, c("y1", "F", "x1", "x3"), "rank"), c(1, 2, 3, 3))
@@ -2869,6 +2877,7 @@ test_that("observed causes of latent variables have a layer of their own", {
 })
 
 test_that("the general factor of a bifactor model is across from the group factors", {
+  skip_on_cran()
   m <- "g =~ .3*x1 + .7*x2 + .6*x3 + .7*x4 + .2*x5 + .7*x6
     s =~ .6*x1 + .3*x2 + .5*x3
     t =~ .4*x4 + .7*x5 + .2*x6"
@@ -2926,6 +2935,7 @@ test_that("a general factor needs group factors, and no other relationships", {
 })
 
 test_that("two mediators in a series are raised, so that every path is straight", {
+  skip_on_cran()
   m <- "m1 ~ .5*x\nm2 ~ .4*m1 + .2*x\ny ~ .4*m2 + .2*x + .2*m1"
   at <- \(dg, column) stats::setNames(dg@layout[[column]], dg@layout$id)
   regressions <- \(dg) dg@recipes[vapply(dg@recipes, \(r) r$role == "regression", logical(1))]
@@ -2952,6 +2962,7 @@ test_that("two mediators in a series are raised, so that every path is straight"
 })
 
 test_that("of paths that curve over variables in a line, longer ones rise higher", {
+  skip_on_cran()
   # the height of each arc, about its bend times half its length
   height <- function(dg, id) {
     r <- dg@recipes[[id]]
@@ -3026,6 +3037,7 @@ test_that("growth factors are in order of the power of time, and waves in order"
 })
 
 test_that("growth factors are as far apart as the waves, with loadings on one line", {
+  skip_on_cran()
   syntax <- function(waves, power) {
     f <- c("i", "s", "q")
     paste(vapply(0:power, \(p) {

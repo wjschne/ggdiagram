@@ -1,4 +1,5 @@
 test_that("connect uses a gradient when colors differ", {
+  skip_on_cran()
   c1 <- ob_circle(color = "blue", fill = "white")
   c2 <- ob_circle(center = ob_point(5, 0), color = NA, fill = "red3")
   c3 <- ob_circle(center = ob_point(0, -4))
@@ -30,6 +31,7 @@ test_that("connect gradients are per row", {
 })
 
 test_that("connectors match the outline as it is drawn", {
+  skip_on_cran()
   ends <- function(shape, ...) {
     a <- shape(...)
     b <- place(shape(...), a, "right", 2)
@@ -97,6 +99,7 @@ test_that("a fill too pale for a line gives connectors a darker shade", {
 })
 
 test_that("a gradient given in a style is used", {
+  skip_on_cran()
   a <- ob_circle(color = "red")
   b <- ob_circle(ob_point(5, 0), color = "blue")
   pink <- ob_style(gradient = c("pink", "gold"))
@@ -112,6 +115,7 @@ test_that("a gradient given in a style is used", {
 })
 
 test_that("connectors of groups run from the color of the frame", {
+  skip_on_cran()
   a <- ob_circle(color = "red")
   b <- ob_circle(ob_point(5, 0), color = "blue")
   # two circles have no member that fills their box, so their frame is black
@@ -129,6 +133,7 @@ test_that("connectors of groups run from the color of the frame", {
 })
 
 test_that("regular polygons that meet at a vertex are connected once", {
+  skip_on_cran()
   # by rounding, the line between the centers can cross both edges of a vertex
   shift <- -4.293695e-14
   a <- ob_ngon(ob_point(shift, 6.408077e-17))

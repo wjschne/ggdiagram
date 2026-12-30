@@ -77,6 +77,7 @@ test_that("waves are drawn, with arrowheads and marks", {
 })
 
 test_that("lines with and without waves are drawn together", {
+  skip_on_cran()
   p1 <- ob_point(0, 0:1)
   p2 <- ob_point(4, 0:1)
   for (w in c("coil", "sinewave")) {

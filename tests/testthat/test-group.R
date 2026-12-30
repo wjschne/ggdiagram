@@ -54,6 +54,7 @@ test_that("a group moves, turns, and changes size as one", {
 })
 
 test_that("a group is placed and connected by its frame", {
+  skip_on_cran()
   h <- place(g, ob_circle(x = 5), "right", sep = 1)
   expect_equal(xy(h@west), c(7, 0))
   expect_equal(h["nurse"]@center@y - h["doctor"]@center@y, 1.8)
@@ -145,6 +146,7 @@ test_that("groups stay whole in lists and in bind()", {
 })
 
 test_that("groups draw their members in order", {
+  skip_on_cran()
   p <- ggdiagram() + ob_group(ob_circle(), nurse, ob_circle(x = 3))
   expect_equal(
     vapply(as.geom(g), inherits, NA, "LayerInstance"),

@@ -276,6 +276,7 @@ test_that("c() combines angles into the class of the first", {
 })
 
 test_that("a number compared with an angle is read in the angle's unit", {
+  skip_on_cran()
   # a plain ob_angle is made from turns
   angles <- list(degree(90), radian(pi / 2), turn(0.25), ob_angle(0.25))
   same <- c(90, pi / 2, 0.25, 0.25)

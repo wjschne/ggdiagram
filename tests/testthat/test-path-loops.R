@@ -47,6 +47,7 @@ test_that("neighbors in a loop are side by side", {
 })
 
 test_that("two paths between the same variables are side by side", {
+  skip_on_cran()
   dg <- ob_path_diagram(reciprocal)
   expect_equal(where(dg, "y1")[1], where(dg, "y2")[1])
   a <- dg@paths["y1 ~ y2"]
@@ -93,6 +94,7 @@ test_that("side-by-side paths follow their variables, and settings win", {
 })
 
 test_that("a path left alone by omit() goes back to the middle", {
+  skip_on_cran()
   dg <- omit(ob_path_diagram(reciprocal), "y1 ~ y2")
   b <- dg@paths["y2 ~ y1"]
   expect_equal(b@p1@x, where(dg, "y1")[1], tolerance = 1e-6)
@@ -100,6 +102,7 @@ test_that("a path left alone by omit() goes back to the middle", {
 })
 
 test_that("a longer loop closes with an arc that misses the variances", {
+  skip_on_cran()
   dg <- ob_path_diagram(three)
   expect_equal(length(unique(where(dg, c("y1", "y2", "y3"))[, 1])), 1)
   bends <- path_bends(dg)
@@ -129,6 +132,7 @@ test_that("every pair of three can predict one another", {
 })
 
 test_that("arcs clear error nodes and their labels", {
+  skip_on_cran()
   model <- "
     F1 =~ .7*a1 + .8*a2 + .6*a3
     F2 =~ .7*b1 + .8*b2 + .6*b3

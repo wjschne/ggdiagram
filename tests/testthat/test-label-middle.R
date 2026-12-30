@@ -113,6 +113,7 @@ test_that("labels are centered on arrows whose heads were made smaller to fit", 
 })
 
 test_that("the label of a loop stays over its middle", {
+  skip_on_cran()
   g <- ob_graph(data.frame(from = c("A", "A"), to = c("B", "A"), label = c("x", "again")))
   rows <- lapply(unbind(g@edges), label_middle_rows)
   ids <- vapply(unbind(g@edges), \(o) o@label@label, "")

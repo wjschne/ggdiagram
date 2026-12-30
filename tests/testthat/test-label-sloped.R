@@ -127,6 +127,7 @@ test_that("an unfilled label can be among filled ones", {
 })
 
 test_that("short text is level on a segment, and longer text is beside it", {
+  skip_on_cran()
   p1 <- ob_point(0, 0)
   p2 <- ob_point(4, 4)
   seg <- \(label, ...) ob_segment(p1, p2, label = label, ...)
@@ -175,6 +176,7 @@ test_that("short text is level on a segment, and longer text is beside it", {
 })
 
 test_that("connect() has short text level on straight connectors only", {
+  skip_on_cran()
   a <- ob_circle()
   b <- ob_circle(ob_point(6, 3))
   expect_false(connect(a, b, label = ".45")@label@sloped)

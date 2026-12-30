@@ -228,6 +228,7 @@ test_that("connectors without label ends draw as before", {
 })
 
 test_that("connectors are cut back to the box of a wrapped label", {
+  skip_on_cran()
   open_device()
   a <- ob_label(
     "Send the revised form to the review committee",

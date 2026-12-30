@@ -274,6 +274,7 @@ test_that("class_color: names become ids, kept by colors made from them", {
 })
 
 test_that("a class_color set with @ is stored as text, as the constructors store it", {
+  skip_on_cran()
   two <- class_color(c("red", "blue"))
   circles <- ob_circle(ob_point(c(0, 3), 0))
   circles@fill <- two

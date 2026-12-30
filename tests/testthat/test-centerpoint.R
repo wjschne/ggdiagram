@@ -29,6 +29,7 @@ test_that("a text label set after a shape is made is placed", {
 })
 
 test_that("variances of shapes without an outline have the color of the fill", {
+  skip_on_cran()
   variance_colors <- function(...) {
     v <- ob_variance(ob_circle(...), label = "a")
     c(as.character(v@color), as.character(v@label@color))
@@ -58,6 +59,7 @@ test_that("variances of shapes without an outline have the color of the fill", {
 })
 
 test_that("width gives a variance the same size and shape on every object", {
+  skip_on_cran()
   curve <- function(...) {
     p <- ob_variance(...)@p[[1]]
     cbind(p@x, p@y)

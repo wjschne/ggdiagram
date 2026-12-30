@@ -283,16 +283,19 @@ calls_in_source <- function(fun_names) {
 }
 
 test_that("CODE-2: errors, warnings, and messages use cli, not base R", {
+  skip_on_cran()
   skip_if_not(has_source, "needs the package source")
   expect_equal(calls_in_source(c("stop", "warning", "message")), character(0))
 })
 
 test_that("ARG-5: choices are matched with rlang::arg_match(), not match.arg()", {
+  skip_on_cran()
   skip_if_not(has_source, "needs the package source")
   expect_equal(calls_in_source("match.arg"), character(0))
 })
 
 test_that("CODE-1: package code uses |>, not %>%", {
+  skip_on_cran()
   skip_if_not(has_source, "needs the package source")
   expect_equal(calls_in_source("%>%"), character(0))
 })

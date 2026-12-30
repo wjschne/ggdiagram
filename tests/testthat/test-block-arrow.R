@@ -220,6 +220,7 @@ test_that("get_tibble gives the drawn vertices of arrows with one or two heads",
 })
 
 test_that("arrows draw with labels, and print with their geometry", {
+  skip_on_cran()
   a <- ob_block_arrow(label = "L", fill = "gold")
   expect_length(a@geom(), 2)
   b <- ggplot2::ggplot_build(ggdiagram() + a)

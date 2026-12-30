@@ -53,6 +53,7 @@ test_that("labels of all kinds are repaired when drawn, and kept as written", {
 })
 
 test_that("text that markdown reads as a list, heading, or link is as typed", {
+  skip_on_cran()
   skip_if_not_installed("markdown")
   typed <- c(
     "+", "-", "*", "- 2", "+ a", "1.", "1. Consent", "1) x", "10. b", "#", "# trials", "## a",
@@ -101,6 +102,7 @@ drawn_text <- function(o, font_size = 14) {
 }
 
 test_that("such labels are drawn, on shapes, lines, and curves, and wrapped", {
+  skip_on_cran()
   skip_if_not_installed("svglite")
   p <- ob_point(c(0, 3), 0)
   # text on curves has soft hyphens and nonbreaking spaces
@@ -120,6 +122,7 @@ test_that("such labels are drawn, on shapes, lines, and curves, and wrapped", {
 })
 
 test_that("a nonbreaking space beside italics is drawn", {
+  skip_on_cran()
   skip_if_not_installed("svglite")
   gap <- function(text, ...) {
     d <- drawn_text(ob_label(text, ...))

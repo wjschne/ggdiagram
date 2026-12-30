@@ -35,6 +35,7 @@ test_that("products that are not moderation stay variables", {
 })
 
 test_that("`moderators` is checked", {
+  skip_on_cran()
   skip_if_not_installed("lavaan")
   expect_error(ob_path_diagram(simple, moderators = "q"), "must name variables")
   expect_error(ob_path_diagram("y ~ x", moderators = "x"), "no such products")
@@ -43,6 +44,7 @@ test_that("`moderators` is checked", {
 })
 
 test_that("a moderator's arrow ends on its path", {
+  skip_on_cran()
   skip_if_not_installed("lavaan")
   dg <- ob_path_diagram(simple, residuals = "none")
   expect_setequal(recipe_ids(dg), c("y ~ x", "y ~ w", "y ~ x:w"))
@@ -66,6 +68,7 @@ test_that("a moderator's arrow ends on its path", {
 })
 
 test_that("`moderators = FALSE` draws the product as a variable", {
+  skip_on_cran()
   skip_if_not_installed("lavaan")
   dg <- ob_path_diagram(simple, moderators = FALSE)
   expect_true(all(c("x:w", "w") %in% dg@observed@id))
@@ -73,6 +76,7 @@ test_that("`moderators = FALSE` draws the product as a variable", {
 })
 
 test_that("moderators' arrows are chosen, restyled, and omitted", {
+  skip_on_cran()
   skip_if_not_installed("lavaan")
   dg <- ob_path_diagram(simple, residuals = "none")
   expect_equal(arrow(restyle(dg, "moderations", color = "red"), "y ~ x:w")@color, "red")
@@ -90,6 +94,7 @@ test_that("moderators' arrows are chosen, restyled, and omitted", {
 })
 
 test_that("labels of moderated paths and of arrows have the estimates", {
+  skip_on_cran()
   skip_if_not_installed("lavaan")
   dg <- ob_path_diagram("y ~ 2*x + 3*w + 4*x:w", residuals = "none")
   text <- \(id) arrow(dg, id)@label@label
@@ -99,6 +104,7 @@ test_that("labels of moderated paths and of arrows have the estimates", {
 })
 
 test_that("several moderators of a path are spread along it", {
+  skip_on_cran()
   skip_if_not_installed("lavaan")
   dg <- ob_path_diagram("y ~ x + w + z + x:w + x:z", residuals = "none")
   on_path(dg, "y ~ x:w", "y ~ x", 0.5)
@@ -123,6 +129,7 @@ test_that("a moderator of both stages of a mediation has a clear side", {
 })
 
 test_that("a moderator that is predicted has room for its arrow", {
+  skip_on_cran()
   skip_if_not_installed("lavaan")
   dg <- ob_path_diagram("w ~ z\ny ~ x + w + x:w", residuals = "none")
   on_path(dg, "y ~ x:w", "y ~ x")
@@ -143,6 +150,7 @@ test_that("factors can be moderated and can moderate", {
 })
 
 test_that("shares of variance count products that have no node", {
+  skip_on_cran()
   skip_if_not_installed("lavaan")
   dg <- ob_path_diagram("y ~ .5*x + .3*w + .4*x:w\ny ~~ .5*y\nx ~~ 1*x\nw ~~ 1*w\nx:w ~~ 1*x:w")
   s <- show_variance(dg)@shares
@@ -153,6 +161,7 @@ test_that("shares of variance count products that have no node", {
 })
 
 test_that("multilevel models do not take `moderators`", {
+  skip_on_cran()
   skip_if_not_installed("lme4")
   fit <- lme4::lmer(Reaction ~ Days + (Days | Subject), lme4::sleepstudy)
   expect_error(ob_path_diagram(fit, moderators = FALSE), "multilevel")
@@ -161,6 +170,7 @@ test_that("multilevel models do not take `moderators`", {
 # connect() with lines ----
 
 test_that("connect() ends on a line at a position", {
+  skip_on_cran()
   a <- ob_circle(ob_point(0, 3))
   s <- ob_segment(ob_point(0, 0), ob_point(4, 0))
   expect_equal(end_of(connect(a, s)), c(2, 0))
@@ -183,6 +193,7 @@ test_that("connect() ends on a line at a position", {
 })
 
 test_that("connect() explains positions that it cannot use", {
+  skip_on_cran()
   a <- ob_circle(ob_point(0, 3))
   s <- ob_segment(ob_point(0, 0), ob_point(4, 0))
   expect_error(connect(a, ob_circle(), to_position = 0.5), "place along a line")

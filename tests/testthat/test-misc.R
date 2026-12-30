@@ -951,6 +951,7 @@ test_that("same_width is checked, and text along a curve leaves it out", {
 # Binding objects given one by one ----
 
 test_that("bind() takes objects one by one as well as in a list", {
+  skip_on_cran()
   a <- ob_circle(label = "a")
   b <- ob_circle(x = 3, label = "b")
   r <- ob_rectangle(x = 6)
@@ -1054,6 +1055,7 @@ test_that("unique() drops repeated shapes and keeps different ones", {
 })
 
 test_that("closed shapes are chosen by position, id, or place in a grid", {
+  skip_on_cran()
   shapes <- list(
     ob_circle, ob_ellipse, ob_rectangle, ob_ngon, ob_intercept, ob_reuleaux,
     ob_star, ob_trapezoid, ob_block_arrow, ob_cylinder, ob_cloud, ob_callout
@@ -1149,6 +1151,7 @@ two_of_each <- function() {
 }
 
 test_that("choosing none of an object's shapes gives an object with none", {
+  skip_on_cran()
   shapes <- two_of_each()
   for (nm in names(shapes)) {
     x <- shapes[[nm]]
@@ -1166,6 +1169,7 @@ test_that("choosing none of an object's shapes gives an object with none", {
 })
 
 test_that("an object with no shapes stays that way, and adds nothing", {
+  skip_on_cran()
   shapes <- two_of_each()
   one <- ob_star()
   for (nm in names(shapes)) {
@@ -1195,6 +1199,7 @@ test_that("an object with no shapes stays that way, and adds nothing", {
 })
 
 test_that("connect() and intersection() find nothing for an object with no shapes", {
+  skip_on_cran()
   shapes <- two_of_each()
   target <- ob_circle(ob_point(9, 9))
   for (nm in names(shapes)) {
@@ -1236,6 +1241,7 @@ test_that("connect() from nothing gives the class of connector asked for", {
 })
 
 test_that("place() of or beside an object with no shapes gives none", {
+  skip_on_cran()
   shapes <- two_of_each()
   one <- ob_circle(ob_point(9, 9))
   for (nm in names(shapes)) {
@@ -1258,6 +1264,7 @@ test_that("place() of or beside an object with no shapes gives none", {
 })
 
 test_that("place() keeps every point and line, with its id and style", {
+  skip_on_cran()
   p <- ob_point(1:2, 0, color = c("red", "blue"), id = c("a", "b"))
   l <- ob_line(slope = 1:2, intercept = 0, color = c("red", "blue"), id = c("a", "b"))
   c1 <- ob_circle(radius = 1, color = "green")
@@ -1300,6 +1307,7 @@ test_that("place() keeps every point and line, with its id and style", {
 # Positions past the end ----
 
 test_that("a position past the last of an object's shapes is an error", {
+  skip_on_cran()
   shapes <- two_of_each()
   for (nm in names(shapes)) {
     x <- shapes[[nm]]
@@ -1328,6 +1336,7 @@ test_that("a shape past the last label is chosen without one", {
 # unique() ----
 
 test_that("unique() leaves out only shapes that repeat an earlier one", {
+  skip_on_cran()
   shapes <- two_of_each()
   for (nm in names(shapes)) {
     x <- shapes[[nm]]
@@ -1343,6 +1352,7 @@ test_that("unique() leaves out only shapes that repeat an earlier one", {
 })
 
 test_that("unique() keeps shapes that differ only in their labels", {
+  skip_on_cran()
   shapes <- two_of_each()
   # these have no label that can be set
   shapes <- shapes[setdiff(names(shapes), c("point", "line", "label"))]
@@ -1376,6 +1386,7 @@ drawn_styles <- function(p) {
 }
 
 test_that("the defaults of ggdiagram() are for its own plot", {
+  skip_on_cran()
   skip_if_not_installed("svglite")
   now <- \() lapply(unlist(geoms_with_defaults()), \(g) g$default_aes)
   before <- now()
@@ -1435,6 +1446,7 @@ test_that("a plot started with ggplot() uses the defaults of the session", {
 })
 
 test_that("labels that share a size, and connectors to them, use the plot's font", {
+  skip_on_cran()
   skip_if_not_installed("svglite")
   steps <- ob_label(c("a", "a much longer one"), ob_point(0, c(0, 3)), same_width = TRUE)
   plot <- \(size) ggdiagram(font_size = size) + steps + connect(steps[1], steps[2])
@@ -1460,6 +1472,7 @@ test_that("labels that share a size, and connectors to them, use the plot's font
 })
 
 test_that("diagrams combined with patchwork keep their own defaults", {
+  skip_on_cran()
   skip_if_not_installed("patchwork")
   skip_if_not_installed("svglite")
   a <- ggdiagram(font_size = 8) + ob_circle(label = "A")

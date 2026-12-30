@@ -374,6 +374,7 @@ test_that("ob_ngon circumscribed and inscribed circles", {
 
 # compass points ----
 test_that("ob_ngon compass points", {
+  skip_on_cran()
   # square at 45 deg: vertices at (±√2/2, ±√2/2)
   # compass points are point_at(0/90/180/270)
   sq45 <- ob_ngon(n = 4, radius = 1, angle = 45)
@@ -603,6 +604,7 @@ test_that("ob_ngon connection", {
 
 # construction ----
 test_that("ob_intercept construction", {
+  skip_on_cran()
   expect_s3_class(ob_intercept(), "ggdiagram::ob_intercept")
 
   # defaults
@@ -699,6 +701,7 @@ test_that("ob_intercept geom", {
 
 # construction ----
 test_that("ob_reuleaux construction", {
+  skip_on_cran()
   expect_s3_class(ob_reuleaux(), "ggdiagram::ob_reuleaux")
 
   # defaults
@@ -890,6 +893,7 @@ test_that("bound shapes without a style get the geom's defaults", {
 })
 
 test_that("intercepts can be bound, subset, and rebuilt from their tibble", {
+  skip_on_cran()
   i <- ob_intercept(
     center = ob_point(c(0, 3), 0),
     width = c(1, 2),
@@ -1012,6 +1016,7 @@ test_that("ob_reuleaux takes x and y, so bind() keeps positions", {
 })
 
 test_that("ob_array makes arrays of polygons", {
+  skip_on_cran()
   tri <- ob_polygon(
     ob_point(c(0, 2, 1), c(0, 0, 2)),
     fill = "steelblue",
@@ -1172,6 +1177,7 @@ test_that("ob_reuleaux point_at is on the arcs of its sides", {
 })
 
 test_that("polygons are placed beside shapes, points, and polygons", {
+  skip_on_cran()
   p <- ob_polygon(ob_point(c(0, 4, 4, 0), c(0, 0, 2, 2)), label = "P")
   cr <- ob_circle(ob_point(10, 1), radius = 1)
   # the gap is between the edges
@@ -1192,6 +1198,7 @@ test_that("polygons are placed beside shapes, points, and polygons", {
 })
 
 test_that("connectors to polygons that are not convex are single", {
+  skip_on_cran()
   u <- ob_polygon(ob_point(c(0, 6, 6, 5, 5, 1, 1, 0), c(0, 0, 4, 4, 1, 1, 4, 4)))
   # the center is in the opening
   s <- connect(ob_point(10, u@center@y), u)

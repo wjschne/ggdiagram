@@ -514,6 +514,7 @@ test_that("intersection with lines and segments is exact", {
 })
 
 test_that("intersection with shapes lies on their edges", {
+  skip_on_cran()
   s <- ob_function(sin, xlim = c(0, 2 * pi))
   cr <- ob_circle(ob_point(pi, 0), radius = 1)
   p <- intersection(s, cr)

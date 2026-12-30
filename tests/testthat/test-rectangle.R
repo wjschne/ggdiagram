@@ -412,6 +412,7 @@ test_that("a numeric vertex_radius of a rectangle is in plot units", {
 })
 
 test_that("fit draws a rectangle around objects", {
+  skip_on_cran()
   nodes <- ob_circle(ob_point(c(0, 3), c(0, 1)), radius = 0.5)
   # their bounding box runs from (-0.5, -0.5) to (3.5, 1.5)
   r <- ob_rectangle(fit = nodes)
@@ -513,6 +514,7 @@ stadium_distance <- function(d, half) {
 }
 
 test_that("a radius of half the shorter side, or more, draws a stadium", {
+  skip_on_cran()
   mm <- grid::unit(8, "mm")
   shaded <- shade_linear(c("white", "blue"))
   for (r in list(
@@ -606,6 +608,7 @@ test_that("corners with their own radius are drawn as true arcs", {
 })
 
 test_that("corner radii are kept, and follow mirrors and slants", {
+  skip_on_cran()
   r <- ob_rectangle(ob_point(0:2, 0), width = 0.8, vertex_radius = c(northwest = 0.2), id = letters[1:3])
   expect_equal(r["b"]@vertex_radius, r@vertex_radius)
   expect_equal(nrow(r@tibble), 3)

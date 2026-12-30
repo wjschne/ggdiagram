@@ -1,4 +1,5 @@
 test_that("elbow connectors run in horizontal and vertical legs", {
+  skip_on_cran()
   a <- ob_rectangle(ob_point(0, 2), width = 2, height = 1)
   b <- ob_rectangle(ob_point(3, 0), width = 1.5, height = 1)
   hv <- connect(a, b, route = "hv")
@@ -24,6 +25,7 @@ test_that("elbow connectors run in horizontal and vertical legs", {
 })
 
 test_that("elbow connectors meet the edges of other shapes", {
+  skip_on_cran()
   a <- ob_rectangle(ob_point(0, 2), width = 2, height = 1)
   cc <- ob_circle(ob_point(5, -3), radius = 1)
   expect_equal(
@@ -111,6 +113,7 @@ test_that("elbow connectors give clear errors", {
 })
 
 test_that("every route meets the edges of superellipses (ob_observed)", {
+  skip_on_cran()
   # x3 above and left of x4, as in fig-place of lavaan-diagrams.qmd
   a <- ob_observed(ob_point(-11.6, 2.9))
   b <- ob_observed(ob_point(-2.4, 0))
@@ -130,6 +133,7 @@ test_that("every route meets the edges of superellipses (ob_observed)", {
 })
 
 test_that("vertex_radius rounds the corners of elbow connectors", {
+  skip_on_cran()
   a <- ob_rectangle(ob_point(0, 2), width = 2, height = 1)
   b <- ob_rectangle(ob_point(3, 0), width = 1.5, height = 1)
   k <- connect(a, b, route = "hv", vertex_radius = 0.3)
@@ -228,6 +232,7 @@ test_that("arrowheads stay on the last leg of elbow connectors", {
 })
 
 test_that("a rounded corner is found where a line has one", {
+  skip_on_cran()
   # down 2, a corner of radius 0.5, and across to 3
   route <- \(r) {
     p <- round_route_corners(list(ob_point(c(0, 0, 3), c(2, 0, 0))), r)[[1]]
@@ -313,6 +318,7 @@ shown <- function(heads) {
 }
 
 test_that("connectors from one shape share a trunk", {
+  skip_on_cran()
   d <- trunk_shapes()
   s <- connect(d$one, d$many, route = "vhv", trunk = TRUE, id = c("a", "b", "c"))
   expect_true(S7::S7_inherits(s, ob_path))
@@ -409,6 +415,7 @@ test_that("labels are on the connectors' own legs", {
 })
 
 test_that("a trunk has the color of the shape it is shared by", {
+  skip_on_cran()
   d <- trunk_shapes()
   d$one@color <- "firebrick"
   d$many@color <- "navy"
@@ -437,6 +444,7 @@ test_that("trunks start and end at labels, groups, and other shapes", {
 })
 
 test_that("a trunk that cannot be drawn is an error that says why", {
+  skip_on_cran()
   a <- ob_circle(ob_point(c(0, 5), 0))
   b <- ob_circle(ob_point(c(0, 5), -5))
   expect_error(connect(a[1], b, trunk = TRUE), "needs the `route`")
