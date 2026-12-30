@@ -55,7 +55,7 @@
 #' ggdiagram(font_size = 14) +
 #'   s1 +
 #'   s2 +
-#'   ob_angle_mark(s1, s2, label = "\u03b8")
+#'   ob_angle_mark(s1, s2, label = "A")
 ob_angle_mark <- function(
   p1,
   vertex,
