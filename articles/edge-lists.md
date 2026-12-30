@@ -435,6 +435,3 @@ Figure 9: Steps that are repeated
   room, and `route = "direct"` is clearer if there are many.
 - Edges without arrowheads, as in some graphs from dagitty (`a -- b`),
   cannot be drawn.
-
-*Drafted with AI assistance (Claude Opus 5.6, Anthropic). Reviewed and
-edited by W. Joel Schneider, CEHD, Temple University.*

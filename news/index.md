@@ -567,6 +567,9 @@
 
 ### Bug fixes
 
+- In `ob_graph(route = "elbow")`, an arrow no longer runs along the edge
+  of a node it joins when one node is under the edge of the other. It
+  leaves by another side.
 - Paths and other lines combined with
   [`bind()`](https://wjschne.github.io/ggdiagram/reference/bind.md) can
   be drawn when only some of them have a `resect_head` or `resect_fins`
