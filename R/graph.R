@@ -137,7 +137,8 @@ graph_node_setter <- function(self, value) {
 #'   of `nodes` (the first is used if there is no `type`). Use
 #'   [redefault()] to set sizes and styles. The default makes ellipses, and
 #'   has types for the roles in causal diagrams: `"exposure"` and `"outcome"`
-#'   are filled, and `"adjusted"` is a rectangle.
+#'   are filled (with the `second` and `third` fills of the [color_theme()], if
+#'   there is one), and `"adjusted"` is a rectangle.
 #' @param edge a function that makes arrows, called with `from`, `to`,
 #'   `label`, and `id`, such as [connect()] or a [redefault()] of it
 #' @param node_label a function that makes the label of a node from its text.
@@ -240,8 +241,8 @@ ob_graph <- S7::new_class(
     route = c("direct", "elbow"),
     node = list(
       other = redefault(ob_ellipse, a = 1.4, b = 0.6),
-      exposure = redefault(ob_ellipse, a = 1.4, b = 0.6, fill = "#DEEFEC"),
-      outcome = redefault(ob_ellipse, a = 1.4, b = 0.6, fill = "#FFF2E8"),
+      exposure = redefault(ob_ellipse, a = 1.4, b = 0.6, fill = theme_part("second") %||% "#DEEFEC"),
+      outcome = redefault(ob_ellipse, a = 1.4, b = 0.6, fill = theme_part("third") %||% "#FFF2E8"),
       adjusted = redefault(ob_rectangle, width = 2.8, height = 1.2)
     ),
     edge = redefault(connect, resect = diagram_option("resect"), color = diagram_option("ink")),

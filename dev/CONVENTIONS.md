@@ -728,7 +728,11 @@ ggplot2's themes have too takes the name it has there (e.g., `paper`), and
 gives its value to the plot's theme. A default that is black is written
 `diagram_option("ink")`, or `ink_or()` if it is a geom's, and a closed shape
 puts its style over `over_default_style()`, so that `ggdiagram.ink` and
-`ggdiagram.fill` reach every shape (`test-options.R` lists the shapes). *Why:* a value given in the code must
+`ggdiagram.fill` reach every shape (`test-options.R` lists the shapes). The
+option `theme` (a `color_theme()`) is the default of those that are colors, so
+one that is set beats it. Other colors of a theme are read with
+`theme_part()`. A color in a theme's `colors`, and its `ink`, has a contrast
+with the `paper` of at least 4.5 to 1 (`test-color-theme.R`). *Why:* a value given in the code must
 always win, or a script would draw differently on another computer with no way
 to prevent it.
 

@@ -1,7 +1,7 @@
 # ggdiagram architecture
 
 How ggdiagram turns `ob_circle(...)` into a picture, written so that a
-maintainer or an AI assistant can find the right file without reading all 69
+maintainer or an AI assistant can find the right file without reading all 71
 of them. `dev/CONVENTIONS.md` says what to do; this file says how the package
 works. A rule there that depends on a fact here links to it, and this file
 links to rules by ID (e.g., CLASS-2) rather than repeating them. When this
@@ -54,14 +54,14 @@ by role, bottom to top.
 
 | Layer | Files | What it is |
 |---|---|---|
-| Foundations | `a_early.R`, `options.R`, `helpers.R`, `generics.R`, `style.R`, `colors.R`, `angles.R`, `str.R` | Abstract classes, `the`, `ggdiagram()`, `ob_style`, angles, colors, the generics, `make_geom_helper()`, fast tibble helpers |
+| Foundations | `a_early.R`, `options.R` (with `color_theme.R`), `helpers.R`, `generics.R`, `style.R`, `colors.R`, `angles.R`, `str.R` | Abstract classes, `the`, `ggdiagram()`, `ob_style`, angles, colors, the generics, `make_geom_helper()`, fast tibble helpers |
 | Helpers | `gradients.R`, `format.R`, `shape_helpers.R`, `lavaan.R` (all loaded right after `helpers.R`) | Arrow gradients and connector colors; formatting text and numbers; arrays, fitting, and making shapes from data; reading a lavaan model's parameters and depths |
 | Decorations | `shade.R`, `pattern.R`, `shadow.R`, `mark.R`, `wave.R` | Style values that need draw-time work (`class_shade`, `class_pattern`, `class_shadow`, `class_mark`, waves) |
 | Points, lines, labels | `points.R`, `lines.R`, `labels.R` (with `label_text.R`, `label_fit.R`, `label_draw.R`, `label_middle.R`, `label_sizes.R`, `label_coord.R`), `centerpoint.R`, `segments.R`, `paths.R`, `bezier.R`, `arcs.R`, `angle_mark.R` (a function that makes an `ob_path`), `brace.R`, `function.R` | Things without an interior, and `ob_label`, which every shape can carry |
 | Closed shapes | `circles.R`, `ellipses.R`, `rectangles.R`, `polygons.R` (also `ob_ngon`, `ob_reuleaux`, `ob_intercept`), `star.R`, `trapezoid.R`, `block_arrow.R`, `cylinder.R`, `cloud.R`, `callout.R`, `sem.R` | Shapes with an area; `sem.R` is three `redefault()` presets |
 | Verbs | `connect.R`, `intersections.R`, `inside.R`, `distances.R`, `rotate.R`, `rescale.R`, `reflect.R`, `stretch.R`, `equations.R` | Functions of shapes that return other objects or numbers |
 | Assemblies | `group.R`, `parts.R`, `outline.R` | Several objects that behave as one |
-| Diagram builders | `path_diagram.R` (the class and constructor) with `path_layout.R`, `path_waves.R`, `path_build.R`, `path_restyle.R`, `path_select.R`, `path_place.R`, `path_align.R`, and its satellites (`residual_style.R`, `moderators.R`, `path_groups.R`, `path_loops.R`, `multilevel.R`, `variance_shares.R`); `graph.R` (the class) with `graph_layout.R`, `graph_dag.R`, `graph_routes.R`, `graph_self_loops.R`, `graph_build.R`, and `graph_restyle.R`; `diagram_helpers.R` (what both share) | Whole diagrams built from a lavaan model or an edge list |
+| Diagram builders | `path_diagram.R` (the class and constructor) with `path_layout.R`, `path_waves.R`, `path_build.R`, `path_restyle.R`, `path_select.R`, `path_place.R`, `path_align.R`, and its satellites (`residual_style.R`, `moderators.R`, `path_groups.R`, `path_colors.R`, `path_loops.R`, `multilevel.R`, `variance_shares.R`); `graph.R` (the class) with `graph_layout.R`, `graph_dag.R`, `graph_routes.R`, `graph_self_loops.R`, `graph_build.R`, and `graph_restyle.R`; `diagram_helpers.R` (what both share) | Whole diagrams built from a lavaan model or an edge list |
 | Tools | `check_diagram.R`, `data_plots.R`, `zzz.R` | Checking a drawn plot (`check_diagram()`) and finding a size for it (`suggest_size()`, from the plot's table of grobs), objects on data plots, install-time slimming |
 
 The largest files are `connect.R` and `polygons.R` (about 1,800 and 1,700
@@ -469,7 +469,12 @@ method or a coord finish it once the device is known. When something
   list, from the same table, so a new option needs only a row there and one
   in the help page. `ink` and `fill` are read when an object is made (and
   again for styles that are unset when it is drawn), and `ggdiagram()` gives
-  `ink` and `paper` to its theme. The box of a label that is not on a line
+  `ink` and `paper` to its theme. A color theme (`color_theme.R`, the option
+  `theme`) is where `option_default()` looks for `ink`, `paper`, and `fill`
+  that are not set, so code that reads those options follows it.
+  `path_color_by()` (`path_colors.R`) is the last step in making a path
+  diagram. It restyles the parts that still have the default colors, so the
+  colors are kept in the recipes, as those from `restyle()` are. The box of a label that is not on a line
   takes the theme's `paper` when the plot is built (`label_on_paper()`).
   `set_default_arrowhead()` and `set_default_arrowhead_length()` set theirs.
 - **`the`** (`a_early.R`) holds the package's own state (e.g.,

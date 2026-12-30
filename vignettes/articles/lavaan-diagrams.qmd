@@ -705,6 +705,24 @@ ggdiagram(font_family = my_font, font_size = 11) +
   omit("error labels") 
 ```
 
+## Colors {#sec-colors}
+
+With a [color theme](styles.html#color-themes), colors show which variables go together. In a model with two or more latent variables, each has a color, and so do its indicators and loadings:
+
+```{r}
+#| label: fig-construct
+#| fig-cap: A color for each construct, from a color theme
+#| fig-alt: The three-factor model, with Visual and its three indicators in blue, Textual and its indicators in brown, and Speed and its indicators in purple. The covariances between the factors are dark blue.
+#| fig-width: 10.5
+#| fig-height: 6.5
+old <- options(ggdiagram.theme = "ocean")
+ggdiagram(font_family = my_font, font_size = 16) +
+  ob_path_diagram(fit, labels = replace_subscript_text)
+options(old)
+```
+
+In other models, colors show roles: variables that only predict, those that are only predicted, and those that do both. `color_by` chooses what colors stand for. In a path analysis with arrows that cross, `color_by = "variable"` gives each variable and the paths from it a color, so that they can be traced. Use `color_by = "none"` to have one fill for all.
+
 # Styling a diagram in one chain
 
 After `ob_path_diagram()`, a diagram is changed in steps, each of which takes the diagram and returns it changed, so the steps can be piped one after another. Moving variables usually comes first, because the parts attached to them are redrawn where they go; restyling comes after. Settings given with `restyle()` are kept when parts are redrawn, so the order matters less than it might seem.

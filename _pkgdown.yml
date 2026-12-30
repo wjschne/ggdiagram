@@ -116,6 +116,7 @@ reference:
     desc: "Functions about colors, and the fills and shadows of shapes, and the marks on lines"
     contents:
       - class_color
+      - color_theme
       - latex_color
       - mean_color
       - shade_linear

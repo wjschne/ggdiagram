@@ -732,6 +732,11 @@ S7::method(update_ggplot, list(has_style, class_ggplot)) <-
 #' @keywords internal
 make_geom_helper <- function(d = NULL, aesthetics, user_overrides, ...) {
   dots <- list(...)
+  # the fill of a curve (e.g., from the shapes that it joins) is not drawn, so
+  # labels must not find it behind them (label_find_behind())
+  if (identical(aesthetics@geom, geom_arrow_maybe_gradient) && !is.null(d)) {
+    d$fill <- NULL
+  }
   # labels' padding and margins reach ggtext as parameters, which the plot's
   # coordinate system cannot see; copies in the data let it measure the
   # labels' boxes and make room for them (CoordDiagram)

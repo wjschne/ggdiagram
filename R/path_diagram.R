@@ -245,6 +245,29 @@ path_variable_roles <- function(x) {
 #' Parameters held equal are equal only before they are standardized, so use
 #' `estimates = "est"` to show that they are.
 #'
+#' @section Colors:
+#' With a [color_theme()] (e.g., `options(ggdiagram.theme = "ocean")`),
+#' colors show how the variables go together. `color_by` chooses how:
+#'
+#' * `"construct"`: each latent variable has a color, and so do its
+#'   indicators, their variances, and the loadings between them. An indicator
+#'   of several latent variables is neutral, but each of its loadings has the
+#'   color of its latent variable. A general factor, and latent variables whose
+#'   indicators are all latent, are neutral.
+#' * `"role"`: latent variables have a fill of their own. In models without
+#'   them, variables that only predict have one, and so do variables that are
+#'   only predicted. Those that do both have the main fill.
+#' * `"variable"`: each variable has a color, and so do its variance and the
+#'   paths from it.
+#' * `"none"`: all variables have the main fill.
+#'
+#' If `color_by` is not given, a model with two or more latent variables is
+#' colored by construct, if the theme has enough colors, and other models by
+#' role. Without a theme, giving `color_by` uses the colors of `"ocean"`, or
+#' `"slate"` on a dark page. Colors set in the functions that make the parts
+#' (e.g., `latent = redefault(ob_latent, fill = "gold")`) are kept, and
+#' [restyle()] changes the others. Multilevel models have only the main fill.
+#'
 #' @section Multilevel models:
 #' A model fitted with [lme4::lmer()] is drawn in the style of Curran and
 #' Bauer (2007). The level-1 predictors are on the left, the outcome is on
@@ -419,6 +442,9 @@ path_variable_roles <- function(x) {
 #' @param groups for a model with several groups: `"separate"` (the default)
 #'   for a diagram of each group, in facets, or `"combined"` for one diagram
 #'   with the estimates of every group. See the section Several groups.
+#' @param color_by what colors stand for: `"construct"`, `"role"`,
+#'   `"variable"`, or `"none"`. `NULL` (the default) is `"none"` unless there
+#'   is a [color_theme()]. See the section Colors.
 #' @returns An `ob_path_diagram` object, whose parts are the properties
 #'   below, each `NULL` if the model has none.
 #' @prop observed An [`ob_ellipse`] of the observed variables, with their
@@ -562,13 +588,18 @@ ob_path_diagram <- S7::new_class(
     error_spacing = NULL,
     moderators = TRUE,
     waves = FALSE,
-    groups = c("separate", "combined")
+    groups = c("separate", "combined"),
+    color_by = NULL
   ) {
     call <- rlang::current_env()
     if (missing(groups)) {
       groups <- diagram_option("groups")
     }
     groups <- rlang::arg_match(groups, c("separate", "combined"), error_call = call)
+    if (!is.null(color_by)) {
+      color_by <- false_to_none(color_by, "color_by", path_color_choices, call = call)
+      color_by <- rlang::arg_match(color_by, path_color_choices, error_call = call)
+    }
     # what the diagrams of a model's groups have in common, while each is made
     shared <- attr(model, "shared")
     if (is.null(shared)) {
@@ -649,7 +680,8 @@ ob_path_diagram <- S7::new_class(
         intercepts = isFALSE(intercepts),
         signif = !missing(signif) && isTRUE(signif),
         moderators = !isTRUE(moderators),
-        waves = !isFALSE(waves)
+        waves = !isFALSE(waves),
+        color_by = !is.null(color_by) && color_by != "none"
       )
       if (any(unused)) {
         bad <- names(unused)[unused]
@@ -1245,7 +1277,7 @@ ob_path_diagram <- S7::new_class(
         x <- path_slide_labels(path_realign(x, call = call))
       }
     }
-    x
+    path_color_by(x, color_by, call = call)
   }
 )
 

@@ -10,9 +10,10 @@ ob_graph(
   direction = c("right", "down", "left", "up"),
   route = c("direct", "elbow"),
   node = list(other = redefault(ob_ellipse, a = 1.4, b = 0.6), exposure =
-    redefault(ob_ellipse, a = 1.4, b = 0.6, fill = "#DEEFEC"), outcome =
-    redefault(ob_ellipse, a = 1.4, b = 0.6, fill = "#FFF2E8"), adjusted =
-    redefault(ob_rectangle, width = 2.8, height = 1.2)),
+    redefault(ob_ellipse, a = 1.4, b = 0.6, fill = theme_part("second") \%||\%
+    "#DEEFEC"), outcome = redefault(ob_ellipse, a = 1.4, b = 0.6, fill =
+    theme_part("third") \%||\% "#FFF2E8"), adjusted = redefault(ob_rectangle, width =
+    2.8, height = 1.2)),
   edge = redefault(connect, resect = diagram_option("resect"), color =
     diagram_option("ink")),
   node_label = redefault(ob_label, text_width = Inf, fill = NA),
@@ -52,7 +53,8 @@ the same two layers, elbows can overlap.}
 of \code{nodes} (the first is used if there is no \code{type}). Use
 \code{\link[=redefault]{redefault()}} to set sizes and styles. The default makes ellipses, and
 has types for the roles in causal diagrams: \code{"exposure"} and \code{"outcome"}
-are filled, and \code{"adjusted"} is a rectangle.}
+are filled (with the \code{second} and \code{third} fills of the \code{\link[=color_theme]{color_theme()}}, if
+there is one), and \code{"adjusted"} is a rectangle.}
 
 \item{edge}{a function that makes arrows, called with \code{from}, \code{to},
 \code{label}, and \code{id}, such as \code{\link[=connect]{connect()}} or a \code{\link[=redefault]{redefault()}} of it}

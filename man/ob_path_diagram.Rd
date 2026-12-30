@@ -30,7 +30,8 @@ ob_path_diagram(
   error_spacing = NULL,
   moderators = TRUE,
   waves = FALSE,
-  groups = c("separate", "combined")
+  groups = c("separate", "combined"),
+  color_by = NULL
 )
 }
 \arguments{
@@ -187,6 +188,10 @@ the names of the variables in each wave. See the section Panel models.}
 \item{groups}{for a model with several groups: \code{"separate"} (the default)
 for a diagram of each group, in facets, or \code{"combined"} for one diagram
 with the estimates of every group. See the section Several groups.}
+
+\item{color_by}{what colors stand for: \code{"construct"}, \code{"role"},
+\code{"variable"}, or \code{"none"}. \code{NULL} (the default) is \code{"none"} unless there
+is a \code{\link[=color_theme]{color_theme()}}. See the section Colors.}
 }
 \value{
 An \code{ob_path_diagram} object, whose parts are the properties
@@ -340,6 +345,32 @@ The keyword \code{"equal"} chooses the parameters held equal across the groups,
 others (e.g., \code{restyle(dg, "free", color = "firebrick")}). \code{"equal labels"}, \code{"fixed labels"}, and \code{"free labels"} choose their labels.
 Parameters held equal are equal only before they are standardized, so use
 \code{estimates = "est"} to show that they are.
+}
+
+\section{Colors}{
+
+With a \code{\link[=color_theme]{color_theme()}} (e.g., \code{options(ggdiagram.theme = "ocean")}),
+colors show how the variables go together. \code{color_by} chooses how:
+\itemize{
+\item \code{"construct"}: each latent variable has a color, and so do its
+indicators, their variances, and the loadings between them. An indicator
+of several latent variables is neutral, but each of its loadings has the
+color of its latent variable. A general factor, and latent variables whose
+indicators are all latent, are neutral.
+\item \code{"role"}: latent variables have a fill of their own. In models without
+them, variables that only predict have one, and so do variables that are
+only predicted. Those that do both have the main fill.
+\item \code{"variable"}: each variable has a color, and so do its variance and the
+paths from it.
+\item \code{"none"}: all variables have the main fill.
+}
+
+If \code{color_by} is not given, a model with two or more latent variables is
+colored by construct, if the theme has enough colors, and other models by
+role. Without a theme, giving \code{color_by} uses the colors of \code{"ocean"}, or
+\code{"slate"} on a dark page. Colors set in the functions that make the parts
+(e.g., \code{latent = redefault(ob_latent, fill = "gold")}) are kept, and
+\code{\link[=restyle]{restyle()}} changes the others. Multilevel models have only the main fill.
 }
 
 \section{Multilevel models}{

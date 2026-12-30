@@ -70,7 +70,7 @@ test_that("an option sets how path diagrams draw residuals", {
 test_that("options that cannot be used are reported by name", {
   wrong <- list(
     font_family = 3, font_size = -1, linewidth = "a", point_size = c(1, 2),
-    paper = "no color", arrowhead = "a", arrowhead_length = 0,
+    theme = "purple", paper = "no color", arrowhead = "a", arrowhead_length = 0,
     shrink_arrowheads = NA, gradient_space = "cmyk", residuals = "eqs",
     short_label = -1, ink = "no color", fill = 3, resect = -1, node_sep = "a",
     layer_sep = NA_real_, align_loadings = "yes", signif = 0.05,
@@ -156,11 +156,11 @@ test_that("choose_options() gives the code for what is chosen", {
   # topics 1, 2, and 4, with an answer that cannot be used first
   topics <- c("9", "1, 2 4")
   text <- c("2", "zz", "14", "")
-  lines <- c("", "", "2", "'ivory'", "", "")
+  lines <- c("", "", "", "2", "'ivory'", "", "")
   paths <- c("4", "", "", "", "", "lisrel", "")
   expect_output(
     code <- answer_options(c(topics, text, lines, paths, "n")),
-    "Path diagrams, 15 of 15"
+    "Path diagrams, 16 of 16"
   )
   expect_equal(
     code,

@@ -26,6 +26,7 @@
 #' | `ggdiagram.font_family` | the font of [ggdiagram()] plots | `"sans"` |
 #' | `ggdiagram.font_size` | the font size of [ggdiagram()] plots, in points | `11` |
 #' | `ggdiagram.short_label` | the most characters of a label that is level on its segment or straight connector; longer ones slope beside it | `5` |
+#' | `ggdiagram.theme` | the colors that are not given or set by another option: `"temple"`, `"gray"`, `"ocean"`, `"warm"`, `"slate"`, or a [color_theme()] | `NULL` (no theme) |
 #' | `ggdiagram.linewidth` | the line width of [ggdiagram()] plots | `0.5` |
 #' | `ggdiagram.point_size` | the size of points in [ggdiagram()] plots | `1.5` |
 #' | `ggdiagram.ink` | the color of lines, outlines, and text that are not given one | `"black"` |
@@ -47,8 +48,8 @@
 #'
 #' `ggdiagram.ink` and `ggdiagram.paper` are named as in ggplot2's themes, and
 #' [ggdiagram()] gives them to its theme, so layers from ggplot2 follow them
-#' too. For a dark slide, `options(ggdiagram.ink = "ivory", ggdiagram.paper =
-#' "navy")` is enough. The options for path diagrams do not change those of
+#' too. For a dark slide, `options(ggdiagram.theme = "slate")` is enough, or
+#' `options(ggdiagram.ink = "ivory", ggdiagram.paper = "navy")`. The options for path diagrams do not change those of
 #' multilevel models, except for `decimals`.
 #'
 #' @name ggdiagram_options
@@ -100,6 +101,21 @@ diagram_options <- list(
     default = \() 5,
     check = \(x) is.numeric(x) && length(x) == 1 && !is.na(x) && x >= 0,
     must = "one number of at least 0"
+  ),
+  theme = list(
+    topic = "Lines and colors",
+    about = "A color theme, which sets the colors that you do not choose yourself",
+    choices = c(
+      "NULL" = "no theme",
+      '"temple"' = "cream, pale blue, and cherry red",
+      '"gray"' = "for printing in black and white",
+      '"ocean"' = "blues",
+      '"warm"' = "earth tones on a cream page",
+      '"slate"' = "light on dark, for slides"
+    ),
+    default = \() NULL,
+    check = \(x) S7::S7_inherits(x, class_color_theme) || rlang::is_string(x, names(color_themes)),
+    must = "the name of a theme or a {.fn color_theme}"
   ),
   linewidth = list(
     topic = "Lines and colors",
@@ -286,7 +302,7 @@ diagram_option <- function(name) {
   value <- getOption(option)
   about <- diagram_options[[name]]
   if (is.null(value)) {
-    return(about$default())
+    return(option_default(name))
   }
   if (!isTRUE(about$check(value))) {
     must <- cli::format_inline(about$must)
@@ -301,13 +317,24 @@ diagram_option <- function(name) {
   if (name == "arrowhead") class_arrowhead(value) else value
 }
 
+#' What an option is when it is not set: the color theme's color, or the
+#' default
+#' @keywords internal
+#' @noRd
+option_default <- function(name) {
+  (if (name %in% themed_options) theme_part(name)) %||% diagram_options[[name]]$default()
+}
+
+# the options that a color theme gives values
+themed_options <- c("ink", "paper", "fill")
+
 # Defaults that depend on options ----
 
-#' The color of lines when the user has set one, or `NULL`
+#' The color of lines when the user has set one (or a theme), or `NULL`
 #' @keywords internal
 #' @noRd
 given_ink <- function() {
-  if (is.null(getOption("ggdiagram.ink"))) NULL else diagram_option("ink")
+  if (is.null(getOption("ggdiagram.ink"))) theme_part("ink") else diagram_option("ink")
 }
 
 #' The user's ink, or a geom's default color, or black
@@ -358,7 +385,7 @@ over_default_style <- function(style) {
 #' @keywords internal
 #' @noRd
 is_default_option <- function(name, value = getOption(paste0("ggdiagram.", name))) {
-  is.null(value) || isTRUE(all.equal(plain_option(value), plain_option(diagram_options[[name]]$default())))
+  is.null(value) || isTRUE(all.equal(plain_option(value), plain_option(option_default(name))))
 }
 
 #' An arrowhead's matrix, or any other value as it is
@@ -373,6 +400,9 @@ plain_option <- function(value) {
 #' @noRd
 option_code <- function(name, value) {
   value <- plain_option(value)
+  if (S7::S7_inherits(value, class_color_theme)) {
+    return(color_theme_code(value))
+  }
   if (is.null(value) || (is.atomic(value) && length(value) == 1 && !grid::is.unit(value))) {
     return(paste(deparse(value), collapse = ""))
   }
@@ -421,12 +451,12 @@ diagram_settings <- function() {
     if (is.na(x)) "(custom)" else x
   }
   value <- lapply(names, \(n) {
-    getOption(paste0("ggdiagram.", n)) %||% diagram_options[[n]]$default()
+    getOption(paste0("ggdiagram.", n)) %||% option_default(n)
   })
   tibble::tibble(
     option = paste0("ggdiagram.", names),
     value = purrr::map2_chr(names, value, code),
-    default = purrr::map_chr(names, \(n) code(n, diagram_options[[n]]$default())),
+    default = purrr::map_chr(names, \(n) code(n, option_default(n))),
     changed = !purrr::map_lgl(names, is_default_option)
   )
 }
@@ -552,9 +582,9 @@ ask_topics <- function() {
 #' @noRd
 ask_option <- function(name) {
   about <- diagram_options[[name]]
-  now <- getOption(paste0("ggdiagram.", name)) %||% about$default()
+  now <- getOption(paste0("ggdiagram.", name)) %||% option_default(name)
   now_code <- option_code(name, now)
-  default_code <- option_code(name, about$default())
+  default_code <- option_code(name, option_default(name))
   codes <- names(about$choices)
   if (length(codes) > 0) {
     notes <- unname(about$choices)

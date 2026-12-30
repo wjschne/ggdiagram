@@ -27,6 +27,7 @@ options before making them. \code{NULL} restores ggdiagram's default (e.g.,
    \code{ggdiagram.font_family} \tab the font of \code{\link[=ggdiagram]{ggdiagram()}} plots \tab \code{"sans"} \cr
    \code{ggdiagram.font_size} \tab the font size of \code{\link[=ggdiagram]{ggdiagram()}} plots, in points \tab \code{11} \cr
    \code{ggdiagram.short_label} \tab the most characters of a label that is level on its segment or straight connector; longer ones slope beside it \tab \code{5} \cr
+   \code{ggdiagram.theme} \tab the colors that are not given or set by another option: \code{"temple"}, \code{"gray"}, \code{"ocean"}, \code{"warm"}, \code{"slate"}, or a \code{\link[=color_theme]{color_theme()}} \tab \code{NULL} (no theme) \cr
    \code{ggdiagram.linewidth} \tab the line width of \code{\link[=ggdiagram]{ggdiagram()}} plots \tab \code{0.5} \cr
    \code{ggdiagram.point_size} \tab the size of points in \code{\link[=ggdiagram]{ggdiagram()}} plots \tab \code{1.5} \cr
    \code{ggdiagram.ink} \tab the color of lines, outlines, and text that are not given one \tab \code{"black"} \cr
@@ -50,7 +51,8 @@ options before making them. \code{NULL} restores ggdiagram's default (e.g.,
 
 \code{ggdiagram.ink} and \code{ggdiagram.paper} are named as in ggplot2's themes, and
 \code{\link[=ggdiagram]{ggdiagram()}} gives them to its theme, so layers from ggplot2 follow them
-too. For a dark slide, \code{options(ggdiagram.ink = "ivory", ggdiagram.paper = "navy")} is enough. The options for path diagrams do not change those of
+too. For a dark slide, \code{options(ggdiagram.theme = "slate")} is enough, or
+\code{options(ggdiagram.ink = "ivory", ggdiagram.paper = "navy")}. The options for path diagrams do not change those of
 multilevel models, except for \code{decimals}.
 }
 \examples{
