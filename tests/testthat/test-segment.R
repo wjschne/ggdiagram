@@ -373,11 +373,11 @@ test_that("black default", {
   s1 <- ob_segment(ob_point(color = NA), ob_point(color = NA), color = NA)
   expect_true(is.na(s1@color))
 
-  a <- ob_circle(color = NA, fill = "red")
+  a <- ob_circle(color = NA, fill = "red3")
   b <- ob_circle(color = "blue", fill = NA) |>
     place(a)
 
-  expect_equal(connect(a, b)@gradient, list(c("red", "blue")))
+  expect_equal(connect(a, b)@gradient, list(c("red3", "blue")))
 
 
 

@@ -1,15 +1,15 @@
 test_that("connect uses a gradient when colors differ", {
   c1 <- ob_circle(color = "blue", fill = "white")
-  c2 <- ob_circle(center = ob_point(5, 0), color = NA, fill = "red")
+  c2 <- ob_circle(center = ob_point(5, 0), color = NA, fill = "red3")
   c3 <- ob_circle(center = ob_point(0, -4))
   c4 <- ob_circle(center = ob_point(5, -4), color = "black")
 
   # color, else fill
-  expect_equal(connect(c1, c2)@gradient, list(c("blue", "red")))
+  expect_equal(connect(c1, c2)@gradient, list(c("blue", "red3")))
   # color and fill both NA is black
   expect_equal(connect(c1, c3)@gradient, list(c("blue", "black")))
   # arcs get gradients too
-  expect_equal(connect(c2, c4, arc_bend = 0.5)@gradient, list(c("red", "black")))
+  expect_equal(connect(c2, c4, arc_bend = 0.5)@gradient, list(c("red3", "black")))
   # identical colors: no gradient, one color
   s <- connect(c3, c4)
   expect_length(s@gradient, 0)
@@ -63,6 +63,37 @@ test_that("connectors match the outline as it is drawn", {
   expect_equal(connect(ob_ngon(fill = "blue"), ob_ngon(fill = "blue"))@length, 0)
   # lines and points
   expect_equal(connect_end_color(ob_point(0, 0, fill = "white"), 1), "black")
+})
+
+test_that("a fill too pale for a line gives connectors a darker shade", {
+  pale <- ob_rectangle(ob_point(0, 0), color = NA, fill = "#DEEFEC")
+  dark <- ob_rectangle(ob_point(5, 0), color = NA, fill = "navy")
+  shade <- connect_end_color(pale, 1)
+  expect_equal(contrast_ratio(shade, "white"), 4.5, tolerance = 0.02)
+  # the hue is about the same
+  hue <- \(x) farver::decode_colour(x, to = "oklch")[, "h"]
+  expect_lt(abs(hue(shade) - hue("#DEEFEC")), 10)
+  s <- connect(pale, dark)
+  expect_equal(unlist(s@gradient), c(shade, "navy"))
+  expect_equal(connect(pale, nudge(pale, x = 5))@color, shade)
+  expect_equal(ob_variance(pale)@color, shade)
+  # an arrow and its label match
+  l <- connect(pale, nudge(pale, x = 5), label = "a")
+  expect_equal(readable_color(l@color, "white"), l@color)
+  # in some rows only
+  both <- ob_circle(ob_point(c(0, 3), 0), color = NA, fill = c("#DEEFEC", "navy"))
+  expect_equal(connect_end_color(both, 2), c(shade, "navy"))
+  # white is gray, and the color of an outline is kept
+  white <- ob_circle(color = NA, fill = "white")
+  expect_equal(contrast_ratio(connect_end_color(white, 1), "white"), 4.5, tolerance = 0.02)
+  expect_equal(connect_end_color(ob_circle(color = "yellow", fill = "white"), 1), "yellow")
+  # a color that is given wins
+  expect_equal(connect(pale, dark, color = "yellow")@color, "yellow")
+  # on dark paper, pale lines are easy to see and dark ones are not
+  withr::with_options(list(ggdiagram.paper = "black", ggdiagram.ink = "white"), {
+    expect_equal(connect_end_color(pale, 1), "#DEEFEC")
+    expect_equal(contrast_ratio(connect_end_color(dark, 1), "black"), 4.5, tolerance = 0.02)
+  })
 })
 
 test_that("a gradient given in a style is used", {

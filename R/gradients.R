@@ -1046,6 +1046,11 @@ geom_arrow_maybe_gradient <- function(..., gradient = NULL, mark = NULL) {
 #' either. `NA` in every row, or `"transparent"` in a bound object, is no
 #' outline, and `NA` beside colors that are set is not set (ARG-2b). Some
 #' shapes have no outline when `color` is not set (ARG-2c).
+#'
+#' A fill that suits a shape can be too pale for a line, so it is made darker
+#' (or lighter, on dark paper) until it can be read as text can
+#' (`readable_color()`). An arrow and its label then have the same color. The
+#' color of an outline is already that of a line, and is kept.
 #' @param x a shape, line, point, or label
 #' @param n the number of colors needed
 #' @returns a character vector of length `n`
@@ -1081,7 +1086,9 @@ connect_end_color <- function(x, n) {
   }
   color <- rep_len(color, n)
   fill <- rep_len(get_chr("fill"), n)
+  filled <- is_none(color) & !is_none(fill)
   fill[is_none(fill)] <- diagram_option("ink")
+  fill[filled] <- readable_color(fill[filled], rep_len(paper_color(), sum(filled)))
   dplyr::if_else(is_none(color), fill, color)
 }
 

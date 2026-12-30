@@ -247,7 +247,7 @@ test_that("connectors are cut back to the box of a wrapped label", {
 test_that("labels take the color of a connector's gradient where they are", {
   skip_on_cran()
   a <- ob_circle(ob_point(0, 0), radius = 0.5, color = NA, fill = "#0000FF")
-  b <- ob_circle(ob_point(6, 0), radius = 0.5, color = NA, fill = "#FF0000")
+  b <- ob_circle(ob_point(6, 0), radius = 0.5, color = "#FF0000")
   at <- \(p) gradient_colours_at(c("#0000FF", "#FF0000"), c(0, 1), p)
   color <- \(...) as.character(connect(a, b, ...)@label@color)
   expect_equal(color(label = "x"), at(0.5))
@@ -264,7 +264,7 @@ test_that("labels take the color of a connector's gradient where they are", {
   expect_equal(color(label = ob_label("x", color = "purple")), "purple")
   expect_equal(color(label = "x", color = "darkgreen"), "darkgreen")
   # each connector's own gradient
-  two <- ob_circle(ob_point(6, c(0, 3)), radius = 0.5, color = NA, fill = c("#FF0000", "#00FF00"))
+  two <- ob_circle(ob_point(6, c(0, 3)), radius = 0.5, color = c("#FF0000", "#00FF00"))
   s <- connect(a, two, label = c("x", "y"), label_sloped = TRUE)
   expect_equal(
     as.character(s@label@color),
@@ -307,7 +307,7 @@ test_that("labels have the color of their line, unless they have their own", {
   expect_equal(color(connect(a, b, label = "x")), "blue")
   expect_equal(color(connect(a, b, label = "x", arc_bend = 0.5)), "blue")
   # covariances, between shapes and between points
-  d <- ob_circle(ob_point(6, 0), color = NA, fill = "red")
+  d <- ob_circle(ob_point(6, 0), color = "red")
   half <- gradient_colours_at(c("blue", "red"), c(0, 1), 0.5)
   expect_equal(color(ob_covariance(a, d, label = "x")), half)
   expect_equal(color(ob_covariance(a, d, label = "x", arc_bend = 0.5)), half)

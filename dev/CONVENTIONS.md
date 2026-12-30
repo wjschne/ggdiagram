@@ -396,7 +396,9 @@ Exceptions: `ob_polygon`, `ob_ngon`, `ob_star`, `ob_intercept`, `ob_wedge`,
 and `ob_circular_segment` have no outline when they have a `fill` or a `shade` and `color` is not set
 (`default_outline("unfilled")`). They were on CRAN before the rule, and an
 outline would change how existing diagrams look. Connectors, covariances, and variances take the color of the outline as
-it is drawn, or the fill where none is (`connect_end_color()`). The label of a
+it is drawn, or the fill where none is (`connect_end_color()`), made darker if
+its contrast with the page is under 4.5 to 1 (decided 2026-12-30: between pale
+boxes with no outline, arrows nearly vanished). The label of a
 shape with `color = NA` is black, or white in the middle of a dark fill
 (`label_shape_color()`); the fill's color could not be read on it.
 
