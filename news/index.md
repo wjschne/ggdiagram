@@ -154,6 +154,14 @@
 
 ### New features
 
+- [`connect()`](https://wjschne.github.io/ggdiagram/reference/connect.md)
+  draws one line that branches to several shapes, or several lines that
+  merge into one arrowhead:
+  `connect(a, b, route = "vhv", trunk = TRUE)`, where `a` or `b` is one
+  shape and the other holds several. All of the lines turn at the same
+  place, and what they share is drawn once. A number (e.g.,
+  `trunk = 0.25`) moves the crossbar. Given the arrows of a tree, it
+  draws a trunk for each parent.
 - [`suggest_size()`](https://wjschne.github.io/ggdiagram/reference/suggest_size.md)
   finds the shape of figure that a diagram fills, and the smallest
   figure of that shape in which

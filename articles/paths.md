@@ -230,6 +230,72 @@ vhv.](paths_files/figure-html/fig-routes-1.png)
 Figure 7: The four elbow routes of
 [`connect()`](https://wjschne.github.io/ggdiagram/reference/connect.md)
 
+When one shape leads to several, `trunk = TRUE` has the arrows share a
+line that branches, with the crossbar at the same place for all. When
+several lead to one, their lines merge into one arrowhead:
+
+``` r
+
+step <- redefault(
+  ob_rectangle,
+  width = 2,
+  height = 0.8,
+  color = my_colors[1]
+)
+invite <- step(ob_point(0, 3), label = "Invite")
+ways <- step(
+  ob_point(c(-3, 0, 3), 0),
+  label = c("Letter", "Email", "Phone")
+)
+assess <- step(ob_point(0, -2.4), label = "Assess")
+join <- redefault(connect, route = "vhv", trunk = TRUE, resect = 1)
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  invite +
+  ways +
+  assess +
+  join(invite, ways, label = c("*n* = 40", "*n* = 41", "*n* = 39")) +
+  join(ways, assess)
+```
+
+![A box, Invite, has one line down from it that branches to three boxes
+below, Letter, Email, and Phone. The branches are labeled n = 40, n =
+41, and n = 39. Lines from the three boxes merge into one arrow to a box
+at the bottom, Assess.](paths_files/figure-html/fig-trunk-1.png)
+
+Figure 8: A line that branches to three boxes, and three lines that
+merge
+
+A number instead of `TRUE` moves the crossbar: 0.25 is close to the
+shape that the arrows share, and 0.75 is close to the others. The
+`route` is `"vhv"` for shapes above or below each other, and `"hvh"` for
+shapes side by side. Only arrows from one shape, or to one shape, can
+share a line, because otherwise no one could tell which leads to which.
+A tree can be drawn with one call, in which each parent has a trunk of
+its own:
+
+``` r
+
+nodes <- ob_circle(
+  ob_point(c(0, -2, 2, -3, -1, 1, 3), c(4, 2, 2, 0, 0, 0, 0)),
+  radius = 0.5,
+  label = letters[1:7],
+  id = letters[1:7],
+  color = my_colors[1]
+)
+parents <- c("a", "a", "b", "b", "c", "c")
+children <- c("b", "c", "d", "e", "f", "g")
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  nodes +
+  join(nodes[parents], nodes[children])
+```
+
+![Circle a branches to b and c. Circle b branches to d and e, and c
+branches to f and g.](paths_files/figure-html/fig-trunktree-1.png)
+
+Figure 9: A tree with a trunk for each parent
+
 Labels on elbow connectors are level unless `label_sloped = TRUE`.
 `vertex_radius` rounds the corners into quarter circles of that radius,
 in plot units:
@@ -250,7 +316,7 @@ arrow that runs down from A, turns right along a rounded corner, runs
 across, and turns down along another rounded corner into the top of
 B.](paths_files/figure-html/fig-vertexradius-1.png)
 
-Figure 8: An elbow connector with rounded corners
+Figure 10: An elbow connector with rounded corners
 
 ## Labels
 
@@ -275,7 +341,7 @@ bp +
 the path." written just above it, following its
 bends.](paths_files/figure-html/fig-pathlabel-1.png)
 
-Figure 9: A label that curves along a path
+Figure 11: A label that curves along a path
 
 The label is halfway along the path by default. The label’s `position`
 moves it, from 0 at the start to 1 at the end:
@@ -299,7 +365,7 @@ bp +
 ![The S-shaped curve, with a short label near its lower left end,
 curving with it.](paths_files/figure-html/fig-labelposition-1.png)
 
-Figure 10: A label at position 0.1
+Figure 12: A label at position 0.1
 
 A label set along a path bends at every corner, which is hard to read on
 a zigzag. With `label_sloped = FALSE`, the label is level, at the same
@@ -315,7 +381,7 @@ bp +
 where the second leg crosses the center of the
 plot.](paths_files/figure-html/fig-labellevel-1.png)
 
-Figure 11: A level label on a zigzag path
+Figure 13: A level label on a zigzag path
 
 When one `ob_path` holds several paths, give one label per path. Here
 each path’s middle leg is level, so the labels at the default position
@@ -338,7 +404,7 @@ bp +
 bottom of the plot to a flat top; the flat tops are labeled .52, .42,
 and .61.](paths_files/figure-html/fig-labels-1.png)
 
-Figure 12: Labels on three paths
+Figure 14: Labels on three paths
 
 ## Color gradients
 
@@ -361,7 +427,7 @@ bp +
 through gold to red at the upper
 right.](paths_files/figure-html/fig-gradient-1.png)
 
-Figure 13: A path that changes color from start to end
+Figure 15: A path that changes color from start to end
 
 The colors can come from any palette function, here with some
 transparency:
@@ -380,7 +446,7 @@ bp +
 dark purple at the lower left through green to yellow at the upper
 right.](paths_files/figure-html/fig-gradient2-1.png)
 
-Figure 14: A gradient from a palette function
+Figure 16: A gradient from a palette function
 
 ## Braces
 
@@ -415,7 +481,7 @@ Between each pair are two braces, a shallow blue one from the first
 point to the second and a deeper red one back again, pointing opposite
 ways.](paths_files/figure-html/fig-brace-1.png)
 
-Figure 15: Braces point to the left of the direction from the first
+Figure 17: Braces point to the left of the direction from the first
 point to the second.
 
 The tip is in the middle of the brace unless `position` moves it, from 0
@@ -438,7 +504,7 @@ bp +
 and four fifths of the way from left to right, each labeled with its
 position.](paths_files/figure-html/fig-braceposition-1.png)
 
-Figure 16: The position of the tip along the brace
+Figure 18: The position of the tip along the brace
 
 The tip splits a brace into two sections, each made of two quarter
 ellipses with a straight run between them. The `curvature` argument is
@@ -467,7 +533,7 @@ bp +
 0.25, 0.5, and 1; the lowest has square corners, and each one above has
 rounder, wider curls.](paths_files/figure-html/fig-bracecurvature-1.png)
 
-Figure 17: Lower curvature leaves more of the brace straight, and 0
+Figure 19: Lower curvature leaves more of the brace straight, and 0
 makes a square brace.
 
 Because `curvature` is a proportion, longer braces have wider curls. To
@@ -492,7 +558,7 @@ bp +
 bottom and the shortest at the top, all with curls of the same
 size.](paths_files/figure-html/fig-braceradius-1.png)
 
-Figure 18: With a fixed radius, braces of any length have the same
+Figure 20: With a fixed radius, braces of any length have the same
 curls.
 
 With `pointed = FALSE`, the brace has no tip: it is a bracket with one
@@ -524,7 +590,7 @@ pointed with curvature 0.5, a bracket with rounded ends, and not pointed
 with curvature 0, a bracket with square
 ends.](paths_files/figure-html/fig-bracepointed-1.png)
 
-Figure 19: Braces without a tip are brackets.
+Figure 21: Braces without a tip are brackets.
 
 ## Grouping objects with a brace
 
@@ -579,7 +645,7 @@ them pointing up and a red brace below them labeled Indicators; a circle
 labeled X above the squares has an arrow to the tip of the upper
 brace.](paths_files/figure-html/fig-bracegroup-1.png)
 
-Figure 20: A brace grouping the indicators of a latent variable
+Figure 22: A brace grouping the indicators of a latent variable
 
 ## Functions
 
@@ -602,7 +668,7 @@ bp +
 again to the upper right, labeled y = x cubed over 4 minus
 x.](paths_files/figure-html/fig-function-1.png)
 
-Figure 21: The curve of a function
+Figure 23: The curve of a function
 
 Unlike
 [`ggplot2::stat_function()`](https://ggplot2.tidyverse.org/reference/geom_function.html),
@@ -644,7 +710,7 @@ region under its right tail shaded red, a vertical line at the start of
 the shaded region labeled z = 1.645, and the label 5% beside the
 tail.](paths_files/figure-html/fig-functiondensity-1.png)
 
-Figure 22: A normal density with a shaded tail
+Figure 24: A normal density with a shaded tail
 
 Because a curve can be placed and turned, it can be part of a larger
 diagram. Here normal densities, turned a quarter turn clockwise, show
@@ -682,4 +748,4 @@ sideways on it, at the left, middle, and right, each centered on the
 line and bulging to the right, with a dotted vertical axis through
 each.](paths_files/figure-html/fig-functionregression-1.png)
 
-Figure 23: Normal distributions of *Y* around a regression line
+Figure 25: Normal distributions of *Y* around a regression line

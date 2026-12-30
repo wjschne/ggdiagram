@@ -306,9 +306,70 @@ Figure 7: The four elbow routes of <code><a href="../reference/connect.html">co
 </div>
 </div>
 </div>
-<p>Labels on elbow connectors are level unless <code>label_sloped = TRUE</code>. <code>vertex_radius</code> rounds the corners into quarter circles of that radius, in plot units:</p>
+<p>When one shape leads to several, <code>trunk = TRUE</code> has the arrows share a line that branches, with the crossbar at the same place for all. When several lead to one, their lines merge into one arrowhead:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">step</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/redefault.html">redefault</a></span><span class="op">(</span></span>
+<span>  <span class="va">ob_rectangle</span>,</span>
+<span>  width <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  height <span class="op">=</span> <span class="fl">0.8</span>,</span>
+<span>  color <span class="op">=</span> <span class="va">my_colors</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">invite</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/step.html" class="external-link">step</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">3</span><span class="op">)</span>, label <span class="op">=</span> <span class="st">"Invite"</span><span class="op">)</span></span>
+<span><span class="va">ways</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/step.html" class="external-link">step</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">3</span>, <span class="fl">0</span>, <span class="fl">3</span><span class="op">)</span>, <span class="fl">0</span><span class="op">)</span>,</span>
+<span>  label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Letter"</span>, <span class="st">"Email"</span>, <span class="st">"Phone"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">assess</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/step.html" class="external-link">step</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">0</span>, <span class="op">-</span><span class="fl">2.4</span><span class="op">)</span>, label <span class="op">=</span> <span class="st">"Assess"</span><span class="op">)</span></span>
+<span><span class="va">join</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/redefault.html">redefault</a></span><span class="op">(</span><span class="va">connect</span>, route <span class="op">=</span> <span class="st">"vhv"</span>, trunk <span class="op">=</span> <span class="cn">TRUE</span>, resect <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">16</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="va">invite</span> <span class="op">+</span></span>
+<span>  <span class="va">ways</span> <span class="op">+</span></span>
+<span>  <span class="va">assess</span> <span class="op">+</span></span>
+<span>  <span class="fu">join</span><span class="op">(</span><span class="va">invite</span>, <span class="va">ways</span>, label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"*n* = 40"</span>, <span class="st">"*n* = 41"</span>, <span class="st">"*n* = 39"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">join</span><span class="op">(</span><span class="va">ways</span>, <span class="va">assess</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div id="fig-trunk" class="quarto-float quarto-figure quarto-figure-center" alt="A box, Invite, has one line down from it that branches to three boxes below, Letter, Email, and Phone. The branches are labeled n = 40, n = 41, and n = 39. Lines from the three boxes merge into one arrow to a box at the bottom, Assess.">
+<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-trunk-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="paths_files/figure-html/fig-trunk-1.png" alt="A box, Invite, has one line down from it that branches to three boxes below, Letter, Email, and Phone. The branches are labeled n = 40, n = 41, and n = 39. Lines from the three boxes merge into one arrow to a box at the bottom, Assess." width="576">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-trunk-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 8: A line that branches to three boxes, and three lines that merge
+</figcaption></figure>
+</div>
+</div>
+</div>
+<p>A number instead of <code>TRUE</code> moves the crossbar: 0.25 is close to the shape that the arrows share, and 0.75 is close to the others. The <code>route</code> is <code>"vhv"</code> for shapes above or below each other, and <code>"hvh"</code> for shapes side by side. Only arrows from one shape, or to one shape, can share a line, because otherwise no one could tell which leads to which. A tree can be drawn with one call, in which each parent has a trunk of its own:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">nodes</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="op">-</span><span class="fl">2</span>, <span class="fl">2</span>, <span class="op">-</span><span class="fl">3</span>, <span class="op">-</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">3</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  radius <span class="op">=</span> <span class="fl">0.5</span>,</span>
+<span>  label <span class="op">=</span> <span class="va">letters</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">7</span><span class="op">]</span>,</span>
+<span>  id <span class="op">=</span> <span class="va">letters</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">7</span><span class="op">]</span>,</span>
+<span>  color <span class="op">=</span> <span class="va">my_colors</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">parents</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"b"</span>, <span class="st">"c"</span>, <span class="st">"c"</span><span class="op">)</span></span>
+<span><span class="va">children</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"b"</span>, <span class="st">"c"</span>, <span class="st">"d"</span>, <span class="st">"e"</span>, <span class="st">"f"</span>, <span class="st">"g"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">16</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="va">nodes</span> <span class="op">+</span></span>
+<span>  <span class="fu">join</span><span class="op">(</span><span class="va">nodes</span><span class="op">[</span><span class="va">parents</span><span class="op">]</span>, <span class="va">nodes</span><span class="op">[</span><span class="va">children</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div id="fig-trunktree" class="quarto-float quarto-figure quarto-figure-center" alt="Circle a branches to b and c. Circle b branches to d and e, and c branches to f and g.">
+<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-trunktree-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="paths_files/figure-html/fig-trunktree-1.png" alt="Circle a branches to b and c. Circle b branches to d and e, and c branches to f and g." width="576">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-trunktree-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 9: A tree with a trunk for each parent
+</figcaption></figure>
+</div>
+</div>
+</div>
+<p>Labels on elbow connectors are level unless <code>label_sloped = TRUE</code>. <code>vertex_radius</code> rounds the corners into quarter circles of that radius, in plot units:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">a2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/box.html" class="external-link">box</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="op">-</span><span class="fl">2.5</span>, <span class="fl">1</span><span class="op">)</span>, label <span class="op">=</span> <span class="st">"A"</span><span class="op">)</span></span>
 <span><span class="va">b2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/box.html" class="external-link">box</a></span><span class="op">(</span><span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">2.5</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span>, label <span class="op">=</span> <span class="st">"B"</span><span class="op">)</span></span>
 <span></span>
@@ -322,7 +383,7 @@ Figure 7: The four elbow routes of <code><a href="../reference/connect.html">co
 <img src="paths_files/figure-html/fig-vertexradius-1.png" alt="Box A at the upper left and box B at the lower right, joined by an arrow that runs down from A, turns right along a rounded corner, runs across, and turns down along another rounded corner into the top of B." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-vertexradius-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 8: An elbow connector with rounded corners
+Figure 10: An elbow connector with rounded corners
 </figcaption></figure>
 </div>
 </div>
@@ -331,7 +392,7 @@ Figure 8: An elbow connector with rounded corners
 </h2>
 <p>A path’s label is set along the path, so it bends where the path bends:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bp</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/ob_path.html">ob_path</a></span><span class="op">(</span></span>
 <span>    <span class="va">s_curve</span>,</span>
@@ -349,14 +410,14 @@ Figure 8: An elbow connector with rounded corners
 <img src="paths_files/figure-html/fig-pathlabel-1.png" alt="The S-shaped curve, with the sentence &quot;A path label will curve along the path.&quot; written just above it, following its bends." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pathlabel-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 9: A label that curves along a path
+Figure 11: A label that curves along a path
 </figcaption></figure>
 </div>
 </div>
 </div>
 <p>The label is halfway along the path by default. The label’s <code>position</code> moves it, from 0 at the start to 1 at the end:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bp</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/ob_path.html">ob_path</a></span><span class="op">(</span></span>
 <span>    <span class="va">s_curve</span>,</span>
@@ -375,14 +436,14 @@ Figure 9: A label that curves along a path
 <img src="paths_files/figure-html/fig-labelposition-1.png" alt="The S-shaped curve, with a short label near its lower left end, curving with it." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-labelposition-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 10: A label at position 0.1
+Figure 12: A label at position 0.1
 </figcaption></figure>
 </div>
 </div>
 </div>
 <p>A label set along a path bends at every corner, which is hard to read on a zigzag. With <code>label_sloped = FALSE</code>, the label is level, at the same place along the path:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bp</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/ob_path.html">ob_path</a></span><span class="op">(</span><span class="va">zigzag</span>, label <span class="op">=</span> <span class="st">"halfway"</span>, label_sloped <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
@@ -391,14 +452,14 @@ Figure 10: A label at position 0.1
 <img src="paths_files/figure-html/fig-labellevel-1.png" alt="The zigzag path with a level label reading &quot;halfway&quot; at its middle, where the second leg crosses the center of the plot." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-labellevel-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 11: A level label on a zigzag path
+Figure 13: A level label on a zigzag path
 </figcaption></figure>
 </div>
 </div>
 </div>
 <p>When one <code>ob_path</code> holds several paths, give one label per path. Here each path’s middle leg is level, so the labels at the default position are level too:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">arch</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="op">-</span><span class="fl">0.5</span>, <span class="fl">0.5</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">arches</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  <span class="va">arch</span> <span class="op">*</span> <span class="fl">3</span> <span class="op">+</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">0</span>, <span class="op">-</span><span class="fl">3</span><span class="op">)</span>,</span>
@@ -414,7 +475,7 @@ Figure 11: A level label on a zigzag path
 <img src="paths_files/figure-html/fig-labels-1.png" alt="Three nested arches, in blue, red, and gold, each rising from the bottom of the plot to a flat top; the flat tops are labeled .52, .42, and .61." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-labels-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 12: Labels on three paths
+Figure 14: Labels on three paths
 </figcaption></figure>
 </div>
 </div>
@@ -423,7 +484,7 @@ Figure 12: Labels on three paths
 </h2>
 <p><code>gradient</code> changes the color of a path from its start to its end. It takes 2 or more colors. The gradient runs in a straight line from the first point of the path to the last, so it follows the path closely only when the path does not double back on itself.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bp</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/ob_path.html">ob_path</a></span><span class="op">(</span></span>
 <span>    <span class="va">s_curve</span>,</span>
@@ -436,14 +497,14 @@ Figure 12: Labels on three paths
 <img src="paths_files/figure-html/fig-gradient-1.png" alt="The S-shaped curve drawn thick, changing from blue at the lower left through gold to red at the upper right." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-gradient-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 13: A path that changes color from start to end
+Figure 15: A path that changes color from start to end
 </figcaption></figure>
 </div>
 </div>
 </div>
 <p>The colors can come from any palette function, here with some transparency:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bp</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/ob_path.html">ob_path</a></span><span class="op">(</span></span>
 <span>    <span class="va">s_curve</span>,</span>
@@ -456,7 +517,7 @@ Figure 13: A path that changes color from start to end
 <img src="paths_files/figure-html/fig-gradient2-1.png" alt="The S-shaped curve drawn thick and partly transparent, changing from dark purple at the lower left through green to yellow at the upper right." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-gradient2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 14: A gradient from a palette function
+Figure 16: A gradient from a palette function
 </figcaption></figure>
 </div>
 </div>
@@ -466,7 +527,7 @@ Figure 14: A gradient from a palette function
 <p>A brace (<code><a href="../reference/ob_brace.html">ob_brace()</a></code>) is a curly bracket between two points. It is drawn as a path, so it takes the same line styles (e.g., <code>color</code>, <code>linewidth</code>, and <code>linetype</code>).</p>
 <p>The tip of the brace points to the left of the direction from the first point to the second. A brace from left to right points up, and a brace from right to left points down. The <code>depth</code> argument sets how far the tip sticks out from the line between the points (0.25 by default). A negative depth points the brace the other way.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="op">-</span><span class="fl">2</span>, <span class="op">-</span><span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">p2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">2</span>, <span class="op">-</span><span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">p3</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">3</span><span class="op">)</span></span>
@@ -484,14 +545,14 @@ Figure 14: A gradient from a palette function
 <img src="paths_files/figure-html/fig-brace-1.png" alt="Four points, two on a horizontal line and two on a vertical line. Between each pair are two braces, a shallow blue one from the first point to the second and a deeper red one back again, pointing opposite ways." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-brace-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 15: Braces point to the left of the direction from the first point to the second.
+Figure 17: Braces point to the left of the direction from the first point to the second.
 </figcaption></figure>
 </div>
 </div>
 </div>
 <p>The tip is in the middle of the brace unless <code>position</code> moves it, from 0 (at the first point) to 1 (at the second).</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tip_position</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.5</span>, <span class="fl">0.8</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">bp</span> <span class="op">+</span></span>
@@ -507,14 +568,14 @@ Figure 15: Braces point to the left of the direction from the first point to th
 <img src="paths_files/figure-html/fig-braceposition-1.png" alt="Three horizontal braces, one above the next, with tips a tenth, half, and four fifths of the way from left to right, each labeled with its position." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-braceposition-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 16: The position of the tip along the brace
+Figure 18: The position of the tip along the brace
 </figcaption></figure>
 </div>
 </div>
 </div>
 <p>The tip splits a brace into two sections, each made of two quarter ellipses with a straight run between them. The <code>curvature</code> argument is the proportion of the shorter section that is curved. At 1, its quarter ellipses meet, with no straight run. At 0.5 (the default), half of it is straight. At 0, the corners are square, making a square brace. The longer section has the same quarter ellipses as the shorter one, so both sections curl alike.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">brace_curvature</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.25</span>, <span class="fl">0.5</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">bp</span> <span class="op">+</span></span>
@@ -532,14 +593,14 @@ Figure 16: The position of the tip along the brace
 <img src="paths_files/figure-html/fig-bracecurvature-1.png" alt="Four horizontal braces, one above the next, labeled curvature = 0, 0.25, 0.5, and 1; the lowest has square corners, and each one above has rounder, wider curls." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-bracecurvature-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 17: Lower curvature leaves more of the brace straight, and 0 makes a square brace.
+Figure 19: Lower curvature leaves more of the brace straight, and 0 makes a square brace.
 </figcaption></figure>
 </div>
 </div>
 </div>
 <p>Because <code>curvature</code> is a proportion, longer braces have wider curls. To keep the curls the same size whatever the length, set <code>radius</code>, the width of each quarter ellipse, which replaces <code>curvature</code>. Each quarter ellipse rises half the depth, so a radius of half the depth makes quarter circles.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bp</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/ob_brace.html">ob_brace</a></span><span class="op">(</span></span>
 <span>    p1 <span class="op">=</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">3</span>, <span class="op">-</span><span class="fl">2</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">2</span>, <span class="fl">0</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -554,14 +615,14 @@ Figure 17: Lower curvature leaves more of the brace straight, and 0 makes a squ
 <img src="paths_files/figure-html/fig-braceradius-1.png" alt="Three horizontal braces of different lengths, the longest at the bottom and the shortest at the top, all with curls of the same size." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-braceradius-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 18: With a fixed radius, braces of any length have the same curls.
+Figure 20: With a fixed radius, braces of any length have the same curls.
 </figcaption></figure>
 </div>
 </div>
 </div>
 <p>With <code>pointed = FALSE</code>, the brace has no tip: it is a bracket with one quarter ellipse at each end. <code>curvature</code> is still the proportion of the shorter section that is curved, so with <code>curvature = 1</code> and <code>position = 0.5</code>, the bracket is half an ellipse. The <code>tip</code> property and the label are at <code>depth</code>, at <code>position</code>.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bp</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/ob_brace.html">ob_brace</a></span><span class="op">(</span></span>
 <span>    p1 <span class="op">=</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="op">-</span><span class="fl">3</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">2</span>, <span class="fl">0</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -582,7 +643,7 @@ Figure 18: With a fixed radius, braces of any length have the same curls.
 <img src="paths_files/figure-html/fig-bracepointed-1.png" alt="Three horizontal braces, labeled pointed at the bottom, then not pointed with curvature 0.5, a bracket with rounded ends, and not pointed with curvature 0, a bracket with square ends." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-bracepointed-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 19: Braces without a tip are brackets.
+Figure 21: Braces without a tip are brackets.
 </figcaption></figure>
 </div>
 </div>
@@ -592,7 +653,7 @@ Figure 19: Braces without a tip are brackets.
 <p>A label with no center goes just beyond the tip. The <code>tip</code> property gives the tip’s location, and <code><a href="../reference/connect.html">connect()</a></code> starts or ends a connector there. Here a brace groups three indicators of a latent variable, and the latent variable connects to the brace’s tip.</p>
 <p>The braces start and end at the corners of the indicators, and <code>offset</code> moves each one 0.2 units away from them. A positive <code>offset</code> moves a brace toward the side its tip points to, and a negative one moves it the other way.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">indicators</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_rectangle.html">ob_rectangle</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/ob_array.html">ob_array</a></span><span class="op">(</span><span class="fl">3</span>, label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"*X*~"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="st">"~"</span><span class="op">)</span>, color <span class="op">=</span> <span class="va">my_colors</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span></span>
 <span></span>
@@ -629,7 +690,7 @@ Figure 19: Braces without a tip are brackets.
 <img src="paths_files/figure-html/fig-bracegroup-1.png" alt="Three squares in a row labeled X1, X2, and X3, with a blue brace above them pointing up and a red brace below them labeled Indicators; a circle labeled X above the squares has an arrow to the tip of the upper brace." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-bracegroup-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 20: A brace grouping the indicators of a latent variable
+Figure 22: A brace grouping the indicators of a latent variable
 </figcaption></figure>
 </div>
 </div>
@@ -638,7 +699,7 @@ Figure 20: A brace grouping the indicators of a latent variable
 </h2>
 <p><code><a href="../reference/ob_function.html">ob_function()</a></code> draws the curve of a function, <em>y</em> = <em>f</em>(<em>x</em>), over a domain (<code>xlim</code>). It is drawn as a path, so it takes the same styles and labels.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bp</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/ob_function.html">ob_function</a></span><span class="op">(</span></span>
 <span>    \<span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="va">x</span> <span class="op">^</span> <span class="fl">3</span> <span class="op">/</span> <span class="fl">4</span> <span class="op">-</span> <span class="va">x</span>,</span>
@@ -652,7 +713,7 @@ Figure 20: A brace grouping the indicators of a latent variable
 <img src="paths_files/figure-html/fig-function-1.png" alt="A cubic curve that rises from the lower left, peaks, dips, and rises again to the upper right, labeled y = x cubed over 4 minus x." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-function-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 21: The curve of a function
+Figure 23: The curve of a function
 </figcaption></figure>
 </div>
 </div>
@@ -660,7 +721,7 @@ Figure 21: The curve of a function
 <p>Unlike <code><a href="https://ggplot2.tidyverse.org/reference/geom_function.html" class="external-link">ggplot2::stat_function()</a></code>, the curve is an object that can be moved, stretched, and turned without changing the plot’s scales. <code>origin</code> says where the function’s point (0, 0) goes, <code>x_scale</code> and <code>y_scale</code> stretch the curve (or <code>height</code> sets how far its farthest point is from its axis), and <code>angle</code> turns it about <code>origin</code>.</p>
 <p>The <code>@point_at()</code> function gives the point of the curve at the function’s own <em>x</em>, <code>@area()</code> makes a polygon of the region under the curve, and <code>@tangent_at()</code> and <code>@normal_at()</code> give the tangent line and points perpendicular to the curve. Here a standard normal density is shrunk to half its width and 3 units high, with its upper tail shaded:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">nd</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_function.html">ob_function</a></span><span class="op">(</span></span>
 <span>  <span class="va">dnorm</span>,</span>
 <span>  xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">4</span>, <span class="fl">4</span><span class="op">)</span>,</span>
@@ -684,14 +745,14 @@ Figure 21: The curve of a function
 <img src="paths_files/figure-html/fig-functiondensity-1.png" alt="A bell curve centered at the bottom middle of the plot, with the region under its right tail shaded red, a vertical line at the start of the shaded region labeled z = 1.645, and the label 5% beside the tail." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-functiondensity-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 22: A normal density with a shaded tail
+Figure 24: A normal density with a shaded tail
 </figcaption></figure>
 </div>
 </div>
 </div>
 <p>Because a curve can be placed and turned, it can be part of a larger diagram. Here normal densities, turned a quarter turn clockwise, show the distribution of <em>Y</em> around a regression line at three values of <em>X</em>. Each density’s <code>origin</code> is on the line, so its center is there too, and <code>x_scale = 0.4</code> makes its standard deviation 0.4 units:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">x0</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">2.5</span>, <span class="fl">0</span>, <span class="fl">2.5</span><span class="op">)</span></span>
 <span><span class="va">y0</span> <span class="op">&lt;-</span> <span class="fl">0.6</span> <span class="op">*</span> <span class="va">x0</span></span>
 <span></span>
@@ -719,7 +780,7 @@ Figure 22: A normal density with a shaded tail
 <img src="paths_files/figure-html/fig-functionregression-1.png" alt="A rising red regression line with three blue bell curves standing sideways on it, at the left, middle, and right, each centered on the line and bulging to the right, with a dotted vertical axis through each." width="576">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-functionregression-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 23: Normal distributions of <em>Y</em> around a regression line
+Figure 25: Normal distributions of <em>Y</em> around a regression line
 </figcaption></figure>
 </div>
 </div>
