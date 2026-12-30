@@ -371,3 +371,134 @@ article (trapezoids, parallelograms, and block arrows). The
 [automation](https://wjschne.github.io/ggdiagram/articles/automation.md)
 article draws a flowchart of a study’s participants with counts computed
 from data.
+
+## What happened in a study
+
+A figure of a study’s procedure shows what participants did, and when.
+Here, time runs from left to right, and each condition has a row. Steps
+that everyone took are as tall as both rows, so it is easy to see which
+steps the conditions share. With `valign = "top"`, the headings line up
+however much text is below them. The braces say when each step took
+place:
+
+``` r
+
+inside <- redefault(
+  ob_label,
+  color = "black",
+  fill = NA,
+  text_width = Inf,
+  label.padding = margin(6, 6, 6, 6)
+)
+row <- c(1.1, -1.1)
+
+everyone <- ob_rectangle(
+  ob_point(c(0, 7.6, 11.4), 0),
+  width = 2.8,
+  height = 4,
+  fill = "#DEEFEC",
+  color = NA,
+  label = inside(valign = "top", c(
+    "**Pretest**<br>Consent, reading test, and survey, then assigned at random",
+    "**Posttest**<br>Reading test and survey",
+    "**Follow-up**<br>Reading test and school records"
+  ))
+)
+groups <- ob_rectangle(
+  ob_point(3.8, row),
+  width = 2.8,
+  height = 1.8,
+  fill = "#FFF2E8",
+  color = NA,
+  label = inside(valign = "top", c(
+    "**Tutoring**<br>Twice a week<br>*n* = 60",
+    "**Study hall**<br>Twice a week<br>*n* = 60"
+  ))
+)
+then <- redefault(connect, resect = 1, color = "gray30")
+
+ggdiagram(font_family = my_font, font_size = 13) +
+  everyone +
+  groups +
+  then(everyone[1]@east + ob_point(0, row), groups@west) +
+  then(groups@east, everyone[2]@west + ob_point(0, row)) +
+  then(everyone[2], everyone[3]) +
+  ob_brace(
+    ob_point(c(1.4, 5.2, 9, 12.8), -2.2),
+    ob_point(c(-1.4, 2.4, 6.2, 10), -2.2),
+    label = c("Week 1", "Weeks 2 to 9", "Week 10", "Week 22")
+  )
+```
+
+![Four steps from left to right. Pretest is a tall box. Arrows lead from
+it to two boxes, one above the other, Tutoring and Study hall, each with
+n = 60. Arrows lead from both to a second tall box, Posttest, and from
+there to a third, Follow-up. Braces below the steps say Week 1, Weeks 2
+to 9, Week 10, and Week
+22.](causal-flowcharts_files/figure-html/fig-procedure-1.png)
+
+Figure 8: The procedure of a study with two conditions
+
+The arrows have a color of their own because arrows otherwise take the
+colors of the shapes they join, and these are too pale for lines.
+
+To draw attention to random assignment instead, make all of the boxes
+the same size, and let the arrows share a line that splits and joins
+again. `trunk = TRUE` does this for arrows with a `route` of `"hvh"` or
+`"vhv"`:
+
+``` r
+
+box <- redefault(
+  ob_rectangle,
+  width = 2.8,
+  height = 1.8,
+  fill = "#DEEFEC",
+  color = NA
+)
+row <- c(1.2, -1.2)
+
+everyone <- box(
+  ob_point(c(0, 8.4, 12.2), 0),
+  label = inside(c(
+    "**Pretest**<br>Then assigned at random",
+    "**Posttest**<br>Reading test, survey",
+    "**Follow-up**<br>Reading test, records"
+  ))
+)
+groups <- box(
+  ob_point(4.2, row),
+  fill = "#FFF2E8",
+  label = inside(c(
+    "**Tutoring**<br>Twice a week<br>*n* = 60",
+    "**Study hall**<br>Twice a week<br>*n* = 60"
+  ))
+)
+then <- redefault(connect, route = "hvh", resect = 1, color = "gray30")
+
+ggdiagram(font_family = my_font, font_size = 13) +
+  everyone +
+  groups +
+  then(everyone[1], groups, trunk = TRUE) +
+  then(groups, everyone[2], trunk = TRUE) +
+  then(everyone[2], everyone[3]) +
+  ob_brace(
+    ob_point(c(1.4, 5.6, 9.8, 13.6), -2.3),
+    ob_point(c(-1.4, 2.8, 7, 10.8), -2.3),
+    label = c("Week 1", "Weeks 2 to 9", "Week 10", "Week 22")
+  )
+```
+
+![Four steps from left to right, all in boxes of the same size. A line
+from Pretest splits into two arrows, to Tutoring above and Study hall
+below. Lines from both join in one arrow to Posttest, which has an arrow
+to Follow-up. Braces below the steps say when they took
+place.](causal-flowcharts_files/figure-html/fig-assignment-1.png)
+
+Figure 9: The same study, with a line that splits at random assignment
+
+If the steps are in a table,
+[`ob_graph()`](https://wjschne.github.io/ggdiagram/reference/ob_graph.md)
+can place them and draw the trunks, as in the [edge
+lists](https://wjschne.github.io/ggdiagram/articles/edge-lists.html#trunks)
+article.

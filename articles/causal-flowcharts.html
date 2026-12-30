@@ -397,6 +397,121 @@ Figure 7: A flowchart with a decision
 </div>
 </div>
 <p>Other flowchart shapes are in the <a href="rectangles.html">rectangles</a> article (cylinders for stored data) and the <a href="polygons.html">polygons</a> article (trapezoids, parallelograms, and block arrows). The <a href="automation.html">automation</a> article draws a flowchart of a study’s participants with counts computed from data.</p>
+</section><section class="section level2"><h2 id="procedures">What happened in a study<a class="anchor" aria-label="anchor" href="#procedures"></a>
+</h2>
+<p>A figure of a study’s procedure shows what participants did, and when. Here, time runs from left to right, and each condition has a row. Steps that everyone took are as tall as both rows, so it is easy to see which steps the conditions share. With <code>valign = "top"</code>, the headings line up however much text is below them. The braces say when each step took place:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">inside</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/redefault.html">redefault</a></span><span class="op">(</span></span>
+<span>  <span class="va">ob_label</span>,</span>
+<span>  color <span class="op">=</span> <span class="st">"black"</span>,</span>
+<span>  fill <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  text_width <span class="op">=</span> <span class="cn">Inf</span>,</span>
+<span>  label.padding <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">margin</a></span><span class="op">(</span><span class="fl">6</span>, <span class="fl">6</span>, <span class="fl">6</span>, <span class="fl">6</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">row</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.1</span>, <span class="op">-</span><span class="fl">1.1</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">everyone</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_rectangle.html">ob_rectangle</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">7.6</span>, <span class="fl">11.4</span><span class="op">)</span>, <span class="fl">0</span><span class="op">)</span>,</span>
+<span>  width <span class="op">=</span> <span class="fl">2.8</span>,</span>
+<span>  height <span class="op">=</span> <span class="fl">4</span>,</span>
+<span>  fill <span class="op">=</span> <span class="st">"#DEEFEC"</span>,</span>
+<span>  color <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  label <span class="op">=</span> <span class="fu"><a href="../reference/inside.html">inside</a></span><span class="op">(</span>valign <span class="op">=</span> <span class="st">"top"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    <span class="st">"**Pretest**&lt;br&gt;Consent, reading test, and survey, then assigned at random"</span>,</span>
+<span>    <span class="st">"**Posttest**&lt;br&gt;Reading test and survey"</span>,</span>
+<span>    <span class="st">"**Follow-up**&lt;br&gt;Reading test and school records"</span></span>
+<span>  <span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">groups</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_rectangle.html">ob_rectangle</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">3.8</span>, <span class="va">row</span><span class="op">)</span>,</span>
+<span>  width <span class="op">=</span> <span class="fl">2.8</span>,</span>
+<span>  height <span class="op">=</span> <span class="fl">1.8</span>,</span>
+<span>  fill <span class="op">=</span> <span class="st">"#FFF2E8"</span>,</span>
+<span>  color <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  label <span class="op">=</span> <span class="fu"><a href="../reference/inside.html">inside</a></span><span class="op">(</span>valign <span class="op">=</span> <span class="st">"top"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    <span class="st">"**Tutoring**&lt;br&gt;Twice a week&lt;br&gt;*n* = 60"</span>,</span>
+<span>    <span class="st">"**Study hall**&lt;br&gt;Twice a week&lt;br&gt;*n* = 60"</span></span>
+<span>  <span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">then</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/redefault.html">redefault</a></span><span class="op">(</span><span class="va">connect</span>, resect <span class="op">=</span> <span class="fl">1</span>, color <span class="op">=</span> <span class="st">"gray30"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">13</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="va">everyone</span> <span class="op">+</span></span>
+<span>  <span class="va">groups</span> <span class="op">+</span></span>
+<span>  <span class="fu">then</span><span class="op">(</span><span class="va">everyone</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">@</span><span class="va">east</span> <span class="op">+</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">row</span><span class="op">)</span>, <span class="va">groups</span><span class="op">@</span><span class="va">west</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">then</span><span class="op">(</span><span class="va">groups</span><span class="op">@</span><span class="va">east</span>, <span class="va">everyone</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">@</span><span class="va">west</span> <span class="op">+</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">row</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">then</span><span class="op">(</span><span class="va">everyone</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>, <span class="va">everyone</span><span class="op">[</span><span class="fl">3</span><span class="op">]</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/ob_brace.html">ob_brace</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.4</span>, <span class="fl">5.2</span>, <span class="fl">9</span>, <span class="fl">12.8</span><span class="op">)</span>, <span class="op">-</span><span class="fl">2.2</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.4</span>, <span class="fl">2.4</span>, <span class="fl">6.2</span>, <span class="fl">10</span><span class="op">)</span>, <span class="op">-</span><span class="fl">2.2</span><span class="op">)</span>,</span>
+<span>    label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Week 1"</span>, <span class="st">"Weeks 2 to 9"</span>, <span class="st">"Week 10"</span>, <span class="st">"Week 22"</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div id="fig-procedure" class="quarto-float quarto-figure quarto-figure-center" alt="Four steps from left to right. Pretest is a tall box. Arrows lead from it to two boxes, one above the other, Tutoring and Study hall, each with n = 60. Arrows lead from both to a second tall box, Posttest, and from there to a third, Follow-up. Braces below the steps say Week 1, Weeks 2 to 9, Week 10, and Week 22.">
+<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-procedure-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="causal-flowcharts_files/figure-html/fig-procedure-1.png" alt="Four steps from left to right. Pretest is a tall box. Arrows lead from it to two boxes, one above the other, Tutoring and Study hall, each with n = 60. Arrows lead from both to a second tall box, Posttest, and from there to a third, Follow-up. Braces below the steps say Week 1, Weeks 2 to 9, Week 10, and Week 22." width="768">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-procedure-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 8: The procedure of a study with two conditions
+</figcaption></figure>
+</div>
+</div>
+</div>
+<p>The arrows have a color of their own because arrows otherwise take the colors of the shapes they join, and these are too pale for lines.</p>
+<p>To draw attention to random assignment instead, make all of the boxes the same size, and let the arrows share a line that splits and joins again. <code>trunk = TRUE</code> does this for arrows with a <code>route</code> of <code>"hvh"</code> or <code>"vhv"</code>:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">box</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/redefault.html">redefault</a></span><span class="op">(</span></span>
+<span>  <span class="va">ob_rectangle</span>,</span>
+<span>  width <span class="op">=</span> <span class="fl">2.8</span>,</span>
+<span>  height <span class="op">=</span> <span class="fl">1.8</span>,</span>
+<span>  fill <span class="op">=</span> <span class="st">"#DEEFEC"</span>,</span>
+<span>  color <span class="op">=</span> <span class="cn">NA</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">row</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.2</span>, <span class="op">-</span><span class="fl">1.2</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">everyone</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/box.html" class="external-link">box</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">8.4</span>, <span class="fl">12.2</span><span class="op">)</span>, <span class="fl">0</span><span class="op">)</span>,</span>
+<span>  label <span class="op">=</span> <span class="fu"><a href="../reference/inside.html">inside</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    <span class="st">"**Pretest**&lt;br&gt;Then assigned at random"</span>,</span>
+<span>    <span class="st">"**Posttest**&lt;br&gt;Reading test, survey"</span>,</span>
+<span>    <span class="st">"**Follow-up**&lt;br&gt;Reading test, records"</span></span>
+<span>  <span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">groups</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/box.html" class="external-link">box</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">4.2</span>, <span class="va">row</span><span class="op">)</span>,</span>
+<span>  fill <span class="op">=</span> <span class="st">"#FFF2E8"</span>,</span>
+<span>  label <span class="op">=</span> <span class="fu"><a href="../reference/inside.html">inside</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    <span class="st">"**Tutoring**&lt;br&gt;Twice a week&lt;br&gt;*n* = 60"</span>,</span>
+<span>    <span class="st">"**Study hall**&lt;br&gt;Twice a week&lt;br&gt;*n* = 60"</span></span>
+<span>  <span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">then</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/redefault.html">redefault</a></span><span class="op">(</span><span class="va">connect</span>, route <span class="op">=</span> <span class="st">"hvh"</span>, resect <span class="op">=</span> <span class="fl">1</span>, color <span class="op">=</span> <span class="st">"gray30"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_family <span class="op">=</span> <span class="va">my_font</span>, font_size <span class="op">=</span> <span class="fl">13</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="va">everyone</span> <span class="op">+</span></span>
+<span>  <span class="va">groups</span> <span class="op">+</span></span>
+<span>  <span class="fu">then</span><span class="op">(</span><span class="va">everyone</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="va">groups</span>, trunk <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">then</span><span class="op">(</span><span class="va">groups</span>, <span class="va">everyone</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>, trunk <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">then</span><span class="op">(</span><span class="va">everyone</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>, <span class="va">everyone</span><span class="op">[</span><span class="fl">3</span><span class="op">]</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/ob_brace.html">ob_brace</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.4</span>, <span class="fl">5.6</span>, <span class="fl">9.8</span>, <span class="fl">13.6</span><span class="op">)</span>, <span class="op">-</span><span class="fl">2.3</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.4</span>, <span class="fl">2.8</span>, <span class="fl">7</span>, <span class="fl">10.8</span><span class="op">)</span>, <span class="op">-</span><span class="fl">2.3</span><span class="op">)</span>,</span>
+<span>    label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Week 1"</span>, <span class="st">"Weeks 2 to 9"</span>, <span class="st">"Week 10"</span>, <span class="st">"Week 22"</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div id="fig-assignment" class="quarto-float quarto-figure quarto-figure-center" alt="Four steps from left to right, all in boxes of the same size. A line from Pretest splits into two arrows, to Tutoring above and Study hall below. Lines from both join in one arrow to Posttest, which has an arrow to Follow-up. Braces below the steps say when they took place.">
+<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-assignment-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="causal-flowcharts_files/figure-html/fig-assignment-1.png" alt="Four steps from left to right, all in boxes of the same size. A line from Pretest splits into two arrows, to Tutoring above and Study hall below. Lines from both join in one arrow to Posttest, which has an arrow to Follow-up. Braces below the steps say when they took place." width="768">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-assignment-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 9: The same study, with a line that splits at random assignment
+</figcaption></figure>
+</div>
+</div>
+</div>
+<p>If the steps are in a table, <code><a href="../reference/ob_graph.html">ob_graph()</a></code> can place them and draw the trunks, as in the <a href="edge-lists.html#trunks">edge lists</a> article.</p>
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
