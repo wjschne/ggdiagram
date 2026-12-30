@@ -263,7 +263,8 @@ Intercepts (\code{~1}) are drawn as triangles labeled \code{1}, each with a path
 its variable, beside the variable's variance (see \code{intercepts}).
 
 Lavaan models with several levels or composites (\verb{<~}) are not supported
-yet. Thresholds (\code{|}) and defined parameters (\verb{:=}) are not drawn.
+yet. Thresholds (\code{|}) are not drawn. Defined effects (\verb{:=}), such as
+indirect effects, are in \verb{@effects}, and \code{\link[=show_effects]{show_effects()}} lists them.
 }
 \section{Moderators}{
 
@@ -442,7 +443,7 @@ for multilevel models. \emph{Psychological Methods}, \emph{12}(3), 283--297.
 }
 \seealso{
 \code{\link[=residual_style]{residual_style()}} for the ways to draw residuals; \code{\link[=restyle]{restyle()}},
-\code{\link[=omit]{omit()}}, \code{\link[=align_labels]{align_labels()}}, \code{\link[=show_variance]{show_variance()}},
+\code{\link[=omit]{omit()}}, \code{\link[=align_labels]{align_labels()}}, \code{\link[=show_variance]{show_variance()}}, \code{\link[=show_effects]{show_effects()}},
 \link{place_path_diagram}, \code{\link[=arrange_indicators]{arrange_indicators()}}, and \link{path_selectors} to change a diagram;
 \code{\link[=ob_observed]{ob_observed()}}, \code{\link[=ob_latent]{ob_latent()}}, \code{\link[=ob_error]{ob_error()}}, and \code{\link[=ob_intercept]{ob_intercept()}} for
 the nodes; and \code{\link[=get_depth]{get_depth()}}
@@ -497,7 +498,14 @@ model also has the type and role \code{"intercept"} and the role
 \item{\code{@shares}}{The shares of each variable's variance, set by
 \code{\link[=show_variance]{show_variance()}}; no rows without them}
 
-\item{\code{@recipes,makers,outward,direction,error_text,error_sep,error_spacing,error_where,alignments,share_fill,corner_text,residual_covariances}}{Internal: how each connector is made, where each error node goes, and
-settings from \code{\link[=restyle]{restyle()}}, \code{\link[=align_labels]{align_labels()}}, and \code{\link[=show_variance]{show_variance()}}}
+\item{\code{@effects}}{A tibble of the effects the model defines (e.g.,
+\code{indirect := a*b}), described in \code{\link[=show_effects]{show_effects()}}; no rows without them}
+
+\item{\code{@effect_labels}}{An \code{\link{ob_label}} of the list of effects, set by
+\code{\link[=show_effects]{show_effects()}}, or \code{NULL}}
+
+\item{\code{@recipes,makers,outward,direction,error_text,error_sep,error_spacing,error_where,alignments,share_fill,corner_text,residual_covariances,effect_settings}}{Internal: how each connector is made, where each error node goes, and
+settings from \code{\link[=restyle]{restyle()}}, \code{\link[=align_labels]{align_labels()}}, \code{\link[=show_variance]{show_variance()}},
+and \code{\link[=show_effects]{show_effects()}}}
 }}
 

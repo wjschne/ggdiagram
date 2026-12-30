@@ -155,6 +155,11 @@ diagram is added to a plot (`path_node_layers()`), so that it follows later
 `restyle()` and `place()`. Its layers are marked with `mark_node_part()`, so
 that `check_diagram()` does not count them as shapes.
 
+What a function lists beside a diagram (`show_effects()`) is one of its
+parts (`@effect_labels`), written and placed again whenever the diagram is
+added to a plot, so that it stays clear of nodes moved later. Its text, place,
+and style are kept if they were set with `@`. Decided 2026-12-30.
+
 `ob_group` makes several objects act as one. Like `ob_shape_list` and the
 whole diagrams, it is not a `has_style` class: it has no style of its own,
 and its style properties read and set those of its members. So the rules for

@@ -101,6 +101,7 @@ reference:
       - path_selectors
       - omit
       - show_variance
+      - show_effects
       - ob_latent
       - ob_observed
       - ob_error

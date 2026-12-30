@@ -147,6 +147,7 @@ Collate:
     'path_align.R'
     'multilevel.R'
     'variance_shares.R'
+    'path_effects.R'
     'graph_layout.R'
     'graph_dag.R'
     'graph_routes.R'

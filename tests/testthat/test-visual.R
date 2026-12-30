@@ -678,3 +678,19 @@ test_that("path diagrams with feedback loops", {
   vis("path-loop-three", p("y1 ~ x1 + y3\ny2 ~ x2 + y1\ny3 ~ x3 + y2", residuals = "error"))
   vis("path-loop-every-pair", p("a ~ b + c\nb ~ a + c\nc ~ a + b"))
 })
+
+test_that("path diagrams with lists of effects", {
+  skip_if_not_installed("lavaan")
+  p <- \(m, ...) ggdiagram(font_size = 13) + show_effects(suppressWarnings(ob_path_diagram(m)), ...)
+  vis("path-effects-serial", p("
+    m1 ~ a1*x + .5*x
+    m2 ~ a2*x + .3*x + d*m1 + .4*m1
+    y ~ b1*m1 + .4*m1 + b2*m2 + -.3*m2 + c*x + .2*x
+    ind1 := a1*b1
+    ind2 := a2*b2
+    ind3 := a1*d*b2
+    total := ind1 + ind2 + ind3 + c
+    difference := ind1 - ind2
+  "))
+  vis("path-effects-above", p("m ~ a*x\ny ~ b*m + c*x\nind := a*b", where = "above", size = 10))
+})

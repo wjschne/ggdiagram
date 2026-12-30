@@ -822,11 +822,12 @@ path_syntax_partable <- function(model, call = rlang::caller_env()) {
     pt$std.all <- pt$ustart
     return(pt)
   }
-  # simstandard completes models without intercepts, so the syntax is
-  # written again without them, and they are added back after
+  # simstandard completes models without intercepts, and takes a defined
+  # effect (`ind := a*b`) for a variable, so the syntax is written again
+  # without them, and the intercepts are added back after
   intercepts <- pt[written, , drop = FALSE]
-  if (any(pt$op == "~1")) {
-    kept <- pt$user == 1 & pt$op != "~1"
+  if (!all(pt$op %in% c("=~", "~", "~~"))) {
+    kept <- pt$user == 1 & pt$op %in% c("=~", "~", "~~")
     model <- paste0(
       pt$lhs[kept], " ", pt$op[kept], " ",
       ifelse(is.na(pt$ustart[kept]), "", paste0(pt$ustart[kept], "*")),
@@ -852,7 +853,10 @@ path_syntax_partable <- function(model, call = rlang::caller_env()) {
       )
     }
   )
+  key <- \(d) paste(d$lhs, d$op, d$rhs)
+  labels <- pt$label[match(key(parse_syntax(completed)), key(pt))]
   pt <- parse_syntax(completed)
+  pt$label <- ifelse(is.na(labels), pt$label, labels)
   if (nrow(intercepts) > 0) {
     pt <- dplyr::bind_rows(pt, intercepts)
   }

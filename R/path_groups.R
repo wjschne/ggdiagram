@@ -13,7 +13,7 @@
 #' The parameter tables of a model with several groups
 #' @returns `NULL` for a model with one group; otherwise a list: `tables`
 #'   (one for each group, all with the same rows), `present` (which rows each
-#'   group has), and `names` (of the groups)
+#'   group has), `names` (of the groups), and the `model`
 #' @keywords internal
 #' @noRd
 path_group_tables <- function(model, call = rlang::caller_env()) {
@@ -92,7 +92,7 @@ path_group_tables <- function(model, call = rlang::caller_env()) {
     rownames(d) <- NULL
     d
   })
-  list(tables = tables, present = lapply(rows, \(k) !is.na(k)), names = names)
+  list(tables = tables, present = lapply(rows, \(k) !is.na(k)), names = names, model = model)
 }
 
 #' Whether each parameter is held `"equal"` across the groups, is `"fixed"`
@@ -152,10 +152,23 @@ path_grouped_diagram <- function(shared, args, groups) {
     attr(d, "shared") <- list(tables = shared$tables, combined = is_combined)
     once(do.call("ob_path_diagram", c(list(model = d), args), quote = TRUE))
   })
+  effects <- path_defined_effects(
+    shared$model,
+    shared$tables[[1]],
+    path_estimate_kind(shared$tables[[1]], args$estimates),
+    groups = shared$names
+  )
   if (is_combined) {
-    return(path_combine(made, shared))
+    x <- path_combine(made, shared)
+    x@effects <- effects$all
+    return(x)
   }
+  made <- Map(\(d, e) {
+    d@effects <- e
+    d
+  }, made, effects$each)
   x <- made[[1]]
+  x@effects <- effects$all
   x@groups <- stats::setNames(
     lapply(seq_along(made), \(i) path_prune(made[[i]], shared$tables[[i]], shared$present[[i]])),
     shared$names

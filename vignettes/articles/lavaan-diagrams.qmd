@@ -956,6 +956,64 @@ When the variables where variance began are correlated, some of the explained va
 dg_origin@shares
 ```
 
+## Listing indirect effects
+
+`show_effects()` lists the effects that a model defines with `:=`, each with its estimate and 95% confidence interval. An indirect effect is named by the variables it goes through, so label the paths in the model and define the effects with the labels:
+
+```{r}
+#| label: fig-effects
+#| fig-cap: Indirect and total effects in a serial mediation model
+#| fig-alt: Visual predicts textual and speed, textual predicts speed, and all three predict grade. Below the diagram is a list of three indirect effects, their total, and the total effect, with confidence intervals.
+#| fig-width: 8
+#| fig-height: 6
+model_effects <- "
+x4 ~ a1*x1
+x7 ~ a2*x1 + d*x4
+grade ~ b1*x4 + b2*x7 + c*x1
+ind1 := a1*b1
+ind2 := a2*b2
+ind3 := a1*d*b2
+indirect := ind1 + ind2 + ind3
+total := indirect + c
+"
+dg_effects <- sem(model_effects, HolzingerSwineford1939) |>
+  ob_path_diagram(
+    labels = c(
+      x1 = "Visual",
+      x4 = "Textual",
+      x7 = "Speed",
+      grade = "Grade"
+    ),
+    residuals = "none"
+  )
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  show_effects(dg_effects)
+```
+
+A sum is called a total effect only if it includes every route from one variable to the other. Other effects, such as a difference between two indirect effects, have the name they have in the model. Choose effects by name, and give them other names with `labels`:
+
+```{r}
+#| label: fig-effects-named
+#| fig-cap: Two effects with names of their own
+#| fig-alt: The serial mediation model, with only the effect through textual ability and the total effect listed.
+#| fig-width: 8
+#| fig-height: 5.5
+ggdiagram(font_family = my_font, font_size = 16) +
+  show_effects(
+    dg_effects,
+    c("ind1", "total"),
+    labels = c(ind1 = "Through textual ability", total = "**Total effect**")
+  )
+```
+
+If the model was fit with `se = "bootstrap"`, the intervals are those of the bootstrap. The numbers are in `@effects`:
+
+```{r}
+#| label: effects
+dg_effects@effects
+```
+
 ## Outlining parts
 
 `ob_outline()` draws a region around variables, named after the diagram as in `restyle()`. Add it before the diagram, so that it is behind the variables:

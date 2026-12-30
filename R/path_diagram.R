@@ -15,7 +15,8 @@ path_diagram_part_names <- c(
   "observed",
   "latent",
   "error_labels",
-  "corner_labels"
+  "corner_labels",
+  "effect_labels"
 )
 
 # Setting the observed or latent nodes (e.g., with `place()`, or
@@ -166,7 +167,8 @@ path_variable_roles <- function(x) {
 #' its variable, beside the variable's variance (see `intercepts`).
 #'
 #' Lavaan models with several levels or composites (`<~`) are not supported
-#' yet. Thresholds (`|`) and defined parameters (`:=`) are not drawn.
+#' yet. Thresholds (`|`) are not drawn. Defined effects (`:=`), such as
+#' indirect effects, are in `@effects`, and [show_effects()] lists them.
 #'
 #' @section Moderators:
 #' lavaan has only the product of two variables (e.g., `y ~ x + w + x:w`), but
@@ -480,11 +482,16 @@ path_variable_roles <- function(x) {
 #'   `"coefficient"`.
 #' @prop shares The shares of each variable's variance, set by
 #'   [show_variance()]; no rows without them
-#' @prop recipes,makers,outward,direction,error_text,error_sep,error_spacing,error_where,alignments,share_fill,corner_text,residual_covariances
+#' @prop effects A tibble of the effects the model defines (e.g.,
+#'   `indirect := a*b`), described in [show_effects()]; no rows without them
+#' @prop effect_labels An [`ob_label`] of the list of effects, set by
+#'   [show_effects()], or `NULL`
+#' @prop recipes,makers,outward,direction,error_text,error_sep,error_spacing,error_where,alignments,share_fill,corner_text,residual_covariances,effect_settings
 #'   Internal: how each connector is made, where each error node goes, and
-#'   settings from [restyle()], [align_labels()], and [show_variance()]
+#'   settings from [restyle()], [align_labels()], [show_variance()],
+#'   and [show_effects()]
 #' @seealso [residual_style()] for the ways to draw residuals; [restyle()],
-#'   [omit()], [align_labels()], [show_variance()],
+#'   [omit()], [align_labels()], [show_variance()], [show_effects()],
 #'   [place_path_diagram], [arrange_indicators()], and [path_selectors] to change a diagram;
 #'   [ob_observed()], [ob_latent()], [ob_error()], and [ob_intercept()] for
 #'   the nodes; and [get_depth()]
@@ -532,6 +539,7 @@ ob_path_diagram <- S7::new_class(
     errors = S7::new_property(S7::class_any, setter = path_part_setter("errors")),
     error_labels = S7::new_property(S7::class_any, setter = path_part_setter("error_labels")),
     corner_labels = S7::new_property(S7::class_any, setter = path_part_setter("corner_labels")),
+    effect_labels = S7::new_property(S7::class_any, setter = path_part_setter("effect_labels")),
     intercepts = S7::new_property(
       S7::class_any,
       setter = path_node_setter("intercepts")
@@ -557,7 +565,9 @@ ob_path_diagram <- S7::new_class(
     shares = S7::class_data.frame,
     share_fill = S7::class_character,
     corner_text = S7::class_character,
-    residual_covariances = S7::class_character
+    residual_covariances = S7::class_character,
+    effects = S7::class_data.frame,
+    effect_settings = S7::class_list
   ),
   constructor = function(
     model,
@@ -743,7 +753,10 @@ ob_path_diagram <- S7::new_class(
         shares = data.frame(),
         share_fill = character(0),
         corner_text = character(0),
-        residual_covariances = "errors"
+        residual_covariances = "errors",
+        effect_labels = NULL,
+        effects = data.frame(),
+        effect_settings = list()
       )
       return(multilevel_connect(x))
     }
@@ -1102,7 +1115,15 @@ ob_path_diagram <- S7::new_class(
       share_fill = character(0),
       corner_text = corner_text,
       # (between error nodes, they would cross the paths that arrive there)
-      residual_covariances = if (by_wave) "variables" else style@covariances
+      residual_covariances = if (by_wave) "variables" else style@covariances,
+      effect_labels = NULL,
+      # (path_grouped_diagram() gives each group its own)
+      effects = if (is.null(shared)) {
+        path_defined_effects(model, full, path_estimate_kind(full, estimates))
+      } else {
+        data.frame()
+      },
+      effect_settings = list()
     )
     x@error_labels <- path_error_labels(x)
 
@@ -1300,6 +1321,7 @@ S7::method(
   if (length(object@groups) > 0) {
     return(path_add_groups(object, plot))
   }
+  object <- path_place_effects(object)
   parts <- path_diagram_parts(object)
   on_paths <- any(vapply(object@recipes, \(r) !is.null(r$rider), logical(1)))
   for (nm in names(parts)) {
@@ -1343,6 +1365,10 @@ S7::method(print, ob_path_diagram) <- function(x, ...) {
     covariances = count(x@covariances)
   )
   cat(paste0("* ", names(parts), ": ", parts, "\n"), sep = "")
+  if (nrow(x@effects) > 0) {
+    listed <- if (is.null(x@effect_labels)) " (list them with `show_effects()`)"
+    cat("* defined effects: ", nrow(x@effects), listed, "\n", sep = "")
+  }
   if (length(x@groups) > 0) {
     cat("* groups: ", paste(names(x@groups), collapse = ", "), "\n", sep = "")
   }
