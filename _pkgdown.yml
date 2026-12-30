@@ -102,6 +102,7 @@ reference:
       - omit
       - show_variance
       - show_effects
+      - show_intervals
       - ob_latent
       - ob_observed
       - ob_error

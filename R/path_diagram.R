@@ -491,12 +491,15 @@ path_variable_roles <- function(x) {
 #'   `indirect := a*b`), described in [show_effects()]; no rows without them
 #' @prop effect_labels An [`ob_label`] of the list of effects, set by
 #'   [show_effects()], or `NULL`
-#' @prop recipes,makers,outward,direction,error_text,error_sep,error_spacing,error_where,alignments,share_fill,corner_text,residual_covariances,effect_settings
+#' @prop intervals A tibble of the confidence intervals drawn as the widths of
+#'   paths, set by [show_intervals()]; no rows without them
+#' @prop interval_note What those widths mean, for the figure's note
+#' @prop recipes,makers,outward,direction,error_text,error_sep,error_spacing,error_where,alignments,share_fill,corner_text,residual_covariances,effect_settings,interval_settings
 #'   Internal: how each connector is made, where each error node goes, and
 #'   settings from [restyle()], [align_labels()], [show_variance()],
-#'   and [show_effects()]
+#'   [show_effects()], and [show_intervals()]
 #' @seealso [residual_style()] for the ways to draw residuals; [restyle()],
-#'   [omit()], [align_labels()], [show_variance()], [show_effects()],
+#'   [omit()], [align_labels()], [show_variance()], [show_effects()], [show_intervals()],
 #'   [place_path_diagram], [arrange_indicators()], and [path_selectors] to change a diagram;
 #'   [ob_observed()], [ob_latent()], [ob_error()], and [ob_intercept()] for
 #'   the nodes; and [get_depth()]
@@ -572,7 +575,10 @@ ob_path_diagram <- S7::new_class(
     corner_text = S7::class_character,
     residual_covariances = S7::class_character,
     effects = S7::class_data.frame,
-    effect_settings = S7::class_list
+    effect_settings = S7::class_list,
+    intervals = S7::class_data.frame,
+    interval_note = S7::class_character,
+    interval_settings = S7::class_list
   ),
   constructor = function(
     model,
@@ -761,7 +767,10 @@ ob_path_diagram <- S7::new_class(
         residual_covariances = "errors",
         effect_labels = NULL,
         effects = data.frame(),
-        effect_settings = list()
+        effect_settings = list(),
+        intervals = data.frame(),
+        interval_note = character(0),
+        interval_settings = list()
       )
       return(multilevel_connect(x))
     }
@@ -1141,7 +1150,10 @@ ob_path_diagram <- S7::new_class(
       } else {
         data.frame()
       },
-      effect_settings = list()
+      effect_settings = list(),
+      intervals = data.frame(),
+      interval_note = character(0),
+      interval_settings = list()
     )
     x@error_labels <- path_error_labels(x)
 
@@ -1341,6 +1353,13 @@ S7::method(
     return(path_add_groups(object, plot))
   }
   object <- path_place_effects(object)
+  if (length(object@interval_settings) > 0) {
+    drawn <- path_draw_intervals(object, page_color(ggplot2::complete_theme(plot@theme)))
+    object <- drawn$diagram
+    for (b in drawn$bands) {
+      plot <- plot + mark_band(with_geom_defaults(plot, as.geom(b)))
+    }
+  }
   parts <- path_diagram_parts(object)
   on_paths <- any(vapply(object@recipes, \(r) !is.null(r$rider), logical(1)))
   for (nm in names(parts)) {
@@ -1387,6 +1406,9 @@ S7::method(print, ob_path_diagram) <- function(x, ...) {
   if (nrow(x@effects) > 0) {
     listed <- if (is.null(x@effect_labels)) " (list them with `show_effects()`)"
     cat("* defined effects: ", nrow(x@effects), listed, "\n", sep = "")
+  }
+  if (nrow(x@intervals) > 0) {
+    cat("* bands for confidence intervals: ", nrow(x@intervals), " (what they mean is in `@interval_note`)\n", sep = "")
   }
   if (length(x@groups) > 0) {
     cat("* groups: ", paste(names(x@groups), collapse = ", "), "\n", sep = "")

@@ -24,7 +24,8 @@ path_group_tables <- function(model, call = rlang::caller_env()) {
   if (!is_fit && !(is.data.frame(model) && "group" %in% names(model))) {
     return(NULL)
   }
-  pt <- as.data.frame(as_partable(model, arg = "model", call = call))
+  pt <- as.data.frame(as_partable(model, arg = "model", call = call)) |>
+    path_std_intervals(model)
   if (!("group" %in% names(pt)) || !all(c("lhs", "op", "rhs") %in% names(pt))) {
     return(NULL)
   }
@@ -330,6 +331,9 @@ path_in_groups <- function(x, f, group = NULL, removes = FALSE, call = rlang::ca
   k <- group %||% names(groups)
   groups[k] <- lapply(groups[k], run)
   x@groups <- groups
+  if (nrow(x@intervals) > 0 || any(vapply(groups, \(g) nrow(g@intervals) > 0, logical(1)))) {
+    x <- path_sync_intervals(x)
+  }
   x
 }
 

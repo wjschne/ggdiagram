@@ -160,6 +160,12 @@ parts (`@effect_labels`), written and placed again whenever the diagram is
 added to a plot, so that it stays clear of nodes moved later. Its text, place,
 and style are kept if they were set with `@`. Decided 2026-12-30.
 
+What a function draws under the paths of a diagram (`show_intervals()`) is kept
+as data (`@intervals`) and drawn from the paths as they are when the diagram is
+added to a plot. Its layers are marked with `mark_band()`, so that
+`check_diagram()` does not count them as arrows. All `show_*()` functions remove
+what they show with `FALSE`. Decided 2026-12-30.
+
 `ob_group` makes several objects act as one. Like `ob_shape_list` and the
 whole diagrams, it is not a `has_style` class: it has no style of its own,
 and its style properties read and set those of its members. So the rules for

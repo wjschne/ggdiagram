@@ -773,7 +773,8 @@ make_geom_helper <- function(d = NULL, aesthetics, user_overrides, ...) {
   not_mapped_names <- colnames(d_nested)[colnames(d_nested) != "data"]
   d_isunit <- purrr::map_lgl(d_nested, grid::is.unit)
   d_unit_names <- names(d_isunit[d_isunit])
-  d_unit_types <- purrr::map_chr(d_nested[, d_unit_names], grid::unitType)
+  # a column has one type of unit, whatever the number of rows
+  d_unit_types <- purrr::map_chr(d_nested[, d_unit_names], \(u) grid::unitType(u)[1])
 
   d_nested <- dplyr::mutate(
     d_nested,

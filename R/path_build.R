@@ -98,6 +98,9 @@ path_geometry <- function(x, r, reach = NULL, width = NULL, call = rlang::caller
     } else if (is.null(args$arc_bend) && !any(c("to", "arc_bend") %in% names(r$settings))) {
       args$to <- path_loading_end(x, r) %||% args$to
     }
+    if (length(x@interval_settings) > 0) {
+      args$to <- path_interval_end(x, r, reach = reach) %||% args$to
+    }
   } else if (r$role == "moderation") {
     ends <- path_moderation_ends(x, r, reach = reach)
     args[names(ends)] <- ends
@@ -825,6 +828,8 @@ path_rebuild <- function(x, ids, call = rlang::caller_env()) {
   ids <- union(ids, int_ids)
   # loadings of the same indicator are spread over its side
   ids <- union(ids, path_sharing_indicator(x, ids))
+  # and so are paths with bands, over that of their outcome
+  ids <- union(ids, path_sharing_band(x, ids))
   # covariances leave from sides without variances, so they make way for one
   # that is moved
   moved <- unlist(lapply(x@recipes[ids], \(r) if (r$role == "variance" && !is.null(r$settings$where)) r$vars))

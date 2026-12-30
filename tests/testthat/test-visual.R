@@ -707,3 +707,15 @@ test_that("path diagrams with covariances of mediators", {
     "m1 ~ -.4*x\nm2 ~ -.3*x\nm3 ~ .2*x\ny ~ .4*m1 + .3*m2 + .1*m3 + .2*x\nm1 ~~ .25*m2 + .07*m3\nm2 ~~ .26*m3"
   ))
 })
+
+test_that("paths as wide as intervals", {
+  d <- data.frame(
+    lhs = c("m", "m", "y", "y", "y"), op = "~", rhs = c("x", "w", "x", "w", "m"),
+    est = c(.5, .1, .3, -.2, .4)
+  )
+  d$std.all <- d$est
+  d$std.lower <- d$est - .15
+  d$std.upper <- d$est + .15
+  dg <- ob_path_diagram(d, residuals = "none", node_sep = 1, layer_sep = 2.6)
+  vis("path intervals", ggdiagram(font_size = 14) + show_intervals(dg))
+})

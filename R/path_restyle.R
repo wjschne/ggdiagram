@@ -982,7 +982,12 @@ path_omit <- function(x, chosen) {
   removed <- x@recipes[chosen]
   # a path beside one that is removed goes back to the middle
   alone <- setdiff(unlist(lapply(removed, \(r) path_way_back(x, r))), chosen)
+  # and those with bands that ended beside it are spread again
+  alone <- union(alone, setdiff(path_sharing_band(x, chosen), chosen))
   x@recipes <- x@recipes[setdiff(names(x@recipes), chosen)]
+  if (length(x@interval_settings) > 0) {
+    x <- path_sync_intervals(x)
+  }
   for (part in c("paths", "variances", "covariances")) {
     objects <- part_objects(S7::prop(x, part))
     kept <- Filter(\(o) !(o@id %in% chosen), objects)

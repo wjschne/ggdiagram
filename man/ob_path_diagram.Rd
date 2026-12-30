@@ -448,7 +448,7 @@ for multilevel models. \emph{Psychological Methods}, \emph{12}(3), 283--297.
 }
 \seealso{
 \code{\link[=residual_style]{residual_style()}} for the ways to draw residuals; \code{\link[=restyle]{restyle()}},
-\code{\link[=omit]{omit()}}, \code{\link[=align_labels]{align_labels()}}, \code{\link[=show_variance]{show_variance()}}, \code{\link[=show_effects]{show_effects()}},
+\code{\link[=omit]{omit()}}, \code{\link[=align_labels]{align_labels()}}, \code{\link[=show_variance]{show_variance()}}, \code{\link[=show_effects]{show_effects()}}, \code{\link[=show_intervals]{show_intervals()}},
 \link{place_path_diagram}, \code{\link[=arrange_indicators]{arrange_indicators()}}, and \link{path_selectors} to change a diagram;
 \code{\link[=ob_observed]{ob_observed()}}, \code{\link[=ob_latent]{ob_latent()}}, \code{\link[=ob_error]{ob_error()}}, and \code{\link[=ob_intercept]{ob_intercept()}} for
 the nodes; and \code{\link[=get_depth]{get_depth()}}
@@ -509,8 +509,13 @@ model also has the type and role \code{"intercept"} and the role
 \item{\code{@effect_labels}}{An \code{\link{ob_label}} of the list of effects, set by
 \code{\link[=show_effects]{show_effects()}}, or \code{NULL}}
 
-\item{\code{@recipes,makers,outward,direction,error_text,error_sep,error_spacing,error_where,alignments,share_fill,corner_text,residual_covariances,effect_settings}}{Internal: how each connector is made, where each error node goes, and
+\item{\code{@intervals}}{A tibble of the confidence intervals drawn as the widths of
+paths, set by \code{\link[=show_intervals]{show_intervals()}}; no rows without them}
+
+\item{\code{@interval_note}}{What those widths mean, for the figure's note}
+
+\item{\code{@recipes,makers,outward,direction,error_text,error_sep,error_spacing,error_where,alignments,share_fill,corner_text,residual_covariances,effect_settings,interval_settings}}{Internal: how each connector is made, where each error node goes, and
 settings from \code{\link[=restyle]{restyle()}}, \code{\link[=align_labels]{align_labels()}}, \code{\link[=show_variance]{show_variance()}},
-and \code{\link[=show_effects]{show_effects()}}}
+\code{\link[=show_effects]{show_effects()}}, and \code{\link[=show_intervals]{show_intervals()}}}
 }}
 

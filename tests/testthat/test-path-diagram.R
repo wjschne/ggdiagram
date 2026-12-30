@@ -154,7 +154,8 @@ test_that("ob_path_diagram() makes the parts of a CFA diagram", {
       "covariances", "groups", "layout", "data", "variables", "recipes", "makers",
       "outward", "direction", "error_text", "error_sep", "error_spacing",
       "error_where", "alignments", "shares", "share_fill", "corner_text",
-      "residual_covariances", "effects", "effect_settings"
+      "residual_covariances", "effects", "effect_settings",
+      "intervals", "interval_note", "interval_settings"
     )
   )
   expect_true(S7::S7_inherits(dg@observed, ob_ellipse))

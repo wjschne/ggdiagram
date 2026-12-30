@@ -830,7 +830,8 @@ path_partable <- function(model, call = rlang::caller_env()) {
   pt <- if (is.character(model)) {
     path_syntax_partable(model, call = call)
   } else {
-    as.data.frame(as_partable(model, arg = "model", call = call))
+    as.data.frame(as_partable(model, arg = "model", call = call)) |>
+      path_std_intervals(model)
   }
   # whether each parameter was written in the model syntax (lavaan's
   # `user`) and whether it was estimated (`free`), which the estimates of a

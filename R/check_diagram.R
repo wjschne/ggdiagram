@@ -462,6 +462,12 @@ read_panel <- function(built, panel, figure) {
     if (nrow(d) == 0) {
       next
     }
+    # the width of a path, drawn under it (show_intervals()): the path itself
+    # is in another layer
+    if (isTRUE(layer$ggdiagram_band)) {
+      unread <- c(unread, k)
+      next
+    }
     kind <- class(layer$geom)
     draw <- function(d) {
       grid::grid.draw(layer$draw_geom(d, layout)[[panel]])

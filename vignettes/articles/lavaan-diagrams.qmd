@@ -983,6 +983,58 @@ When the variables where variance began are correlated, some of the explained va
 dg_origin@shares
 ```
 
+## Showing intervals as the width of paths
+
+`show_intervals()` draws each path as wide as its 95% confidence interval, so that size and precision are seen together. The pale band is as wide as the end of the interval farthest from zero, and the dark band is as wide as the end nearest zero. A path without a dark band has an interval that includes zero. Bands need more room than arrows do, so the layers are further apart here:
+
+```{r}
+#| label: fig-intervals
+#| fig-cap: Paths as wide as their confidence intervals
+#| fig-alt: Visual, cubes, paper, and age predict textual and speed, and textual predicts speed. Each path is a pale band with a narrower dark band in it. The dark bands of visual to textual and textual to speed are the widest. Four have no dark band.
+#| fig-width: 8
+#| fig-height: 6
+dg_intervals <- sem(
+  "x4 ~ x1 + x2 + x3 + ageyr
+   x7 ~ x1 + x2 + x3 + ageyr + x4",
+  HolzingerSwineford1939
+) |>
+  ob_path_diagram(
+    labels = c(
+      x1 = "Visual",
+      x2 = "Cubes",
+      x3 = "Paper",
+      ageyr = "Age",
+      x4 = "Textual",
+      x7 = "Speed"
+    ),
+    residuals = "none",
+    node_sep = 0.8,
+    layer_sep = 2.6
+  ) |>
+  show_intervals()
+
+ggdiagram(font_family = my_font, font_size = 15) +
+  dg_intervals
+```
+
+Say what the widths mean in the figure's note. The text is in `@interval_note`:
+
+```{r}
+#| label: interval-note
+#| results: asis
+cat(dg_intervals@interval_note)
+```
+
+The intervals are those of the standardized estimates, because widths can be compared only on a common scale. The widest band sets the scale. To compare figures, give them the same `limit`, the standardized value that the widest band (`width`, in millimeters) stands for. Groups in one diagram already share a scale.
+
+Only regressions have bands, unless you choose others, as in `restyle()`:
+
+```{r}
+#| label: intervals-chosen
+#| eval: false
+show_intervals(dg_intervals, paths_to("x7"), limit = 0.5)
+```
+
 ## Listing indirect effects
 
 `show_effects()` lists the effects that a model defines with `:=`, each with its estimate and 95% confidence interval. An indirect effect is named by the variables it goes through, so label the paths in the model and define the effects with the labels:

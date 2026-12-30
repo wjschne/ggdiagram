@@ -127,12 +127,12 @@ A path diagram is both a statement of a model and a display of its results. The 
 
 | Gap | Principle | Possible work |
 |---|---|---|
-| No way to show intervals on paths except by hand | DRAW-5, PATH-3 | Idea 17 in `figure-ideas.md`, on the roadmap |
+| Paths do not show their intervals unless `show_intervals()` is used | DRAW-5, PATH-3 | A separate step (idea 17 in `figure-ideas.md`): the bands need more room, and a note that says what they mean |
 | There is no diagram of a model at chosen values of a moderator | PATH-5 | Idea 16, on the roadmap as an alternative. The arrow to an arrow stays the default (decided 2026-12-25) |
 | `ob_path_diagram()` leaves out some variances and covariances (e.g., of moderators) without a message | PATH-7 | A function that writes a sentence for the figure's note |
 | `ob_path_diagram(waves = TRUE)` leaves out variances and covariances fixed at 0 without a message, though its help page says so | PATH-7 | Part of the same function |
 | With `waves = TRUE`, a covariance within a wave is a straight arrow with two heads, because a curve would run into the crossed paths beside it | PATH-14 | None planned: the two heads tell it apart, and only covariances are vertical |
-| `restyle()` and `omit()` can choose paths by significance (`"nonsignificant"`) | DRAW-5, PATH-3 | A convenience, off unless asked for, and its help page says why. Intervals on paths are still on the roadmap |
+| `restyle()` and `omit()` can choose paths by significance (`"nonsignificant"`) | DRAW-5, PATH-3 | A convenience, off unless asked for, and its help page says why. `show_intervals()` shows size and precision instead |
 | `check_diagram()` does not warn about text that is too small, or color as the only difference | DRAW-7, DRAW-10 | New checks. Small text is the easier to measure |
 | `check_diagram()` does not count the arrows that cross | DRAW-12 | Report the number as information, not as a problem, because some models cannot avoid crossings |
 | `connect()` leaves no gap by default, so a diagram made by hand with `connect()` and `ob_covariance()` has two different gaps | DRAW-13 | Set `resect` in the examples that combine them, or change the default, which would alter existing plots |

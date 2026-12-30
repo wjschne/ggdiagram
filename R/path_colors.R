@@ -178,6 +178,13 @@ path_color_connectors <- function(x, color, call, which) {
 #' @keywords internal
 #' @noRd
 page_tint <- function(color, share) {
-  mix <- grDevices::colorRamp(c(paper_color(), color))(share)
+  mix_colors(paper_color(), color, share)
+}
+
+#' `share` of `color` in `from`
+#' @keywords internal
+#' @noRd
+mix_colors <- function(from, color, share) {
+  mix <- grDevices::colorRamp(c(from, color))(share)
   grDevices::rgb(mix, maxColorValue = 255)
 }
