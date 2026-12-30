@@ -173,8 +173,45 @@ options(
 )
 ```
 
-For a dark slide, two options are enough:
-`options(ggdiagram.ink = "ivory", ggdiagram.paper = "navy")`.
+### Color themes
+
+A color theme sets the colors of lines, text, the page, and shapes
+together. There are five: `"temple"`, `"gray"` (for printing in black
+and white), `"ocean"`, `"warm"`, and `"slate"` (for dark slides). Set
+one for all the diagrams of a document with
+`options(ggdiagram.theme = "slate")`:
+
+``` r
+
+old <- options(ggdiagram.theme = "slate")
+theme <- color_theme()
+circles <- ob_circle(
+  center = ob_point(c(0, 3, 6), 0),
+  label = c("Fill", "Second", "Third"),
+  fill = c(theme@fill, theme@second, theme@third)
+)
+ggdiagram(font_size = 16) +
+  circles +
+  connect(circles[1:2], circles[2:3], resect = 2)
+options(old)
+```
+
+![On a dark blue page, three circles joined by light arrows. The first
+is a slightly lighter blue, the second teal, and the third gold, labeled
+Fill, Second, and Third.](styles_files/figure-html/fig-theme-1.png)
+
+Figure 5: Three shapes with the fills of the theme `"slate"`
+
+Shapes have the main fill unless you give them another.
+[`color_theme()`](https://wjschne.github.io/ggdiagram/reference/color_theme.md)
+is the theme in use, so `color_theme()@second` is its second fill. Path
+diagrams use the colors of a theme by themselves (see [Path
+diagrams](https://wjschne.github.io/ggdiagram/articles/lavaan-diagrams.html#sec-colors)).
+
+To make a theme of your own, change some colors of another:
+`options(ggdiagram.theme = color_theme("ocean", fill = "ivory"))`.
+
+### Listing and choosing options
 
 Anything given in the code, such as `ggdiagram(font_family = "sans")`,
 is used instead. All the options are listed in

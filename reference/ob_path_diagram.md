@@ -46,7 +46,8 @@ ob_path_diagram(
   error_spacing = NULL,
   moderators = TRUE,
   waves = FALSE,
-  groups = c("separate", "combined")
+  groups = c("separate", "combined"),
+  color_by = NULL
 )
 ```
 
@@ -273,6 +274,13 @@ ob_path_diagram(
   diagram of each group, in facets, or `"combined"` for one diagram with
   the estimates of every group. See the section Several groups.
 
+- color_by:
+
+  what colors stand for: `"construct"`, `"role"`, `"variable"`, or
+  `"none"`. `NULL` (the default) is `"none"` unless there is a
+  [`color_theme()`](https://wjschne.github.io/ggdiagram/reference/color_theme.md).
+  See the section Colors.
+
 ## Value
 
 An `ob_path_diagram` object, whose parts are the properties below, each
@@ -338,7 +346,10 @@ Intercepts (`~1`) are drawn as triangles labeled `1`, each with a path
 to its variable, beside the variable's variance (see `intercepts`).
 
 Lavaan models with several levels or composites (`<~`) are not supported
-yet. Thresholds (`|`) and defined parameters (`:=`) are not drawn.
+yet. Thresholds (`|`) are not drawn. Defined effects (`:=`), such as
+indirect effects, are in `@effects`, and
+[`show_effects()`](https://wjschne.github.io/ggdiagram/reference/show_effects.md)
+lists them.
 
 ## Moderators
 
@@ -427,6 +438,37 @@ groups, `"fixed"` those fixed to the same value in all of them, and
 labels. Parameters held equal are equal only before they are
 standardized, so use `estimates = "est"` to show that they are.
 
+## Colors
+
+With a
+[`color_theme()`](https://wjschne.github.io/ggdiagram/reference/color_theme.md)
+(e.g., `options(ggdiagram.theme = "ocean")`), colors show how the
+variables go together. `color_by` chooses how:
+
+- `"construct"`: each latent variable has a color, and so do its
+  indicators, their variances, and the loadings between them. An
+  indicator of several latent variables is neutral, but each of its
+  loadings has the color of its latent variable. A general factor, and
+  latent variables whose indicators are all latent, are neutral.
+
+- `"role"`: latent variables have a fill of their own. In models without
+  them, variables that only predict have one, and so do variables that
+  are only predicted. Those that do both have the main fill.
+
+- `"variable"`: each variable has a color, and so do its variance and
+  the paths from it.
+
+- `"none"`: all variables have the main fill.
+
+If `color_by` is not given, a model with two or more latent variables is
+colored by construct, if the theme has enough colors, and other models
+by role. Without a theme, giving `color_by` uses the colors of
+`"ocean"`, or `"slate"` on a dark page. Colors set in the functions that
+make the parts (e.g., `latent = redefault(ob_latent, fill = "gold")`)
+are kept, and
+[`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
+changes the others. Multilevel models have only the main fill.
+
 ## Multilevel models
 
 A model fitted with
@@ -473,6 +515,7 @@ for the ways to draw residuals;
 [`omit()`](https://wjschne.github.io/ggdiagram/reference/omit.md),
 [`align_labels()`](https://wjschne.github.io/ggdiagram/reference/align_labels.md),
 [`show_variance()`](https://wjschne.github.io/ggdiagram/reference/show_variance.md),
+[`show_effects()`](https://wjschne.github.io/ggdiagram/reference/show_effects.md),
 [place_path_diagram](https://wjschne.github.io/ggdiagram/reference/place_path_diagram.md),
 [`arrange_indicators()`](https://wjschne.github.io/ggdiagram/reference/arrange_indicators.md),
 and
@@ -571,14 +614,30 @@ for the nodes; and
   [`show_variance()`](https://wjschne.github.io/ggdiagram/reference/show_variance.md);
   no rows without them
 
-- `@recipes,makers,outward,direction,error_text,error_sep,error_spacing,error_where,alignments,share_fill,corner_text,residual_covariances`:
+- `@effects`:
+
+  A tibble of the effects the model defines (e.g., `indirect := a*b`),
+  described in
+  [`show_effects()`](https://wjschne.github.io/ggdiagram/reference/show_effects.md);
+  no rows without them
+
+- `@effect_labels`:
+
+  An
+  [`ob_label`](https://wjschne.github.io/ggdiagram/reference/ob_label.md)
+  of the list of effects, set by
+  [`show_effects()`](https://wjschne.github.io/ggdiagram/reference/show_effects.md),
+  or `NULL`
+
+- `@recipes,makers,outward,direction,error_text,error_sep,error_spacing,error_where,alignments,share_fill,corner_text,residual_covariances,effect_settings`:
 
   Internal: how each connector is made, where each error node goes, and
   settings from
   [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md),
   [`align_labels()`](https://wjschne.github.io/ggdiagram/reference/align_labels.md),
+  [`show_variance()`](https://wjschne.github.io/ggdiagram/reference/show_variance.md),
   and
-  [`show_variance()`](https://wjschne.github.io/ggdiagram/reference/show_variance.md)
+  [`show_effects()`](https://wjschne.github.io/ggdiagram/reference/show_effects.md)
 
 ## Examples
 

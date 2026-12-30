@@ -252,10 +252,40 @@ Figure 4: The default arrowhead (left) and one set with set_default_arrowhead()
 <span>  ggdiagram.residuals <span class="op">=</span> <span class="st">"lisrel"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
-<p>For a dark slide, two options are enough: <code>options(ggdiagram.ink = "ivory", ggdiagram.paper = "navy")</code>.</p>
+<section class="level2"><h3 id="color-themes">Color themes<a class="anchor" aria-label="anchor" href="#color-themes"></a>
+</h3>
+<p>A color theme sets the colors of lines, text, the page, and shapes together. There are five: <code>"temple"</code>, <code>"gray"</code> (for printing in black and white), <code>"ocean"</code>, <code>"warm"</code>, and <code>"slate"</code> (for dark slides). Set one for all the diagrams of a document with <code>options(ggdiagram.theme = "slate")</code>:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">old</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>ggdiagram.theme <span class="op">=</span> <span class="st">"slate"</span><span class="op">)</span></span>
+<span><span class="va">theme</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/color_theme.html">color_theme</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">circles</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span></span>
+<span>  center <span class="op">=</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">3</span>, <span class="fl">6</span><span class="op">)</span>, <span class="fl">0</span><span class="op">)</span>,</span>
+<span>  label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Fill"</span>, <span class="st">"Second"</span>, <span class="st">"Third"</span><span class="op">)</span>,</span>
+<span>  fill <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">theme</span><span class="op">@</span><span class="va">fill</span>, <span class="va">theme</span><span class="op">@</span><span class="va">second</span>, <span class="va">theme</span><span class="op">@</span><span class="va">third</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_size <span class="op">=</span> <span class="fl">16</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="va">circles</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/connect.html">connect</a></span><span class="op">(</span><span class="va">circles</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span>, <span class="va">circles</span><span class="op">[</span><span class="fl">2</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span>, resect <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span><span class="va">old</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div id="fig-theme" class="quarto-float quarto-figure quarto-figure-center" alt="On a dark blue page, three circles joined by light arrows. The first is a slightly lighter blue, the second teal, and the third gold, labeled Fill, Second, and Third.">
+<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-theme-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="styles_files/figure-html/fig-theme-1.png" alt="On a dark blue page, three circles joined by light arrows. The first is a slightly lighter blue, the second teal, and the third gold, labeled Fill, Second, and Third." width="576">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-theme-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 5: Three shapes with the fills of the theme <code>"slate"</code>
+</figcaption></figure>
+</div>
+</div>
+</div>
+<p>Shapes have the main fill unless you give them another. <code><a href="../reference/color_theme.html">color_theme()</a></code> is the theme in use, so <code>color_theme()@second</code> is its second fill. Path diagrams use the colors of a theme by themselves (see <a href="lavaan-diagrams.html#sec-colors">Path diagrams</a>).</p>
+<p>To make a theme of your own, change some colors of another: <code>options(ggdiagram.theme = color_theme("ocean", fill = "ivory"))</code>.</p>
+</section><section class="level2"><h3 id="listing-and-choosing-options">Listing and choosing options<a class="anchor" aria-label="anchor" href="#listing-and-choosing-options"></a>
+</h3>
 <p>Anything given in the code, such as <code>ggdiagram(font_family = "sans")</code>, is used instead. All the options are listed in <a href="../reference/ggdiagram_options.html"><code>ggdiagram_options</code></a>.</p>
 <p>To be asked about each option, run <code><a href="../reference/choose_options.html">choose_options()</a></code> in the console. It shows the effect of each change on a sample diagram, and gives the code to put in your script. <code><a href="../reference/diagram_settings.html">diagram_settings()</a></code> lists the options and shows which have been changed.</p>
-</section><script id="quarto-html-after-body" type="application/javascript">
+</section></section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
@@ -401,7 +431,8 @@ Figure 4: The default arrowhead (left) and one set with set_default_arrowhead()
       }
     }
   });
-  </script></main>
+  </script></main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside>
 </div>
 
 

@@ -28,19 +28,19 @@ to change them
 ``` r
 old <- options(ggdiagram.font_size = 14)
 diagram_settings()
-#> # A tibble: 21 × 4
+#> # A tibble: 22 × 4
 #>    option                   value       default     changed
 #>    <chr>                    <chr>       <chr>       <lgl>  
 #>  1 ggdiagram.font_family    "\"sans\""  "\"sans\""  FALSE  
 #>  2 ggdiagram.font_size      "14"        "11"        TRUE   
 #>  3 ggdiagram.short_label    "5"         "5"         FALSE  
-#>  4 ggdiagram.linewidth      "0.5"       "0.5"       FALSE  
-#>  5 ggdiagram.point_size     "1.5"       "1.5"       FALSE  
-#>  6 ggdiagram.ink            "\"black\"" "\"black\"" FALSE  
-#>  7 ggdiagram.paper          "NULL"      "NULL"      FALSE  
-#>  8 ggdiagram.fill           "NULL"      "NULL"      FALSE  
-#>  9 ggdiagram.gradient_space "\"oklab\"" "\"oklab\"" FALSE  
-#> 10 ggdiagram.arrowhead      "NULL"      "NULL"      FALSE  
-#> # ℹ 11 more rows
+#>  4 ggdiagram.theme          "NULL"      "NULL"      FALSE  
+#>  5 ggdiagram.linewidth      "0.5"       "0.5"       FALSE  
+#>  6 ggdiagram.point_size     "1.5"       "1.5"       FALSE  
+#>  7 ggdiagram.ink            "\"black\"" "\"black\"" FALSE  
+#>  8 ggdiagram.paper          "NULL"      "NULL"      FALSE  
+#>  9 ggdiagram.fill           "NULL"      "NULL"      FALSE  
+#> 10 ggdiagram.gradient_space "\"oklab\"" "\"oklab\"" FALSE  
+#> # ℹ 12 more rows
 options(old)
 ```

@@ -186,6 +186,8 @@ Functions for drawing and changing path diagrams of lavaan models
   Remove parts of a path diagram
 - [`show_variance()`](https://wjschne.github.io/ggdiagram/reference/show_variance.md)
   : Show how much of each variable's variance is explained
+- [`show_effects()`](https://wjschne.github.io/ggdiagram/reference/show_effects.md)
+  : List the indirect and other defined effects of a path diagram
 - [`ob_observed()`](https://wjschne.github.io/ggdiagram/reference/sem_nodes.md)
   [`ob_latent()`](https://wjschne.github.io/ggdiagram/reference/sem_nodes.md)
   [`ob_error()`](https://wjschne.github.io/ggdiagram/reference/sem_nodes.md)
@@ -216,6 +218,8 @@ marks on lines
 
 - [`class_color()`](https://wjschne.github.io/ggdiagram/reference/class_color.md)
   : color class
+- [`color_theme()`](https://wjschne.github.io/ggdiagram/reference/color_theme.md)
+  : Colors that go together in a diagram
 - [`latex_color()`](https://wjschne.github.io/ggdiagram/reference/latex_color.md)
   : Surround TeX expression with a color command
 - [`mean_color()`](https://wjschne.github.io/ggdiagram/reference/mean_color.md)

@@ -27,6 +27,7 @@ default (e.g., `options(ggdiagram.font_size = NULL)`).
 | `ggdiagram.font_family` | the font of [`ggdiagram()`](https://wjschne.github.io/ggdiagram/reference/ggdiagram.md) plots | `"sans"` |
 | `ggdiagram.font_size` | the font size of [`ggdiagram()`](https://wjschne.github.io/ggdiagram/reference/ggdiagram.md) plots, in points | `11` |
 | `ggdiagram.short_label` | the most characters of a label that is level on its segment or straight connector; longer ones slope beside it | `5` |
+| `ggdiagram.theme` | the colors that are not given or set by another option: `"temple"`, `"gray"`, `"ocean"`, `"warm"`, `"slate"`, or a [`color_theme()`](https://wjschne.github.io/ggdiagram/reference/color_theme.md) | `NULL` (no theme) |
 | `ggdiagram.linewidth` | the line width of [`ggdiagram()`](https://wjschne.github.io/ggdiagram/reference/ggdiagram.md) plots | `0.5` |
 | `ggdiagram.point_size` | the size of points in [`ggdiagram()`](https://wjschne.github.io/ggdiagram/reference/ggdiagram.md) plots | `1.5` |
 | `ggdiagram.ink` | the color of lines, outlines, and text that are not given one | `"black"` |
@@ -50,9 +51,10 @@ default (e.g., `options(ggdiagram.font_size = NULL)`).
 and
 [`ggdiagram()`](https://wjschne.github.io/ggdiagram/reference/ggdiagram.md)
 gives them to its theme, so layers from ggplot2 follow them too. For a
-dark slide, `options(ggdiagram.ink = "ivory", ggdiagram.paper = "navy")`
-is enough. The options for path diagrams do not change those of
-multilevel models, except for `decimals`.
+dark slide, `options(ggdiagram.theme = "slate")` is enough, or
+`options(ggdiagram.ink = "ivory", ggdiagram.paper = "navy")`. The
+options for path diagrams do not change those of multilevel models,
+except for `decimals`.
 
 ## See also
 

@@ -125,7 +125,8 @@ use <code><a href="restyle.html">restyle()</a></code>, <code><a href="omit.html"
 <span>  error_spacing <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  moderators <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  waves <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  groups <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"separate"</span>, <span class="st">"combined"</span><span class="op">)</span></span>
+<span>  groups <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"separate"</span>, <span class="st">"combined"</span><span class="op">)</span>,</span>
+<span>  color_by <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -324,6 +325,12 @@ the names of the variables in each wave. See the section Panel models.</p></dd>
 for a diagram of each group, in facets, or <code>"combined"</code> for one diagram
 with the estimates of every group. See the section Several groups.</p></dd>
 
+
+<dt id="arg-color-by">color_by<a class="anchor" aria-label="anchor" href="#arg-color-by"></a></dt>
+<dd><p>what colors stand for: <code>"construct"</code>, <code>"role"</code>,
+<code>"variable"</code>, or <code>"none"</code>. <code>NULL</code> (the default) is <code>"none"</code> unless there
+is a <code><a href="color_theme.html">color_theme()</a></code>. See the section Colors.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -378,7 +385,8 @@ larger <code>layer_sep</code> gives them more room. To put a label somewhere els
 <p>Intercepts (<code>~1</code>) are drawn as triangles labeled <code>1</code>, each with a path to
 its variable, beside the variable's variance (see <code>intercepts</code>).</p>
 <p>Lavaan models with several levels or composites (<code>&lt;~</code>) are not supported
-yet. Thresholds (<code>|</code>) and defined parameters (<code>:=</code>) are not drawn.</p>
+yet. Thresholds (<code>|</code>) are not drawn. Defined effects (<code>:=</code>), such as
+indirect effects, are in <code>@effects</code>, and <code><a href="show_effects.html">show_effects()</a></code> lists them.</p>
     </div>
     <div class="section level2">
     <h2 id="moderators">Moderators<a class="anchor" aria-label="anchor" href="#moderators"></a></h2>
@@ -458,6 +466,29 @@ Parameters held equal are equal only before they are standardized, so use
 <code>estimates = "est"</code> to show that they are.</p>
     </div>
     <div class="section level2">
+    <h2 id="colors">Colors<a class="anchor" aria-label="anchor" href="#colors"></a></h2>
+
+
+<p>With a <code><a href="color_theme.html">color_theme()</a></code> (e.g., <code>options(ggdiagram.theme = "ocean")</code>),
+colors show how the variables go together. <code>color_by</code> chooses how:</p><ul><li><p><code>"construct"</code>: each latent variable has a color, and so do its
+indicators, their variances, and the loadings between them. An indicator
+of several latent variables is neutral, but each of its loadings has the
+color of its latent variable. A general factor, and latent variables whose
+indicators are all latent, are neutral.</p></li>
+<li><p><code>"role"</code>: latent variables have a fill of their own. In models without
+them, variables that only predict have one, and so do variables that are
+only predicted. Those that do both have the main fill.</p></li>
+<li><p><code>"variable"</code>: each variable has a color, and so do its variance and the
+paths from it.</p></li>
+<li><p><code>"none"</code>: all variables have the main fill.</p></li>
+</ul><p>If <code>color_by</code> is not given, a model with two or more latent variables is
+colored by construct, if the theme has enough colors, and other models by
+role. Without a theme, giving <code>color_by</code> uses the colors of <code>"ocean"</code>, or
+<code>"slate"</code> on a dark page. Colors set in the functions that make the parts
+(e.g., <code>latent = redefault(ob_latent, fill = "gold")</code>) are kept, and
+<code><a href="restyle.html">restyle()</a></code> changes the others. Multilevel models have only the main fill.</p>
+    </div>
+    <div class="section level2">
     <h2 id="multilevel-models">Multilevel models<a class="anchor" aria-label="anchor" href="#multilevel-models"></a></h2>
 
 
@@ -495,7 +526,7 @@ for multilevel models. <em>Psychological Methods</em>, <em>12</em>(3), 283–297
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="residual_style.html">residual_style()</a></code> for the ways to draw residuals; <code><a href="restyle.html">restyle()</a></code>,
-<code><a href="omit.html">omit()</a></code>, <code><a href="align_labels.html">align_labels()</a></code>, <code><a href="show_variance.html">show_variance()</a></code>,
+<code><a href="omit.html">omit()</a></code>, <code><a href="align_labels.html">align_labels()</a></code>, <code><a href="show_variance.html">show_variance()</a></code>, <code><a href="show_effects.html">show_effects()</a></code>,
 <a href="place_path_diagram.html">place_path_diagram</a>, <code><a href="arrange_indicators.html">arrange_indicators()</a></code>, and <a href="path_selectors.html">path_selectors</a> to change a diagram;
 <code><a href="sem_nodes.html">ob_observed()</a></code>, <code><a href="sem_nodes.html">ob_latent()</a></code>, <code><a href="sem_nodes.html">ob_error()</a></code>, and <code><a href="ob_intercept.html">ob_intercept()</a></code> for
 the nodes; and <code><a href="get_depth.html">get_depth()</a></code></p></div>
@@ -579,9 +610,20 @@ model also has the type and role <code>"intercept"</code> and the role
 <code><a href="show_variance.html">show_variance()</a></code>; no rows without them</p></dd>
 
 
-<dt><code>@recipes,makers,outward,direction,error_text,error_sep,error_spacing,error_where,alignments,share_fill,corner_text,residual_covariances</code></dt>
+<dt><code>@effects</code></dt>
+<dd><p>A tibble of the effects the model defines (e.g.,
+<code>indirect := a*b</code>), described in <code><a href="show_effects.html">show_effects()</a></code>; no rows without them</p></dd>
+
+
+<dt><code>@effect_labels</code></dt>
+<dd><p>An <code><a href="ob_label.html">ob_label</a></code> of the list of effects, set by
+<code><a href="show_effects.html">show_effects()</a></code>, or <code>NULL</code></p></dd>
+
+
+<dt><code>@recipes,makers,outward,direction,error_text,error_sep,error_spacing,error_where,alignments,share_fill,corner_text,residual_covariances,effect_settings</code></dt>
 <dd><p>Internal: how each connector is made, where each error node goes, and
-settings from <code><a href="restyle.html">restyle()</a></code>, <code><a href="align_labels.html">align_labels()</a></code>, and <code><a href="show_variance.html">show_variance()</a></code></p></dd>
+settings from <code><a href="restyle.html">restyle()</a></code>, <code><a href="align_labels.html">align_labels()</a></code>, <code><a href="show_variance.html">show_variance()</a></code>,
+and <code><a href="show_effects.html">show_effects()</a></code></p></dd>
 
 
 </dl></div>

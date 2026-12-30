@@ -201,6 +201,22 @@
   and
   [`set_default_arrowhead_length()`](https://wjschne.github.io/ggdiagram/reference/arrowhead_length.md)
   now set the matching option.
+- Color themes set all the colors of a diagram at once:
+  `options(ggdiagram.theme = "ocean")`. The themes are `"temple"`,
+  `"gray"` (for printing), `"ocean"`, `"warm"`, and `"slate"` (for dark
+  slides), and the new
+  [`color_theme()`](https://wjschne.github.io/ggdiagram/reference/color_theme.md)
+  makes others from them. Colors that are given, in the code or with
+  another option, are used instead.
+  [`ob_graph()`](https://wjschne.github.io/ggdiagram/reference/ob_graph.md)
+  fills exposures and outcomes with the theme’s colors.
+- [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
+  has an argument `color_by`, for what colors stand for: `"construct"`
+  (each latent variable, its indicators, and its loadings have a color),
+  `"role"`, `"variable"`, or `"none"`. With a color theme, models with
+  two or more latent variables are colored by construct, and others by
+  role. Without a theme, diagrams are not colored unless `color_by` is
+  given.
 - New
   [`choose_options()`](https://wjschne.github.io/ggdiagram/reference/choose_options.md)
   asks about ggdiagram’s options one at a time, shows the effect of each
@@ -506,6 +522,13 @@
   variable, in the colors of those variables. The parts follow nodes
   that are moved, resized, or restyled later, and the numbers are in the
   diagram’s `@shares`.
+- New
+  [`show_effects()`](https://wjschne.github.io/ggdiagram/reference/show_effects.md)
+  lists the effects that a lavaan model defines (e.g.,
+  `indirect := a*b`) below its path diagram, with confidence intervals.
+  Each is named by the variables it goes through (e.g., x → m → y), and
+  total effects are recognized. The numbers are in the diagram’s
+  `@effects`.
 - [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
   also draws multilevel models fitted with
   [`lme4::lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html), in the style
@@ -581,6 +604,13 @@
 
 ### Bug fixes
 
+- [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
+  no longer takes a defined effect (e.g., `ind := a*b`) in model syntax
+  with standardized coefficients for a variable named `ind`.
+- The label of a line is no longer on a patch of color when it is under
+  a curve that joins filled shapes, such as a covariance. The curve has
+  the fill of the shapes, though it is not drawn, and the label’s box
+  took it for what was behind it.
 - In `ob_graph(route = "elbow")`, an arrow no longer runs along the edge
   of a node it joins when one node is under the edge of the other. It
   leaves by another side.

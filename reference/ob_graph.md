@@ -14,9 +14,10 @@ ob_graph(
   direction = c("right", "down", "left", "up"),
   route = c("direct", "elbow"),
   node = list(other = redefault(ob_ellipse, a = 1.4, b = 0.6), exposure =
-    redefault(ob_ellipse, a = 1.4, b = 0.6, fill = "#DEEFEC"), outcome =
-    redefault(ob_ellipse, a = 1.4, b = 0.6, fill = "#FFF2E8"), adjusted =
-    redefault(ob_rectangle, width = 2.8, height = 1.2)),
+    redefault(ob_ellipse, a = 1.4, b = 0.6, fill = theme_part("second") %||%
+    "#DEEFEC"), outcome = redefault(ob_ellipse, a = 1.4, b = 0.6, fill =
+    theme_part("third") %||% "#FFF2E8"), adjusted = redefault(ob_rectangle, width =
+    2.8, height = 1.2)),
   edge = redefault(connect, resect = diagram_option("resect"), color =
     diagram_option("ink")),
   node_label = redefault(ob_label, text_width = Inf, fill = NA),
@@ -68,8 +69,10 @@ ob_graph(
   `nodes` (the first is used if there is no `type`). Use
   [`redefault()`](https://wjschne.github.io/ggdiagram/reference/redefault.md)
   to set sizes and styles. The default makes ellipses, and has types for
-  the roles in causal diagrams: `"exposure"` and `"outcome"` are filled,
-  and `"adjusted"` is a rectangle.
+  the roles in causal diagrams: `"exposure"` and `"outcome"` are filled
+  (with the `second` and `third` fills of the
+  [`color_theme()`](https://wjschne.github.io/ggdiagram/reference/color_theme.md),
+  if there is one), and `"adjusted"` is a rectangle.
 
 - edge:
 

@@ -123,5 +123,5 @@ s2 <- ob_segment(ob_point(0, 0), ob_point(4, 3))
 ggdiagram(font_size = 14) +
   s1 +
   s2 +
-  ob_angle_mark(s1, s2, label = "\u03b8")
+  ob_angle_mark(s1, s2, label = "A")
 ```
