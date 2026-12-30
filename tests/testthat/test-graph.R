@@ -246,6 +246,45 @@ test_that("a loop goes around the outside of a flowchart", {
   expect_gt(max(abs(p@y)), max(abs(turned@layout$y) + turned@layout$height / 2))
 })
 
+test_that("elbow arrows do not run along the edge of a node they join", {
+  # a node 2 wide and 1 high at 0, and one below it
+  boxes <- data.frame(box_x = c(0, 1), box_y = c(0, -3), width = 2, height = 1, full_x = 1, full_y = 1)
+  hv <- \(x) rbind(c(0, 0), c(x, 0), c(x, -3))
+  expect_true(graph_hugs(hv(1), boxes, 0.2))
+  expect_true(graph_hugs(hv(1.15), boxes, 0.2))
+  expect_false(graph_hugs(hv(1.25), boxes, 0.2))
+  # a diamond slopes away from the line
+  diamond <- graph_boxes(ob_ellipse(ob_point(0, 0), a = 1, b = 0.5, m1 = 1, id = "d"))
+  expect_equal(c(diamond$full_x, diamond$full_y), c(0.7, 0.7))
+  expect_false(graph_hugs(hv(1), diamond, 0.2))
+  oval <- graph_boxes(ob_ellipse(ob_point(0, 0), a = 1, b = 0.5, id = "o"))
+  expect_true(graph_hugs(hv(1), oval, 0.2))
+  triangle <- graph_boxes(ob_ngon(ob_point(0, 0), n = 3, radius = 1, angle = 90, id = "t"))
+  expect_lt(triangle$full_x, 0.8)
+  # farther inside, the arrow is straight and leaves from the bottom
+  expect_false(graph_hugs(hv(0.8), boxes, 0.2))
+  # through the middle of both, and along the edge of the second
+  boxes$box_x <- 3
+  boxes$box_x[1] <- 0
+  expect_false(graph_hugs(rbind(c(0, 0), c(3, 0), c(3, -3)), boxes, 0.2))
+  expect_true(graph_hugs(rbind(c(0, 0), c(2, 0), c(2, -3), c(3, -3)), boxes, 0.2))
+
+  # under the edge, the arrow leaves from the bottom and turns
+  start_of <- \(x) {
+    g <- ob_graph(
+      data.frame(from = "a", to = c("b", "c")),
+      nodes = data.frame(id = c("a", "b", "c"), x = c(0, x, -4), y = c(0, -3, -3)),
+      direction = "down",
+      route = "elbow",
+      node = redefault(ob_rectangle, width = 2, height = 1)
+    )
+    unname(g@edges["a -> b"]@p[[1]]@xy[1, ])
+  }
+  expect_equal(start_of(1.05), c(0, -0.5))
+  expect_equal(start_of(0.8), c(0.8, -0.5))
+  expect_equal(start_of(3), c(1, 0))
+})
+
 test_that("columns of the tables set labels, types, and styles", {
   skip_on_cran()
   x <- ob_graph(

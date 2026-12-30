@@ -394,6 +394,41 @@ graph_part_heads <- function(boxes, from, to, routes, ways, two_way, margin) {
   list(routes = routes, ways = ways)
 }
 
+#' Does an elbow route run along the edge of a node it joins?
+#'
+#' Its first and last legs start at the middle of a node, and are left out.
+#' @param v the corners of the route, a two-column matrix
+#' @param boxes the boxes of the two nodes
+#'
+#' A line beside a shape that slopes away from it (e.g., one down from the
+#' side of a diamond) does not run along its edge.
+#' @param margin how near an edge is along it
+#' @returns `TRUE` or `FALSE`
+#' @keywords internal
+#' @noRd
+graph_hugs <- function(v, boxes, margin) {
+  center <- cbind(boxes$box_x, boxes$box_y)
+  half <- cbind(boxes$width, boxes$height) / 2
+  slope <- half * (1 - cbind(boxes$full_x, boxes$full_y))
+  for (k in seq_len(nrow(v) - 1)) {
+    # the direction the leg runs in, and the one across it
+    along <- if (abs(v[k, 1] - v[k + 1, 1]) > abs(v[k, 2] - v[k + 1, 2])) 1 else 2
+    across <- 3 - along
+    for (b in seq_len(nrow(boxes))) {
+      off <- abs(v[k, across] - center[b, across])
+      # a line farther inside leaves by the next side, and is straight
+      outside <- off - half[b, across]
+      ends <- range(v[k + 0:1, along])
+      beside <- min(ends[2], center[b, along] + half[b, along]) -
+        max(ends[1], center[b, along] - half[b, along])
+      if (off > 1e-6 && outside > -margin / 4 && outside < margin && slope[b, across] < margin && beside > 1e-6) {
+        return(TRUE)
+      }
+    }
+  }
+  FALSE
+}
+
 #' How arrows with one head run
 #' @returns a list: `routes`, as in `graph_routes()`, and `ways`, a matrix of
 #'   points along each arrow
@@ -439,8 +474,8 @@ graph_one_headed <- function(
   flip <- if (rows) 1:2 else 2:1
   if (!rows) {
     xy <- xy[, flip, drop = FALSE]
-    boxes[c("box_x", "box_y", "width", "height")] <-
-      boxes[c("box_y", "box_x", "height", "width")]
+    boxes[c("box_x", "box_y", "width", "height", "full_x", "full_y")] <-
+      boxes[c("box_y", "box_x", "height", "width", "full_y", "full_x")]
   }
   name <- if (rows) identity else c(vhv = "hvh", hv = "vh", vh = "hv", hvh = "vhv")
   sides <- c(
@@ -511,6 +546,11 @@ graph_one_headed <- function(
       tried <- tried["vhv"]
     } else if (abs(a[2] - b[2]) < 0.005) {
       tried <- tried["hvh"]
+    }
+    # not along the edge of a node the arrow joins, if there is another way
+    clear <- Filter(\(v) !graph_hugs(v, boxes[c(i[e], j[e]), ], margin), tried)
+    if (length(clear) > 0) {
+      tried <- clear
     }
     if (any(in_trunk)) {
       tried <- Filter(\(v) open_sides(v, e), tried)

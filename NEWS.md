@@ -68,6 +68,7 @@
 
 ## Bug fixes
 
+* In `ob_graph(route = "elbow")`, an arrow no longer runs along the edge of a node it joins when one node is under the edge of the other. It leaves by another side.
 * Paths and other lines combined with `bind()` can be drawn when only some of them have a `resect_head` or `resect_fins` of their own. Before, this was an error.
 * Arrows with corners (e.g., `connect(route = "vhv")`) are drawn well if their last leg is shorter than their arrowhead: the head is made small enough to stay on that leg. Before, the head was turned toward the leg before it, which thinned to nothing. Fins are fitted to the first leg in the same way. A rounded corner (`vertex_radius`) that leaves the head too little room is drawn tighter before the head is made smaller. `options(ggdiagram.shrink_arrowheads = FALSE)` turns this off, as for other short arrows.
 * In `ob_path_diagram()`, growth factors are in order of the power of time (intercept, slope, acceleration), and waves are in order. Before, their places depended on the sizes of the loadings, so the acceleration could be between the intercept and slope, and waves could be out of order.

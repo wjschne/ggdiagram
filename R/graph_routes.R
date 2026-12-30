@@ -2,8 +2,11 @@
 
 #' The centers of nodes, and the boxes around them
 #' @param nodes a shape or an `ob_shape_list`
-#' @returns a tibble: `id`, `x` and `y` (center), `width`, `height`, and
-#'   `box_x` and `box_y` (center of the box)
+#' @returns a tibble: `id`, `x` and `y` (center), `width`, `height`,
+#'   `box_x` and `box_y` (center of the box), and `full_x` and `full_y`: how
+#'   much of its width a shape still has at 0.3 of the way from its middle to
+#'   its top, and of its height as far to the side (1 for a rectangle, 0.7 for
+#'   a diamond)
 #' @keywords internal
 #' @noRd
 graph_boxes <- function(nodes) {
@@ -18,6 +21,11 @@ graph_boxes <- function(nodes) {
       list(o@width, o@height)
     }
     if (!is.null(size)) {
+      full <- list(1, 1)
+      if (!S7::S7_inherits(o, ob_rectangle)) {
+        m <- if (S7::S7_inherits(o, ob_ellipse)) list(o@m1, o@m2) else list(2, 2)
+        full <- list((1 - 0.3^m[[2]])^(1 / m[[1]]), (1 - 0.3^m[[1]])^(1 / m[[2]]))
+      }
       return(tibble::tibble(
         id = o@id,
         x = o@center@x,
@@ -25,11 +33,28 @@ graph_boxes <- function(nodes) {
         width = size[[1]],
         height = size[[2]],
         box_x = .data$x,
-        box_y = .data$y
+        box_y = .data$y,
+        full_x = full[[1]],
+        full_y = full[[2]]
       ))
     }
     purrr::map(if (o@length == 1) list(o) else unbind(o), \(o) {
       b <- o@bounding_box
+      # the farthest point inside, on either side
+      full <- \(dx, dy) {
+        k <- seq(0.5, 1, by = 0.02)
+        in_shape <- \(s, t) {
+          p <- b@center + ob_point(
+            s * (if (dx) k else 0.3) * b@width / 2,
+            t * (if (dy) k else 0.3) * b@height / 2
+          )
+          max(0, k[inside(p, o) >= 0])
+        }
+        tryCatch(
+          max(in_shape(1, 1), in_shape(1, -1), in_shape(-1, 1), in_shape(-1, -1)),
+          error = \(e) 1
+        )
+      }
       tibble::tibble(
         id = o@id,
         x = o@center@x,
@@ -37,7 +62,9 @@ graph_boxes <- function(nodes) {
         width = b@width,
         height = b@height,
         box_x = b@center@x,
-        box_y = b@center@y
+        box_y = b@center@y,
+        full_x = full(TRUE, FALSE),
+        full_y = full(FALSE, TRUE)
       )
     }) |>
       purrr::list_rbind()
