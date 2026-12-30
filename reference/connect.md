@@ -366,16 +366,19 @@ If `color` and `gradient` are not specified, the connector is drawn with
 a color gradient from the color of the `from` object to the color of the
 `to` object. The color of an object is that of its outline: its `color`,
 or black if `color` is not set. If it has no outline (e.g.,
-`color = NA`), it is its `fill`, or black if it has no fill either. The
-color of a label is the line around its box (`label.color`), or black:
-its `color` is its text, and its `fill` a background. If the two colors
-are identical, no gradient is used and the connector has that color. The
-text of a label has the connector's color (that of the gradient at the
-label's `position`), unless the label has a `color` of its own. If that
-color would be hard to read on the label's box (or, with no box, on the
-shape or page behind it), the text is a darker or lighter version of it.
-The box of a label has the color of what is behind it, a filled shape or
-the background of the plot's theme, unless the label has a `fill` of its
+`color = NA`), it is its `fill`, or black if it has no fill either. A
+fill that is too pale for a line is made darker, with the same hue,
+until its contrast with the page is 4.5 to 1. (The page is white unless
+`options(ggdiagram.paper = )` says otherwise.) The color of a label is
+the line around its box (`label.color`), or black: its `color` is its
+text, and its `fill` a background. If the two colors are identical, no
+gradient is used and the connector has that color. The text of a label
+has the connector's color (that of the gradient at the label's
+`position`), unless the label has a `color` of its own. If that color
+would be hard to read on the label's box (or, with no box, on the shape
+or page behind it), the text is a darker or lighter version of it. The
+box of a label has the color of what is behind it, a filled shape or the
+background of the plot's theme, unless the label has a `fill` of its
 own.
 
 A connector from or to an

@@ -42,6 +42,12 @@
   [`ob_variance()`](https://wjschne.github.io/ggdiagram/reference/ob_variance.md)
   now does the same: on regular polygons, stars, and intercepts given
   only a `fill`, it has the color of the fill, not black.
+- Connectors, covariances, and variances of shapes with no outline
+  (e.g., `color = NA`) take a darker shade of the `fill` if it is too
+  pale for a line, with a contrast of at least 4.5 to 1 with the page.
+  Before, they had the color of the fill as it is, so arrows between
+  pale boxes could hardly be seen. For the old color, give it (e.g.,
+  `connect(a, b, color = a@fill)`).
 - All the variances of an
   [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
   have the same size and shape. Before, the size of each depended on its

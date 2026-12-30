@@ -439,8 +439,9 @@ to 9, Week 10, and Week
 
 Figure 8: The procedure of a study with two conditions
 
-The arrows have a color of their own because arrows otherwise take the
-colors of the shapes they join, and these are too pale for lines.
+The arrows are gray because the colors of the boxes tell shared steps
+from the conditions, and arrows would otherwise take on darker shades of
+them.
 
 To draw attention to random assignment instead, make all of the boxes
 the same size, and let the arrows share a line that splits and joins
