@@ -153,6 +153,16 @@ graph_node_setter <- function(self, value) {
 #' @param positions for a graph from dagitty or ggdag: `"auto"` places the
 #'   nodes automatically, and `"dag"` uses the positions in the graph,
 #'   stretched so that nodes are at least `node_sep` apart
+#' @param trunk do arrows with `route = "elbow"` share lines? With `TRUE`, the
+#'   arrows from a node to several in the next layer are one line that
+#'   branches, and arrows from several nodes merge into one arrowhead where
+#'   they are the only arrows of those nodes. If the trunks of several nodes
+#'   reach the same node, it has an arrowhead for each. Arrows that skip a
+#'   layer or run backward have lines of their own. The crossbars are halfway
+#'   between layers (a third of the way where branches have labels, which are
+#'   also given more room), or where a number between 0 and 1 puts them: 0.25
+#'   is close to the layer where the arrows start. See [connect()] for trunks
+#'   between shapes that are placed by hand.
 #' @returns An `ob_graph` object
 #' @prop nodes The nodes, with their names as `id`: one object (e.g., an
 #'   [`ob_ellipse`]) if they are all of one class, otherwise an
@@ -239,7 +249,8 @@ ob_graph <- S7::new_class(
     node_sep = 0.75,
     layer_sep = 1.5,
     margin = 0.2,
-    positions = c("auto", "dag")
+    positions = c("auto", "dag"),
+    trunk = FALSE
   ) {
     call <- rlang::current_env()
     direction <- rlang::arg_match(
@@ -248,6 +259,7 @@ ob_graph <- S7::new_class(
       error_call = call
     )
     route <- rlang::arg_match(route, c("direct", "elbow"), error_call = call)
+    check_graph_trunk(trunk, route, call = call)
     for (arg in c("node_sep", "layer_sep", "margin")) {
       v <- get(arg)
       if (!(is.numeric(v) && length(v) == 1 && is.finite(v) && v >= 0)) {
@@ -282,8 +294,11 @@ ob_graph <- S7::new_class(
     sizes <- graph_boxes(graph_make_nodes(nodes, node, node_label, call = call))
     lay <- graph_layout(
       edges, sizes, direction, node_sep, layer_sep,
-      loop_reach = graph_loop_reach(route)
+      loop_reach = graph_loop_reach(route),
+      label_room = has_trunk(trunk)
     )
+    # does each arrow run from one layer to the next?
+    next_layer <- lay$rank[match(edges$to, lay$id)] - lay$rank[match(edges$from, lay$id)] == 1
     back <- attr(lay, "back")
     attr(lay, "back") <- NULL
     if (positions == "dag") {
@@ -310,6 +325,7 @@ ob_graph <- S7::new_class(
         label = edges$label[e],
         heads = edges$heads[e],
         back = back[e],
+        next_layer = next_layer[e],
         route = NULL,
         position = 0.5,
         settings = Filter(\(v) !(is.atomic(v) && all(is.na(v))), s),
@@ -327,7 +343,8 @@ ob_graph <- S7::new_class(
         edge = edge,
         direction = direction,
         route = route,
-        margin = margin
+        margin = margin,
+        trunk = trunk
       )
     )
     graph_redraw(x, edges = names(recipes), call = call)

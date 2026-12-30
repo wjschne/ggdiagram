@@ -110,8 +110,11 @@ graph_inside <- function(p, boxes, margin = 0) {
 #' @param where a list: the direction (in degrees) chosen for each arrow from
 #'   a node to itself, or `NULL`
 #' @param label the text of each arrow
+#' @param trunk the argument of ob_graph()
+#' @param shares which arrows may share trunks
 #' @returns a list with one route for each arrow: a list with `arc_bend` or
-#'   `route`, arguments of `connect()`; or `corners`, a matrix; or `loop`,
+#'   `route`, arguments of `connect()`; or `corners`, a matrix; or `trunk`,
+#'   from graph_trunks(); or `loop`,
 #'   the direction and the shift of an arrow from a node to itself; or empty,
 #'   for a straight arrow
 #' @keywords internal
@@ -126,12 +129,15 @@ graph_routes <- function(
   margin,
   both = rep(FALSE, length(from)),
   where = vector("list", length(from)),
-  label = rep(NA_character_, length(from))
+  label = rep(NA_character_, length(from)),
+  trunk = FALSE,
+  shares = rep(FALSE, length(from))
 ) {
   own <- from == to
   one <- which(!both & !own)
   found <- graph_one_headed(
-    boxes, from[one], to[one], back[one], route, direction, margin
+    boxes, from[one], to[one], back[one], route, direction, margin,
+    trunk = trunk, shares = shares[one], labeled = !is.na(label[one])
   )
   routes <- rep(list(list()), length(from))
   routes[one] <- found$routes
@@ -191,16 +197,21 @@ graph_between <- function(p, boxes) {
 #' @param ways points along each arrow, or `NULL` where they are not known
 #' @param label the text of each arrow
 #' @param fixed position set for each label, or `NA`
+#' @param legs the part of each arrow that its label is on, or `NULL` where it
+#'   is not in a trunk
 #' @returns positions, from 0 to 1; loops, whose labels lie beyond them, and
 #'   arrows with no text have 0.5
 #' @keywords internal
 #' @noRd
-graph_label_positions <- function(boxes, from, to, ways, label, fixed) {
+graph_label_positions <- function(boxes, from, to, ways, label, fixed, legs = vector("list", length(from))) {
   n <- length(from)
   position <- ifelse(is.na(fixed), 0.5, fixed)
   size <- graph_label_size(label)
   own <- from == to
   lines <- lapply(seq_len(n), \(e) {
+    if (!is.null(legs[[e]])) {
+      return(legs[[e]])
+    }
     if (own[e] || is.null(ways[[e]])) {
       return(ways[[e]])
     }
@@ -227,5 +238,18 @@ graph_label_positions <- function(boxes, from, to, ways, label, fixed) {
     }
   }
 
-  slide_labels(lines, size, boxes, position, movable, center)
+  # labels keep clear of all of a trunk, not only the legs with labels
+  whole <- ways[!vapply(legs, is.null, logical(1))]
+  if (length(whole) == 0) {
+    return(slide_labels(lines, size, boxes, position, movable, center))
+  }
+  none <- matrix(0, length(whole), 2)
+  slide_labels(
+    c(lines, whole),
+    rbind(size, none),
+    boxes,
+    c(position, none[, 1]),
+    movable,
+    rbind(center, none + NA_real_)
+  )[seq_len(n)]
 }

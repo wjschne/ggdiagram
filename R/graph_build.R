@@ -207,7 +207,11 @@ graph_redraw <- function(
     margin = s$margin,
     both = vapply(x@recipes, \(r) r$heads == 2, logical(1)),
     where = lapply(unname(x@recipes), graph_loop_where, call = call),
-    label = vapply(x@recipes, \(r) as.character(r$label), character(1), USE.NAMES = FALSE)
+    label = vapply(x@recipes, \(r) as.character(r$label), character(1), USE.NAMES = FALSE),
+    trunk = s$trunk,
+    shares = vapply(x@recipes, \(r) {
+      isTRUE(r$next_layer) && !any(graph_way_settings %in% names(r$settings))
+    }, logical(1), USE.NAMES = FALSE)
   )
   ways <- attr(routes, "ways")
   # the ways of arrows with settings of their own
@@ -228,11 +232,13 @@ graph_redraw <- function(
     unname(to),
     ways,
     vapply(x@recipes, \(r) as.character(r$label), character(1)),
-    vapply(x@recipes, \(r) {
+    vapply(names(x@recipes), \(e) {
       # a label placed by hand stays
-      p <- r$label_settings$position
+      r <- x@recipes[[e]]
+      p <- r$label_settings$position %||% graph_leg_middle(routes[[match(e, names(x@recipes))]])
       if (is.numeric(p) && length(p) == 1) p else NA_real_
-    }, numeric(1))
+    }, numeric(1)),
+    legs = lapply(unname(routes), \(r) r$trunk$leg)
   )
   shifted <- vapply(x@recipes, \(r) r$position %||% 0.5, numeric(1)) != positions
   rerouted <- shifted | !mapply(
@@ -391,14 +397,40 @@ graph_make_loop <- function(r, id, node, args, edge, square) {
 #' @keywords internal
 #' @noRd
 graph_round_corners <- function(p, args, edge) {
+  radius <- graph_corner_radius(args, edge)
+  if (length(radius) > 0) {
+    p <- round_route_corners(list(p), radius)[[1]]
+  }
+  p
+}
+
+#' The `vertex_radius` of an arrow, or `numeric(0)`
+#' @keywords internal
+#' @noRd
+graph_corner_radius <- function(args, edge) {
   radius <- args$vertex_radius %||% tryCatch(
     eval(formals(edge)$vertex_radius, envir = environment(edge)),
     error = \(e) numeric(0)
   )
-  if (is.numeric(radius) && length(radius) == 1) {
-    p <- round_route_corners(list(p), radius)[[1]]
+  if (is.numeric(radius) && length(radius) == 1) radius else numeric(0)
+}
+
+#' Where along its own leg the label of an arrow in a trunk goes
+#'
+#' An arrowhead takes some of a branch, so the middle of the rest is before
+#' its middle, as in connect_trunk().
+#' @param route from graph_routes()
+#' @returns a number, or `NA` for an arrow in no trunk
+#' @keywords internal
+#' @noRd
+graph_leg_middle <- function(route) {
+  if (is.null(route$trunk)) {
+    NA_real_
+  } else if (route$trunk$branch) {
+    0.4
+  } else {
+    0.5
   }
-  p
 }
 
 #' Settings that give an arrow a way of its own
@@ -444,6 +476,9 @@ graph_make_edge <- function(r, id, from, to, edge, call = rlang::caller_env(), s
   own <- any(graph_way_settings %in% names(r$settings))
   if (own) {
     return(finish_graph_edge(rlang::exec(edge, !!!args), r, call))
+  }
+  if (!is.null(r$route$trunk)) {
+    return(graph_make_trunk(r, id, from, to, args, edge, call))
   }
   corners <- r$route$corners
   if (is.null(corners)) {

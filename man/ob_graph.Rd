@@ -19,7 +19,8 @@ ob_graph(
   node_sep = 0.75,
   layer_sep = 1.5,
   margin = 0.2,
-  positions = c("auto", "dag")
+  positions = c("auto", "dag"),
+  trunk = FALSE
 )
 }
 \arguments{
@@ -72,6 +73,17 @@ node, where there is room.}
 \item{positions}{for a graph from dagitty or ggdag: \code{"auto"} places the
 nodes automatically, and \code{"dag"} uses the positions in the graph,
 stretched so that nodes are at least \code{node_sep} apart}
+
+\item{trunk}{do arrows with \code{route = "elbow"} share lines? With \code{TRUE}, the
+arrows from a node to several in the next layer are one line that
+branches, and arrows from several nodes merge into one arrowhead where
+they are the only arrows of those nodes. If the trunks of several nodes
+reach the same node, it has an arrowhead for each. Arrows that skip a
+layer or run backward have lines of their own. The crossbars are halfway
+between layers (a third of the way where branches have labels, which are
+also given more room), or where a number between 0 and 1 puts them: 0.25
+is close to the layer where the arrows start. See \code{\link[=connect]{connect()}} for trunks
+between shapes that are placed by hand.}
 }
 \value{
 An \code{ob_graph} object

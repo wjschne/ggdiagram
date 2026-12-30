@@ -132,11 +132,13 @@ graph_order <- function(all, rank, links, sweeps = 12) {
 #' @param edges data frame with `from`, `to`, and `heads`
 #' @param sizes data frame with `id`, `width`, and `height`
 #' @param loop_reach how far loops reach, in units of `graph_loop_depth()`
+#' @param label_room do labels of arrows from a layer to the next need more
+#'   room between the two?
 #' @returns a data frame with `id`, `rank`, `order`, `x`, and `y`, with the
 #'   attribute `back`: which arrows run backward
 #' @keywords internal
 #' @noRd
-graph_layout <- function(edges, sizes, direction, node_sep, layer_sep, loop_reach = 1.25) {
+graph_layout <- function(edges, sizes, direction, node_sep, layer_sep, loop_reach = 1.25, label_room = FALSE) {
   ids <- sizes$id
   rows <- direction %in% c("down", "up")
   along <- stats::setNames(if (rows) sizes$width else sizes$height, ids)
@@ -239,7 +241,16 @@ graph_layout <- function(edges, sizes, direction, node_sep, layer_sep, loop_reac
   u <- round(u[ids] - mean(range(u[ids])), 3)
 
   depth <- vapply(split(across[ids], rank[ids]), max, numeric(1))
-  v <- cumsum(c(0, (depth[-1] + depth[-length(depth)]) / 2 + layer_sep))
+  sep <- rep(layer_sep, length(depth) - 1L)
+  if (label_room && length(sep) > 0) {
+    here <- match(rank[edges$from], as.integer(names(depth)))
+    there <- match(rank[edges$to], as.integer(names(depth)))
+    extent <- graph_label_size(edges$label %||% rep(NA_character_, nrow(edges)))[, if (rows) 2 else 1]
+    for (e in which(there - here == 1L)) {
+      sep[here[e]] <- max(sep[here[e]], layer_sep + 1.5 * extent[e])
+    }
+  }
+  v <- cumsum(c(0, (depth[-1] + depth[-length(depth)]) / 2 + sep))
   rank <- match(rank[ids], as.integer(names(depth)))
   v <- unname(v)[rank]
   xy <- switch(

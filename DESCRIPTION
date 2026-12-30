@@ -148,6 +148,7 @@ Collate:
     'graph_dag.R'
     'graph_routes.R'
     'graph_self_loops.R'
+    'graph_trunks.R'
     'graph.R'
     'graph_build.R'
     'graph_restyle.R'

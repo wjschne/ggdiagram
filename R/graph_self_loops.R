@@ -399,7 +399,10 @@ graph_part_heads <- function(boxes, from, to, routes, ways, two_way, margin) {
 #'   points along each arrow
 #' @keywords internal
 #' @noRd
-graph_one_headed <- function(boxes, from, to, back, route, direction, margin) {
+graph_one_headed <- function(
+  boxes, from, to, back, route, direction, margin,
+  trunk = FALSE, shares = FALSE, labeled = FALSE
+) {
   i <- match(from, boxes$id)
   j <- match(to, boxes$id)
   two_way <- paste(from, to, sep = "\r") %in% paste(to, from, sep = "\r")
@@ -461,7 +464,33 @@ graph_one_headed <- function(boxes, from, to, back, route, direction, margin) {
     }
     FALSE
   }
-  for (e in order(back)) {
+  # trunks first; the other arrows of their nodes use other sides
+  in_trunk <- rep(FALSE, length(from))
+  used <- vector("list", nrow(boxes))
+  if (has_trunk(trunk)) {
+    way <- if (direction %in% c("up", "right")) 1 else -1
+    plan <- graph_trunks(
+      boxes, i, j, rep_len(shares, length(from)) & !back, way, trunk, margin,
+      rep_len(labeled, length(from))
+    )
+    in_trunk <- !vapply(plan, is.null, logical(1))
+    for (e in which(in_trunk)) {
+      t <- plan[[e]]
+      used[[i[e]]] <- c(used[[i[e]]], way)
+      used[[j[e]]] <- c(used[[j[e]]], -way)
+      taken <- c(taken, list(list(i = 0, j = 0, p = graph_legs(t$full))))
+      ways[[e]] <- graph_legs(unname(t$full[, flip]))
+      t$xy <- unname(t$xy[, flip])
+      t$leg <- unname(t$leg[, flip])
+      routes[[e]] <- list(trunk = c(t[names(t) != "full"], list(down = rows)))
+    }
+  }
+  open_sides <- \(v, e) {
+    p <- graph_legs(v)
+    !(graph_side(p, boxes[i[e], ]) %in% used[[i[e]]]) &&
+      !(graph_side(p[rev(seq_len(nrow(p))), ], boxes[j[e], ]) %in% used[[j[e]]])
+  }
+  for (e in setdiff(order(back), which(in_trunk))) {
     a <- xy[i[e], ]
     b <- xy[j[e], ]
     others <- boxes[-c(i[e], j[e]), ]
@@ -482,6 +511,9 @@ graph_one_headed <- function(boxes, from, to, back, route, direction, margin) {
       tried <- tried["vhv"]
     } else if (abs(a[2] - b[2]) < 0.005) {
       tried <- tried["hvh"]
+    }
+    if (any(in_trunk)) {
+      tried <- Filter(\(v) open_sides(v, e), tried)
     }
     # around the outside: the nearer side first, and farther out where
     # another arrow is

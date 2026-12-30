@@ -804,6 +804,11 @@ make_geom_helper <- function(d = NULL, aesthetics, user_overrides, ...) {
       x
     })
 
+    # where only some of the objects have one, the others use `resect`
+    not_mapped <- not_mapped[
+      !(names(not_mapped) %in% c("resect", "resect_fins", "resect_head") & is.na(not_mapped))
+    ]
+
     # get mappable names
     data_names <- colnames(data)
 

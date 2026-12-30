@@ -435,6 +435,12 @@ keeps the arrows as recipes so they can be redrawn after a move
 `omit()`, which are defined with `ob_path_diagram`, hand an `ob_graph` to
 `graph_restyle()` and `graph_omit()`.
 
+With `trunk`, `graph_trunks()` (`graph_trunks.R`) plans the arrows between
+neighboring layers before the others find their ways: which ones branch or
+merge, where each trunk meets its nodes (`graph_ports()`), and which crossbars
+come first (`graph_crossbars()`). The lines are from `trunk_lines()`, as in
+`connect()`. The other arrows of those nodes use the sides that are free.
+
 ## Draw-time work
 
 These all follow one pattern: store a value in the object, and let a grid
