@@ -156,10 +156,15 @@ arc_props <- list(
       )
     }),
     circle = S7::new_property(getter = \(self) {
+      # the arc's label moves from the arc to the center of the circle
+      label <- self@label
+      if (S7::S7_inherits(label, ob_label)) {
+        label@center <- self@center
+      }
       ob_circle(
         center = self@center,
         radius = self@radius,
-        label = self@label,
+        label = label,
         style = self@style
       )
     }),

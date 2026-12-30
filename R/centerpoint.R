@@ -690,6 +690,33 @@ place_text_label <- function(self, value) {
   }
 }
 
+#' Warn that a label's own center is not used
+#'
+#' A label at (0, 0) is one made with no `center`. A label already at the
+#' center of its shape is where it belongs.
+#' @param own The label's center.
+#' @param center The shape's center.
+#' @keywords internal
+#' @noRd
+check_label_center <- function(own, center) {
+  if (all(own@x == 0 & own@y == 0)) {
+    return(invisible())
+  }
+  d <- suppressWarnings(c(own@x - center@x, own@y - center@y))
+  size <- max(1, abs(c(own@x, own@y)), na.rm = TRUE)
+  if (all(abs(d) < 1e-8 * size, na.rm = TRUE)) {
+    return(invisible())
+  }
+  cli::cli_warn(
+    c(
+      "A shape's label goes at the center of the shape, so the label's own {.arg center} was not used.",
+      i = "To put the text elsewhere in the shape, use {.arg valign}, {.arg halign} (with {.code text_width = Inf}), {.arg nudge_x}, or {.arg nudge_y} of {.fn ob_label}.",
+      i = "To put it outside the shape, add the {.fn ob_label} to the diagram by itself."
+    ),
+    class = "ggdiagram_label_center"
+  )
+}
+
 #' Make the label of a shape with a center
 #'
 #' Used by the constructors of shapes with a center to put a label (a
@@ -698,6 +725,7 @@ place_text_label <- function(self, value) {
 #' @noRd
 centerpoint_label <- function(label, center, d, shape_name = "shape", ...) {
   if (S7::S7_inherits(label, ob_label)) {
+    check_label_center(label@center, center)
     label@center <- center
   }
 

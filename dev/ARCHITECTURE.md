@@ -259,7 +259,10 @@ It is also the label of other shapes. Things to know:
 
 - **Where it lives.** A shape's `@label` holds an `ob_label` (or
   `character(0)`). The constructor makes it from a string with
-  `centerpoint_label()`; `place_text_label()` does the same when `@label` is
+  `centerpoint_label()`, which puts an `ob_label` at the shape's center and
+  warns if it has another (`check_label_center()`), so code that gives a new
+  shape the label of an old one centers the label first (as `@circle` of an
+  arc does); `place_text_label()` does the same when `@label` is
   set later (`centerpoint.R`). Text goes through `label_markdown()` before it
   reaches ggtext (CODE-2a).
 - **Placement is fixed when the shape is made.** A segment's, arc's, or

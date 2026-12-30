@@ -48,7 +48,9 @@ ob_label(
 \arguments{
 \item{label}{text label}
 
-\item{center}{\link{ob_point} indicating the center of the label}
+\item{center}{\link{ob_point} indicating the center of the label. The label of a
+shape with a center (e.g., the \code{label} of \code{\link[=ob_rectangle]{ob_rectangle()}}) goes at the
+center of the shape, with a warning if it has another \code{center} of its own.}
 
 \item{angle}{angle of text}
 

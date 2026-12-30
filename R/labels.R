@@ -238,7 +238,9 @@ lb_props <- list(
 #' ob_label class
 #'
 #' @param label text label
-#' @param center [ob_point] indicating the center of the label
+#' @param center [ob_point] indicating the center of the label. The label of a
+#'   shape with a center (e.g., the `label` of [ob_rectangle()]) goes at the
+#'   center of the shape, with a warning if it has another `center` of its own.
 #' @param style a style list
 #' @param plot_point plot center [ob_point] (default = FALSE)
 #' @param spacing letter spacing for labels used with ob_path and ob_bezier

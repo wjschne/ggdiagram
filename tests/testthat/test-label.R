@@ -1031,3 +1031,67 @@ test_that("valign sets where text goes in boxes that share a height", {
   expect_lt(top[1], top[2])
   expect_equal(rev(bottom), top)
 })
+
+# center of a shape's label ----
+
+test_that("a shape warns when its label has another center", {
+  p <- ob_point(1, 1)
+  shapes <- list(
+    ob_block_arrow, ob_callout, ob_circle, ob_cloud, ob_cylinder, ob_ellipse,
+    ob_intercept, ob_ngon, ob_rectangle, ob_reuleaux, ob_star, ob_trapezoid
+  )
+  for (f in shapes) {
+    expect_warning(
+      s <- f(ob_point(3, 0), label = ob_label("a", center = p)),
+      class = "ggdiagram_label_center"
+    )
+    expect_equal(s@label@center@xy, s@center@xy)
+    expect_no_warning(f(ob_point(3, 0), label = ob_label("a")))
+    expect_no_warning(f(p, label = ob_label("a", center = p)))
+  }
+  # one warning for many labels
+  expect_warning(
+    ob_circle(ob_point(1:3, 0), label = ob_label(1:3, ob_point(1:3, 1))),
+    class = "ggdiagram_label_center"
+  )
+  expect_no_warning(
+    ob_circle(ob_point(1:3, 0), label = ob_label(1:3, ob_point(1:3, 0)))
+  )
+  expect_no_warning(ob_circle(p, label = ob_label(1:3, p)))
+})
+
+test_that("shapes that keep a label's center do not warn", {
+  p <- ob_point(1, 1)
+  corners <- ob_point(c(0, 3, 0), c(0, 0, 3))
+  l <- ob_label("a", center = p)
+  expect_no_warning({
+    kept <- list(
+      ob_arc(end = 90, label = l),
+      ob_wedge(end = 90, label = l),
+      ob_segment(ob_point(0, 0), ob_point(3, 3), label = l),
+      ob_polygon(corners, label = l)
+    )
+  })
+  for (k in kept) {
+    expect_equal(k@label@center@xy, p@xy)
+  }
+})
+
+test_that("moving, copying, and cutting shapes gives no warning of centers", {
+  s <- ob_rectangle(ob_point(2, 2), label = "a")
+  s@label@center <- ob_point(2.2, 2.2)
+  a <- ob_arc(ob_point(1, 1), end = 90, label = "b")
+  expect_no_warning({
+    nudge(s, 1, 1)
+    rotate(s, 30)
+    rescale(s, 2)
+    reflect(s)
+    stretch(s, 2, 1)
+    ob_array(s, 3)
+    bind(c(s, s))[2]
+    place(s, ob_point(0, 0), "right")
+    a@circle
+    intersection(a, ob_line(intercept = 1.5))
+  })
+  expect_equal(a@circle@label@center@xy, a@center@xy)
+})
