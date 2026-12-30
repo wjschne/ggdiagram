@@ -767,6 +767,18 @@
   Labels given these in other units now have the size asked for, which
   is larger for mm, cm, inches, and lines; for the old look, give the
   same numbers in points.
+- A label set after a shape is made (e.g., `x@label <- "a"` or
+  `x@label <- ob_label("a")`) goes where it would have gone if it had
+  been given when the shape was made, with the same color, slope, and
+  justification. Before, an
+  [`ob_label()`](https://wjschne.github.io/ggdiagram/reference/ob_label.md)
+  landed at (0, 0), and text was not drawn at all on polygons, stars,
+  clouds, callouts, cylinders, braces, paths, Bezier curves, functions,
+  and some other shapes. An
+  [`ob_label()`](https://wjschne.github.io/ggdiagram/reference/ob_label.md)
+  with a `center` of its own keeps it.
+- The label of an arc, wedge, or circular segment can be a number, as in
+  `ob_arc(end = 90, label = 1.5)`, which was an error.
 - A shape with a center (e.g., a circle or rectangle) warns when its
   label is given another `center`, as in
   `ob_circle(label = ob_label("a", center = ob_point(1, 1)))`. The label
