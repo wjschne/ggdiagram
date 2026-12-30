@@ -199,6 +199,57 @@ bp +
   ob_label(routes, centers + ob_point(-1.1, 1.6), color = my_colors[2])
 ```
 
+When one shape leads to several, `trunk = TRUE` has the arrows share a line that branches, with the crossbar at the same place for all. When several lead to one, their lines merge into one arrowhead:
+
+```{r}
+#| label: fig-trunk
+#| fig-cap: A line that branches to three boxes, and three lines that merge
+#| fig-alt: A box, Invite, has one line down from it that branches to three boxes below, Letter, Email, and Phone. The branches are labeled n = 40, n = 41, and n = 39. Lines from the three boxes merge into one arrow to a box at the bottom, Assess.
+#| fig-height: 5.5
+step <- redefault(
+  ob_rectangle,
+  width = 2,
+  height = 0.8,
+  color = my_colors[1]
+)
+invite <- step(ob_point(0, 3), label = "Invite")
+ways <- step(
+  ob_point(c(-3, 0, 3), 0),
+  label = c("Letter", "Email", "Phone")
+)
+assess <- step(ob_point(0, -2.4), label = "Assess")
+join <- redefault(connect, route = "vhv", trunk = TRUE, resect = 1)
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  invite +
+  ways +
+  assess +
+  join(invite, ways, label = c("*n* = 40", "*n* = 41", "*n* = 39")) +
+  join(ways, assess)
+```
+
+A number instead of `TRUE` moves the crossbar: 0.25 is close to the shape that the arrows share, and 0.75 is close to the others. The `route` is `"vhv"` for shapes above or below each other, and `"hvh"` for shapes side by side. Only arrows from one shape, or to one shape, can share a line, because otherwise no one could tell which leads to which. A tree can be drawn with one call, in which each parent has a trunk of its own:
+
+```{r}
+#| label: fig-trunktree
+#| fig-cap: A tree with a trunk for each parent
+#| fig-alt: Circle a branches to b and c. Circle b branches to d and e, and c branches to f and g.
+#| fig-height: 4.5
+nodes <- ob_circle(
+  ob_point(c(0, -2, 2, -3, -1, 1, 3), c(4, 2, 2, 0, 0, 0, 0)),
+  radius = 0.5,
+  label = letters[1:7],
+  id = letters[1:7],
+  color = my_colors[1]
+)
+parents <- c("a", "a", "b", "b", "c", "c")
+children <- c("b", "c", "d", "e", "f", "g")
+
+ggdiagram(font_family = my_font, font_size = 16) +
+  nodes +
+  join(nodes[parents], nodes[children])
+```
+
 Labels on elbow connectors are level unless `label_sloped = TRUE`. `vertex_radius` rounds the corners into quarter circles of that radius, in plot units:
 
 ```{r}

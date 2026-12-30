@@ -99,6 +99,7 @@ S7::method(connect, list(ob_point, ob_point)) <- function(
   to_position = NULL,
   route = c("straight", "hv", "vh", "hvh", "vhv"),
   vertex_radius = numeric(0),
+  trunk = FALSE,
   alpha = numeric(0),
   arrow_head = diagram_option("arrowhead"),
   arrow_fins = list(),
@@ -124,6 +125,9 @@ S7::method(connect, list(ob_point, ob_point)) <- function(
   route <- rlang::arg_match(route, connect_routes)
   if (!is.null(from_position) || !is.null(to_position)) {
     connect_not_line(if (is.null(from_position)) "to" else "from", rlang::caller_env())
+  }
+  if (has_trunk(trunk)) {
+    return(connect_trunk(from, to, connect_args(), rlang::caller_env()))
   }
   if (route != "straight") {
     s <- ob_path(
@@ -712,8 +716,9 @@ route_vertices <- function(from, to, route) {
 #' length, and the first and last legs give their one corner all of theirs.
 #' @param v a list of `ob_point`s, as from `route_vertices()`, whose legs are
 #'   horizontal or vertical
-#' @param r corner radius in plot units, recycled to the length of `v`;
-#'   `numeric(0)` or 0 leaves the corners square
+#' @param r corner radius in plot units, recycled to the length of `v`, or a
+#'   list with a radius for each corner of each; `numeric(0)` or 0 leaves the
+#'   corners square
 #' @param n number of points drawn along each corner
 #' @returns a list of `ob_point`s
 #' @keywords internal
@@ -726,9 +731,10 @@ round_route_corners <- function(v, r, n = 16) {
   phi <- seq(0, pi / 2, length.out = n)
   purrr::map2(v, r, \(p, ri) {
     m <- p@length
-    if (ri <= 0 || m < 3) {
+    if (m < 3 || all(ri <= 0)) {
       return(p)
     }
+    ri <- rep_len(ri, m - 2)
     xy <- cbind(p@x, p@y)
     leg <- sqrt(rowSums(diff(xy)^2))
     # how much of each leg a corner may use
@@ -738,7 +744,11 @@ round_route_corners <- function(v, r, n = 16) {
     if (m == 3) room <- leg
     out <- xy[1, , drop = FALSE]
     for (k in 2:(m - 1)) {
-      rk <- min(ri, room[k - 1], room[k])
+      rk <- min(ri[k - 1], room[k - 1], room[k])
+      if (rk <= 0) {
+        out <- rbind(out, xy[k, , drop = FALSE])
+        next
+      }
       u1 <- (xy[k, ] - xy[k - 1, ]) / leg[k - 1]
       u2 <- (xy[k + 1, ] - xy[k, ]) / leg[k]
       # the center lies back along the leg in and over toward the leg out
@@ -809,6 +819,9 @@ route_exit <- function(shape, v) {
 #' @keywords internal
 #' @noRd
 connect_route <- function(from, to, args, call) {
+  if (has_trunk(args$trunk)) {
+    return(connect_trunk(from, to, args, call))
+  }
   route <- args$route[1]
   a <- route_anchor(from)
   b <- route_anchor(to)
@@ -1078,14 +1091,22 @@ set_label_ends <- function(s, from = NULL, to = NULL) {
 S7::method(connect, list(ob_label, S7::class_any)) <- connect_method(
   \(from, to, args, call) {
     s <- connect_points(label_end_point(from), to, args)
-    set_label_ends(s, from = from)
+    s <- set_label_ends(s, from = from)
+    if (has_trunk(args$trunk)) {
+      s@from_label <- trunk_label_ends(s@from_label, s, label_end_point(from), TRUE)
+    }
+    s
   }
 )
 
 S7::method(connect, list(S7::class_any, ob_label)) <- connect_method(
   \(from, to, args, call) {
     s <- connect_points(from, label_end_point(to), args)
-    set_label_ends(s, to = to)
+    s <- set_label_ends(s, to = to)
+    if (has_trunk(args$trunk)) {
+      s@to_label <- trunk_label_ends(s@to_label, s, label_end_point(to), FALSE)
+    }
+    s
   }
 )
 

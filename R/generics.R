@@ -1110,6 +1110,19 @@ label_object <- S7::new_generic("label_object", "object")
 #'   corner becomes a quarter circle, made smaller where a leg is too short
 #'   for it. Empty (the default) or 0 gives square corners. One value, or one
 #'   per connector.
+#' @param trunk Do elbow connectors that leave one shape for several, or that
+#'   go from several to one, share a line? If `TRUE`, they turn at the same
+#'   place, what they share is drawn once, and those that merge have one
+#'   arrowhead. The crossbar is halfway between the shape they share and the
+#'   nearest of the others (a third of the way if connectors that branch have
+#'   labels, which need the room). A number between 0 and 1 puts it closer to the
+#'   shape they share (e.g., 0.25) or to the others (e.g., 0.75). Needs the
+#'   `route` `"vhv"` or `"hvh"`. A label goes on the part that is only its
+#'   connector's, at its `position` there. With `vertex_radius`, corners where
+#'   another line goes on stay square. If the shapes differ in color, the
+#'   connectors have the color of the shape they share. The connectors must
+#'   all end at different shapes, or all start at different ones. In a tree,
+#'   where both are several, each parent has a trunk of its own.
 #' @details If `color` and `gradient` are not specified, the connector is drawn with a color gradient from the color of the `from` object to the color of the `to` object. The color of an object is that of its outline: its `color`, or black if `color` is not set. If it has no outline (e.g., `color = NA`), it is its `fill`, or black if it has no fill either. The color of a label is the line around its box (`label.color`), or black: its `color` is its text, and its `fill` a background. If the two colors are identical, no gradient is used and the connector has that color. The text of a label has the connector's color (that of the gradient at the label's `position`), unless the label has a `color` of its own. If that color would be hard to read on the label's box (or, with no box, on the shape or page behind it), the text is a darker or lighter version of it. The box of a label has the color of what is behind it, a filled shape or the background of the plot's theme, unless the label has a `fill` of its own.
 #'
 #' A connector from or to an [`ob_label`] runs to the label's point (its `center`, moved by `nudge_x` and `nudge_y`), and is cut back to the edge of the label's box when the plot is drawn, because the box has no size until then: its text, font, padding, and the size of the figure decide it. The labels are kept in the connector's `from_label` and `to_label`, so its `@p1` and `@p2`, and a label on it, are at the labels' points, and `resect` is the gap between the connector and the nearest part of the box.
@@ -1150,6 +1163,13 @@ label_object <- S7::new_generic("label_object", "object")
 #'   connect(start, step) +
 #'   connect_elbow(step, done) +
 #'   connect(done, end, route = "vhv", vertex_radius = 0.2)
+#' # One line that branches to three boxes, and three that merge into one
+#' one <- ob_rectangle(ob_point(0, c(2, -2)), width = 2, height = 0.8, label = c("Invite", "Assess"))
+#' three <- ob_rectangle(ob_point(c(-3, 0, 3), 0), width = 2, height = 0.8, label = 1:3)
+#' ggdiagram() +
+#'   one + three +
+#'   connect(one[1], three, route = "vhv", trunk = TRUE, resect = 1) +
+#'   connect(three, one[2], route = "vhv", trunk = TRUE, resect = 1)
 #' # An arrow that ends on another arrow
 #' effect <- connect(c1, c2)
 #' moderator <- ob_circle(ob_point(2, 3), label = "M")
@@ -1172,6 +1192,7 @@ connect <- S7::new_generic(
     to_position = NULL,
     route = c("straight", "hv", "vh", "hvh", "vhv"),
     vertex_radius = numeric(0),
+    trunk = FALSE,
     alpha = numeric(0),
     arrow_head = diagram_option("arrowhead"),
     arrow_fins = list(),
@@ -1208,6 +1229,7 @@ connect <- S7::new_generic(
         call = rlang::current_env()
       )
     }
+    check_trunk(trunk, route, call = rlang::current_env())
     if (length(vertex_radius) > 0) {
       if (route == "straight") {
         cli::cli_abort(
@@ -1242,7 +1264,8 @@ connect <- S7::new_generic(
       # methods that call connect() again pass on a color that is not given
       color_given = length(color) > 0,
       style = style,
-      dots = rlang::list2(...)
+      dots = rlang::list2(...),
+      trunk = trunk
     )
     connect_label_color(s, label)
   }

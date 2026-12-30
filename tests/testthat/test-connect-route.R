@@ -226,3 +226,168 @@ test_that("arrowheads stay on the last leg of elbow connectors", {
     expect_gt(tilt(heads(0.05)[[1]]), 0.3)
   })
 })
+
+# trunks ----
+
+trunk_shapes <- function() {
+  box <- redefault(ob_rectangle, width = 2, height = 1)
+  list(
+    one = box(ob_point(0, 0)),
+    # their near edges are 3, 4, and 5 below that of `one`
+    many = box(ob_point(c(-3, 0, 3), c(-4, -5, -6)))
+  )
+}
+corners <- \(s) lapply(s@p, \(p) unname(p@xy))
+# is there an arrowhead that can be seen on each?
+shown <- function(heads) {
+  purrr::map_lgl(unclass(heads), \(h) {
+    h <- unclass(h)
+    if (is.list(h)) h <- h[[1]]
+    any(h[, 1] != 0)
+  })
+}
+
+test_that("connectors from one shape share a trunk", {
+  d <- trunk_shapes()
+  s <- connect(d$one, d$many, route = "vhv", trunk = TRUE, id = c("a", "b", "c"))
+  expect_true(S7::S7_inherits(s, ob_path))
+  expect_equal(s@id, c("a", "b", "c"))
+  # halfway to the nearest, at -0.5 - 3 / 2; the one in line has the stem
+  expect_equal(
+    corners(s),
+    list(
+      cbind(c(0, -3, -3), c(-2, -2, -3.5)),
+      cbind(c(0, 0), c(-0.5, -4.5)),
+      cbind(c(0, 3, 3), c(-2, -2, -5.5))
+    )
+  )
+  # the crossbar moves
+  near <- connect(d$one, d$many, route = "vhv", trunk = 0.2)
+  expect_equal(near@p[[1]]@y[1], -0.5 - 3 * 0.2)
+  # across instead of down
+  flip <- \(o) ob_rectangle(ob_point(o@center@y, o@center@x), width = 1, height = 2)
+  across <- connect(flip(d$one), flip(d$many), route = "hvh", trunk = TRUE)
+  expect_equal(lapply(corners(across), \(m) m[, 2:1]), corners(s))
+})
+
+test_that("connectors to one shape merge into one arrowhead", {
+  d <- trunk_shapes()
+  s <- connect(d$many, d$one, route = "vhv", trunk = TRUE, resect = 2)
+  expect_equal(s@p[[1]]@xy, cbind(x = c(-3, -3, 0), y = c(-3.5, -2, -2)))
+  expect_equal(s@p[[2]]@xy, cbind(x = c(0, 0), y = c(-4.5, -0.5)))
+  # one head, and no gap where lines meet
+  expect_equal(shown(s@arrow_head), c(FALSE, TRUE, FALSE))
+  expect_equal(s@resect_head, c(0, 2, 0))
+  # and the same for fins where connectors branch
+  s <- connect(d$one, d$many, route = "vhv", trunk = TRUE, arrow_fins = arrowhead(), resect = 2)
+  expect_equal(shown(s@arrow_fins), c(FALSE, TRUE, FALSE))
+  expect_equal(s@resect_fins, c(0, 2, 0))
+})
+
+test_that("no part of a trunk is drawn twice", {
+  one <- ob_point(0, 0)
+  x <- c(-4, -2, -2.5, 0.6, 2.2, 4)
+  s <- connect(one, ob_point(x, -4), route = "vhv", trunk = TRUE)
+  # the lines are as long as the stem, the crossbar, and a leg for each
+  long <- sum(purrr::map_dbl(corners(s), \(m) sum(sqrt(rowSums(diff(m)^2)))))
+  expect_equal(long, 2 + diff(range(x)) + 2 * length(x))
+  # the nearest has the stem
+  expect_equal(purrr::map_dbl(s@p, \(p) p@y[1]) == 0, x == 0.6)
+})
+
+test_that("a tree has a trunk for each parent, on each side of it", {
+  at <- ob_point(c(0, -2, 2, -3, -1, 1, 3), c(4, 2, 2, 0, 0, 0, 0))
+  n <- ob_circle(at, radius = 0.5, id = letters[1:7])
+  s <- connect(
+    n[c("a", "a", "b", "b", "c", "c")], n[letters[2:7]],
+    route = "vhv", trunk = TRUE
+  )
+  bars <- purrr::map_dbl(corners(s), \(m) m[nrow(m) - 1, 2])
+  expect_equal(bars, c(3, 3, 1, 1, 1, 1))
+  # above and below one shape
+  s <- connect(ob_point(0, 0), ob_point(c(-1, 1, -1, 1), c(2, 2, -4, -4)), route = "vhv", trunk = TRUE)
+  expect_equal(purrr::map_dbl(corners(s), \(m) m[nrow(m) - 1, 2]), c(1, 1, -2, -2))
+})
+
+test_that("corners of a trunk are round only where no line goes on", {
+  s <- connect(
+    ob_point(0, 0), ob_point(c(-4, -2, 4), -4),
+    route = "vhv", trunk = TRUE, vertex_radius = 0.5
+  )
+  on_path <- \(p, x, y) any(abs(p@x - x) < 1e-8 & abs(p@y - y) < 1e-8)
+  expect_false(on_path(s@p[[1]], -4, -2))
+  expect_true(on_path(s@p[[2]], -2, -2))
+  expect_true(on_path(s@p[[2]], 0, -2))
+  expect_false(on_path(s@p[[3]], 4, -2))
+  # with all on one side, the stem turns a corner of its own
+  s <- connect(ob_point(0, 0), ob_point(c(2, 4), -4), route = "vhv", trunk = TRUE, vertex_radius = 0.5)
+  expect_false(on_path(s@p[[1]], 0, -2))
+})
+
+test_that("labels are on the connectors' own legs", {
+  one <- ob_point(0, 0)
+  many <- ob_point(c(-3, 0, 3), -6)
+  at <- \(s) midpoint(s, position = s@label@position)
+  s <- connect(one, many, route = "vhv", trunk = TRUE, label = 1:3)
+  # the crossbar makes room for them
+  expect_equal(s@p[[1]]@y[1], -2)
+  expect_equal(at(s)@x, c(-3, 0, 3))
+  expect_equal(at(s)@y, rep(-2 - 0.4 * 4, 3))
+  # one label is repeated, and `position` is along the leg
+  s <- connect(many, one, route = "vhv", trunk = TRUE, label = ob_label("a", position = 0.25))
+  expect_equal(s@label@label, rep("a", 3))
+  expect_equal(at(s)@y, rep(-6 + 0.25 * 3, 3))
+  # a label with a center keeps it
+  l <- ob_label(1:3, center = ob_point(1:3, 1))
+  s <- connect(one, many, route = "vhv", trunk = TRUE, label = l)
+  expect_equal(s@label@center@xy, l@center@xy)
+})
+
+test_that("a trunk has the color of the shape it is shared by", {
+  d <- trunk_shapes()
+  d$one@color <- "firebrick"
+  d$many@color <- "navy"
+  s <- connect(d$one, d$many, route = "vhv", trunk = TRUE)
+  expect_equal(unique(s@color), "firebrick")
+  expect_length(s@gradient, 0)
+  s <- connect(d$many, d$one, route = "vhv", trunk = TRUE)
+  expect_equal(unique(s@color), "firebrick")
+  s <- connect(d$one, d$many, route = "vhv", trunk = TRUE, color = c("red", "green", "blue"))
+  expect_equal(s@color, c("red", "green", "blue"))
+})
+
+test_that("trunks start and end at labels, groups, and other shapes", {
+  skip_on_cran()
+  l <- ob_label(letters[1:4], ob_point(c(0, -2, 0, 2), c(0, -3, -3, -3)))
+  s <- connect(l[1], l[2:4], route = "vhv", trunk = TRUE)
+  expect_equal(lengths(s@from_label) > 0, c(FALSE, TRUE, FALSE))
+  expect_equal(purrr::map_chr(s@to_label, \(x) x@label), c("b", "c", "d"))
+  s <- connect(l[2:4], l[1], route = "vhv", trunk = TRUE)
+  expect_equal(lengths(s@to_label) > 0, c(FALSE, TRUE, FALSE))
+  g <- ob_group(ob_circle(ob_point(0, 0)), ob_circle(ob_point(1, 0)))
+  many <- ob_circle(ob_point(c(-3, 3), -5))
+  s <- connect(g, many, route = "vhv", trunk = TRUE)
+  expect_equal(s@length, 2)
+  expect_no_warning(ggplot2::ggplotGrob(ggdiagram() + g + many + s))
+})
+
+test_that("a trunk that cannot be drawn is an error that says why", {
+  a <- ob_circle(ob_point(c(0, 5), 0))
+  b <- ob_circle(ob_point(c(0, 5), -5))
+  expect_error(connect(a[1], b, trunk = TRUE), "needs the `route`")
+  expect_error(connect(a[1], b, route = "hv", trunk = TRUE), "needs the `route`")
+  for (bad in list(0, 1, 2, NA, "a", c(0.2, 0.3))) {
+    expect_error(connect(a[1], b, route = "vhv", trunk = bad), "between 0 and 1")
+  }
+  expect_error(
+    connect(a[c(1, 1, 2)], b[c(1, 2, 2)], route = "vhv", trunk = TRUE),
+    "must share the shape"
+  )
+  expect_error(connect(a[1], a[2], route = "vhv", trunk = TRUE), "no room")
+  expect_equal(connect(a[1], b[0], route = "vhv", trunk = TRUE)@length, 0)
+  # FALSE is as before
+  expect_equal(
+    connect(a[1], b, route = "vhv", trunk = FALSE)@p,
+    connect(a[1], b, route = "vhv")@p
+  )
+})

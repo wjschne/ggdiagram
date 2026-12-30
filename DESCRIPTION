@@ -128,6 +128,7 @@ Collate:
     'callout.R'
     'function.R'
     'connect.R'
+    'connect_trunk.R'
     'diagram_helpers.R'
     'residual_style.R'
     'moderators.R'

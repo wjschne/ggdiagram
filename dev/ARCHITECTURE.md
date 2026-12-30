@@ -309,6 +309,10 @@ Counts are methods registered, read from the loaded package.
 
 ### `connect()`
 
+With `trunk`, `connect_trunk()` (`connect_trunk.R`) makes the elbow connectors
+of one shape together: one path has the shared stem, the others start where
+they leave it, and ends that meet a line have no arrowhead or `resect`.
+
 `R/connect.R`, with CODE-4a for the rules. The base method is
 `connect(<ob_point>, <ob_point>)`, which makes the segment, arc, Bézier
 curve, or elbow `ob_path`, and lists all of `connect()`'s arguments. Every

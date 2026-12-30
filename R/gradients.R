@@ -1000,9 +1000,10 @@ connect_end_color <- function(x, n) {
 #'
 #' If the `from` and `to` objects have different colors, the connector gets a gradient from the `from` color to the `to` color. Otherwise it gets the common color. The color of each object is given by connect_end_color().
 #' Nothing is changed if the user specified `color`, `gradient`, or a style with either.
+#' Connectors that share a trunk have the color of the shape they share.
 #' @keywords internal
 #' @noRd
-connect_default_gradient <- function(s, from, to, color_given, style, dots) {
+connect_default_gradient <- function(s, from, to, color_given, style, dots, trunk = FALSE) {
   if (color_given || "gradient" %in% names(dots)) {
     return(s)
   }
@@ -1020,6 +1021,16 @@ connect_default_gradient <- function(s, from, to, color_given, style, dots) {
   n <- s@length
   from_color <- connect_end_color(from, n)
   to_color <- connect_end_color(to, n)
+  if (has_trunk(trunk)) {
+    # a gradient would start again at each branch
+    a <- trunk_anchors(from, n)
+    b <- trunk_anchors(to, n)
+    if (!is.null(a) && !is.null(b)) {
+      s@color <- if (trunk_shared(a, b) %in% "to") to_color else from_color
+      s@gradient <- list()
+    }
+    return(s)
+  }
   same <- from_color == to_color
   s@color <- from_color
   # one that connect() set for the points it drew between is replaced

@@ -18,6 +18,7 @@ connect(
   to_position = NULL,
   route = c("straight", "hv", "vh", "hvh", "vhv"),
   vertex_radius = numeric(0),
+  trunk = FALSE,
   alpha = numeric(0),
   arrow_head = diagram_option("arrowhead"),
   arrow_fins = list(),
@@ -53,6 +54,7 @@ connect_elbow(
   to_position = NULL,
   route = "hv",
   vertex_radius = numeric(0),
+  trunk = FALSE,
   alpha = numeric(0),
   arrow_head = diagram_option("arrowhead"),
   arrow_fins = list(),
@@ -117,6 +119,20 @@ than \code{"straight"}), in plot units, as for the radius of a circle. Each
 corner becomes a quarter circle, made smaller where a leg is too short
 for it. Empty (the default) or 0 gives square corners. One value, or one
 per connector.}
+
+\item{trunk}{Do elbow connectors that leave one shape for several, or that
+go from several to one, share a line? If \code{TRUE}, they turn at the same
+place, what they share is drawn once, and those that merge have one
+arrowhead. The crossbar is halfway between the shape they share and the
+nearest of the others (a third of the way if connectors that branch have
+labels, which need the room). A number between 0 and 1 puts it closer to the
+shape they share (e.g., 0.25) or to the others (e.g., 0.75). Needs the
+\code{route} \code{"vhv"} or \code{"hvh"}. A label goes on the part that is only its
+connector's, at its \code{position} there. With \code{vertex_radius}, corners where
+another line goes on stay square. If the shapes differ in color, the
+connectors have the color of the shape they share. The connectors must
+all end at different shapes, or all start at different ones. In a tree,
+where both are several, each parent has a trunk of its own.}
 
 \item{alpha}{numeric value for alpha transparency}
 
@@ -211,6 +227,13 @@ ggdiagram() +
   connect(start, step) +
   connect_elbow(step, done) +
   connect(done, end, route = "vhv", vertex_radius = 0.2)
+# One line that branches to three boxes, and three that merge into one
+one <- ob_rectangle(ob_point(0, c(2, -2)), width = 2, height = 0.8, label = c("Invite", "Assess"))
+three <- ob_rectangle(ob_point(c(-3, 0, 3), 0), width = 2, height = 0.8, label = 1:3)
+ggdiagram() +
+  one + three +
+  connect(one[1], three, route = "vhv", trunk = TRUE, resect = 1) +
+  connect(three, one[2], route = "vhv", trunk = TRUE, resect = 1)
 # An arrow that ends on another arrow
 effect <- connect(c1, c2)
 moderator <- ob_circle(ob_point(2, 3), label = "M")
