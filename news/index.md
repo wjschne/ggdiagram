@@ -177,6 +177,14 @@
   [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
   moves a variance beside them (`where`), so that they keep out of its
   way.
+- In
+  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
+  a chain of five or more observed variables, one in each layer, goes
+  down like stairs, with variables wide enough for their names. Before,
+  it was one row, in which names overflowed at ordinary page widths. For
+  a row, set `direction = "right"`. Chains with covariances, or with a
+  path that skips two or more variables, are still rows
+  ([\#11](https://github.com/wjschne/ggdiagram/issues/11)).
 
 ### New features
 
@@ -644,6 +652,17 @@
 
 ### Bug fixes
 
+- In
+  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
+  a path that curves around a variable no longer goes through one in a
+  later layer. For example, with a covariate that predicts everything in
+  a parallel mediation model, its path to the outcome goes around the
+  outer mediator, and its variance. Labels of paths also stay clear of
+  the arrows of covariances
+  ([\#10](https://github.com/wjschne/ggdiagram/issues/10)).
+- [`check_diagram()`](https://wjschne.github.io/ggdiagram/reference/check_diagram.md)
+  reports text that nearly touches an arrow it does not label
+  ([\#10](https://github.com/wjschne/ggdiagram/issues/10)).
 - Several lines or arrows with an arrowhead of an absolute size (e.g.,
   `length_head = grid::unit(2, "mm")`) can also differ in settings such
   as `resect`. Before, adding them to a plot together was an error.

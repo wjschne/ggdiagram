@@ -71,7 +71,8 @@ ob_path_diagram(
 
   direction from the first layer to the last: `"up"`, `"right"`,
   `"down"`, or `"left"`. The default is `"up"` for models with latent
-  variables and `"right"` for models without them.
+  variables and `"right"` for models without them (in steps down, for a
+  long chain of variables).
 
 - estimates:
 
@@ -303,9 +304,17 @@ without latent variables, the layers run from the variables with no
 predictors to the last outcome. In serial mediation with two mediators
 and a path that skips one, the mediators are raised (or, in a column, to
 the left), so that every path is straight. Of other paths that curve
-over variables in a line, longer ones rise higher. Each latent variable
-is centered over the indicators that load on it most, and each indicator
-group stays together.
+over variables in a line, longer ones rise higher.
+
+A chain of five or more observed variables, one in each layer, is too
+wide for a page as a row. It goes down like stairs instead (right, down,
+right, down), so that paths that skip a variable are straight, too. The
+variables are wide enough for their names, unless `observed` is given.
+Set `direction` (e.g., `"right"`) for a row. A chain in which a path
+skips two or more variables, or with covariances, is a row in any case.
+
+Each latent variable is centered over the indicators that load on it
+most, and each indicator group stays together.
 
 Observed causes of latent variables (e.g., in a MIMIC model) are one
 layer beyond them, across from the indicators, and centered over their

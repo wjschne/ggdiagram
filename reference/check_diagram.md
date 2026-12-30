@@ -70,8 +70,9 @@ The checks, by the names used in `problem` and `ignore`:
   part of the other.
 
 - `"text_on_arrow"`: text is on an arrow or a line that it does not
-  label, or text and an arrowhead (even of the arrow it labels) cover
-  each other.
+  label, or nearly touches it (within a quarter of the text's height),
+  or text and an arrowhead (even of the arrow it labels) cover each
+  other.
 
 - `"arrow_through_shape"`: an arrow or a line crosses a shape that it
   neither starts nor ends at.

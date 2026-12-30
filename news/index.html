@@ -94,6 +94,7 @@
 <li>In <code><a href="../reference/ob_path_diagram.html">ob_path_diagram()</a></code>, the covariance of two mediators side by side is between them, and they are further apart, so that its label has room. Before, it left where the paths to the outcome do, and its label could be on the direct path. Giving <code>node_sep</code> or <code>node_spacing</code> turns off the extra room.</li>
 <li>In <code><a href="../reference/ob_path_diagram.html">ob_path_diagram()</a></code>, the covariance of two mediators with others between them passes close to those, and the variance of a mediator between others is at its corner, out of the way of the covariances. The layers beside such mediators are further apart, unless <code>layer_sep</code> or <code>layer_spacing</code> is given. Before, the covariance of the outer two of three mediators could run through the outcome.</li>
 <li>In <code><a href="../reference/ob_path_diagram.html">ob_path_diagram()</a></code>, covariances are drawn again when <code><a href="../reference/restyle.html">restyle()</a></code> moves a variance beside them (<code>where</code>), so that they keep out of its way.</li>
+<li>In <code><a href="../reference/ob_path_diagram.html">ob_path_diagram()</a></code>, a chain of five or more observed variables, one in each layer, goes down like stairs, with variables wide enough for their names. Before, it was one row, in which names overflowed at ordinary page widths. For a row, set <code>direction = "right"</code>. Chains with covariances, or with a path that skips two or more variables, are still rows (<a href="https://github.com/wjschne/ggdiagram/issues/11" class="external-link">#11</a>).</li>
 </ul></div>
 <div class="section level3">
 <h3 id="new-features-development-version">New features<a class="anchor" aria-label="anchor" href="#new-features-development-version"></a></h3>
@@ -167,7 +168,10 @@
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
-<ul><li>Several lines or arrows with an arrowhead of an absolute size (e.g., <code>length_head = grid::unit(2, "mm")</code>) can also differ in settings such as <code>resect</code>. Before, adding them to a plot together was an error.</li>
+<ul><li>In <code><a href="../reference/ob_path_diagram.html">ob_path_diagram()</a></code>, a path that curves around a variable no longer goes through one in a later layer. For example, with a covariate that predicts everything in a parallel mediation model, its path to the outcome goes around the outer mediator, and its variance. Labels of paths also stay clear of the arrows of covariances (<a href="https://github.com/wjschne/ggdiagram/issues/10" class="external-link">#10</a>).</li>
+<li>
+<code><a href="../reference/check_diagram.html">check_diagram()</a></code> reports text that nearly touches an arrow it does not label (<a href="https://github.com/wjschne/ggdiagram/issues/10" class="external-link">#10</a>).</li>
+<li>Several lines or arrows with an arrowhead of an absolute size (e.g., <code>length_head = grid::unit(2, "mm")</code>) can also differ in settings such as <code>resect</code>. Before, adding them to a plot together was an error.</li>
 <li>In <code><a href="../reference/ob_path_diagram.html">ob_path_diagram()</a></code>, the label of a curved path that is moved clear of other lines is drawn where it was moved. Before, it was still drawn in the middle.</li>
 <li>
 <code><a href="../reference/ob_path_diagram.html">ob_path_diagram()</a></code> no longer takes a defined effect (e.g., <code>ind := a*b</code>) in model syntax with standardized coefficients for a variable named <code>ind</code>.</li>
