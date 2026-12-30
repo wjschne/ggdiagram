@@ -265,11 +265,70 @@ Figure 5: An arc marking the angle between two segments
 </div>
 </div>
 </div>
+</section><section class="section level2"><h2 id="marking-angles">Marking angles<a class="anchor" aria-label="anchor" href="#marking-angles"></a>
+</h2>
+<p><code><a href="../reference/ob_angle_mark.html">ob_angle_mark()</a></code> finds the angle for you. Give it three points, with the vertex in the middle, or two segments. Right angles get a small square instead of an arc, and <code>label = TRUE</code> writes the size of the other angles. Here, one call marks all the angles of a triangle, each between the corners before and after it:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">corners</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">3</span>, <span class="fl">3</span>, <span class="op">-</span><span class="fl">3</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.8</span>, <span class="op">-</span><span class="fl">1.8</span>, <span class="fl">1.8</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">bp</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/ob_polygon.html">ob_polygon</a></span><span class="op">(</span><span class="va">corners</span>, fill <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/ob_angle_mark.html">ob_angle_mark</a></span><span class="op">(</span></span>
+<span>    p1 <span class="op">=</span> <span class="va">corners</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>    vertex <span class="op">=</span> <span class="va">corners</span>,</span>
+<span>    p2 <span class="op">=</span> <span class="va">corners</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">1</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>    label <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div id="fig-triangle" class="quarto-float quarto-figure quarto-figure-center" alt="A right triangle with a small square in its right angle, and arcs in its other two angles labeled 59° and 31°.">
+<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-triangle-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="arcwedges_files/figure-html/fig-triangle-1.png" alt="A right triangle with a small square in its right angle, and arcs in its other two angles labeled 59° and 31°." width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-triangle-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 6: The angles of a right triangle
+</figcaption></figure>
+</div>
+</div>
+</div>
+<p>In geometry, equal angles have the same number of ticks. Where two lines cross, the angles across from each other are equal:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">o</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="va">ends</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="op">-</span><span class="fl">3</span>, <span class="op">-</span><span class="fl">3</span>, <span class="fl">3</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.2</span>, <span class="fl">1.2</span>, <span class="op">-</span><span class="fl">1.2</span>, <span class="op">-</span><span class="fl">1.2</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">bp</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/ob_segment.html">ob_segment</a></span><span class="op">(</span><span class="va">ends</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span>, <span class="va">ends</span><span class="op">[</span><span class="fl">3</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/ob_angle_mark.html">ob_angle_mark</a></span><span class="op">(</span></span>
+<span>    p1 <span class="op">=</span> <span class="va">ends</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">2</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>    vertex <span class="op">=</span> <span class="va">o</span>,</span>
+<span>    p2 <span class="op">=</span> <span class="va">ends</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>    radius <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>    mark <span class="op">=</span> <span class="fu"><a href="../reference/mark_ticks.html">mark_ticks</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/ob_angle_mark.html">ob_angle_mark</a></span><span class="op">(</span></span>
+<span>    p1 <span class="op">=</span> <span class="va">ends</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>    vertex <span class="op">=</span> <span class="va">o</span>,</span>
+<span>    p2 <span class="op">=</span> <span class="va">ends</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">4</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>    radius <span class="op">=</span> <span class="fl">0.6</span>,</span>
+<span>    mark <span class="op">=</span> <span class="fu"><a href="../reference/mark_ticks.html">mark_ticks</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div id="fig-crossing" class="quarto-float quarto-figure quarto-figure-center" alt="Two crossing lines. The narrow angles on the left and right each have an arc with one tick, and the wide angles above and below each have an arc with two.">
+<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-crossing-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="arcwedges_files/figure-html/fig-crossing-1.png" alt="Two crossing lines. The narrow angles on the left and right each have an arc with one tick, and the wide angles above and below each have an arc with two." width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-crossing-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 7: Equal angles, marked with ticks
+</figcaption></figure>
+</div>
+</div>
+</div>
 </section><section class="section level2"><h2 id="arrows">Arrows<a class="anchor" aria-label="anchor" href="#arrows"></a>
 </h2>
 <p>An arc can have arrowheads, like a segment, with <code>arrow_head</code>, <code>arrow_fins</code>, and <code>length_head</code>:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bp</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/ob_arc.html">ob_arc</a></span><span class="op">(</span></span>
 <span>    radius <span class="op">=</span> <span class="fl">3</span>,</span>
@@ -286,7 +345,7 @@ Figure 5: An arc marking the angle between two segments
 <img src="arcwedges_files/figure-html/fig-arrow-1.png" alt="An arc over the top of a circle of radius 3, from 0 to 180 degrees, with an arrowhead at each end." width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-arrow-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 6: A half circle with an arrowhead at each end
+Figure 8: A half circle with an arrowhead at each end
 </figcaption></figure>
 </div>
 </div>
@@ -296,7 +355,7 @@ Figure 6: A half circle with an arrowhead at each end
 <p><code><a href="../reference/connect.html">connect()</a></code> draws an arc between two shapes when <code>arc_bend</code> is given. <code>arc_bend</code> is the ratio of the arc’s <em>sagitta</em> (its height above the straight line between the ends) to half that line’s length. Values near 0 make a nearly straight arc, and 1 or -1 make a half circle. Negative values bend left, and positive values bend right. (<code>arc_bend = 0</code> is not allowed; leave it out for a straight connector.)</p>
 <p>The arc is aimed at the shapes’ centers and cut where it crosses their edges. To end it at some other point, connect to that point, as with <code>C@south</code> here:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">A</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span></span>
 <span>  x <span class="op">=</span> <span class="op">-</span><span class="fl">2.5</span>, </span>
 <span>  label <span class="op">=</span> <span class="st">"A"</span><span class="op">)</span></span>
@@ -325,14 +384,14 @@ Figure 6: A half circle with an arrowhead at each end
 <img src="arcwedges_files/figure-html/fig-connect-1.png" alt="A circle A, a tilted ellipse B, and a square C in a row; arcs curve over the top from A to B and from B to C, and a third arc curves under from A to the bottom of C." width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-connect-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 7: Shapes connected by arcs with different bends
+Figure 9: Shapes connected by arcs with different bends
 </figcaption></figure>
 </div>
 </div>
 </div>
 <p>Curved connectors take the same arguments as straight ones, including <code>gradient</code>:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">c1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"#2B748E"</span>, color <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span></span>
 <span><span class="va">c2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_circle.html">ob_circle</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fl">3.5</span>, fill <span class="op">=</span> <span class="st">"#A41E35"</span>, color <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span></span>
 <span></span>
@@ -354,7 +413,7 @@ Figure 7: Shapes connected by arcs with different bends
 <img src="arcwedges_files/figure-html/fig-gradient-1.png" alt="A blue circle and a red circle side by side, joined by a thick arc over the top that changes from blue to red, with an arrowhead at the red end." width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-gradient-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 8: A curved arrow that fades from one circle’s color to the other’s
+Figure 10: A curved arrow that fades from one circle’s color to the other’s
 </figcaption></figure>
 </div>
 </div>
@@ -364,7 +423,7 @@ Figure 8: A curved arrow that fades from one circle’s color to the other’s
 </h2>
 <p><code>type</code> sets how an arc is drawn. The default, <code>"arc"</code>, is a curved line that can carry arrowheads. <code>"wedge"</code> fills the slice between the arc and its center, like a slice of pie; <code>"segment"</code> fills the region between the arc and its <em>chord</em>, the straight segment between its ends. <code><a href="../reference/ob_arc.html">ob_wedge()</a></code> and <code><a href="../reference/ob_arc.html">ob_circular_segment()</a></code> are shortcuts for these types.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cuts</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_angle.html">turn</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">3</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">2</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">cuts2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_angle.html">turn</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">1</span> <span class="op">/</span> <span class="fl">3</span><span class="op">)</span> <span class="op">+</span> <span class="fl">1</span> <span class="op">/</span> <span class="fl">12</span><span class="op">)</span></span>
 <span><span class="va">fills</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#A41E35"</span>, <span class="st">"#AD7422"</span>, <span class="st">"#2B748E"</span><span class="op">)</span></span>
@@ -393,14 +452,14 @@ Figure 8: A curved arrow that fades from one circle’s color to the other’s
 <img src="arcwedges_files/figure-html/fig-wedge-1.png" alt="On the left, a circle cut into three colored wedges of one third, one sixth, and one half of the circle; on the right, a circle's edge cut into three colored circular segments, leaving a white triangle in the middle." width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-wedge-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 9: A circle cut into wedges, and three circular segments
+Figure 11: A circle cut into wedges, and three circular segments
 </figcaption></figure>
 </div>
 </div>
 </div>
 <p>Any arc can return its <code>@chord</code>; its <code>@sagitta</code>, the segment from the middle of the chord to the middle of the arc; and its <code>@apothem</code>, the segment from the center to the middle of the chord. The apothem and the sagitta add up to the radius:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">a2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_arc.html">ob_arc</a></span><span class="op">(</span>radius <span class="op">=</span> <span class="fl">3</span>, start <span class="op">=</span> <span class="fl">30</span>, end <span class="op">=</span> <span class="fl">150</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">bp</span> <span class="op">+</span></span>
@@ -428,13 +487,13 @@ Figure 9: A circle cut into wedges, and three circular segments
 <img src="arcwedges_files/figure-html/fig-parts-1.png" alt="An arc of radius 3 over the top of a circle, with its chord as a horizontal segment below it, the sagitta as a red segment from the chord up to the arc, and the apothem as a blue segment from the center up to the chord, each labeled." width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-parts-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 10: The chord, sagitta, and apothem of an arc
+Figure 12: The chord, sagitta, and apothem of an arc
 </figcaption></figure>
 </div>
 </div>
 </div>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">a2</span><span class="op">@</span><span class="va">chord</span><span class="op">@</span><span class="va">distance</span></span>
 <span><span class="co">#&gt; [1] 5.196152</span></span>
 <span><span class="va">a2</span><span class="op">@</span><span class="va">sagitta</span><span class="op">@</span><span class="va">distance</span> <span class="op">+</span> <span class="va">a2</span><span class="op">@</span><span class="va">apothem</span><span class="op">@</span><span class="va">distance</span></span>
@@ -445,7 +504,7 @@ Figure 10: The chord, sagitta, and apothem of an arc
 </h2>
 <p><code>start_point</code> makes it easy to draw a well-known joke: a “square” with four equal “sides” that meet at “right” angles. Each side is 1 unit long, and each angle is 1 radian:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">little_r</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">pi</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">p1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="va">p2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ob_point.html">ob_point</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span></span>
@@ -470,7 +529,7 @@ Figure 10: The chord, sagitta, and apothem of an arc
 <img src="arcwedges_files/figure-html/fig-square-1.png" alt="A closed figure made of a straight segment of length 1, an arc, another segment, and a second arc, so that its four parts have equal lengths." width="672">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-square-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure 11: A “square” with four equal “sides” that meet at “right” angles
+Figure 13: A “square” with four equal “sides” that meet at “right” angles
 </figcaption></figure>
 </div>
 </div>

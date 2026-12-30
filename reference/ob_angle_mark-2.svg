@@ -1,0 +1,45 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='525.00pt' height='324.47pt' viewBox='0 0 525.00 324.47'>
+<g class='svglite'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite text {
+      white-space: pre;
+    }
+    .svglite g.glyphgroup path {
+      fill: inherit;
+      stroke: none;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: none;'/>
+<defs>
+  <clipPath id='cpMC4wMHw1MjUuMDB8MC4wMHwzMjQuNDc='>
+    <rect x='0.00' y='0.00' width='525.00' height='324.47' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw1MjUuMDB8MC4wMHwzMjQuNDc=)'>
+</g>
+<defs>
+  <clipPath id='cpMC4wMHw1MjUuMDB8NC43NHwzMTkuNzQ='>
+    <rect x='0.00' y='4.74' width='525.00' height='315.00' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw1MjUuMDB8NC43NHwzMTkuNzQ=)'>
+<rect x='0.00' y='4.74' width='525.00' height='315.00' style='stroke-width: 0.00; stroke: none;' />
+</g>
+<g clip-path='url(#cpMC4wMHw1MjUuMDB8MC4wMHwzMjQuNDc=)'>
+<path d='M 501.14 305.95 L 501.14 305.42 L 501.14 304.89 L 23.86 304.89 L 23.86 305.95 Z' style='fill-rule: evenodd; fill: #000000; stroke-width: 0.53; stroke: none; stroke-linecap: butt;' />
+<path d='M 406.01 19.48 L 405.68 19.06 L 405.37 18.63 L 23.54 304.99 L 24.18 305.85 Z' style='fill-rule: evenodd; fill: #000000; stroke-width: 0.53; stroke: none; stroke-linecap: butt;' />
+<path d='M 143.72 305.41 L 143.65 301.36 L 143.44 297.31 L 143.10 293.26 L 142.62 289.23 L 142.00 285.22 L 141.25 281.23 L 140.36 277.27 L 139.34 273.34 L 138.19 269.45 L 136.91 265.60 L 135.49 261.79 L 133.95 258.04 L 132.28 254.34 L 130.49 250.70 L 128.58 247.12 L 126.54 243.60 L 124.39 240.16 L 122.13 236.80 L 119.75 233.51 L 119.32 233.83 L 118.88 234.14 L 121.25 237.41 L 123.50 240.74 L 125.63 244.15 L 127.65 247.64 L 129.54 251.18 L 131.32 254.79 L 132.97 258.46 L 134.50 262.18 L 135.90 265.95 L 137.17 269.77 L 138.31 273.63 L 139.33 277.52 L 140.20 281.45 L 140.95 285.40 L 141.56 289.38 L 142.04 293.37 L 142.38 297.38 L 142.58 301.40 L 142.65 305.43 Z' style='fill-rule: evenodd; fill: #000000; stroke-width: 0.53; stroke: none; stroke-linecap: butt;' />
+<text x='142.42' y='266.99' style='font-size: 14.00px; font-family: "DejaVu Sans";' textLength='8.56px' lengthAdjust='spacingAndGlyphs'>θ</text>
+</g>
+</g>
+</svg>

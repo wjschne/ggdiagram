@@ -4,6 +4,8 @@
 
 Functions for creating shape objects
 
+- [`ob_angle_mark()`](https://wjschne.github.io/ggdiagram/reference/ob_angle_mark.md)
+  : Mark the angle between two lines
 - [`ob_arc()`](https://wjschne.github.io/ggdiagram/reference/ob_arc.md)
   [`ob_wedge()`](https://wjschne.github.io/ggdiagram/reference/ob_arc.md)
   [`ob_circular_segment()`](https://wjschne.github.io/ggdiagram/reference/ob_arc.md)

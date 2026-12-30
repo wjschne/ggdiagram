@@ -179,6 +179,67 @@ between them labeled 55°.](arcwedges_files/figure-html/fig-angle-1.png)
 
 Figure 5: An arc marking the angle between two segments
 
+## Marking angles
+
+[`ob_angle_mark()`](https://wjschne.github.io/ggdiagram/reference/ob_angle_mark.md)
+finds the angle for you. Give it three points, with the vertex in the
+middle, or two segments. Right angles get a small square instead of an
+arc, and `label = TRUE` writes the size of the other angles. Here, one
+call marks all the angles of a triangle, each between the corners before
+and after it:
+
+``` r
+
+corners <- ob_point(c(-3, 3, -3), c(-1.8, -1.8, 1.8))
+
+bp +
+  ob_polygon(corners, fill = NA) +
+  ob_angle_mark(
+    p1 = corners[c(3, 1, 2)],
+    vertex = corners,
+    p2 = corners[c(2, 3, 1)],
+    label = TRUE
+  )
+```
+
+![A right triangle with a small square in its right angle, and arcs in
+its other two angles labeled 59° and
+31°.](arcwedges_files/figure-html/fig-triangle-1.png)
+
+Figure 6: The angles of a right triangle
+
+In geometry, equal angles have the same number of ticks. Where two lines
+cross, the angles across from each other are equal:
+
+``` r
+
+o <- ob_point(0, 0)
+ends <- ob_point(c(3, -3, -3, 3), c(1.2, 1.2, -1.2, -1.2))
+
+bp +
+  ob_segment(ends[1:2], ends[3:4]) +
+  ob_angle_mark(
+    p1 = ends[c(4, 2)],
+    vertex = o,
+    p2 = ends[c(1, 3)],
+    radius = 1,
+    mark = mark_ticks(1)
+  ) +
+  ob_angle_mark(
+    p1 = ends[c(1, 3)],
+    vertex = o,
+    p2 = ends[c(2, 4)],
+    radius = 0.6,
+    mark = mark_ticks(2)
+  )
+```
+
+![Two crossing lines. The narrow angles on the left and right each have
+an arc with one tick, and the wide angles above and below each have an
+arc with two.](arcwedges_files/figure-html/fig-crossing-1.png)
+
+Figure 7: Equal angles, marked with ticks
+
 ## Arrows
 
 An arc can have arrowheads, like a segment, with `arrow_head`,
@@ -202,7 +263,7 @@ bp +
 with an arrowhead at each
 end.](arcwedges_files/figure-html/fig-arrow-1.png)
 
-Figure 6: A half circle with an arrowhead at each end
+Figure 8: A half circle with an arrowhead at each end
 
 ## Curved connectors
 
@@ -249,7 +310,7 @@ over the top from A to B and from B to C, and a third arc curves under
 from A to the bottom of
 C.](arcwedges_files/figure-html/fig-connect-1.png)
 
-Figure 7: Shapes connected by arcs with different bends
+Figure 9: Shapes connected by arcs with different bends
 
 Curved connectors take the same arguments as straight ones, including
 `gradient`:
@@ -277,7 +338,7 @@ ggdiagram() +
 over the top that changes from blue to red, with an arrowhead at the red
 end.](arcwedges_files/figure-html/fig-gradient-1.png)
 
-Figure 8: A curved arrow that fades from one circle’s color to the
+Figure 10: A curved arrow that fades from one circle’s color to the
 other’s
 
 For other curves, see the [Bézier
@@ -326,7 +387,7 @@ sixth, and one half of the circle; on the right, a circle's edge cut
 into three colored circular segments, leaving a white triangle in the
 middle.](arcwedges_files/figure-html/fig-wedge-1.png)
 
-Figure 9: A circle cut into wedges, and three circular segments
+Figure 11: A circle cut into wedges, and three circular segments
 
 Any arc can return its `@chord`; its `@sagitta`, the segment from the
 middle of the chord to the middle of the arc; and its `@apothem`, the
@@ -363,7 +424,7 @@ horizontal segment below it, the sagitta as a red segment from the chord
 up to the arc, and the apothem as a blue segment from the center up to
 the chord, each labeled.](arcwedges_files/figure-html/fig-parts-1.png)
 
-Figure 10: The chord, sagitta, and apothem of an arc
+Figure 12: The chord, sagitta, and apothem of an arc
 
 ``` r
 
@@ -408,5 +469,5 @@ ggdiagram() +
 another segment, and a second arc, so that its four parts have equal
 lengths.](arcwedges_files/figure-html/fig-square-1.png)
 
-Figure 11: A “square” with four equal “sides” that meet at “right”
+Figure 13: A “square” with four equal “sides” that meet at “right”
 angles

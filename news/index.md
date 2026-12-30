@@ -478,6 +478,14 @@
   it is moved, turned, mirrored, or bound with others. The `@hatch()`
   function of segments and arcs is superseded by `mark`, but it still
   works as before, without a warning.
+- New
+  [`ob_angle_mark()`](https://wjschne.github.io/ggdiagram/reference/ob_angle_mark.md)
+  marks the angle between two lines (TikZ’s `angles` library) with an
+  arc, or with a small square if it is a right angle. Give it three
+  points, with the vertex in the middle, or two segments. `label = TRUE`
+  writes the size of the angle just outside the arc, and one call can
+  mark many angles (e.g., all those of a triangle). See “Marking angles”
+  in the arcs and wedges article.
 - Lines can be wavy, zigzag, or coiled, as a spring is (TikZ’s
   `decorations.pathmorphing`): the `distort` property of segments, arcs,
   paths, Bezier curves, functions, and
