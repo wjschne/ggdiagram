@@ -301,7 +301,8 @@ shapes.
 
 ## Details
 
-`connect_elbow()` is `connect()` with `route = "hv"`.
+`connect_elbow()` is `connect()` with `route = "hv"`. It takes the other
+routes too, e.g., `connect_elbow(a, b, route = "vhv")`.
 
 ## Methods
 
@@ -425,6 +426,16 @@ ggdiagram() +
   connect(start, step) +
   connect_elbow(step, done) +
   connect(done, end, route = "vhv", vertex_radius = 0.2)
+
+# The four elbow routes
+routes <- c("hv", "vh", "hvh", "vhv")
+from <- ob_circle(ob_point(c(0, 5, 10, 15), 0), radius = 0.8, label = routes)
+to <- ob_circle(ob_point(c(3, 8, 13, 18), 3), radius = 0.8)
+d <- ggdiagram() + from + to
+for (i in 1:4) {
+  d <- d + connect(from[i], to[i], route = routes[i])
+}
+d
 
 # One line that branches to three boxes, and three that merge into one
 one <- ob_rectangle(ob_point(0, c(2, -2)), width = 2, height = 0.8, label = c("Invite", "Assess"))

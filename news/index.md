@@ -162,6 +162,12 @@
   place, and what they share is drawn once. A number (e.g.,
   `trunk = 0.25`) moves the crossbar. Given the arrows of a tree, it
   draws a trunk for each parent.
+- `ob_graph(route = "elbow", trunk = TRUE)` has arrows share lines, as
+  `connect(trunk = TRUE)` does: the arrows from a node to several in the
+  next layer are one line that branches, and arrows from several nodes
+  merge into one arrowhead. A node that the trunks of several nodes
+  reach has an arrowhead for each, side by side. Arrows that skip a
+  layer or run backward have lines of their own.
 - [`suggest_size()`](https://wjschne.github.io/ggdiagram/reference/suggest_size.md)
   finds the shape of figure that a diagram fills, and the smallest
   figure of that shape in which
@@ -561,6 +567,10 @@
 
 ### Bug fixes
 
+- Paths and other lines combined with
+  [`bind()`](https://wjschne.github.io/ggdiagram/reference/bind.md) can
+  be drawn when only some of them have a `resect_head` or `resect_fins`
+  of their own. Before, this was an error.
 - Arrows with corners (e.g., `connect(route = "vhv")`) are drawn well if
   their last leg is shorter than their arrowhead: the head is made small
   enough to stay on that leg. Before, the head was turned toward the leg

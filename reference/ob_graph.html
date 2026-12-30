@@ -96,7 +96,8 @@ diagram to a plot with <code>ggdiagram() + ob_graph(edges)</code>.</p>
 <span>  node_sep <span class="op">=</span> <span class="fl">0.75</span>,</span>
 <span>  layer_sep <span class="op">=</span> <span class="fl">1.5</span>,</span>
 <span>  margin <span class="op">=</span> <span class="fl">0.2</span>,</span>
-<span>  positions <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"auto"</span>, <span class="st">"dag"</span><span class="op">)</span></span>
+<span>  positions <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"auto"</span>, <span class="st">"dag"</span><span class="op">)</span>,</span>
+<span>  trunk <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -172,6 +173,19 @@ node, where there is room.</p></dd>
 <dd><p>for a graph from dagitty or ggdag: <code>"auto"</code> places the
 nodes automatically, and <code>"dag"</code> uses the positions in the graph,
 stretched so that nodes are at least <code>node_sep</code> apart</p></dd>
+
+
+<dt id="arg-trunk">trunk<a class="anchor" aria-label="anchor" href="#arg-trunk"></a></dt>
+<dd><p>do arrows with <code>route = "elbow"</code> share lines? With <code>TRUE</code>, the
+arrows from a node to several in the next layer are one line that
+branches, and arrows from several nodes merge into one arrowhead where
+they are the only arrows of those nodes. If the trunks of several nodes
+reach the same node, it has an arrowhead for each. Arrows that skip a
+layer or run backward have lines of their own. The crossbars are halfway
+between layers (a third of the way where branches have labels, which are
+also given more room), or where a number between 0 and 1 puts them: 0.25
+is close to the layer where the arrows start. See <code><a href="connect.html">connect()</a></code> for trunks
+between shapes that are placed by hand.</p></dd>
 
 </dl></div>
     <div class="section level2">

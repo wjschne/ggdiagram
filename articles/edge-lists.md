@@ -334,6 +334,71 @@ regrets.](edge-lists_files/figure-html/fig-flowchart-1.png)
 
 Figure 6: A flowchart with two decisions and a loop
 
+### Arrows that share a line
+
+With `trunk = TRUE`, the arrows from a step to several are one line that
+branches, and the arrows from several steps to one merge into one
+arrowhead. An arrow that skips a layer, such as the one for those who
+decline here, has a line of its own:
+
+``` r
+
+groups <- tibble::tribble(
+  ~from,    ~to,         ~label,
+  "Invite", "Letter",    "*n* = 40",
+  "Invite", "Email",     "*n* = 41",
+  "Invite", "Phone",     "*n* = 39",
+  "Letter", "Follow up", NA,
+  "Email",  "Follow up", NA,
+  "Phone",  "Follow up", NA,
+  "Invite", "Follow up", "declined"
+)
+
+ggdiagram(font_family = my_font, font_size = 14) +
+  ob_graph(
+    groups,
+    direction = "down",
+    route = "elbow",
+    trunk = TRUE,
+    node = redefault(ob_rectangle, width = 2.4, height = 0.9)
+  )
+```
+
+![From top to bottom, Invite has a line that branches to Letter, Email,
+and Phone, labeled n = 40, n = 41, and n = 39. Lines from the three
+merge into one arrow to Follow up. A separate line runs from Invite
+around the right side to Follow up, labeled
+declined.](edge-lists_files/figure-html/fig-trunks-1.png)
+
+Figure 7: Arrows that branch and merge
+
+If a step can be reached from several that branch, it has an arrowhead
+for each of them, side by side. In a single line, no one could tell
+which step leads to which:
+
+``` r
+
+sources <- data.frame(
+  from = c("Screening", "Screening", "Referral", "Referral"),
+  to = c("Interview", "Testing", "Testing", "Records")
+)
+
+ggdiagram(font_family = my_font, font_size = 14) +
+  ob_graph(
+    sources,
+    direction = "down",
+    route = "elbow",
+    trunk = TRUE,
+    node = redefault(ob_rectangle, width = 2.4, height = 0.9)
+  )
+```
+
+![Screening branches to Interview and Testing. Referral branches to
+Testing and Records. Testing has two arrowheads side by side, one from
+each.](edge-lists_files/figure-html/fig-twoparents-1.png)
+
+Figure 8: A step with two parents that branch
+
 ### Repeated steps
 
 An arrow with the same node in `from` and `to` is a small loop on a free
@@ -359,14 +424,15 @@ ggdiagram(font_family = my_font, font_size = 14) +
 has a loop above it labeled until clear, and Proofread has a loop below
 it labeled twice.](edge-lists_files/figure-html/fig-repeat-1.png)
 
-Figure 7: Steps that are repeated
+Figure 9: Steps that are repeated
 
 ## Limits
 
 - The size of a node does not follow its text. Choose sizes in `node`
   that suit the longest label.
 - Elbow arrows can overlap when many of them run between the same two
-  layers. `route = "direct"` is clearer there.
+  layers. `trunk = TRUE` keeps them apart if `layer_sep` leaves enough
+  room, and `route = "direct"` is clearer if there are many.
 - Edges without arrowheads, as in some graphs from dagitty (`a -- b`),
   cannot be drawn.
 
