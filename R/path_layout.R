@@ -743,7 +743,16 @@ path_faced <- function(lay, regressions, pt, size) {
     a <- pairs$lhs[i]
     b <- pairs$rhs[i]
     joined <- any(regressions$from %in% c(a, b) & regressions$to %in% c(a, b))
-    if (joined || !path_between_layers(lay, a, b) || path_skipped(lay, a, b) > 0) {
+    if (joined || !path_between_layers(lay, a, b)) {
+      next
+    }
+    layer <- lay$id[lay$rank %in% r[[a]]]
+    if (path_skipped(lay, a, b) > 0) {
+      if (any(lay$type == "latent") || path_within_layer(lay, a, regressions$from, regressions$to)) {
+        next
+      }
+      # (around the variables between them: `path_cov_goes_around()`)
+      out[layer] <- max(path_faced_least + 0.05, out[intersect(layer, names(out))])
       next
     }
     from <- regressions$from
@@ -751,11 +760,56 @@ path_faced <- function(lay, regressions, pt, size) {
     share <- (r[[a]] - r[from]) / (r[to] - r[from])
     at <- (1 - share) * u[from] + share * u[to]
     crossed <- any(share > 0 & share < 1 & at > min(u[c(a, b)]) & at < max(u[c(a, b)]), na.rm = TRUE)
-    layer <- lay$id[lay$rank %in% r[[a]]]
     sep <- if (crossed) 2 * label[i] + path_faced_sep[["crossed"]] else label[i] + path_faced_sep[["alone"]]
     out[layer] <- max(sep, out[intersect(layer, names(out))])
   }
   out
+}
+
+# how much farther apart layers are if a covariance goes around a variable of
+# one of them, and for each more variable that it goes around
+path_around_room <- c(first = 0.8, more = 0.5)
+
+#' Room beside mediators for a covariance that goes around some of them
+#'
+#' It crosses their paths to the next layer, whose labels need more room. The
+#' layer before is as far away, so that the mediators stay in the middle.
+#' @inheritParams path_faced
+#' @returns the least distance between each layer and the next, or `NULL` if
+#'   no covariance goes around a mediator
+#' @keywords internal
+#' @noRd
+path_around_gaps <- function(pt, lay) {
+  pairs <- pt[pt$op == "~~" & pt$lhs != pt$rhs, c("lhs", "rhs")]
+  if (any(lay$type == "latent") || nrow(pairs) == 0) {
+    return(NULL)
+  }
+  rows <- path_direction(lay) %in% c("up", "down")
+  ranks <- sort(unique(lay$rank))
+  at <- vapply(ranks, \(r) (if (rows) lay$y else lay$x)[match(r, lay$rank)], numeric(1))
+  extra <- numeric(length(ranks) - 1)
+  is_path <- pt$op == "~"
+  for (i in seq_len(nrow(pairs))) {
+    a <- pairs$lhs[i]
+    b <- pairs$rhs[i]
+    skipped <- path_skipped(lay, a, b)
+    within <- path_within_layer(lay, a, pt$rhs[is_path], pt$lhs[is_path])
+    if (skipped > 0 && path_between_layers(lay, a, b) && !within) {
+      k <- match(lay$rank[lay$id == a], ranks)
+      more <- path_around_room[["first"]] + path_around_room[["more"]] * (skipped - 1)
+      extra[c(k - 1, k)] <- pmax(extra[c(k - 1, k)], more)
+    }
+  }
+  if (any(extra > 0)) abs(diff(at)) + extra
+}
+
+#' Whether a path joins two variables of the layer of `v`
+#' @param from,to the variables at the ends of each path
+#' @keywords internal
+#' @noRd
+path_within_layer <- function(lay, v, from, to) {
+  layer <- lay$id[lay$rank %in% lay$rank[lay$id == v]]
+  any(from %in% layer & to %in% layer)
 }
 
 #' Whether two variables are in one layer, between other layers

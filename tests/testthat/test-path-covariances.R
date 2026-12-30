@@ -1,4 +1,5 @@
 parallel <- "m1 ~ .5*x\nm2 ~ -.4*x\ny ~ .4*m1 + -.3*m2 + .2*x\nm1 ~~ .3*m2"
+three <- "m1 ~ x\nm2 ~ x\nm3 ~ x\ny ~ m1 + m2 + m3\nm1 ~~ m2\nm2 ~~ m3\nm1 ~~ m3"
 cov_ends <- function(d, id = "m1 ~~ m2") {
   p <- d@covariances[id]@p[[1]]
   k <- c(1, p@length)
@@ -45,17 +46,67 @@ test_that("covariances go beside mediators that have no room between them", {
   skip_on_cran()
   right <- \(d, id = "m1 ~~ m2") min(cov_ends(d, id)$x) - node_at(d, "m1")[["x"]]
   expect_gt(right(ob_path_diagram(parallel, node_spacing = 2.5)), 0.9)
-  # the variance of the second mediator is between it and the third
-  three <- "m1 ~ x\nm2 ~ x\nm3 ~ x\ny ~ m1 + m2 + m3\nm1 ~~ m2\nm2 ~~ m3\nm1 ~~ m3"
-  d <- ob_path_diagram(three)
+  # a variance put between the second mediator and the third
+  d <- restyle(ob_path_diagram(three), "m2 ~~ m2", where = "south")
   expect_lt(right(d), 0.1)
   expect_gt(right(d, "m2 ~~ m3"), 0.9)
-  expect_gt(right(d, "m1 ~~ m3"), 0.9)
   # a direction that is given is kept
   expect_gt(right(restyle(ob_path_diagram(parallel), "m1 ~~ m2", theta = 90)), 0.9)
   # variables at the ends have free sides
   d <- ob_path_diagram("y ~ x1 + x2\nx1 ~~ x2")
   expect_gt(abs(cov_ends(d, "x1 ~~ x2")$x[1] - node_at(d, "x1")[["x"]]), 0.5)
+})
+
+test_that("covariances of three mediators stay near them", {
+  skip_on_cran()
+  for (direction in c("right", "left", "up", "down")) {
+    d <- ob_path_diagram(three, direction = direction)
+    forward <- path_forward(direction)
+    ahead <- \(x, y) x * forward[1] + y * forward[2]
+    at <- \(v) do.call(ahead, as.list(unname(node_at(d, v))))
+    # neighbors are joined between their facing sides
+    for (id in c("m1 ~~ m2", "m2 ~~ m3")) {
+      expect_true(path_cov_ends(d, d@recipes[[id]])$faces)
+    }
+    # the outer two are joined around the second, short of the outcome
+    p <- d@covariances["m1 ~~ m3"]@p[[1]]
+    reach <- max(ahead(p@x, p@y))
+    expect_gt(reach, at("m2") + path_observed_half + 0.3)
+    expect_lt(reach, at("y") - path_observed_half - 0.5)
+    # the variance between them is at the corner toward the predictor
+    turned <- d@outward[["m2"]] * pi / 180
+    expect_equal(ahead(cos(turned), sin(turned)), -sqrt(0.5))
+    # mediators stay midway
+    expect_equal(at("m2") - at("x"), at("y") - at("m2"))
+  }
+})
+
+test_that("covariances go around mediators only if there is room and no path", {
+  skip_on_cran()
+  around <- \(d, id = "m1 ~~ m3") path_cov_ends(d, d@recipes[[id]])$around
+  d <- ob_path_diagram(three)
+  expect_true(around(d))
+  expect_false(around(ob_path_diagram(three, node_spacing = 2.5, residuals = "none")))
+  expect_false(around(restyle(d, "m1 ~~ m3", theta = 60)))
+  arc <- ob_path_diagram(three, covariance = redefault(ob_covariance, arc_bend = 0.4))
+  expect_false(around(arc))
+  # a path among the mediators arcs on that side
+  serial <- "m1 ~ x\nm2 ~ m1\nm3 ~ m2 + m1\ny ~ m1 + m2 + m3"
+  expect_identical(ob_path_diagram(serial)@outward[["m2"]] %% 90, 0)
+  # layers that are given a distance keep it
+  gap <- \(...) {
+    d <- ob_path_diagram(three, ...)
+    abs(node_at(d, "m2") - node_at(d, "x"))[["x"]]
+  }
+  expect_equal(gap(layer_spacing = 4), 4)
+  expect_gt(gap(), 4)
+  # variances with no covariance on their side stay there
+  one <- "m1 ~ x\nm2 ~ x\nm3 ~ x\ny ~ m1 + m2 + m3\nm1 ~~ m2"
+  expect_equal(ob_path_diagram(one)@outward[["m2"]], 270)
+  # farther mediators are joined nearer the corners
+  four <- "m1 ~ x\nm2 ~ x\nm3 ~ x\nm4 ~ x\ny ~ m1 + m2 + m3 + m4\nm1 ~~ m3\nm1 ~~ m4"
+  d <- ob_path_diagram(four)
+  expect_gt(max(cov_ends(d, "m1 ~~ m4")$x), max(cov_ends(d, "m1 ~~ m3")$x))
 })
 
 test_that("a label moved along an arc is drawn where it was moved", {

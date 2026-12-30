@@ -395,7 +395,9 @@ path_variable_roles <- function(x) {
 #'   [restyle()]. A covariance between neighboring observed variables is a
 #'   shallow curve beside their variances, with its label just beyond it.
 #'   That of two mediators side by side is drawn between their facing sides, if
-#'   no variance is there. All
+#'   no variance is there, and that of two mediators with others between them
+#'   passes close to those, on the side of the outcome. To make room, the
+#'   variance of a mediator between others is at its corner. All
 #'   variances have the same size and shape: a `width` (see
 #'   [ob_variance()]) that suits the typical variable. `variance =
 #'   redefault(ob_variance, width = 1)` sets another. With a `theta` other than
@@ -954,7 +956,13 @@ ob_path_diagram <- S7::new_class(
       plain <- lay_out()
     }
     layer_gaps <- if (!by_wave && is.null(given_sep$layer) && is.null(given_spacing$layer)) {
-      path_layer_gaps(pt, plain, node_sizes)
+      wide <- path_layer_gaps(pt, plain, node_sizes)
+      if (is_default_option("layer_sep") && is.null(given_sep$node) && is.null(given_spacing$node) &&
+        is_default_option("node_sep") && !(residuals == "error" && style@covariances == "errors")) {
+        around <- path_around_gaps(pt, plain)
+        wide <- if (is.null(wide)) around else if (is.null(around)) wide else pmax(wide, around)
+      }
+      wide
     }
     if (length(growth) > 0) {
       layer_gaps <- pmax(
@@ -1243,6 +1251,7 @@ ob_path_diagram <- S7::new_class(
       x <- path_wave_connectors(x, members, by_wave_layout$spanning)
     } else if (residuals != "none") {
       x <- path_clear_sides(x)
+      x <- path_turn_variances(x)
     }
     x <- path_place_moderators(x, mods, outside, split(main$lhs, main$rhs))
     recipes <- x@recipes

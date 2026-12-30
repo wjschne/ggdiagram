@@ -703,4 +703,7 @@ test_that("path diagrams with covariances of mediators", {
     "m1 ~ .5*x\nm2 ~ .4*x\nm3 ~ .3*x\ny ~ .4*m1 + .3*m2 + .2*m3 + .1*x\nm1 ~~ .3*m2\nm2 ~~ .2*m3",
     residuals = "none"
   ))
+  vis("path-mediators-covary-all", p(
+    "m1 ~ -.4*x\nm2 ~ -.3*x\nm3 ~ .2*x\ny ~ .4*m1 + .3*m2 + .1*m3 + .2*x\nm1 ~~ .25*m2 + .07*m3\nm2 ~~ .26*m3"
+  ))
 })

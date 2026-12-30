@@ -396,6 +396,11 @@ ob_path_diagram                      parts: covariances, variances, paths, error
 - Covariances of observed variables beside variances or error nodes are placed
   by `path_cov_beside()`: their ends are spread between the variance and the
   corner, so they are redrawn when the shared `width` changes.
+- Covariances of mediators leave from their facing sides: those of neighbors go
+  straight between them (`path_cov_faces()`), and others go around the mediators
+  between them (`path_cov_goes_around()`, `path_cov_around()`).
+  `path_turn_variances()` moves the variances there to a corner, and
+  `path_faced()` and `path_around_gaps()` make room.
 - `path_passed()` finds middle layers that two or more paths go through in a
   first layout, and `path_layout()` spaces their variables wider (DRAW-9),
   unless `node_sep` or `node_spacing` is given.

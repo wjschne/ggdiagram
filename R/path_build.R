@@ -163,6 +163,9 @@ path_geometry <- function(x, r, reach = NULL, width = NULL, call = rlang::caller
       args$x <- path_facing_point(x, e$a, e$v)
       args$y <- path_facing_point(x, e$b, -e$v)
       args$theta <- 30
+    } else if (e$around) {
+      ends <- path_cov_around(x, r, e)
+      args[names(ends)] <- ends
     } else if (e$free) {
       # ends spread along the free sides, so that covariances sharing a
       # side do not meet there
@@ -502,7 +505,13 @@ path_cov_ends <- function(x, r) {
   pa <- unlist(lay[lay$id == a, c("x", "y")])
   pb <- unlist(lay[lay$id == b, c("x", "y")])
   v <- pb - pa
-  w <- c(mean(lay$x), mean(lay$y)) - (pa + pb) / 2
+  around <- path_cov_goes_around(x, r)
+  w <- if (around) {
+    # (the curve is on the side of the next layer)
+    -path_forward(x@direction)
+  } else {
+    c(mean(lay$x), mean(lay$y)) - (pa + pb) / 2
+  }
   if (-v[[2]] * w[[1]] + v[[1]] * w[[2]] > 0) {
     tmp <- a
     a <- b
@@ -535,9 +544,11 @@ path_cov_ends <- function(x, r) {
     skipped = skipped,
     # between the facing sides of neighbors
     faces = faces,
-    free = same_rank && !any(occupied) && !any(latent) && !faces,
+    # from facing sides, around the variables between them
+    around = around,
+    free = same_rank && !any(occupied) && !any(latent) && !faces && !around,
     # observed variables with a residual on the side the curve bulges to
-    beside = same_rank && any(occupied) && !any(latent) && !faces,
+    beside = same_rank && any(occupied) && !any(latent) && !faces && !around,
     # observed neighbors with a residual on the side the curve bulges to:
     # their facing corners are too close for a curve at 45 degrees
     crowded = same_rank && skipped == 0 && any(occupied) && !any(latent) && !faces
@@ -814,6 +825,11 @@ path_rebuild <- function(x, ids, call = rlang::caller_env()) {
   ids <- union(ids, int_ids)
   # loadings of the same indicator are spread over its side
   ids <- union(ids, path_sharing_indicator(x, ids))
+  # covariances leave from sides without variances, so they make way for one
+  # that is moved
+  moved <- unlist(lapply(x@recipes[ids], \(r) if (r$role == "variance" && !is.null(r$settings$where)) r$vars))
+  beside <- vapply(x@recipes, \(r) r$role == "covariance" && any(r$vars %in% moved), logical(1))
+  ids <- union(ids, names(x@recipes)[beside])
   # moderators' arrows end on paths, so they follow them
   ids <- union(ids, path_moderating(x, ids))
   # a change in the size of a node can change the width of all the variances,
@@ -1058,6 +1074,19 @@ path_skipped <- function(lay, a, b) {
   max(0L, abs(ra$order - rb$order) - 1L)
 }
 
+#' The direction from the first layer to the last, as a vector
+#' @keywords internal
+#' @noRd
+path_forward <- function(direction) {
+  switch(
+    direction,
+    up = c(0, 1),
+    down = c(0, -1),
+    right = c(1, 0),
+    left = c(-1, 0)
+  )
+}
+
 #' The `arc_bend` for a path from `f` to `t` that passes over nodes in its
 #' layer, bulging forward (away from the first layer); `NULL` for other
 #' paths. A positive `arc_bend` bulges to the right of the path's
@@ -1069,13 +1098,7 @@ path_skip_bend <- function(x, f, t) {
   if (path_skipped(lay, f, t) == 0) {
     return(NULL)
   }
-  forward <- switch(
-    x@direction,
-    up = c(0, 1),
-    down = c(0, -1),
-    right = c(1, 0),
-    left = c(-1, 0)
-  )
+  forward <- path_forward(x@direction)
   pf <- unlist(lay[lay$id == f, c("x", "y")])
   pt <- unlist(lay[lay$id == t, c("x", "y")])
   v <- pt - pf
@@ -1535,11 +1558,7 @@ path_cov_faces <- function(x, r, a, b, v) {
   }
   angle <- atan2(v[[2]], v[[1]]) * 180 / pi
   sides <- c(angle, angle + 180)
-  taken <- vapply(1:2, \(i) {
-    at <- path_residual_side(x, c(a, b)[i])
-    !is.null(at) && abs(((at - sides[i] + 180) %% 360) - 180) < 45
-  }, logical(1))
-  if (any(taken)) {
+  if (path_side_taken(x, a, sides[1]) || path_side_taken(x, b, sides[2])) {
     return(FALSE)
   }
   (path_facing_point(x, b, -v) - path_facing_point(x, a, v))@r >= path_faced_least
@@ -1550,4 +1569,150 @@ path_cov_faces <- function(x, r, a, b, v) {
 #' @noRd
 path_facing_point <- function(x, id, v) {
   path_node(x, id)@point_at(degree(atan2(v[[2]], v[[1]]) * 180 / pi))
+}
+
+#' Whether a covariance of two mediators goes around those between them
+#'
+#' It leaves from their facing sides, as those of neighbors do
+#' (`path_cov_faces()`), and passes close to the variables between them, on
+#' the side of the next layer. From their outer sides, it would run among the
+#' paths to the next layer, and over a variable there. In layers with paths
+#' between variables, which arc on that side, it does not.
+#' @keywords internal
+#' @noRd
+path_cov_goes_around <- function(x, r) {
+  lay <- x@layout
+  a <- r$vars[1]
+  b <- r$vars[2]
+  own <- c("x", "y", "theta", "where", "arc_bend")
+  if (!path_between_layers(lay, a, b) || path_skipped(lay, a, b) == 0 || !is.null(r$first) ||
+    isTRUE(r$on_error) || any(own %in% names(r$settings)) || path_draws_arc(x, r)) {
+    return(FALSE)
+  }
+  layer <- lay[lay$rank %in% lay$rank[lay$id == a], ]
+  if (any(layer$type == "latent")) {
+    return(FALSE)
+  }
+  within <- vapply(x@recipes, \(p) p$role == "regression" && all(p$vars %in% layer$id), logical(1))
+  if (any(within)) {
+    return(FALSE)
+  }
+  ends <- layer[match(c(a, b), layer$id), ]
+  v <- c(diff(ends$x), diff(ends$y))
+  angle <- atan2(v[2], v[1]) * 180 / pi
+  if (path_side_taken(x, a, angle) || path_side_taken(x, b, angle + 180)) {
+    return(FALSE)
+  }
+  # room for the arrowheads before the next variable
+  layer <- layer[order(layer$order), ]
+  k <- sort(match(c(a, b), layer$id))
+  if (layer$id[k[1]] != a) {
+    v <- -v
+  }
+  gap <- vapply(k[1]:(k[2] - 1), \(i) {
+    (path_facing_point(x, layer$id[i + 1], -v) - path_facing_point(x, layer$id[i], v))@r
+  }, numeric(1))
+  min(gap) >= path_faced_least
+}
+
+#' Whether the variance or error node of `v` is on its side at `angle`
+#' @keywords internal
+#' @noRd
+path_side_taken <- function(x, v, angle) {
+  at <- path_residual_side(x, v)
+  !is.null(at) && abs(((at - angle + 180) %% 360) - 180) < 45
+}
+
+# How far a covariance that goes around variables is from their edges, and how
+# much farther for each one after the first
+path_around_clear <- c(first = 0.6, more = 0.5)
+# where it leaves the facing side, from its middle (0) to its corner (1): one
+# alone, and the nearest and farthest of several
+path_around_ends <- c(alone = 0.6, near = 0.45, far = 0.85)
+
+#' A covariance around the variables between its ends
+#'
+#' The ends of several nest: the farther the other variable, the nearer the
+#' end is to the corner.
+#' @param e what path_cov_ends() gives
+#' @keywords internal
+#' @noRd
+path_cov_around <- function(x, r, e) {
+  lay <- x@layout
+  forward <- path_forward(x@direction)
+  end <- function(v, partner, toward) {
+    sign_of <- \(p) sign(lay$order[lay$id == p] - lay$order[lay$id == v])
+    partners <- unlist(lapply(x@recipes, \(o) {
+      if (o$role == "covariance" && v %in% o$vars && path_cov_goes_around(x, o)) setdiff(o$vars, v)
+    }))
+    partners <- partners[vapply(partners, sign_of, numeric(1)) == sign_of(partner)]
+    far <- abs(lay$order[match(partners, lay$id)] - lay$order[lay$id == v])
+    share <- if (length(partners) < 2) {
+      path_around_ends[["alone"]]
+    } else {
+      s <- (rank(far)[match(partner, partners)] - 1) / (length(partners) - 1)
+      path_around_ends[["near"]] + s * (path_around_ends[["far"]] - path_around_ends[["near"]])
+    }
+    node <- path_node(x, v)
+    out <- share * path_forward_half(x, v, forward)
+    node@point_at((path_facing_point(x, v, toward) + ob_point(out * forward[1], out * forward[2]) - node@center)@theta)
+  }
+  a <- end(e$a, e$b, e$v)
+  b <- end(e$b, e$a, -e$v)
+  ends <- lay[match(c(e$a, e$b), lay$id), ]
+  over <- lay$id[lay$rank %in% ends$rank & lay$order > min(ends$order) & lay$order < max(ends$order)]
+  # how far forward its middle is, past where its ends are
+  edge <- max(vapply(over, \(v) {
+    sum(forward * unlist(lay[lay$id == v, c("x", "y")])) + path_forward_half(x, v, forward)
+  }, numeric(1)))
+  start <- mean(c(sum(forward * c(a@x, a@y)), sum(forward * c(b@x, b@y))))
+  depth <- edge + path_around_clear[["first"]] + path_around_clear[["more"]] * (length(over) - 1) - start
+  theta <- 45
+  list(
+    x = a,
+    y = b,
+    theta = theta,
+    looseness = 2 * depth / (0.75 * sin(theta * pi / 180) * (b - a)@r) *
+      path_maker_looseness(x@makers[[r$maker]])
+  )
+}
+
+#' How far a node reaches from its center toward the next layer
+#' @keywords internal
+#' @noRd
+path_forward_half <- function(x, v, forward) {
+  (path_facing_point(x, v, forward) - path_node(x, v)@center)@r
+}
+
+#' Turn the variances of mediators that are between two others, and share a
+#' covariance on that side, toward the corner by the paths that arrive
+#' @keywords internal
+#' @noRd
+path_turn_variances <- function(x) {
+  lay <- x@layout
+  back <- -path_forward(x@direction)
+  covs <- Filter(\(r) r$role == "covariance" && !isTRUE(r$on_error), x@recipes)
+  for (i in seq_len(nrow(lay))) {
+    v <- lay$id[i]
+    layer <- lay[lay$rank == lay$rank[i], ]
+    inside <- lay$rank[i] > min(lay$rank) && lay$rank[i] < max(lay$rank) &&
+      lay$order[i] > 1 && lay$order[i] < max(layer$order)
+    if (!inside || any(layer$type == "latent") || is.null(x@recipes[[paste(v, "~~", v)]])) {
+      next
+    }
+    within <- vapply(x@recipes, \(p) p$role == "regression" && all(p$vars %in% layer$id), logical(1))
+    if (any(within)) {
+      next
+    }
+    here <- unlist(lay[i, c("x", "y")])
+    partners <- setdiff(unlist(lapply(covs, \(r) if (v %in% r$vars && all(r$vars %in% layer$id)) r$vars)), v)
+    toward <- lapply(partners, \(p) unlist(lay[lay$id == p, c("x", "y")]) - here)
+    crowded <- vapply(toward, \(d) path_side_taken(x, v, atan2(d[[2]], d[[1]]) * 180 / pi), logical(1))
+    if (any(crowded)) {
+      d <- toward[[which(crowded)[1]]]
+      d <- d / sqrt(sum(d^2)) + back
+      x@outward[[v]] <- (atan2(d[[2]], d[[1]]) * 180 / pi) %% 360
+    }
+  }
+  x
 }
