@@ -176,6 +176,25 @@ ggdiagram(font_family = my_font, font_size = 16) +
 
 The `direction` argument (`"up"`, `"right"`, `"down"`, or `"left"`) sets the direction from the first layer to the last for any model.
 
+A long chain, with one variable after another, goes down like stairs, because one row of five or more variables is too wide for a page. Paths that skip a variable are straight. For a row, set `direction = "right"`:
+
+```{r}
+#| label: fig-stairs
+#| fig-cap: A long chain of variables
+#| fig-alt: Six reading skills in a staircase that goes right and down, from phonemic awareness to reading recall. Each predicts the next, and four of them also predict the one after that.
+#| fig-width: 8
+#| fig-height: 6
+model_chain <- "
+reading_decoding ~ .6*phonemic_awareness
+word_fluency ~ .5*reading_decoding + .2*phonemic_awareness
+sentence_fluency ~ .5*word_fluency + .2*reading_decoding
+reading_comprehension ~ .5*sentence_fluency + .3*word_fluency
+reading_recall ~ .5*reading_comprehension + .2*sentence_fluency
+"
+ggdiagram(font_family = my_font, font_size = 13) +
+  ob_path_diagram(model_chain)
+```
+
 ## Feedback loops
 
 In a nonrecursive model, variables can affect one another. Here two friends influence each other's ambitions, and each is influenced by their own family:

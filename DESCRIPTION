@@ -149,6 +149,7 @@ Collate:
     'variance_shares.R'
     'path_effects.R'
     'path_intervals.R'
+    'path_staircase.R'
     'graph_layout.R'
     'graph_dag.R'
     'graph_routes.R'

@@ -123,7 +123,16 @@ path_variable_roles <- function(x) {
 #' last outcome. In serial mediation with two mediators and a path that skips
 #' one, the mediators are raised (or, in a column, to the left), so that every
 #' path is straight. Of other paths that curve over variables in a line, longer
-#' ones rise higher. Each latent variable is centered over the indicators that
+#' ones rise higher.
+#'
+#' A chain of five or more observed variables, one in each layer, is too wide
+#' for a page as a row. It goes down like stairs instead (right, down, right,
+#' down), so that paths that skip a variable are straight, too. The variables
+#' are wide enough for their names, unless `observed` is given. Set `direction`
+#' (e.g., `"right"`) for a row. A chain in which a path skips two or more
+#' variables, or with covariances, is a row in any case.
+#'
+#' Each latent variable is centered over the indicators that
 #' load on it most, and each indicator group stays together.
 #'
 #' Observed causes of latent variables (e.g., in a MIMIC model) are one layer
@@ -315,7 +324,8 @@ path_variable_roles <- function(x) {
 #'   coefficients in syntax are shown as given.
 #' @param direction direction from the first layer to the last: `"up"`,
 #'   `"right"`, `"down"`, or `"left"`. The default is `"up"` for models with
-#'   latent variables and `"right"` for models without them.
+#'   latent variables and `"right"` for models without them (in steps down, for
+#'   a long chain of variables).
 #' @param estimates which estimates label the paths, variances, and
 #'   covariances: `"std.all"` (standardized), `"est"` (unstandardized),
 #'   `"std.lv"` (latent variables standardized), or `"none"` (or `FALSE`).
@@ -883,6 +893,26 @@ ob_path_diagram <- S7::new_class(
     # the sizes of the nodes, made once with their makers, so that the layout
     # keeps them from overlapping
     node_sizes <- path_node_sizes(pt, observed, latent, node_label)
+    # a long chain goes down like stairs, with nodes that fit their names
+    stairs <- is.null(direction) && !by_wave && nrow(mods) == 0 && path_is_chain(pt)
+    stairs_fit <- stairs && missing(observed)
+    if (stairs) {
+      wanted <- path_stairs_room(
+        node_label(path_variables(pt)),
+        layer_sep %||% (layer_spacing - 2 * path_observed_half),
+        labeled = any(nzchar(room[pt$op == "~"]))
+      )
+      if (stairs_fit && wanted$width > 2 * path_observed_half) {
+        observed <- redefault(ob_observed, a = wanted$width / 2, b = path_observed_half)
+        node_sizes <- path_node_sizes(pt, observed, latent, node_label)
+      }
+      if (is.null(given_sep$layer) && is.null(given_spacing$layer) && is_default_option("layer_sep")) {
+        layer_sep <- wanted$sep
+      }
+      if (is.null(given_sep$error) && is.null(error_spacing)) {
+        error_sep <- max(error_sep, path_stairs_error_sep)
+      }
+    }
     # growth factors are as far apart as their waves, unless distances are given
     growth <- if (!by_wave && isTRUE(align_loadings) && is.null(path_general_factor(pt)) &&
       all(lengths(c(given_sep[c("node", "layer")], given_spacing[c("node", "layer")])) == 0) &&
@@ -1017,10 +1047,15 @@ ob_path_diagram <- S7::new_class(
       }
       loading_position <- round(loading_position + 0.05, 2)
     }
+    if (stairs) {
+      lay <- path_stairs(lay, node_sizes)
+    }
     # (the rows of a diagram by wave are its layers)
     direction <- if (by_wave) "up" else path_direction(lay)
     outward <- if (by_wave) {
       by_wave_layout$outward
+    } else if (stairs) {
+      path_stairs_outward(lay)
     } else {
       path_outward(lay, direction, turn = if (residuals == "error") path_corner_turn_error else path_corner_turn)
     }
@@ -1044,7 +1079,8 @@ ob_path_diagram <- S7::new_class(
         center = ob_point(c(d$x, none), c(d$y, none)),
         label = path_wrap_names(
           node_label(ids),
-          width = width,
+          # (names on stairs are broken alike, even if some would fit on a line)
+          width = if (stairs_fit) 0.7 * width else width,
           em = path_layout_side(lay) * path_label_share
         ),
         id = ids

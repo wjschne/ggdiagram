@@ -719,3 +719,8 @@ test_that("paths as wide as intervals", {
   dg <- ob_path_diagram(d, residuals = "none", node_sep = 1, layer_sep = 2.6)
   vis("path intervals", ggdiagram(font_size = 14) + show_intervals(dg))
 })
+
+test_that("long chains are stairs", {
+  dg <- ob_path_diagram("b ~ .6*a\nc ~ .5*b + .2*a\nd ~ .5*c + .2*b\ne ~ .5*d")
+  vis("path stairs", ggdiagram(font_size = 14) + dg, text_sized = TRUE)
+})

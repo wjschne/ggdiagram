@@ -25,6 +25,7 @@
 * In `ob_path_diagram()`, the covariance of two mediators side by side is between them, and they are further apart, so that its label has room. Before, it left where the paths to the outcome do, and its label could be on the direct path. Giving `node_sep` or `node_spacing` turns off the extra room.
 * In `ob_path_diagram()`, the covariance of two mediators with others between them passes close to those, and the variance of a mediator between others is at its corner, out of the way of the covariances. The layers beside such mediators are further apart, unless `layer_sep` or `layer_spacing` is given. Before, the covariance of the outer two of three mediators could run through the outcome.
 * In `ob_path_diagram()`, covariances are drawn again when `restyle()` moves a variance beside them (`where`), so that they keep out of its way.
+* In `ob_path_diagram()`, a chain of five or more observed variables, one in each layer, goes down like stairs, with variables wide enough for their names. Before, it was one row, in which names overflowed at ordinary page widths. For a row, set `direction = "right"`. Chains with covariances, or with a path that skips two or more variables, are still rows ([#11](https://github.com/wjschne/ggdiagram/issues/11)).
 
 ## New features
 
