@@ -393,7 +393,9 @@ path_variable_roles <- function(x) {
 #'   `covariance` (e.g., `redefault(ob_covariance, looseness = 0.4)`) makes
 #'   it looser or tighter in proportion. To set one covariance exactly, use
 #'   [restyle()]. A covariance between neighboring observed variables is a
-#'   shallow curve beside their variances, with its label just beyond it. All
+#'   shallow curve beside their variances, with its label just beyond it.
+#'   That of two mediators side by side is drawn between their facing sides, if
+#'   no variance is there. All
 #'   variances have the same size and shape: a `width` (see
 #'   [ob_variance()]) that suits the typical variable. `variance =
 #'   redefault(ob_variance, width = 1)` sets another. With a `theta` other than
@@ -890,7 +892,7 @@ ob_path_diagram <- S7::new_class(
       }
     }
     growth_step <- NULL
-    passed <- character(0)
+    passed <- numeric(0)
     lay_out <- function(...) {
       path_layout(
         pt,
@@ -933,7 +935,14 @@ ob_path_diagram <- S7::new_class(
     # room for paths that skip a layer to pass between its variables
     if (!by_wave && !any(pt$op == "=~") && is.null(given_sep$node) &&
       is.null(given_spacing$node) && is_default_option("node_sep")) {
-      passed <- path_passed(plain, data.frame(from = pt$rhs, to = pt$lhs)[pt$op == "~", ])
+      regressions <- data.frame(from = pt$rhs, to = pt$lhs)[pt$op == "~", ]
+      passed <- path_passed(plain, regressions)
+      passed <- stats::setNames(rep(path_passed_sep, length(passed)), passed)
+      if (!(residuals == "error" && style@covariances == "errors")) {
+        # and for the covariances of neighbors
+        faced <- path_faced(plain, regressions, pt, label_size_estimate(room, path_em(plain)))
+        passed[names(faced)] <- pmax(faced, passed[names(faced)], na.rm = TRUE)
+      }
       if (length(passed) > 0) {
         plain <- lay_out()
       }

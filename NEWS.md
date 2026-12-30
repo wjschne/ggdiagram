@@ -22,6 +22,7 @@
 * The box of a label on a line has the color of what is behind it: the filled shapes that the label is on, or the background of the plot's theme. Before, it was white, which showed on dark slides and tinted shapes. On a white page nothing changes. A `fill` that is given to the label is kept, including `"white"`. To tell the two apart, the `fill` of a label that is not given one is now `"grey100"`, R's other name for white. The box stays white if the label has a `color` of its own that would be hard to read otherwise.
 * Polygons, regular polygons, intercepts, stars, Reuleaux polygons, trapezoids, cylinders, clouds, callouts, block arrows, wedges, and circular segments that are not given a `fill` have none, and a black outline, as circles, ellipses, and rectangles have. Before, they were black or nearly black, so that black labels on them could not be read. Those with a `fill` are drawn as before. For the former look, use `fill = "gray20"` (`fill = "black"` for wedges and circular segments). A label that was made white for the dark fill needs a `fill` behind it, or another color.
 * The label of an arrow is centered on the line that can be seen, not counting the arrowhead, at any figure size. Before, it was halfway along the whole arrow, which put it too close to the arrowhead, above all on short arrows. This moves labels slightly toward the start of arrows with a head at one end; those of lines without heads, or with the same head at both ends, stay. Labels that are given a position, that are lined up (such as those of loadings), or that slide to avoid something also stay. For the exact middle, as before, use `ob_label("a", position = 0.5)`. The default `position` of an `ob_label()` is now `NA` instead of `0.5`.
+* In `ob_path_diagram()`, the covariance of two mediators side by side is between them, and they are further apart, so that its label has room. Before, it left where the paths to the outcome do, and its label could be on the direct path. Giving `node_sep` or `node_spacing` turns off the extra room.
 
 ## New features
 
@@ -73,6 +74,7 @@
 
 ## Bug fixes
 
+* In `ob_path_diagram()`, the label of a curved path that is moved clear of other lines is drawn where it was moved. Before, it was still drawn in the middle.
 * `ob_path_diagram()` no longer takes a defined effect (e.g., `ind := a*b`) in model syntax with standardized coefficients for a variable named `ind`.
 * The label of a line is no longer on a patch of color when it is under a curve that joins filled shapes, such as a covariance. The curve has the fill of the shapes, though it is not drawn, and the label's box took it for what was behind it.
 * In `ob_graph(route = "elbow")`, an arrow no longer runs along the edge of a node it joins when one node is under the edge of the other. It leaves by another side.

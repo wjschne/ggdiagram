@@ -158,7 +158,12 @@ path_geometry <- function(x, r, reach = NULL, width = NULL, call = rlang::caller
     } else {
       45
     }
-    if (e$free) {
+    if (e$faces) {
+      # a shallow curve
+      args$x <- path_facing_point(x, e$a, e$v)
+      args$y <- path_facing_point(x, e$b, -e$v)
+      args$theta <- 30
+    } else if (e$free) {
       # ends spread along the free sides, so that covariances sharing a
       # side do not meet there
       side <- atan2(e$v[[2]], e$v[[1]]) * 180 / pi + 90
@@ -522,17 +527,20 @@ path_cov_ends <- function(x, r) {
   }, logical(1))
   latent <- lay$type[match(c(a, b), lay$id)] == "latent"
   skipped <- path_skipped(lay, a, b)
+  faces <- !any(latent) && skipped == 0 && path_cov_faces(x, r, a, b, v)
   list(
     a = a,
     b = b,
     v = v,
     skipped = skipped,
-    free = same_rank && !any(occupied) && !any(latent),
+    # between the facing sides of neighbors
+    faces = faces,
+    free = same_rank && !any(occupied) && !any(latent) && !faces,
     # observed variables with a residual on the side the curve bulges to
-    beside = same_rank && any(occupied) && !any(latent),
+    beside = same_rank && any(occupied) && !any(latent) && !faces,
     # observed neighbors with a residual on the side the curve bulges to:
     # their facing corners are too close for a curve at 45 degrees
-    crowded = same_rank && skipped == 0 && any(occupied) && !any(latent)
+    crowded = same_rank && skipped == 0 && any(occupied) && !any(latent) && !faces
   )
 }
 
@@ -1506,4 +1514,40 @@ path_name_labels <- function(pt, out) {
   named <- !is.na(pt$label) & nzchar(pt$label) & !nzchar(out)
   out[named] <- pt$label[named]
   out
+}
+
+#' Whether the covariance of `a` and `b`, neighbors `v` apart, goes between
+#' their facing sides
+#'
+#' In a layer between others, the covariance would otherwise leave where the
+#' paths to the next layer do, and cross them. It needs facing sides without
+#' residuals, room for its label, and no path between the two variables.
+#' @keywords internal
+#' @noRd
+path_cov_faces <- function(x, r, a, b, v) {
+  own <- c("x", "y", "theta", "where", "arc_bend")
+  if (!path_between_layers(x@layout, a, b) || any(own %in% names(r$settings)) || path_draws_arc(x, r)) {
+    return(FALSE)
+  }
+  joined <- vapply(x@recipes, \(p) p$role == "regression" && all(c(a, b) %in% p$vars), logical(1))
+  if (any(joined)) {
+    return(FALSE)
+  }
+  angle <- atan2(v[[2]], v[[1]]) * 180 / pi
+  sides <- c(angle, angle + 180)
+  taken <- vapply(1:2, \(i) {
+    at <- path_residual_side(x, c(a, b)[i])
+    !is.null(at) && abs(((at - sides[i] + 180) %% 360) - 180) < 45
+  }, logical(1))
+  if (any(taken)) {
+    return(FALSE)
+  }
+  (path_facing_point(x, b, -v) - path_facing_point(x, a, v))@r >= path_faced_least
+}
+
+#' The middle of the side of `id` that faces the direction `v`
+#' @keywords internal
+#' @noRd
+path_facing_point <- function(x, id, v) {
+  path_node(x, id)@point_at(degree(atan2(v[[2]], v[[1]]) * 180 / pi))
 }

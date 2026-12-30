@@ -370,7 +370,7 @@ path_slide_labels <- function(x) {
   own_way <- vapply(recipes, \(r) r$role == "moderation", logical(1))
   aligned <- unlist(lapply(x@alignments, \(a) a$ids))
   can_slide <- vapply(recipes, \(r) {
-    r$role == "regression" &&
+    (r$role == "regression" || path_cov_slides(x, r)) &&
       S7::S7_inherits(r$args$label, ob_label) &&
       !(r$args$id %in% aligned) &&
       is.null(r$label_settings$position)
@@ -403,26 +403,47 @@ path_slide_labels <- function(x) {
   }
   position <- slide_labels(
     points, size, path_boxes(x), rep(0.5, length(lines)), movable, center,
-    head = em
+    head = em,
+    two_headed = which(vapply(recipes[ids], \(r) r$role == "covariance", logical(1)))
   )
   moved <- movable[abs(position[movable] - drawn_at[movable]) > 1e-9]
   if (length(moved) == 0) {
     return(x)
   }
-  paths <- part_objects(x@paths)
-  # (paths come first in `lines`)
+  parts <- list(
+    paths = part_objects(x@paths),
+    covariances = part_objects(x@covariances)
+  )
   for (i in moved) {
-    o <- paths[[i]]
+    part <- if (recipes[[ids[i]]]$role == "covariance") "covariances" else "paths"
+    k <- match(ids[i], vapply(parts[[part]], \(o) o@id, character(1)))
+    o <- parts[[part]][[k]]
     # (back at the middle, it is centered on what is seen of its path)
     kept <- if (position[i] == 0.5) NA_real_ else position[i]
     o@label@position <- kept
+    if (S7::S7_inherits(o, ob_arc) && isTRUE(o@label_sloped)) {
+      # (text along an arc is drawn at the share of it in `hjust`)
+      o@label@hjust <- position[i]
+    }
     p <- o@midpoint(position[i])
     o@label@center <- ob_point(p@x, p@y)
-    paths[[i]] <- o
+    parts[[part]][[k]] <- o
     x@recipes[[ids[i]]]$args$label@position <- kept
   }
-  x@paths <- bind_or_null(paths)
+  for (part in unique(ifelse(vapply(recipes[ids[moved]], \(r) r$role == "covariance", logical(1)), "covariances", "paths"))) {
+    S7::prop(x, part) <- bind_or_null(parts[[part]])
+  }
   x
+}
+
+#' Whether the label of a covariance slides along it, as those of regressions
+#' do: one between variables in a middle layer, which paths can cross
+#' @keywords internal
+#' @noRd
+path_cov_slides <- function(x, r) {
+  r$role == "covariance" && !isTRUE(r$on_error) &&
+    path_between_layers(x@layout, r$vars[1], r$vars[2]) &&
+    (path_joins_errors(x, r) || !path_cov_ends(x, r)$beside)
 }
 
 #' The points along each connector in a part of a path diagram, and its label

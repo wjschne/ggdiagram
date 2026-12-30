@@ -1488,9 +1488,19 @@ test_that("a path that would cross a variable bends around it", {
 test_that("covariances use sides without variances", {
   skip_on_cran()
   # V3 (top) and V2 (bottom) of a middle layer have their variances north
-  # and south, so the side between them toward V4 is free
-  dg <- ob_path_diagram("V3 ~ V1\nV2 ~ V1\nV4 ~ V1 + V2 + V3\nV2 ~~ V3")
+  # and south, so their facing sides are free
+  model <- "V3 ~ V1\nV2 ~ V1\nV4 ~ V1 + V2 + V3\nV2 ~~ V3"
+  dg <- ob_path_diagram(model)
   e <- path_cov_ends(dg, dg@recipes[["V3 ~~ V2"]])
+  expect_true(e$faces)
+  expect_false(e$free)
+  # a variance moved between them takes that side
+  moved <- restyle(dg, "V3 ~~ V3", where = "south")
+  expect_false(path_cov_ends(moved, moved@recipes[["V3 ~~ V2"]])$faces)
+  # without room between them, the side toward V4 is used
+  dg <- ob_path_diagram(model, node_spacing = 2.4)
+  e <- path_cov_ends(dg, dg@recipes[["V3 ~~ V2"]])
+  expect_false(e$faces)
   expect_true(e$free)
   # the variance moved onto that side takes it
   moved <- restyle(dg, "V3 ~~ V3", where = "east")

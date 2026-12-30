@@ -209,10 +209,11 @@ along_line <- function(p, position) {
 #' @param center a matrix with the center of each label
 #' @param head how long the arrowheads are, so that no part of one is covered;
 #'   if 0, only its tip counts
+#' @param two_headed numbers of the lines with an arrowhead at each end
 #' @returns `position`, with new values for the movable labels
 #' @keywords internal
 #' @noRd
-slide_labels <- function(lines, size, boxes, position, movable, center, head = 0) {
+slide_labels <- function(lines, size, boxes, position, movable, center, head = 0, two_headed = integer(0)) {
   known <- !vapply(lines, is.null, logical(1))
   shown <- known & size[, 1] > 0 & !is.na(center[, 1])
   # steps of 0.05, nearest the middle first
@@ -229,6 +230,13 @@ slide_labels <- function(lines, size, boxes, position, movable, center, head = 0
     }
     long <- sum(sqrt(rowSums(diff(p)^2)))
     along_line(p, seq(max(0, 1 - head / long), 1, length.out = 6))
+  })
+  tails <- lapply(lines, \(p) {
+    if (is.null(p) || head == 0) {
+      return(p[1, , drop = FALSE])
+    }
+    long <- sum(sqrt(rowSums(diff(p)^2)))
+    along_line(p, seq(0, min(1, head / long), length.out = 6))
   })
   covers <- function(e) {
     half <- size[e, ] / 2
@@ -261,6 +269,9 @@ slide_labels <- function(lines, size, boxes, position, movable, center, head = 0
       # its own end, and above all its head
       on_line(lines[[e]][1, , drop = FALSE]) +
       3 * on_line(heads[[e]])
+    if (e %in% two_headed) {
+      fixed_cost <- fixed_cost + 3 * on_line(tails[[e]])
+    }
     list(
       fixed = fixed_cost,
       on_labels = \(k) 3 * on_box(center[k, 1], center[k, 2], size[k, 1], size[k, 2])

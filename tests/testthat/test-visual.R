@@ -694,3 +694,13 @@ test_that("path diagrams with lists of effects", {
   "))
   vis("path-effects-above", p("m ~ a*x\ny ~ b*m + c*x\nind := a*b", where = "above", size = 10))
 })
+
+test_that("path diagrams with covariances of mediators", {
+  skip_if_not_installed("lavaan")
+  p <- \(m, ...) ggdiagram(font_size = 13) + ob_path_diagram(m, ...)
+  vis("path-mediators-covary", p("m1 ~ .5*x\nm2 ~ -.4*x\ny ~ .4*m1 + -.3*m2 + .2*x\nm1 ~~ .3*m2"))
+  vis("path-mediators-covary-three", p(
+    "m1 ~ .5*x\nm2 ~ .4*x\nm3 ~ .3*x\ny ~ .4*m1 + .3*m2 + .2*m3 + .1*x\nm1 ~~ .3*m2\nm2 ~~ .2*m3",
+    residuals = "none"
+  ))
+})

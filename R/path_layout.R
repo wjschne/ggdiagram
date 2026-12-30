@@ -287,8 +287,8 @@ path_general_factor <- function(pt) {
 #' @param growth_step `NULL`, or the least distance between the centers of the
 #'   waves of a growth model, whose factors are then as far apart as the waves
 #'   are (see `path_growth_step()`)
-#' @param passed variables whose layers are spaced so that their nodes are at
-#'   least `path_passed_sep` apart (see `path_passed()`)
+#' @param passed the least distance between the nodes of a layer, named by its
+#'   variables (see `path_passed()` and `path_faced()`)
 #' @returns a tibble with one row per variable: `id` (name), `type`
 #'   (`"observed"` or `"latent"`), `rank` (layer, from 1), `order` (place in
 #'   its layer, from 1), and `x` and `y` (center)
@@ -309,7 +309,7 @@ path_layout <- function(
   layer_sep = NULL,
   layer_gaps = NULL,
   growth_step = NULL,
-  passed = character(0)
+  passed = numeric(0)
 ) {
   call <- rlang::current_env()
   pt <- path_partable(model, call = call)
@@ -541,9 +541,9 @@ path_layout <- function(
   # middle layer
   base_spacing <- function(layer, s, extra = 0) {
     fitted <- fit_layer(layer, s) + extra
-    if (any(layer %in% passed)) {
+    if (any(layer %in% names(passed))) {
       widest <- max(ifelse(is.na(along[layer]), across[layer], along[layer]))
-      fitted <- max(fitted, widest + path_passed_sep)
+      fitted <- max(fitted, widest + max(passed[intersect(layer, names(passed))]))
     }
     if (!any(layer %in% roomy)) {
       return(fitted)
@@ -710,6 +710,61 @@ path_passed <- function(lay, regressions) {
 # the distance between the edges of variables that paths pass between, with
 # which the paths from two variables to one are straight
 path_passed_sep <- 2
+
+# the same for neighbors joined by a covariance between their facing sides,
+# besides its label (or besides twice the label, if a path passes between
+# them, so that the label is clear of that path)
+path_faced_sep <- c(alone = 1.35, crossed = 2)
+# the least distance at which it is drawn there
+path_faced_least <- 1.6
+
+#' Mediators joined by a covariance, which need room for it between them
+#'
+#' In a layer between others, the sides of the variables are where paths
+#' arrive and leave, so a covariance of neighbors goes between them (see
+#' `path_cov_faces()`).
+#' @param pt the parameter table
+#' @param size a data frame with the `width` and `height` of the label of each
+#'   row of `pt`
+#' @inheritParams path_passed
+#' @returns the least distance between the nodes, named by the variables of
+#'   the layers that need it
+#' @keywords internal
+#' @noRd
+path_faced <- function(lay, regressions, pt, size) {
+  rows <- path_direction(lay) %in% c("up", "down")
+  u <- stats::setNames(if (rows) lay$x else lay$y, lay$id)
+  is_pair <- pt$op == "~~" & pt$lhs != pt$rhs
+  r <- stats::setNames(lay$rank, lay$id)
+  pairs <- pt[is_pair, c("lhs", "rhs")]
+  label <- size[[if (rows) "width" else "height"]][is_pair]
+  out <- numeric(0)
+  for (i in seq_len(nrow(pairs))) {
+    a <- pairs$lhs[i]
+    b <- pairs$rhs[i]
+    joined <- any(regressions$from %in% c(a, b) & regressions$to %in% c(a, b))
+    if (joined || !path_between_layers(lay, a, b) || path_skipped(lay, a, b) > 0) {
+      next
+    }
+    from <- regressions$from
+    to <- regressions$to
+    share <- (r[[a]] - r[from]) / (r[to] - r[from])
+    at <- (1 - share) * u[from] + share * u[to]
+    crossed <- any(share > 0 & share < 1 & at > min(u[c(a, b)]) & at < max(u[c(a, b)]), na.rm = TRUE)
+    layer <- lay$id[lay$rank %in% r[[a]]]
+    sep <- if (crossed) 2 * label[i] + path_faced_sep[["crossed"]] else label[i] + path_faced_sep[["alone"]]
+    out[layer] <- max(sep, out[intersect(layer, names(out))])
+  }
+  out
+}
+
+#' Whether two variables are in one layer, between other layers
+#' @keywords internal
+#' @noRd
+path_between_layers <- function(lay, a, b) {
+  r <- lay$rank[match(c(a, b), lay$id)]
+  !anyNA(r) && r[1] == r[2] && r[1] > min(lay$rank, na.rm = TRUE) && r[1] < max(lay$rank, na.rm = TRUE)
+}
 
 #' The parameter table a path diagram is drawn from
 #'
