@@ -54,17 +54,25 @@ path_group_tables <- function(model, call = rlang::caller_env()) {
     as.character(groups)
   }
   pt <- pt[drawn & pt$group %in% groups, , drop = FALSE]
-  # a covariance can be written in either order
-  flip <- pt$op == "~~" & !(key(pt) %in% key(pt[pt$group == groups[1], ])) &
-    paste(pt$rhs, pt$op, pt$lhs) %in% key(pt)
-  flip <- flip & pt$group != groups[1]
-  pt[flip, c("lhs", "rhs")] <- pt[flip, c("rhs", "lhs")]
+  pt <- dplyr::bind_rows(path_same_order(split(pt, factor(pt$group, groups))))
   id <- unique(key(pt))
   across <- path_across_groups(pt, full, id, groups)
   # lavaan's own labels (`.p2.`) are not names to show
   if ("label" %in% names(pt)) {
     pt$label[is.na(pt$label) | grepl("^\\.p[0-9]+\\.$", pt$label)] <- ""
   }
+  made <- path_align_tables(pt, groups, across)
+  list(tables = made$tables, present = made$present, names = names, model = model)
+}
+
+#' A parameter table for each group (or model), all with the same rows
+#' @param pt a table with the rows of all the groups
+#' @returns a list of `tables`, and of which rows each group has (`present`)
+#' @keywords internal
+#' @noRd
+path_align_tables <- function(pt, groups, across = NULL) {
+  key <- \(d) paste(d$lhs, d$op, d$rhs)
+  id <- unique(key(pt))
   rows <- lapply(groups, \(g) {
     here <- which(pt$group == g)
     here[match(id, key(pt[here, ]))]
@@ -93,7 +101,7 @@ path_group_tables <- function(model, call = rlang::caller_env()) {
     rownames(d) <- NULL
     d
   })
-  list(tables = tables, present = lapply(rows, \(k) !is.na(k)), names = names, model = model)
+  list(tables = tables, present = lapply(rows, \(k) !is.na(k)))
 }
 
 #' Whether each parameter is held `"equal"` across the groups, is `"fixed"`
@@ -153,15 +161,20 @@ path_grouped_diagram <- function(shared, args, groups) {
     attr(d, "shared") <- list(tables = shared$tables, combined = is_combined)
     once(do.call("ob_path_diagram", c(list(model = d), args), quote = TRUE))
   })
-  effects <- path_defined_effects(
-    shared$model,
-    shared$tables[[1]],
-    path_estimate_kind(shared$tables[[1]], args$estimates),
-    groups = shared$names
-  )
+  kind <- path_estimate_kind(shared$tables[[1]], args$estimates)
+  effects <- if (is.null(shared$titles)) {
+    path_defined_effects(shared$model, shared$tables[[1]], kind, groups = shared$names)
+  } else {
+    # each model has effects of its own
+    each <- lapply(unname(shared$model), path_defined_effects, data = shared$tables[[1]], kind = kind)
+    all <- dplyr::bind_rows(each)
+    list(all = all[!duplicated(all$name), ], each = each)
+  }
   if (is_combined) {
     x <- path_combine(made, shared)
-    x@effects <- effects$all
+    x@models <- shared$titles %||% character(0)
+    # (one list cannot have the effects of several models)
+    x@effects <- if (is.null(shared$titles)) effects$all else effects$all[0, ]
     return(x)
   }
   made <- Map(\(d, e) {
@@ -170,8 +183,9 @@ path_grouped_diagram <- function(shared, args, groups) {
   }, made, effects$each)
   x <- made[[1]]
   x@effects <- effects$all
+  x@models <- shared$titles %||% character(0)
   x@groups <- stats::setNames(
-    lapply(seq_along(made), \(i) path_prune(made[[i]], shared$tables[[i]], shared$present[[i]])),
+    lapply(seq_along(made), \(i) path_dash_missing(path_prune(made[[i]], shared$tables[[i]], shared$present[[i]]))),
     shared$names
   )
   x
@@ -240,7 +254,10 @@ path_combine <- function(made, shared) {
     x@corner_labels <- path_corner_labels(x)
   }
   # the numbers of one group are not those of the diagram
-  x@data <- x@data[intersect(names(x@data), c("lhs", "op", "rhs", "label", "user", "across", "loading_size"))]
+  x@data <- x@data[intersect(names(x@data), c("lhs", "op", "rhs", "label", "user", "across", "loading_size", "differs"))]
+  if (!is.null(x@data$differs)) {
+    x@data$missing <- FALSE
+  }
   if (length(change) > 0) {
     x <- path_relabel(x, rownames(text)[change], new[change])
   }
@@ -438,13 +455,15 @@ path_pass_on <- function(x, part, old, value) {
 path_add_groups <- function(object, plot) {
   before <- plot$layers
   groups <- names(object@groups)
+  # (the names of models can have fit measures below them)
+  titles <- if (length(object@models) > 0) unname(object@models[groups]) else groups
   layers <- list()
   for (g in groups) {
     plot$layers <- list()
     plot <- plot + object@groups[[g]]
     layers <- c(layers, lapply(plot$layers, \(l) {
       if (is.data.frame(l$data) && nrow(l$data) > 0) {
-        l$data$.group <- factor(rep(g, nrow(l$data)), groups)
+        l$data$.group <- factor(rep(titles[match(g, groups)], nrow(l$data)), titles)
       }
       l
     }))

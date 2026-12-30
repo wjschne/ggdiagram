@@ -116,6 +116,9 @@
 #'   to change; `NULL` for all of them. There, the keywords `"equal"`,
 #'   `"fixed"`, and `"free"` (and `"equal labels"`, and so on) choose
 #'   parameters by how they differ across groups (see [ob_path_diagram()]).
+#'   In a diagram of several models, the names of models. There, the keywords
+#'   `"missing"` and `"differing"` (and their labels) choose the paths that a
+#'   model does not have, and those that not every model has.
 #' @returns the diagram, with the chosen parts rebuilt
 #' @seealso [ob_path_diagram()]
 #' @export

@@ -724,3 +724,11 @@ test_that("long chains are stairs", {
   dg <- ob_path_diagram("b ~ .6*a\nc ~ .5*b + .2*a\nd ~ .5*c + .2*b\ne ~ .5*d")
   vis("path stairs", ggdiagram(font_size = 14) + dg, text_sized = TRUE)
 })
+
+test_that("models are compared in one layout", {
+  dg <- ob_path_diagram(
+    list(Partial = "m ~ .5*x\ny ~ .3*m + .2*x", Full = "m ~ .5*x\ny ~ .4*m"),
+    residuals = "none"
+  )
+  vis("path models", ggdiagram(font_size = 14) + restyle(dg, "differing", color = "firebrick"))
+})

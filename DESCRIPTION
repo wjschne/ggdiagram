@@ -136,6 +136,7 @@ Collate:
     'moderators.R'
     'path_colors.R'
     'path_groups.R'
+    'path_models.R'
     'path_loops.R'
     'path_layout.R'
     'path_waves.R'

@@ -49,7 +49,10 @@ or \code{character(0)} for no label.}
 \item{group}{in a path diagram with several groups, the names of the groups
 to change; \code{NULL} for all of them. There, the keywords \code{"equal"},
 \code{"fixed"}, and \code{"free"} (and \code{"equal labels"}, and so on) choose
-parameters by how they differ across groups (see \code{\link[=ob_path_diagram]{ob_path_diagram()}}).}
+parameters by how they differ across groups (see \code{\link[=ob_path_diagram]{ob_path_diagram()}}).
+In a diagram of several models, the names of models. There, the keywords
+\code{"missing"} and \code{"differing"} (and their labels) choose the paths that a
+model does not have, and those that not every model has.}
 }
 \value{
 the diagram, with the chosen parts rebuilt

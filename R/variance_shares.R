@@ -136,12 +136,17 @@ show_variance <- function(x, by = c("r2", "origin", "none"), fill = NULL) {
 #' @noRd
 path_standardized <- function(x, call = rlang::caller_env()) {
   pt <- x@data
+  is_combined <- length(x@groups) == 0 && any(c("across", "differs") %in% names(pt)) && !("std.all" %in% names(pt))
+  if (!is.null(pt$missing)) {
+    # paths of other models (path_models.R)
+    pt <- pt[!(pt$missing %in% TRUE), ]
+  }
   is_edge <- pt$op %in% c("=~", "~")
   if (is.null(pt$std.all) || anyNA(pt$std.all[is_edge])) {
     cli::cli_abort(
       c(
         "The model of {.arg x} has no standardized estimates.",
-        i = if ("across" %in% names(pt)) "A diagram that combines several groups has no one number for each variable. Use {.code groups = \"separate\"}.",
+        i = if (is_combined) "A diagram that combines several groups or models has no one number for each variable. Use {.code groups = \"separate\"}.",
         i = "Make the diagram from a fitted model, or from syntax with standardized coefficients (e.g., {.code \"visual =~ .7*x1 + .8*x2\"})."
       ),
       call = call

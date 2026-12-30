@@ -473,6 +473,61 @@ ggdiagram(font_family = my_font, font_size = 13) +
 
 `restyle()`, `place()`, `omit()`, and the other functions below change every group. To restyle or omit parts in some groups only, name them, as in `restyle(dg, "x1", fill = "gray90", group = "Pasteur")`. The diagram of one group is `dg@groups[["Pasteur"]]`, and `facet_wrap(~.group, nrow = 2)` arranges the groups in another way.
 
+## Comparing models
+
+A list of models draws each one in the same layout, so that readers can see what changed instead of searching for it. Here, the second model has no direct effects:
+
+```{r}
+#| label: fig-models
+#| fig-cap: Two models of the speed of processing, with full and partial mediation
+#| fig-alt: Two diagrams, one above the other, in which visual and cubes predict textual, and textual predicts speed. In the first, visual and cubes also predict speed directly, .03 and negative .11. In the second, those two paths are dashed and gray, without numbers.
+#| fig-width: 7
+#| fig-height: 7.5
+partial <- sem(
+  "x4 ~ x1 + x2
+   x7 ~ x4 + x1 + x2",
+  HolzingerSwineford1939
+)
+full <- sem(
+  "x4 ~ x1 + x2
+   x7 ~ x4",
+  HolzingerSwineford1939
+)
+
+dg_models <- ob_path_diagram(
+  list("Partial mediation" = partial, "Full mediation" = full),
+  fit_measures = c("chisq", "cfi", "rmsea"),
+  labels = c(x1 = "Visual", x2 = "Cubes", x4 = "Textual", x7 = "Speed"),
+  residuals = "none"
+)
+
+ggdiagram(font_family = my_font, font_size = 14) +
+  dg_models
+```
+
+A path that a model lacks, or fixes at 0, is dashed. Say so in the figure's note. The text is in `@model_note`:
+
+```{r}
+#| label: model-note
+#| results: asis
+cat(dg_models@model_note)
+```
+
+The keyword `"missing"` chooses the dashed paths, and `"differing"` the paths that not every model has:
+
+```{r}
+#| label: models-chosen
+#| eval: false
+# leave the missing paths out
+omit(dg_models, "missing")
+# color the paths that differ, and change one model only
+dg_models |>
+  restyle("differing", color = "#A41E35") |>
+  restyle("x7", fill = "gray90", group = "Full mediation")
+```
+
+A variable that a model does not have is left out, and its place stays empty, which suits models built up in steps. With `groups = "combined"`, one diagram has the estimates of all the models on each path (e.g., `.18 / .17`), with a dash for a model without the path.
+
 ## Models written as syntax
 
 `ob_path_diagram()` also takes lavaan model syntax, so you can draw a model before (or without) fitting it. Without coefficients, the paths are labeled with the names of their parameters, if the syntax names them, and are otherwise unlabeled. If every loading, regression, and covariance has a coefficient from −1 to 1, the coefficients are taken as standardized, and the model is completed with `model_complete()` from the [simstandard](https://wjschne.github.io/simstandard/) package, which adds the residual variances that make them so.

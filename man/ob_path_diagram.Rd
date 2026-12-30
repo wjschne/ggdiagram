@@ -31,6 +31,7 @@ ob_path_diagram(
   moderators = TRUE,
   waves = FALSE,
   groups = c("separate", "combined"),
+  fit_measures = NULL,
   color_by = NULL
 )
 }
@@ -43,7 +44,8 @@ loadings, regressions, and covariances all have coefficients from -1 to
 1 (e.g., \code{"F =~ .7*x1 + .8*x2"}) is taken as a standardized model and
 completed with \code{\link[simstandard:model_complete]{simstandard::model_complete()}}, which adds the
 residual variances, unless the syntax sets variances itself; other
-coefficients in syntax are shown as given.}
+coefficients in syntax are shown as given. A list of two or more models
+draws them all in one layout. See the section Several models.}
 
 \item{direction}{direction from the first layer to the last: \code{"up"},
 \code{"right"}, \code{"down"}, or \code{"left"}. The default is \code{"up"} for models with
@@ -191,9 +193,15 @@ cross-lagged panel model) is laid out by wave, with a column for each wave
 and a row for each variable: \code{FALSE} (the default), \code{TRUE}, or a list with
 the names of the variables in each wave. See the section Panel models.}
 
-\item{groups}{for a model with several groups: \code{"separate"} (the default)
-for a diagram of each group, in facets, or \code{"combined"} for one diagram
-with the estimates of every group. See the section Several groups.}
+\item{groups}{for a model with several groups, or a list of models:
+\code{"separate"} (the default) for a diagram of each, in facets, or
+\code{"combined"} for one diagram with the estimates of all of them. See the
+sections Several groups and Several models.}
+
+\item{fit_measures}{for a list of fitted models, the names of fit measures
+to show below the name of each (e.g., \code{c("cfi", "rmsea")}), as in
+\code{\link[lavaan:fitMeasures]{lavaan::fitMeasures()}}. \code{"chisq"} has its degrees of freedom. \code{NULL}
+(the default) shows none.}
 
 \item{color_by}{what colors stand for: \code{"construct"}, \code{"role"},
 \code{"variable"}, or \code{"none"}. \code{NULL} (the default) is \code{"none"} unless there
@@ -363,6 +371,32 @@ Parameters held equal are equal only before they are standardized, so use
 \code{estimates = "est"} to show that they are.
 }
 
+\section{Several models}{
+
+A list of models (e.g., \code{list(Full = fit1, Partial = fit2)}) has a diagram
+for each, in facets with the names of the list. Each variable is in the
+same place in all of them, so that what differs can be seen. The models
+can be fits, parameter tables, or syntax, but not multilevel models or
+models with several groups. Whether they are nested, or were fitted to the
+same data, is not checked.
+
+A path that is in another model but not in this one, or that this one fixes
+at 0, is dashed and gray, without a number. \verb{@model_note} has a sentence
+that says so, for the figure's note. A variable that a model does not
+have is not drawn, and its place is empty. Two variables joined by a
+covariance in one model and a path in another have no dashed line.
+
+The keyword \code{"missing"} chooses the dashed paths, and \code{"differing"} the
+paths that are drawn but that not every model has. For example,
+\code{omit(dg, "missing")} leaves out the dashed paths, and \code{restyle(dg, "differing", color = "firebrick")} colors the others.
+
+\code{fit_measures = c("chisq", "cfi", "rmsea")} puts these below the names of
+fitted models. With \code{groups = "combined"}, one diagram has the estimates of
+all the models on each path (e.g., \code{.45 / .62}), with a dash for a model
+without the path. The functions that change the groups of a diagram change
+models in the same way, with the names of models in \code{group}.
+}
+
 \section{Colors}{
 
 With a \code{\link[=color_theme]{color_theme()}} (e.g., \code{options(ggdiagram.theme = "ocean")}),
@@ -502,7 +536,14 @@ nodes, and intercepts, with \code{id}s in lavaan syntax (e.g., \code{"visual =~ 
 \item{\code{@data}}{The lavaan parameter table the diagram was made from}
 
 \item{\code{@groups}}{A list of the diagrams of the groups, by name, for a model
-with several groups; otherwise an empty list}
+with several groups, or of the models in a list of models; otherwise an
+empty list}
+
+\item{\code{@models}}{The titles of the models in a list of models, by name;
+otherwise empty}
+
+\item{\code{@model_note}}{What a diagram of several models leaves unsaid (e.g., what
+the dashed paths are), for the figure's note}
 
 \item{\code{@variables}}{A tibble with each variable's name (\code{id}), \code{type}
 (\code{"observed"} or \code{"latent"}), and \code{role} (\code{"indicator"},

@@ -256,6 +256,31 @@ path_variable_roles <- function(x) {
 #' Parameters held equal are equal only before they are standardized, so use
 #' `estimates = "est"` to show that they are.
 #'
+#' @section Several models:
+#' A list of models (e.g., `list(Full = fit1, Partial = fit2)`) has a diagram
+#' for each, in facets with the names of the list. Each variable is in the
+#' same place in all of them, so that what differs can be seen. The models
+#' can be fits, parameter tables, or syntax, but not multilevel models or
+#' models with several groups. Whether they are nested, or were fitted to the
+#' same data, is not checked.
+#'
+#' A path that is in another model but not in this one, or that this one fixes
+#' at 0, is dashed and gray, without a number. `@model_note` has a sentence
+#' that says so, for the figure's note. A variable that a model does not
+#' have is not drawn, and its place is empty. Two variables joined by a
+#' covariance in one model and a path in another have no dashed line.
+#'
+#' The keyword `"missing"` chooses the dashed paths, and `"differing"` the
+#' paths that are drawn but that not every model has. For example,
+#' `omit(dg, "missing")` leaves out the dashed paths, and `restyle(dg,
+#' "differing", color = "firebrick")` colors the others.
+#'
+#' `fit_measures = c("chisq", "cfi", "rmsea")` puts these below the names of
+#' fitted models. With `groups = "combined"`, one diagram has the estimates of
+#' all the models on each path (e.g., `.45 / .62`), with a dash for a model
+#' without the path. The functions that change the groups of a diagram change
+#' models in the same way, with the names of models in `group`.
+#'
 #' @section Colors:
 #' With a [color_theme()] (e.g., `options(ggdiagram.theme = "ocean")`),
 #' colors show how the variables go together. `color_by` chooses how:
@@ -321,7 +346,8 @@ path_variable_roles <- function(x) {
 #'   1 (e.g., `"F =~ .7*x1 + .8*x2"`) is taken as a standardized model and
 #'   completed with [simstandard::model_complete()], which adds the
 #'   residual variances, unless the syntax sets variances itself; other
-#'   coefficients in syntax are shown as given.
+#'   coefficients in syntax are shown as given. A list of two or more models
+#'   draws them all in one layout. See the section Several models.
 #' @param direction direction from the first layer to the last: `"up"`,
 #'   `"right"`, `"down"`, or `"left"`. The default is `"up"` for models with
 #'   latent variables and `"right"` for models without them (in steps down, for
@@ -456,9 +482,14 @@ path_variable_roles <- function(x) {
 #'   cross-lagged panel model) is laid out by wave, with a column for each wave
 #'   and a row for each variable: `FALSE` (the default), `TRUE`, or a list with
 #'   the names of the variables in each wave. See the section Panel models.
-#' @param groups for a model with several groups: `"separate"` (the default)
-#'   for a diagram of each group, in facets, or `"combined"` for one diagram
-#'   with the estimates of every group. See the section Several groups.
+#' @param groups for a model with several groups, or a list of models:
+#'   `"separate"` (the default) for a diagram of each, in facets, or
+#'   `"combined"` for one diagram with the estimates of all of them. See the
+#'   sections Several groups and Several models.
+#' @param fit_measures for a list of fitted models, the names of fit measures
+#'   to show below the name of each (e.g., `c("cfi", "rmsea")`), as in
+#'   [lavaan::fitMeasures()]. `"chisq"` has its degrees of freedom. `NULL`
+#'   (the default) shows none.
 #' @param color_by what colors stand for: `"construct"`, `"role"`,
 #'   `"variable"`, or `"none"`. `NULL` (the default) is `"none"` unless there
 #'   is a [color_theme()]. See the section Colors.
@@ -489,7 +520,12 @@ path_variable_roles <- function(x) {
 #'   `order`.
 #' @prop data The lavaan parameter table the diagram was made from
 #' @prop groups A list of the diagrams of the groups, by name, for a model
-#'   with several groups; otherwise an empty list
+#'   with several groups, or of the models in a list of models; otherwise an
+#'   empty list
+#' @prop models The titles of the models in a list of models, by name;
+#'   otherwise empty
+#' @prop model_note What a diagram of several models leaves unsaid (e.g., what
+#'   the dashed paths are), for the figure's note
 #' @prop variables A tibble with each variable's name (`id`), `type`
 #'   (`"observed"` or `"latent"`), and `role` (`"indicator"`,
 #'   `"factor"`, `"outcome"`, `"predictor"`, or `"other"`). A multilevel
@@ -588,7 +624,9 @@ ob_path_diagram <- S7::new_class(
     effect_settings = S7::class_list,
     intervals = S7::class_data.frame,
     interval_note = S7::class_character,
-    interval_settings = S7::class_list
+    interval_settings = S7::class_list,
+    models = S7::class_character,
+    model_note = S7::new_property(getter = function(self) path_model_note(self))
   ),
   constructor = function(
     model,
@@ -620,6 +658,7 @@ ob_path_diagram <- S7::new_class(
     moderators = TRUE,
     waves = FALSE,
     groups = c("separate", "combined"),
+    fit_measures = NULL,
     color_by = NULL
   ) {
     call <- rlang::current_env()
@@ -634,9 +673,22 @@ ob_path_diagram <- S7::new_class(
     # what the diagrams of a model's groups have in common, while each is made
     shared <- attr(model, "shared")
     if (is.null(shared)) {
-      tables <- path_group_tables(model, call = call)
+      tables <- if (rlang::is_bare_list(model)) {
+        if (length(model) < 2) {
+          cli::cli_abort(
+            "A list of models to compare must have at least two, not {length(model)}.",
+            call = call
+          )
+        }
+        path_model_tables(model, fit_measures, call = call)
+      } else {
+        if (!is.null(fit_measures)) {
+          cli::cli_abort("{.arg fit_measures} is only for a list of models.", call = call)
+        }
+        path_group_tables(model, call = call)
+      }
       if (!is.null(tables)) {
-        given <- setdiff(names(formals()), c("model", "groups"))
+        given <- setdiff(names(formals()), c("model", "groups", "fit_measures"))
         is_given <- vapply(given, \(a) !eval(call("missing", as.name(a)), call), logical(1))
         return(path_grouped_diagram(tables, mget(given[is_given], call), groups))
       }
@@ -780,7 +832,8 @@ ob_path_diagram <- S7::new_class(
         effect_settings = list(),
         intervals = data.frame(),
         interval_note = character(0),
-        interval_settings = list()
+        interval_settings = list(),
+        models = character(0)
       )
       return(multilevel_connect(x))
     }
@@ -1189,7 +1242,8 @@ ob_path_diagram <- S7::new_class(
       effect_settings = list(),
       intervals = data.frame(),
       interval_note = character(0),
-      interval_settings = list()
+      interval_settings = list(),
+      models = character(0)
     )
     x@error_labels <- path_error_labels(x)
 
@@ -1447,7 +1501,7 @@ S7::method(print, ob_path_diagram) <- function(x, ...) {
     cat("* bands for confidence intervals: ", nrow(x@intervals), " (what they mean is in `@interval_note`)\n", sep = "")
   }
   if (length(x@groups) > 0) {
-    cat("* groups: ", paste(names(x@groups), collapse = ", "), "\n", sep = "")
+    cat(if (length(x@models) > 0) "* models: " else "* groups: ", paste(names(x@groups), collapse = ", "), "\n", sep = "")
   }
   cat("Add it to a plot with `ggdiagram() + x`.\n")
   invisible(x)

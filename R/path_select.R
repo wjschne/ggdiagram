@@ -525,7 +525,7 @@ path_connector_keywords <- function(x) {
     "observed variances" = names(recipes)[roles == "variance" & !(first_var %in% latent)],
     covariances = names(recipes)[roles == "covariance"]
   ) |>
-    c(path_across_keywords(x), path_significance_keywords(x))
+    c(path_across_keywords(x), path_model_keywords(x), path_significance_keywords(x))
 }
 
 #' The ids chosen by the keywords for significance, in a diagram with p-values
@@ -675,7 +675,7 @@ path_restyle_ids <- function(
         paste0(path_error_label_mark, error_lab[own %in% k], recycle0 = TRUE)
       )
     }
-    for (k in intersect(c("significant", "nonsignificant"), names(keywords))) {
+    for (k in intersect(c("missing", "differing", "significant", "nonsignificant"), names(keywords))) {
       label_keywords[[paste(k, "labels")]] <- lab(keywords[[k]])
     }
     if (nodes) {
