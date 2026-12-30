@@ -553,6 +553,16 @@
   that are moved, resized, or restyled later, and the numbers are in the
   diagram’s `@shares`.
 - New
+  [`show_intervals()`](https://wjschne.github.io/ggdiagram/reference/show_intervals.md)
+  draws the paths of a diagram made by
+  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
+  from a fitted lavaan model as wide as the 95% confidence intervals of
+  their standardized estimates: a pale band as wide as the end farthest
+  from zero, and a dark one as wide as the end nearest zero. An interval
+  that includes zero has no dark band. The ends of the paths are spread
+  along the outcome’s side. `limit` gives several figures one scale, and
+  `@interval_note` has the text for the figure’s note.
+- New
   [`show_effects()`](https://wjschne.github.io/ggdiagram/reference/show_effects.md)
   lists the effects that a lavaan model defines (e.g.,
   `indirect := a*b`) below its path diagram, with confidence intervals.
@@ -634,6 +644,9 @@
 
 ### Bug fixes
 
+- Several lines or arrows with an arrowhead of an absolute size (e.g.,
+  `length_head = grid::unit(2, "mm")`) can also differ in settings such
+  as `resect`. Before, adding them to a plot together was an error.
 - In
   [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
   the label of a curved path that is moved clear of other lines is drawn

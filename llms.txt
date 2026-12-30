@@ -270,6 +270,8 @@ Functions for drawing and changing path diagrams of lavaan models
   : Show how much of each variable's variance is explained
 - [`show_effects()`](https://wjschne.github.io/ggdiagram/reference/show_effects.md)
   : List the indirect and other defined effects of a path diagram
+- [`show_intervals()`](https://wjschne.github.io/ggdiagram/reference/show_intervals.md)
+  : Draw paths as wide as their confidence intervals
 - [`ob_observed()`](https://wjschne.github.io/ggdiagram/reference/sem_nodes.md)
   [`ob_latent()`](https://wjschne.github.io/ggdiagram/reference/sem_nodes.md)
   [`ob_error()`](https://wjschne.github.io/ggdiagram/reference/sem_nodes.md)

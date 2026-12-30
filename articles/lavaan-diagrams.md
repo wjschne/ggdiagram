@@ -1332,6 +1332,78 @@ dg_origin@shares
 #> # ℹ 23 more rows
 ```
 
+### Showing intervals as the width of paths
+
+[`show_intervals()`](https://wjschne.github.io/ggdiagram/reference/show_intervals.md)
+draws each path as wide as its 95% confidence interval, so that size and
+precision are seen together. The pale band is as wide as the end of the
+interval farthest from zero, and the dark band is as wide as the end
+nearest zero. A path without a dark band has an interval that includes
+zero. Bands need more room than arrows do, so the layers are further
+apart here:
+
+``` r
+
+dg_intervals <- sem(
+  "x4 ~ x1 + x2 + x3 + ageyr
+   x7 ~ x1 + x2 + x3 + ageyr + x4",
+  HolzingerSwineford1939
+) |>
+  ob_path_diagram(
+    labels = c(
+      x1 = "Visual",
+      x2 = "Cubes",
+      x3 = "Paper",
+      ageyr = "Age",
+      x4 = "Textual",
+      x7 = "Speed"
+    ),
+    residuals = "none",
+    node_sep = 0.8,
+    layer_sep = 2.6
+  ) |>
+  show_intervals()
+
+ggdiagram(font_family = my_font, font_size = 15) +
+  dg_intervals
+```
+
+![Visual, cubes, paper, and age predict textual and speed, and textual
+predicts speed. Each path is a pale band with a narrower dark band in
+it. The dark bands of visual to textual and textual to speed are the
+widest. Four have no dark
+band.](lavaan-diagrams_files/figure-html/fig-intervals-1.png)
+
+Figure 33: Paths as wide as their confidence intervals
+
+Say what the widths mean in the figure’s note. The text is in
+`@interval_note`:
+
+``` r
+
+cat(dg_intervals@interval_note)
+```
+
+The width of a path shows the 95% confidence interval of its
+standardized estimate: the pale band is as wide as the end farthest from
+0, and the dark band is as wide as the end nearest 0. A path with no
+dark band has an interval that includes 0. Red paths are positive, and
+blue paths are negative.
+
+The intervals are those of the standardized estimates, because widths
+can be compared only on a common scale. The widest band sets the scale.
+To compare figures, give them the same `limit`, the standardized value
+that the widest band (`width`, in millimeters) stands for. Groups in one
+diagram already share a scale.
+
+Only regressions have bands, unless you choose others, as in
+[`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md):
+
+``` r
+
+show_intervals(dg_intervals, paths_to("x7"), limit = 0.5)
+```
+
 ### Listing indirect effects
 
 [`show_effects()`](https://wjschne.github.io/ggdiagram/reference/show_effects.md)
@@ -1372,7 +1444,7 @@ three predict grade. Below the diagram is a list of three indirect
 effects, their total, and the total effect, with confidence
 intervals.](lavaan-diagrams_files/figure-html/fig-effects-1.png)
 
-Figure 33: Indirect and total effects in a serial mediation model
+Figure 34: Indirect and total effects in a serial mediation model
 
 A sum is called a total effect only if it includes every route from one
 variable to the other. Other effects, such as a difference between two
@@ -1393,7 +1465,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 ability and the total effect
 listed.](lavaan-diagrams_files/figure-html/fig-effects-named-1.png)
 
-Figure 34: Two effects with names of their own
+Figure 35: Two effects with names of their own
 
 If the model was fit with `se = "bootstrap"`, the intervals are those of
 the bootstrap. The numbers are in `@effects`:
@@ -1443,7 +1515,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 ![The three-factor model with a pale region behind each factor and its
 three indicators.](lavaan-diagrams_files/figure-html/fig-outline-1.png)
 
-Figure 35: Each factor and its indicators in a region of its own
+Figure 36: Each factor and its indicators in a region of its own
 
 ### Removing parts
 
@@ -1465,7 +1537,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 variances on the
 indicators.](lavaan-diagrams_files/figure-html/fig-omit-1.png)
 
-Figure 36: The factor model without its covariances and residual
+Figure 37: The factor model without its covariances and residual
 variances
 
 ## Adding other objects
@@ -1498,7 +1570,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 indicators; a brace under the Speed indicators is labeled Speeded
 tests.](lavaan-diagrams_files/figure-html/fig-combine-1.png)
 
-Figure 37: A path diagram with a brace
+Figure 38: A path diagram with a brace
 
 A rectangle (or ellipse) can be drawn around a group of nodes with
 `fit`. Here a shaded, rounded box frames the indicators of `Textual`.
@@ -1527,7 +1599,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 Textual indicators, labeled Verbal tests below
 it.](lavaan-diagrams_files/figure-html/fig-fitnodes-1.png)
 
-Figure 38: A path diagram with the indicators of one factor framed
+Figure 39: A path diagram with the indicators of one factor framed
 
 ## A complete example
 
@@ -1604,7 +1676,7 @@ Speed, each above its tests with descriptive names; each factor's
 loadings are drawn in its
 color.](lavaan-diagrams_files/figure-html/fig-complete-1.png)
 
-Figure 39: A hierarchical model of cognitive abilities, styled in one
+Figure 40: A hierarchical model of cognitive abilities, styled in one
 chain
 
 ## Under the hood
@@ -1661,7 +1733,7 @@ ggdiagram(font_family = my_font, font_size = 16) + dg
 red, and the other loadings in light
 gray.](lavaan-diagrams_files/figure-html/fig-edit-1.png)
 
-Figure 40: One factor highlighted by changing the diagram’s properties
+Figure 41: One factor highlighted by changing the diagram’s properties
 
 Styles set with `@`, and the text of labels, are kept when parts are
 redrawn (e.g., by

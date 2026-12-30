@@ -531,7 +531,7 @@ for multilevel models. <em>Psychological Methods</em>, <em>12</em>(3), 283–297
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="residual_style.html">residual_style()</a></code> for the ways to draw residuals; <code><a href="restyle.html">restyle()</a></code>,
-<code><a href="omit.html">omit()</a></code>, <code><a href="align_labels.html">align_labels()</a></code>, <code><a href="show_variance.html">show_variance()</a></code>, <code><a href="show_effects.html">show_effects()</a></code>,
+<code><a href="omit.html">omit()</a></code>, <code><a href="align_labels.html">align_labels()</a></code>, <code><a href="show_variance.html">show_variance()</a></code>, <code><a href="show_effects.html">show_effects()</a></code>, <code><a href="show_intervals.html">show_intervals()</a></code>,
 <a href="place_path_diagram.html">place_path_diagram</a>, <code><a href="arrange_indicators.html">arrange_indicators()</a></code>, and <a href="path_selectors.html">path_selectors</a> to change a diagram;
 <code><a href="sem_nodes.html">ob_observed()</a></code>, <code><a href="sem_nodes.html">ob_latent()</a></code>, <code><a href="sem_nodes.html">ob_error()</a></code>, and <code><a href="ob_intercept.html">ob_intercept()</a></code> for
 the nodes; and <code><a href="get_depth.html">get_depth()</a></code></p></div>
@@ -625,10 +625,19 @@ model also has the type and role <code>"intercept"</code> and the role
 <code><a href="show_effects.html">show_effects()</a></code>, or <code>NULL</code></p></dd>
 
 
-<dt><code>@recipes,makers,outward,direction,error_text,error_sep,error_spacing,error_where,alignments,share_fill,corner_text,residual_covariances,effect_settings</code></dt>
+<dt><code>@intervals</code></dt>
+<dd><p>A tibble of the confidence intervals drawn as the widths of
+paths, set by <code><a href="show_intervals.html">show_intervals()</a></code>; no rows without them</p></dd>
+
+
+<dt><code>@interval_note</code></dt>
+<dd><p>What those widths mean, for the figure's note</p></dd>
+
+
+<dt><code>@recipes,makers,outward,direction,error_text,error_sep,error_spacing,error_where,alignments,share_fill,corner_text,residual_covariances,effect_settings,interval_settings</code></dt>
 <dd><p>Internal: how each connector is made, where each error node goes, and
 settings from <code><a href="restyle.html">restyle()</a></code>, <code><a href="align_labels.html">align_labels()</a></code>, <code><a href="show_variance.html">show_variance()</a></code>,
-and <code><a href="show_effects.html">show_effects()</a></code></p></dd>
+<code><a href="show_effects.html">show_effects()</a></code>, and <code><a href="show_intervals.html">show_intervals()</a></code></p></dd>
 
 
 </dl></div>

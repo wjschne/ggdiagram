@@ -521,6 +521,7 @@ for the ways to draw residuals;
 [`align_labels()`](https://wjschne.github.io/ggdiagram/reference/align_labels.md),
 [`show_variance()`](https://wjschne.github.io/ggdiagram/reference/show_variance.md),
 [`show_effects()`](https://wjschne.github.io/ggdiagram/reference/show_effects.md),
+[`show_intervals()`](https://wjschne.github.io/ggdiagram/reference/show_intervals.md),
 [place_path_diagram](https://wjschne.github.io/ggdiagram/reference/place_path_diagram.md),
 [`arrange_indicators()`](https://wjschne.github.io/ggdiagram/reference/arrange_indicators.md),
 and
@@ -634,15 +635,27 @@ for the nodes; and
   [`show_effects()`](https://wjschne.github.io/ggdiagram/reference/show_effects.md),
   or `NULL`
 
-- `@recipes,makers,outward,direction,error_text,error_sep,error_spacing,error_where,alignments,share_fill,corner_text,residual_covariances,effect_settings`:
+- `@intervals`:
+
+  A tibble of the confidence intervals drawn as the widths of paths, set
+  by
+  [`show_intervals()`](https://wjschne.github.io/ggdiagram/reference/show_intervals.md);
+  no rows without them
+
+- `@interval_note`:
+
+  What those widths mean, for the figure's note
+
+- `@recipes,makers,outward,direction,error_text,error_sep,error_spacing,error_where,alignments,share_fill,corner_text,residual_covariances,effect_settings,interval_settings`:
 
   Internal: how each connector is made, where each error node goes, and
   settings from
   [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md),
   [`align_labels()`](https://wjschne.github.io/ggdiagram/reference/align_labels.md),
   [`show_variance()`](https://wjschne.github.io/ggdiagram/reference/show_variance.md),
+  [`show_effects()`](https://wjschne.github.io/ggdiagram/reference/show_effects.md),
   and
-  [`show_effects()`](https://wjschne.github.io/ggdiagram/reference/show_effects.md)
+  [`show_intervals()`](https://wjschne.github.io/ggdiagram/reference/show_intervals.md)
 
 ## Examples
 
