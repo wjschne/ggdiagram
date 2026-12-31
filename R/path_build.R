@@ -746,25 +746,120 @@ path_draws_arc <- function(x, r) {
 #' rebuilds are only noted (path_rebuild()), and the connectors noted are
 #' rebuilt once, from the final recipes and nodes. `f` must not read the
 #' connectors it has restyled. Nested calls rebuild at the outermost end.
+#'
+#' If `f` changed only nodes, the rebuild waits until the connectors are read
+#' (path_part_getter()) or drawn, so that a chain of moves is rebuilt once.
+#' The attribute `waiting` is an environment that holds the ids and `x` as it
+#' is now, and then the diagram rebuilt from them, so the result is the same
+#' whenever that is. The next edit adds its connectors to those that wait,
+#' unless they have been read, or `x` was changed in another way since.
 #' @keywords internal
 #' @noRd
 path_deferred <- function(x, f, call = rlang::caller_env()) {
   if (!is.null(path_defer$ids)) {
     return(f(x))
   }
-  path_defer$ids <- character(0)
+  before <- character(0)
+  waiting <- attr(x, "waiting", exact = TRUE)
+  if (!is.null(waiting)) {
+    if (is.null(waiting$drawn) && identical(path_unread(x), waiting$x)) {
+      x <- path_unread(x)
+      before <- waiting$ids
+    } else {
+      x <- path_settle(x)
+    }
+  }
+  path_defer$ids <- before
+  path_defer$now <- FALSE
   on.exit(path_defer$ids <- NULL, add = TRUE)
   x <- f(x)
   ids <- path_defer$ids
   path_defer$ids <- NULL
-  if (length(ids) > 0) {
-    x <- path_rebuild(x, ids, call = call)
+  if (length(ids) == 0) {
+    return(x)
   }
+  if (path_defer$now || !path_can_wait(x)) {
+    return(path_rebuild(x, ids, call = call))
+  }
+  waiting <- new.env(parent = emptyenv())
+  waiting$x <- x
+  waiting$ids <- ids
+  attr(x, "waiting") <- waiting
   x
 }
 
-# the connectors noted for path_deferred() to rebuild (NULL outside it)
+# the connectors noted for path_deferred() to rebuild (`ids`, NULL outside
+# it), and whether to rebuild them at its end rather than wait (`now`)
 path_defer <- new.env(parent = emptyenv())
+
+# the parts of a diagram that a rebuild can change, if path_can_wait()
+path_waiting_parts <- c("recipes", "paths", "variances", "covariances", "corner_labels")
+
+#' Whether rebuilding the connectors of a diagram can wait: not if nodes
+#' move with them (intercepts and random effects) or arrows end on them
+#' (moderators)
+#' @keywords internal
+#' @noRd
+path_can_wait <- function(x) {
+  !any(vapply(
+    path_unread(x)@recipes,
+    \(r) r$role %in% c("moderation", "intercept") || !is.null(r$rider),
+    logical(1)
+  ))
+}
+
+#' A diagram without what waits to be rebuilt, for reading what rebuilding
+#' does not change (e.g., the names and roles in `@recipes`)
+#' @keywords internal
+#' @noRd
+path_unread <- function(x) {
+  attr(x, "waiting") <- NULL
+  x
+}
+
+#' The diagram whose connectors waited, rebuilt the first time it is needed
+#' @param waiting the attribute `waiting` of a diagram (path_deferred())
+#' @keywords internal
+#' @noRd
+path_drawn <- function(waiting) {
+  if (is.null(waiting$drawn)) {
+    # another diagram can be read while one is being changed, so what is
+    # noted for that one is put aside
+    ids <- path_defer$ids
+    now <- path_defer$now
+    riding <- path_riding$on
+    nodes <- path_node_cache$nodes
+    on.exit({
+      path_defer$ids <- ids
+      path_defer$now <- now
+      path_riding$on <- riding
+      path_node_cache$nodes <- nodes
+    })
+    path_defer$ids <- NULL
+    path_riding$on <- NULL
+    path_node_cache$nodes <- NULL
+    waiting$drawn <- path_rebuild(waiting$x, waiting$ids)
+    waiting$x <- NULL
+  }
+  waiting$drawn
+}
+
+#' Put the rebuilt connectors in a diagram in which they waited
+#' @keywords internal
+#' @noRd
+path_settle <- function(x) {
+  waiting <- attr(x, "waiting", exact = TRUE)
+  if (is.null(waiting)) {
+    return(x)
+  }
+  drawn <- path_drawn(waiting)
+  attr(x, "waiting") <- NULL
+  # (as attributes, because the setters would change each group, too)
+  for (part in path_waiting_parts) {
+    attr(x, part) <- attr(drawn, part, exact = TRUE)
+  }
+  x
+}
 
 #' Set the text of the label of a connector in its recipe
 #' @param text the text, or `NA` for no label

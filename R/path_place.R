@@ -279,6 +279,10 @@ path_set_nodes <- function(x, moved) {
     x@groups <- groups
     return(x)
   }
+  # a chain of moves is redrawn once, at its end (path_deferred())
+  if (is.null(path_defer$ids) && !isTRUE(path_riding$on) && path_can_wait(x)) {
+    return(path_deferred(x, \(x) path_set_nodes(x, moved)))
+  }
   lay <- x@layout
   ids <- names(moved)
   parts <- path_type_part(lay$type[match(ids, lay$id)])
@@ -316,6 +320,7 @@ path_select_vars <- function(
     latent_only = FALSE,
     subject = "{.arg id} must name",
     call = rlang::caller_env()) {
+  x <- path_unread(x)
   lay <- x@layout
   is_graph <- S7::S7_inherits(x, ob_graph)
   latent <- if (!is_graph) lay$id[lay$type == "latent"]

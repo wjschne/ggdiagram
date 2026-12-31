@@ -155,6 +155,7 @@
 
 ## Documentation and internal changes
 
+* A chain of functions that change an `ob_path_diagram()` is faster ([#12](https://github.com/wjschne/ggdiagram/issues/12)). `place()`, `nudge()`, and `arrange_indicators()` no longer redraw the connectors at each step, but once, when the diagram is drawn or its connectors are read. For example, building and arranging a model with 4 latent variables and 12 indicators takes about 40% less time. Diagrams with intercepts, moderators, or random effects are redrawn at each step, as before.
 * Labeled curved connectors, and `midpoint()` of paths, are several times faster. For example, `connect()` with `from_offset`, `to_offset`, and a `label` took about 1.5 seconds and now takes less than 0.2.
 * New article: [Annotating Data Plots](https://wjschne.github.io/ggdiagram/articles/data-plots.html), on adding labels, arrows, regions, brackets, and curves to ordinary ggplot2 plots.
 * New article, [A Guide for AI Assistants](https://wjschne.github.io/ggdiagram/articles/ai-guide.html): a short page to give an AI assistant that writes ggdiagram code, with how the package works, mistakes that are easy to make, and complete examples.

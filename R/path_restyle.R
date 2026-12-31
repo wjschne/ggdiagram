@@ -253,6 +253,8 @@ path_restyle_chosen <- function(x, chosen, settings, style = list(), call = rlan
     r$settings[names(s)] <- s
     x@recipes[[connectors[i]]] <- r
   }
+  # making the connectors is what checks their settings, so they do not wait
+  path_defer$now <- TRUE
   path_rebuild(x, connectors)
 }
 

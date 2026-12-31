@@ -374,6 +374,17 @@ ob_path_diagram                      parts: covariances, variances, paths, error
 - The parts are properties. Setting a node part (`dg@observed["x1"]@center <- ...`
   or `place(dg, ...)`) runs a setter that rebuilds everything attached to the
   nodes that moved, from the recipes (`path_rebuild()`).
+- After a move, the rebuild waits, so that a chain of moves is rebuilt once
+  (`path_deferred()`, in `path_build.R`). The attribute `waiting` is an
+  environment with the ids of the connectors and a copy of the diagram as the
+  move left it. Reading `@recipes`, `@paths`, `@variances`, `@covariances`, or
+  `@corner_labels` rebuilds them from that copy (`path_part_getter()`,
+  `path_drawn()`), and setting one puts all of them in the diagram first
+  (`path_settle()`). So code outside `path_deferred()` never sees old
+  connectors, but reading a recipe costs a rebuild: code that needs only the
+  names or roles in the recipes reads `path_unread(x)`. `restyle()` of
+  connectors does not wait, because making them is what checks the settings,
+  and neither do diagrams in which a rebuild moves nodes (`path_can_wait()`).
 - Connectors are made from copies of the nodes without style, so a style that
   differs from the one a connector was made with was set by hand with `@`.
   Each recipe holds that look (`look`), and the changes found since
@@ -498,7 +509,7 @@ method or a coord finish it once the device is known. When something
 
   | Environment | Set by | Holds |
   |---|---|---|
-  | `path_node_cache`, `path_defer` | `path_build.R` | The bare nodes, and the connectors still to rebuild, while a path diagram is rebuilt |
+  | `path_node_cache`, `path_defer` | `path_build.R` | The bare nodes, and the connectors still to rebuild, while a path diagram is changed or rebuilt |
   | `path_known` | `path_groups.R` | The diagram parts are chosen from while each group is changed, and the parameter tables whose p-values choose paths by significance, and that say which paths are missing from a model |
   | `path_riding` | `multilevel.R` | Whether nodes are being moved by the package rather than by hand |
   | `the$page_view`, `the$page_view_building` | `page_view()` (`connect.R`) | The last plot asked about and its view (kept after the call) |

@@ -52,11 +52,32 @@ path_node_setter <- function(part) {
 }
 
 
+#' Read a part of a diagram that moving nodes redraws
+#'
+#' Connectors that wait to be redrawn (path_deferred()) are redrawn when a
+#' part that this changes is read: once, as `path_drawn()` keeps the result.
+#' @param part one of `path_waiting_parts`
+#' @keywords internal
+#' @noRd
+path_part_getter <- function(part) {
+  force(part)
+  function(self) {
+    waiting <- attr(self, "waiting", exact = TRUE)
+    if (!is.null(waiting)) {
+      self <- path_drawn(waiting)
+    }
+    S7::prop(self, part)
+  }
+}
+
 # Setting any other part (e.g., `dg@paths@color <- "gray40"`) in a diagram
 # with several groups changes it in each group
 path_part_setter <- function(part) {
   force(part)
   function(self, value) {
+    if (part %in% path_waiting_parts) {
+      self <- path_settle(self)
+    }
     old <- S7::prop(self, part)
     S7::prop(self, part) <- value
     if (!is.null(old) && !is.null(value) && length(S7::prop(self, "groups")) > 0) {
@@ -70,6 +91,7 @@ path_part_setter <- function(part) {
 #' @keywords internal
 #' @noRd
 path_variable_roles <- function(x) {
+  x <- path_unread(x)
   lay <- x@layout
   pt <- x@data
   latents <- unique(pt$lhs[pt$op == "=~"])
@@ -592,22 +614,46 @@ ob_path_diagram <- S7::new_class(
     ),
     errors = S7::new_property(S7::class_any, setter = path_part_setter("errors")),
     error_labels = S7::new_property(S7::class_any, setter = path_part_setter("error_labels")),
-    corner_labels = S7::new_property(S7::class_any, setter = path_part_setter("corner_labels")),
+    corner_labels = S7::new_property(
+      S7::class_any,
+      getter = path_part_getter("corner_labels"),
+      setter = path_part_setter("corner_labels")
+    ),
     effect_labels = S7::new_property(S7::class_any, setter = path_part_setter("effect_labels")),
     intercepts = S7::new_property(
       S7::class_any,
       setter = path_node_setter("intercepts")
     ),
-    paths = S7::new_property(S7::class_any, setter = path_part_setter("paths")),
-    variances = S7::new_property(S7::class_any, setter = path_part_setter("variances")),
-    covariances = S7::new_property(S7::class_any, setter = path_part_setter("covariances")),
+    paths = S7::new_property(
+      S7::class_any,
+      getter = path_part_getter("paths"),
+      setter = path_part_setter("paths")
+    ),
+    variances = S7::new_property(
+      S7::class_any,
+      getter = path_part_getter("variances"),
+      setter = path_part_setter("variances")
+    ),
+    covariances = S7::new_property(
+      S7::class_any,
+      getter = path_part_getter("covariances"),
+      setter = path_part_setter("covariances")
+    ),
     groups = S7::class_list,
     layout = S7::class_data.frame,
     data = S7::class_data.frame,
     variables = S7::new_property(getter = function(self) {
       path_variable_roles(self)
     }),
-    recipes = S7::class_list,
+    recipes = S7::new_property(
+      S7::class_list,
+      getter = path_part_getter("recipes"),
+      setter = function(self, value) {
+        self <- path_settle(self)
+        self@recipes <- value
+        self
+      }
+    ),
     makers = S7::class_list,
     outward = S7::class_list,
     direction = S7::class_character,

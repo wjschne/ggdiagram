@@ -446,6 +446,7 @@ path_select <- function(
 }
 
 path_select_parts <- function(x, quo, nodes, omitting, call) {
+  x <- path_unread(x)
   ids <- names(x@recipes)
   expr <- rlang::quo_get_expr(quo)
   if (rlang::quo_is_missing(quo)) {
