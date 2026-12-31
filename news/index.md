@@ -1052,6 +1052,18 @@
 
 ### Documentation and internal changes
 
+- A chain of functions that change an
+  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
+  is faster ([\#12](https://github.com/wjschne/ggdiagram/issues/12)).
+  [`place()`](https://wjschne.github.io/ggdiagram/reference/place.md),
+  [`nudge()`](https://wjschne.github.io/ggdiagram/reference/nudge.md),
+  and
+  [`arrange_indicators()`](https://wjschne.github.io/ggdiagram/reference/arrange_indicators.md)
+  no longer redraw the connectors at each step, but once, when the
+  diagram is drawn or its connectors are read. For example, building and
+  arranging a model with 4 latent variables and 12 indicators takes
+  about 40% less time. Diagrams with intercepts, moderators, or random
+  effects are redrawn at each step, as before.
 - Labeled curved connectors, and
   [`midpoint()`](https://wjschne.github.io/ggdiagram/reference/midpoint.md)
   of paths, are several times faster. For example,
