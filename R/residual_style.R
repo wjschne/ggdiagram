@@ -408,6 +408,11 @@ path_free_corner <- function(x, node) {
   reach <- (node@point_at(degree(45)) - node@center)@r
   ends <- unlist(lapply(c("paths", "variances", "covariances"), \(part) {
     lapply(part_objects(S7::prop(x, part)), \(o) {
+      if (S7::S7_inherits(o, ob_segment)) {
+        d <- cbind(c(o@p1@x, o@p2@x) - cx, c(o@p1@y, o@p2@y) - cy)
+        near <- sqrt(rowSums(d^2)) < 1.1 * reach
+        return(atan2(d[near, 2], d[near, 1]) * 180 / pi)
+      }
       p <- if (S7::prop_exists(o, "p")) o@p else NULL
       if (is.null(p) || !is.list(p)) {
         return(NULL)

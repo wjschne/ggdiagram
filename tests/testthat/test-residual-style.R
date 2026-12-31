@@ -187,3 +187,19 @@ test_that("multilevel models have only the plain error nodes", {
   expect_error(ob_path_diagram(fit, residuals = "amos"), "multilevel")
   expect_error(ob_path_diagram(fit, residuals = "arrow"), "multilevel")
 })
+
+test_that("the number at the corner of a circle is clear of straight arrows", {
+  skip_if_not_installed("lavaan")
+  dg <- ob_path_diagram(
+    "f =~ .7*a + .7*b + .7*c\nf ~ .5*x",
+    residuals = "amos",
+    direction = "down"
+  )
+  # a loading leaves the circle near its upper right corner
+  loading <- dg@paths["f =~ c"]
+  f <- dg@latent["f"]@center
+  angle <- atan2(loading@p1@y - f@y, loading@p1@x - f@x) * 180 / pi
+  expect_lt(abs(angle - 45), 25)
+  corner <- path_free_corner(dg, path_node(dg, "f"))
+  expect_gt(abs(corner - angle), 25)
+})
