@@ -125,6 +125,7 @@ use <code><a href="restyle.html">restyle()</a></code>, <code><a href="omit.html"
 <span>  error_spacing <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  moderators <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  waves <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  columns <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  scores <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  groups <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"separate"</span>, <span class="st">"combined"</span><span class="op">)</span>,</span>
 <span>  fit_measures <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -153,7 +154,8 @@ draws them all in one layout. See the section Several models.</p></dd>
 <dd><p>direction from the first layer to the last: <code>"up"</code>,
 <code>"right"</code>, <code>"down"</code>, or <code>"left"</code>. The default is <code>"up"</code> for models with
 latent variables and <code>"right"</code> for models without them (in steps down, for
-a long chain of variables).</p></dd>
+a long chain of variables, and in columns, for some small models; see
+<code>columns</code>).</p></dd>
 
 
 <dt id="arg-estimates">estimates<a class="anchor" aria-label="anchor" href="#arg-estimates"></a></dt>
@@ -329,6 +331,13 @@ and a row for each variable: <code>FALSE</code> (the default), <code>TRUE</code>
 the names of the variables in each wave. See the section Panel models.</p></dd>
 
 
+<dt id="arg-columns">columns<a class="anchor" aria-label="anchor" href="#arg-columns"></a></dt>
+<dd><p>whether the variables that affect others are in one column and
+the variables they affect in the next, with their indicators on the
+outside: <code>TRUE</code>, <code>FALSE</code>, or <code>NULL</code> (the default) for small models that
+this suits. See the section Columns.</p></dd>
+
+
 <dt id="arg-scores">scores<a class="anchor" aria-label="anchor" href="#arg-scores"></a></dt>
 <dd><p>whether a two-level lavaan model has the scores of the
 variables between its levels: <code>TRUE</code>, <code>FALSE</code>, or <code>NULL</code> (the default)
@@ -418,6 +427,28 @@ its variable, beside the variable's variance (see <code>intercepts</code>).</p>
 <p>Lavaan models with several levels or composites (<code>&lt;~</code>) are not supported
 yet. Thresholds (<code>|</code>) are not drawn. Defined effects (<code>:=</code>), such as
 indirect effects, are in <code>@effects</code>, and <code><a href="show_effects.html">show_effects()</a></code> lists them.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="columns">Columns<a class="anchor" aria-label="anchor" href="#columns"></a></h2>
+
+
+<p>A small model in which latent variables predict others is laid out in two
+columns, so that its effects are straight: the variables with no predictors
+are on the left, and those they predict, directly or through others, are on
+the right. The indicators of each variable are on its outer side.</p>
+<p>By default, this is so if <code>direction</code> is not given, each column has one or
+two variables, and at least one variable has two or more predictors. In
+models with moderators, covariances of indicators, or paths both ways between
+two variables, the latent variables are in one row, as they are in larger
+models, whose columns would be too tall for a page.</p>
+<p>With <code>columns = TRUE</code>, a model with more variables in a column is laid out
+this way, too. With <code>columns = FALSE</code>, or any <code>direction</code>, the latent
+variables are in one row. Models without regressions among latent variables,
+and those with moderators, higher-order latent variables, or indicators that
+load on more than one, cannot have columns. <code>node_sep</code> is the gap between
+indicators. <code>layer_sep</code> is the gap between a latent variable and its
+indicators, and, if it is given, between the columns, too (3.6, or more for
+long labels, if it is not).</p>
     </div>
     <div class="section level2">
     <h2 id="moderators">Moderators<a class="anchor" aria-label="anchor" href="#moderators"></a></h2>

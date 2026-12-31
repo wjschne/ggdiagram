@@ -46,6 +46,7 @@ ob_path_diagram(
   error_spacing = NULL,
   moderators = TRUE,
   waves = FALSE,
+  columns = NULL,
   scores = NULL,
   groups = c("separate", "combined"),
   fit_measures = NULL,
@@ -76,7 +77,8 @@ ob_path_diagram(
   direction from the first layer to the last: `"up"`, `"right"`,
   `"down"`, or `"left"`. The default is `"up"` for models with latent
   variables and `"right"` for models without them (in steps down, for a
-  long chain of variables).
+  long chain of variables, and in columns, for some small models; see
+  `columns`).
 
 - estimates:
 
@@ -278,6 +280,13 @@ ob_path_diagram(
   row for each variable: `FALSE` (the default), `TRUE`, or a list with
   the names of the variables in each wave. See the section Panel models.
 
+- columns:
+
+  whether the variables that affect others are in one column and the
+  variables they affect in the next, with their indicators on the
+  outside: `TRUE`, `FALSE`, or `NULL` (the default) for small models
+  that this suits. See the section Columns.
+
 - scores:
 
   whether a two-level lavaan model has the scores of the variables
@@ -382,6 +391,29 @@ yet. Thresholds (`|`) are not drawn. Defined effects (`:=`), such as
 indirect effects, are in `@effects`, and
 [`show_effects()`](https://wjschne.github.io/ggdiagram/reference/show_effects.md)
 lists them.
+
+## Columns
+
+A small model in which latent variables predict others is laid out in
+two columns, so that its effects are straight: the variables with no
+predictors are on the left, and those they predict, directly or through
+others, are on the right. The indicators of each variable are on its
+outer side.
+
+By default, this is so if `direction` is not given, each column has one
+or two variables, and at least one variable has two or more predictors.
+In models with moderators, covariances of indicators, or paths both ways
+between two variables, the latent variables are in one row, as they are
+in larger models, whose columns would be too tall for a page.
+
+With `columns = TRUE`, a model with more variables in a column is laid
+out this way, too. With `columns = FALSE`, or any `direction`, the
+latent variables are in one row. Models without regressions among latent
+variables, and those with moderators, higher-order latent variables, or
+indicators that load on more than one, cannot have columns. `node_sep`
+is the gap between indicators. `layer_sep` is the gap between a latent
+variable and its indicators, and, if it is given, between the columns,
+too (3.6, or more for long labels, if it is not).
 
 ## Moderators
 

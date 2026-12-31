@@ -185,9 +185,23 @@
   a row, set `direction = "right"`. Chains with covariances, or with a
   path that skips two or more variables, are still rows
   ([\#11](https://github.com/wjschne/ggdiagram/issues/11)).
+- In
+  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
+  a small model in which latent variables predict others is in two
+  columns: the variables with no predictors on the left, those they
+  predict on the right, and the indicators on the outside. Before, its
+  latent variables were in one row, so effects that are compared could
+  be a short arrow and a long arc. This applies to models with one or
+  two variables in each column, if one of them has two or more
+  predictors and no covariances join indicators. For the row, set
+  `columns = FALSE` or a `direction`.
 
 ### New features
 
+- [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
+  has an argument `columns`: `TRUE` lays out larger structural models in
+  two columns, too, and `FALSE` puts the latent variables of any model
+  in one row.
 - [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
   draws lavaan models with two levels (`level:` in the syntax), which
   were an error before. The between level is above and the within level
