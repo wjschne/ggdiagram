@@ -203,3 +203,32 @@ test_that("the number at the corner of a circle is clear of straight arrows", {
   corner <- path_free_corner(dg, path_node(dg, "f"))
   expect_gt(abs(corner - angle), 25)
 })
+
+test_that("residuals are not on the paths of their variables", {
+  skip_on_cran()
+  # C has a path or its indicators on every side; B has a free side, above
+  no_side <- "C =~ x1 + x2 + x3\nC ~ a + b\ny ~ C + a"
+  one_side <- "A =~ a1 + a2 + a3\nB =~ b1 + b2 + b3\nC =~ c1 + c2 + c3\nB ~ A + z\nC ~ B + z"
+  for (style in c("variance", "error", "arrow")) {
+    dg <- ob_path_diagram(no_side, residuals = style)
+    expect_equal(path_residual_side(dg, "C"), 45)
+    # (the last variable has a free side, and keeps it)
+    expect_equal(path_residual_side(dg, "y"), 0)
+    dg <- ob_path_diagram(one_side, residuals = style, direction = "up", columns = FALSE)
+    expect_equal(path_residual_side(dg, "B"), 90)
+  }
+  e <- ob_path_diagram(no_side, residuals = "error")@errors["e_C"]
+  expect_gt(e@center@x, 0)
+  # loadings leave the residuals of indicators in their row
+  dg <- ob_path_diagram(
+    "G =~ x1 + x2 + x3 + x4\nA =~ x1 + x2\nB =~ x3 + x4",
+    residuals = "error"
+  )
+  expect_equal(length(unique(round(dg@errors@center@y, 6))), 1)
+})
+
+test_that("the distance from a point to a line with bends is found", {
+  bent <- cbind(c(0, 2, 2), c(0, 0, 2))
+  expect_equal(distance_to_line(c(1, 0.5), bent), 0.5)
+  expect_equal(distance_to_line(c(3, 3), bent), sqrt(2))
+})

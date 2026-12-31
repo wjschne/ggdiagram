@@ -478,7 +478,10 @@ ob_path_diagram                      parts: covariances, variances, paths, error
   wide as their intervals (`path_intervals.R`: `path_interval_end()` spreads the
   ends when the paths are built, and `path_draw_intervals()` draws the bands
   under the paths as they are when the diagram is added to a plot), and how
-  residuals are drawn (`residual_style.R`, `class_residual_style`).
+  residuals are drawn (`residual_style.R`, `class_residual_style`). Residuals
+  start on the side that `path_outward()` gives; `path_clear_sides()`,
+  `path_turn_variances()`, and `path_residuals_off_paths()` then turn those that
+  are in the way of a path or covariance (not with waves or columns).
 
 ### `ob_graph()` (`graph*.R`)
 

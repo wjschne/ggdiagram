@@ -559,3 +559,106 @@ path_clear_sides <- function(x) {
   }
   x
 }
+
+# the room (between edges) that a residual that is moved should have around it
+path_residual_room <- 0.5
+
+#' Move residuals off the regression paths that they are on
+#'
+#' A variable with paths on every side (e.g., a latent variable between its
+#' cause and its outcome, with other causes across from its indicators) has no
+#' free side, so its residual would be on one of the paths. It goes to
+#' the first side, or else the nearest corner, with room between the paths,
+#' covariances, and nodes, or else to the place with the most. Residuals that are on no path stay, as do
+#' those that would touch something everywhere, and those on loadings, so that
+#' the residuals of a row of indicators stay in a row.
+#' @returns `x`, with `x@outward` changed
+#' @keywords internal
+#' @noRd
+path_residuals_off_paths <- function(x) {
+  lay <- x@layout
+  sides <- lapply(stats::setNames(nm = lay$id), \(v) path_residual_side(x, v))
+  sides <- unlist(Filter(Negate(is.null), sides))
+  is_regression <- vapply(x@recipes, \(r) identical(r$role, "regression"), logical(1))
+  if (length(sides) == 0 || !any(is_regression)) {
+    return(x)
+  }
+  o <- path_obstacles(x)
+  is_path <- names(o$lines) %in% names(x@recipes)[is_regression]
+  nodes <- o$discs[o$discs$part == "node", ]
+  # the circles that a residual fills (`x`, `y`, and `r` in each row), on a
+  # side of its variable: a loop, or an error node and points on its arrow
+  fills <- function(v, angle) {
+    node <- path_node(x, v)
+    edge <- (node@point_at(degree(angle)) - node@center)@r
+    if (is.null(x@errors) || !(paste0("e_", v) %in% x@errors@id)) {
+      r <- 0.4
+      out <- edge + r
+    } else {
+      e <- x@errors[paste0("e_", v)]
+      size <- (e@point_at(degree(angle)) - e@center)@r
+      spacing <- unname(x@error_spacing[v])
+      out <- if (is.na(spacing)) edge + unname(x@error_sep[v]) + size else spacing
+      shaft <- seq(edge, max(out - size, edge), length.out = 6)
+      r <- c(size, rep(0, 6))
+      out <- c(out, shaft)
+    }
+    cbind(
+      x = node@center@x + out * cos(angle * pi / 180),
+      y = node@center@y + out * sin(angle * pi / 180),
+      r = r
+    )
+  }
+  # from the edges of the circles to the nearest line, and to other circles
+  to_lines <- function(d, lines) {
+    min(Inf, vapply(seq_len(nrow(d)), \(i) {
+      min(Inf, vapply(lines, \(l) distance_to_line(d[i, 1:2], l), numeric(1))) - d[i, 3]
+    }, numeric(1)))
+  }
+  to_circles <- function(d, o) {
+    if (NROW(o) == 0) {
+      return(Inf)
+    }
+    min(sqrt(outer(d[, "x"], o[, "x"], "-")^2 + outer(d[, "y"], o[, "y"], "-")^2) - outer(d[, "r"], o[, "r"], "+"))
+  }
+  # (exact places take time to find, so not for residuals far from every path)
+  about <- o$discs[o$discs$part == "residual", ]
+  near <- vapply(seq_len(nrow(about)), \(i) {
+    at <- c(about$x[i], about$y[i])
+    any(vapply(o$lines[is_path], \(l) distance_to_line(at, l) < 2, logical(1)))
+  }, logical(1))
+  for (v in intersect(names(sides), about$id[near])) {
+    now <- sides[[v]]
+    here <- fills(v, now)
+    if (to_lines(here[1, , drop = FALSE], o$lines[is_path]) > 0) {
+      next
+    }
+    others <- as.matrix(nodes[nodes$id != v, c("x", "y", "r")])
+    residuals <- do.call(rbind, lapply(setdiff(names(sides), v), \(u) fills(u, sides[[u]])))
+    around <- now + c(0, 90, -90, 180, 45, -45, 135, -135)
+    room <- vapply(around, \(a) {
+      d <- fills(v, a)
+      min(to_lines(d, o$lines), to_circles(d, others), to_circles(d, residuals))
+    }, numeric(1))
+    if (max(room) <= 0) {
+      next
+    }
+    roomy <- room >= path_residual_room
+    x@outward[[v]] <- around[if (any(roomy)) which(roomy)[1] else which.max(room)] %% 360
+    sides[[v]] <- x@outward[[v]]
+  }
+  x
+}
+
+#' The distance from a point to a line through several points
+#' @param p the point (`x`, `y`)
+#' @param line a matrix with a point in each row
+#' @keywords internal
+#' @noRd
+distance_to_line <- function(p, line) {
+  a <- line[-nrow(line), , drop = FALSE]
+  d <- line[-1, , drop = FALSE] - a
+  to <- cbind(p[[1]] - a[, 1], p[[2]] - a[, 2])
+  t <- pmin(1, pmax(0, rowSums(to * d) / pmax(rowSums(d^2), 1e-12)))
+  min(sqrt(rowSums((to - t * d)^2)))
+}

@@ -1614,6 +1614,7 @@ ob_path_diagram <- S7::new_class(
     } else if (residuals != "none") {
       x <- path_clear_sides(x)
       x <- path_turn_variances(x)
+      x <- path_residuals_off_paths(x)
     }
     x <- path_place_moderators(x, mods, outside, split(main$lhs, main$rhs))
     recipes <- x@recipes
