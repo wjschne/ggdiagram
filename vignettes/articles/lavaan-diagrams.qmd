@@ -737,7 +737,10 @@ A style is a set of choices: how a residual is drawn, its name, the number that 
 ggdiagram(font_family = my_font, font_size = 16) +
   ob_path_diagram(
     fit3,
-    residuals = residual_style("arrow", name = "ed", value = "coefficient"),
+    residuals = residual_style(
+      "arrow", 
+      name = "ed", 
+      value = "coefficient"),
     labels = replace_subscript_text
   )
 ```
