@@ -193,8 +193,10 @@
   were an error before. The between level is above and the within level
   below, each on a band with its name. A variable at both levels has a
   circle for each of its parts (y_(B) and y_(W)), and its scores are in
-  a box between the levels. `scores = FALSE` leaves the scores out.
-  Models with random slopes or several groups are not supported yet.
+  a box between the levels. `scores = FALSE` leaves the scores out. A
+  random slope (`rv("s")*x`) is a circle in the between level, and its
+  path has its name and a dot. Models with several groups are not
+  supported yet.
 - [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
   draws several models in one layout, to show how they differ:
   `ob_path_diagram(list(Full = fit1, Partial = fit2))`. A path that one

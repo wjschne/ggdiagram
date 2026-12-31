@@ -574,8 +574,15 @@ with <code>scores = FALSE</code>, which makes a smaller diagram. The keyword
 The bands follow the parts that are on them. Change how they look with
 <code>@bands</code> (e.g., <code>d@bands@fill &lt;- c("gray95", "gray90")</code>, for the between
 and the within level), or remove them with <code>d@bands &lt;- NULL</code>.</p>
-<p><code>direction</code> and <code>waves</code> cannot be used with these models. Those with
-random slopes (<code>rv()</code>) or with several groups are not supported yet.</p>
+<p>A random slope (<code>y ~ rv("s")*x</code> in the within level) is a variable of the
+between level, so it is a circle there, with its variance and what predicts
+it. The path that it belongs to has its name and a dot, with no number. The
+average slope is the intercept of the circle, which is drawn unless
+<code>intercepts = FALSE</code>. lavaan has no standardized estimates for these models,
+so the diagram of a fitted one has the unstandardized estimates, and
+<code><a href="show_variance.html">show_variance()</a></code> and <code><a href="show_intervals.html">show_intervals()</a></code> cannot be used with it.</p>
+<p><code>direction</code> and <code>waves</code> cannot be used with two-level models. Those with
+several groups are not supported yet.</p>
     </div>
     <div class="section level2">
     <h2 id="multilevel-models">Multilevel models<a class="anchor" aria-label="anchor" href="#multilevel-models"></a></h2>
