@@ -15,6 +15,7 @@ expect_same_slices <- function(x, made = TRUE) {
 }
 
 test_that("one of several shapes is what a new one would be", {
+  skip_on_cran()
   p <- ob_point(1:3, c(0, 2, 1))
   expect_same_slices(p)
   expect_same_slices(ob_point(1:3, 0, color = c("red", "blue", "gray"), size = 2, id = letters[1:3]))
@@ -31,6 +32,7 @@ test_that("one of several shapes is what a new one would be", {
 })
 
 test_that("one shape taken from an object with one is what a new one would be", {
+  skip_on_cran()
   expect_same_slices(ob_point(1, 2))
   expect_same_slices(ob_circle(ob_point(1, 2), label = "a"))
   expect_same_slices(ob_rectangle(ob_point(1, 2), label = "a"))
@@ -39,6 +41,7 @@ test_that("one shape taken from an object with one is what a new one would be", 
 })
 
 test_that("shapes that a constructor would change are made anew", {
+  skip_on_cran()
   p <- ob_point(1:3, 0)
   a_unset <- ob_circle(p, color = c("red", NA, "blue"))
   expect_null(slice_one(a_unset, 2))
