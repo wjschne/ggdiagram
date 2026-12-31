@@ -133,3 +133,32 @@ test_that("labels stay off both heads of a line with two", {
   expect_lt(slide(), .4)
   expect_gt(slide(two_headed = 1), slide())
 })
+
+test_that("a label that slid is not taken for one changed by hand", {
+  skip_on_cran()
+  dg <- ob_path_diagram("
+    rd ~ .57*pa + .33*ld
+    rc ~ .05*pa + .40*ld + .43*rd
+    pa ~~ .68*ld
+    rd =~ .9*r1 + .8*r2
+    rc =~ .9*c1 + .8*c2
+    pa =~ .9*p1 + .8*p2
+    ld =~ .9*l1 + .8*l2
+  ") |>
+    place("rd", from = "pa", where = "right", sep = 2) |>
+    place("ld", from = "pa", where = "below", sep = 2) |>
+    place("rc", from = "rd", where = "below", sep = 2)
+  # the labels slid along their paths, and slid again after the next move
+  sloped <- Filter(\(p) isTRUE(p@label_sloped), part_objects(dg@paths))
+  expect_gt(length(sloped), 0)
+  for (p in sloped) {
+    position <- p@label@position
+    expect_equal(p@label@hjust, if (is.na(position)) 0.5 else position)
+  }
+  by_hand <- lapply(dg@recipes, \(r) r$by_hand$label)
+  expect_true(all(lengths(by_hand) == 0))
+  # one that was changed by hand is kept
+  dg@paths["rc ~ rd"]@label@color <- "red"
+  dg <- nudge(dg, x = 1, id = "rc")
+  expect_equal(dg@paths["rc ~ rd"]@label@color, "red")
+})

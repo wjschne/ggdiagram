@@ -427,6 +427,8 @@ path_slide_labels <- function(x) {
     if (S7::S7_inherits(o, ob_arc) && isTRUE(o@label_sloped)) {
       # (text along an arc is drawn at the share of it in `hjust`)
       o@label@hjust <- position[i]
+      # (not a change by hand: note_by_hand())
+      x@recipes[[ids[i]]]$look$label$hjust <- position[i]
     }
     p <- o@midpoint(position[i])
     o@label@center <- ob_point(p@x, p@y)
