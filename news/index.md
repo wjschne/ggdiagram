@@ -1053,6 +1053,12 @@
   `@point_at()` of such a polygon also failed or found an inner edge; it
   now finds the last edge in that direction.
 - In
+  [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md),
+  the variance, error node, or residual arrow of a variable with paths
+  on every side (e.g., a latent variable between its causes and its
+  outcome) is at a free side or corner. Before, it was drawn on top of
+  the path to the outcome.
+- In
   [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
   with `residuals = "error"`, a path that curves over a variable (e.g.,
   the direct effect in a mediation model of latent variables) rises
