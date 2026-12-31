@@ -523,7 +523,7 @@ point_ids <- function(e1, e2, n) {
 #' @keywords internal
 #' @noRd
 point_style_under <- function(p, e1) {
-  if (!identical(class(p), point_class_attr) || !identical(class(e1), point_class_attr)) {
+  if (!stores_point_style(p) || !stores_point_style(e1)) {
     p@style <- e1@style + p@style
     return(p)
   }
@@ -541,6 +541,14 @@ point_style_under <- function(p, e1) {
     attr(p, nm) <- v
   }
   p
+}
+
+#' Whether a point is an `ob_point` or `ob_polar`, and of no class made from one
+#' @keywords internal
+#' @noRd
+stores_point_style <- function(p) {
+  cl <- class(p)
+  identical(cl, point_class_attr) || identical(cl, c("ggdiagram::ob_polar", point_class_attr))
 }
 
 point_class_attr <- c("ggdiagram::ob_point", "ggdiagram::xy", "ggdiagram::shape", "ggdiagram::has_style", "S7_object")
@@ -676,12 +684,16 @@ S7::method(`[`, ob_point) <- function(x, i, j) {
     )
   }
   i <- character_index(i, x@id)
+  one <- slice_one(x, i)
+  if (!is.null(one)) {
+    return(one)
+  }
   d <- slice_styles(x@tibble, i)
 
   if (nrow(d) == 0) {
     ob_point(double(0), double(0))
   } else {
-    data2shape(slice_styles(x@tibble, i), ob_point)
+    data2shape(d, ob_point)
   }
 }
 

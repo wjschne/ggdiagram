@@ -897,7 +897,7 @@ S7::method(`[`, ob_label) <- function(x, i, j) {
   if (selects_none(x, i)) {
     return(empty_shape(x))
   }
-  label_rows(x, i)
+  slice_one(x, i) %||% label_rows(x, i)
 }
 
 #' The labels at some positions

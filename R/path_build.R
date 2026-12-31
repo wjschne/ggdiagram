@@ -1706,6 +1706,14 @@ path_node_sizes <- function(pt, observed, latent, node_label) {
       label = node_label(ids),
       id = ids
     )
+    if (!S7::S7_inherits(nodes, ob_shape_list)) {
+      # measured together
+      box <- nodes@bounding_box
+      sizes <- list(box@width, box@height)
+      if (all(lengths(sizes) %in% c(1, length(ids)))) {
+        return(data.frame(id = ids, width = sizes[[1]], height = sizes[[2]]))
+      }
+    }
     boxes <- lapply(unbind(nodes), \(o) o@bounding_box)
     data.frame(
       id = ids,

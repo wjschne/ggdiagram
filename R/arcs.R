@@ -999,6 +999,10 @@ S7::method(`[`, ob_arc) <- function(x, i) {
   if (selects_none(x, i)) {
     return(empty_shape(x))
   }
+  one <- slice_one(x, i)
+  if (!is.null(one)) {
+    return(one)
+  }
   z <- data2shape(slice_styles(x@tibble, i), ob_arc)
   z@start <- x@start[i]
   z@end <- x@end[i]

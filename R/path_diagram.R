@@ -1364,6 +1364,7 @@ ob_path_diagram <- S7::new_class(
       levels = list()
     )
     x@error_labels <- path_error_labels(x)
+    placed <- x@outward
 
     # intercepts: a triangle beside each variable, placed once its variance
     # or error node is known (path_place_intercepts(), from path_rebuild())
@@ -1506,10 +1507,14 @@ ob_path_diagram <- S7::new_class(
     x <- path_spread_moderator_labels(x, rebuild = FALSE)
     recipes <- x@recipes
     if (any(has_error)) {
-      for (v in self$lhs[has_error]) {
+      # those whose side has changed since they were placed
+      turned <- Filter(\(v) !identical(x@outward[[v]], placed[[v]]), self$lhs[has_error])
+      for (v in turned) {
         x@errors[paste0("e_", v)] <- path_place_error(x, v)
       }
-      x@error_labels <- path_error_labels(x)
+      if (length(turned) > 0) {
+        x@error_labels <- path_error_labels(x)
+      }
     }
     x <- path_rebuild(x, names(recipes))
     if (!rlang::is_bool(align_loadings)) {

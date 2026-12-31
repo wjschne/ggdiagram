@@ -629,6 +629,180 @@ slice_label <- function(x, i) {
   na2zero(if (S7::S7_inherits(l, ob_label)) label_rows(l, i, past_end = TRUE) else l[i])
 }
 
+# One shape, taken without making a new object ----
+#
+# `[` makes a new object from rows of `@tibble`, which takes 10 to 17 ms.
+# unbind(), map_ob(), and connectors take one shape at a time, so most of the
+# time to make a diagram went there (issue 12). slice_one() cuts what is stored
+# in the object instead. It must give just what the slow way gives, so whatever
+# a constructor would change or fill in is left to the slow way (`NULL`).
+# test-slice-one.R compares the two.
+
+# the classes that store one value for each shape, or one for all of them
+sliced_classes <- c(
+  "ob_segment", "ob_arc", "ob_circle", "ob_ellipse", "ob_rectangle", "ob_label", "ob_point", "ob_polar"
+)
+
+#' One of the shapes of an object, cut from what the object stores
+#' @param x a shape
+#' @param i an index, after character_index()
+#' @returns the shape, or `NULL` if it has to be made anew
+#' @keywords internal
+#' @noRd
+slice_one <- function(x, i) {
+  cls <- S7::S7_class(x)
+  if (!identical(cls@package, "ggdiagram") || !(cls@name %in% sliced_classes)) {
+    return(NULL)
+  }
+  n <- x@length
+  if (is.logical(i) && !anyNA(i) && length(i) == n && sum(i) == 1) {
+    i <- which(i)
+  }
+  if (!is.numeric(i) || length(i) != 1 || is.na(i) || i < 1 || i > n || i != trunc(i)) {
+    return(NULL)
+  }
+  # S7 marks an object while one of its properties is read or set
+  attr(x, ".getting_prop") <- NULL
+  attr(x, ".setting_prop") <- NULL
+  stored <- attributes(x)
+  if (cls@name == "ob_polar") {
+    # one of the points of an ob_polar is an ob_point
+    return(slice_polar(stored, i, n))
+  }
+  if (slice_needs_new(stored, cls@name, n)) {
+    return(NULL)
+  }
+  # (these are for the whole object)
+  sliced <- setdiff(intersect(names(stored), names(cls@properties)), c("type", "plot_point"))
+  for (nm in sliced) {
+    v <- stored[[nm]]
+    if (is.null(v) || is.function(v)) {
+      next
+    }
+    v <- if (nm == "label" && S7::S7_inherits(v, ob_label)) {
+      slice_one_label(v, i, n)
+    } else if (inherits(v, "ggdiagram::ob_point")) {
+      slice_one_point(v, i, n, if (cls@name %in% c("ob_arc", "ob_rectangle")) stored)
+    } else {
+      slice_one_value(v, i, n, nm)
+    }
+    if (is.null(v)) {
+      return(NULL)
+    }
+    attr(x, nm) <- v
+  }
+  x
+}
+
+#' Whether taking one shape changes more than what is stored for each
+#' @param stored the attributes of the object
+#' @param name of its class
+#' @param n how many shapes it has
+#' @keywords internal
+#' @noRd
+slice_needs_new <- function(stored, name, n) {
+  # labels of which some slope, or that slope when their shape says otherwise,
+  # and those without an angle, are placed again
+  lb <- stored[["label"]]
+  given <- stored[["label_sloped_given"]]
+  if (n > 1 && length(given) > 0) {
+    slopes <- if (S7::S7_inherits(lb, ob_label)) attr(lb, "sloped", exact = TRUE)
+    if (length(given) > 1 || !all(slopes %in% given)) {
+      return(TRUE)
+    }
+  }
+  if (name == "ob_segment" && S7::S7_inherits(lb, ob_label) && length(attr(lb, "angle", exact = TRUE)) == 0) {
+    return(TRUE)
+  }
+  # a new shape without a color has the default (over_default_style())
+  if (length(stored[["color"]]) == 0 || length(stored[["fill"]]) == 0) {
+    if (name == "ob_rectangle" || (name %in% c("ob_circle", "ob_ellipse") && !is.null(diagram_option("fill")))) {
+      return(TRUE)
+    }
+  }
+  # these labels remember the others that they share a size with
+  if (name == "ob_label" && any(stored[["same_width"]], stored[["same_height"]], na.rm = TRUE)) {
+    return(TRUE)
+  }
+  length(stored[["from_label"]]) + length(stored[["to_label"]]) > 0
+}
+
+#' One value of a property, or `NULL` if a constructor would not keep it
+#' @keywords internal
+#' @noRd
+slice_one_value <- function(v, i, n, nm) {
+  if (nm %in% c("arrow_head", "arrow_fins")) {
+    if (inherits(v, "ggdiagram::class_arrowhead")) {
+      return(list(v))
+    }
+    if (is.list(v)) {
+      v <- lapply(v, class_arrowhead)
+    }
+  }
+  if (length(v) > 1) {
+    if (length(v) != n) {
+      return(NULL)
+    }
+    one <- v[i]
+    if (nm != "id" && nm %in% style_all_prop_names && is.atomic(one) && is.na(one) && !all(is.na(v))) {
+      # set for others, but not for this one
+      return(NULL)
+    }
+    v <- one
+  }
+  if (length(v) == 1) {
+    if (nm == "id" && is.na(v)) {
+      return(character(0))
+    }
+    if (nm %in% style_color_names && is.character(v) && v %in% "transparent") {
+      return(NULL)
+    }
+  }
+  v
+}
+
+#' Where one shape is: a point without the style of the ones it was made from
+#' @param colors the attributes of a shape whose constructor gives its center
+#'   its colors, or `NULL`
+#' @keywords internal
+#' @noRd
+slice_one_point <- function(p, i, n, colors = NULL) {
+  at <- list(x = attr(p, "x", exact = TRUE), y = attr(p, "y", exact = TRUE))
+  if (!all(lengths(at) %in% c(1, n))) {
+    return(NULL)
+  }
+  colors <- lapply(Filter(\(v) length(v) > 0, colors[c("color", "fill")]), as.character)
+  fast_new(ob_point, lapply(c(at, colors), \(v) if (length(v) > 1) v[i] else v))
+}
+
+#' The label of one shape
+#' @keywords internal
+#' @noRd
+slice_one_label <- function(l, i, n) {
+  if (l@length != n) {
+    return(NULL)
+  }
+  if (is.na(rep_len(l@label, n)[i])) {
+    return(character(0))
+  }
+  slice_one(l, i)
+}
+
+#' One point of an `ob_polar`, with its style
+#' @keywords internal
+#' @noRd
+slice_polar <- function(stored, i, n) {
+  values <- stored[intersect(names(ob_point@properties), names(stored))]
+  if (!all(lengths(values) %in% c(0, 1, n))) {
+    return(NULL)
+  }
+  values <- Map(\(v, nm) if (length(v) > 0) slice_one_value(v, i, n, nm) else v, values, names(values))
+  if (any(vapply(values, is.null, logical(1)))) {
+    return(NULL)
+  }
+  fast_new(ob_point, values)
+}
+
 S7::method(`[`, shape) <- function(x, i, j) {
   if (nargs() > 2) {
     i <- grid_index(
@@ -641,6 +815,10 @@ S7::method(`[`, shape) <- function(x, i, j) {
   i <- character_index(i, x@id)
   if (selects_none(x, i)) {
     return(empty_shape(x))
+  }
+  one <- slice_one(x, i)
+  if (!is.null(one)) {
+    return(one)
   }
   z <- data2shape(slice_styles(x@tibble, i), rebuild_class(x))
   z@label <- slice_label(x, i)

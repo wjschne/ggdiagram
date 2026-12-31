@@ -885,6 +885,10 @@ S7::method(`[`, ob_segment) <- function(x, i) {
   if (selects_none(x, i)) {
     return(empty_shape(x))
   }
+  one <- slice_one(x, i)
+  if (!is.null(one)) {
+    return(one)
+  }
   d <- as.list(slice_styles(x@tibble, i))
   l <- slice_label(x, i)
 

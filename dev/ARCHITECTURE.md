@@ -196,6 +196,12 @@ validating every property (`ob_style` has about 50). They fall back to the
 validating constructor when a value's type is unexpected, so they change
 speed and not results.
 
+Taking one shape (`x[2]`, and so `unbind()` and `map_ob()`) does not call a
+constructor either: `slice_one()` (`a_early.R`) cuts each stored property. It
+gives `NULL`, and `[` makes the shape anew, when a constructor would change
+something. A constructor that starts to fill in or change a property needs the
+same in `slice_one()`; `test-slice-one.R` compares the two ways.
+
 ### Decorations are style values
 
 `shade`, `pattern`, `shadow`, and `mark` are style properties like `fill`,
