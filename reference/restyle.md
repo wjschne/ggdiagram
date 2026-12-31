@@ -35,7 +35,8 @@ restyle(x, id, ..., group = NULL)
   - one or more of these keywords: `"paths"` (all loadings, regressions,
     and paths from error nodes and moderators), `"loadings"`,
     `"regressions"`, `"moderations"` (the arrows of moderators),
-    `"error paths"`, `"intercepts"` (the paths from intercept
+    `"error paths"`, `"score paths"` (the arrows to the scores of a
+    two-level lavaan model), `"intercepts"` (the paths from intercept
     triangles), `"variances"`, `"latent variances"`,
     `"observed variances"`, `"covariances"`, `"significant"`,
     `"nonsignificant"` (loadings, regressions, and moderations by their

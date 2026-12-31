@@ -125,6 +125,7 @@ use <code><a href="restyle.html">restyle()</a></code>, <code><a href="omit.html"
 <span>  error_spacing <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  moderators <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  waves <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  scores <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  groups <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"separate"</span>, <span class="st">"combined"</span><span class="op">)</span>,</span>
 <span>  fit_measures <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  color_by <span class="op">=</span> <span class="cn">NULL</span></span>
@@ -326,6 +327,13 @@ names of variables that are moderators wherever they are in a product
 cross-lagged panel model) is laid out by wave, with a column for each wave
 and a row for each variable: <code>FALSE</code> (the default), <code>TRUE</code>, or a list with
 the names of the variables in each wave. See the section Panel models.</p></dd>
+
+
+<dt id="arg-scores">scores<a class="anchor" aria-label="anchor" href="#arg-scores"></a></dt>
+<dd><p>whether a two-level lavaan model has the scores of the
+variables between its levels: <code>TRUE</code>, <code>FALSE</code>, or <code>NULL</code> (the default)
+for where there is room for them. See the section Two-level lavaan
+models.</p></dd>
 
 
 <dt id="arg-groups">groups<a class="anchor" aria-label="anchor" href="#arg-groups"></a></dt>
@@ -536,6 +544,40 @@ role. Without a theme, giving <code>color_by</code> uses the colors of <code>"oc
 <code><a href="restyle.html">restyle()</a></code> changes the others. Multilevel models have only the main fill.</p>
     </div>
     <div class="section level2">
+    <h2 id="two-level-lavaan-models">Two-level lavaan models<a class="anchor" aria-label="anchor" href="#two-level-lavaan-models"></a></h2>
+
+
+<p>A lavaan model with two levels (<code>level:</code> in its syntax) is one diagram,
+with the between level (e.g., schools) above and the within level (e.g.,
+students) below, each on a band with its name. A variable in the model at
+both levels is split into a part for each, as lavaan does: the circles
+<code>y_B</code> and <code>y_W</code>, with an arrow from each to the box <code>y</code>, the scores. A
+latent variable with the same name at both levels is also <code>f_B</code> and <code>f_W</code>,
+as the two are different variables. For example:</p>
+<p></p><div class="sourceCode r"><pre><code><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="st">"</span></span>
+<span><span class="st">  level: students</span></span>
+<span><span class="st">    read ~ .4*effort</span></span>
+<span><span class="st">  level: schools</span></span>
+<span><span class="st">    read ~ .5*effort + .3*size</span></span>
+<span><span class="st">"</span></span>
+<span><span class="fu"><a href="../reference/ggdiagram.html">ggdiagram</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="../reference/ob_path_diagram.html">ob_path_diagram</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span></code></pre><p></p></div>
+<p>In <code>labels</code>, a name goes with both parts of its variable
+(<code>c(read = "Reading")</code>), unless a part has one of its own
+(<code>c(read_B = "School&lt;br&gt;Mean")</code>). The levels are named as they are in the
+syntax, or <code>Within</code> and <code>Between</code> if they are numbers there.
+<code>labels = c(within = "Students", between = "Schools")</code> names them, whatever
+they are in the syntax.</p>
+<p>The scores are left out where there is no room for them between the levels
+(two variables with parts at both levels are side by side in a layer), or
+with <code>scores = FALSE</code>, which makes a smaller diagram. The keyword
+<code>"score paths"</code> chooses the arrows to the scores in <code><a href="restyle.html">restyle()</a></code> and others.
+The bands follow the parts that are on them. Change how they look with
+<code>@bands</code> (e.g., <code>d@bands@fill &lt;- c("gray95", "gray90")</code>, for the between
+and the within level), or remove them with <code>d@bands &lt;- NULL</code>.</p>
+<p><code>direction</code> and <code>waves</code> cannot be used with these models. Those with
+random slopes (<code>rv()</code>) or with several groups are not supported yet.</p>
+    </div>
+    <div class="section level2">
     <h2 id="multilevel-models">Multilevel models<a class="anchor" aria-label="anchor" href="#multilevel-models"></a></h2>
 
 
@@ -636,7 +678,18 @@ nodes, and intercepts, with <code>id</code>s in lavaan syntax (e.g., <code>"visu
 
 
 <dt><code>@data</code></dt>
-<dd><p>The lavaan parameter table the diagram was made from</p></dd>
+<dd><p>The lavaan parameter table the diagram was made from. That of a
+two-level model has a column <code>level</code> (<code>"within"</code> or <code>"between"</code>)</p></dd>
+
+
+<dt><code>@bands</code></dt>
+<dd><p>The <code><a href="ob_rectangle.html">ob_rectangle</a></code>s behind the levels of a two-level lavaan
+model, with <code>id</code>s <code>"between"</code> and <code>"within"</code>; otherwise <code>NULL</code></p></dd>
+
+
+<dt><code>@levels</code></dt>
+<dd><p>For a two-level lavaan model, a list with the variables of
+each level; otherwise an empty list</p></dd>
 
 
 <dt><code>@groups</code></dt>
@@ -658,7 +711,8 @@ the dashed paths are), for the figure's note</p></dd>
 <dt><code>@variables</code></dt>
 <dd><p>A tibble with each variable's name (<code>id</code>), <code>type</code>
 (<code>"observed"</code> or <code>"latent"</code>), and <code>role</code> (<code>"indicator"</code>,
-<code>"factor"</code>, <code>"outcome"</code>, <code>"predictor"</code>, or <code>"other"</code>). A multilevel
+<code>"factor"</code>, <code>"outcome"</code>, <code>"predictor"</code>, or <code>"other"</code>). The scores of a
+two-level lavaan model have the role <code>"scores"</code>. A multilevel
 model also has the type and role <code>"intercept"</code> and the role
 <code>"coefficient"</code>.</p></dd>
 
@@ -739,16 +793,6 @@ settings from <code><a href="restyle.html">restyle()</a></code>, <code><a href="
 <span class="r-in"><span><span class="va">dg</span><span class="op">@</span><span class="va">latent</span><span class="op">[</span><span class="st">"visual"</span><span class="op">]</span><span class="op">@</span><span class="va">fill</span> <span class="op">&lt;-</span> <span class="st">"gray90"</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_size <span class="op">=</span> <span class="fl">14</span><span class="op">)</span> <span class="op">+</span> <span class="va">dg</span></span></span>
 <span class="r-plt img"><img src="ob_path_diagram-1.svg" alt="" width="700" height="433"></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># a cross-lagged panel model, laid out by wave</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="ggdiagram.html">ggdiagram</a></span><span class="op">(</span>font_size <span class="op">=</span> <span class="fl">14</span><span class="op">)</span> <span class="op">+</span></span></span>
-<span class="r-in"><span>  <span class="fu">ob_path_diagram</span><span class="op">(</span></span></span>
-<span class="r-in"><span>    <span class="st">"anx1 ~~ .3*dep1</span></span></span>
-<span class="r-in"><span><span class="st">     anx2 + dep2 ~ .5*anx1 + .2*dep1</span></span></span>
-<span class="r-in"><span><span class="st">     anx3 + dep3 ~ .5*anx2 + .2*dep2"</span>,</span></span>
-<span class="r-in"><span>    waves <span class="op">=</span> <span class="cn">TRUE</span></span></span>
-<span class="r-in"><span>  <span class="op">)</span></span></span>
-<span class="r-plt img"><img src="ob_path_diagram-2.svg" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># a model written as standardized syntax, in which w moderates the path</span></span></span>
 <span class="r-in"><span><span class="co"># from x to y</span></span></span>

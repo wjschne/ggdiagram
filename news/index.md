@@ -189,6 +189,13 @@
 ### New features
 
 - [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
+  draws lavaan models with two levels (`level:` in the syntax), which
+  were an error before. The between level is above and the within level
+  below, each on a band with its name. A variable at both levels has a
+  circle for each of its parts (y_(B) and y_(W)), and its scores are in
+  a box between the levels. `scores = FALSE` leaves the scores out.
+  Models with random slopes or several groups are not supported yet.
+- [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
   draws several models in one layout, to show how they differ:
   `ob_path_diagram(list(Full = fit1, Partial = fit2))`. A path that one
   model has and another lacks (or fixes at 0) is dashed and gray where

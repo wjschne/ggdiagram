@@ -46,6 +46,7 @@ ob_path_diagram(
   error_spacing = NULL,
   moderators = TRUE,
   waves = FALSE,
+  scores = NULL,
   groups = c("separate", "combined"),
   fit_measures = NULL,
   color_by = NULL
@@ -276,6 +277,12 @@ ob_path_diagram(
   panel model) is laid out by wave, with a column for each wave and a
   row for each variable: `FALSE` (the default), `TRUE`, or a list with
   the names of the variables in each wave. See the section Panel models.
+
+- scores:
+
+  whether a two-level lavaan model has the scores of the variables
+  between its levels: `TRUE`, `FALSE`, or `NULL` (the default) for where
+  there is room for them. See the section Two-level lavaan models.
 
 - groups:
 
@@ -521,6 +528,44 @@ are kept, and
 [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
 changes the others. Multilevel models have only the main fill.
 
+## Two-level lavaan models
+
+A lavaan model with two levels (`level:` in its syntax) is one diagram,
+with the between level (e.g., schools) above and the within level (e.g.,
+students) below, each on a band with its name. A variable in the model
+at both levels is split into a part for each, as lavaan does: the
+circles `y_B` and `y_W`, with an arrow from each to the box `y`, the
+scores. A latent variable with the same name at both levels is also
+`f_B` and `f_W`, as the two are different variables. For example:
+
+    model <- "
+      level: students
+        read ~ .4*effort
+      level: schools
+        read ~ .5*effort + .3*size
+    "
+    ggdiagram() + ob_path_diagram(model)
+
+In `labels`, a name goes with both parts of its variable
+(`c(read = "Reading")`), unless a part has one of its own
+(`c(read_B = "School<br>Mean")`). The levels are named as they are in
+the syntax, or `Within` and `Between` if they are numbers there.
+`labels = c(within = "Students", between = "Schools")` names them,
+whatever they are in the syntax.
+
+The scores are left out where there is no room for them between the
+levels (two variables with parts at both levels are side by side in a
+layer), or with `scores = FALSE`, which makes a smaller diagram. The
+keyword `"score paths"` chooses the arrows to the scores in
+[`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
+and others. The bands follow the parts that are on them. Change how they
+look with `@bands` (e.g., `d@bands@fill <- c("gray95", "gray90")`, for
+the between and the within level), or remove them with
+`d@bands <- NULL`.
+
+`direction` and `waves` cannot be used with these models. Those with
+random slopes (`rv()`) or with several groups are not supported yet.
+
 ## Multilevel models
 
 A model fitted with
@@ -647,7 +692,20 @@ for the nodes; and
 
 - `@data`:
 
-  The lavaan parameter table the diagram was made from
+  The lavaan parameter table the diagram was made from. That of a
+  two-level model has a column `level` (`"within"` or `"between"`)
+
+- `@bands`:
+
+  The
+  [`ob_rectangle`](https://wjschne.github.io/ggdiagram/reference/ob_rectangle.md)s
+  behind the levels of a two-level lavaan model, with `id`s `"between"`
+  and `"within"`; otherwise `NULL`
+
+- `@levels`:
+
+  For a two-level lavaan model, a list with the variables of each level;
+  otherwise an empty list
 
 - `@groups`:
 
@@ -668,7 +726,8 @@ for the nodes; and
 
   A tibble with each variable's name (`id`), `type` (`"observed"` or
   `"latent"`), and `role` (`"indicator"`, `"factor"`, `"outcome"`,
-  `"predictor"`, or `"other"`). A multilevel model also has the type and
+  `"predictor"`, or `"other"`). The scores of a two-level lavaan model
+  have the role `"scores"`. A multilevel model also has the type and
   role `"intercept"` and the role `"coefficient"`.
 
 - `@shares`:
@@ -758,16 +817,6 @@ dg@variables
 dg@paths@color <- "gray40"
 dg@latent["visual"]@fill <- "gray90"
 ggdiagram(font_size = 14) + dg
-
-
-# a cross-lagged panel model, laid out by wave
-ggdiagram(font_size = 14) +
-  ob_path_diagram(
-    "anx1 ~~ .3*dep1
-     anx2 + dep2 ~ .5*anx1 + .2*dep1
-     anx3 + dep3 ~ .5*anx2 + .2*dep2",
-    waves = TRUE
-  )
 
 
 # a model written as standardized syntax, in which w moderates the path
