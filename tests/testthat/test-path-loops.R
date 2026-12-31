@@ -141,7 +141,7 @@ test_that("arcs clear error nodes and their labels", {
     F3 ~ .4*F2 + .3*F1
   "
   top <- function(...) {
-    dg <- ob_path_diagram(model, ...)
+    dg <- ob_path_diagram(model, columns = FALSE, ...)
     # (straight across, half of the chord times the bend)
     span <- where(dg, "F3")[1] - where(dg, "F1")[1]
     list(

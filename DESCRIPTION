@@ -140,6 +140,7 @@ Collate:
     'path_levels.R'
     'path_loops.R'
     'path_layout.R'
+    'path_columns.R'
     'path_waves.R'
     'path_diagram.R'
     'path_build.R'

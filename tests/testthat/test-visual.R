@@ -408,7 +408,7 @@ test_that("a structural model is drawn, moved, and restyled", {
      dem65 ~ ind60 + dem60",
     data = lavaan::PoliticalDemocracy
   )
-  dg <- ob_path_diagram(fit)
+  dg <- ob_path_diagram(fit, columns = FALSE)
   vis("path sem", ggdiagram(font_size = 14) + dg, text_sized = TRUE)
   moved <- dg |>
     place("ind60", from = "dem60", where = "above", sep = 4) |>
@@ -723,6 +723,19 @@ test_that("paths as wide as intervals", {
 test_that("long chains are stairs", {
   dg <- ob_path_diagram("b ~ .6*a\nc ~ .5*b + .2*a\nd ~ .5*c + .2*b\ne ~ .5*d")
   vis("path stairs", ggdiagram(font_size = 14) + dg, text_sized = TRUE)
+})
+
+test_that("small structural models are in columns", {
+  dg <- ob_path_diagram("
+    a =~ .8*a1 + .7*a2
+    b =~ .7*b1 + .8*b2
+    m =~ .7*m1 + .8*m2
+    y =~ .9*y1 + .8*y2
+    m ~ .5*a + .3*b
+    y ~ .1*a + .4*b + .4*m
+    a ~~ .4*b
+  ")
+  vis("path columns", ggdiagram(font_size = 12) + dg)
 })
 
 test_that("models are compared in one layout", {

@@ -293,7 +293,8 @@ path_abort_level_groups <- function(call) {
 path_level_diagram <- function(shared, args, scores = NULL, call = rlang::caller_env()) {
   unused <- c(
     direction = !is.null(args$direction),
-    waves = !(is.null(args$waves) || isFALSE(args$waves))
+    waves = !(is.null(args$waves) || isFALSE(args$waves)),
+    columns = isTRUE(args$columns)
   )
   if (any(unused)) {
     bad <- names(unused)[unused]
@@ -349,6 +350,8 @@ path_level_diagram <- function(shared, args, scores = NULL, call = rlang::caller
   }
   made <- lapply(stats::setNames(levels, levels), \(k) {
     mine <- args
+    # (levels are lined up by the places of their variables across the page)
+    mine$columns <- FALSE
     mine$labels <- labels$nodes[names(labels$nodes) %in% path_variables(shared$tables[[k]])]
     if (kind[[k]] == "indicators") {
       # the indicators of both levels are on the side of the scores

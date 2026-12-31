@@ -298,7 +298,7 @@ test_that("ob_path_diagram() plots without warnings, and parts can be edited", {
 test_that("paths and covariances that pass over nodes curve around them", {
   skip_on_cran()
   m <- "ind60 =~ x1 + x2\ndem60 =~ y1 + y2\ndem65 =~ y3 + y4\ndem60 ~ ind60\ndem65 ~ ind60 + dem60"
-  dg <- ob_path_diagram(m)
+  dg <- ob_path_diagram(m, columns = FALSE)
   # neighbors are joined by straight segments; ind60 -> dem65 arcs over dem60
   expect_true(S7::S7_inherits(dg@paths, ob_shape_list))
   ids <- vapply(unbind(dg@paths), \(o) o@id, character(1))
@@ -779,7 +779,7 @@ test_that("align_labels() groups paths by the layers they join", {
   skip_on_cran()
   m <- "ind60 =~ x1 + x2 + x3\ndem60 =~ y1 + y2 + y3 + y4\ndem65 =~ y5 + y6 + y7 + y8\ndem60 ~ ind60\ndem65 ~ ind60 + dem60"
   fit <- lavaan::sem(m, data = lavaan::PoliticalDemocracy)
-  before <- ob_path_diagram(fit, align_loadings = FALSE)
+  before <- ob_path_diagram(fit, align_loadings = FALSE, columns = FALSE)
   dg <- align_labels(before)
   pp <- ggdiagram:::part_objects(dg@paths)
   ids <- vapply(pp, \(o) o@id, character(1))
@@ -1090,7 +1090,7 @@ test_that("loading labels are aligned by default, and the alignment can be remov
 test_that("paths of a diagram with arcs can be chosen by id", {
   skip_on_cran()
   m <- "ind60 =~ x1 + x2 + x3\ndem60 =~ y1 + y2 + y3 + y4\ndem65 =~ y5 + y6 + y7 + y8\ndem60 ~ ind60\ndem65 ~ ind60 + dem60"
-  dg <- ob_path_diagram(lavaan::sem(m, data = lavaan::PoliticalDemocracy))
+  dg <- ob_path_diagram(lavaan::sem(m, data = lavaan::PoliticalDemocracy), columns = FALSE)
   expect_true(S7::S7_inherits(dg@paths, ob_shape_list))
   arc <- dg@paths["dem65 ~ ind60"]
   expect_true(S7::S7_inherits(arc, ob_arc))
@@ -2864,7 +2864,7 @@ test_that("observed causes of latent variables have a layer of their own", {
   expect_true(all(diff(place_of(dg, c("x1", "F", "y1"), "x")) > 0))
 
   # in the order of their outcomes, so that paths do not cross
-  dg <- ob_path_diagram("X =~ a1 + a2 + a3\nY =~ b1 + b2 + b3\nY ~ X + z + w\nX ~ w")
+  dg <- ob_path_diagram("X =~ a1 + a2 + a3\nY =~ b1 + b2 + b3\nY ~ X + z + w\nX ~ w", columns = FALSE)
   expect_lt(place_of(dg, "w", "x"), place_of(dg, "z", "x"))
   expect_equal(place_of(dg, "z", "x"), place_of(dg, "Y", "x"))
 

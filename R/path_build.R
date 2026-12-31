@@ -531,8 +531,9 @@ path_cov_ends <- function(x, r) {
     v <- -v
   }
   # a variable moved with place() or nudge() is in no layer (`NA`)
-  if (!is.null(r$first) && a != r$first) {
-    # (its side is set: path_wave_connectors())
+  moved <- anyNA(lay$rank[match(c(a, b), lay$id)])
+  if (!is.null(r$first) && a != r$first && !(moved && isTRUE(r$unless_moved))) {
+    # (its side is set: path_wave_connectors(), path_columns_connectors())
     tmp <- a
     a <- b
     b <- tmp

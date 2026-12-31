@@ -110,6 +110,9 @@ A path diagram is both a statement of a model and a display of its results. The 
 - `ob_graph()` puts nodes in an order in which few arrows cross (DRAW-12).
 - `ob_path_diagram()`, `ob_graph()`, `ob_variance()`, and `ob_covariance()` leave the same gap of 2 mm (DRAW-13).
 - `ob_path_diagram()` and `ob_graph()` keep the heads of paths to one node apart, by curving the outer arrows where needed. In a figure of 5 by 5 inches, none touched with nine predictors in a path diagram, or with six in a graph (DRAW-14). The ends of covariances are spread between the variance and the corner; with three on one side, at 6 by 4 inches, their heads were close but separate. Heads at neighboring nodes can still touch (see the table below).
+- `ob_path_diagram()` puts small structural models in two columns, causes and
+  what they affect, with straight effects and covariances that curve on the
+  other side (PATH-2, PATH-14, DRAW-2).
 - `ob_path_diagram(waves = TRUE)` makes waves columns and keeps each variable in its row, with one or two variables in each wave (PATH-2).
 - `ob_path_diagram()` puts the general factor of a bifactor model across from the group factors, so that their loadings do not cross (DRAW-12).
 - `ob_path_diagram()` keeps its labels upright (DRAW-23).
@@ -148,7 +151,7 @@ A path diagram is both a statement of a model and a display of its results. The 
 | `ob_path_diagram()` keeps variances and their labels black when nodes have colors | PATH-17 | Pass the color of the node (on the roadmap). For now, `restyle()` with `variances_of()` |
 | A variance made with `ob_variance()` on a flat side (e.g., of an observed variable) is as tall as it is wide (0.99), and its heads seem to point slightly outward. On a circle, it is 0.82 as tall as wide, and they point inward. (Those of `ob_path_diagram()` are all alike since 2026-12-25.) | PATH-13 | Give `ob_variance()` a `width`, which has the round shape on every object |
 | No bands for levels, stages, or waves | DRAW-3, PATH-2 | Idea 18, on the roadmap |
-| `ob_path_diagram()` puts latent variables that predict others in one row, so one effect can be a long arc and another a straight arrow | PATH-2, PATH-14, DRAW-2 | Columns of latent variables, with their indicators on the outside (figure 2 in `dev/redraws/README.md`; on the roadmap) |
+| With three or more latent variables that affect others, or that others affect, `ob_path_diagram()` puts them in one row, so one effect can be a long arc and another a straight arrow | PATH-2, PATH-14, DRAW-2 | `columns = TRUE`, in a tall figure. By default, the text would be too small at ordinary widths |
 
 ## For the maintainer to decide
 

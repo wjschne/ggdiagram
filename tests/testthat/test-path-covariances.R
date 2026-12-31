@@ -144,7 +144,7 @@ test_that("a label that slid is not taken for one changed by hand", {
     rc =~ .9*c1 + .8*c2
     pa =~ .9*p1 + .8*p2
     ld =~ .9*l1 + .8*l2
-  ") |>
+  ", columns = FALSE) |>
     place("rd", from = "pa", where = "right", sep = 2) |>
     place("ld", from = "pa", where = "below", sep = 2) |>
     place("rc", from = "rd", where = "below", sep = 2)

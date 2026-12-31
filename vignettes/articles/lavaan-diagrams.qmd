@@ -111,14 +111,14 @@ ggdiagram(font_family = my_font, font_size = 16) +
 
 ## Structural models
 
-When latent variables predict each other, they stay in one row above their indicators, ordered from predictors to outcomes. A path between latent variables that are not neighbors arcs over the ones in between. Here is the classic political democracy model from Bollen (1989):
+When latent variables predict each other in a small model, they are in two columns: those with no predictors on the left, and those they predict on the right. The indicators are on the outside, so every effect is a straight arrow. Here is the classic political democracy model from Bollen (1989):
 
 ```{r}
 #| label: fig-sem
 #| fig-cap: A structural equation model, as drawn by default
-#| fig-alt: Three latent variables in a row, X, Y, and Z, each above its indicators, with regression paths from left to right and an arc from X to Z.
-#| fig-width: 12
-#| fig-height: 6
+#| fig-alt: X on the left, with its three indicators in a column to its left. Y above Z on the right, each with its four indicators in a column to its right. Straight arrows go from X to Y and Z, and from Y down to Z.
+#| fig-width: 9
+#| fig-height: 9
 
 d_democracy <- PoliticalDemocracy |> 
   rename(all_of(c(X_1 = "x1",
@@ -149,7 +149,21 @@ ggdiagram(font_family = my_font, font_size = 16) +
   ob_path_diagram(fit_sem, labels = replace_subscript_text)
 ```
 
-@fig-sem-straight, below, rearranges this model so that every path is straight.
+Larger models, with three or more variables in a column, are in one row above their indicators, ordered from predictors to outcomes, and a path between variables that are not neighbors arcs over the ones in between. `columns = TRUE` gives such models columns, which need a tall figure, and `columns = FALSE` puts any model in a row, as in @fig-sem-row:
+
+```{r}
+#| label: fig-sem-row
+#| fig-cap: The same model in one row
+#| fig-alt: Three latent variables in a row, X, Y, and Z, each above its indicators, with regression paths from left to right and an arc from X to Z.
+#| fig-width: 12
+#| fig-height: 6
+ggdiagram(font_family = my_font, font_size = 16) +
+  ob_path_diagram(
+    fit_sem,
+    columns = FALSE,
+    labels = replace_subscript_text
+  )
+```
 
 
 
@@ -927,7 +941,7 @@ Names, ids, keywords, and relationship selectors can be combined in `c()`, and a
 
 ## Moving variables
 
-To move a variable, use `place()` with its name, `from` (another variable, or any shape or point), `where`, and `sep`, as with any other shape. Its paths, variance, and covariances are redrawn, and its variance turns away from the variables it is connected to. `arrange_indicators()` puts a latent variable's indicators in a row or column on one side of it. Here `X` moves above `Y`, its indicators go to its left, and the variance of `Y` turns to the west, so that every path is straight.
+To move a variable, use `place()` with its name, `from` (another variable, or any shape or point), `where`, and `sep`, as with any other shape. Its paths, variance, and covariances are redrawn, and its variance turns away from the variables it is connected to. `arrange_indicators()` puts a latent variable's indicators in a row or column on one side of it. Here the model of @fig-sem-row is rearranged: `X` moves above `Y`, its indicators go to its left, and the variance of `Y` turns to the west, so that every path is straight.
 
 ```{r}
 #| label: fig-sem-straight
@@ -936,7 +950,12 @@ To move a variable, use `place()` with its name, `from` (another variable, or an
 #| fig-width: 11.5
 #| fig-height: 9.5
 ggdiagram(font_family = my_font, font_size = 16) +
-  ob_path_diagram(fit_sem, labels = replace_subscript_text, layer_sep = 3) |>
+  ob_path_diagram(
+    fit_sem,
+    columns = FALSE,
+    labels = replace_subscript_text,
+    layer_sep = 3
+  ) |>
   place("X", from = "Y", where = "above", sep = 4) |>
   arrange_indicators("X", where = "left", layer_sep = 3) |>
   restyle("Y ~~ Y", where = "west")

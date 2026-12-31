@@ -61,7 +61,7 @@ by role, bottom to top.
 | Closed shapes | `circles.R`, `ellipses.R`, `rectangles.R`, `polygons.R` (also `ob_ngon`, `ob_reuleaux`, `ob_intercept`), `star.R`, `trapezoid.R`, `block_arrow.R`, `cylinder.R`, `cloud.R`, `callout.R`, `sem.R` | Shapes with an area; `sem.R` is three `redefault()` presets |
 | Verbs | `connect.R`, `intersections.R`, `inside.R`, `distances.R`, `rotate.R`, `rescale.R`, `reflect.R`, `stretch.R`, `equations.R` | Functions of shapes that return other objects or numbers |
 | Assemblies | `group.R`, `parts.R`, `outline.R` | Several objects that behave as one |
-| Diagram builders | `path_diagram.R` (the class and constructor) with `path_layout.R`, `path_waves.R`, `path_build.R`, `path_restyle.R`, `path_select.R`, `path_place.R`, `path_align.R`, and its satellites (`residual_style.R`, `moderators.R`, `path_groups.R`, `path_models.R`, `path_colors.R`, `path_loops.R`, `multilevel.R`, `variance_shares.R`, `path_effects.R`, `path_intervals.R`, `path_staircase.R`, `path_levels.R`); `graph.R` (the class) with `graph_layout.R`, `graph_dag.R`, `graph_routes.R`, `graph_self_loops.R`, `graph_build.R`, and `graph_restyle.R`; `diagram_helpers.R` (what both share) | Whole diagrams built from a lavaan model or an edge list |
+| Diagram builders | `path_diagram.R` (the class and constructor) with `path_layout.R`, `path_columns.R`, `path_waves.R`, `path_build.R`, `path_restyle.R`, `path_select.R`, `path_place.R`, `path_align.R`, and its satellites (`residual_style.R`, `moderators.R`, `path_groups.R`, `path_models.R`, `path_colors.R`, `path_loops.R`, `multilevel.R`, `variance_shares.R`, `path_effects.R`, `path_intervals.R`, `path_staircase.R`, `path_levels.R`); `graph.R` (the class) with `graph_layout.R`, `graph_dag.R`, `graph_routes.R`, `graph_self_loops.R`, `graph_build.R`, and `graph_restyle.R`; `diagram_helpers.R` (what both share) | Whole diagrams built from a lavaan model or an edge list |
 | Tools | `check_diagram.R`, `data_plots.R`, `zzz.R` | Checking a drawn plot (`check_diagram()`) and finding a size for it (`suggest_size()`, from the plot's table of grobs), objects on data plots, install-time slimming |
 
 The largest files are `connect.R` and `polygons.R` (about 1,800 and 1,700
@@ -442,6 +442,11 @@ ob_path_diagram                      parts: covariances, variances, paths, error
   place of `path_layout()`. Its layers are the rows (random intercept,
   indicators, variables), so labels are aligned and arcs drawn as elsewhere;
   `path_wave_connectors()` keeps the rest in the recipes, as `restyle()` does.
+- Small structural models (`path_columns.R`): if `path_columns_suit()` (or
+  `columns = TRUE`), `path_columns_layout()` takes the place of `path_layout()`,
+  as `path_wave_layout()` does. Its layers are the columns, with the indicators
+  first and last, and `path_columns_connectors()` keeps the sides of
+  covariances and the places of labels in the recipes.
 - Satellites: multiple groups (`path_groups.R`: the diagram holds a whole
   diagram per group in `@groups`, all built from one parameter table so they
   share a layout, and what is done to the main parts is done in each group),

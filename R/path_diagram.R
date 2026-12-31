@@ -207,6 +207,27 @@ path_variable_roles <- function(x) {
 #' yet. Thresholds (`|`) are not drawn. Defined effects (`:=`), such as
 #' indirect effects, are in `@effects`, and [show_effects()] lists them.
 #'
+#' @section Columns:
+#' A small model in which latent variables predict others is laid out in two
+#' columns, so that its effects are straight: the variables with no predictors
+#' are on the left, and those they predict, directly or through others, are on
+#' the right. The indicators of each variable are on its outer side.
+#'
+#' By default, this is so if `direction` is not given, each column has one or
+#' two variables, and at least one variable has two or more predictors. In
+#' models with moderators, covariances of indicators, or paths both ways between
+#' two variables, the latent variables are in one row, as they are in larger
+#' models, whose columns would be too tall for a page.
+#'
+#' With `columns = TRUE`, a model with more variables in a column is laid out
+#' this way, too. With `columns = FALSE`, or any `direction`, the latent
+#' variables are in one row. Models without regressions among latent variables,
+#' and those with moderators, higher-order latent variables, or indicators that
+#' load on more than one, cannot have columns. `node_sep` is the gap between
+#' indicators. `layer_sep` is the gap between a latent variable and its
+#' indicators, and, if it is given, between the columns, too (3.6, or more for
+#' long labels, if it is not).
+#'
 #' @section Moderators:
 #' lavaan has only the product of two variables (e.g., `y ~ x + w + x:w`), but
 #' a diagram of moderation has an arrow from the moderator to the path that
@@ -424,7 +445,8 @@ path_variable_roles <- function(x) {
 #' @param direction direction from the first layer to the last: `"up"`,
 #'   `"right"`, `"down"`, or `"left"`. The default is `"up"` for models with
 #'   latent variables and `"right"` for models without them (in steps down, for
-#'   a long chain of variables).
+#'   a long chain of variables, and in columns, for some small models; see
+#'   `columns`).
 #' @param estimates which estimates label the paths, variances, and
 #'   covariances: `"std.all"` (standardized), `"est"` (unstandardized),
 #'   `"std.lv"` (latent variables standardized), or `"none"` (or `FALSE`).
@@ -555,6 +577,10 @@ path_variable_roles <- function(x) {
 #'   cross-lagged panel model) is laid out by wave, with a column for each wave
 #'   and a row for each variable: `FALSE` (the default), `TRUE`, or a list with
 #'   the names of the variables in each wave. See the section Panel models.
+#' @param columns whether the variables that affect others are in one column and
+#'   the variables they affect in the next, with their indicators on the
+#'   outside: `TRUE`, `FALSE`, or `NULL` (the default) for small models that
+#'   this suits. See the section Columns.
 #' @param scores whether a two-level lavaan model has the scores of the
 #'   variables between its levels: `TRUE`, `FALSE`, or `NULL` (the default)
 #'   for where there is room for them. See the section Two-level lavaan
@@ -761,6 +787,7 @@ ob_path_diagram <- S7::new_class(
     error_spacing = NULL,
     moderators = TRUE,
     waves = FALSE,
+    columns = NULL,
     scores = NULL,
     groups = c("separate", "combined"),
     fit_measures = NULL,
@@ -821,6 +848,23 @@ ob_path_diagram <- S7::new_class(
         call = call
       )
     }
+    if (!is.null(columns) && !rlang::is_bool(columns)) {
+      cli::cli_abort(
+        "{.arg columns} must be {.code NULL}, {.code TRUE}, or {.code FALSE}, not {.obj_type_friendly {columns}}.",
+        call = call
+      )
+    }
+    if (isTRUE(columns)) {
+      if (by_wave) {
+        cli::cli_abort("Give {.arg columns} or {.arg waves}, not both.", call = call)
+      }
+      if (!is.null(direction) && !identical(direction, "right")) {
+        cli::cli_abort(
+          "{.arg direction} must be {.val right} (or {.code NULL}) with {.code columns = TRUE}: the causes are on the left.",
+          call = call
+        )
+      }
+    }
     given_sep <- list(
       node = if (!missing(node_sep)) node_sep,
       layer = if (!missing(layer_sep)) layer_sep,
@@ -878,6 +922,7 @@ ob_path_diagram <- S7::new_class(
         signif = !missing(signif) && isTRUE(signif),
         moderators = !isTRUE(moderators),
         waves = !isFALSE(waves),
+        columns = isTRUE(columns),
         color_by = !is.null(color_by) && color_by != "none"
       )
       if (any(unused)) {
@@ -1082,8 +1127,18 @@ ob_path_diagram <- S7::new_class(
         error_sep <- max(error_sep, path_stairs_error_sep)
       }
     }
+    # causes in one column and what they affect in another
+    in_columns <- isTRUE(columns) ||
+      (is.null(columns) && is.null(direction) && !by_wave && path_columns_suit(pt, mods))
+    if (isTRUE(columns)) {
+      problem <- path_columns_problem(pt, mods)
+      if (!is.null(problem)) {
+        cli::cli_abort(c("{.code columns = TRUE} cannot lay out this model.", i = problem), call = call)
+      }
+    }
+    in_layers <- !by_wave && !in_columns
     # growth factors are as far apart as their waves, unless distances are given
-    growth <- if (!by_wave && isTRUE(align_loadings) && is.null(path_general_factor(pt)) &&
+    growth <- if (in_layers && isTRUE(align_loadings) && is.null(path_general_factor(pt)) &&
       all(lengths(c(given_sep[c("node", "layer")], given_spacing[c("node", "layer")])) == 0) &&
       is_default_option("node_sep") && is_default_option("layer_sep")) {
       path_growth_factors(pt)
@@ -1142,9 +1197,36 @@ ob_path_diagram <- S7::new_class(
         call = call
       )
     }
-    plain <- if (by_wave) by_wave_layout$lay else lay_out()
+    columns_layout <- if (in_columns) {
+      own_sep <- is.null(given_sep$layer) && is_default_option("layer_sep")
+      # (labels take their width from the paths they are on)
+      longer <- \(op) {
+        wide <- max(0, label_size_estimate(room[pt$op == op])$width) - label_size_estimate(".00")$width
+        if (own_sep) max(0, wide) else 0
+      }
+      # room for intercepts between the indicators
+      crowded <- any(pt$rhs[pt$op == "=~"] %in% roomy)
+      path_columns_layout(
+        pt,
+        node_sizes,
+        node_sep = if (!is.null(node_sep)) node_sep + crowded * (roomy_spacing - node_spacing),
+        layer_sep = if (!is.null(layer_sep)) layer_sep + longer("=~"),
+        node_spacing = if (crowded) roomy_spacing else node_spacing,
+        layer_spacing = layer_spacing,
+        column_sep = if (own_sep) path_columns_sep + longer("~") else layer_sep,
+        arc_room = if (own_sep) path_columns_arc_room else 0,
+        side_room = side_room
+      )
+    }
+    plain <- if (by_wave) {
+      by_wave_layout$lay
+    } else if (in_columns) {
+      columns_layout$lay
+    } else {
+      lay_out()
+    }
     # room for paths that skip a layer to pass between its variables
-    if (!by_wave && !any(pt$op == "=~") && is.null(given_sep$node) &&
+    if (in_layers && !any(pt$op == "=~") && is.null(given_sep$node) &&
       is.null(given_spacing$node) && is_default_option("node_sep")) {
       regressions <- data.frame(from = pt$rhs, to = pt$lhs)[pt$op == "~", ]
       passed <- path_passed(plain, regressions)
@@ -1164,7 +1246,7 @@ ob_path_diagram <- S7::new_class(
       growth_step <- path_growth_step(pt, growth, node_sizes, room, path_em(plain), rows, side_room)
       plain <- lay_out()
     }
-    layer_gaps <- if (!by_wave && is.null(given_sep$layer) && is.null(given_spacing$layer)) {
+    layer_gaps <- if (in_layers && is.null(given_sep$layer) && is.null(given_spacing$layer)) {
       wide <- path_layer_gaps(pt, plain, node_sizes)
       if (is_default_option("layer_sep") && is.null(given_sep$node) && is.null(given_spacing$node) &&
         is_default_option("node_sep") && !(residuals == "error" && style@covariances == "errors")) {
@@ -1194,10 +1276,10 @@ ob_path_diagram <- S7::new_class(
     movable <- isTRUE(align_loadings) && any(is_loading)
     sizes <- path_label_sizes(pt, room, plain)
     loading_position <- 0.5
-    long_loadings <- !by_wave && any(is_loading) && is.null(given_sep$layer) &&
+    long_loadings <- in_layers && any(is_loading) && is.null(given_sep$layer) &&
       is.null(given_spacing$layer) && is_default_option("layer_sep")
     lay <- plain
-    while (!by_wave) {
+    while (in_layers) {
       sizes$position <- ifelse(is_loading, loading_position, 0.5)
       lay <- lay_out(
         path_labels = sizes,
@@ -1220,9 +1302,17 @@ ob_path_diagram <- S7::new_class(
       lay <- path_stairs(lay, node_sizes)
     }
     # (the rows of a diagram by wave are its layers)
-    direction <- if (by_wave) "up" else path_direction(lay)
+    direction <- if (by_wave) {
+      "up"
+    } else if (in_columns) {
+      "right"
+    } else {
+      path_direction(lay)
+    }
     outward <- if (by_wave) {
       by_wave_layout$outward
+    } else if (in_columns) {
+      columns_layout$outward
     } else if (stairs) {
       path_stairs_outward(lay)
     } else {
@@ -1267,6 +1357,7 @@ ob_path_diagram <- S7::new_class(
 
     # residual variances: on the variable, or on an error node
     is_self <- pt$op == "~~" & pt$lhs == pt$rhs
+    is_covariance <- pt$op == "~~" & pt$lhs != pt$rhs
     self <- pt[is_self, , drop = FALSE]
     self_est <- est[is_self]
     is_edge <- pt$op %in% c("=~", "~")
@@ -1348,7 +1439,11 @@ ob_path_diagram <- S7::new_class(
       share_fill = character(0),
       corner_text = corner_text,
       # (between error nodes, they would cross the paths that arrive there)
-      residual_covariances = if (by_wave) "variables" else style@covariances,
+      residual_covariances = if (by_wave || (in_columns && any(pt$lhs[is_covariance] %in% pt$lhs[pt$op == "~"]))) {
+        "variables"
+      } else {
+        style@covariances
+      },
       effect_labels = NULL,
       # (path_grouped_diagram() gives each group its own)
       effects = if (is.null(shared)) {
@@ -1456,9 +1551,8 @@ ob_path_diagram <- S7::new_class(
       text <- if (!endogenous[i]) self_est[i] else if (shows("beside")) value[i] else ""
       recipes[[pid]] <- recipe("variance", "variance", v, text, pid)
     }
-    is_pair <- pt$op == "~~" & pt$lhs != pt$rhs
-    pairs <- pt[is_pair, , drop = FALSE]
-    pair_est <- est[is_pair]
+    pairs <- pt[is_covariance, , drop = FALSE]
+    pair_est <- est[is_covariance]
     for (i in seq_len(nrow(pairs))) {
       pid <- paste(pairs$lhs[i], "~~", pairs$rhs[i])
       recipes[[pid]] <- recipe(
@@ -1472,6 +1566,8 @@ ob_path_diagram <- S7::new_class(
     x@recipes <- recipes
     if (by_wave) {
       x <- path_wave_connectors(x, members, by_wave_layout$spanning)
+    } else if (in_columns) {
+      x <- path_columns_connectors(x, node_sizes)
     } else if (residuals != "none") {
       x <- path_clear_sides(x)
       x <- path_turn_variances(x)
