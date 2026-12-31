@@ -87,6 +87,9 @@ restyle(x, id, ..., group = NULL)
   `"fixed"`, and `"free"` (and `"equal labels"`, and so on) choose
   parameters by how they differ across groups (see
   [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)).
+  In a diagram of several models, the names of models. There, the
+  keywords `"missing"` and `"differing"` (and their labels) choose the
+  paths that a model does not have, and those that not every model has.
 
 ## Value
 

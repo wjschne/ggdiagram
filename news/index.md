@@ -188,6 +188,18 @@
 
 ### New features
 
+- [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
+  draws several models in one layout, to show how they differ:
+  `ob_path_diagram(list(Full = fit1, Partial = fit2))`. A path that one
+  model has and another lacks (or fixes at 0) is dashed and gray where
+  it is missing. The keywords `"missing"` and `"differing"` choose these
+  paths in
+  [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
+  and [`omit()`](https://wjschne.github.io/ggdiagram/reference/omit.md),
+  the new argument `fit_measures` puts measures such as the CFI below
+  the models’ names, and `groups = "combined"` puts the estimates of all
+  the models in one diagram. `@model_note` says what the dashes mean,
+  for the figure’s note.
 - Paths of a path diagram can be chosen by their p-values:
   `restyle(dg, "nonsignificant", color = "gray65")` draws the paths that
   are not significant at the .05 level in gray, and

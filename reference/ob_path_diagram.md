@@ -47,6 +47,7 @@ ob_path_diagram(
   moderators = TRUE,
   waves = FALSE,
   groups = c("separate", "combined"),
+  fit_measures = NULL,
   color_by = NULL
 )
 ```
@@ -65,7 +66,9 @@ ob_path_diagram(
   and completed with
   [`simstandard::model_complete()`](https://rdrr.io/pkg/simstandard/man/model_complete.html),
   which adds the residual variances, unless the syntax sets variances
-  itself; other coefficients in syntax are shown as given.
+  itself; other coefficients in syntax are shown as given. A list of two
+  or more models draws them all in one layout. See the section Several
+  models.
 
 - direction:
 
@@ -276,9 +279,17 @@ ob_path_diagram(
 
 - groups:
 
-  for a model with several groups: `"separate"` (the default) for a
-  diagram of each group, in facets, or `"combined"` for one diagram with
-  the estimates of every group. See the section Several groups.
+  for a model with several groups, or a list of models: `"separate"`
+  (the default) for a diagram of each, in facets, or `"combined"` for
+  one diagram with the estimates of all of them. See the sections
+  Several groups and Several models.
+
+- fit_measures:
+
+  for a list of fitted models, the names of fit measures to show below
+  the name of each (e.g., `c("cfi", "rmsea")`), as in
+  [`lavaan::fitMeasures()`](https://rdrr.io/pkg/lavaan/man/fitMeasures.html).
+  `"chisq"` has its degrees of freedom. `NULL` (the default) shows none.
 
 - color_by:
 
@@ -452,6 +463,33 @@ groups, `"fixed"` those fixed to the same value in all of them, and
 labels. Parameters held equal are equal only before they are
 standardized, so use `estimates = "est"` to show that they are.
 
+## Several models
+
+A list of models (e.g., `list(Full = fit1, Partial = fit2)`) has a
+diagram for each, in facets with the names of the list. Each variable is
+in the same place in all of them, so that what differs can be seen. The
+models can be fits, parameter tables, or syntax, but not multilevel
+models or models with several groups. Whether they are nested, or were
+fitted to the same data, is not checked.
+
+A path that is in another model but not in this one, or that this one
+fixes at 0, is dashed and gray, without a number. `@model_note` has a
+sentence that says so, for the figure's note. A variable that a model
+does not have is not drawn, and its place is empty. Two variables joined
+by a covariance in one model and a path in another have no dashed line.
+
+The keyword `"missing"` chooses the dashed paths, and `"differing"` the
+paths that are drawn but that not every model has. For example,
+`omit(dg, "missing")` leaves out the dashed paths, and
+`restyle(dg, "differing", color = "firebrick")` colors the others.
+
+`fit_measures = c("chisq", "cfi", "rmsea")` puts these below the names
+of fitted models. With `groups = "combined"`, one diagram has the
+estimates of all the models on each path (e.g., `.45 / .62`), with a
+dash for a model without the path. The functions that change the groups
+of a diagram change models in the same way, with the names of models in
+`group`.
+
 ## Colors
 
 With a
@@ -614,7 +652,17 @@ for the nodes; and
 - `@groups`:
 
   A list of the diagrams of the groups, by name, for a model with
-  several groups; otherwise an empty list
+  several groups, or of the models in a list of models; otherwise an
+  empty list
+
+- `@models`:
+
+  The titles of the models in a list of models, by name; otherwise empty
+
+- `@model_note`:
+
+  What a diagram of several models leaves unsaid (e.g., what the dashed
+  paths are), for the figure's note
 
 - `@variables`:
 

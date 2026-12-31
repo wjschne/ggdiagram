@@ -161,7 +161,7 @@ to Z.](lavaan-diagrams_files/figure-html/fig-sem-1.png)
 
 Figure 3: A structural equation model, as drawn by default
 
-[Figure 25](#fig-sem-straight), below, rearranges this model so that
+[Figure 26](#fig-sem-straight), below, rearranges this model so that
 every path is straight.
 
 ### Path models
@@ -600,6 +600,74 @@ in some groups only, name them, as in
 one group is `dg@groups[["Pasteur"]]`, and
 `facet_wrap(~.group, nrow = 2)` arranges the groups in another way.
 
+### Comparing models
+
+A list of models draws each one in the same layout, so that readers can
+see what changed instead of searching for it. Here, the second model has
+no direct effects:
+
+``` r
+
+partial <- sem(
+  "x4 ~ x1 + x2
+   x7 ~ x4 + x1 + x2",
+  HolzingerSwineford1939
+)
+full <- sem(
+  "x4 ~ x1 + x2
+   x7 ~ x4",
+  HolzingerSwineford1939
+)
+
+dg_models <- ob_path_diagram(
+  list("Partial mediation" = partial, "Full mediation" = full),
+  fit_measures = c("chisq", "cfi", "rmsea"),
+  labels = c(x1 = "Visual", x2 = "Cubes", x4 = "Textual", x7 = "Speed"),
+  residuals = "none"
+)
+
+ggdiagram(font_family = my_font, font_size = 14) +
+  dg_models
+```
+
+![Two diagrams, one above the other, in which visual and cubes predict
+textual, and textual predicts speed. In the first, visual and cubes also
+predict speed directly, .03 and negative .11. In the second, those two
+paths are dashed and gray, without
+numbers.](lavaan-diagrams_files/figure-html/fig-models-1.png)
+
+Figure 15: Two models of the speed of processing, with full and partial
+mediation
+
+A path that a model lacks, or fixes at 0, is dashed. Say so in the
+figure’s note. The text is in `@model_note`:
+
+``` r
+
+cat(dg_models@model_note)
+```
+
+A dashed gray path is in another model but not in this one, which fixes
+it at 0.
+
+The keyword `"missing"` chooses the dashed paths, and `"differing"` the
+paths that not every model has:
+
+``` r
+
+# leave the missing paths out
+omit(dg_models, "missing")
+# color the paths that differ, and change one model only
+dg_models |>
+  restyle("differing", color = "#A41E35") |>
+  restyle("x7", fill = "gray90", group = "Full mediation")
+```
+
+A variable that a model does not have is left out, and its place stays
+empty, which suits models built up in steps. With `groups = "combined"`,
+one diagram has the estimates of all the models on each path (e.g.,
+`.18 / .17`), with a dash for a model without the path.
+
 ### Models written as syntax
 
 [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
@@ -632,7 +700,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 indicators; the paths are labeled with the names of their parameters,
 with subscripts.](lavaan-diagrams_files/figure-html/fig-syntax-1.png)
 
-Figure 15: A model drawn from its syntax, with its parameters named
+Figure 16: A model drawn from its syntax, with its parameters named
 
 Other coefficients (e.g., values above 1) label their paths as given,
 without completing the model.
@@ -649,7 +717,7 @@ their p-values.
 
 The keyword `"nonsignificant"` chooses the loadings, regressions, and
 arrows of moderators with p-values of .05 or more, so that they can be
-drawn in gray ([Figure 16](#fig-nonsignificant)), or left out with
+drawn in gray ([Figure 17](#fig-nonsignificant)), or left out with
 `omit(dg, "nonsignificant")`. `"significant"` chooses the others, and
 [`nonsignificant_paths()`](https://wjschne.github.io/ggdiagram/reference/path_selectors.md)
 and
@@ -682,7 +750,7 @@ small estimates, and so are the paths from the second visual test and
 the verbal test to the speeded test. The other three paths are
 black.](lavaan-diagrams_files/figure-html/fig-nonsignificant-1.png)
 
-Figure 16: Standardized estimates. Gray paths have p-values of .05 or
+Figure 17: Standardized estimates. Gray paths have p-values of .05 or
 more
 
 Two paths on different sides of .05 may not differ from each other, so
@@ -719,14 +787,14 @@ ggdiagram(font_family = my_font, font_size = 16) +
 small error node below it, and the estimates have significance
 stars.](lavaan-diagrams_files/figure-html/fig-errors-1.png)
 
-Figure 17: Unstandardized estimates with stars, and error nodes
+Figure 18: Unstandardized estimates with stars, and error nodes
 
 ### Residual styles
 
 Books, articles, and programs draw residuals in different ways. Three
 common notations have names: `residuals = "ram"` (the default, with a
 double-headed arrow on each variable), `"lisrel"`
-([Figure 18](#fig-lisrel)), and `"amos"` ([Figure 19](#fig-amos)). A
+([Figure 19](#fig-lisrel)), and `"amos"` ([Figure 20](#fig-amos)). A
 short arrow from each residual variance is `residuals = "arrow"`.
 
 ``` r
@@ -747,7 +815,7 @@ short arrow points to each indicator and to the outcome from a Greek
 letter, with no
 numbers.](lavaan-diagrams_files/figure-html/fig-lisrel-1.png)
 
-Figure 18: Residuals in LISREL’s notation
+Figure 19: Residuals in LISREL’s notation
 
 ``` r
 
@@ -766,14 +834,14 @@ of each error is beside it. The variance of the first latent variable is
 at its upper right
 corner.](lavaan-diagrams_files/figure-html/fig-amos-1.png)
 
-Figure 19: Unstandardized estimates in AMOS’s notation
+Figure 20: Unstandardized estimates in AMOS’s notation
 
 A style is a set of choices: how a residual is drawn, its name, the
 number that goes with it, where the number goes, and which variables
 have one.
 [`residual_style()`](https://wjschne.github.io/ggdiagram/reference/residual_style.md)
 starts from a style and changes some of them. For example,
-[Figure 20](#fig-coefficients) names the residuals E1, E2, and D1, and
+[Figure 21](#fig-coefficients) names the residuals E1, E2, and D1, and
 puts on each arrow the path coefficient of a residual whose variance is
 1, as in older path diagrams:
 
@@ -791,7 +859,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 from D1 to the outcome. Each arrow has a number on
 it.](lavaan-diagrams_files/figure-html/fig-coefficients-1.png)
 
-Figure 20: Residuals with path coefficients
+Figure 21: Residuals with path coefficients
 
 Covariances of residuals join the errors, unless the residuals are drawn
 as double-headed arrows. The parts are chosen as in any other diagram:
@@ -859,7 +927,7 @@ ggdiagram() +
 
 ![](lavaan-diagrams_files/figure-html/fig-spacing-1.png)
 
-Figure 21: Layout spacing
+Figure 22: Layout spacing
 
 ### Labels
 
@@ -870,7 +938,7 @@ the labels, such as
 or
 [`replace_greek_text()`](https://wjschne.github.io/ggdiagram/reference/replace_greek_text.md).
 `path_labels` does the same for the labels of paths, variances, and
-covariances (as in [Figure 15](#fig-syntax)). Labels can use markdown
+covariances (as in [Figure 16](#fig-syntax)). Labels can use markdown
 and HTML, as in all ggdiagram labels.
 
 ``` r
@@ -896,7 +964,7 @@ ggdiagram(font_family = my_font, font_size = 18) +
 regression path from xi 1 to eta
 1.](lavaan-diagrams_files/figure-html/fig-greek-1.png)
 
-Figure 22: Greek letters and subscripts from the names of variables
+Figure 23: Greek letters and subscripts from the names of variables
 
 ### Shapes for each role
 
@@ -957,7 +1025,7 @@ ggdiagram(font_family = my_font, font_size = 11) +
 above light teal boxes for their
 indicators.](lavaan-diagrams_files/figure-html/fig-style-1.png)
 
-Figure 23: Node labels and styles for each role
+Figure 24: Node labels and styles for each role
 
 ### Colors
 
@@ -980,7 +1048,7 @@ Textual and its indicators in brown, and Speed and its indicators in
 purple. The covariances between the factors are dark
 blue.](lavaan-diagrams_files/figure-html/fig-construct-1.png)
 
-Figure 24: A color for each construct, from a color theme
+Figure 25: A color for each construct, from a color theme
 
 In other models, colors show roles: variables that only predict, those
 that are only predicted, and those that do both. `color_by` chooses what
@@ -1055,7 +1123,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 row above their
 indicators.](lavaan-diagrams_files/figure-html/fig-sem-straight-1.png)
 
-Figure 25: The structural equation model, rearranged so that all paths
+Figure 26: The structural equation model, rearranged so that all paths
 are straight
 
 Several variables can be moved at once, each beside its own `from`, with
@@ -1095,7 +1163,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 at the lower left and lower right with their indicators below
 them.](lavaan-diagrams_files/figure-html/fig-place-1.png)
 
-Figure 26: The latent variables arranged in a circle
+Figure 27: The latent variables arranged in a circle
 
 ### Restyling parts
 
@@ -1126,7 +1194,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 indicators shaded, and taller variance loops on the latent
 variables.](lavaan-diagrams_files/figure-html/fig-restyle-1.png)
 
-Figure 27: Looser variances on the latent variables, and one factor’s
+Figure 28: Looser variances on the latent variables, and one factor’s
 loadings and indicators highlighted
 
 A vector of values gives each chosen part its own. Colors made with
@@ -1162,7 +1230,7 @@ in blue; each factor's node is a light tint of its color, and its label
 and loadings are darker
 shades.](lavaan-diagrams_files/figure-html/fig-colors-1.png)
 
-Figure 28: One color for each factor, on its node, label, and loadings
+Figure 29: One color for each factor, on its node, label, and loadings
 
 The ends of a path or covariance can be set at an anchor of its node
 with `from` and `to`: a named point (e.g., `to = "north"`) or an angle
@@ -1170,7 +1238,7 @@ with `from` and `to`: a named point (e.g., `to = "north"`) or an angle
 
 ### Restyling each group of parts
 
-In [Figure 28](#fig-colors), the loadings of each factor took one
+In [Figure 29](#fig-colors), the loadings of each factor took one
 [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
 call each.
 [`restyle_each()`](https://wjschne.github.io/ggdiagram/reference/restyle_each.md)
@@ -1195,7 +1263,7 @@ in blue; each factor's node is a light tint of its color, and its label
 and loadings are in its
 color.](lavaan-diagrams_files/figure-html/fig-each-1.png)
 
-Figure 29: Each factor, its label, and its loadings in its own color,
+Figure 30: Each factor, its label, and its loadings in its own color,
 with one call
 
 The set can also be a style with an `id` for each item, made with
@@ -1248,7 +1316,7 @@ variances are in that color, and each covariance changes color from one
 factor's color to the
 other's.](lavaan-diagrams_files/figure-html/fig-each-style-1.png)
 
-Figure 30: Each factor and its indicators styled from a set of named
+Figure 31: Each factor and its indicators styled from a set of named
 styles, the labels of its paths in the color of its node, and
 covariances fading between the colors of the factors they join
 
@@ -1281,7 +1349,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 thirds of the way down their
 paths.](lavaan-diagrams_files/figure-html/fig-align-1.png)
 
-Figure 31: Loading labels lined up nearer the indicators
+Figure 32: Loading labels lined up nearer the indicators
 
 ### Showing explained variance
 
@@ -1301,7 +1369,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 for the variance
 explained.](lavaan-diagrams_files/figure-html/fig-r2-1.png)
 
-Figure 32: Explained variance in the hierarchical model
+Figure 33: Explained variance in the hierarchical model
 
 With `by = "origin"`, the explained variance is traced back to the
 variables where it began, in their colors. Here each indicator has a
@@ -1330,7 +1398,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 colored parts for g and for its own
 factor.](lavaan-diagrams_files/figure-html/fig-origin-1.png)
 
-Figure 33: Where the variance of each variable began
+Figure 34: Where the variance of each variable began
 
 When the variables where variance began are correlated, some of the
 explained variance belongs to no one of them. It is drawn as a gray,
@@ -1398,7 +1466,7 @@ it. The dark bands of visual to textual and textual to speed are the
 widest. Four have no dark
 band.](lavaan-diagrams_files/figure-html/fig-intervals-1.png)
 
-Figure 34: Paths as wide as their confidence intervals
+Figure 35: Paths as wide as their confidence intervals
 
 Say what the widths mean in the figure’s note. The text is in
 `@interval_note`:
@@ -1468,7 +1536,7 @@ three predict grade. Below the diagram is a list of three indirect
 effects, their total, and the total effect, with confidence
 intervals.](lavaan-diagrams_files/figure-html/fig-effects-1.png)
 
-Figure 35: Indirect and total effects in a serial mediation model
+Figure 36: Indirect and total effects in a serial mediation model
 
 A sum is called a total effect only if it includes every route from one
 variable to the other. Other effects, such as a difference between two
@@ -1489,7 +1557,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 ability and the total effect
 listed.](lavaan-diagrams_files/figure-html/fig-effects-named-1.png)
 
-Figure 36: Two effects with names of their own
+Figure 37: Two effects with names of their own
 
 If the model was fit with `se = "bootstrap"`, the intervals are those of
 the bootstrap. The numbers are in `@effects`:
@@ -1539,7 +1607,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 ![The three-factor model with a pale region behind each factor and its
 three indicators.](lavaan-diagrams_files/figure-html/fig-outline-1.png)
 
-Figure 37: Each factor and its indicators in a region of its own
+Figure 38: Each factor and its indicators in a region of its own
 
 ### Removing parts
 
@@ -1561,7 +1629,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 variances on the
 indicators.](lavaan-diagrams_files/figure-html/fig-omit-1.png)
 
-Figure 38: The factor model without its covariances and residual
+Figure 39: The factor model without its covariances and residual
 variances
 
 ## Adding other objects
@@ -1594,7 +1662,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 indicators; a brace under the Speed indicators is labeled Speeded
 tests.](lavaan-diagrams_files/figure-html/fig-combine-1.png)
 
-Figure 39: A path diagram with a brace
+Figure 40: A path diagram with a brace
 
 A rectangle (or ellipse) can be drawn around a group of nodes with
 `fit`. Here a shaded, rounded box frames the indicators of `Textual`.
@@ -1623,7 +1691,7 @@ ggdiagram(font_family = my_font, font_size = 16) +
 Textual indicators, labeled Verbal tests below
 it.](lavaan-diagrams_files/figure-html/fig-fitnodes-1.png)
 
-Figure 40: A path diagram with the indicators of one factor framed
+Figure 41: A path diagram with the indicators of one factor framed
 
 ## A complete example
 
@@ -1700,7 +1768,7 @@ Speed, each above its tests with descriptive names; each factor's
 loadings are drawn in its
 color.](lavaan-diagrams_files/figure-html/fig-complete-1.png)
 
-Figure 41: A hierarchical model of cognitive abilities, styled in one
+Figure 42: A hierarchical model of cognitive abilities, styled in one
 chain
 
 ## Under the hood
@@ -1757,7 +1825,7 @@ ggdiagram(font_family = my_font, font_size = 16) + dg
 red, and the other loadings in light
 gray.](lavaan-diagrams_files/figure-html/fig-edit-1.png)
 
-Figure 42: One factor highlighted by changing the diagram’s properties
+Figure 43: One factor highlighted by changing the diagram’s properties
 
 Styles set with `@`, and the text of labels, are kept when parts are
 redrawn (e.g., by

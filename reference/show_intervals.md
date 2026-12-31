@@ -94,15 +94,14 @@ diagram with several groups, every group has the same scale.
 
 ``` r
 set.seed(1)
-d <- data.frame(x = rnorm(100))
-d$m <- .5 * d$x + rnorm(100)
-d$y <- .4 * d$m - .2 * d$x + rnorm(100)
-fit <- lavaan::sem("m ~ x\ny ~ m + x", d)
+d <- data.frame(a = rnorm(100), b = rnorm(100), c = rnorm(100))
+d$y <- .5 * d$a - .3 * d$b + .1 * d$c + rnorm(100)
+fit <- lavaan::sem("y ~ a + b + c", d)
 dg <- show_intervals(ob_path_diagram(fit, residuals = "none"))
 ggdiagram(font_size = 14) + dg
 
 
 # for the figure's note
 dg@interval_note
-#> [1] "The width of a path shows the 95% confidence interval of its standardized estimate: the pale band is as wide as the end farthest from 0, and the dark band is as wide as the end nearest 0. A path with no dark band has an interval that includes 0. Red paths are positive, and blue paths are negative."
+#> [1] "The width of a path shows the 95% confidence interval of its standardized estimate: the pale band is as wide as the end farthest from 0, and the dark band is as wide as the end nearest 0. Red paths are positive, and blue paths are negative."
 ```

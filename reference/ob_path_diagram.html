@@ -126,6 +126,7 @@ use <code><a href="restyle.html">restyle()</a></code>, <code><a href="omit.html"
 <span>  moderators <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  waves <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  groups <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"separate"</span>, <span class="st">"combined"</span><span class="op">)</span>,</span>
+<span>  fit_measures <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  color_by <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -143,7 +144,8 @@ loadings, regressions, and covariances all have coefficients from -1 to
 1 (e.g., <code>"F =~ .7*x1 + .8*x2"</code>) is taken as a standardized model and
 completed with <code><a href="https://rdrr.io/pkg/simstandard/man/model_complete.html" class="external-link">simstandard::model_complete()</a></code>, which adds the
 residual variances, unless the syntax sets variances itself; other
-coefficients in syntax are shown as given.</p></dd>
+coefficients in syntax are shown as given. A list of two or more models
+draws them all in one layout. See the section Several models.</p></dd>
 
 
 <dt id="arg-direction">direction<a class="anchor" aria-label="anchor" href="#arg-direction"></a></dt>
@@ -327,9 +329,17 @@ the names of the variables in each wave. See the section Panel models.</p></dd>
 
 
 <dt id="arg-groups">groups<a class="anchor" aria-label="anchor" href="#arg-groups"></a></dt>
-<dd><p>for a model with several groups: <code>"separate"</code> (the default)
-for a diagram of each group, in facets, or <code>"combined"</code> for one diagram
-with the estimates of every group. See the section Several groups.</p></dd>
+<dd><p>for a model with several groups, or a list of models:
+<code>"separate"</code> (the default) for a diagram of each, in facets, or
+<code>"combined"</code> for one diagram with the estimates of all of them. See the
+sections Several groups and Several models.</p></dd>
+
+
+<dt id="arg-fit-measures">fit_measures<a class="anchor" aria-label="anchor" href="#arg-fit-measures"></a></dt>
+<dd><p>for a list of fitted models, the names of fit measures
+to show below the name of each (e.g., <code>c("cfi", "rmsea")</code>), as in
+<code><a href="https://rdrr.io/pkg/lavaan/man/fitMeasures.html" class="external-link">lavaan::fitMeasures()</a></code>. <code>"chisq"</code> has its degrees of freedom. <code>NULL</code>
+(the default) shows none.</p></dd>
 
 
 <dt id="arg-color-by">color_by<a class="anchor" aria-label="anchor" href="#arg-color-by"></a></dt>
@@ -479,6 +489,30 @@ Parameters held equal are equal only before they are standardized, so use
 <code>estimates = "est"</code> to show that they are.</p>
     </div>
     <div class="section level2">
+    <h2 id="several-models">Several models<a class="anchor" aria-label="anchor" href="#several-models"></a></h2>
+
+
+<p>A list of models (e.g., <code>list(Full = fit1, Partial = fit2)</code>) has a diagram
+for each, in facets with the names of the list. Each variable is in the
+same place in all of them, so that what differs can be seen. The models
+can be fits, parameter tables, or syntax, but not multilevel models or
+models with several groups. Whether they are nested, or were fitted to the
+same data, is not checked.</p>
+<p>A path that is in another model but not in this one, or that this one fixes
+at 0, is dashed and gray, without a number. <code>@model_note</code> has a sentence
+that says so, for the figure's note. A variable that a model does not
+have is not drawn, and its place is empty. Two variables joined by a
+covariance in one model and a path in another have no dashed line.</p>
+<p>The keyword <code>"missing"</code> chooses the dashed paths, and <code>"differing"</code> the
+paths that are drawn but that not every model has. For example,
+<code>omit(dg, "missing")</code> leaves out the dashed paths, and <code>restyle(dg, "differing", color = "firebrick")</code> colors the others.</p>
+<p><code>fit_measures = c("chisq", "cfi", "rmsea")</code> puts these below the names of
+fitted models. With <code>groups = "combined"</code>, one diagram has the estimates of
+all the models on each path (e.g., <code>.45 / .62</code>), with a dash for a model
+without the path. The functions that change the groups of a diagram change
+models in the same way, with the names of models in <code>group</code>.</p>
+    </div>
+    <div class="section level2">
     <h2 id="colors">Colors<a class="anchor" aria-label="anchor" href="#colors"></a></h2>
 
 
@@ -607,7 +641,18 @@ nodes, and intercepts, with <code>id</code>s in lavaan syntax (e.g., <code>"visu
 
 <dt><code>@groups</code></dt>
 <dd><p>A list of the diagrams of the groups, by name, for a model
-with several groups; otherwise an empty list</p></dd>
+with several groups, or of the models in a list of models; otherwise an
+empty list</p></dd>
+
+
+<dt><code>@models</code></dt>
+<dd><p>The titles of the models in a list of models, by name;
+otherwise empty</p></dd>
+
+
+<dt><code>@model_note</code></dt>
+<dd><p>What a diagram of several models leaves unsaid (e.g., what
+the dashed paths are), for the figure's note</p></dd>
 
 
 <dt><code>@variables</code></dt>
