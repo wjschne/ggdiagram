@@ -45,7 +45,7 @@ path_color_by <- function(x, by = NULL, call = rlang::caller_env()) {
   })
 }
 
-#' The latent variables that color their indicators
+#' The latent variables and composites that color their indicators
 #'
 #' Those with observed indicators, except the general factor of a bifactor
 #' model, which has all the indicators.
@@ -53,14 +53,14 @@ path_color_by <- function(x, by = NULL, call = rlang::caller_env()) {
 #' @noRd
 path_constructs <- function(pt, lay) {
   observed <- lay$id[lay$type == "observed"]
-  ids <- unique(pt$lhs[pt$op == "=~" & pt$rhs %in% observed])
+  ids <- unique(pt$lhs[pt$op %in% path_indicator_ops & pt$rhs %in% observed])
   setdiff(intersect(ids, lay$id), path_general_factor(pt))
 }
 
 # A construct, its indicators, and the loadings between them (PATH-16). An
 # indicator of several constructs is neutral, and its loadings are not.
 path_color_constructs <- function(x, colors, call) {
-  ld <- x@data[x@data$op == "=~" & x@data$lhs %in% names(colors), , drop = FALSE]
+  ld <- x@data[x@data$op %in% path_indicator_ops & x@data$lhs %in% names(colors), , drop = FALSE]
   shared <- unique(ld$rhs[duplicated(ld$rhs)])
   for (v in names(colors)) {
     own <- setdiff(ld$rhs[ld$lhs == v], c(shared, names(colors)))
@@ -80,7 +80,7 @@ path_color_variables <- function(x, colors, call) {
     x <- path_color_nodes(x, v, page_tint(colors[[v]], 0.25), colors[[v]], call)
     x <- path_color_connectors(x, colors[[v]], call, \(r) {
       (r$role %in% c("loading", "regression", "moderation") || path_is_variance(r)) &&
-        r$vars[1] == v
+        path_arrow_vars(r)[1] == v
     })
   }
   x
@@ -90,8 +90,8 @@ path_color_variables <- function(x, colors, call) {
 # variables that only predict and variables that are only predicted do.
 path_color_roles <- function(x, theme, call) {
   roles <- x@variables
-  has_latent <- any(roles$role == "factor")
-  second <- if (has_latent) "factor" else "predictor"
+  has_latent <- any(roles$role %in% c("factor", "composite"))
+  second <- if (has_latent) c("factor", "composite") else "predictor"
   third <- if (!has_latent) {
     setdiff(roles$id[roles$role == "outcome"], path_predictors(x))
   }
@@ -100,7 +100,7 @@ path_color_roles <- function(x, theme, call) {
     # (with a theme, they have it already)
     x <- path_color_nodes(x, roles$id, main, NULL, call)
   }
-  x <- path_color_nodes(x, roles$id[roles$role == second], theme@second, NULL, call, over = main)
+  x <- path_color_nodes(x, roles$id[roles$role %in% second], theme@second, NULL, call, over = main)
   path_color_nodes(x, third, theme@third, NULL, call, over = main)
 }
 

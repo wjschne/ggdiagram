@@ -133,8 +133,8 @@ test_that("models that cannot be laid out in columns say why", {
   skip_on_cran()
   measured <- "x =~ x1 + x2\ny =~ y1 + y2\n"
   columns <- \(model, ...) ob_path_diagram(model, columns = TRUE, ...)
-  expect_error(columns(measured), "latent variables and regressions")
-  expect_error(columns("y ~ x"), "latent variables and regressions")
+  expect_error(columns(measured), "latent variables or composites")
+  expect_error(columns("y ~ x"), "latent variables or composites")
   expect_error(columns(paste0(measured, "y ~ x + w + x:w")), "moderators")
   expect_error(columns(paste0(measured, "g =~ x + y\nz ~ g")), "higher-order")
   expect_error(columns(paste0(measured, "x =~ y1\ny ~ x")), "one latent variable")

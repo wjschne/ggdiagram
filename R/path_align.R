@@ -30,13 +30,15 @@
 #' @param id which paths, chosen as in [restyle()]: their `id`s, in lavaan
 #'   syntax (e.g., `"visual =~ x1"`, `"x4 ~ x1"`), as a character vector;
 #'   one or more of the keywords `"paths"` (all loadings, regressions, and
-#'   paths from error nodes), `"loadings"`, `"regressions"`, and `"error
-#'   paths"`; or a <[`tidy-select`][dplyr::dplyr_tidy_select]> selection of
+#'   paths from error nodes), `"loadings"`, `"weights"`, `"regressions"`, and
+#'   `"error paths"`; or a <[`tidy-select`][dplyr::dplyr_tidy_select]> selection of
 #'   the `id`s, such as `starts_with("visual =~")`. Only paths can be
 #'   chosen.
 #' @param position where along the paths the labels go, from 0 (the start
 #'   of each path) to 1 (its end). The labels of paths between the same two
-#'   layers line up where this position falls on them, on average. `NULL`
+#'   layers line up where this position falls on them, on average. For weights
+#'   beside loadings, whose arrows run the other way, it counts from the
+#'   composite. `NULL`
 #'   (with no `value`) removes the alignment of the chosen paths, putting
 #'   their labels back where [ob_path_diagram()] had them (e.g., before placing a
 #'   label by hand, which a later [restyle()] or [place()] would otherwise
@@ -195,11 +197,17 @@ path_align <- function(x, a, warn = FALSE, call) {
   for (g in unique(group)) {
     kg <- k[group == g]
     target <- a$value
+    # the arrows of weights run the other way from those of loadings, so that
+    # among loadings (and when ob_path_diagram() aligns them) their positions
+    # count from the composite
+    is_weight <- vapply(x@recipes[ids[kg]], path_is_weight, logical(1))
+    counted_back <- is_weight & (isTRUE(a$from_construct) | !all(is_weight))
+    position <- ifelse(counted_back, 1 - a$position, a$position)
     if (is.null(target)) {
-      target <- mean(vapply(
+      target <- mean(purrr::map2_dbl(
         objects[kg],
-        \(o) S7::prop(o@midpoint(a$position), axis),
-        numeric(1)
+        position,
+        \(o, p) S7::prop(o@midpoint(p), axis)
       ))
     }
     targets <- path_stack_targets(x, objects[kg], ids[kg], axis, target)
@@ -221,7 +229,7 @@ path_align <- function(x, a, warn = FALSE, call) {
           missed <- c(missed, ids[i])
           next
         }
-        p <- o@midpoint(a$position)
+        p <- o@midpoint(position[[j]])
       }
       if (!S7::S7_inherits(o, ob_segment)) {
         o@label_sloped <- FALSE
@@ -539,7 +547,7 @@ path_label_lines <- function(part, em) {
 #' @noRd
 path_boxes <- function(x) {
   nodes <- lapply(
-    list(x@observed, x@latent, x@errors, x@intercepts),
+    list(x@observed, x@latent, x@composites, x@errors, x@intercepts),
     # shapes of one class are measured all at once
     \(o) if (S7::S7_inherits(o, ob_shape_list)) S7::S7_data(o) else list(o)
   )

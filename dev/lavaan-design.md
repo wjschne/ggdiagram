@@ -90,7 +90,8 @@ The layout has two parts: which layer each variable goes in (rank), and its orde
 | `~~` residual variance | variance arrow on the node (option: an `ob_error()` node with a path) | on, as variance arrows |
 | `~~` covariance | `ob_covariance()` between the two nodes, bent away from the diagram | on |
 | `~1` intercept | `ob_intercept()` triangle with paths | off |
-| `|` threshold, `:=` defined, `<~` composite, `==` constraint | not drawn in the first version | — |
+| `|` threshold, `:=` defined, `==` constraint | not drawn in the first version | — |
+| `<~` composite | hexagon, with a path from each indicator (added later) | on |
 
 **Residuals.**
 - Variance arrows are compact.
@@ -140,7 +141,7 @@ ob_path_diagram(
 - multiple groups: one diagram per group, or a `group` argument choosing one;
 - multilevel models;
 - thresholds;
-- composites;
+- composites (added 2026-12-31);
 - automatic crossing reduction.
 
 Asking for a group or level the first version doesn't support gives a clear error. It doesn't silently draw group 1.

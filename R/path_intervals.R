@@ -418,8 +418,8 @@ path_draw_intervals <- function(x, page = paper_color()) {
     }
     o
   })))
-  starts <- vapply(x@recipes[d$id], \(r) r$vars[1], character(1))
-  for (part in c("observed", "latent")) {
+  starts <- vapply(x@recipes[d$id], \(r) path_arrow_vars(r)[1], character(1))
+  for (part in c("observed", "latent", "composites")) {
     nodes <- part_objects(S7::prop(x, part))
     if (length(nodes) > 0) {
       S7::prop(x, part) <- bind_or_null(lapply(nodes, \(o) {

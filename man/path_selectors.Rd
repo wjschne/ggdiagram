@@ -45,7 +45,7 @@ labels_of(x)
 }
 \arguments{
 \item{x}{names of variables or error nodes in the diagram, the keywords
-\code{"latent"}, \code{"observed"}, \code{"error nodes"}, and \code{"nodes"} (variables and
+\code{"latent"}, \code{"composites"}, \code{"observed"}, \code{"error nodes"}, and \code{"nodes"} (variables and
 error nodes), or \code{NULL} (the default) for all variables. For
 \code{labels_of()}, names of variables, keywords, or ids of parts, which it
 needs.}
@@ -77,15 +77,17 @@ keywords in \code{c()} (e.g., \code{c(indicators_of("visual"), "visual")}).
 
 Variables:
 \itemize{
-\item \code{indicators_of(x)}: the indicators of latent variables \code{x}.
-\item \code{factors_of(x)}: the latent variables that indicators \code{x} load on.
+\item \code{indicators_of(x)}: the indicators of latent variables or composites \code{x}.
+\item \code{factors_of(x)}: the latent variables that indicators \code{x} load on, and
+the composites that they make up.
 \item \code{predictors_of(x)}: the variables with a regression path to \code{x}.
 \item \code{outcomes_of(x)}: the variables with a regression path from \code{x}.
 }
 
 Connectors:
 \itemize{
-\item \code{loadings_of(x)}: the loadings of latent variables \code{x} (their own,
+\item \code{loadings_of(x)}: the loadings of latent variables \code{x}, or the weights
+of composites (their own,
 not those of a higher-order factor onto them) and the loadings onto
 indicators \code{x}. \code{paths_to()} chooses the loadings onto a latent
 variable.
@@ -132,7 +134,7 @@ nodes \code{x}, as other selectors give them (e.g.,
 error nodes, but not those of variables.
 }
 
-Instead of names, any selector takes the keywords \code{"latent"},
+Instead of names, any selector takes the keywords \code{"latent"}, \code{"composites"},
 \code{"observed"}, \code{"error nodes"}, and \code{"nodes"} (e.g.,
 \code{errors_of("observed")}, or \code{labels_of("latent")}). \code{labels_of()} also
 takes the other keywords of \code{\link[=restyle]{restyle()}} for parts (e.g.,

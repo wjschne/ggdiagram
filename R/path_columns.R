@@ -32,10 +32,10 @@ path_columns_tried <- 6
 #' @keywords internal
 #' @noRd
 path_columns_problem <- function(pt, mods) {
-  loadings <- pt[pt$op == "=~", ]
+  loadings <- pt[pt$op %in% path_indicator_ops, ]
   paths <- pt[pt$op == "~", ]
   if (nrow(loadings) == 0 || nrow(paths) == 0) {
-    "It needs latent variables and regressions."
+    "It needs latent variables or composites, and regressions."
   } else if (nrow(mods) > 0) {
     "It has no place for moderators. With {.code moderators = FALSE}, products are variables."
   } else if (any(loadings$rhs %in% loadings$lhs)) {
@@ -55,11 +55,11 @@ path_columns_problem <- function(pt, mods) {
 #' @keywords internal
 #' @noRd
 path_columns_suit <- function(pt, mods) {
-  if (!is.null(path_columns_problem(pt, mods)) || length(unique(pt$lhs[pt$op == "=~"])) < 2) {
+  if (!is.null(path_columns_problem(pt, mods)) || length(unique(pt$lhs[pt$op %in% path_indicator_ops])) < 2) {
     return(FALSE)
   }
   paths <- pt[pt$op == "~", ]
-  main <- setdiff(path_variables(pt), pt$rhs[pt$op == "=~"])
+  main <- setdiff(path_variables(pt), pt$rhs[pt$op %in% path_indicator_ops])
   effects <- main %in% paths$lhs
   pairs <- pt[pt$op == "~~" & pt$lhs != pt$rhs, ]
   joined <- \(d) paste(pmin(d$lhs, d$rhs), pmax(d$lhs, d$rhs))
@@ -142,7 +142,7 @@ path_columns_layout <- function(
   arc_room = 0,
   side_room = 0
 ) {
-  loadings <- pt[pt$op == "=~", ]
+  loadings <- pt[pt$op %in% path_indicator_ops, ]
   paths <- data.frame(from = pt$rhs, to = pt$lhs)[pt$op == "~", ]
   main <- setdiff(path_variables(pt), loadings$rhs)
   indicators <- lapply(stats::setNames(nm = main), \(v) loadings$rhs[loadings$lhs == v])
@@ -231,7 +231,7 @@ path_columns_layout <- function(
   across <- match(round(x, 6), sort(unique(round(x, 6))))
   lay <- tibble::tibble(
     id = names(x),
-    type = ifelse(names(x) %in% loadings$lhs, "latent", "observed"),
+    type = path_variable_types(pt, names(x)),
     rank = across,
     order = as.integer(stats::ave(-y, across, FUN = \(z) rank(z, ties.method = "first"))),
     x = unname(x),
@@ -281,7 +281,7 @@ path_columns_connectors <- function(x, sizes) {
     x@recipes
   )
   apart <- vapply(covariances, \(r) abs(diff(lay$order[row_of(r$vars)])), numeric(1))
-  latent <- vapply(covariances, \(r) all(lay$type[row_of(r$vars)] == "latent"), logical(1))
+  latent <- vapply(covariances, \(r) all(lay$type[row_of(r$vars)] %in% path_construct_types), logical(1))
   column <- vapply(covariances, \(r) lay$rank[row_of(r$vars[1])], numeric(1))
   for (i in seq_along(covariances)) {
     id <- names(covariances)[i]

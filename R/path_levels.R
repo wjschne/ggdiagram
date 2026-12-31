@@ -74,9 +74,9 @@ path_level_tables <- function(model, call = rlang::caller_env()) {
   slopes <- path_random_slopes(tables, call = call)
   tables <- path_slope_tables(tables, slopes)
   used <- lapply(tables, \(d) {
-    path_variables(d[d$op %in% c("=~", "~", "~~"), , drop = FALSE])
+    path_variables(d[d$op %in% c(path_directed_ops, "~~"), , drop = FALSE])
   })
-  latent <- lapply(tables, \(d) unique(d$lhs[d$op == "=~"]))
+  latent <- lapply(tables, \(d) unique(d$lhs[d$op %in% path_indicator_ops]))
   common <- intersect(used$within, used$between)
   both <- common[common %in% unlist(latent)]
   # (also within products, such as `w:x`)
@@ -160,7 +160,7 @@ path_slope_tables <- function(tables, slopes) {
   # lavaan defines each as a latent variable (`s =~ s`)
   b <- b[!(b$op == "=~" & b$lhs == b$rhs & b$lhs %in% slopes), , drop = FALSE]
   # one with no parameter written has a variance
-  used <- path_variables(b[b$op %in% c("=~", "~", "~~"), , drop = FALSE])
+  used <- path_variables(b[b$op %in% c(path_directed_ops, "~~"), , drop = FALSE])
   add <- \(v, op, rhs) data.frame(lhs = v, op = rep(op, length(v)), rhs = rhs, user = rep(1L, length(v)))
   new <- setdiff(slopes, used)
   b <- dplyr::bind_rows(b, add(new, "~~", new))
@@ -208,7 +208,7 @@ path_level_fit <- function(model, call) {
   if (!is_fit && is.data.frame(model) && all(c("lhs", "op", "rhs") %in% names(model)) &&
     !any(c("level", "block", "group") %in% names(model))) {
     # as from lavaan::standardizedSolution()
-    main <- model[model$op %in% c("=~", "~", "~~"), c("lhs", "op", "rhs")]
+    main <- model[model$op %in% c(path_directed_ops, "~~"), c("lhs", "op", "rhs")]
     if (anyDuplicated(as.data.frame(main)) > 0) {
       cli::cli_abort(
         c(
@@ -234,7 +234,7 @@ path_level_fit <- function(model, call) {
   if (!all(c("lhs", "op", "rhs", "level") %in% names(pt))) {
     return(NULL)
   }
-  pt <- pt[pt$op %in% c("=~", "~", "~~", "~1", "<~"), , drop = FALSE]
+  pt <- pt[pt$op %in% c(path_directed_ops, "~~", "~1"), , drop = FALSE]
   levels <- setdiff(unique(pt$level), c(0, "", NA))
   if (length(levels) < 2) {
     return(NULL)
@@ -372,7 +372,7 @@ path_level_diagram <- function(shared, args, scores = NULL, call = rlang::caller
   } else if (kind[["between"]] == "chain") {
     "between"
   } else {
-    levels[which.max(vapply(shared$tables, \(d) length(unique(d$lhs[d$op == "=~"])), numeric(1)))]
+    levels[which.max(vapply(shared$tables, \(d) length(unique(d$lhs[d$op %in% path_indicator_ops])), numeric(1)))]
   }
   if (line_up) {
     made <- path_level_line_up(made, shared, first, rows = scores & kind != "indicators", residuals = if (residuals == "arrow") "error" else residuals)
@@ -394,7 +394,7 @@ path_level_diagram <- function(shared, args, scores = NULL, call = rlang::caller
 path_level_kind <- function(shared, k) {
   d <- shared$tables[[k]]
   v <- paste0(shared$shared, path_level_suffix[[k]], recycle0 = TRUE)
-  loads <- d$rhs[d$op == "=~"]
+  loads <- d$rhs[d$op %in% path_indicator_ops]
   directed <- d[d$op == "~", , drop = FALSE]
   has_path <- any(c(directed$lhs, directed$rhs) %in% v)
   if (length(v) == 0 || (all(v %in% loads) && !has_path)) {
@@ -506,7 +506,7 @@ path_level_line_up <- function(made, shared, first, rows, residuals = "variance"
     } else {
       shift <- x_of - x[i]
       x[i] <- x_of
-      ld <- pt[pt$op == "=~", , drop = FALSE]
+      ld <- pt[pt$op %in% path_indicator_ops, , drop = FALSE]
       # indicators that the other level does not have stay beside the others
       free <- setdiff(match(unique(ld$rhs), lay$id), c(i, match(unique(ld$lhs), lay$id)))
       x[free] <- x[free] + mean(shift)
@@ -537,7 +537,7 @@ path_level_line_up <- function(made, shared, first, rows, residuals = "variance"
       slopes <- which(lay$id %in% shared$slopes)
       for (l in unique(y[slopes])) {
         same <- which(y == l)
-        j <- same[!(lay$id[same] %in% pt$lhs[pt$op %in% c("~", "=~")])]
+        j <- same[!(lay$id[same] %in% pt$lhs[pt$op %in% path_directed_ops])]
         j <- j[vapply(lay$id[j], \(v) length(unique(pt$lhs[pt$op == "~" & pt$rhs == v])) > 1, logical(1))]
         if (length(j) > 0) {
           x[j] <- vapply(lay$id[j], \(v) mean(x[match(unique(pt$lhs[pt$op == "~" & pt$rhs == v]), lay$id)]), numeric(1))
@@ -705,7 +705,7 @@ path_join_levels <- function(made, shared, scores, args, labels, kind) {
         outward[shared$slopes] <- if (is.null(plain[[k]]@errors) || kind[[k]] == "indicators") 0 else 315
       }
       if (kind[[k]] == "indicators") {
-        up <- unique(plain[[k]]@data$lhs[plain[[k]]@data$op == "=~"])
+        up <- unique(plain[[k]]@data$lhs[plain[[k]]@data$op %in% path_indicator_ops])
         outward[up] <- lapply(up, \(f) {
           on_top <- plain[[k]]@data
           if (any(on_top$op == "~" & on_top$lhs == f & !(on_top$rhs %in% up))) 0 else outward[[f]]
@@ -718,13 +718,14 @@ path_join_levels <- function(made, shared, scores, args, labels, kind) {
   x <- S7::set_props(
     x,
     layout = x@layout[0, ],
-    observed = NULL, latent = NULL, errors = NULL, error_labels = NULL,
+    observed = NULL, latent = NULL, composites = NULL, errors = NULL, error_labels = NULL,
     intercepts = NULL, paths = NULL, variances = NULL, covariances = NULL,
     corner_labels = NULL
   )
   x@recipes <- recipes
   x@observed <- bind_nodes(observed)
   x@latent <- bind_nodes(nodes("latent"))
+  x@composites <- bind_nodes(nodes("composites"))
   x@intercepts <- bind_nodes(nodes("intercepts"))
   x@layout <- rbind(lay$within, score_rows, lay$between)
   x@data <- data
@@ -846,7 +847,7 @@ path_level_extent <- function(x, ids = NULL) {
       min(x - half_width), max(x + half_width), min(y - half_height), max(y + half_height)
     )
   }
-  nodes <- list(x@observed, x@latent, x@errors, x@intercepts)
+  nodes <- list(x@observed, x@latent, x@composites, x@errors, x@intercepts)
   mine <- c(ids, paste0("e_", ids), paste0("1_", ids))
   for (o in unlist(lapply(nodes, part_objects), recursive = FALSE)) {
     if (o@id %in% mine) {

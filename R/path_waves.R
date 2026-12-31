@@ -122,9 +122,9 @@ path_wave_layout <- function(
   call = rlang::caller_env()
 ) {
   vars <- path_variables(pt)
-  latents <- unique(pt$lhs[pt$op == "=~"])
+  latents <- unique(pt$lhs[pt$op %in% path_indicator_ops])
   in_wave <- members[!is.na(members)]
-  loadings <- pt[pt$op == "=~", , drop = FALSE]
+  loadings <- pt[pt$op %in% path_indicator_ops, , drop = FALSE]
   row_of <- stats::setNames(row(members)[!is.na(members)], in_wave)
   wave_of <- stats::setNames(col(members)[!is.na(members)], in_wave)
 
@@ -221,7 +221,7 @@ path_wave_layout <- function(
   rank <- match(round(y, 6), layers)
   lay <- tibble::tibble(
     id = ids,
-    type = ifelse(ids %in% latents, "latent", "observed"),
+    type = path_variable_types(pt, ids),
     rank = rank,
     order = as.integer(stats::ave(x, rank, FUN = \(z) rank(z, ties.method = "first"))),
     x = unname(x),

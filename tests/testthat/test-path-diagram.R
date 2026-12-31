@@ -124,7 +124,6 @@ test_that("a fit, syntax, and a parameter table give the same layout", {
 
 test_that("unsupported models stop with clear errors", {
   expect_error(lay(data.frame(a = 1)), "must be a lavaan fit object")
-  expect_error(lay("C <~ a + b"), "composites")
   pt <- lavaan::lavaanify("F =~ a + b", ngroups = 2)
   expect_error(lay(pt), "several groups")
   expect_error(
@@ -148,7 +147,7 @@ test_that("ob_path_diagram() makes the parts of a CFA diagram", {
   expect_equal(
     S7::prop_names(dg),
     c(
-      "observed", "latent", "errors", "error_labels",
+      "observed", "latent", "composites", "errors", "error_labels",
       "corner_labels", "effect_labels", "intercepts", "paths",
       "variances",
       "covariances", "bands", "levels", "groups", "layout", "data", "variables", "recipes", "makers",

@@ -28,7 +28,7 @@ all, or one for each variable moved}
 for all, or one for each variable moved}
 
 \item{...}{the variables to move (\code{id}): their names, the keywords
-\code{"latent"} and \code{"observed"}, or a
+\code{"latent"}, \code{"composites"}, and \code{"observed"}, or a
 <\code{\link[dplyr:dplyr_tidy_select]{tidy-select}}> selection of the names of
 variables (e.g., \code{starts_with("x")}, \code{c(x1, x2)}). Names given in order
 keep it, which matters when \code{from}, \code{where}, or \code{sep} has one value for
@@ -36,7 +36,8 @@ each; helpers such as \code{starts_with()} and the keywords follow the order
 of the diagram.}
 
 \item{with}{variables to carry along, moved as far as the variable they go
-with: \code{"indicators"} for the indicators of each latent variable moved,
+with: \code{"indicators"} for the indicators of each latent variable (or
+composite) moved,
 the names of variables (when one is moved), or a list with the names
 for each variable moved. A variable that is itself moved is not
 carried.}

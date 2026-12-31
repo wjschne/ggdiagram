@@ -76,7 +76,7 @@ path_moderations <- function(pt, moderators = TRUE, call = rlang::caller_env()) 
     return(none)
   }
   has_path <- paste(out$y, out$x) %in% paste(pt$lhs, pt$rhs)[pt$op == "~"]
-  elsewhere <- c(pt$lhs[pt$op != "~~"], pt$rhs[pt$op == "=~"])
+  elsewhere <- c(pt$lhs[pt$op != "~~"], pt$rhs[pt$op %in% path_indicator_ops])
   ordinary <- c(out$product[!has_path | out$x == out$w], elsewhere)
   out <- out[!(out$product %in% ordinary), ]
   # arrows that end on the same path are spread along it
@@ -98,7 +98,7 @@ path_moderations <- function(pt, moderators = TRUE, call = rlang::caller_env()) 
 #' @keywords internal
 #' @noRd
 path_outside_moderators <- function(pt, mods) {
-  is_loading <- pt$op == "=~"
+  is_loading <- pt$op %in% path_indicator_ops
   unique(setdiff(mods$w, c(mods$x, pt$lhs[pt$op == "~"], pt$lhs[is_loading], pt$rhs[is_loading])))
 }
 

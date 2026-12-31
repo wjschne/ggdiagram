@@ -22,7 +22,7 @@ path_stairs_error_sep <- 1.5
 #' @keywords internal
 #' @noRd
 path_is_chain <- function(pt) {
-  if (any(pt$op == "=~")) {
+  if (any(pt$op %in% path_indicator_ops)) {
     return(FALSE)
   }
   vars <- path_variables(pt)

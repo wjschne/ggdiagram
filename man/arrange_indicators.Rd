@@ -6,7 +6,7 @@
 \usage{
 arrange_indicators(
   x,
-  id = "latent",
+  id = c("latent", "composites"),
   where = "below",
   layer_sep = 2,
   node_sep = 0.25
@@ -15,11 +15,11 @@ arrange_indicators(
 \arguments{
 \item{x}{a diagram made by \code{\link[=ob_path_diagram]{ob_path_diagram()}}}
 
-\item{id}{which latent variables: their names, the keyword \code{"latent"}
-(the default) for all of them, or a
+\item{id}{which latent variables or composites: their names, the keywords
+\code{"latent"} and \code{"composites"} (both by default), or a
 <\code{\link[dplyr:dplyr_tidy_select]{tidy-select}}> selection of their names
 (e.g., \code{starts_with("eta")}). Names given in order (e.g., \code{c(eta, xi)}) keep it, which matters when \code{where} or \code{layer_sep} has one value for
-each; helpers such as \code{starts_with()} and the keyword follow the order
+each; helpers such as \code{starts_with()} and the keywords follow the order
 of the diagram.}
 
 \item{where}{the side the indicators go on: numeric (degrees), an angle,
@@ -35,7 +35,7 @@ nearest edges of its indicators; one for all, or one for each}
 the diagram, with the indicators moved
 }
 \description{
-Puts the indicators of each latent variable chosen in \code{id} in a row (or
+Puts the indicators of each latent variable or composite chosen in \code{id} in a row (or
 column) on one side of it, centered on it, in the order of the model,
 and redraws what is attached to them once. A row above or below reads
 left to right, and a column to the left or right reads top to bottom.

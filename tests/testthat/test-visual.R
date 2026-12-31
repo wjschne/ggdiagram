@@ -768,3 +768,13 @@ test_that("two-level path diagrams", {
   ")
   vis("path random slope", ggdiagram(font_size = 14) + slope)
 })
+
+test_that("path diagrams with composites", {
+  skip_on_cran()
+  dg <- ob_path_diagram("
+    C <~ .4*x1 + .5*x2 + .3*x3
+    F =~ .8*y1 + .7*y2 + .6*y3
+    F ~ .5*C
+  ", composite = redefault(ob_composite, fill = "gray90"))
+  vis("path composite", ggdiagram(font_size = 14) + dg)
+})

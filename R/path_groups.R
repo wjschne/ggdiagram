@@ -37,7 +37,7 @@ path_group_tables <- function(model, call = rlang::caller_env()) {
       pt[[col]] <- full[[col]][k]
     }
   }
-  drawn <- pt$op %in% c("=~", "~", "~~", "~1", "<~")
+  drawn <- pt$op %in% c(path_directed_ops, "~~", "~1")
   groups <- setdiff(unique(pt$group[drawn]), c(0, "", NA))
   if (length(groups) < 2) {
     return(NULL)
@@ -286,7 +286,7 @@ path_prune <- function(x, table, present) {
   vars <- unique(c(x@data$lhs, x@data$rhs))
   vars <- setdiff(x@layout$id, union(vars, unlist(strsplit(vars, ":", fixed = TRUE))))
   if (length(vars) > 0) {
-    for (part in c("observed", "latent")) {
+    for (part in c("observed", "latent", "composites")) {
       S7::prop(x, part) <- bind_or_null(Filter(\(o) !(o@id %in% vars), part_objects(S7::prop(x, part))))
     }
     x@layout <- x@layout[!(x@layout$id %in% vars), ]
@@ -419,7 +419,7 @@ path_pass_on <- function(x, part, old, value) {
   if (length(ids) == 0) {
     return(x)
   }
-  is_node <- part %in% c("observed", "latent", "intercepts")
+  is_node <- part %in% c("observed", "latent", "composites", "intercepts")
   changed <- function(a, b) {
     p <- intersect(style_prop_names, intersect(S7::prop_names(a), S7::prop_names(b)))
     p <- p[!vapply(p, \(i) identical(S7::prop(a, i), S7::prop(b, i)), logical(1))]

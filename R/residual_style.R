@@ -291,7 +291,7 @@ path_residual_names <- function(v, pt, name, call = rlang::caller_env()) {
   }
   is_loading <- pt$op == "=~"
   outcomes <- pt$lhs[pt$op == "~"]
-  latent <- v %in% pt$lhs[is_loading]
+  latent <- v %in% pt$lhs[pt$op %in% path_indicator_ops]
   count <- \(g) stats::ave(seq_along(v), g, FUN = seq_along)
   if (name == "e") {
     return(paste0("*e*~", seq_along(v), "~"))
@@ -370,7 +370,7 @@ path_corner_labels <- function(x) {
   }
   old <- x@corner_labels
   bind_or_null(purrr::map2(names(txt), unname(txt), \(v, lb) {
-    is_box <- x@layout$type[match(v, x@layout$id)] != "latent"
+    is_box <- !(x@layout$type[match(v, x@layout$id)] %in% path_construct_types)
     node <- path_node(x, v)
     # a circle's number goes to a corner that no line ends at
     side <- if (is_box) 45 else path_free_corner(x, node)

@@ -77,6 +77,17 @@ test_that("intercepts connect to the presets", {
   expect_equal(s2@p2@xy, ob_point(3 - latent_r, 0)@xy)
 })
 
+test_that("ob_composite() is a hexagon with the area of ob_latent()", {
+  k <- ob_composite(label = "C")
+  expect_identical(S7::S7_class(k), ob_ngon)
+  expect_equal(k@n, 6)
+  expect_equal(k@area, pi * latent_r^2)
+  # flat at the bottom, where the arrows of its indicators arrive
+  expect_equal(k@point_at(degree(270))@y, -k@apothem)
+  # it keeps its outline when it is filled, as a circle does
+  expect_equal(ob_composite(fill = "gray90")@color, diagram_option("ink"))
+})
+
 test_that("bound and subset presets keep their defaults", {
   x <- ob_observed(center = ob_point(1:2, 0))
   expect_equal(bind(c(x[1], x[2]))@m1, c(15, 15))

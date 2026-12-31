@@ -37,9 +37,9 @@
 #' parts are chosen together, every setting must be a property of the
 #' variables.
 #'
-#' Labels are chosen with label keywords: `"latent labels"`, `"observed
-#' labels"`, and `"node labels"` for the names of variables; `"path
-#' labels"`, `"loading labels"`, `"regression labels"`, `"intercept
+#' Labels are chosen with label keywords: `"latent labels"`,
+#' `"composite labels"`, `"observed labels"`, and `"node labels"` for the names of variables; `"path
+#' labels"`, `"loading labels"`, `"weight labels"`, `"regression labels"`, `"intercept
 #' labels"`, `"variance labels"`, `"covariance labels"`, `"significant
 #' labels"`, and `"nonsignificant labels"` for estimates;
 #' and `"error labels"` for the residual variances beside error nodes. Their
@@ -83,13 +83,16 @@
 #'     error node, or `"1_x1"` for an intercept triangle);
 #'   * one or more of these keywords: `"paths"` (all loadings, regressions,
 #'     and paths from error nodes and moderators), `"loadings"`,
+#'     `"weights"` (the arrows from indicators to composites),
 #'     `"regressions"`, `"moderations"` (the arrows of moderators), `"error
 #'     paths"`, `"score paths"` (the arrows to the scores of a two-level
 #'     lavaan model), `"intercepts"` (the paths from intercept triangles),
-#'     `"variances"`, `"latent variances"`, `"observed variances"`,
+#'     `"variances"`, `"latent variances"`, `"composite variances"`,
+#'     `"observed variances"`,
 #'     `"covariances"`, `"significant"`, `"nonsignificant"` (loadings,
 #'     regressions, and moderations by their p-values at the .05 level; see
-#'     [nonsignificant_paths()]); for variables, `"latent"`, `"observed"`, `"error
+#'     [nonsignificant_paths()]); for variables, `"latent"`,
+#'     `"composites"`, `"observed"`, `"error
 #'     nodes"`, `"intercept nodes"`, and `"nodes"` (all of them); and for
 #'     labels, the label keywords below, or the label of one part, its `id`
 #'     followed by `" label"` (e.g., `"visual =~ x1 label"`, `"visual
@@ -648,7 +651,7 @@ path_relabel <- function(x, targets, text, call = rlang::caller_env()) {
 #' @keywords internal
 #' @noRd
 path_node_ids <- function(x) {
-  parts <- c("latent", "observed", "errors", "intercepts")
+  parts <- c("latent", "composites", "observed", "errors", "intercepts")
   ids <- lapply(parts, \(part) {
     o <- S7::prop(x, part)
     if (is.null(o)) character(0) else o@id

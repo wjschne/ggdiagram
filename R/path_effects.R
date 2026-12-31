@@ -240,7 +240,7 @@ path_effect_center <- function(x, rows, where, sep) {
 #' @noRd
 path_drawn_extent <- function(x, em) {
   parts <- list(
-    x@observed, x@latent, x@errors, x@intercepts, x@paths, x@variances, x@covariances
+    x@observed, x@latent, x@composites, x@errors, x@intercepts, x@paths, x@variances, x@covariances
   )
   objects <- unlist(lapply(parts, part_objects))
   is_curve <- vapply(objects, S7::S7_inherits, logical(1), class = ob_bezier)
@@ -286,7 +286,7 @@ bezier_curve <- function(p, n = 41) {
 #' @noRd
 path_effect_titles <- function(x, d, labels = NULL) {
   shown <- list()
-  for (part in c("observed", "latent")) {
+  for (part in c("observed", "latent", "composites")) {
     for (o in part_objects(S7::prop(x, part))) {
       if (S7::S7_inherits(o@label, ob_label) && isTRUE(nzchar(o@label@label))) {
         shown[[o@id]] <- gsub("\\s*(<br ?/?>|\n)\\s*", " ", o@label@label)
@@ -414,7 +414,7 @@ path_defined_effects <- function(model, data, kind, groups = NULL) {
   if (is.null(groups)) {
     return(table(pt))
   }
-  ids <- setdiff(unique(pt$group[pt$op %in% c("=~", "~", "~~", "~1")]), c(0, "", NA))
+  ids <- setdiff(unique(pt$group[pt$op %in% c(path_directed_ops, "~~", "~1")]), c(0, "", NA))
   labels <- lapply(ids, \(g) unlist(pt[pt$group %in% g, intersect(c("label", "plabel"), names(pt))]))
   uses <- lapply(formulas, \(f) effect_names(f, formulas))
   # the groups with all of an effect's paths, or else those with any of them
@@ -565,7 +565,7 @@ effect_paths <- function(pt) {
     to = ifelse(loading, pt$rhs, pt$lhs),
     label = ifelse(nzchar(text("label")), text("label"), text("plabel"))
   )
-  d[pt$op %in% c("=~", "~"), ]
+  d[pt$op %in% path_directed_ops, ]
 }
 
 # the variables of products (`x:w`)

@@ -20,7 +20,16 @@ path_model_tables <- function(models, fit_measures = NULL, call = rlang::caller_
   names <- path_model_names(models, call = call)
   tables <- lapply(names, \(n) path_model_table(models[[match(n, names)]], n, call = call))
   # one type for each variable, as the models share a layout
-  latent <- lapply(tables, \(d) unique(d$lhs[d$op == "=~"]))
+  latent <- lapply(tables, \(d) unique(d$lhs[d$op %in% path_indicator_ops]))
+  composites <- unlist(lapply(tables, \(d) d$lhs[d$op == "<~"]))
+  factors <- unlist(lapply(tables, \(d) d$lhs[d$op == "=~"]))
+  both <- intersect(composites, factors)
+  if (length(both) > 0) {
+    cli::cli_abort(
+      "The models cannot share a diagram, because {.val {both}} {?is a composite/are composites} in one model and {?a latent variable/latent variables} in another.",
+      call = call
+    )
+  }
   observed <- Map(\(d, l) setdiff(c(d$lhs, d$rhs), c(l, "")), tables, latent)
   both <- intersect(unlist(latent), unlist(observed))
   if (length(both) > 0) {
@@ -30,7 +39,7 @@ path_model_tables <- function(models, fit_measures = NULL, call = rlang::caller_
     )
   }
   key <- \(d) paste(d$lhs, d$op, d$rhs)
-  is_path <- \(d) d$op %in% c("=~", "~") | (d$op == "~~" & d$lhs != d$rhs)
+  is_path <- \(d) d$op %in% path_directed_ops | (d$op == "~~" & d$lhs != d$rhs)
   tables <- path_same_order(tables)
   # a path that a model fixes at 0 is one that it lacks, if another model
   # has the path

@@ -167,6 +167,30 @@ ggdiagram(font_family = my_font, font_size = 16) +
 
 
 
+## Composites
+
+A composite (`<~`) is made from its indicators, instead of being their cause. It is a hexagon, and the arrows run from its indicators to it, labeled with their weights:
+
+```{r}
+#| label: fig-composite
+#| fig-cap: A composite that predicts a latent variable
+#| fig-alt: On the left, a hexagon, Visual Skills, with arrows to it from the three boxes below it. An arrow goes from it to a circle, Verbal, on the right, with arrows from it to the three boxes below it.
+#| fig-width: 9
+#| fig-height: 5
+fit_composite <- sem(
+  "
+  Skills <~ x1 + x2 + x3
+  Verbal =~ x4 + x5 + x6
+  Verbal ~ Skills
+  ",
+  data = HolzingerSwineford1939
+)
+ggdiagram(font_family = my_font, font_size = 16) +
+  ob_path_diagram(fit_composite, labels = c(Skills = "Visual<br>Skills"))
+```
+
+The three indicators of the composite also covary, but the model does not estimate how much, so these covariances (and the indicators' variances) are not drawn. Say so in the figure's note, or draw them with `composite_covariances = TRUE`. To restyle the parts, choose them with `"composites"` and `"weights"`.
+
 ## Path models
 
 Without latent variables, the diagram runs from left to right, from the variables with no predictors to the last outcome.
@@ -846,7 +870,7 @@ ggdiagram(font_family = my_font, font_size = 18) +
 
 ## Shapes for each role
 
-The node shapes come from the functions in the `observed`, `latent`, `error`, and `intercept` arguments, and the paths from `path`, `variance`, and `covariance`. To style a whole role at once, give a version of the function with new defaults, made with `redefault()`.
+The node shapes come from the functions in the `observed`, `latent`, `composite`, `error`, and `intercept` arguments, and the paths from `path`, `variance`, and `covariance`. To style a whole role at once, give a version of the function with new defaults, made with `redefault()`.
 
 ```{r}
 #| label: fig-style
@@ -930,7 +954,7 @@ The functions that change a diagram choose its parts with `id`, in any of these 
 | A path, variance, or covariance | its id, in lavaan syntax | `"Speed =~ S_1"`, `"Visual ~~ Textual"` |
 | A variable | its name | `"Speed"`, `"S_1"` |
 | The label of one part | its id or name, then `" label"` | `"Speed =~ S_1 label"`, `"Speed label"` |
-| A kind of part | a keyword | `"loadings"`, `"regressions"`, `"nonsignificant"`, `"latent variances"`, `"covariances"`, `"latent"`, `"observed"` |
+| A kind of part | a keyword | `"loadings"`, `"weights"`, `"regressions"`, `"nonsignificant"`, `"latent variances"`, `"covariances"`, `"latent"`, `"composites"`, `"observed"` |
 | A kind of label | a label keyword | `"latent labels"`, `"loading labels"`, `"variance labels"` |
 | Parts by their place in the model | a relationship selector | `loadings_of("Speed")`, `indicators_of("Speed")`, `paths_to("S_1")`, `variances_of(residual = FALSE)`, `loadings_of(primary = FALSE)` |
 | The labels of parts chosen by a selector | `labels_of()` | `labels_of(loadings_of("Speed"))`, `labels_of(indicators_of("Speed"))` |
@@ -1487,6 +1511,6 @@ Styles set with `@`, and the text of labels, are kept when parts are redrawn (e.
 
 # Current limits
 
-`ob_path_diagram()` draws lavaan models with one or two levels, and lme4 models with one grouping variable and one set of random effects. With three or more random slopes, the covariances of the random effects crowd each other; `omit()` can remove some of them. It stops with a clear message for lavaan models with more than two levels or with composites (`<~`), and it does not draw thresholds or defined parameters. Intercepts are drawn when they are written in the model syntax (or with `intercepts = TRUE`).
+`ob_path_diagram()` draws lavaan models with one or two levels, and lme4 models with one grouping variable and one set of random effects. With three or more random slopes, the covariances of the random effects crowd each other; `omit()` can remove some of them. It stops with a clear message for lavaan models with more than two levels, and it does not draw thresholds or defined parameters. Intercepts are drawn when they are written in the model syntax (or with `intercepts = TRUE`).
 
 In large models, labels of neighboring paths can crowd each other. More room (`node_sep` and `layer_sep`), labels lined up farther along their paths (`align_labels()`), a larger figure, or smaller text can help. Very short paths get smaller arrowheads so that they are still drawn; to change the size of all arrowheads, use `set_default_arrowhead_length()`.

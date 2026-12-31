@@ -25,6 +25,7 @@ reference:
       - ob_cloud
       - ob_function
       - ob_circle
+      - ob_composite
       - ob_cylinder
       - ob_covariance
       - ob_ellipse
@@ -104,6 +105,7 @@ reference:
       - show_effects
       - show_intervals
       - ob_latent
+      - ob_composite
       - ob_observed
       - ob_error
       - ob_intercept

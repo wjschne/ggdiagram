@@ -15,6 +15,7 @@ path_diagram_part_names <- c(
   "intercepts",
   "observed",
   "latent",
+  "composites",
   "error_labels",
   "corner_labels",
   "effect_labels"
@@ -96,7 +97,7 @@ path_variable_roles <- function(x) {
   lay <- x@layout
   pt <- x@data
   latents <- unique(pt$lhs[pt$op == "=~"])
-  indicators <- unique(pt$rhs[pt$op == "=~"])
+  indicators <- unique(pt$rhs[pt$op %in% path_indicator_ops])
   outcomes <- unique(pt$lhs[pt$op == "~"])
   # (a moderator predicts, even without a path of its own)
   moderators <- lapply(x@recipes, \(r) if (r$role == "moderation") r$vars[1])
@@ -114,6 +115,7 @@ path_variable_roles <- function(x) {
       )
     )
   )
+  role[lay$type == "composite"] <- "composite"
   # in a multilevel model
   if (length(x@levels) == 0) {
     role[lay$type == "latent" & role != "factor"] <- "coefficient"
@@ -203,9 +205,23 @@ path_variable_roles <- function(x) {
 #' Intercepts (`~1`) are drawn as triangles labeled `1`, each with a path to
 #' its variable, beside the variable's variance (see `intercepts`).
 #'
-#' Lavaan models with several levels or composites (`<~`) are not supported
-#' yet. Thresholds (`|`) are not drawn. Defined effects (`:=`), such as
+#' Thresholds (`|`) are not drawn. Defined effects (`:=`), such as
 #' indirect effects, are in `@effects`, and [show_effects()] lists them.
+#'
+#' @section Composites:
+#' A composite (`C <~ x1 + x2 + x3`) is a hexagon. Its indicators make it, so
+#' the arrows run from them to it, labeled with their weights. Except for that,
+#' it is laid out like a latent variable. Its ids are like those of lavaan
+#' (e.g., `"C <~ x1"`), and in [restyle()] and [omit()], `"composites"` chooses
+#' the hexagons, `"weights"` the arrows, and `"weight labels"` their labels.
+#'
+#' The variances and covariances of the observed variables that make up a
+#' composite are not drawn, because the model does not estimate them, and they
+#' would hide the rest. If readers might take them for 0, say in the figure's
+#' note that they are left out. `composite_covariances = TRUE` draws them, and
+#' so does writing them in the model syntax. The variance of a composite is drawn
+#' if it has predictors, as what they do not explain. Otherwise, it follows from
+#' the indicators.
 #'
 #' @section Columns:
 #' A small model in which latent variables predict others is laid out in two
@@ -507,7 +523,7 @@ path_variable_roles <- function(x) {
 #'   estimated for text at about 11 points in a figure 7 inches wide; in a
 #'   large model, labels can still crowd. Then use a wider figure, a
 #'   smaller `font_size` in [ggdiagram()], or [align_labels()].
-#' @param observed,latent,error functions that make the nodes, called with
+#' @param observed,latent,composite,error functions that make the nodes, called with
 #'   `center`, `label`, and `id`. Use [redefault()] to style them (e.g.,
 #'   `latent = redefault(ob_latent, fill = "gray90")`).
 #' @param intercept function that makes the triangles of intercepts, called
@@ -581,6 +597,9 @@ path_variable_roles <- function(x) {
 #'   the variables they affect in the next, with their indicators on the
 #'   outside: `TRUE`, `FALSE`, or `NULL` (the default) for small models that
 #'   this suits. See the section Columns.
+#' @param composite_covariances whether the variances and covariances of the
+#'   observed variables that make up composites are drawn: `FALSE` (the
+#'   default) or `TRUE`. See the section Composites.
 #' @param scores whether a two-level lavaan model has the scores of the
 #'   variables between its levels: `TRUE`, `FALSE`, or `NULL` (the default)
 #'   for where there is room for them. See the section Two-level lavaan
@@ -602,6 +621,8 @@ path_variable_roles <- function(x) {
 #'   names as `id`, or `NULL`
 #' @prop latent An [`ob_circle`] of the latent variables, with their names
 #'   as `id`, or `NULL`
+#' @prop composites An [`ob_ngon`] of the composites, with their names as `id`,
+#'   or `NULL`
 #' @prop errors An [`ob_circle`] of error nodes, with `id`s such as
 #'   `"e_x1"`, or `NULL`. A short arrow (`residuals = "arrow"`) comes from an
 #'   error node without a border, whose label is at the start of the arrow.
@@ -612,7 +633,7 @@ path_variable_roles <- function(x) {
 #'   variables as `id`, or `NULL`
 #' @prop intercepts An [`ob_intercept`] of the triangles of intercepts, with
 #'   `id`s such as `"1_x1"`, or `NULL`
-#' @prop paths Loadings, regressions, and paths from moderators, error
+#' @prop paths Loadings, weights, regressions, and paths from moderators, error
 #'   nodes, and intercepts, with `id`s in lavaan syntax (e.g., `"visual =~ x1"` or
 #'   `"x1 ~1"`); an [`ob_shape_list`] if some are arcs
 #' @prop variances Variances and residual variances, with `id`s such as
@@ -635,8 +656,8 @@ path_variable_roles <- function(x) {
 #' @prop model_note What a diagram of several models leaves unsaid (e.g., what
 #'   the dashed paths are), for the figure's note
 #' @prop variables A tibble with each variable's name (`id`), `type`
-#'   (`"observed"` or `"latent"`), and `role` (`"indicator"`,
-#'   `"factor"`, `"outcome"`, `"predictor"`, or `"other"`). The scores of a
+#'   (`"observed"`, `"latent"`, or `"composite"`), and `role` (`"indicator"`,
+#'   `"factor"`, `"composite"`, `"outcome"`, `"predictor"`, or `"other"`). The scores of a
 #'   two-level lavaan model have the role `"scores"`. A multilevel
 #'   model also has the type and role `"intercept"` and the role
 #'   `"coefficient"`.
@@ -656,7 +677,7 @@ path_variable_roles <- function(x) {
 #' @seealso [residual_style()] for the ways to draw residuals; [restyle()],
 #'   [omit()], [align_labels()], [show_variance()], [show_effects()], [show_intervals()],
 #'   [place_path_diagram], [arrange_indicators()], and [path_selectors] to change a diagram;
-#'   [ob_observed()], [ob_latent()], [ob_error()], and [ob_intercept()] for
+#'   [ob_observed()], [ob_latent()], [ob_composite()], [ob_error()], and [ob_intercept()] for
 #'   the nodes; and [get_depth()]
 #' @export
 #' @examples
@@ -689,6 +710,10 @@ ob_path_diagram <- S7::new_class(
     latent = S7::new_property(
       S7::class_any,
       setter = path_node_setter("latent")
+    ),
+    composites = S7::new_property(
+      S7::class_any,
+      setter = path_node_setter("composites")
     ),
     errors = S7::new_property(S7::class_any, setter = path_part_setter("errors")),
     error_labels = S7::new_property(S7::class_any, setter = path_part_setter("error_labels")),
@@ -770,6 +795,7 @@ ob_path_diagram <- S7::new_class(
     align_loadings = diagram_option("align_loadings"),
     observed = ob_observed,
     latent = ob_latent,
+    composite = ob_composite,
     error = ob_error,
     intercept = redefault(
       ob_intercept,
@@ -789,6 +815,7 @@ ob_path_diagram <- S7::new_class(
     waves = FALSE,
     columns = NULL,
     scores = NULL,
+    composite_covariances = FALSE,
     groups = c("separate", "combined"),
     fit_measures = NULL,
     color_by = NULL
@@ -851,6 +878,12 @@ ob_path_diagram <- S7::new_class(
     if (!is.null(columns) && !rlang::is_bool(columns)) {
       cli::cli_abort(
         "{.arg columns} must be {.code NULL}, {.code TRUE}, or {.code FALSE}, not {.obj_type_friendly {columns}}.",
+        call = call
+      )
+    }
+    if (!rlang::is_bool(composite_covariances)) {
+      cli::cli_abort(
+        "{.arg composite_covariances} must be {.code TRUE} or {.code FALSE}, not {.obj_type_friendly {composite_covariances}}.",
         call = call
       )
     }
@@ -964,6 +997,7 @@ ob_path_diagram <- S7::new_class(
         S7::S7_object(),
         observed = m$observed,
         latent = m$latent,
+        composites = NULL,
         errors = m$errors,
         error_labels = NULL,
         intercepts = m$intercepts,
@@ -1024,7 +1058,8 @@ ob_path_diagram <- S7::new_class(
     mods$label <- est[mods$row]
     full <- pt
     gone <- pt$lhs %in% mods$product | pt$rhs %in% mods$product |
-      (pt$op == "~~" & (pt$lhs %in% outside | pt$rhs %in% outside))
+      (pt$op == "~~" & (pt$lhs %in% outside | pt$rhs %in% outside)) |
+      path_composite_rows(pt, composite_covariances)
     fixed_zero <- \() path_fixed_zero(if (is.null(shared)) pt else lapply(shared$tables, path_partable))
     if (by_wave) {
       gone <- gone | fixed_zero()
@@ -1049,11 +1084,11 @@ ob_path_diagram <- S7::new_class(
     for (a in c("intercepts", "fixed_coefficients")) {
       attr(pt, a) <- attr(full, a)
     }
-    if (nrow(mods) > 0 && is.null(given_sep$layer) && is.null(given_spacing$layer) && !any(pt$op == "=~")) {
+    if (nrow(mods) > 0 && is.null(given_sep$layer) && is.null(given_spacing$layer) && !any(pt$op %in% path_indicator_ops)) {
       layer_sep <- path_moderator_layer_sep
       layer_spacing <- layer_sep + path_observed_half + path_latent_half
     }
-    if (isTRUE(shared$combined) && is.null(given_sep$layer) && is.null(given_spacing$layer) && !any(pt$op == "=~")) {
+    if (isTRUE(shared$combined) && is.null(given_sep$layer) && is.null(given_spacing$layer) && !any(pt$op %in% path_indicator_ops)) {
       # paths that run along the text of their labels are longer by as much
       # as the numbers of several groups are wider than one
       wider <- max(0, label_size_estimate(room[pt$op == "~"])$width) - label_size_estimate(".00")$width
@@ -1106,7 +1141,7 @@ ob_path_diagram <- S7::new_class(
     }
     # the sizes of the nodes, made once with their makers, so that the layout
     # keeps them from overlapping
-    node_sizes <- path_node_sizes(pt, observed, latent, node_label)
+    node_sizes <- path_node_sizes(pt, observed, latent, composite, node_label)
     # a long chain goes down like stairs, with nodes that fit their names
     stairs <- is.null(direction) && !by_wave && nrow(mods) == 0 && path_is_chain(pt)
     stairs_fit <- stairs && missing(observed)
@@ -1118,7 +1153,7 @@ ob_path_diagram <- S7::new_class(
       )
       if (stairs_fit && wanted$width > 2 * path_observed_half) {
         observed <- redefault(ob_observed, a = wanted$width / 2, b = path_observed_half)
-        node_sizes <- path_node_sizes(pt, observed, latent, node_label)
+        node_sizes <- path_node_sizes(pt, observed, latent, composite, node_label)
       }
       if (is.null(given_sep$layer) && is.null(given_spacing$layer) && is_default_option("layer_sep")) {
         layer_sep <- wanted$sep
@@ -1147,14 +1182,14 @@ ob_path_diagram <- S7::new_class(
     if (any(vapply(growth, waves_of, numeric(1)) > path_growth_waves)) {
       growth <- NULL
     }
-    if (length(growth) > 0 && missing(latent) && setequal(unlist(growth), pt$lhs[pt$op == "=~"])) {
+    if (length(growth) > 0 && missing(latent) && setequal(unlist(growth), pt$lhs[pt$op %in% path_indicator_ops])) {
       # with the area of the waves, if their names fit
       waves <- node_sizes[node_sizes$id %in% pt$rhs[pt$op == "=~"], ]
       radius <- sqrt(max(waves$width * waves$height) / pi)
       names_of <- label_size_estimate(node_label(unlist(growth)))
       if (radius < path_latent_half && all(names_of$width < 1.7 * radius)) {
         latent <- redefault(ob_latent, radius = radius)
-        node_sizes <- path_node_sizes(pt, observed, latent, node_label)
+        node_sizes <- path_node_sizes(pt, observed, latent, composite, node_label)
       }
     }
     growth_step <- NULL
@@ -1201,16 +1236,16 @@ ob_path_diagram <- S7::new_class(
       own_sep <- is.null(given_sep$layer) && is_default_option("layer_sep")
       # (labels take their width from the paths they are on)
       longer <- \(op) {
-        wide <- max(0, label_size_estimate(room[pt$op == op])$width) - label_size_estimate(".00")$width
+        wide <- max(0, label_size_estimate(room[pt$op %in% op])$width) - label_size_estimate(".00")$width
         if (own_sep) max(0, wide) else 0
       }
       # room for intercepts between the indicators
-      crowded <- any(pt$rhs[pt$op == "=~"] %in% roomy)
+      crowded <- any(pt$rhs[pt$op %in% path_indicator_ops] %in% roomy)
       path_columns_layout(
         pt,
         node_sizes,
         node_sep = if (!is.null(node_sep)) node_sep + crowded * (roomy_spacing - node_spacing),
-        layer_sep = if (!is.null(layer_sep)) layer_sep + longer("=~"),
+        layer_sep = if (!is.null(layer_sep)) layer_sep + longer(path_indicator_ops),
         node_spacing = if (crowded) roomy_spacing else node_spacing,
         layer_spacing = layer_spacing,
         column_sep = if (own_sep) path_columns_sep + longer("~") else layer_sep,
@@ -1226,7 +1261,7 @@ ob_path_diagram <- S7::new_class(
       lay_out()
     }
     # room for paths that skip a layer to pass between its variables
-    if (in_layers && !any(pt$op == "=~") && is.null(given_sep$node) &&
+    if (in_layers && !any(pt$op %in% path_indicator_ops) && is.null(given_sep$node) &&
       is.null(given_spacing$node) && is_default_option("node_sep")) {
       regressions <- data.frame(from = pt$rhs, to = pt$lhs)[pt$op == "~", ]
       passed <- path_passed(plain, regressions)
@@ -1272,7 +1307,7 @@ ob_path_diagram <- S7::new_class(
     # relative to it. Where a layer's variables fill the figure's width, the
     # room between their labels depends on the figure, not the spacing, and
     # the largest models need a larger figure or smaller text.
-    is_loading <- pt$op[pt$op %in% c("=~", "~")] == "=~"
+    is_loading <- pt$op[pt$op %in% path_directed_ops] %in% path_indicator_ops
     movable <- isTRUE(align_loadings) && any(is_loading)
     sizes <- path_label_sizes(pt, room, plain)
     loading_position <- 0.5
@@ -1347,12 +1382,16 @@ ob_path_diagram <- S7::new_class(
     }
     obs_nodes <- make_nodes(observed, "observed")
     lat_nodes <- make_nodes(latent, "latent")
+    com_nodes <- make_nodes(composite, "composite")
     # connectors are made from style-free copies of the nodes, so that node
     # styles (e.g., `color = NA` for no border) do not pass to the arrows
     node <- function(v) {
-      path_bare(
-        if (lay$type[match(v, lay$id)] == "latent") lat_nodes[v] else obs_nodes[v]
-      )
+      path_bare(switch(
+        lay$type[match(v, lay$id)],
+        latent = lat_nodes[v],
+        composite = com_nodes[v],
+        obs_nodes[v]
+      ))
     }
 
     # residual variances: on the variable, or on an error node
@@ -1360,10 +1399,10 @@ ob_path_diagram <- S7::new_class(
     is_covariance <- pt$op == "~~" & pt$lhs != pt$rhs
     self <- pt[is_self, , drop = FALSE]
     self_est <- est[is_self]
-    is_edge <- pt$op %in% c("=~", "~")
+    is_edge <- pt$op %in% path_directed_ops
     edges <- pt[is_edge, , drop = FALSE]
-    edge_to <- ifelse(edges$op == "=~", edges$rhs, edges$lhs)
-    endogenous <- self$lhs %in% edge_to
+    # (a composite is not predicted by its indicators, nor are they by it)
+    endogenous <- self$lhs %in% c(edges$rhs[edges$op == "=~"], edges$lhs[edges$op == "~"])
     has_residual <- residuals != "none" & endogenous &
       (!style@outcomes_only | self$lhs %in% pt$lhs[pt$op == "~"])
     has_error <- residuals == "error" & has_residual
@@ -1412,6 +1451,7 @@ ob_path_diagram <- S7::new_class(
       S7::S7_object(),
       observed = obs_nodes,
       latent = lat_nodes,
+      composites = com_nodes,
       errors = err_nodes,
       error_labels = NULL,
       paths = NULL,
@@ -1496,15 +1536,18 @@ ob_path_diagram <- S7::new_class(
     edge_est <- est[is_edge]
     for (i in seq_len(nrow(edges))) {
       pid <- paste(edges$lhs[i], edges$op[i], edges$rhs[i])
-      from <- if (edges$op[i] == "=~") edges$lhs[i] else edges$rhs[i]
-      role <- if (edges$op[i] == "=~") "loading" else "regression"
+      ends <- c(edges$lhs[i], edges$rhs[i])
+      has_parts <- edges$op[i] %in% path_indicator_ops
       recipes[[pid]] <- recipe(
         "path",
-        role,
-        c(from, edge_to[i]),
+        if (has_parts) "loading" else "regression",
+        if (has_parts) ends else rev(ends),
         edge_label(edge_est[i]),
         pid
       )
+      if (edges$op[i] == "<~") {
+        recipes[[pid]]$made <- TRUE
+      }
     }
     # the label of a moderated path is out of the way of the arrow
     for (pid in unique(paste(mods$y, "~", mods$x))) {
@@ -1623,7 +1666,7 @@ ob_path_diagram <- S7::new_class(
     # others slid clear of them, only once
     loadings <- names(Filter(\(r) r$role == "loading", recipes))
     if (align_loadings && length(loadings) > 0) {
-      x@alignments <- list(list(ids = loadings, position = loading_position, value = NULL))
+      x@alignments <- list(list(ids = loadings, position = loading_position, value = NULL, from_construct = TRUE))
       # those of growth factors are evenly spaced nearer the waves
       for (g in growth) {
         ids <- names(Filter(\(r) r$role == "loading" && r$vars[1] %in% g, x@recipes))
@@ -1676,7 +1719,7 @@ S7::method(
   parts$bands <- NULL
   on_paths <- any(vapply(object@recipes, \(r) !is.null(r$rider), logical(1)))
   for (nm in names(parts)) {
-    layers <- if (nm %in% c("observed", "latent")) {
+    layers <- if (nm %in% c("observed", "latent", "composites")) {
       path_node_layers(object, nm)
     } else {
       unname(parts[nm])
@@ -1707,6 +1750,7 @@ S7::method(print, ob_path_diagram) <- function(x, ...) {
   parts <- c(
     observed = count(x@observed),
     latent = count(x@latent),
+    composites = if (length(x@composites) > 0) count(x@composites),
     errors = count(x@errors),
     "error labels" = count(x@error_labels),
     "corner labels" = if (length(x@corner_labels) > 0) count(x@corner_labels),

@@ -12,14 +12,16 @@
 #'
 #' Variables:
 #'
-#' * `indicators_of(x)`: the indicators of latent variables `x`.
-#' * `factors_of(x)`: the latent variables that indicators `x` load on.
+#' * `indicators_of(x)`: the indicators of latent variables or composites `x`.
+#' * `factors_of(x)`: the latent variables that indicators `x` load on, and
+#'   the composites that they make up.
 #' * `predictors_of(x)`: the variables with a regression path to `x`.
 #' * `outcomes_of(x)`: the variables with a regression path from `x`.
 #'
 #' Connectors:
 #'
-#' * `loadings_of(x)`: the loadings of latent variables `x` (their own,
+#' * `loadings_of(x)`: the loadings of latent variables `x`, or the weights
+#'   of composites (their own,
 #'   not those of a higher-order factor onto them) and the loadings onto
 #'   indicators `x`. `paths_to()` chooses the loadings onto a latent
 #'   variable.
@@ -62,7 +64,7 @@
 #'   `" label"` to each. [omit()] removes the labels of connectors and
 #'   error nodes, but not those of variables.
 #'
-#' Instead of names, any selector takes the keywords `"latent"`,
+#' Instead of names, any selector takes the keywords `"latent"`, `"composites"`,
 #' `"observed"`, `"error nodes"`, and `"nodes"` (e.g.,
 #' `errors_of("observed")`, or `labels_of("latent")`). `labels_of()` also
 #' takes the other keywords of [restyle()] for parts (e.g.,
@@ -101,7 +103,7 @@
 #' "not significant" is not itself statistically significant. *The American
 #' Statistician, 60*(4), 328--331. \doi{10.1198/000313006X152649}
 #' @param x names of variables or error nodes in the diagram, the keywords
-#'   `"latent"`, `"observed"`, `"error nodes"`, and `"nodes"` (variables and
+#'   `"latent"`, `"composites"`, `"observed"`, `"error nodes"`, and `"nodes"` (variables and
 #'   error nodes), or `NULL` (the default) for all variables. For
 #'   `labels_of()`, names of variables, keywords, or ids of parts, which it
 #'   needs.
@@ -243,6 +245,7 @@ path_selector_mask <- function(x) {
   # node keywords, as restyle() takes them (keywords win over names)
   node_keywords <- list(
     latent = vars[x@layout$type == "latent"],
+    composites = vars[x@layout$type == "composite"],
     observed = vars[x@layout$type == "observed"],
     "error nodes" = errors,
     nodes = c(vars, errors)
@@ -255,11 +258,11 @@ path_selector_mask <- function(x) {
   recipes <- x@recipes
   role <- vapply(recipes, \(r) r$role, character(1))
   from <- vapply(recipes, \(r) {
-    if (r$role == "error") NA_character_ else r$vars[1]
+    if (r$role == "error") NA_character_ else path_arrow_vars(r)[1]
   }, character(1))
-  to <- vapply(recipes, \(r) r$vars[length(r$vars)], character(1))
+  to <- vapply(recipes, \(r) path_arrow_vars(r)[length(r$vars)], character(1))
   first <- vapply(recipes, \(r) r$vars[1], character(1))
-  ld <- pt[pt$op == "=~", , drop = FALSE]
+  ld <- pt[pt$op %in% path_indicator_ops, , drop = FALSE]
   primary_of <- path_primary_parents(pt, unique(ld$rhs))
   is_primary <- unname(primary_of[ld$rhs]) == ld$lhs
   fail <- function(msg, fn) {
@@ -333,7 +336,7 @@ path_selector_mask <- function(x) {
       # a latent variable's own loadings; for others, the loadings onto them
       own <- x[x %in% ld$lhs]
       onto <- setdiff(x, own)
-      ids <- paste(ld$lhs, "=~", ld$rhs)[keep & (ld$lhs %in% own | ld$rhs %in% onto)]
+      ids <- paste(ld$lhs, ld$op, ld$rhs)[keep & (ld$lhs %in% own | ld$rhs %in% onto)]
       names(recipes)[names(recipes) %in% ids & role == "loading"]
     },
     paths_to = function(x = NULL) {
@@ -402,6 +405,7 @@ path_selector_mask <- function(x) {
         path_connector_keywords(x_diagram),
         list(
           latent = node_ids$latent,
+          composites = node_ids$composites,
           observed = node_ids$observed,
           "error nodes" = node_ids$errors,
           "intercept nodes" = node_ids$intercepts,
@@ -514,16 +518,20 @@ path_connector_keywords <- function(x) {
   roles <- vapply(recipes, \(r) r$role, character(1))
   first_var <- vapply(recipes, \(r) r$vars[1], character(1))
   latent <- x@layout$id[x@layout$type == "latent"]
+  composites <- x@layout$id[x@layout$type == "composite"]
+  is_weight <- vapply(recipes, path_is_weight, logical(1))
   list(
     paths = names(recipes)[roles %in% c("loading", "regression", "moderation", "error")],
-    loadings = names(recipes)[roles == "loading"],
+    loadings = names(recipes)[roles == "loading" & !is_weight],
+    weights = names(recipes)[is_weight],
     regressions = names(recipes)[roles == "regression"],
     moderations = names(recipes)[roles == "moderation"],
     "error paths" = names(recipes)[roles == "error"],
     intercepts = names(recipes)[roles == "intercept"],
     variances = names(recipes)[roles == "variance"],
     "latent variances" = names(recipes)[roles == "variance" & first_var %in% latent],
-    "observed variances" = names(recipes)[roles == "variance" & !(first_var %in% latent)],
+    "composite variances" = names(recipes)[roles == "variance" & first_var %in% composites],
+    "observed variances" = names(recipes)[roles == "variance" & !(first_var %in% c(latent, composites))],
     covariances = names(recipes)[roles == "covariance"],
     "score paths" = names(recipes)[roles == "part"]
   ) |>
@@ -655,12 +663,14 @@ path_restyle_ids <- function(
     lab <- \(ids) paste0(path_label_mark, ids, recycle0 = TRUE)
     node_label_keywords <- list(
       "latent labels" = lab(node_ids$latent),
+      "composite labels" = lab(node_ids$composites),
       "observed labels" = lab(node_ids$observed),
       "node labels" = lab(all_nodes)
     )
     label_keywords <- list(
       "path labels" = lab(keywords$paths),
       "loading labels" = lab(keywords$loadings),
+      "weight labels" = lab(keywords$weights),
       "regression labels" = lab(keywords$regressions),
       "moderation labels" = lab(keywords$moderations),
       "intercept labels" = lab(keywords$intercepts),
@@ -684,6 +694,7 @@ path_restyle_ids <- function(
       label_keywords <- c(node_label_keywords, label_keywords)
       keywords <- c(keywords, list(
         latent = node_ids$latent,
+        composites = node_ids$composites,
         observed = node_ids$observed,
         "error nodes" = node_ids$errors,
         "intercept nodes" = node_ids$intercepts,

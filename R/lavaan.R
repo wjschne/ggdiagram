@@ -91,7 +91,7 @@ get_depth_helper <- function(
 ) {
   # Does it have children?
   children <- model |>
-    dplyr::filter(.data$op == "=~", .data$lhs %in% x) |>
+    dplyr::filter(.data$op %in% path_indicator_ops, .data$lhs %in% x) |>
     dplyr::pull(.data$rhs) |>
     unique()
 

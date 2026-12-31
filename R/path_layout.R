@@ -290,7 +290,7 @@ path_general_factor <- function(pt) {
 #' @param passed the least distance between the nodes of a layer, named by its
 #'   variables (see `path_passed()` and `path_faced()`)
 #' @returns a tibble with one row per variable: `id` (name), `type`
-#'   (`"observed"` or `"latent"`), `rank` (layer, from 1), `order` (place in
+#'   (`"observed"`, `"latent"`, or `"composite"`), `rank` (layer, from 1), `order` (place in
 #'   its layer, from 1), and `x` and `y` (center)
 #' @keywords internal
 #' @noRd
@@ -314,13 +314,13 @@ path_layout <- function(
   call <- rlang::current_env()
   pt <- path_partable(model, call = call)
 
-  latents <- unique(pt$lhs[pt$op == "=~"])
+  latents <- unique(pt$lhs[pt$op %in% path_indicator_ops])
   vars <- path_variables(pt)
-  type <- ifelse(vars %in% latents, "latent", "observed")
+  type <- path_variable_types(pt, vars)
 
   loadings <- data.frame(
-    from = pt$rhs[pt$op == "=~"],
-    to = pt$lhs[pt$op == "=~"]
+    from = pt$rhs[pt$op %in% path_indicator_ops],
+    to = pt$lhs[pt$op %in% path_indicator_ops]
   )
   # the general factor of a bifactor model is placed after the rest, on the
   # other side of the indicators
@@ -748,7 +748,7 @@ path_faced <- function(lay, regressions, pt, size) {
     }
     layer <- lay$id[lay$rank %in% r[[a]]]
     if (path_skipped(lay, a, b) > 0) {
-      if (any(lay$type == "latent") || path_within_layer(lay, a, regressions$from, regressions$to)) {
+      if (any(lay$type %in% path_construct_types) || path_within_layer(lay, a, regressions$from, regressions$to)) {
         next
       }
       # (around the variables between them: `path_cov_goes_around()`)
@@ -781,7 +781,7 @@ path_around_room <- c(first = 0.8, more = 0.5)
 #' @noRd
 path_around_gaps <- function(pt, lay) {
   pairs <- pt[pt$op == "~~" & pt$lhs != pt$rhs, c("lhs", "rhs")]
-  if (any(lay$type == "latent") || nrow(pairs) == 0) {
+  if (any(lay$type %in% path_construct_types) || nrow(pairs) == 0) {
     return(NULL)
   }
   rows <- path_direction(lay) %in% c("up", "down")
@@ -823,7 +823,7 @@ path_between_layers <- function(lay, a, b) {
 #' The parameter table a path diagram is drawn from
 #'
 #' Keeps loadings, regressions, and (co)variances, and stops for what the
-#' first version cannot draw: several groups or levels, and composites.
+#' first version cannot draw: several groups or levels.
 #' @keywords internal
 #' @noRd
 path_partable <- function(model, call = rlang::caller_env()) {
@@ -861,20 +861,14 @@ path_partable <- function(model, call = rlang::caller_env()) {
       call = call
     )
   }
-  if (any(pt$op == "<~")) {
-    cli::cli_abort(
-      "Path diagrams of models with composites ({.code <~}) are not supported yet.",
-      call = call
-    )
-  }
   intercepts <- pt[pt$op == "~1", , drop = FALSE]
-  pt <- pt[pt$op %in% c("=~", "~", "~~"), , drop = FALSE]
+  pt <- pt[pt$op %in% c(path_directed_ops, "~~"), , drop = FALSE]
   # intercepts are kept apart, so that they do not enter the layout
   attr(pt, "intercepts") <- intercepts
   attr(pt, "shared") <- NULL
   if (nrow(pt) == 0) {
     cli::cli_abort(
-      "{.arg model} has no loadings ({.code =~}), regressions ({.code ~}), or covariances ({.code ~~}) to draw.",
+      "{.arg model} has no loadings ({.code =~}), weights ({.code <~}), regressions ({.code ~}), or covariances ({.code ~~}) to draw.",
       call = call
     )
   }
@@ -907,7 +901,7 @@ path_syntax_partable <- function(model, complete = TRUE, call = rlang::caller_en
     )
   }
   pt <- parse_syntax(model)
-  structural <- pt$op %in% c("=~", "~") | (pt$op == "~~" & pt$lhs != pt$rhs)
+  structural <- pt$op %in% path_directed_ops | (pt$op == "~~" & pt$lhs != pt$rhs & (pt$user == 1 | !any(pt$op == "<~")))
   # intercepts written in the syntax (e.g., `y ~ 2*1`) show their values,
   # but do not decide whether the model is standardized
   written <- pt$op == "~1" & pt$user == 1
@@ -925,7 +919,14 @@ path_syntax_partable <- function(model, complete = TRUE, call = rlang::caller_en
   # write are unknown (lavaan's table has 0 for them).
   own_variances <- pt$op == "~~" & pt$lhs == pt$rhs & pt$user == 1 &
     !is.na(pt$ustart)
-  if (any(own_variances)) {
+  # Weights are left out of what simstandard completes: a composite whose
+  # indicators are nowhere else in the model is like any other predictor.
+  weights <- pt[pt$op == "<~", , drop = FALSE]
+  others <- pt[pt$user == 1 & pt$op %in% c("=~", "~", "~~"), , drop = FALSE]
+  of_parts <- pt[pt$op == "~~" & pt$user != 1 & pt$lhs %in% weights$rhs & pt$rhs %in% weights$rhs, , drop = FALSE]
+  of_parts$ustart <- ifelse(of_parts$lhs == of_parts$rhs, 1, NA_real_)
+  apart <- nrow(others) > 0 && !any(weights$rhs %in% c(others$lhs, others$rhs, weights$lhs))
+  if (any(own_variances) || (nrow(weights) > 0 && !apart)) {
     unwritten <- pt$op == "~~" & pt$lhs == pt$rhs & pt$user != 1
     pt$ustart[unwritten] <- NA_real_
     pt$est <- pt$ustart
@@ -964,9 +965,17 @@ path_syntax_partable <- function(model, complete = TRUE, call = rlang::caller_en
     }
   )
   key <- \(d) paste(d$lhs, d$op, d$rhs)
-  labels <- pt$label[match(key(parse_syntax(completed)), key(pt))]
+  before <- key(pt)
+  labels <- pt$label[match(key(parse_syntax(completed)), before)]
   pt <- parse_syntax(completed)
   pt$label <- ifelse(is.na(labels), pt$label, labels)
+  if (nrow(weights) > 0) {
+    # and put back where they were, with the variances and covariances of the
+    # indicators. That of a composite without causes was not in the syntax.
+    pt$user[pt$op == "~~" & pt$lhs == pt$rhs & pt$lhs %in% weights$lhs] <- 0
+    pt <- dplyr::bind_rows(pt, weights, of_parts)
+    pt <- pt[order(match(key(pt), before)), , drop = FALSE]
+  }
   if (nrow(intercepts) > 0) {
     pt <- dplyr::bind_rows(pt, intercepts)
   }
@@ -991,7 +1000,7 @@ path_variables <- function(pt) {
 #' @keywords internal
 #' @noRd
 path_primary_parents <- function(pt, vars) {
-  ld <- pt[pt$op == "=~", , drop = FALSE]
+  ld <- pt[pt$op %in% path_indicator_ops, , drop = FALSE]
   size <- if ("loading_size" %in% names(ld)) {
     # (a model with several groups)
     ld$loading_size
@@ -1080,7 +1089,7 @@ path_label_gaps <- function(pt, lay, sizes, text, em, position) {
   out <- numeric(length(ranks) - 1)
   i <- match(pt$rhs, lay$id)
   j <- match(pt$lhs, lay$id)
-  use <- which(pt$op == "=~" & lay$type[i] == "observed" & lay$rank[j] == lay$rank[i] + 1)
+  use <- which(pt$op %in% path_indicator_ops & lay$type[i] == "observed" & lay$rank[j] == lay$rank[i] + 1)
   # (the default distance is enough in a diagram that does not shrink)
   if (length(use) == 0 || em <= diagram_label_em) {
     return(out)
@@ -1116,7 +1125,7 @@ path_loading_clear <- 1.85
 #' @keywords internal
 #' @noRd
 path_layer_gaps <- function(pt, lay, sizes) {
-  k <- pt$op == "=~"
+  k <- pt$op %in% path_indicator_ops
   f <- pt$lhs[k]
   v <- pt$rhs[k]
   shared <- v %in% v[duplicated(v)]

@@ -45,6 +45,9 @@ path_node_uncached <- function(x, v) {
     return(path_bare(x@intercepts[v]))
   }
   # (a "part" is one of the two of a score, in a two-level model)
+  if (type == "composite") {
+    return(path_bare_of(x@composites, v))
+  }
   path_bare_of(if (type %in% c("latent", "part")) x@latent else x@observed, v)
 }
 
@@ -105,6 +108,13 @@ path_geometry <- function(x, r, reach = NULL, width = NULL, call = rlang::caller
     }
     if (length(x@interval_settings) > 0) {
       args$to <- path_interval_end(x, r, reach = reach) %||% args$to
+    }
+    if (path_is_weight(r)) {
+      # the arrow runs the other way
+      args[c("from", "to")] <- args[c("to", "from")]
+      if (!is.null(args$arc_bend)) {
+        args$arc_bend <- -args$arc_bend
+      }
     }
   } else if (r$role == "moderation") {
     ends <- path_moderation_ends(x, r, reach = reach)
@@ -387,7 +397,7 @@ path_variance_width <- function(x) {
   sides <- vapply(vars, \(v) path_residual_side(x, v), numeric(1))
   typical <- Inf
   smallest <- Inf
-  for (part in c("latent", "observed")) {
+  for (part in c("latent", "composites", "observed")) {
     nodes <- S7::prop(x, part)
     if (is.null(nodes)) {
       next
@@ -399,7 +409,7 @@ path_variance_width <- function(x) {
       # observed variables with no such variances (e.g., with error nodes) still
       # set the size, so that it is the same however residuals are drawn, and
       # those of latent variables leave room for the covariances beside them
-      if (part == "latent") {
+      if (part != "observed") {
         next
       }
       at <- vapply(nodes@id, \(v) as.numeric(x@outward[[v]] %||% NA), numeric(1))
@@ -547,7 +557,7 @@ path_cov_ends <- function(x, r) {
     at <- path_residual_side(x, n)
     !is.null(at) && abs(((at - side + 180) %% 360) - 180) < 45
   }, logical(1))
-  latent <- lay$type[match(c(a, b), lay$id)] == "latent"
+  latent <- lay$type[match(c(a, b), lay$id)] %in% path_construct_types
   skipped <- path_skipped(lay, a, b)
   faces <- !any(latent) && skipped == 0 && path_cov_faces(x, r, a, b, v)
   list(
@@ -1442,7 +1452,7 @@ path_clear_bend <- function(x, f, t, bend, half = attr(path_reaches(x), "half"))
     y = others$y,
     w = half$w[match(others$id, half$id)],
     h = half$h[match(others$id, half$id)],
-    round = others$type %in% c("latent", "part")
+    round = others$type %in% c("latent", "composite", "part")
   )
   boxes <- boxes[!is.na(boxes$w), ]
   # points of the arc, whose bulge is `bend` times half the span
@@ -1519,6 +1529,15 @@ path_bare <- function(o) {
     )
   } else if (S7::S7_inherits(o, ob_circle)) {
     ob_circle(center = center, radius = o@radius, id = o@id)
+  } else if (S7::S7_inherits(o, ob_ngon) && !S7::S7_inherits(o, ob_intercept)) {
+    ob_ngon(
+      center = center,
+      radius = o@radius,
+      n = o@n,
+      angle = o@angle,
+      vertex_radius = o@vertex_radius,
+      id = o@id
+    )
   } else {
     o
   }
@@ -1809,9 +1828,9 @@ path_wrap_names <- function(text, width, em) {
 #' @returns a data frame: `id`, `width`, `height`
 #' @keywords internal
 #' @noRd
-path_node_sizes <- function(pt, observed, latent, node_label) {
+path_node_sizes <- function(pt, observed, latent, composite, node_label) {
   vars <- path_variables(pt)
-  latents <- unique(pt$lhs[pt$op == "=~"])
+  type <- path_variable_types(pt, vars)
   measure <- function(fn, ids) {
     if (length(ids) == 0) {
       return(NULL)
@@ -1837,8 +1856,9 @@ path_node_sizes <- function(pt, observed, latent, node_label) {
     )
   }
   rbind(
-    measure(observed, setdiff(vars, latents)),
-    measure(latent, intersect(vars, latents))
+    measure(observed, vars[type == "observed"]),
+    measure(latent, vars[type == "latent"]),
+    measure(composite, vars[type == "composite"])
   )
 }
 
@@ -1853,10 +1873,11 @@ path_layout_side <- function(lay) {
 #' @keywords internal
 #' @noRd
 path_label_sizes <- function(pt, est, lay) {
-  is_edge <- pt$op %in% c("=~", "~")
+  is_edge <- pt$op %in% path_directed_ops
+  has_parts <- pt$op %in% path_indicator_ops
   d <- data.frame(
-    from = ifelse(pt$op == "=~", pt$lhs, pt$rhs)[is_edge],
-    to = ifelse(pt$op == "=~", pt$rhs, pt$lhs)[is_edge]
+    from = ifelse(has_parts, pt$lhs, pt$rhs)[is_edge],
+    to = ifelse(has_parts, pt$rhs, pt$lhs)[is_edge]
   )
   cbind(d, label_size_estimate(est[is_edge], em = path_em(lay)))
 }
@@ -1930,7 +1951,7 @@ path_cov_goes_around <- function(x, r) {
     return(FALSE)
   }
   layer <- lay[lay$rank %in% lay$rank[lay$id == a], ]
-  if (any(layer$type == "latent")) {
+  if (any(layer$type %in% path_construct_types)) {
     return(FALSE)
   }
   within <- vapply(x@recipes, \(p) p$role == "regression" && all(p$vars %in% layer$id), logical(1))
@@ -2037,7 +2058,7 @@ path_turn_variances <- function(x) {
     layer <- lay[lay$rank == lay$rank[i], ]
     inside <- lay$rank[i] > min(lay$rank) && lay$rank[i] < max(lay$rank) &&
       lay$order[i] > 1 && lay$order[i] < max(layer$order)
-    if (!inside || any(layer$type == "latent") || is.null(x@recipes[[paste(v, "~~", v)]])) {
+    if (!inside || any(layer$type %in% path_construct_types) || is.null(x@recipes[[paste(v, "~~", v)]])) {
       next
     }
     within <- vapply(x@recipes, \(p) p$role == "regression" && all(p$vars %in% layer$id), logical(1))

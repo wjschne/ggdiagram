@@ -12,13 +12,16 @@ align_labels(x, id = "paths", position = 0.5, value = NULL)
 \item{id}{which paths, chosen as in \code{\link[=restyle]{restyle()}}: their \code{id}s, in lavaan
 syntax (e.g., \code{"visual =~ x1"}, \code{"x4 ~ x1"}), as a character vector;
 one or more of the keywords \code{"paths"} (all loadings, regressions, and
-paths from error nodes), \code{"loadings"}, \code{"regressions"}, and \code{"error paths"}; or a <\code{\link[dplyr:dplyr_tidy_select]{tidy-select}}> selection of
+paths from error nodes), \code{"loadings"}, \code{"weights"}, \code{"regressions"}, and
+\code{"error paths"}; or a <\code{\link[dplyr:dplyr_tidy_select]{tidy-select}}> selection of
 the \code{id}s, such as \code{starts_with("visual =~")}. Only paths can be
 chosen.}
 
 \item{position}{where along the paths the labels go, from 0 (the start
 of each path) to 1 (its end). The labels of paths between the same two
-layers line up where this position falls on them, on average. \code{NULL}
+layers line up where this position falls on them, on average. For weights
+beside loadings, whose arrows run the other way, it counts from the
+composite. \code{NULL}
 (with no \code{value}) removes the alignment of the chosen paths, putting
 their labels back where \code{\link[=ob_path_diagram]{ob_path_diagram()}} had them (e.g., before placing a
 label by hand, which a later \code{\link[=restyle]{restyle()}} or \code{\link[=place]{place()}} would otherwise

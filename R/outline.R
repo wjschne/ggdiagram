@@ -243,7 +243,7 @@ outline_edges <- function(o, arg = "...", call = rlang::caller_env()) {
     return(again(o@members))
   }
   if (is(ob_path_diagram)) {
-    return(again(list(o@observed, o@latent, o@errors, o@intercepts)))
+    return(again(list(o@observed, o@latent, o@composites, o@errors, o@intercepts)))
   }
   if (is(ob_graph)) {
     return(again(list(o@nodes)))

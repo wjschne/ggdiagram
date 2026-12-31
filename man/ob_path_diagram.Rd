@@ -16,6 +16,7 @@ ob_path_diagram(
   align_loadings = diagram_option("align_loadings"),
   observed = ob_observed,
   latent = ob_latent,
+  composite = ob_composite,
   error = ob_error,
   intercept = redefault(ob_intercept, fill = diagram_option("fill") \%||\% paper_color(),
     color = diagram_option("ink"), vertex_radius = grid::unit(2, units = "pt")),
@@ -32,6 +33,7 @@ ob_path_diagram(
   waves = FALSE,
   columns = NULL,
   scores = NULL,
+  composite_covariances = FALSE,
   groups = c("separate", "combined"),
   fit_measures = NULL,
   color_by = NULL
@@ -120,7 +122,7 @@ estimated for text at about 11 points in a figure 7 inches wide; in a
 large model, labels can still crowd. Then use a wider figure, a
 smaller \code{font_size} in \code{\link[=ggdiagram]{ggdiagram()}}, or \code{\link[=align_labels]{align_labels()}}.}
 
-\item{observed, latent, error}{functions that make the nodes, called with
+\item{observed, latent, composite, error}{functions that make the nodes, called with
 \code{center}, \code{label}, and \code{id}. Use \code{\link[=redefault]{redefault()}} to style them (e.g.,
 \code{latent = redefault(ob_latent, fill = "gray90")}).}
 
@@ -205,6 +207,10 @@ this suits. See the section Columns.}
 variables between its levels: \code{TRUE}, \code{FALSE}, or \code{NULL} (the default)
 for where there is room for them. See the section Two-level lavaan
 models.}
+
+\item{composite_covariances}{whether the variances and covariances of the
+observed variables that make up composites are drawn: \code{FALSE} (the
+default) or \code{TRUE}. See the section Composites.}
 
 \item{groups}{for a model with several groups, or a list of models:
 \code{"separate"} (the default) for a diagram of each, in facets, or
@@ -298,10 +304,26 @@ larger \code{layer_sep} gives them more room. To put a label somewhere else, use
 Intercepts (\code{~1}) are drawn as triangles labeled \code{1}, each with a path to
 its variable, beside the variable's variance (see \code{intercepts}).
 
-Lavaan models with several levels or composites (\verb{<~}) are not supported
-yet. Thresholds (\code{|}) are not drawn. Defined effects (\verb{:=}), such as
+Thresholds (\code{|}) are not drawn. Defined effects (\verb{:=}), such as
 indirect effects, are in \verb{@effects}, and \code{\link[=show_effects]{show_effects()}} lists them.
 }
+\section{Composites}{
+
+A composite (\code{C <~ x1 + x2 + x3}) is a hexagon. Its indicators make it, so
+the arrows run from them to it, labeled with their weights. Except for that,
+it is laid out like a latent variable. Its ids are like those of lavaan
+(e.g., \code{"C <~ x1"}), and in \code{\link[=restyle]{restyle()}} and \code{\link[=omit]{omit()}}, \code{"composites"} chooses
+the hexagons, \code{"weights"} the arrows, and \code{"weight labels"} their labels.
+
+The variances and covariances of the observed variables that make up a
+composite are not drawn, because the model does not estimate them, and they
+would hide the rest. If readers might take them for 0, say in the figure's
+note that they are left out. \code{composite_covariances = TRUE} draws them, and
+so does writing them in the model syntax. The variance of a composite is drawn
+if it has predictors, as what they do not explain. Otherwise, it follows from
+the indicators.
+}
+
 \section{Columns}{
 
 A small model in which latent variables predict others is laid out in two
@@ -567,7 +589,7 @@ for multilevel models. \emph{Psychological Methods}, \emph{12}(3), 283--297.
 \code{\link[=residual_style]{residual_style()}} for the ways to draw residuals; \code{\link[=restyle]{restyle()}},
 \code{\link[=omit]{omit()}}, \code{\link[=align_labels]{align_labels()}}, \code{\link[=show_variance]{show_variance()}}, \code{\link[=show_effects]{show_effects()}}, \code{\link[=show_intervals]{show_intervals()}},
 \link{place_path_diagram}, \code{\link[=arrange_indicators]{arrange_indicators()}}, and \link{path_selectors} to change a diagram;
-\code{\link[=ob_observed]{ob_observed()}}, \code{\link[=ob_latent]{ob_latent()}}, \code{\link[=ob_error]{ob_error()}}, and \code{\link[=ob_intercept]{ob_intercept()}} for
+\code{\link[=ob_observed]{ob_observed()}}, \code{\link[=ob_latent]{ob_latent()}}, \code{\link[=ob_composite]{ob_composite()}}, \code{\link[=ob_error]{ob_error()}}, and \code{\link[=ob_intercept]{ob_intercept()}} for
 the nodes; and \code{\link[=get_depth]{get_depth()}}
 }
 \section{Additional properties}{
@@ -578,6 +600,9 @@ names as \code{id}, or \code{NULL}}
 
 \item{\code{@latent}}{An \code{\link{ob_circle}} of the latent variables, with their names
 as \code{id}, or \code{NULL}}
+
+\item{\code{@composites}}{An \code{\link{ob_ngon}} of the composites, with their names as \code{id},
+or \code{NULL}}
 
 \item{\code{@errors}}{An \code{\link{ob_circle}} of error nodes, with \code{id}s such as
 \code{"e_x1"}, or \code{NULL}. A short arrow (\code{residuals = "arrow"}) comes from an
@@ -593,7 +618,7 @@ variables as \code{id}, or \code{NULL}}
 \item{\code{@intercepts}}{An \code{\link{ob_intercept}} of the triangles of intercepts, with
 \code{id}s such as \code{"1_x1"}, or \code{NULL}}
 
-\item{\code{@paths}}{Loadings, regressions, and paths from moderators, error
+\item{\code{@paths}}{Loadings, weights, regressions, and paths from moderators, error
 nodes, and intercepts, with \code{id}s in lavaan syntax (e.g., \code{"visual =~ x1"} or
 \code{"x1 ~1"}); an \code{\link{ob_shape_list}} if some are arcs}
 
@@ -626,8 +651,8 @@ otherwise empty}
 the dashed paths are), for the figure's note}
 
 \item{\code{@variables}}{A tibble with each variable's name (\code{id}), \code{type}
-(\code{"observed"} or \code{"latent"}), and \code{role} (\code{"indicator"},
-\code{"factor"}, \code{"outcome"}, \code{"predictor"}, or \code{"other"}). The scores of a
+(\code{"observed"}, \code{"latent"}, or \code{"composite"}), and \code{role} (\code{"indicator"},
+\code{"factor"}, \code{"composite"}, \code{"outcome"}, \code{"predictor"}, or \code{"other"}). The scores of a
 two-level lavaan model have the role \code{"scores"}. A multilevel
 model also has the type and role \code{"intercept"} and the role
 \code{"coefficient"}.}

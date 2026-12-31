@@ -114,7 +114,7 @@ Not has_style:       ob_group, ob_shape_list (a list), ob_path_diagram, ob_graph
 - `ob_shape_list` holds a mixed set of objects and subsets like one object
   (CLASS-5); `ob_group` is a different thing (see [Assemblies](#assemblies)).
 - Presets are not classes: `ob_wedge`, `ob_observed`, `ob_latent`,
-  `ob_error`, and `connect_elbow` are `redefault()` copies of their parents
+  `ob_composite`, `ob_error`, and `connect_elbow` are `redefault()` copies of their parents
   (CLASS-7). They share the parent's S7 class, which is why `zzz.R` takes
   care not to rebind a class under a preset's name.
 
@@ -365,7 +365,7 @@ path_layout()                        rank (layer) and order of each variable, th
    │   path_growth_factors()          (in order of the power of time)
    │   path_growth_step(), path_growth_gaps() (as far apart as the waves, loadings on one line)
    ▼
-nodes from makers                    observed / latent / error  (ob_observed, ob_latent, ob_error)
+nodes from makers                    observed / latent / composite / error  (ob_observed, ob_latent, ob_composite, ob_error)
    │
    ▼
 connector recipes                    each path, variance, covariance kept as a recipe:
@@ -374,7 +374,8 @@ connector recipes                    each path, variance, covariance kept as a r
 path_geometry() fills each recipe from the current nodes → objects
    ▼
 ob_path_diagram                      parts: covariances, variances, paths, errors,
-                                     intercepts, observed, latent, error_labels, corner_labels
+                                     intercepts, observed, latent, composites, error_labels,
+                                     corner_labels
 ```
 
 - The parts are properties. Setting a node part (`dg@observed["x1"]@center <- ...`
@@ -447,6 +448,13 @@ ob_path_diagram                      parts: covariances, variances, paths, error
   as `path_wave_layout()` does. Its layers are the columns, with the indicators
   first and last, and `path_columns_connectors()` keeps the sides of
   covariances and the places of labels in the recipes.
+- Composites (`path_composites.R`) are laid out as latent variables are:
+  `path_indicator_ops` has both `=~` and `<~`, and `path_construct_types` both
+  types of node. The recipe of a weight is a loading with `made = TRUE`, and has
+  the composite first in `vars`, though its arrow ends there
+  (`path_arrow_vars()`): `path_geometry()` turns it around last.
+  `path_composite_rows()` chooses the variances and covariances to leave out.
+  They stay in `@data`.
 - Satellites: multiple groups (`path_groups.R`: the diagram holds a whole
   diagram per group in `@groups`, all built from one parameter table so they
   share a layout, and what is done to the main parts is done in each group),

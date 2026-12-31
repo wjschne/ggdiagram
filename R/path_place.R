@@ -44,14 +44,15 @@
 #' @param sep distance between the edges of `from` and the moved node; one
 #'   for all, or one for each variable moved
 #' @param ... the variables to move (`id`): their names, the keywords
-#'   `"latent"` and `"observed"`, or a
+#'   `"latent"`, `"composites"`, and `"observed"`, or a
 #'   <[`tidy-select`][dplyr::dplyr_tidy_select]> selection of the names of
 #'   variables (e.g., `starts_with("x")`, `c(x1, x2)`). Names given in order
 #'   keep it, which matters when `from`, `where`, or `sep` has one value for
 #'   each; helpers such as `starts_with()` and the keywords follow the order
 #'   of the diagram.
 #' @param with variables to carry along, moved as far as the variable they go
-#'   with: `"indicators"` for the indicators of each latent variable moved,
+#'   with: `"indicators"` for the indicators of each latent variable (or
+#'   composite) moved,
 #'   the names of variables (when one is moved), or a list with the names
 #'   for each variable moved. A variable that is itself moved is not
 #'   carried.
@@ -250,7 +251,7 @@ path_whole_node <- function(x, v) {
 #' @keywords internal
 #' @noRd
 path_type_part <- function(type) {
-  unname(c(latent = "latent", observed = "observed", intercept = "intercepts")[type])
+  unname(c(latent = "latent", composite = "composites", observed = "observed", intercept = "intercepts")[type])
 }
 
 #' Set moved nodes, named by their variables, part by part, so that what is
@@ -301,7 +302,7 @@ path_set_nodes <- function(x, moved) {
 #' @noRd
 path_indicators <- function(x, v) {
   pt <- x@data
-  unique(pt$rhs[pt$op == "=~" & pt$lhs == v])
+  unique(pt$rhs[pt$op %in% path_indicator_ops & pt$lhs == v])
 }
 
 #' Variables chosen by name, by the keywords "latent" and "observed", or by
@@ -324,14 +325,15 @@ path_select_vars <- function(
   lay <- x@layout
   is_graph <- S7::S7_inherits(x, ob_graph)
   latent <- if (!is_graph) lay$id[lay$type == "latent"]
-  keywords <- list(latent = latent)
+  composites <- if (!is_graph) lay$id[lay$type == "composite"]
+  keywords <- list(latent = latent, composites = composites)
   if (is_graph) {
     vars <- lay$id
     what <- "nodes"
     keywords <- list(nodes = vars)
   } else if (latent_only) {
-    vars <- latent
-    what <- "latent variables"
+    vars <- lay$id[lay$type %in% path_construct_types]
+    what <- if (length(composites) > 0) "latent variables and composites" else "latent variables"
   } else {
     vars <- lay$id
     what <- "variables"
@@ -473,7 +475,7 @@ S7::method(nudge, list(ob_path_diagram, ob_point, S7::class_missing)) <- functio
 
 #' Arrange the indicators of latent variables beside them
 #'
-#' Puts the indicators of each latent variable chosen in `id` in a row (or
+#' Puts the indicators of each latent variable or composite chosen in `id` in a row (or
 #' column) on one side of it, centered on it, in the order of the model,
 #' and redraws what is attached to them once. A row above or below reads
 #' left to right, and a column to the left or right reads top to bottom.
@@ -484,12 +486,12 @@ S7::method(nudge, list(ob_path_diagram, ob_point, S7::class_missing)) <- functio
 #' `restyle(dg, "observed", angle = 45)`) before arranging them.
 #' An indicator of several latent variables is placed with the first.
 #' @param x a diagram made by [ob_path_diagram()]
-#' @param id which latent variables: their names, the keyword `"latent"`
-#'   (the default) for all of them, or a
+#' @param id which latent variables or composites: their names, the keywords
+#'   `"latent"` and `"composites"` (both by default), or a
 #'   <[`tidy-select`][dplyr::dplyr_tidy_select]> selection of their names
 #'   (e.g., `starts_with("eta")`). Names given in order (e.g., `c(eta,
 #'   xi)`) keep it, which matters when `where` or `layer_sep` has one value for
-#'   each; helpers such as `starts_with()` and the keyword follow the order
+#'   each; helpers such as `starts_with()` and the keywords follow the order
 #'   of the diagram.
 #' @param where the side the indicators go on: numeric (degrees), an angle,
 #'   or a named direction (e.g., `"below"`, `"right"`); one for all, or one
@@ -516,7 +518,7 @@ S7::method(nudge, list(ob_path_diagram, ob_point, S7::class_missing)) <- functio
 #'   place("eta", from = "xi", where = "right", sep = 4) |>
 #'   arrange_indicators(c("xi", "eta"), where = c("below", "above"))
 #' }
-arrange_indicators <- function(x, id = "latent", where = "below", layer_sep = 2, node_sep = 0.25) {
+arrange_indicators <- function(x, id = c("latent", "composites"), where = "below", layer_sep = 2, node_sep = 0.25) {
   call <- rlang::current_env()
   if (!S7::S7_inherits(x, ob_path_diagram)) {
     cli::cli_abort(
@@ -552,7 +554,7 @@ arrange_indicators <- function(x, id = "latent", where = "below", layer_sep = 2,
   }
   layer_sep <- rep_len(layer_sep, n)
   node_of <- \(v) {
-    S7::prop(x, if (lay$type[lay$id == v] == "latent") "latent" else "observed")[v]
+    S7::prop(x, path_type_part(lay$type[lay$id == v]))[v]
   }
   placed <- character(0)
   moved <- list()
@@ -733,7 +735,7 @@ path_reaches <- function(x, extra = character(0)) {
   ids <- c(x@layout$id, extra)
   out <- stats::setNames(rep(NA_real_, length(ids)), ids)
   half <- list()
-  for (part in c("latent", "observed")) {
+  for (part in c("latent", "composites", "observed")) {
     nodes <- S7::prop(x, part)
     if (is.null(nodes) || length(nodes@id) == 0) {
       next
