@@ -32,6 +32,7 @@ ob_path_diagram(
   align_loadings = diagram_option("align_loadings"),
   observed = ob_observed,
   latent = ob_latent,
+  composite = ob_composite,
   error = ob_error,
   intercept = redefault(ob_intercept, fill = diagram_option("fill") %||% paper_color(),
     color = diagram_option("ink"), vertex_radius = grid::unit(2, units = "pt")),
@@ -48,6 +49,7 @@ ob_path_diagram(
   waves = FALSE,
   columns = NULL,
   scores = NULL,
+  composite_covariances = FALSE,
   groups = c("separate", "combined"),
   fit_measures = NULL,
   color_by = NULL
@@ -168,7 +170,7 @@ ob_path_diagram(
   or
   [`align_labels()`](https://wjschne.github.io/ggdiagram/reference/align_labels.md).
 
-- observed, latent, error:
+- observed, latent, composite, error:
 
   functions that make the nodes, called with `center`, `label`, and
   `id`. Use
@@ -293,6 +295,12 @@ ob_path_diagram(
   between its levels: `TRUE`, `FALSE`, or `NULL` (the default) for where
   there is room for them. See the section Two-level lavaan models.
 
+- composite_covariances:
+
+  whether the variances and covariances of the observed variables that
+  make up composites are drawn: `FALSE` (the default) or `TRUE`. See the
+  section Composites.
+
 - groups:
 
   for a model with several groups, or a list of models: `"separate"`
@@ -386,11 +394,29 @@ labels placed by either stay there.
 Intercepts (`~1`) are drawn as triangles labeled `1`, each with a path
 to its variable, beside the variable's variance (see `intercepts`).
 
-Lavaan models with several levels or composites (`<~`) are not supported
-yet. Thresholds (`|`) are not drawn. Defined effects (`:=`), such as
-indirect effects, are in `@effects`, and
+Thresholds (`|`) are not drawn. Defined effects (`:=`), such as indirect
+effects, are in `@effects`, and
 [`show_effects()`](https://wjschne.github.io/ggdiagram/reference/show_effects.md)
 lists them.
+
+## Composites
+
+A composite (`C <~ x1 + x2 + x3`) is a hexagon. Its indicators make it,
+so the arrows run from them to it, labeled with their weights. Except
+for that, it is laid out like a latent variable. Its ids are like those
+of lavaan (e.g., `"C <~ x1"`), and in
+[`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
+and [`omit()`](https://wjschne.github.io/ggdiagram/reference/omit.md),
+`"composites"` chooses the hexagons, `"weights"` the arrows, and
+`"weight labels"` their labels.
+
+The variances and covariances of the observed variables that make up a
+composite are not drawn, because the model does not estimate them, and
+they would hide the rest. If readers might take them for 0, say in the
+figure's note that they are left out. `composite_covariances = TRUE`
+draws them, and so does writing them in the model syntax. The variance
+of a composite is drawn if it has predictors, as what they do not
+explain. Otherwise, it follows from the indicators.
 
 ## Columns
 
@@ -665,6 +691,7 @@ and
 to change a diagram;
 [`ob_observed()`](https://wjschne.github.io/ggdiagram/reference/sem_nodes.md),
 [`ob_latent()`](https://wjschne.github.io/ggdiagram/reference/sem_nodes.md),
+[`ob_composite()`](https://wjschne.github.io/ggdiagram/reference/sem_nodes.md),
 [`ob_error()`](https://wjschne.github.io/ggdiagram/reference/sem_nodes.md),
 and
 [`ob_intercept()`](https://wjschne.github.io/ggdiagram/reference/ob_intercept.md)
@@ -684,6 +711,12 @@ for the nodes; and
   An
   [`ob_circle`](https://wjschne.github.io/ggdiagram/reference/ob_circle.md)
   of the latent variables, with their names as `id`, or `NULL`
+
+- `@composites`:
+
+  An
+  [`ob_ngon`](https://wjschne.github.io/ggdiagram/reference/ob_ngon.md)
+  of the composites, with their names as `id`, or `NULL`
 
 - `@errors`:
 
@@ -715,9 +748,9 @@ for the nodes; and
 
 - `@paths`:
 
-  Loadings, regressions, and paths from moderators, error nodes, and
-  intercepts, with `id`s in lavaan syntax (e.g., `"visual =~ x1"` or
-  `"x1 ~1"`); an
+  Loadings, weights, regressions, and paths from moderators, error
+  nodes, and intercepts, with `id`s in lavaan syntax (e.g.,
+  `"visual =~ x1"` or `"x1 ~1"`); an
   [`ob_shape_list`](https://wjschne.github.io/ggdiagram/reference/ob_shape_list.md)
   if some are arcs
 
@@ -768,11 +801,12 @@ for the nodes; and
 
 - `@variables`:
 
-  A tibble with each variable's name (`id`), `type` (`"observed"` or
-  `"latent"`), and `role` (`"indicator"`, `"factor"`, `"outcome"`,
-  `"predictor"`, or `"other"`). The scores of a two-level lavaan model
-  have the role `"scores"`. A multilevel model also has the type and
-  role `"intercept"` and the role `"coefficient"`.
+  A tibble with each variable's name (`id`), `type` (`"observed"`,
+  `"latent"`, or `"composite"`), and `role` (`"indicator"`, `"factor"`,
+  `"composite"`, `"outcome"`, `"predictor"`, or `"other"`). The scores
+  of a two-level lavaan model have the role `"scores"`. A multilevel
+  model also has the type and role `"intercept"` and the role
+  `"coefficient"`.
 
 - `@shares`:
 

@@ -111,6 +111,7 @@ use <code><a href="restyle.html">restyle()</a></code>, <code><a href="omit.html"
 <span>  align_loadings <span class="op">=</span> <span class="fu">diagram_option</span><span class="op">(</span><span class="st">"align_loadings"</span><span class="op">)</span>,</span>
 <span>  observed <span class="op">=</span> <span class="va">ob_observed</span>,</span>
 <span>  latent <span class="op">=</span> <span class="va">ob_latent</span>,</span>
+<span>  composite <span class="op">=</span> <span class="va">ob_composite</span>,</span>
 <span>  error <span class="op">=</span> <span class="va">ob_error</span>,</span>
 <span>  intercept <span class="op">=</span> <span class="fu"><a href="redefault.html">redefault</a></span><span class="op">(</span><span class="va">ob_intercept</span>, fill <span class="op">=</span> <span class="fu">diagram_option</span><span class="op">(</span><span class="st">"fill"</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/Control.html" class="external-link">%||%</a></span> <span class="fu">paper_color</span><span class="op">(</span><span class="op">)</span>,</span>
 <span>    color <span class="op">=</span> <span class="fu">diagram_option</span><span class="op">(</span><span class="st">"ink"</span><span class="op">)</span>, vertex_radius <span class="op">=</span> <span class="fu">grid</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/grid/unit.html" class="external-link">unit</a></span><span class="op">(</span><span class="fl">2</span>, units <span class="op">=</span> <span class="st">"pt"</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -127,6 +128,7 @@ use <code><a href="restyle.html">restyle()</a></code>, <code><a href="omit.html"
 <span>  waves <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  columns <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  scores <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  composite_covariances <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  groups <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"separate"</span>, <span class="st">"combined"</span><span class="op">)</span>,</span>
 <span>  fit_measures <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  color_by <span class="op">=</span> <span class="cn">NULL</span></span>
@@ -237,7 +239,7 @@ large model, labels can still crowd. Then use a wider figure, a
 smaller <code>font_size</code> in <code><a href="ggdiagram.html">ggdiagram()</a></code>, or <code><a href="align_labels.html">align_labels()</a></code>.</p></dd>
 
 
-<dt id="arg-observed-latent-error">observed, latent, error<a class="anchor" aria-label="anchor" href="#arg-observed-latent-error"></a></dt>
+<dt id="arg-observed-latent-composite-error">observed, latent, composite, error<a class="anchor" aria-label="anchor" href="#arg-observed-latent-composite-error"></a></dt>
 <dd><p>functions that make the nodes, called with
 <code>center</code>, <code>label</code>, and <code>id</code>. Use <code><a href="redefault.html">redefault()</a></code> to style them (e.g.,
 <code>latent = redefault(ob_latent, fill = "gray90")</code>).</p></dd>
@@ -345,6 +347,12 @@ for where there is room for them. See the section Two-level lavaan
 models.</p></dd>
 
 
+<dt id="arg-composite-covariances">composite_covariances<a class="anchor" aria-label="anchor" href="#arg-composite-covariances"></a></dt>
+<dd><p>whether the variances and covariances of the
+observed variables that make up composites are drawn: <code>FALSE</code> (the
+default) or <code>TRUE</code>. See the section Composites.</p></dd>
+
+
 <dt id="arg-groups">groups<a class="anchor" aria-label="anchor" href="#arg-groups"></a></dt>
 <dd><p>for a model with several groups, or a list of models:
 <code>"separate"</code> (the default) for a diagram of each, in facets, or
@@ -424,9 +432,25 @@ larger <code>layer_sep</code> gives them more room. To put a label somewhere els
 <code><a href="align_labels.html">align_labels()</a></code>; labels placed by either stay there.</p>
 <p>Intercepts (<code>~1</code>) are drawn as triangles labeled <code>1</code>, each with a path to
 its variable, beside the variable's variance (see <code>intercepts</code>).</p>
-<p>Lavaan models with several levels or composites (<code>&lt;~</code>) are not supported
-yet. Thresholds (<code>|</code>) are not drawn. Defined effects (<code>:=</code>), such as
+<p>Thresholds (<code>|</code>) are not drawn. Defined effects (<code>:=</code>), such as
 indirect effects, are in <code>@effects</code>, and <code><a href="show_effects.html">show_effects()</a></code> lists them.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="composites">Composites<a class="anchor" aria-label="anchor" href="#composites"></a></h2>
+
+
+<p>A composite (<code>C &lt;~ x1 + x2 + x3</code>) is a hexagon. Its indicators make it, so
+the arrows run from them to it, labeled with their weights. Except for that,
+it is laid out like a latent variable. Its ids are like those of lavaan
+(e.g., <code>"C &lt;~ x1"</code>), and in <code><a href="restyle.html">restyle()</a></code> and <code><a href="omit.html">omit()</a></code>, <code>"composites"</code> chooses
+the hexagons, <code>"weights"</code> the arrows, and <code>"weight labels"</code> their labels.</p>
+<p>The variances and covariances of the observed variables that make up a
+composite are not drawn, because the model does not estimate them, and they
+would hide the rest. If readers might take them for 0, say in the figure's
+note that they are left out. <code>composite_covariances = TRUE</code> draws them, and
+so does writing them in the model syntax. The variance of a composite is drawn
+if it has predictors, as what they do not explain. Otherwise, it follows from
+the indicators.</p>
     </div>
     <div class="section level2">
     <h2 id="columns">Columns<a class="anchor" aria-label="anchor" href="#columns"></a></h2>
@@ -655,7 +679,7 @@ for multilevel models. <em>Psychological Methods</em>, <em>12</em>(3), 283–297
     <div class="dont-index"><p><code><a href="residual_style.html">residual_style()</a></code> for the ways to draw residuals; <code><a href="restyle.html">restyle()</a></code>,
 <code><a href="omit.html">omit()</a></code>, <code><a href="align_labels.html">align_labels()</a></code>, <code><a href="show_variance.html">show_variance()</a></code>, <code><a href="show_effects.html">show_effects()</a></code>, <code><a href="show_intervals.html">show_intervals()</a></code>,
 <a href="place_path_diagram.html">place_path_diagram</a>, <code><a href="arrange_indicators.html">arrange_indicators()</a></code>, and <a href="path_selectors.html">path_selectors</a> to change a diagram;
-<code><a href="sem_nodes.html">ob_observed()</a></code>, <code><a href="sem_nodes.html">ob_latent()</a></code>, <code><a href="sem_nodes.html">ob_error()</a></code>, and <code><a href="ob_intercept.html">ob_intercept()</a></code> for
+<code><a href="sem_nodes.html">ob_observed()</a></code>, <code><a href="sem_nodes.html">ob_latent()</a></code>, <code><a href="sem_nodes.html">ob_composite()</a></code>, <code><a href="sem_nodes.html">ob_error()</a></code>, and <code><a href="ob_intercept.html">ob_intercept()</a></code> for
 the nodes; and <code><a href="get_depth.html">get_depth()</a></code></p></div>
     </div>
     <div class="section level2">
@@ -670,6 +694,11 @@ names as <code>id</code>, or <code>NULL</code></p></dd>
 <dt><code>@latent</code></dt>
 <dd><p>An <code><a href="ob_circle.html">ob_circle</a></code> of the latent variables, with their names
 as <code>id</code>, or <code>NULL</code></p></dd>
+
+
+<dt><code>@composites</code></dt>
+<dd><p>An <code><a href="ob_ngon.html">ob_ngon</a></code> of the composites, with their names as <code>id</code>,
+or <code>NULL</code></p></dd>
 
 
 <dt><code>@errors</code></dt>
@@ -695,7 +724,7 @@ variables as <code>id</code>, or <code>NULL</code></p></dd>
 
 
 <dt><code>@paths</code></dt>
-<dd><p>Loadings, regressions, and paths from moderators, error
+<dd><p>Loadings, weights, regressions, and paths from moderators, error
 nodes, and intercepts, with <code>id</code>s in lavaan syntax (e.g., <code>"visual =~ x1"</code> or
 <code>"x1 ~1"</code>); an <code><a href="ob_shape_list.html">ob_shape_list</a></code> if some are arcs</p></dd>
 
@@ -748,8 +777,8 @@ the dashed paths are), for the figure's note</p></dd>
 
 <dt><code>@variables</code></dt>
 <dd><p>A tibble with each variable's name (<code>id</code>), <code>type</code>
-(<code>"observed"</code> or <code>"latent"</code>), and <code>role</code> (<code>"indicator"</code>,
-<code>"factor"</code>, <code>"outcome"</code>, <code>"predictor"</code>, or <code>"other"</code>). The scores of a
+(<code>"observed"</code>, <code>"latent"</code>, or <code>"composite"</code>), and <code>role</code> (<code>"indicator"</code>,
+<code>"factor"</code>, <code>"composite"</code>, <code>"outcome"</code>, <code>"predictor"</code>, or <code>"other"</code>). The scores of a
 two-level lavaan model have the role <code>"scores"</code>. A multilevel
 model also has the type and role <code>"intercept"</code> and the role
 <code>"coefficient"</code>.</p></dd>

@@ -25,16 +25,17 @@ Functions for creating shape objects
   : The ob_function class
 - [`ob_circle()`](https://wjschne.github.io/ggdiagram/reference/ob_circle.md)
   : ob_circle class
+- [`ob_observed()`](https://wjschne.github.io/ggdiagram/reference/sem_nodes.md)
+  [`ob_latent()`](https://wjschne.github.io/ggdiagram/reference/sem_nodes.md)
+  [`ob_error()`](https://wjschne.github.io/ggdiagram/reference/sem_nodes.md)
+  [`ob_composite()`](https://wjschne.github.io/ggdiagram/reference/sem_nodes.md)
+  : Structural equation model nodes
 - [`ob_cylinder()`](https://wjschne.github.io/ggdiagram/reference/ob_cylinder.md)
   : The ob_cylinder class
 - [`ob_covariance()`](https://wjschne.github.io/ggdiagram/reference/ob_covariance.md)
   : Covariance object
 - [`ob_ellipse()`](https://wjschne.github.io/ggdiagram/reference/ob_ellipse.md)
   : ob_ellipse class
-- [`ob_observed()`](https://wjschne.github.io/ggdiagram/reference/sem_nodes.md)
-  [`ob_latent()`](https://wjschne.github.io/ggdiagram/reference/sem_nodes.md)
-  [`ob_error()`](https://wjschne.github.io/ggdiagram/reference/sem_nodes.md)
-  : Structural equation model nodes
 - [`ob_intercept()`](https://wjschne.github.io/ggdiagram/reference/ob_intercept.md)
   : ob_intercept
 - [`ob_label()`](https://wjschne.github.io/ggdiagram/reference/ob_label.md)
@@ -195,6 +196,7 @@ Functions for drawing and changing path diagrams of lavaan models
 - [`ob_observed()`](https://wjschne.github.io/ggdiagram/reference/sem_nodes.md)
   [`ob_latent()`](https://wjschne.github.io/ggdiagram/reference/sem_nodes.md)
   [`ob_error()`](https://wjschne.github.io/ggdiagram/reference/sem_nodes.md)
+  [`ob_composite()`](https://wjschne.github.io/ggdiagram/reference/sem_nodes.md)
   : Structural equation model nodes
 - [`ob_intercept()`](https://wjschne.github.io/ggdiagram/reference/ob_intercept.md)
   : ob_intercept

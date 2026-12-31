@@ -16,9 +16,11 @@ with names, ids, and keywords in [`c()`](https://rdrr.io/r/base/c.html)
 
 Variables:
 
-- `indicators_of(x)`: the indicators of latent variables `x`.
+- `indicators_of(x)`: the indicators of latent variables or composites
+  `x`.
 
-- `factors_of(x)`: the latent variables that indicators `x` load on.
+- `factors_of(x)`: the latent variables that indicators `x` load on, and
+  the composites that they make up.
 
 - `predictors_of(x)`: the variables with a regression path to `x`.
 
@@ -26,10 +28,10 @@ Variables:
 
 Connectors:
 
-- `loadings_of(x)`: the loadings of latent variables `x` (their own, not
-  those of a higher-order factor onto them) and the loadings onto
-  indicators `x`. `paths_to()` chooses the loadings onto a latent
-  variable.
+- `loadings_of(x)`: the loadings of latent variables `x`, or the weights
+  of composites (their own, not those of a higher-order factor onto
+  them) and the loadings onto indicators `x`. `paths_to()` chooses the
+  loadings onto a latent variable.
 
 - `paths_to(x)`, `paths_from(x)`: the loadings, regressions, and paths
   from error nodes that point to or start at `x`. The arrows of a
@@ -85,7 +87,7 @@ and [`omit()`](https://wjschne.github.io/ggdiagram/reference/omit.md)):
   variables.
 
 Instead of names, any selector takes the keywords `"latent"`,
-`"observed"`, `"error nodes"`, and `"nodes"` (e.g.,
+`"composites"`, `"observed"`, `"error nodes"`, and `"nodes"` (e.g.,
 `errors_of("observed")`, or `labels_of("latent")`). `labels_of()` also
 takes the other keywords of
 [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
@@ -139,10 +141,10 @@ labels_of(x)
 - x:
 
   names of variables or error nodes in the diagram, the keywords
-  `"latent"`, `"observed"`, `"error nodes"`, and `"nodes"` (variables
-  and error nodes), or `NULL` (the default) for all variables. For
-  `labels_of()`, names of variables, keywords, or ids of parts, which it
-  needs.
+  `"latent"`, `"composites"`, `"observed"`, `"error nodes"`, and
+  `"nodes"` (variables and error nodes), or `NULL` (the default) for all
+  variables. For `labels_of()`, names of variables, keywords, or ids of
+  parts, which it needs.
 
 - primary:
 

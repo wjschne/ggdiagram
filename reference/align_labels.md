@@ -49,7 +49,7 @@ align_labels(x, id = "paths", position = 0.5, value = NULL)
   their `id`s, in lavaan syntax (e.g., `"visual =~ x1"`, `"x4 ~ x1"`),
   as a character vector; one or more of the keywords `"paths"` (all
   loadings, regressions, and paths from error nodes), `"loadings"`,
-  `"regressions"`, and `"error paths"`; or a
+  `"weights"`, `"regressions"`, and `"error paths"`; or a
   \<[`tidy-select`](https://dplyr.tidyverse.org/reference/dplyr_tidy_select.html)\>
   selection of the `id`s, such as `starts_with("visual =~")`. Only paths
   can be chosen.
@@ -58,9 +58,10 @@ align_labels(x, id = "paths", position = 0.5, value = NULL)
 
   where along the paths the labels go, from 0 (the start of each path)
   to 1 (its end). The labels of paths between the same two layers line
-  up where this position falls on them, on average. `NULL` (with no
-  `value`) removes the alignment of the chosen paths, putting their
-  labels back where
+  up where this position falls on them, on average. For weights beside
+  loadings, whose arrows run the other way, it counts from the
+  composite. `NULL` (with no `value`) removes the alignment of the
+  chosen paths, putting their labels back where
   [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
   had them (e.g., before placing a label by hand, which a later
   [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)

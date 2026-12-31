@@ -77,8 +77,8 @@ nudge(object, x, y, ..., id = NULL, with = NULL)
 
 - ...:
 
-  the variables to move (`id`): their names, the keywords `"latent"` and
-  `"observed"`, or a
+  the variables to move (`id`): their names, the keywords `"latent"`,
+  `"composites"`, and `"observed"`, or a
   \<[`tidy-select`](https://dplyr.tidyverse.org/reference/dplyr_tidy_select.html)\>
   selection of the names of variables (e.g., `starts_with("x")`,
   `c(x1, x2)`). Names given in order keep it, which matters when `from`,
@@ -88,9 +88,10 @@ nudge(object, x, y, ..., id = NULL, with = NULL)
 - with:
 
   variables to carry along, moved as far as the variable they go with:
-  `"indicators"` for the indicators of each latent variable moved, the
-  names of variables (when one is moved), or a list with the names for
-  each variable moved. A variable that is itself moved is not carried.
+  `"indicators"` for the indicators of each latent variable (or
+  composite) moved, the names of variables (when one is moved), or a
+  list with the names for each variable moved. A variable that is itself
+  moved is not carried.
 
 - object:
 

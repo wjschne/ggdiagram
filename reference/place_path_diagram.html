@@ -169,7 +169,7 @@ for all, or one for each variable moved</p></dd>
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>the variables to move (<code>id</code>): their names, the keywords
-<code>"latent"</code> and <code>"observed"</code>, or a
+<code>"latent"</code>, <code>"composites"</code>, and <code>"observed"</code>, or a
 &lt;<code><a href="https://dplyr.tidyverse.org/reference/dplyr_tidy_select.html" class="external-link">tidy-select</a></code>&gt; selection of the names of
 variables (e.g., <code>starts_with("x")</code>, <code>c(x1, x2)</code>). Names given in order
 keep it, which matters when <code>from</code>, <code>where</code>, or <code>sep</code> has one value for
@@ -179,7 +179,8 @@ of the diagram.</p></dd>
 
 <dt id="arg-with">with<a class="anchor" aria-label="anchor" href="#arg-with"></a></dt>
 <dd><p>variables to carry along, moved as far as the variable they go
-with: <code>"indicators"</code> for the indicators of each latent variable moved,
+with: <code>"indicators"</code> for the indicators of each latent variable (or
+composite) moved,
 the names of variables (when one is moved), or a list with the names
 for each variable moved. A variable that is itself moved is not
 carried.</p></dd>

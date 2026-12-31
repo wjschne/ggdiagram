@@ -6,14 +6,16 @@ place(), nudge(), and arrange_indicators(). They work only there,
 where the diagram is known, and can be combined with names, ids, and
 keywords in c() (e.g., c(indicators_of(&quot;visual&quot;), &quot;visual&quot;)).
 Variables:
-indicators_of(x): the indicators of latent variables x.
-factors_of(x): the latent variables that indicators x load on.
+indicators_of(x): the indicators of latent variables or composites x.
+factors_of(x): the latent variables that indicators x load on, and
+the composites that they make up.
 predictors_of(x): the variables with a regression path to x.
 outcomes_of(x): the variables with a regression path from x.
 
 
 Connectors:
-loadings_of(x): the loadings of latent variables x (their own,
+loadings_of(x): the loadings of latent variables x, or the weights
+of composites (their own,
 not those of a higher-order factor onto them) and the loadings onto
 indicators x. paths_to() chooses the loadings onto a latent
 variable.
@@ -57,7 +59,7 @@ labels_of(loadings_of(&quot;visual&quot;))). It is the same as adding
 error nodes, but not those of variables.
 
 
-Instead of names, any selector takes the keywords &quot;latent&quot;,
+Instead of names, any selector takes the keywords &quot;latent&quot;, &quot;composites&quot;,
 &quot;observed&quot;, &quot;error nodes&quot;, and &quot;nodes&quot; (e.g.,
 errors_of(&quot;observed&quot;), or labels_of(&quot;latent&quot;)). labels_of() also
 takes the other keywords of restyle() for parts (e.g.,
@@ -77,14 +79,16 @@ place(), nudge(), and arrange_indicators(). They work only there,
 where the diagram is known, and can be combined with names, ids, and
 keywords in c() (e.g., c(indicators_of(&quot;visual&quot;), &quot;visual&quot;)).
 Variables:
-indicators_of(x): the indicators of latent variables x.
-factors_of(x): the latent variables that indicators x load on.
+indicators_of(x): the indicators of latent variables or composites x.
+factors_of(x): the latent variables that indicators x load on, and
+the composites that they make up.
 predictors_of(x): the variables with a regression path to x.
 outcomes_of(x): the variables with a regression path from x.
 
 
 Connectors:
-loadings_of(x): the loadings of latent variables x (their own,
+loadings_of(x): the loadings of latent variables x, or the weights
+of composites (their own,
 not those of a higher-order factor onto them) and the loadings onto
 indicators x. paths_to() chooses the loadings onto a latent
 variable.
@@ -128,7 +132,7 @@ labels_of(loadings_of(&quot;visual&quot;))). It is the same as adding
 error nodes, but not those of variables.
 
 
-Instead of names, any selector takes the keywords &quot;latent&quot;,
+Instead of names, any selector takes the keywords &quot;latent&quot;, &quot;composites&quot;,
 &quot;observed&quot;, &quot;error nodes&quot;, and &quot;nodes&quot; (e.g.,
 errors_of(&quot;observed&quot;), or labels_of(&quot;latent&quot;)). labels_of() also
 takes the other keywords of restyle() for parts (e.g.,
@@ -215,11 +219,13 @@ chooses primary loadings only, and primary = FALSE cross-loadings only."><meta p
 <code><a href="place.html">place()</a></code>, <code><a href="nudge.html">nudge()</a></code>, and <code><a href="arrange_indicators.html">arrange_indicators()</a></code>. They work only there,
 where the diagram is known, and can be combined with names, ids, and
 keywords in <code><a href="https://rdrr.io/r/base/c.html" class="external-link">c()</a></code> (e.g., <code>c(indicators_of("visual"), "visual")</code>).</p>
-<p>Variables:</p><ul><li><p><code>indicators_of(x)</code>: the indicators of latent variables <code>x</code>.</p></li>
-<li><p><code>factors_of(x)</code>: the latent variables that indicators <code>x</code> load on.</p></li>
+<p>Variables:</p><ul><li><p><code>indicators_of(x)</code>: the indicators of latent variables or composites <code>x</code>.</p></li>
+<li><p><code>factors_of(x)</code>: the latent variables that indicators <code>x</code> load on, and
+the composites that they make up.</p></li>
 <li><p><code>predictors_of(x)</code>: the variables with a regression path to <code>x</code>.</p></li>
 <li><p><code>outcomes_of(x)</code>: the variables with a regression path from <code>x</code>.</p></li>
-</ul><p>Connectors:</p><ul><li><p><code>loadings_of(x)</code>: the loadings of latent variables <code>x</code> (their own,
+</ul><p>Connectors:</p><ul><li><p><code>loadings_of(x)</code>: the loadings of latent variables <code>x</code>, or the weights
+of composites (their own,
 not those of a higher-order factor onto them) and the loadings onto
 indicators <code>x</code>. <code>paths_to()</code> chooses the loadings onto a latent
 variable.</p></li>
@@ -252,7 +258,7 @@ nodes <code>x</code>, as other selectors give them (e.g.,
 <code>labels_of(loadings_of("visual"))</code>). It is the same as adding
 <code>" label"</code> to each. <code><a href="omit.html">omit()</a></code> removes the labels of connectors and
 error nodes, but not those of variables.</p></li>
-</ul><p>Instead of names, any selector takes the keywords <code>"latent"</code>,
+</ul><p>Instead of names, any selector takes the keywords <code>"latent"</code>, <code>"composites"</code>,
 <code>"observed"</code>, <code>"error nodes"</code>, and <code>"nodes"</code> (e.g.,
 <code>errors_of("observed")</code>, or <code>labels_of("latent")</code>). <code>labels_of()</code> also
 takes the other keywords of <code><a href="restyle.html">restyle()</a></code> for parts (e.g.,
@@ -303,7 +309,7 @@ chooses primary loadings only, and <code>primary = FALSE</code> cross-loadings o
 
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
 <dd><p>names of variables or error nodes in the diagram, the keywords
-<code>"latent"</code>, <code>"observed"</code>, <code>"error nodes"</code>, and <code>"nodes"</code> (variables and
+<code>"latent"</code>, <code>"composites"</code>, <code>"observed"</code>, <code>"error nodes"</code>, and <code>"nodes"</code> (variables and
 error nodes), or <code>NULL</code> (the default) for all variables. For
 <code>labels_of()</code>, names of variables, keywords, or ids of parts, which it
 needs.</p></dd>

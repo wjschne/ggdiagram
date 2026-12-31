@@ -144,7 +144,8 @@ quietly to <code>position</code> along its path instead.</p>
 <dd><p>which paths, chosen as in <code><a href="restyle.html">restyle()</a></code>: their <code>id</code>s, in lavaan
 syntax (e.g., <code>"visual =~ x1"</code>, <code>"x4 ~ x1"</code>), as a character vector;
 one or more of the keywords <code>"paths"</code> (all loadings, regressions, and
-paths from error nodes), <code>"loadings"</code>, <code>"regressions"</code>, and <code>"error paths"</code>; or a &lt;<code><a href="https://dplyr.tidyverse.org/reference/dplyr_tidy_select.html" class="external-link">tidy-select</a></code>&gt; selection of
+paths from error nodes), <code>"loadings"</code>, <code>"weights"</code>, <code>"regressions"</code>, and
+<code>"error paths"</code>; or a &lt;<code><a href="https://dplyr.tidyverse.org/reference/dplyr_tidy_select.html" class="external-link">tidy-select</a></code>&gt; selection of
 the <code>id</code>s, such as <code>starts_with("visual =~")</code>. Only paths can be
 chosen.</p></dd>
 
@@ -152,7 +153,9 @@ chosen.</p></dd>
 <dt id="arg-position">position<a class="anchor" aria-label="anchor" href="#arg-position"></a></dt>
 <dd><p>where along the paths the labels go, from 0 (the start
 of each path) to 1 (its end). The labels of paths between the same two
-layers line up where this position falls on them, on average. <code>NULL</code>
+layers line up where this position falls on them, on average. For weights
+beside loadings, whose arrows run the other way, it counts from the
+composite. <code>NULL</code>
 (with no <code>value</code>) removes the alignment of the chosen paths, putting
 their labels back where <code><a href="ob_path_diagram.html">ob_path_diagram()</a></code> had them (e.g., before placing a
 label by hand, which a later <code><a href="restyle.html">restyle()</a></code> or <code><a href="place.html">place()</a></code> would otherwise

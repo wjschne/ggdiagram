@@ -199,6 +199,17 @@
 ### New features
 
 - [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
+  draws lavaan models with composites (`C <~ x1 + x2 + x3`), which were
+  an error before. A composite is a hexagon, with an arrow from each of
+  its indicators, labeled with its weight. The variances and covariances
+  of the indicators, which the model does not estimate, are left out;
+  `composite_covariances = TRUE` draws them. New
+  [`ob_composite()`](https://wjschne.github.io/ggdiagram/reference/sem_nodes.md)
+  makes the hexagon, and the argument `composite` changes it. In
+  [`restyle()`](https://wjschne.github.io/ggdiagram/reference/restyle.md)
+  and [`omit()`](https://wjschne.github.io/ggdiagram/reference/omit.md),
+  `"composites"`, `"weights"`, and `"weight labels"` choose the parts.
+- [`ob_path_diagram()`](https://wjschne.github.io/ggdiagram/reference/ob_path_diagram.md)
   has an argument `columns`: `TRUE` lays out larger structural models in
   two columns, too, and `FALSE` puts the latent variables of any model
   in one row.

@@ -1,8 +1,8 @@
 # Structural equation model nodes
 
 Presets for the nodes of a path diagram: observed variables, latent
-variables, and error (or disturbance) terms. Each is a shape with other
-defaults, made with
+variables, composites, and error (or disturbance) terms. Each is a shape
+with other defaults, made with
 [`redefault()`](https://wjschne.github.io/ggdiagram/reference/redefault.md),
 so it takes every argument of its parent and returns an object of the
 parent's class. Any default can be changed (e.g., `ob_observed(a = 1.5)`
@@ -74,6 +74,30 @@ ob_error(
   shade = list(),
   shadow = list(),
   n = numeric(0),
+  style = S7::class_missing,
+  x = numeric(0),
+  y = numeric(0),
+  id = character(0),
+  ...
+)
+
+ob_composite(
+  center = ob_point(0, 0),
+  n = 6,
+  radius = 1.57833022228152,
+  angle = 0,
+  label = character(0),
+  side_length = numeric(0),
+  apothem = numeric(0),
+  vertex_radius = numeric(0),
+  alpha = numeric(0),
+  color = diagram_option("ink"),
+  fill = character(0),
+  linewidth = numeric(0),
+  linetype = numeric(0),
+  pattern = list(),
+  shade = list(),
+  shadow = list(),
   style = S7::class_missing,
   x = numeric(0),
   y = numeric(0),
@@ -212,13 +236,35 @@ ob_error(
 
   Distance between center and edge circle
 
+- side_length:
+
+  Distance of each side (can be used instead of radius to set size of
+  ngon) *Read-only after creation.*
+
+- apothem:
+
+  Distance from center to a side's midpoint (can be used instead of the
+  radius to set size of ngon) *Read-only after creation.*
+
+- vertex_radius:
+
+  A numeric or unit vector of length one, specifying the corner radius.
+  A number is in plot units, as for the radius of a circle (it is scaled
+  to the panel width, so it is exact when the axes have the same scale,
+  as with `coord_equal()`); a
+  [`grid::unit()`](https://rdrr.io/r/grid/unit.html) such as
+  `grid::unit(3, "mm")` is used as given. A radius too large for the
+  shape is reduced to the largest that fits.
+
 ## Value
 
 `ob_observed()` returns an
 [`ob_ellipse`](https://wjschne.github.io/ggdiagram/reference/ob_ellipse.md)
-object, and `ob_latent()` and `ob_error()` return
+object, `ob_latent()` and `ob_error()` return
 [`ob_circle`](https://wjschne.github.io/ggdiagram/reference/ob_circle.md)
-objects
+objects, and `ob_composite()` returns an
+[`ob_ngon`](https://wjschne.github.io/ggdiagram/reference/ob_ngon.md)
+object
 
 ## Details
 
@@ -231,6 +277,12 @@ objects
   with `radius = sqrt(.5 + sqrt(5) / 2) * sqrt(4 / pi)` (about 1.44), so
   that its area is the golden ratio (about 1.62) times that of a 2-by-2
   square, about 1.6 times the area of the default observed node.
+
+- `ob_composite()` is
+  [`ob_ngon()`](https://wjschne.github.io/ggdiagram/reference/ob_ngon.md)
+  with `n = 6`, flat at the top and bottom, and with the same area as
+  `ob_latent()`: a hexagon for a variable that is made from its
+  indicators, instead of causing them.
 
 - `ob_error()` is
   [`ob_circle()`](https://wjschne.github.io/ggdiagram/reference/ob_circle.md)
@@ -267,4 +319,9 @@ ggdiagram(font_size = 16) +
   connect(e, x, resect = 2) +
   ob_variance(f) +
   ob_variance(e, where = "south")
+
+
+# a composite is made from its indicators
+k <- ob_composite(label = "*C*")
+ggdiagram(font_size = 16) + k + x + connect(x, k, resect = 2)
 ```

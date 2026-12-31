@@ -34,18 +34,19 @@ restyle(x, id, ..., group = NULL)
 
   - one or more of these keywords: `"paths"` (all loadings, regressions,
     and paths from error nodes and moderators), `"loadings"`,
+    `"weights"` (the arrows from indicators to composites),
     `"regressions"`, `"moderations"` (the arrows of moderators),
     `"error paths"`, `"score paths"` (the arrows to the scores of a
     two-level lavaan model), `"intercepts"` (the paths from intercept
     triangles), `"variances"`, `"latent variances"`,
-    `"observed variances"`, `"covariances"`, `"significant"`,
-    `"nonsignificant"` (loadings, regressions, and moderations by their
-    p-values at the .05 level; see
+    `"composite variances"`, `"observed variances"`, `"covariances"`,
+    `"significant"`, `"nonsignificant"` (loadings, regressions, and
+    moderations by their p-values at the .05 level; see
     [`nonsignificant_paths()`](https://wjschne.github.io/ggdiagram/reference/path_selectors.md));
-    for variables, `"latent"`, `"observed"`, `"error nodes"`,
-    `"intercept nodes"`, and `"nodes"` (all of them); and for labels,
-    the label keywords below, or the label of one part, its `id`
-    followed by `" label"` (e.g., `"visual =~ x1 label"`,
+    for variables, `"latent"`, `"composites"`, `"observed"`,
+    `"error nodes"`, `"intercept nodes"`, and `"nodes"` (all of them);
+    and for labels, the label keywords below, or the label of one part,
+    its `id` followed by `" label"` (e.g., `"visual =~ x1 label"`,
     `"visual label"`, or `"e_x1 label"` for the residual variance beside
     an error node). Keywords can be mixed with `id`s in a character
     vector. A variable named like a keyword (e.g., `"latent"`) is
@@ -138,12 +139,12 @@ with `restyle()`. When variables and other parts are chosen together,
 every setting must be a property of the variables.
 
 Labels are chosen with label keywords: `"latent labels"`,
-`"observed labels"`, and `"node labels"` for the names of variables;
-`"path labels"`, `"loading labels"`, `"regression labels"`,
-`"intercept labels"`, `"variance labels"`, `"covariance labels"`,
-`"significant labels"`, and `"nonsignificant labels"` for estimates; and
-`"error labels"` for the residual variances beside error nodes. Their
-settings are properties of
+`"composite labels"`, `"observed labels"`, and `"node labels"` for the
+names of variables; `"path labels"`, `"loading labels"`,
+`"weight labels"`, `"regression labels"`, `"intercept labels"`,
+`"variance labels"`, `"covariance labels"`, `"significant labels"`, and
+`"nonsignificant labels"` for estimates; and `"error labels"` for the
+residual variances beside error nodes. Their settings are properties of
 [`ob_label()`](https://wjschne.github.io/ggdiagram/reference/ob_label.md)
 (e.g., `color`, `size`, `fill`, or `fontface`), and are kept when the
 parts are redrawn (e.g., by
