@@ -732,6 +732,7 @@ path_bends <- function(x) {
 path_reaches <- function(x, extra = character(0)) {
   ids <- c(x@layout$id, extra)
   out <- stats::setNames(rep(NA_real_, length(ids)), ids)
+  half <- list()
   for (part in c("latent", "observed")) {
     nodes <- S7::prop(x, part)
     if (is.null(nodes) || length(nodes@id) == 0) {
@@ -740,6 +741,9 @@ path_reaches <- function(x, extra = character(0)) {
     r0 <- (nodes@point_at(degree(0)) - nodes@center)@r
     r90 <- (nodes@point_at(degree(90)) - nodes@center)@r
     out[nodes@id] <- pmax(r0, r90)
+    half[[part]] <- data.frame(id = nodes@id, w = r0, h = r90)
   }
+  # half the width and height of each, for path_clear_bend()
+  attr(out, "half") <- do.call(rbind, unname(half))
   out
 }

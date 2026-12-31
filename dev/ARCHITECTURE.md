@@ -380,6 +380,10 @@ ob_path_diagram                      parts: covariances, variances, paths, error
 - The parts are properties. Setting a node part (`dg@observed["x1"]@center <- ...`
   or `place(dg, ...)`) runs a setter that rebuilds everything attached to the
   nodes that moved, from the recipes (`path_rebuild()`).
+- Within a rebuild, straight paths of the same kind are made by one call to
+  the maker and then taken apart (`path_make_together()`), if the maker is
+  `connect()` itself. Other makers are called once for each path.
+  `test-path-together.R` compares the two ways.
 - After a move, the rebuild waits, so that a chain of moves is rebuilt once
   (`path_deferred()`, in `path_build.R`). The attribute `waiting` is an
   environment with the ids of the connectors and a copy of the diagram as the
@@ -524,6 +528,7 @@ method or a coord finish it once the device is known. When something
   | Environment | Set by | Holds |
   |---|---|---|
   | `path_node_cache`, `path_defer` | `path_build.R` | The bare nodes, and the connectors still to rebuild, while a path diagram is changed or rebuilt |
+  | `label_html_kept`, `label_sizes_kept` | `label_fit.R`, `label_sizes.R` | The HTML and the sizes of the latest labels, which are each measured and drawn (kept after the call) |
   | `path_known` | `path_groups.R` | The diagram parts are chosen from while each group is changed, and the parameter tables whose p-values choose paths by significance, and that say which paths are missing from a model |
   | `path_riding` | `multilevel.R` | Whether nodes are being moved by the package rather than by hand |
   | `the$page_view`, `the$page_view_building` | `page_view()` (`connect.R`) | The last plot asked about and its view (kept after the call) |

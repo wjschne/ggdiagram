@@ -15,6 +15,39 @@ set_or_null <- function(x) {
   if (length(x) == 0 || is.na(x[[1]])) NULL else x[[1]]
 }
 
+# Turning text into HTML is the slowest part of measuring and drawing a label,
+# and each label is both measured and drawn, so the latest texts are kept
+label_html_kept <- new.env(parent = emptyenv())
+
+#' The HTML of a label's text, as gridtext makes it
+#' @param text the text of one label
+#' @keywords internal
+#' @noRd
+label_html <- function(text) {
+  text <- as.character(text)
+  if (is.na(text)) {
+    text <- ""
+  }
+  # (a name cannot be empty)
+  key <- paste0("text ", text)
+  if (is.null(label_html_kept[[key]])) {
+    if (length(label_html_kept) > 1000) {
+      rm(list = ls(label_html_kept), envir = label_html_kept)
+    }
+    label_html_kept[[key]] <- markdown::markdownToHTML(text = text, options = c("use_xhtml", "fragment_only"))
+  }
+  label_html_kept[[key]]
+}
+
+#' A label on one or more lines, not wrapped
+#' @param text the text of one label
+#' @param ... passed to `gridtext::richtext_grob()`
+#' @keywords internal
+#' @noRd
+label_grob <- function(text, ...) {
+  gridtext::richtext_grob(label_html(text), ..., use_markdown = FALSE)
+}
+
 #' One label's grob, wrapped to a width
 #' @param text the label
 #' @param width the width of the text (without padding), a grid unit
@@ -29,7 +62,8 @@ wrapped_label_grob <- function(text, width, padding, margin, is_box = FALSE, ...
     width <- width + padding[2] + padding[4] + margin[2] + margin[4]
   }
   gridtext::textbox_grob(
-    text,
+    label_html(text),
+    use_markdown = FALSE,
     width = width,
     padding = padding,
     margin = margin,

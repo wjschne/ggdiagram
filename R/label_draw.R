@@ -78,7 +78,7 @@ GeomLabelText <- ggplot2::ggproto(
         )
       )
       if (is.null(text_width)) {
-        g <- rlang::inject(gridtext::richtext_grob(
+        g <- rlang::inject(label_grob(
           d$label,
           x = grid::unit(d$x, "native"),
           y = grid::unit(d$y, "native"),
@@ -314,7 +314,7 @@ struck_words <- function(text) {
   n <- length(at[[1]])
   colors <- sprintf("#%06X", seq_len(n))
   regmatches(text, at) <- list(paste0("<span style=\"color:", colors, "\">"))
-  words <- label_words(gridtext::richtext_grob(text)$children[[1]])
+  words <- label_words(label_grob(text)$children[[1]])
   data.frame(
     word = vapply(words, \(w) w$label, ""),
     span = match(vapply(words, \(w) as.character(w$gp$col), ""), colors)

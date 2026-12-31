@@ -1300,20 +1300,21 @@ ob_path_diagram <- S7::new_class(
         path_residual_names(with_error, pt, style@name, call = call)
       }
       names(inside) <- with_error
-      err_nodes <- bind_or_null(purrr::map(self$lhs[has_error], \(v) {
-        text <- inside[[v]]
-        path_put_error(
+      errors_of <- self$lhs[has_error]
+      err_nodes <- path_put_errors(
+        lapply(errors_of, \(v) {
+          text <- inside[[v]]
           if (nzchar(text)) {
             error(id = paste0("e_", v), label = text)
           } else {
             error(id = paste0("e_", v))
-          },
-          from = node(v),
-          where = outward[[v]],
-          sep = error_sep,
-          spacing = error_spacing
-        )
-      }))
+          }
+        }),
+        from = lapply(errors_of, node),
+        where = vapply(outward[errors_of], as.numeric, numeric(1)),
+        sep = error_sep,
+        spacing = error_spacing
+      )
     }
 
     x <- S7::new_object(
@@ -1516,16 +1517,17 @@ ob_path_diagram <- S7::new_class(
         x@error_labels <- path_error_labels(x)
       }
     }
-    x <- path_rebuild(x, names(recipes))
     if (!rlang::is_bool(align_loadings)) {
       cli::cli_abort(
         "{.arg align_loadings} must be {.code TRUE} or {.code FALSE}, not {.obj_type_friendly {align_loadings}}.",
         call = call
       )
     }
-    has_loadings <- any(vapply(recipes, \(r) r$role == "loading", logical(1)))
-    if (align_loadings && has_loadings) {
-      x <- align_labels(x, "loadings", position = loading_position)
+    # known before the connectors are drawn, so that labels are lined up, and
+    # others slid clear of them, only once
+    loadings <- names(Filter(\(r) r$role == "loading", recipes))
+    if (align_loadings && length(loadings) > 0) {
+      x@alignments <- list(list(ids = loadings, position = loading_position, value = NULL))
       # those of growth factors are evenly spaced nearer the waves
       for (g in growth) {
         ids <- names(Filter(\(r) r$role == "loading" && r$vars[1] %in% g, x@recipes))
@@ -1537,11 +1539,9 @@ ob_path_diagram <- S7::new_class(
           list(list(ids = ids, position = loading_position, value = NULL, share = 1 / (length(g) + 1)))
         )
       }
-      if (length(growth) > 0) {
-        x@alignments <- Filter(\(a) length(a$ids) > 0, x@alignments)
-        x <- path_slide_labels(path_realign(x, call = call))
-      }
+      x@alignments <- Filter(\(a) length(a$ids) > 0, x@alignments)
     }
+    x <- path_rebuild(x, names(recipes))
     path_color_by(x, color_by, call = call)
   }
 )

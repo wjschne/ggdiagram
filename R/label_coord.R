@@ -70,7 +70,7 @@ label_boxes_mm <- function(data) {
         )
       )
       g <- if (is.na(width)) {
-        do.call(gridtext::richtext_grob, args)
+        do.call(label_grob, args)
       } else {
         do.call(wrapped_label_grob, c(args, list(width = grid::unit(width, "mm"), is_box = is_box[i])))
       }

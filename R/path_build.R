@@ -972,12 +972,12 @@ path_rebuild <- function(x, ids, call = rlang::caller_env()) {
     old_ids <- vapply(objects, \(o) o@id, character(1))
     # the sizes of the nodes, measured once for all the paths
     reach <- if (part == "paths") path_reaches(x)
-    for (pid in in_part) {
+    noted <- \(pid) {
       r <- x@recipes[[pid]]
       k <- match(pid, old_ids)
-      if (!is.na(k)) {
-        r <- note_by_hand(r, objects[[k]], path_set_text)
-      }
+      if (is.na(k)) r else note_by_hand(r, objects[[k]], path_set_text)
+    }
+    args_of <- \(r) {
       args <- path_geometry(x, r, reach = reach, width = width, call = call)
       # label styles given with restyle(), set before the connector is made,
       # which places its label by them (e.g., `position`), and again after,
@@ -985,7 +985,20 @@ path_rebuild <- function(x, ids, call = rlang::caller_env()) {
       if (length(r$label_settings) > 0 && S7::S7_inherits(args$label, ob_label)) {
         args$label <- set_label_props(args$label, r$label_settings, call)
       }
-      made <- rlang::exec(x@makers[[r$maker]], !!!args)
+      args
+    }
+    ready <- list()
+    if (step == "paths") {
+      # where a path goes does not depend on the other paths drawn
+      recipes <- lapply(stats::setNames(nm = in_part), noted)
+      args <- lapply(recipes, args_of)
+      ready <- path_make_together(args, lapply(recipes, \(r) x@makers[[r$maker]]))
+    }
+    for (pid in in_part) {
+      r <- if (step == "paths") recipes[[pid]] else noted(pid)
+      k <- match(pid, old_ids)
+      made <- ready[[pid]] %||%
+        rlang::exec(x@makers[[r$maker]], !!!(if (step == "paths") args[[pid]] else args_of(r)))
       if (length(r$label_settings) > 0 && S7::S7_inherits(made@label, ob_label)) {
         made@label <- set_label_props(made@label, r$label_settings, call)
       }
@@ -1013,6 +1026,78 @@ path_rebuild <- function(x, ids, call = rlang::caller_env()) {
   path_set_riders(path_slide_labels(path_realign(x, call = call)), ids)
 }
 
+#' Straight paths of the same kind, made by one call to connect(), which takes
+#' much less time than a call for each
+#'
+#' Only those that would be the same if made one at a time: from the function
+#' connect() itself (perhaps with other defaults, as from redefault()), with
+#' the same settings, each a single value.
+#' @param args a named list with the arguments of each path
+#' @param makers the function that makes each path
+#' @returns a named list of the paths made; the others are left out
+#' @keywords internal
+#' @noRd
+path_make_together <- function(args, makers) {
+  ends <- c("from", "to", "label", "id")
+  single <- \(v) is.atomic(v) && is.null(attributes(v)) && length(v) == 1
+  # the properties that are set, which must be the same ones for all
+  is_set <- \(v) if (S7::S7_inherits(v)) list(class(v), lengths(attributes(v)) > 0) else length(v)
+  kind <- vapply(names(args), \(pid) {
+    a <- args[[pid]]
+    settings <- a[setdiff(names(a), ends)]
+    alone <- !path_connects_only(makers[[pid]]) ||
+      !all(c("from", "to", "id") %in% names(a)) ||
+      any(names(settings) %in% c(connect_line_args, "label_sloped", "style")) ||
+      !all(vapply(settings, single, logical(1))) ||
+      !all(vapply(a[c("from", "to")], \(o) S7::S7_inherits(o, shape) && o@length == 1, logical(1))) ||
+      !(length(a$label) == 0 || (S7::S7_inherits(a$label, ob_label) && a$label@length == 1))
+    if (alone) {
+      return(NA_character_)
+    }
+    rlang::hash(list(makers[[pid]], settings, lapply(a[intersect(ends, names(a))], is_set)))
+  }, character(1))
+  out <- list()
+  for (g in unique(kind[!is.na(kind)])) {
+    pids <- names(args)[kind %in% g]
+    if (length(pids) < 3) {
+      next
+    }
+    all_of <- \(nm) {
+      v <- unname(lapply(args[pids], \(a) a[[nm]]))
+      if (S7::S7_inherits(v[[1]])) bind(v) else unlist(v)
+    }
+    a <- args[[pids[1]]]
+    ours <- intersect(ends, names(a))
+    a[ours] <- lapply(ours, all_of)
+    a <- Filter(\(v) length(v) > 0, a)
+    made <- rlang::exec(makers[[pids[1]]], !!!a)
+    if (S7::S7_inherits(made, ob_segment) && made@length == length(pids)) {
+      out[pids] <- lapply(seq_along(pids), \(i) made[i])
+    }
+  }
+  out
+}
+
+# the arguments of connect() with which a connector may not be a segment
+connect_line_args <- c(
+  "arc_bend", "from_offset", "to_offset", "from_position", "to_position", "route", "vertex_radius", "trunk"
+)
+
+#' Whether the maker of paths is connect(), with no default that would give
+#' each of several paths another value
+#' @keywords internal
+#' @noRd
+path_connects_only <- function(maker) {
+  if (!inherits(maker, "S7_generic") || !identical(maker@name, "connect")) {
+    return(FALSE)
+  }
+  given <- as.list(formals(maker))
+  usual <- as.list(formals(connect))
+  changed <- names(given)[!vapply(names(given), \(n) identical(given[[n]], usual[[n]]), logical(1))]
+  !any(changed %in% c(connect_line_args, "label", "label_sloped", "style")) &&
+    all(vapply(given[changed], \(v) is.atomic(v) && length(v) <= 1, logical(1)))
+}
+
 #' Labels for the residual variances of error nodes, just beyond each node:
 #' a variance loop on a node this small is too short for ggarrow to draw
 #' @keywords internal
@@ -1025,6 +1110,22 @@ path_error_labels <- function(x) {
   # labels drawn before keep their style (e.g., from restyle() or `@`),
   # and only their text and place are made again
   old <- x@error_labels
+  if (is.null(old) && length(txt) > 1 && !S7::S7_inherits(x@errors, ob_shape_list)) {
+    # the first time, all at once, and then with the same properties as if made
+    # one at a time
+    ids <- paste0("e_", names(txt))
+    side <- degree(vapply(names(txt), \(v) as.numeric(path_error_where(x, v)), numeric(1), USE.NAMES = FALSE))
+    center <- x@errors[match(ids, x@errors@id)]@point_at(side)
+    if (!anyNA(center@color)) {
+      return(bind(unbind(ob_label(
+        unname(txt),
+        center = center,
+        polar_just = ob_polar(side, r = 1.2),
+        id = ids,
+        fill = if (length(x@levels) > 0) NA else character(0)
+      ))))
+    }
+  }
   bind_or_null(purrr::map2(names(txt), unname(txt), \(v, lb) {
     id <- paste0("e_", v)
     side <- degree(path_error_where(x, v))
@@ -1083,6 +1184,31 @@ path_put_error <- function(e, from, where, sep, spacing = NULL) {
   }
   e@center <- from@center + ob_polar(degree(where), r = spacing)
   e
+}
+
+#' Put each of several error nodes beside its variable, together where the
+#' nodes and the variables are of one kind
+#' @param errors,from lists of single nodes
+#' @returns the error nodes, bound
+#' @keywords internal
+#' @noRd
+path_put_errors <- function(errors, from, where, sep, spacing = NULL) {
+  n <- length(errors)
+  kind <- vapply(seq_len(n), \(i) paste(class(errors[[i]])[1], class(from[[i]])[1]), character(1))
+  # (a function given as `error` may return anything)
+  one <- all(vapply(c(errors, from), \(o) S7::S7_inherits(o, centerpoint) && o@length == 1, logical(1)))
+  if (!one || length(c(sep, spacing)) != 1 + !is.null(spacing)) {
+    kind <- as.character(seq_len(n))
+  }
+  for (k in unique(kind)) {
+    i <- which(kind == k)
+    if (length(i) == 1) {
+      errors[[i]] <- path_put_error(errors[[i]], from[[i]], where[[i]], sep, spacing)
+    } else {
+      errors[i] <- unbind(path_put_error(bind(errors[i]), bind(from[i]), unname(where[i]), sep, spacing))
+    }
+  }
+  bind_or_null(errors)
 }
 
 #' The intercepts to draw: those of variables in the diagram, chosen by
@@ -1290,7 +1416,7 @@ path_cross_bend <- function(x, f, t, reach = NULL, around = FALSE) {
   sagitta <- max((hits$reach - abs(hits$d)) / (4 * hits$pos * (1 - hits$pos)))
   bend <- side * min(2 * sagitta / span, 1)
   # the arc may go through nodes that the straight line misses
-  path_clear_bend(x, f, t, bend) %||% bend
+  path_clear_bend(x, f, t, bend, half = attr(reach, "half")) %||% bend
 }
 
 #' The least bend with which an arc clears every node
@@ -1298,10 +1424,11 @@ path_cross_bend <- function(x, f, t, reach = NULL, around = FALSE) {
 #' For an arc that bends around some nodes and meets others, such as the next
 #' layer's. It may bulge to either side, and goes around the residuals, too.
 #' @param bend the `arc_bend` it would have
+#' @param half the half sizes of the nodes, from path_reaches()
 #' @returns the `arc_bend`, or `NULL` if `bend` is clear or no other is
 #' @keywords internal
 #' @noRd
-path_clear_bend <- function(x, f, t, bend) {
+path_clear_bend <- function(x, f, t, bend, half = attr(path_reaches(x), "half")) {
   lay <- x@layout
   pf <- unlist(lay[lay$id == f, c("x", "y")])
   v <- unlist(lay[lay$id == t, c("x", "y")]) - pf
@@ -1309,7 +1436,6 @@ path_clear_bend <- function(x, f, t, bend) {
   along <- v / span
   right <- c(along[[2]], -along[[1]])
   others <- lay[!(lay$id %in% c(f, t)), ]
-  half <- path_half_sizes(x)
   boxes <- data.frame(
     x = others$x,
     y = others$y,
@@ -1327,22 +1453,26 @@ path_clear_bend <- function(x, f, t, bend) {
     off <- sign(b) * r * (cos(s * abs(a)) - cos(a))
     cbind(pf[[1]] + u * along[[1]] + off * right[[1]], pf[[2]] + u * along[[2]] + off * right[[2]])
   }
+  # no point (a row) is within the margin of a box (a column)
   clear <- function(b, boxes, margin) {
     p <- arc(b)
-    !any(vapply(seq_len(nrow(boxes)), \(i) {
-      dx <- pmax(abs(p[, 1] - boxes$x[i]) - if (boxes$round[i]) 0 else boxes$w[i], 0)
-      dy <- pmax(abs(p[, 2] - boxes$y[i]) - if (boxes$round[i]) 0 else boxes$h[i], 0)
-      min(sqrt(dx^2 + dy^2)) <= margin + if (boxes$round[i]) boxes$w[i] else 0
-    }, logical(1)))
+    each <- \(v) rep(v, each = nrow(p))
+    beyond <- \(at, center, size) {
+      d <- abs(outer(at, center, `-`)) - each(ifelse(boxes$round, 0, size))
+      d[d < 0] <- 0
+      d
+    }
+    off <- sqrt(beyond(p[, 1], boxes$x, boxes$w)^2 + beyond(p[, 2], boxes$y, boxes$h)^2)
+    !any(off <= each(margin + ifelse(boxes$round, boxes$w, 0)))
   }
   if (nrow(boxes) == 0 || clear(bend, boxes, 0)) {
     return(NULL)
   }
-  residuals <- path_residual_boxes(x, others$id, half)
+  boxes <- rbind(boxes, path_residual_boxes(x, others$id, half))
   # the smallest first, and first on the side it is on
   sizes <- seq(0.1, 1.2, by = 0.05)
   for (b in c(rbind(sizes, -sizes)) * sign(bend)) {
-    if (clear(b, rbind(boxes, residuals), path_clear_margin)) {
+    if (clear(b, boxes, path_clear_margin)) {
       return(b)
     }
   }
@@ -1351,22 +1481,6 @@ path_clear_bend <- function(x, f, t, bend) {
 
 # the room between an arc and the nodes it goes around
 path_clear_margin <- 0.4
-
-#' Half the width and height of each variable of a path diagram
-#' @keywords internal
-#' @noRd
-path_half_sizes <- function(x) {
-  do.call(rbind, lapply(list(x@observed, x@latent), \(nodes) {
-    if (is.null(nodes) || length(nodes@id) == 0) {
-      return(NULL)
-    }
-    data.frame(
-      id = nodes@id,
-      w = (nodes@point_at(degree(0)) - nodes@center)@r,
-      h = (nodes@point_at(degree(90)) - nodes@center)@r
-    )
-  }))
-}
 
 #' About where the variances or error nodes of variables are, as circles
 #' @keywords internal

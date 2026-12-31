@@ -186,7 +186,7 @@ label_size_mm <- function(r, side) {
     if (length(ls(label_sizes_kept)) > 1000) {
       rm(list = ls(label_sizes_kept), envir = label_sizes_kept)
     }
-    g <- gridtext::richtext_grob(
+    g <- label_grob(
       label_richtext(r$label),
       padding = r$padding[[1]],
       gp = do.call(grid::gpar, args)

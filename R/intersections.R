@@ -80,16 +80,57 @@ intersection1arc1point <- function(x, y, ...) {
   xy <- intersection(x@circle, y)
 
   if (length(xy) > 0) {
-    th <- c(x@angle_at(xy)) %% 1
-    st <- c(x@start)
-    en <- c(x@end)
-    is_between <- ((st <= th & th <= en) | (en <= th & th <= st)) |
-      ((st <= th + 1 & th + 1 <= en) | (en <= th + 1 & th + 1 <= st)) |
-      ((st <= th - 1 & th - 1 <= en) | (en <= th - 1 & th - 1 <= st))
-    xy[is_between]
+    xy[turns_between(c(x@angle_at(xy)) %% 1, c(x@start), c(x@end))]
   } else {
     ob_point(numeric(0), numeric(0))
   }
+}
+
+#' Whether an angle is between two others
+#' @param th the angle, from 0 to 1 turns
+#' @param st,en where an arc starts and ends, in turns
+#' @keywords internal
+#' @noRd
+turns_between <- function(th, st, en) {
+  ((st <= th & th <= en) | (en <= th & th <= st)) |
+    ((st <= th + 1 & th + 1 <= en) | (en <= th + 1 & th + 1 <= st)) |
+    ((st <= th - 1 & th - 1 <= en) | (en <= th - 1 & th - 1 <= st))
+}
+
+#' Where one arc crosses one circle, found without making points and circles
+#'
+#' The same as `intersection()`, with the same steps in the same order, for
+#' connectors, which ask often.
+#' @param x an `ob_arc`
+#' @param y an `ob_circle`
+#' @returns an `ob_point`, or `NULL` unless they cross at just one point
+#' @keywords internal
+#' @noRd
+cross1arc1circle <- function(x, y) {
+  c0 <- x@center
+  c1 <- y@center
+  dx <- c1@x - c0@x
+  dy <- c1@y - c0@y
+  r0 <- x@radius
+  r1 <- y@radius
+  dd <- sqrt(dx^2 + dy^2)
+  a <- (r0^2 - r1^2 + dd^2) / (2 * dd)
+  # touching, apart, or one inside the other
+  if (!isTRUE(dd > 0) || !isTRUE(r0^2 - a^2 > 0)) {
+    return(NULL)
+  }
+  h <- sqrt(r0^2 - a^2)
+  px <- c0@x + (a / dd) * dx + c(-1, 1) * dy * (h / dd)
+  py <- c0@y + (a / dd) * dy + c(1, -1) * dx * (h / dd)
+  vx <- px - c0@x
+  vy <- py - c0@y
+  tol <- sqrt(.Machine$double.eps) * max(1, r0)
+  th <- c(radian(atan2(vy, vx))) %% 1
+  on_arc <- abs(sqrt(vx^2 + vy^2) - r0) < tol & turns_between(th, c(x@start), c(x@end))
+  if (sum(on_arc) != 1) {
+    return(NULL)
+  }
+  ob_point(px[on_arc], py[on_arc])
 }
 
 #' @keywords internal

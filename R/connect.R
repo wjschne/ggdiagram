@@ -966,6 +966,12 @@ connector_crossing <- function(s, x) {
   if (S7::S7_inherits(x, ob_point)) {
     return(x)
   }
+  if (s@length == 1 && x@length == 1 && S7::S7_inherits(s, ob_arc) && S7::S7_inherits(x, ob_circle)) {
+    p <- cross1arc1circle(s, x)
+    if (!is.null(p)) {
+      return(p)
+    }
+  }
   if (s@length == x@length) {
     purrr::map2(unbind(s), unbind(x), intersection) |> bind()
   } else {
