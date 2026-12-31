@@ -85,6 +85,7 @@ path_way_back <- function(x, r) {
 #' @keywords internal
 #' @noRd
 path_bend <- function(x, r, reach = NULL) {
+  x <- path_level_view(x, r$vars)
   if (isTRUE(r$straight)) {
     return(NULL)
   }

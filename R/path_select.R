@@ -524,7 +524,8 @@ path_connector_keywords <- function(x) {
     variances = names(recipes)[roles == "variance"],
     "latent variances" = names(recipes)[roles == "variance" & first_var %in% latent],
     "observed variances" = names(recipes)[roles == "variance" & !(first_var %in% latent)],
-    covariances = names(recipes)[roles == "covariance"]
+    covariances = names(recipes)[roles == "covariance"],
+    "score paths" = names(recipes)[roles == "part"]
   ) |>
     c(path_across_keywords(x), path_model_keywords(x), path_significance_keywords(x))
 }

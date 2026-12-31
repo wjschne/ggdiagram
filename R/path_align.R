@@ -161,7 +161,9 @@ path_align <- function(x, a, warn = FALSE, call) {
     return(x)
   }
   ids <- vapply(objects, \(o) o@id, character(1))
-  axis <- if (x@direction %in% c("up", "down")) "y" else "x"
+  # (the levels of a two-level model each have a direction)
+  view <- path_level_view(x, unlist(lapply(x@recipes[intersect(a$ids, ids)], \(r) r$vars)))
+  axis <- if (view@direction %in% c("up", "down")) "y" else "x"
   lay <- x@layout
   k <- match(intersect(a$ids, ids), ids)
   k <- k[vapply(
@@ -446,6 +448,7 @@ path_slide_labels <- function(x) {
 #' @keywords internal
 #' @noRd
 path_cov_slides <- function(x, r) {
+  x <- path_level_view(x, r$vars)
   r$role == "covariance" && !isTRUE(r$on_error) &&
     path_between_layers(x@layout, r$vars[1], r$vars[2]) &&
     (path_joins_errors(x, r) || !path_cov_ends(x, r)$beside)

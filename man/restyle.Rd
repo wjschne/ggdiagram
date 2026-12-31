@@ -18,7 +18,8 @@ path from an error node), as a character vector;
 error node, or \code{"1_x1"} for an intercept triangle);
 \item one or more of these keywords: \code{"paths"} (all loadings, regressions,
 and paths from error nodes and moderators), \code{"loadings"},
-\code{"regressions"}, \code{"moderations"} (the arrows of moderators), \code{"error paths"}, \code{"intercepts"} (the paths from intercept triangles),
+\code{"regressions"}, \code{"moderations"} (the arrows of moderators), \code{"error paths"}, \code{"score paths"} (the arrows to the scores of a two-level
+lavaan model), \code{"intercepts"} (the paths from intercept triangles),
 \code{"variances"}, \code{"latent variances"}, \code{"observed variances"},
 \code{"covariances"}, \code{"significant"}, \code{"nonsignificant"} (loadings,
 regressions, and moderations by their p-values at the .05 level; see

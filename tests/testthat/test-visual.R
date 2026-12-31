@@ -732,3 +732,16 @@ test_that("models are compared in one layout", {
   )
   vis("path models", ggdiagram(font_size = 14) + restyle(dg, "differing", color = "firebrick"))
 })
+
+test_that("two-level path diagrams", {
+  skip_if_not_installed("lavaan")
+  dg <- ob_path_diagram("
+    level: 1
+      m ~ .4*x
+      y ~ .5*m + .2*x
+    level: 2
+      m ~ .3*x + .2*w
+      y ~ .6*m + .1*x
+  ")
+  vis("path levels", ggdiagram(font_size = 14) + dg)
+})

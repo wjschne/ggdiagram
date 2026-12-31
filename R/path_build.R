@@ -44,7 +44,8 @@ path_node_uncached <- function(x, v) {
   if (type == "intercept") {
     return(path_bare(x@intercepts[v]))
   }
-  path_bare_of(if (type == "latent") x@latent else x@observed, v)
+  # (a "part" is one of the two of a score, in a two-level model)
+  path_bare_of(if (type %in% c("latent", "part")) x@latent else x@observed, v)
 }
 
 #' path_bare() of the shape with id `v`, made from the shapes' properties
@@ -85,6 +86,10 @@ path_bare_of <- function(o, v) {
 #' @keywords internal
 #' @noRd
 path_geometry <- function(x, r, reach = NULL, width = NULL, call = rlang::caller_env()) {
+  if (r$role != "moderation") {
+    # (a moderator's arrow ends on a path that has just been drawn)
+    x <- path_level_view(x, r$vars)
+  }
   lay <- x@layout
   args <- r$args
   if (r$role %in% c("loading", "regression")) {
@@ -106,6 +111,9 @@ path_geometry <- function(x, r, reach = NULL, width = NULL, call = rlang::caller
     args[names(ends)] <- ends
     # (where on the path it ends, which its maker is given as a point)
     r$settings$to_position <- NULL
+  } else if (r$role == "part") {
+    args$from <- path_node(x, r$vars[1])
+    args$to <- path_node(x, r$vars[2])
   } else if (r$role == "error") {
     args$from <- path_node(x, paste0("e_", r$vars))
     args$to <- path_node(x, r$vars)
@@ -502,6 +510,7 @@ path_anchor_ends <- function(x, r, args, call = rlang::caller_env()) {
 #' @keywords internal
 #' @noRd
 path_cov_ends <- function(x, r) {
+  x <- path_level_view(x, r$vars)
   lay <- x@layout
   a <- r$vars[1]
   b <- r$vars[2]
@@ -513,7 +522,7 @@ path_cov_ends <- function(x, r) {
     # (the curve is on the side of the next layer)
     -path_forward(x@direction)
   } else {
-    c(mean(lay$x), mean(lay$y)) - (pa + pb) / 2
+    (attr(lay, "middle") %||% c(mean(lay$x), mean(lay$y))) - (pa + pb) / 2
   }
   if (-v[[2]] * w[[1]] + v[[1]] * w[[2]] > 0) {
     tmp <- a
@@ -1032,6 +1041,10 @@ path_error_labels <- function(x) {
       kept@polar_just <- polar_just
       return(kept)
     }
+    if (length(x@levels) > 0) {
+      # (on a band)
+      return(ob_label(lb, center = center, polar_just = polar_just, id = id, fill = NA))
+    }
     ob_label(lb, center = center, polar_just = polar_just, id = id)
   }))
 }
@@ -1109,7 +1122,11 @@ path_intercept_side <- function(x, v) {
   if (is.null(side)) {
     return(outward)
   }
-  lay <- x@layout
+  part <- path_part_intercept_side(x, v, side)
+  if (!is.null(part)) {
+    return(part)
+  }
+  lay <- path_level_view(x, v)@layout
   k <- match(v, lay$id)
   away <- c(lay$x[k] - mean(range(lay$x)), lay$y[k] - mean(range(lay$y)))
   sides <- side + c(45, -45)
@@ -1298,7 +1315,7 @@ path_clear_bend <- function(x, f, t, bend) {
     y = others$y,
     w = half$w[match(others$id, half$id)],
     h = half$h[match(others$id, half$id)],
-    round = others$type == "latent"
+    round = others$type %in% c("latent", "part")
   )
   boxes <- boxes[!is.na(boxes$w), ]
   # points of the arc, whose bulge is `bend` times half the span

@@ -30,6 +30,7 @@ ob_path_diagram(
   error_spacing = NULL,
   moderators = TRUE,
   waves = FALSE,
+  scores = NULL,
   groups = c("separate", "combined"),
   fit_measures = NULL,
   color_by = NULL
@@ -192,6 +193,11 @@ names of variables that are moderators wherever they are in a product
 cross-lagged panel model) is laid out by wave, with a column for each wave
 and a row for each variable: \code{FALSE} (the default), \code{TRUE}, or a list with
 the names of the variables in each wave. See the section Panel models.}
+
+\item{scores}{whether a two-level lavaan model has the scores of the
+variables between its levels: \code{TRUE}, \code{FALSE}, or \code{NULL} (the default)
+for where there is room for them. See the section Two-level lavaan
+models.}
 
 \item{groups}{for a model with several groups, or a list of models:
 \code{"separate"} (the default) for a diagram of each, in facets, or
@@ -423,6 +429,44 @@ role. Without a theme, giving \code{color_by} uses the colors of \code{"ocean"},
 \code{\link[=restyle]{restyle()}} changes the others. Multilevel models have only the main fill.
 }
 
+\section{Two-level lavaan models}{
+
+A lavaan model with two levels (\verb{level:} in its syntax) is one diagram,
+with the between level (e.g., schools) above and the within level (e.g.,
+students) below, each on a band with its name. A variable in the model at
+both levels is split into a part for each, as lavaan does: the circles
+\code{y_B} and \code{y_W}, with an arrow from each to the box \code{y}, the scores. A
+latent variable with the same name at both levels is also \code{f_B} and \code{f_W},
+as the two are different variables. For example:
+
+\if{html}{\out{<div class="sourceCode r">}}\preformatted{model <- "
+  level: students
+    read ~ .4*effort
+  level: schools
+    read ~ .5*effort + .3*size
+"
+ggdiagram() + ob_path_diagram(model)
+}\if{html}{\out{</div>}}
+
+In \code{labels}, a name goes with both parts of its variable
+(\code{c(read = "Reading")}), unless a part has one of its own
+(\code{c(read_B = "School<br>Mean")}). The levels are named as they are in the
+syntax, or \code{Within} and \code{Between} if they are numbers there.
+\code{labels = c(within = "Students", between = "Schools")} names them, whatever
+they are in the syntax.
+
+The scores are left out where there is no room for them between the levels
+(two variables with parts at both levels are side by side in a layer), or
+with \code{scores = FALSE}, which makes a smaller diagram. The keyword
+\code{"score paths"} chooses the arrows to the scores in \code{\link[=restyle]{restyle()}} and others.
+The bands follow the parts that are on them. Change how they look with
+\verb{@bands} (e.g., \code{d@bands@fill <- c("gray95", "gray90")}, for the between
+and the within level), or remove them with \code{d@bands <- NULL}.
+
+\code{direction} and \code{waves} cannot be used with these models. Those with
+random slopes (\code{rv()}) or with several groups are not supported yet.
+}
+
 \section{Multilevel models}{
 
 A model fitted with \code{\link[lme4:lmer]{lme4::lmer()}} is drawn in the style of Curran and
@@ -471,15 +515,6 @@ dg@variables
 dg@paths@color <- "gray40"
 dg@latent["visual"]@fill <- "gray90"
 ggdiagram(font_size = 14) + dg
-
-# a cross-lagged panel model, laid out by wave
-ggdiagram(font_size = 14) +
-  ob_path_diagram(
-    "anx1 ~~ .3*dep1
-     anx2 + dep2 ~ .5*anx1 + .2*dep1
-     anx3 + dep3 ~ .5*anx2 + .2*dep2",
-    waves = TRUE
-  )
 
 # a model written as standardized syntax, in which w moderates the path
 # from x to y
@@ -533,7 +568,14 @@ nodes, and intercepts, with \code{id}s in lavaan syntax (e.g., \code{"visual =~ 
 \code{rank}, \code{order}, \code{x}, and \code{y}). Moved variables have no \code{rank} or
 \code{order}.}
 
-\item{\code{@data}}{The lavaan parameter table the diagram was made from}
+\item{\code{@data}}{The lavaan parameter table the diagram was made from. That of a
+two-level model has a column \code{level} (\code{"within"} or \code{"between"})}
+
+\item{\code{@bands}}{The \code{\link{ob_rectangle}}s behind the levels of a two-level lavaan
+model, with \code{id}s \code{"between"} and \code{"within"}; otherwise \code{NULL}}
+
+\item{\code{@levels}}{For a two-level lavaan model, a list with the variables of
+each level; otherwise an empty list}
 
 \item{\code{@groups}}{A list of the diagrams of the groups, by name, for a model
 with several groups, or of the models in a list of models; otherwise an
@@ -547,7 +589,8 @@ the dashed paths are), for the figure's note}
 
 \item{\code{@variables}}{A tibble with each variable's name (\code{id}), \code{type}
 (\code{"observed"} or \code{"latent"}), and \code{role} (\code{"indicator"},
-\code{"factor"}, \code{"outcome"}, \code{"predictor"}, or \code{"other"}). A multilevel
+\code{"factor"}, \code{"outcome"}, \code{"predictor"}, or \code{"other"}). The scores of a
+two-level lavaan model have the role \code{"scores"}. A multilevel
 model also has the type and role \code{"intercept"} and the role
 \code{"coefficient"}.}
 

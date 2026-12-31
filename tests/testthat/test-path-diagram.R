@@ -151,7 +151,7 @@ test_that("ob_path_diagram() makes the parts of a CFA diagram", {
       "observed", "latent", "errors", "error_labels",
       "corner_labels", "effect_labels", "intercepts", "paths",
       "variances",
-      "covariances", "groups", "layout", "data", "variables", "recipes", "makers",
+      "covariances", "bands", "levels", "groups", "layout", "data", "variables", "recipes", "makers",
       "outward", "direction", "error_text", "error_sep", "error_spacing",
       "error_where", "alignments", "shares", "share_fill", "corner_text",
       "residual_covariances", "effects", "effect_settings",

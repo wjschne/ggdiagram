@@ -432,6 +432,47 @@ ggdiagram(font_family = my_font, font_size = 14) +
   nudge(1, 0, id = "size")
 ```
 
+## Two-level models
+
+A lavaan model with two levels (`level:` in its syntax) is one diagram, with a band for each level. This one has a factor for the clusters (`fb`) and one for the members of a cluster (`fw`):
+
+```{r}
+#| label: fig-levels
+#| fig-cap: A factor model with two levels
+#| fig-alt: Observed scores y1, y2, and y3 are in boxes in the middle. Above them, on a pale orange band named Between, is a circle for the between part of each. The three are indicators of the factor fb, which w1 and w2 predict. Below, on a pale green band named Within, is a circle for the within part of each. These are indicators of the factor fw, which x1 and x2 predict.
+#| fig-width: 5
+#| fig-height: 10
+fit_levels <- sem(
+  "level: within
+     fw =~ y1 + y2 + y3
+     fw ~ x1 + x2
+   level: between
+     fb =~ y1 + y2 + y3
+     fb ~ w1 + w2",
+  data = Demo.twolevel,
+  cluster = "cluster"
+)
+
+ggdiagram(font_family = my_font, font_size = 14) +
+  ob_path_diagram(fit_levels, layer_sep = 3)
+```
+
+The scores of `y1` have a part that differs between clusters (`y1_B`) and a part that differs within them (`y1_W`). To leave the scores out, which makes the diagram smaller, use `scores = FALSE`. The parts, the bands, and the names of the levels can be changed:
+
+```{r}
+#| label: levels-changed
+#| eval: false
+dg <- ob_path_diagram(
+  fit_levels,
+  labels = c(within = "Students", between = "Schools")
+) |>
+  restyle("score paths", color = "steelblue") |>
+  restyle("y1_B", fill = "white")
+dg@bands@fill <- c("gray95", "gray90")
+```
+
+Multilevel models fitted with `lmer()` have a style of their own (see [Multilevel models](#multilevel-models)).
+
 ## Models with several groups
 
 A model fitted to several groups has a diagram for each group, all with the same layout. Here the loadings are held equal across two schools (metric invariance), and the keyword `"free"` colors everything that can differ between them:

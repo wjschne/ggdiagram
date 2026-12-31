@@ -256,7 +256,11 @@ path_drawn_extent <- function(x, em) {
     low <- l@center@y - l@vjust * size$height
     list(x = c(left, left + size$width), y = c(low, low + size$height))
   })
-  all <- c(edges, boxes)
+  # (and the bands behind the levels of a two-level model)
+  bands <- lapply(part_objects(x@bands), \(b) {
+    list(x = b@center@x + c(-1, 1) * b@width / 2, y = b@center@y + c(-1, 1) * b@height / 2)
+  })
+  all <- c(edges, boxes, bands)
   list(
     x = range(unlist(lapply(all, \(e) e$x)), finite = TRUE),
     y = range(unlist(lapply(all, \(e) e$y)), finite = TRUE)

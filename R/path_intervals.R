@@ -187,7 +187,7 @@ path_std_intervals <- function(pt, model) {
   if (!all(c("ci.lower", "ci.upper") %in% names(s))) {
     return(pt)
   }
-  by <- intersect(c("lhs", "op", "rhs", "group"), intersect(names(s), names(pt)))
+  by <- intersect(c("lhs", "op", "rhs", "group", "level"), intersect(names(s), names(pt)))
   key <- \(d) do.call(paste, unname(as.list(d[by])))
   k <- match(key(pt), key(s))
   pt$std.lower <- as.numeric(s$ci.lower)[k]

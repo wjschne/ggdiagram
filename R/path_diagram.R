@@ -7,6 +7,7 @@
 
 # The parts of a diagram, in the order they are drawn
 path_diagram_part_names <- c(
+  "bands",
   "covariances",
   "variances",
   "paths",
@@ -114,8 +115,13 @@ path_variable_roles <- function(x) {
     )
   )
   # in a multilevel model
-  role[lay$type == "latent" & role != "factor"] <- "coefficient"
+  if (length(x@levels) == 0) {
+    role[lay$type == "latent" & role != "factor"] <- "coefficient"
+  }
   role[lay$type == "intercept"] <- "intercept"
+  # in a two-level lavaan model
+  scores <- unlist(lapply(x@recipes, \(r) if (r$role == "part") r$vars[2]))
+  role[lay$id %in% scores] <- "scores"
   tibble::tibble(id = lay$id, type = lay$type, role = role)
 }
 
@@ -326,6 +332,43 @@ path_variable_roles <- function(x) {
 #' (e.g., `latent = redefault(ob_latent, fill = "gold")`) are kept, and
 #' [restyle()] changes the others. Multilevel models have only the main fill.
 #'
+#' @section Two-level lavaan models:
+#' A lavaan model with two levels (`level:` in its syntax) is one diagram,
+#' with the between level (e.g., schools) above and the within level (e.g.,
+#' students) below, each on a band with its name. A variable in the model at
+#' both levels is split into a part for each, as lavaan does: the circles
+#' `y_B` and `y_W`, with an arrow from each to the box `y`, the scores. A
+#' latent variable with the same name at both levels is also `f_B` and `f_W`,
+#' as the two are different variables. For example:
+#'
+#' ```r
+#' model <- "
+#'   level: students
+#'     read ~ .4*effort
+#'   level: schools
+#'     read ~ .5*effort + .3*size
+#' "
+#' ggdiagram() + ob_path_diagram(model)
+#' ```
+#'
+#' In `labels`, a name goes with both parts of its variable
+#' (`c(read = "Reading")`), unless a part has one of its own
+#' (`c(read_B = "School<br>Mean")`). The levels are named as they are in the
+#' syntax, or `Within` and `Between` if they are numbers there.
+#' `labels = c(within = "Students", between = "Schools")` names them, whatever
+#' they are in the syntax.
+#'
+#' The scores are left out where there is no room for them between the levels
+#' (two variables with parts at both levels are side by side in a layer), or
+#' with `scores = FALSE`, which makes a smaller diagram. The keyword
+#' `"score paths"` chooses the arrows to the scores in [restyle()] and others.
+#' The bands follow the parts that are on them. Change how they look with
+#' `@bands` (e.g., `d@bands@fill <- c("gray95", "gray90")`, for the between
+#' and the within level), or remove them with `d@bands <- NULL`.
+#'
+#' `direction` and `waves` cannot be used with these models. Those with
+#' random slopes (`rv()`) or with several groups are not supported yet.
+#'
 #' @section Multilevel models:
 #' A model fitted with [lme4::lmer()] is drawn in the style of Curran and
 #' Bauer (2007). The level-1 predictors are on the left, the outcome is on
@@ -504,6 +547,10 @@ path_variable_roles <- function(x) {
 #'   cross-lagged panel model) is laid out by wave, with a column for each wave
 #'   and a row for each variable: `FALSE` (the default), `TRUE`, or a list with
 #'   the names of the variables in each wave. See the section Panel models.
+#' @param scores whether a two-level lavaan model has the scores of the
+#'   variables between its levels: `TRUE`, `FALSE`, or `NULL` (the default)
+#'   for where there is room for them. See the section Two-level lavaan
+#'   models.
 #' @param groups for a model with several groups, or a list of models:
 #'   `"separate"` (the default) for a diagram of each, in facets, or
 #'   `"combined"` for one diagram with the estimates of all of them. See the
@@ -540,7 +587,12 @@ path_variable_roles <- function(x) {
 #' @prop layout A tibble with the position of each variable (`id`, `type`,
 #'   `rank`, `order`, `x`, and `y`). Moved variables have no `rank` or
 #'   `order`.
-#' @prop data The lavaan parameter table the diagram was made from
+#' @prop data The lavaan parameter table the diagram was made from. That of a
+#'   two-level model has a column `level` (`"within"` or `"between"`)
+#' @prop bands The [`ob_rectangle`]s behind the levels of a two-level lavaan
+#'   model, with `id`s `"between"` and `"within"`; otherwise `NULL`
+#' @prop levels For a two-level lavaan model, a list with the variables of
+#'   each level; otherwise an empty list
 #' @prop groups A list of the diagrams of the groups, by name, for a model
 #'   with several groups, or of the models in a list of models; otherwise an
 #'   empty list
@@ -550,7 +602,8 @@ path_variable_roles <- function(x) {
 #'   the dashed paths are), for the figure's note
 #' @prop variables A tibble with each variable's name (`id`), `type`
 #'   (`"observed"` or `"latent"`), and `role` (`"indicator"`,
-#'   `"factor"`, `"outcome"`, `"predictor"`, or `"other"`). A multilevel
+#'   `"factor"`, `"outcome"`, `"predictor"`, or `"other"`). The scores of a
+#'   two-level lavaan model have the role `"scores"`. A multilevel
 #'   model also has the type and role `"intercept"` and the role
 #'   `"coefficient"`.
 #' @prop shares The shares of each variable's variance, set by
@@ -587,15 +640,6 @@ path_variable_roles <- function(x) {
 #' dg@paths@color <- "gray40"
 #' dg@latent["visual"]@fill <- "gray90"
 #' ggdiagram(font_size = 14) + dg
-#'
-#' # a cross-lagged panel model, laid out by wave
-#' ggdiagram(font_size = 14) +
-#'   ob_path_diagram(
-#'     "anx1 ~~ .3*dep1
-#'      anx2 + dep2 ~ .5*anx1 + .2*dep1
-#'      anx3 + dep3 ~ .5*anx2 + .2*dep2",
-#'     waves = TRUE
-#'   )
 #'
 #' # a model written as standardized syntax, in which w moderates the path
 #' # from x to y
@@ -639,6 +683,12 @@ ob_path_diagram <- S7::new_class(
       getter = path_part_getter("covariances"),
       setter = path_part_setter("covariances")
     ),
+    bands = S7::new_property(
+      S7::class_any,
+      getter = function(self) path_level_bands(self, self@bands),
+      setter = path_part_setter("bands")
+    ),
+    levels = S7::class_list,
     groups = S7::class_list,
     layout = S7::class_data.frame,
     data = S7::class_data.frame,
@@ -703,6 +753,7 @@ ob_path_diagram <- S7::new_class(
     error_spacing = NULL,
     moderators = TRUE,
     waves = FALSE,
+    scores = NULL,
     groups = c("separate", "combined"),
     fit_measures = NULL,
     color_by = NULL
@@ -733,10 +784,19 @@ ob_path_diagram <- S7::new_class(
         }
         path_group_tables(model, call = call)
       }
+      levels <- if (is.null(tables) && !inherits(model, "merMod")) path_level_tables(model, call = call)
       if (!is.null(tables)) {
-        given <- setdiff(names(formals()), c("model", "groups", "fit_measures"))
+        given <- setdiff(names(formals()), c("model", "groups", "fit_measures", "scores"))
         is_given <- vapply(given, \(a) !eval(call("missing", as.name(a)), call), logical(1))
         return(path_grouped_diagram(tables, mget(given[is_given], call), groups))
+      }
+      if (!is.null(levels)) {
+        given <- setdiff(names(formals()), c("model", "groups", "fit_measures", "scores"))
+        is_given <- vapply(given, \(a) !eval(call("missing", as.name(a)), call), logical(1))
+        return(path_level_diagram(levels, mget(given[is_given], call), scores, call = call))
+      }
+      if (!is.null(scores)) {
+        cli::cli_abort("{.arg scores} is only for two-level lavaan models.", call = call)
       }
     }
     is_multilevel <- inherits(model, "merMod")
@@ -879,7 +939,9 @@ ob_path_diagram <- S7::new_class(
         intervals = data.frame(),
         interval_note = character(0),
         interval_settings = list(),
-        models = character(0)
+        models = character(0),
+        bands = NULL,
+        levels = list()
       )
       return(multilevel_connect(x))
     }
@@ -1289,7 +1351,9 @@ ob_path_diagram <- S7::new_class(
       intervals = data.frame(),
       interval_note = character(0),
       interval_settings = list(),
-      models = character(0)
+      models = character(0),
+      bands = NULL,
+      levels = list()
     )
     x@error_labels <- path_error_labels(x)
 
@@ -1489,6 +1553,9 @@ S7::method(
     return(path_add_groups(object, plot))
   }
   object <- path_place_effects(object)
+  if (!is.null(object@bands)) {
+    plot <- plot + mark_band(with_geom_defaults(plot, as.geom(object@bands)))
+  }
   if (length(object@interval_settings) > 0) {
     drawn <- path_draw_intervals(object, page_color(ggplot2::complete_theme(plot@theme)))
     object <- drawn$diagram
@@ -1497,6 +1564,7 @@ S7::method(
     }
   }
   parts <- path_diagram_parts(object)
+  parts$bands <- NULL
   on_paths <- any(vapply(object@recipes, \(r) !is.null(r$rider), logical(1)))
   for (nm in names(parts)) {
     layers <- if (nm %in% c("observed", "latent")) {
