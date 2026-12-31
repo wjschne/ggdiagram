@@ -71,3 +71,16 @@ test_that("only an index that picks one shape is taken the fast way", {
   expect_equal(p[2:3]@length, 2)
   expect_equal(p[0]@length, 0)
 })
+
+test_that("the first point of a session gives no style to later ones", {
+  kept <- .ggd_cache$template_ob_point
+  withr::defer(assign("template_ob_point", kept, envir = .ggd_cache))
+  rm("template_ob_point", envir = .ggd_cache)
+  ob_point(0:2, 0, color = c("red", "blue", "gold"), size = 3, id = c("a", "b", "c"))
+  # (makes the template)
+  ob_point(1, 1)
+  x <- ob_ellipse(ob_point(1:2, 0), a = 1:2)
+  expect_equal(x[2]@center@size, numeric(0))
+  expect_equal(x[2]@center@id, character(0))
+  expect_equal(x[2]@center@x, 2)
+})

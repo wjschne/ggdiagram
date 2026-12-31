@@ -279,7 +279,12 @@ ob_point <- S7::new_class(
       stroke = d[["stroke"]] %||% stroke,
       id = d[["id"]] %||% id
     )
-    fast_set_template(ob_point, o)
+    # (slice_one_point() sets only some of the properties of a copy, so a point
+    # with a style cannot be the template)
+    if (length(non_empty_list) == 0) {
+      fast_set_template(ob_point, o)
+    }
+    o
   }
 )
 
