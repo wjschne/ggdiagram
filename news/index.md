@@ -1080,8 +1080,9 @@
   which do so for each shape, are about 7 to 10 times faster for
   segments, arcs, circles, ellipses, rectangles, labels, and points.
   Adding points is faster, too. Much of the package depends on these:
-  making a path diagram with 4 latent variables and 12 indicators takes
-  about 40% less time, and drawing it about 25% less
+  with these and other savings, making a path diagram with 4 latent
+  variables and 12 indicators takes about 60% less time, and drawing it
+  about 30% less
   ([\#12](https://github.com/wjschne/ggdiagram/issues/12)). The results
   are the same.
 - Labeled curved connectors, and
@@ -1140,6 +1141,9 @@
 ### Dependency changes
 
 - patchwork is suggested, for tests of combined diagrams.
+- ggdiagram now imports markdown, which it calls once for each label’s
+  text instead of every time the label is measured or drawn. gridtext
+  already required it, so nothing new is installed.
 - ggdiagram now imports polyclip, which draws the rounded corners.
   ggforce already required it, so nothing new is installed.
 - lme4 is now suggested. It is needed only to draw multilevel models.
