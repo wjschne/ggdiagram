@@ -440,8 +440,8 @@ A lavaan model with two levels (`level:` in its syntax) is one diagram, with a b
 #| label: fig-levels
 #| fig-cap: A factor model with two levels
 #| fig-alt: Observed scores y1, y2, and y3 are in boxes in the middle. Above them, on a pale orange band named Between, is a circle for the between part of each. The three are indicators of the factor fb, which w1 and w2 predict. Below, on a pale green band named Within, is a circle for the within part of each. These are indicators of the factor fw, which x1 and x2 predict.
-#| fig-width: 5
-#| fig-height: 10
+#| fig-width: 7
+#| fig-height: 14
 fit_levels <- sem(
   "level: within
      fw =~ y1 + y2 + y3
@@ -507,9 +507,14 @@ With `groups = "combined"`, one diagram has the estimates of both schools, in th
 #| fig-cap: The estimates of two schools in one diagram
 #| fig-alt: Two correlated factors with three indicators apiece. Each loading has one number. The variances and the covariance have two, divided by a slash.
 #| fig-height: 5
+#| fig-width: 10
 ggdiagram(font_family = my_font, font_size = 13) +
-  (ob_path_diagram(fit_schools, estimates = "est", groups = "combined") |>
-    restyle("free", color = "#A41E35"))
+  (
+    ob_path_diagram(fit_schools, 
+                    estimates = "est", 
+                    groups = "combined") |>
+      restyle("free", color = "#A41E35")
+  )
 ```
 
 `restyle()`, `place()`, `omit()`, and the other functions below change every group. To restyle or omit parts in some groups only, name them, as in `restyle(dg, "x1", fill = "gray90", group = "Pasteur")`. The diagram of one group is `dg@groups[["Pasteur"]]`, and `facet_wrap(~.group, nrow = 2)` arranges the groups in another way.
@@ -538,7 +543,12 @@ full <- sem(
 dg_models <- ob_path_diagram(
   list("Partial mediation" = partial, "Full mediation" = full),
   fit_measures = c("chisq", "cfi", "rmsea"),
-  labels = c(x1 = "Visual", x2 = "Cubes", x4 = "Textual", x7 = "Speed"),
+  labels = c(
+    x1 = "Visual",
+    x2 = "Cubes",
+    x4 = "Textual",
+    x7 = "Speed"
+  ),
   residuals = "none"
 )
 
@@ -673,7 +683,9 @@ Speed  ~ Visual
 fit3 <- sem(model, data = d)
 
 ggdiagram(font_family = my_font, font_size = 16) +
-  ob_path_diagram(fit3, residuals = "lisrel", labels = replace_subscript_text)
+  ob_path_diagram(fit3, 
+                  residuals = "lisrel", 
+                  labels = replace_subscript_text)
 ```
 
 ```{r}
@@ -996,8 +1008,14 @@ In @fig-colors, the loadings of each factor took one `restyle()` call each. `res
 #| fig-height: 6.5
 ggdiagram(font_family = my_font, font_size = 16) +
   ob_path_diagram(fit, labels = replace_subscript_text) |>
-  restyle_each(colors, .y, fill = .x@transparentize(0.2), color = .x) |>
-  restyle_each(colors, c(labels_of(.y), loadings_of(.y)), color = .x)
+  restyle_each(colors,
+               .y,
+               fill = .x@transparentize(0.2),
+               color = .x) |>
+  restyle_each(colors, 
+               c(labels_of(.y), 
+                 loadings_of(.y)), 
+               color = .x)
 ```
 
 The set can also be a style with an `id` for each item, made with `ob_style()`. Then each style's properties are set on the parts chosen for it, each only on the parts that take it: `fill` on the nodes, but not on the paths. Without `id`, each style restyles the part it is named for.
@@ -1062,7 +1080,9 @@ ggdiagram(font_family = my_font, font_size = 16) +
 #| fig-width: 10
 #| fig-height: 7
 ggdiagram(font_family = my_font, font_size = 16) +
-  ob_path_diagram(fit_g, labels = replace_subscript_text, residuals = "none") |>
+  ob_path_diagram(fit_g, 
+                  labels = replace_subscript_text, 
+                  residuals = "none") |>
   show_variance()
 ```
 
