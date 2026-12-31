@@ -945,7 +945,10 @@ puts on each arrow the path coefficient of a residual whose variance is
 ggdiagram(font_family = my_font, font_size = 16) +
   ob_path_diagram(
     fit3,
-    residuals = residual_style("arrow", name = "ed", value = "coefficient"),
+    residuals = residual_style(
+      "arrow", 
+      name = "ed", 
+      value = "coefficient"),
     labels = replace_subscript_text
   )
 ```

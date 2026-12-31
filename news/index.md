@@ -1073,6 +1073,17 @@
   arranging a model with 4 latent variables and 12 indicators takes
   about 40% less time. Diagrams with intercepts, moderators, or random
   effects are redrawn at each step, as before.
+- Taking one shape out of an object (e.g., `x[2]`), and
+  [`unbind()`](https://wjschne.github.io/ggdiagram/reference/unbind.md)
+  and
+  [`map_ob()`](https://wjschne.github.io/ggdiagram/reference/map_ob.md),
+  which do so for each shape, are about 7 to 10 times faster for
+  segments, arcs, circles, ellipses, rectangles, labels, and points.
+  Adding points is faster, too. Much of the package depends on these:
+  making a path diagram with 4 latent variables and 12 indicators takes
+  about 40% less time, and drawing it about 25% less
+  ([\#12](https://github.com/wjschne/ggdiagram/issues/12)). The results
+  are the same.
 - Labeled curved connectors, and
   [`midpoint()`](https://wjschne.github.io/ggdiagram/reference/midpoint.md)
   of paths, are several times faster. For example,
