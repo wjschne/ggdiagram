@@ -666,7 +666,8 @@ path_after_move <- function(x, ids) {
     # (the variance of a random effect stays on its side)
     on_error <- isTRUE(x@recipes[[paste(id, "~~", id)]]$on_error)
     # (and that of a part of a score, clear of the arrow to the score)
-    is_part <- any(vapply(x@recipes, \(r) r$role == "part" && id %in% r$vars, logical(1)))
+    is_part <- any(vapply(x@recipes, \(r) r$role == "part" && id %in% r$vars, logical(1))) ||
+      any(vapply(x@levels, \(l) !is.null(l$inner) && id %in% l$slopes, logical(1)))
     if (length(linked) > 0 && !on_error && !is_part) {
       others <- x@layout[x@layout$id %in% linked, ]
       angle <- atan2(

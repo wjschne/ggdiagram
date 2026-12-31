@@ -141,8 +141,12 @@ test_that("two-level models that cannot be drawn say why", {
   expect_error(ob_path_diagram(two_paths, direction = "up"), "direction")
   expect_error(ob_path_diagram(two_paths, waves = TRUE), "waves")
   expect_error(
-    ob_path_diagram("level: 1\n y ~ rv(\"s\")*x\nlevel: 2\n s ~ w"),
-    "random slopes"
+    ob_path_diagram("level: 1\n y ~ x\nlevel: 2\n y ~ rv(\"s\")*w"),
+    "within level"
+  )
+  expect_error(
+    ob_path_diagram("level: 1\n y ~ rv(\"x\")*x\nlevel: 2\n y ~ w"),
+    "cannot be that of a variable"
   )
   expect_error(
     ob_path_diagram("group: 1\nlevel: 1\n y ~ x\nlevel: 2\n y ~ x"),
@@ -153,4 +157,95 @@ test_that("two-level models that cannot be drawn say why", {
     ob_path_diagram("level: 1\n y ~ x\nlevel: 2\n y ~ x\nlevel: 3\n y ~ x"),
     "two levels"
   )
+})
+
+random_slope <- "
+  level: 1
+    y ~ rv('s')*x + z
+    x ~~ z
+  level: 2
+    y ~ w
+    s ~ w
+    y ~~ s
+"
+
+test_that("a random slope is a circle above, and a name and a dot on its path", {
+  skip_if_not_installed("lavaan")
+  skip_on_cran()
+  d <- ob_path_diagram(random_slope, labels = c(s = "Slope"))
+  expect_true("s" %in% d@latent@id)
+  expect_false("s" %in% d@observed@id)
+  # in the row of the between parts, with its mean
+  expect_equal(at(d, "s")[["y"]], at(d, "y_B")[["y"]])
+  expect_gt(at(d, "s")[["x"]], at(d, "y_B")[["x"]])
+  expect_equal(d@intercepts@id, "1_s")
+  expect_equal(d@paths["y_W ~ x"]@label@label, "Slope")
+  expect_s3_class(d@recipes[["y_W ~ x"]]$settings$mark, class(mark_dot())[1])
+  expect_null(d@recipes[["y_W ~ z"]]$settings$mark)
+  expect_null(ob_path_diagram(random_slope, intercepts = FALSE)@intercepts)
+  # its variance stays clear of its mean when it moves
+  expect_equal(nudge(d, x = 1, id = "s")@outward[["s"]], d@outward[["s"]])
+  # one that nothing in the between level mentions
+  alone <- ob_path_diagram("level: 1\n y ~ rv('s')*x\nlevel: 2\n y ~ w")
+  expect_true("s ~~ s" %in% names(alone@recipes))
+  # a comment is not a random slope
+  none <- ob_path_diagram("level: 1\n y ~ .2*x # rv('s')\nlevel: 2\n y ~ .3*w")
+  expect_null(none@intercepts)
+})
+
+test_that("what predicts a random slope and a factor is above both", {
+  skip_if_not_installed("lavaan")
+  skip_on_cran()
+  d <- ob_path_diagram("
+    level: 1
+      fw =~ y1 + y2 + y3
+      fw ~ rv('s')*x
+    level: 2
+      fb =~ y1 + y2 + y3
+      fb ~ w
+      s ~ w
+  ")
+  expect_gt(at(d, "w")[["y"]], at(d, "fb")[["y"]])
+  expect_equal(at(d, "w")[["x"]], mean(c(at(d, "fb")[["x"]], at(d, "s")[["x"]])))
+})
+
+test_that("fitted models with random slopes have unstandardized estimates", {
+  skip_if_not_installed("lavaan", "0.7.4")
+  skip_on_cran()
+  few <- subset(lavaan::Demo.twolevel, cluster <= 40)
+  fit <- suppressWarnings(lavaan::sem(
+    "level: 1\n y1 ~ rv('s')*x1 + x2\nlevel: 2\n y1 ~ w1\n s ~ w1",
+    data = few, cluster = "cluster"
+  ))
+  d <- ob_path_diagram(fit, signif = FALSE)
+  est <- lavaan::parameterEstimates(fit)
+  expect_equal(d@paths["y1_W ~ x1"]@label@label, "s")
+  expect_equal(
+    as.numeric(d@paths["y1_W ~ x2"]@label@label),
+    round(est$est[est$lhs == "y1" & est$op == "~" & est$rhs == "x2"], 2)
+  )
+  expect_error(ob_path_diagram(fit, estimates = "std.all"), "random slopes")
+  expect_error(show_variance(d), "random slopes")
+  expect_error(show_intervals(d), "random slopes")
+})
+
+test_that("predictors side by side in a level have room for their covariance", {
+  skip_if_not_installed("lavaan")
+  skip_on_cran()
+  d <- ob_path_diagram("
+    level: 1
+      y ~ .4*x1 + .3*x2 + .1*x3
+      x1 ~~ .3*x2
+      x1 ~~ .2*x3
+    level: 2
+      y ~ .3*w
+  ")
+  # the paths stay straight
+  bends <- path_bends(d)
+  expect_true(all(vapply(bends[c("y_W ~ x1", "y_W ~ x2", "y_W ~ x3")], is.null, logical(1))))
+  # the curves are around the other side of the variables
+  below <- min(at(d, "x1")[["y"]]) - path_observed_half
+  middle <- d@covariances["x1 ~~ x2"]@midpoint(0.5)
+  expect_lt(middle@y, below)
+  expect_gte(at(d, "x2")[["x"]] - at(d, "x1")[["x"]], 2 * path_observed_half + 2)
 })

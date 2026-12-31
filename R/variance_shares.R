@@ -142,6 +142,9 @@ path_standardized <- function(x, call = rlang::caller_env()) {
     pt <- pt[!(pt$missing %in% TRUE), ]
   }
   is_edge <- pt$op %in% c("=~", "~")
+  if (path_has_slopes(x)) {
+    path_abort_slopes("{.arg x} has no shares of variance.", call = call)
+  }
   if (is.null(pt$std.all) || anyNA(pt$std.all[is_edge])) {
     cli::cli_abort(
       c(

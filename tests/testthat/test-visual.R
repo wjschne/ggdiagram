@@ -744,4 +744,14 @@ test_that("two-level path diagrams", {
       y ~ .6*m + .1*x
   ")
   vis("path levels", ggdiagram(font_size = 14) + dg)
+  slope <- ob_path_diagram("
+    level: 1
+      y ~ rv('s')*x + z
+      x ~~ z
+    level: 2
+      y ~ w
+      s ~ w
+      y ~~ s
+  ")
+  vis("path random slope", ggdiagram(font_size = 14) + slope)
 })

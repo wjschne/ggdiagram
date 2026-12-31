@@ -92,6 +92,9 @@ show_intervals <- function(
   if (!is.character(color) || length(color) != 2 || !all(vapply(color, is_one_color, logical(1)))) {
     cli::cli_abort("{.arg color} must be two colors, for positive and negative estimates.")
   }
+  if (path_has_slopes(x)) {
+    path_abort_slopes("{.arg x} has no confidence intervals of standardized estimates.", call = call)
+  }
   each <- if (length(x@groups) > 0) x@groups else list(x)
   if (!any(vapply(each, \(d) !all(is.na(d@data[["std.lower"]])), logical(1)))) {
     cli::cli_abort(c(

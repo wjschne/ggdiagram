@@ -471,6 +471,29 @@ dg <- ob_path_diagram(
 dg@bands@fill <- c("gray95", "gray90")
 ```
 
+In lavaan, `rv("slope")*hours` in the within level lets the effect of `hours` differ between clusters. The effect is then a variable of the between level. It has a circle there, and the path that it belongs to has its name and a dot:
+
+```{r}
+#| label: fig-random-slope
+#| fig-cap: A two-level model with a random slope
+#| fig-alt: On the band named Schools, size points to the between part of read and to a circle named slope, which covary. A triangle, for the mean of the slope, points at the circle. On the band named Students, the path from hours to the within part of read has a dot and the name slope. The path from effort to read has no dot.
+#| fig-width: 7
+#| fig-height: 8
+random_slope <- '
+level: students
+  read ~ rv("slope")*hours + effort
+level: schools
+  read ~ size
+  slope ~ size
+  read ~~ slope
+'
+
+ggdiagram(font_family = my_font, font_size = 14) +
+  ob_path_diagram(random_slope)
+```
+
+The triangle is for the mean of the slope, which is the average effect of `hours`. A model fitted with a random slope has unstandardized estimates, because lavaan has no standardized ones for it.
+
 Multilevel models fitted with `lmer()` have a style of their own (see [Multilevel models](#multilevel-models)).
 
 ## Models with several groups
@@ -1442,6 +1465,6 @@ Styles set with `@`, and the text of labels, are kept when parts are redrawn (e.
 
 # Current limits
 
-`ob_path_diagram()` draws lavaan models with one level, and lme4 models with one grouping variable and one set of random effects. With three or more random slopes, the covariances of the random effects crowd each other; `omit()` can remove some of them. It stops with a clear message for lavaan models with several levels or composites (`<~`), and it does not draw thresholds or defined parameters. Intercepts are drawn when they are written in the model syntax (or with `intercepts = TRUE`).
+`ob_path_diagram()` draws lavaan models with one or two levels, and lme4 models with one grouping variable and one set of random effects. With three or more random slopes, the covariances of the random effects crowd each other; `omit()` can remove some of them. It stops with a clear message for lavaan models with more than two levels or with composites (`<~`), and it does not draw thresholds or defined parameters. Intercepts are drawn when they are written in the model syntax (or with `intercepts = TRUE`).
 
 In large models, labels of neighboring paths can crowd each other. More room (`node_sep` and `layer_sep`), labels lined up farther along their paths (`align_labels()`), a larger figure, or smaller text can help. Very short paths get smaller arrowheads so that they are still drawn; to change the size of all arrowheads, use `set_default_arrowhead_length()`.

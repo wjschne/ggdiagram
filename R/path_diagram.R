@@ -366,8 +366,16 @@ path_variable_roles <- function(x) {
 #' `@bands` (e.g., `d@bands@fill <- c("gray95", "gray90")`, for the between
 #' and the within level), or remove them with `d@bands <- NULL`.
 #'
-#' `direction` and `waves` cannot be used with these models. Those with
-#' random slopes (`rv()`) or with several groups are not supported yet.
+#' A random slope (`y ~ rv("s")*x` in the within level) is a variable of the
+#' between level, so it is a circle there, with its variance and what predicts
+#' it. The path that it belongs to has its name and a dot, with no number. The
+#' average slope is the intercept of the circle, which is drawn unless
+#' `intercepts = FALSE`. lavaan has no standardized estimates for these models,
+#' so the diagram of a fitted one has the unstandardized estimates, and
+#' [show_variance()] and [show_intervals()] cannot be used with it.
+#'
+#' `direction` and `waves` cannot be used with two-level models. Those with
+#' several groups are not supported yet.
 #'
 #' @section Multilevel models:
 #' A model fitted with [lme4::lmer()] is drawn in the style of Curran and

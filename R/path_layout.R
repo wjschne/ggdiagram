@@ -892,7 +892,7 @@ path_partable <- function(model, call = rlang::caller_env()) {
 #' gives a table without estimates.
 #' @keywords internal
 #' @noRd
-path_syntax_partable <- function(model, call = rlang::caller_env()) {
+path_syntax_partable <- function(model, complete = TRUE, call = rlang::caller_env()) {
   model <- paste(model, collapse = "\n")
   parse_syntax <- function(m) {
     tryCatch(
@@ -915,7 +915,7 @@ path_syntax_partable <- function(model, call = rlang::caller_env()) {
   if (length(values) == 0 || all(is.na(values))) {
     return(pt)
   }
-  standardized <- !anyNA(values) && all(abs(values) <= 1)
+  standardized <- complete && !anyNA(values) && all(abs(values) <= 1)
   if (!standardized) {
     pt$est <- ifelse(structural | written, pt$ustart, NA_real_)
     attr(pt, "fixed_coefficients") <- TRUE

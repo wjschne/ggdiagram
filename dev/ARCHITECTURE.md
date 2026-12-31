@@ -441,7 +441,9 @@ ob_path_diagram                      parts: covariances, variances, paths, error
   `path_join_levels()` puts their nodes and recipes into one, with recipes of
   role `"part"` for the arrows to the scores. `@levels` has the variables of each
   level, and `path_level_view()` shows path_geometry() and others only the level
-  they draw, since layers and directions are those of a level. `@bands` are sized
+  they draw, since layers and directions are those of a level. A random slope is
+  made a variable of the between level by `path_slope_tables()`, and the name on
+  its path is the column `slope_label`, read by `path_name_labels()`. `@bands` are sized
   when read, by `path_level_bands()`),
   long chains of variables drawn as stairs (`path_staircase.R`: the row that
   `path_layout()` makes is folded), feedback loops (`path_loops.R`: variables of a loop share a

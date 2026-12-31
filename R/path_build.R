@@ -1743,6 +1743,11 @@ path_label_sizes <- function(pt, est, lay) {
 #' @keywords internal
 #' @noRd
 path_name_labels <- function(pt, out) {
+  # (the name of a random slope is on its path: path_level_diagram())
+  if (!is.null(pt$slope_label)) {
+    random <- !is.na(pt$slope_label) & nzchar(pt$slope_label)
+    out[random] <- pt$slope_label[random]
+  }
   if (!"label" %in% names(pt)) {
     return(out)
   }

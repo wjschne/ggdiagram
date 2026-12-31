@@ -26,14 +26,27 @@ path_level_bend <- 0.3
 # The colors that the bands are tints of, between and within
 path_level_colors <- c("#FFBE8C", "#5AAFA0")
 
+# From the between part of the last variable in a row to a random slope, and
+# from one slope to the next, which have a mean (and an error node) between them
+path_slope_sep <- c(variance = 2.6, error = 3.6, none = 2.6)
+
+# Between neighbors that covary, in a level's row of other variables
+path_level_covary_sep <- 2.2
+
+# How much longer the paths of a row are, for the name and the dot of a random
+# slope, and where the two are on it
+path_slope_room <- 0.9
+path_slope_at <- c(name = 0.24, dot = 0.5)
+
 # Room in a band around what is in it, and between two bands
 path_band_room <- 0.45
 
 #' The parameter tables of a two-level model
 #' @returns `NULL` for other models; otherwise a list: `tables` (`within` and
 #'   `between`, with the parts of variables named apart), `shared` (the
-#'   variables with a part at both levels), `names` of the levels, and `both`,
-#'   latent variables with the same name at both levels
+#'   variables with a part at both levels), `names` of the levels, `both`,
+#'   latent variables with the same name at both levels, and `slopes`, the
+#'   random slopes of the within level, which are variables of the other
 #' @keywords internal
 #' @noRd
 path_level_tables <- function(model, call = rlang::caller_env()) {
@@ -58,6 +71,8 @@ path_level_tables <- function(model, call = rlang::caller_env()) {
     names <- paste0(toupper(substr(names, 1, 1)), substring(names, 2))
   }
   names(tables) <- names(names) <- names(path_level_suffix)
+  slopes <- path_random_slopes(tables, call = call)
+  tables <- path_slope_tables(tables, slopes)
   used <- lapply(tables, \(d) {
     path_variables(d[d$op %in% c("=~", "~", "~~"), , drop = FALSE])
   })
@@ -89,9 +104,74 @@ path_level_tables <- function(model, call = rlang::caller_env()) {
     tables = tables,
     shared = setdiff(common, both),
     both = both,
+    slopes = slopes,
     names = names,
     model = model
   )
+}
+
+#' The names of the random slopes (`rv("s")*x`) of a two-level model
+#' @keywords internal
+#' @noRd
+path_random_slopes <- function(tables, call) {
+  named <- lapply(tables, \(d) unique(d$rv[path_is_random(d)]))
+  if (length(named$between) > 0) {
+    cli::cli_abort(
+      "Random slopes ({.code rv()}) must be in the within level, not in the between level: {.val {named$between}}.",
+      call = call
+    )
+  }
+  taken <- intersect(named$within, path_variables(tables$within[tables$within$op != "~1", , drop = FALSE]))
+  if (length(taken) > 0) {
+    cli::cli_abort(
+      "The name of a random slope cannot be that of a variable in the within level: {.val {taken}}.",
+      call = call
+    )
+  }
+  as.character(named$within)
+}
+
+#' Which rows of a parameter table are paths with random slopes
+#' @keywords internal
+#' @noRd
+path_is_random <- function(d) {
+  rv <- d$rv %||% rep(NA_character_, nrow(d))
+  !is.na(rv) & nzchar(rv) & d$lhs != rv
+}
+
+#' Tables in which each random slope is a variable of the between level, with
+#' its mean, and has no value in the within level
+#' @keywords internal
+#' @noRd
+path_slope_tables <- function(tables, slopes) {
+  if (length(slopes) == 0) {
+    return(tables)
+  }
+  w <- tables$within
+  # (lavaan has 0 for the paths, fixed)
+  random <- path_is_random(w)
+  for (col in intersect(c("est", "ustart", "free", "se", "z", "pvalue", "ci.lower", "ci.upper"), names(w))) {
+    w[[col]][random] <- NA
+  }
+  tables$within <- w
+
+  b <- tables$between
+  fixed <- attr(b, "fixed_coefficients")
+  # lavaan defines each as a latent variable (`s =~ s`)
+  b <- b[!(b$op == "=~" & b$lhs == b$rhs & b$lhs %in% slopes), , drop = FALSE]
+  # one with no parameter written has a variance
+  used <- path_variables(b[b$op %in% c("=~", "~", "~~"), , drop = FALSE])
+  add <- \(v, op, rhs) data.frame(lhs = v, op = rep(op, length(v)), rhs = rhs, user = rep(1L, length(v)))
+  new <- setdiff(slopes, used)
+  b <- dplyr::bind_rows(b, add(new, "~~", new))
+  # its mean is the average effect, which the path does not show
+  new <- setdiff(slopes, b$lhs[b$op == "~1"])
+  b <- dplyr::bind_rows(b, add(new, "~1", rep("", length(new))))
+  b$user[b$op == "~1" & b$lhs %in% slopes] <- 1L
+  b$rv <- NULL
+  attr(b, "fixed_coefficients") <- fixed
+  tables$between <- b
+  tables
 }
 
 #' The levels of lavaan syntax, each read as a model of its own, so that
@@ -107,13 +187,12 @@ path_level_syntax <- function(model, call) {
   if (any(grepl("^\\s*group\\s*:", lines, ignore.case = TRUE))) {
     path_abort_level_groups(call)
   }
-  if (any(grepl("\\brv\\(", lines))) {
-    path_abort_random_slopes(call)
-  }
+  # (the variances implied by a model with random slopes are not constant)
+  complete <- !any(grepl("^[^#]*\\brv\\(", lines))
   names <- gsub("^\\s*level\\s*:\\s*|[\"']|\\s*(#.*)?$", "", lines[starts], ignore.case = TRUE)
   ends <- c(starts[-1] - 1, length(lines))
   tables <- Map(\(a, b) {
-    path_syntax_partable(lines[seq_len(b - a) + a], call = call)
+    path_syntax_partable(lines[seq_len(b - a) + a], complete = complete, call = call)
   }, starts, ends)
   stats::setNames(tables, names)
 }
@@ -144,11 +223,14 @@ path_level_fit <- function(model, call) {
     return(NULL)
   }
   full <- if (is_fit) as.data.frame(lavaan::parTable(model)) else as.data.frame(model)
-  if (any(nzchar(full$rv %||% "") & !is.na(full$rv %||% NA))) {
-    path_abort_random_slopes(call)
+  # (lavaan has no standardized estimates for models with random slopes)
+  random <- is_fit && any(path_is_random(full))
+  pt <- if (random) {
+    as.data.frame(lavaan::parameterEstimates(model))
+  } else {
+    as.data.frame(as_partable(model, arg = "model", call = call)) |>
+      path_std_intervals(model)
   }
-  pt <- as.data.frame(as_partable(model, arg = "model", call = call)) |>
-    path_std_intervals(model)
   if (!all(c("lhs", "op", "rhs", "level") %in% names(pt))) {
     return(NULL)
   }
@@ -162,7 +244,7 @@ path_level_fit <- function(model, call) {
   }
   if (is_fit) {
     key <- \(d) paste(d$lhs, d$op, d$rhs, d$level)
-    for (col in setdiff(c("user", "free"), names(pt))) {
+    for (col in setdiff(c("user", "free", if (random) "rv"), names(pt))) {
       pt[[col]] <- full[[col]][match(key(pt), key(full))]
     }
   }
@@ -173,11 +255,18 @@ path_level_fit <- function(model, call) {
   stats::setNames(lapply(levels, \(l) pt[pt$level %in% l, , drop = FALSE]), levels)
 }
 
-path_abort_random_slopes <- function(call) {
+#' Whether a diagram is of a two-level model with random slopes
+#' @keywords internal
+#' @noRd
+path_has_slopes <- function(x) {
+  any(path_is_random(x@data))
+}
+
+path_abort_slopes <- function(message, call) {
   cli::cli_abort(
     c(
-      "Path diagrams of lavaan models with random slopes ({.code rv()}) are not supported yet.",
-      i = "Those of models fitted with {.fn lme4::lmer} are."
+      message,
+      i = "lavaan has no standardized estimates for models with random slopes, because the variance of the outcome depends on the predictor."
     ),
     call = call
   )
@@ -218,6 +307,16 @@ path_level_diagram <- function(shared, args, scores = NULL, call = rlang::caller
   }
   labels <- path_level_labels(shared, args$labels, call = call)
   levels <- names(shared$tables)
+  if (length(shared$slopes) > 0) {
+    random <- path_is_random(shared$tables$within)
+    shared$tables$within$slope_label <- ifelse(random, labels$nodes[shared$tables$within$rv], "")
+    if (inherits(shared$model, "lavaan")) {
+      args$estimates <- args$estimates %||% "est"
+      if (args$estimates %in% c("std.all", "std.lv")) {
+        path_abort_slopes("{.arg model} has no standardized estimates.", call = call)
+      }
+    }
+  }
   kind <- vapply(levels, \(k) path_level_kind(shared, k), character(1))
   in_order <- all(kind != "layers")
   if (is.null(scores)) {
@@ -273,7 +372,7 @@ path_level_diagram <- function(shared, args, scores = NULL, call = rlang::caller
     levels[which.max(vapply(shared$tables, \(d) length(unique(d$lhs[d$op == "=~"])), numeric(1)))]
   }
   if (line_up) {
-    made <- path_level_line_up(made, shared, first, rows = scores & kind != "indicators")
+    made <- path_level_line_up(made, shared, first, rows = scores & kind != "indicators", residuals = if (residuals == "arrow") "error" else residuals)
   } else {
     middle <- \(d) mean(range(d@layout$x))
     made$between <- nudge(made$between, x = middle(made$within) - middle(made$between), y = 0)
@@ -340,10 +439,11 @@ path_level_labels <- function(shared, labels, call) {
 #' @param made the diagrams of the levels
 #' @param first the level whose places are kept
 #' @param rows for each level, whether its parts go in a row, with the other
-#'   variables of the level beyond them
+#'   variables of the level beyond them. Random slopes are in the row of the
+#'   between level, after the parts.
 #' @keywords internal
 #' @noRd
-path_level_line_up <- function(made, shared, first, rows) {
+path_level_line_up <- function(made, shared, first, rows, residuals = "variance") {
   part <- \(k) paste0(shared$shared, path_level_suffix[[k]])
   at <- \(d, v, col) d@layout[[col]][match(v, d@layout$id)]
   x_of <- at(made[[first]], part(first), "x")
@@ -357,6 +457,10 @@ path_level_line_up <- function(made, shared, first, rows) {
     lay <- d@layout
     out <- if (k == "between") 1 else -1
     v <- part(k)
+    if (row && k == "between" && length(shared$slopes) > 0) {
+      x_of <- c(x_of, max(x_of) + seq_along(shared$slopes) * (2 * path_observed_half + path_slope_sep[[residuals]]))
+      v <- c(v, shared$slopes)
+    }
     x <- lay$x
     y <- lay$y
     i <- match(v, lay$id)
@@ -369,6 +473,9 @@ path_level_line_up <- function(made, shared, first, rows) {
       # between those
       skips <- path_level_skips(d, stats::setNames(x_of, v))
       reach <- max(0, skips$rise)
+      if (k == "within" && length(shared$slopes) > 0) {
+        reach <- reach + path_slope_room
+      }
       for (j in others) {
         near <- c(
           pt$lhs[pt$op == "~" & pt$rhs == lay$id[j]],
@@ -380,7 +487,9 @@ path_level_line_up <- function(made, shared, first, rows) {
       }
       if (length(others) > 1) {
         order <- others[order(x[others])]
-        x[order] <- path_spread(x[order], 2 * path_observed_half + 1)
+        ids <- lay$id[others]
+        covary <- any(pt$op == "~~" & pt$lhs != pt$rhs & pt$lhs %in% ids & pt$rhs %in% ids)
+        x[order] <- path_spread(x[order], 2 * path_observed_half + if (covary) path_level_covary_sep else 1)
       }
       for (id in names(skips$rise)) {
         r <- d@recipes[[id]]
@@ -419,7 +528,29 @@ path_level_line_up <- function(made, shared, first, rows) {
         }
       }
     }
-    nudge(d, x = x - lay$x, y = y - lay$y)
+    if (!row && k == "between") {
+      # what predicts both a random slope and a factor goes above them, or
+      # its path to one would go around the other
+      slopes <- which(lay$id %in% shared$slopes)
+      for (l in unique(y[slopes])) {
+        same <- which(y == l)
+        j <- same[!(lay$id[same] %in% pt$lhs[pt$op %in% c("~", "=~")])]
+        j <- j[vapply(lay$id[j], \(v) length(unique(pt$lhs[pt$op == "~" & pt$rhs == v])) > 1, logical(1))]
+        if (length(j) > 0) {
+          x[j] <- vapply(lay$id[j], \(v) mean(x[match(unique(pt$lhs[pt$op == "~" & pt$rhs == v]), lay$id)]), numeric(1))
+          x[j] <- path_spread(x[j], 2 * path_observed_half + path_level_covary_sep)
+          y[j] <- y[j] + path_observed_half + path_latent_half + path_level_row_sep
+        }
+      }
+    }
+    d <- nudge(d, x = x - lay$x, y = y - lay$y)
+    if (row) {
+      # those beyond the parts share a layer, which their covariances go around
+      beyond <- !(lay$id %in% v)
+      d@layout$rank[beyond] <- max(0L, d@layout$rank[!beyond], na.rm = TRUE) + 1L
+      d@layout$order[beyond] <- rank(x[beyond], ties.method = "first")
+    }
+    d
   }, made, names(made), rows)
 }
 
@@ -454,7 +585,11 @@ path_join_levels <- function(made, shared, scores, args, labels, kind) {
   # the parts of a variable are not observed, so they are drawn as latent
   # variables are, in the size of the observed ones
   made <- Map(\(d, k) {
-    v <- paste0(shared$shared, path_level_suffix[[k]], recycle0 = TRUE)
+    v <- c(
+      paste0(shared$shared, path_level_suffix[[k]], recycle0 = TRUE),
+      # (nor are random slopes observed)
+      if (k == "between") intersect(shared$slopes, d@observed@id)
+    )
     if (length(v) == 0) {
       return(d)
     }
@@ -477,7 +612,7 @@ path_join_levels <- function(made, shared, scores, args, labels, kind) {
       y <- lay[[k]]$y[lay[[k]]$id %in% v]
       away <- 2 * path_observed_half + path_score_sep +
         # (intercepts are on the side of the scores)
-        if (path_has_intercepts(plain[[k]], v)) 1 else 0
+        if (path_has_intercepts(plain[[k]], c(v, shared$slopes))) 1 else 0
       if (k == "between") away - min(y) else -away - max(y)
     }, numeric(1))
   } else {
@@ -517,7 +652,8 @@ path_join_levels <- function(made, shared, scores, args, labels, kind) {
   ids <- lapply(lay, \(l) l$id)
   lay <- Map(\(l, k) {
     l$y <- l$y + offset[[k]]
-    l$type[l$id %in% paste0(shared$shared, path_level_suffix[[k]], recycle0 = TRUE)] <- "latent"
+    v <- paste0(shared$shared, path_level_suffix[[k]], recycle0 = TRUE)
+    l$type[l$id %in% c(v, if (k == "between") shared$slopes)] <- "latent"
     l
   }, lay, names(lay))
   score_rows <- if (scores) {
@@ -538,6 +674,12 @@ path_join_levels <- function(made, shared, scores, args, labels, kind) {
       )
     }
   }
+  # a path with a random slope has its name, and a dot
+  random <- shared$tables$within[path_is_random(shared$tables$within), ]
+  for (id in paste(random$lhs, random$op, random$rhs, recycle0 = TRUE)) {
+    recipes[[id]]$settings$mark <- mark_dot(position = path_slope_at[["dot"]])
+    recipes[[id]]$label_settings$position <- path_slope_at[["name"]]
+  }
   join <- \(prop) do.call(c, lapply(unname(plain), S7::prop, prop))
   data <- dplyr::bind_rows(lapply(names(plain), \(k) {
     d <- plain[[k]]@data
@@ -555,6 +697,10 @@ path_join_levels <- function(made, shared, scores, args, labels, kind) {
       v <- paste0(shared$shared, path_level_suffix[[k]])
       # clear of the arrows to the scores and to other variables
       outward[v] <- if (kind[[k]] == "indicators") 0 else if (k == "between") 315 else 45
+      if (k == "between") {
+        # (error nodes that covary are all below the row)
+        outward[shared$slopes] <- if (is.null(plain[[k]]@errors) || kind[[k]] == "indicators") 0 else 315
+      }
       if (kind[[k]] == "indicators") {
         up <- unique(plain[[k]]@data$lhs[plain[[k]]@data$op == "=~"])
         outward[up] <- lapply(up, \(f) {
@@ -586,7 +732,11 @@ path_join_levels <- function(made, shared, scores, args, labels, kind) {
   x@levels <- lapply(stats::setNames(names(plain), names(plain)), \(k) {
     list(
       ids = ids[[k]],
-      parts = paste0(shared$shared, path_level_suffix[[k]], recycle0 = TRUE),
+      parts = c(
+        paste0(shared$shared, path_level_suffix[[k]], recycle0 = TRUE),
+        if (k == "between") shared$slopes
+      ),
+      slopes = if (k == "between") shared$slopes,
       direction = plain[[k]]@direction,
       # where the other level is, from the middle of this one
       inner = if (scores) if (k == "between") -1 else 1
@@ -670,6 +820,9 @@ path_part_intercept_side <- function(x, v, side) {
   for (l in x@levels) {
     if (v %in% l$parts && !is.null(l$inner)) {
       beside <- near_equal(sin(side * pi / 180), 0)
+      if (v %in% l$slopes && !beside) {
+        return(0)
+      }
       return((if (beside) l$inner * 45 else 180 - side) %% 360)
     }
   }
